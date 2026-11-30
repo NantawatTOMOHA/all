@@ -1,0 +1,535 @@
+module Base
+{
+
+    sound PALWireSirenB
+    {
+        category = Ambient,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_siren_b.ogg,
+            distanceMax = 450,
+            volume = 0.60,
+        }
+    }
+
+    sound PALWireSirenC
+    {
+        category = Ambient,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_siren_c.ogg,
+            distanceMax = 450,
+            volume = 0.60,
+        }
+    }
+
+    sound PALWirePolice1
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_police_1.ogg,
+            distanceMin = 4,
+            distanceMax = 28,
+            volume = 0.55,
+        }
+    }
+
+    sound PALWirePolice2
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_police_2.ogg,
+            distanceMin = 4,
+            distanceMax = 28,
+            volume = 0.55,
+        }
+    }
+
+    sound PALWirePolice3
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_police_3.ogg,
+            distanceMin = 4,
+            distanceMax = 28,
+            volume = 0.55,
+        }
+    }
+
+    sound PALWirePolice4
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_police_4.ogg,
+            distanceMin = 4,
+            distanceMax = 28,
+            volume = 0.55,
+        }
+    }
+
+    sound PALWirePolice5
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_police_5.ogg,
+            distanceMin = 4,
+            distanceMax = 28,
+            volume = 0.55,
+        }
+    }
+
+    sound PALWirePolice6
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_police_6.ogg,
+            distanceMin = 4,
+            distanceMax = 28,
+            volume = 0.55,
+        }
+    }
+
+    sound PALWireShotgun5
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_shotgun5.ogg,
+            distanceMin = 40,
+            distanceMax = 1000,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireMachinegun
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_machinegun.ogg,
+            distanceMin = 40,
+            distanceMax = 1000,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireScreamF
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_scream_f.ogg,
+            distanceMin = 40,
+            distanceMax = 900,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireScreamM
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_scream_m.ogg,
+            distanceMin = 40,
+            distanceMax = 900,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireScreamF2
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_scream_f2.ogg,
+            distanceMin = 40,
+            distanceMax = 900,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireScreamM2
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_scream_m2.ogg,
+            distanceMin = 40,
+            distanceMax = 900,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireScreamX
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_scream_x.ogg,
+            distanceMin = 40,
+            distanceMax = 900,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireChurchFour
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_church_four.ogg,
+            distanceMin = 40,
+            distanceMax = 700,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireChurchOne
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_church_one.ogg,
+            distanceMin = 40,
+            distanceMax = 700,
+            volume = 1.00,
+        }
+    }
+
+    sound PALWireOceanCliff
+    {
+        category = Ambient,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_ocean_cliff.ogg,
+            distanceMin = 10,
+            distanceMax = 90,
+            volume = 0.50,
+        }
+    }
+
+    sound PALWireOceanSmall
+    {
+        category = Ambient,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_ocean_small.ogg,
+            distanceMin = 10,
+            distanceMax = 90,
+            volume = 0.50,
+        }
+    }
+
+    sound PALWireForest
+    {
+        category = Ambient,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_forest.ogg,
+            distanceMin = 10,
+            distanceMax = 90,
+            volume = 0.40,
+        }
+    }
+
+    sound PALWireGauSummer
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_gau_summer.ogg,
+            distanceMin = 30,
+            distanceMax = 450,
+            volume = 0.90,
+        }
+    }
+
+    sound PALWireGauYuma
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_gau_yuma.ogg,
+            distanceMin = 30,
+            distanceMax = 450,
+            volume = 0.90,
+        }
+    }
+
+    sound PALWireM240Burst
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_m240_burst.ogg,
+            distanceMin = 30,
+            distanceMax = 400,
+            volume = 0.90,
+        }
+    }
+
+    sound PALWireM240Door
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_m240_door.ogg,
+            distanceMin = 30,
+            distanceMax = 400,
+            volume = 0.90,
+        }
+    }
+
+    sound PALWireNumbers
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_numbers.ogg,
+            distanceMin = 2,
+            distanceMax = 14,
+            volume = 0.40,
+        }
+    }
+
+    sound PALWireGong
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_gong.ogg,
+            distanceMin = 2,
+            distanceMax = 14,
+            volume = 0.40,
+        }
+    }
+
+    sound PALWirePhoneDynatac
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_phone_dynatac.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.70,
+        }
+    }
+
+    sound PALWirePhoneMicrotac
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_phone_microtac.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.70,
+        }
+    }
+
+    sound PALWirePhoneI3200
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_phone_i3200.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.70,
+        }
+    }
+
+    sound PALWirePhoneNokia
+    {
+        category = World,
+        loop = false,
+        is3D = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_phone_nokia.ogg,
+            distanceMin = 4,
+            distanceMax = 30,
+            volume = 0.70,
+        }
+    }
+
+    sound PALWireCreatorTick
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_creator_tick.ogg,
+            volume = 0.45,
+        }
+    }
+
+    sound PALWireCreatorScroll
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_creator_scroll.ogg,
+            volume = 0.35,
+        }
+    }
+
+    sound PALWireCreatorSelect
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_creator_select.ogg,
+            volume = 0.45,
+        }
+    }
+
+    sound PALWireCreatorSwitch
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_creator_switch.ogg,
+            volume = 0.45,
+        }
+    }
+
+    sound PALWireTypeBurst
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_type_burst.ogg,
+            volume = 0.70,
+        }
+    }
+
+    sound PALWireTypeKey
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_type_key.ogg,
+            volume = 0.60,
+        }
+    }
+
+    sound PALWireTypeBell
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/project_alife_world/pal_wire_type_bell.ogg,
+            volume = 0.40,
+        }
+    }
+}

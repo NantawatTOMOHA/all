@@ -1,0 +1,144 @@
+module Base
+{
+    sound ALifeBlackHawk_Rotor
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = true,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ProjectALife/blackhawk.ogg,
+            volume = 1.0,
+            distanceMin = 10,
+            distanceMax = 180,
+        }
+    }
+    sound ALifeHeli_Explosion
+    {
+        category = Vehicle,
+        master = Primary,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ProjectALife/explosion.ogg,
+            volume = 1.0,
+            distanceMin = 10,
+            distanceMax = 180,
+        }
+    }
+    sound ALifeHeli_Rotor
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = true,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ALifeHeli/rotor.wav,
+            volume = 1.0,
+            distanceMin = 10,
+            distanceMax = 180,
+            reverbFactor = 0.0,
+            reverbMaxRange = 180,
+        }
+    }
+    sound ALifeHeli_FlybyMusic1
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/project_alife_world/heli_flyby_music_1.ogg,
+            volume = 3.2,
+            distanceMin = 40,
+            distanceMax = 260,
+        }
+    }
+    sound ALifeHeli_FlybyMusic2
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/project_alife_world/heli_flyby_music_2.ogg,
+            volume = 3.2,
+            distanceMin = 40,
+            distanceMax = 260,
+        }
+    }
+    sound ALifeHeli_FlybyMusic3
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/project_alife_world/heli_flyby_music_3.ogg,
+            volume = 3.2,
+            distanceMin = 40,
+            distanceMax = 260,
+        }
+    }
+    sound ALifeHeli_FlybyMusic4
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/project_alife_world/heli_flyby_music_4.ogg,
+            volume = 2.16,
+            distanceMin = 40,
+            distanceMax = 260,
+        }
+    }
+    sound ALifeHeli_FlybyMusic5
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/project_alife_world/heli_flyby_music_5.ogg,
+            volume = 1.92,
+            distanceMin = 40,
+            distanceMax = 260,
+        }
+    }
+    sound ALifeHeli_FlybyMusic6
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/project_alife_world/heli_flyby_music_6.ogg,
+            volume = 2.28,
+            distanceMin = 40,
+            distanceMax = 260,
+        }
+    }
+    sound ALifeHeli_Turbine
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = true,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ALifeHeli/turbine.wav,
+            volume = 1.0,
+            distanceMin = 8,
+            distanceMax = 95,
+        }
+    }
+}

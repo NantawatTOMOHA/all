@@ -1,0 +1,5 @@
+{
+    "Sandbox_Railroader": "Railroader",
+    "Sandbox_Railroader_DieselConsumption": "Расход дизельного топлива",
+    "Sandbox_Railroader_DieselConsumption_tooltip": "Насколько быстро дизель локомотива расходует топливо на холостом ходу и под нагрузкой. 1.0 — обычный расход, 0.5 — вдвое меньше, 2.0 — вдвое больше, 0 — бак не пустеет."
+}

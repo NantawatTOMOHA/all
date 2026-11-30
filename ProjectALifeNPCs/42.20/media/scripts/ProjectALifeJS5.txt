@@ -1,0 +1,162 @@
+module Base
+{
+	model JS5_SMG
+	{
+		mesh = ProjectALife/JS5_SMG,
+		texture = ProjectALife/JS5_SMG,
+		scale = 1.0,
+		attachment muzzle
+		{
+			offset = 0.0 0.2827 0.026,
+			rotate = -90.0 0.0 -180.0,
+		}
+		attachment world
+		{
+			offset = 0.0 0.063 -0.02,
+			rotate = 180.0 0.0 180.0,
+		}
+		attachment scope
+		{
+			offset = 0.0 0.06 0.061,
+			rotate = 0.0 0.0 0.0,
+		}
+		attachment scope2
+		{
+			offset = 0.0 0.05 0.06,
+			rotate = 0.0 0.0 0.0,
+		}
+		attachment recoilpad
+		{
+			offset = 0.0 -0.165 0.007,
+			rotate = 0.0 0.0 0.0,
+			scale = 1.0,
+		}
+		attachment reddot
+		{
+			offset = 0.0 0.06 0.048,
+			rotate = 180.0 0.0 -180.0,
+			scale = 1.0,
+		}
+		attachment laser
+		{
+			offset = 0.0 0.23 0.004,
+			rotate = 180.0 0.0 180.0,
+		}
+		attachment gunlight
+		{
+			offset = 0.0 0.21 0.006,
+			rotate = 0.0 0.0 0.0,
+			scale = 0.775,
+		}
+	}
+
+	item JS5_SMG
+	{
+		DisplayCategory = Weapon,
+		ItemType = base:weapon,
+		DisplayName = JS-5 Submachine Gun,
+		Weight = 2.8,
+		Icon = JS5_SMG,
+		AimingPerkCritModifier = 6,
+		AimingPerkHitChanceModifier = 4,
+		AimingPerkMinAngleModifier = 0.05,
+		AimingPerkRangeModifier = 0,
+		AimReleaseSound = M9AimRelease,
+		Aimingtime = 28,
+		AmmoBox = Base.Bullets9mmBox,
+		AmmoType = base:bullets_9mm,
+		AttachmentType = Rifle,
+		BreakSound = M9Break,
+		BringToBearSound = M9BringToBear,
+		ClickSound = M9Jam,
+		ConditionLowerChanceOneIn = 200,
+		ConditionMax = 10,
+		CritDmgMultiplier = 4.0,
+		CriticalChance = 20.0,
+		CyclicRateMultiplier = 1.0,
+		DoorDamage = 3,
+		DropSound = M9Drop,
+		EjectAmmoSound = M9EjectAmmo,
+		EjectAmmoStartSound = M9EjectAmmoStart,
+		EjectAmmoStopSound = M9EjectAmmoStop,
+		EquipSound = M9Equip,
+		FireMode = Auto,
+		FireModePossibilities = Auto/Single,
+		HitChance = 50,
+		HitSound = BulletImpact,
+		IdleAnim = Idle_Weapon2,
+		ImpactSound = null,
+		InsertAmmoSound = M9InsertAmmo,
+		InsertAmmoStartSound = M9InsertAmmoStart,
+		InsertAmmoStopSound = M9InsertAmmoStop,
+		IsAimedFirearm = true,
+		JamGunChance = 1,
+		KnockBackOnNoDeath = true,
+		KnockdownMod = 1.5,
+		MagazineType = Base.JS5_SMG_Clip,
+		MaxAmmo = 30,
+		MaxDamage = 1.4,
+		MaxHitcount = 1,
+		MaxRange = 18.0,
+		MinSightRange = 2,
+		MaxSightRange = 10.0,
+		MetalValue = 40.0,
+		MinAngle = 0.95,
+		MinDamage = 0.8,
+		MinRange = 0.61,
+		MinimumSwingtime = 0.5,
+		ModelWeaponPart = GunLight GunLight gunlight gunlight,
+		ModelWeaponPart = Laser Laser laser laser,
+		ModelWeaponPart = RecoilPad RecoilPad recoilpad recoilpad,
+		ModelWeaponPart = RedDot RedDot reddot reddot,
+		ModelWeaponPart = x2Scope x2Scope scope2 scope2,
+		ModelWeaponPart = x4Scope x4Scope scope scope,
+		MultipleHitConditionAffected = false,
+		MuzzleFlashModelKey = muzzle_flash_handgun,
+		NPCSoundBoost = 1.5,
+		Projectilecount = 1,
+		PushBackMod = 0.3,
+		RackSound = M9Rack,
+		Ranged = true,
+		RecoilDelay = 8,
+		Reloadtime = 28,
+		RequiresEquippedBothHands = true,
+		RunAnim = Run_Weapon2,
+		ShellFallSound = M9CartridgeFall,
+		SoundGain = 1.5,
+		SoundRadius = 100,
+		SoundVolume = 30,
+		SplatBloodOnNoDeath = true,
+		SplatNumber = 2,
+		SplatSize = 2,
+		StopPower = 3.0,
+		SubCategory = Firearm,
+		SwingAmountBeforeImpact = 0.0,
+		SwingAnim = Rifle,
+		SwingSound = ALifeJS5Shot,
+		Swingtime = 0.5,
+		ToHitModifier = 1.5,
+		TwoHandWeapon = true,
+		UnequipSound = M9UnEquip,
+		UseEndurance = false,
+		WeaponReloadType = boltaction,
+		WeaponSprite = JS5_SMG,
+		Tags = base:hasmetal;base:firearm,
+	}
+
+	item JS5_SMG_Clip
+	{
+		DisplayCategory = Ammo,
+		ItemType = base:normal,
+		DisplayName = JS-5 Magazine,
+		Weight = 0.25,
+		Icon = BerettaClip,
+		AmmoType = base:bullets_9mm,
+		CanStack = false,
+		GunType = Base.JS5_SMG,
+		MaxAmmo = 30,
+		StaticModel = GunMagazine,
+		WorldStaticModel = Gun_Pistol_Magazine,
+		Tags = base:hasmetal;base:pistolmagazine,
+	}
+}

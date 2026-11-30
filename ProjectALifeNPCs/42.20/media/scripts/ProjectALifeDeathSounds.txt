@@ -1,0 +1,1256 @@
+module Base
+{
+    sound PALDeath_female_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/female/female_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_female_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/female/female_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_female_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/female/female_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_female_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/female/female_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_female_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/female/female_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_female_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/female/female_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_female_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/female/female_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_12
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_12.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_13
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_13.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_14
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_14.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_scba_15
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_scba/male_scba_15.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_12
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_12.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_13
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_13.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_14
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_14.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_15
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_15.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_16
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_16.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_gasmask_17
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_gasmask/male_gasmask_17.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_12
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_12.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_13
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_13.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_14
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_14.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_misc_15
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_misc/male_misc_15.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1/male_v1_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_12
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_12.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_13
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_13.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_14
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_14.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_15
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_15.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_16
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_16.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v2_17
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v2/male_v2_17.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_12
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_12.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_13
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_13.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_14
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_14.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v3_15
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v3/male_v3_15.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v4_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v4/male_v4_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_12
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_12.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_13
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_13.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_14
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_14.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_15
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_15.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_16
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_16.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_17
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_17.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_18
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_18.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_19
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_19.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_20
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_20.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_21
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_21.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_22
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_22.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_23
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_23.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_24
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_24.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_25
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_25.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_26
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_26.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_27
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_27.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_28
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_28.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_29
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_29.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_30
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_30.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_31
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_31.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_32
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_32.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_33
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_33.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_34
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_34.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_35
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_35.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_36
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5/male_v5_36.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_07
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_07.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_08
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_08.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_09
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_09.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_10
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_10.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_11
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_11.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_12
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_12.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_13
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_13.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_14
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_14.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_15
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_15.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_16
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_16.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_17
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_17.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_18
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_18.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_19
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_19.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_20
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_20.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_21
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_21.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_22
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_22.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_23
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_23.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_24
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_24.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_25
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_25.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_26
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6/male_v6_26.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_help_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1_help/male_v1_help_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_help_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1_help/male_v1_help_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_help_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1_help/male_v1_help_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v1_help_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v1_help/male_v1_help_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_help_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5_help/male_v5_help_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_help_05
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5_help/male_v5_help_05.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v5_help_06
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v5_help/male_v5_help_06.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_help_01
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6_help/male_v6_help_01.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_help_02
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6_help/male_v6_help_02.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_help_03
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6_help/male_v6_help_03.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+    sound PALDeath_male_v6_help_04
+    {
+        category = Player,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_death/male_v6_help/male_v6_help_04.ogg, distanceMin = 4, distanceMax = 40, volume = 1.0, }
+    }
+}

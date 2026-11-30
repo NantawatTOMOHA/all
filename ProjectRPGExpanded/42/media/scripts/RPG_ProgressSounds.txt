@@ -1,0 +1,15 @@
+module Base
+{
+    sound RPG_SkillUnlock
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_SkillUnlock.ogg, volume = 0.65, }
+    }
+    sound RPG_LevelUp
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_LevelUp.ogg, volume = 0.80, }
+    }
+}

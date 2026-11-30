@@ -1,0 +1,5 @@
+{
+    "Sandbox_Railroader": "Railroader",
+    "Sandbox_Railroader_DieselConsumption": "Zużycie oleju napędowego",
+    "Sandbox_Railroader_DieselConsumption_tooltip": "Jak szybko silnik wysokoprężny lokomotywy zużywa paliwo na biegu jałowym i pod obciążeniem. 1.0 to normalnie, 0.5 połowa, 2.0 dwa razy więcej, 0 oznacza, że zbiornik nigdy się nie opróżnia."
+}

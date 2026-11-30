@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "Ferroviario",
+    "UI_prof_RailroaderDesc": "Puede arrancar y conducir cualquier locomotora sin leer su manual. Mejor en arranques en frío.",
+    "UI_trait_RRRailroader": "Maquinista",
+    "UI_trait_RRRailroader_Desc": "Habilitado para cualquier locomotora sin leer su manual.<br>Un diésel frío prende más a menudo, y un arranque fallido gasta la mitad de batería.",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "Volumen de la locomotora. Estos sonidos no dependen de los ajustes de audio del juego. El control del diésel se aplica además del primero.",
+    "UI_RR_Opt_Master": "Locomotora: todos los sonidos",
+    "UI_RR_Opt_Diesel": "Locomotora: motor diésel"
+}

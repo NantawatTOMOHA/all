@@ -1,0 +1,112 @@
+module Base
+{
+    sound PRPGE_Myth_SoulreaverSwing
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_SoulreaverSwing.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_SoulreaverHit
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_SoulreaverHit.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_SoulreaverEcho
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_SoulreaverEcho.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_TitanbreakerSwing
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_TitanbreakerSwing.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_TitanbreakerHit
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_TitanbreakerHit.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_BloodmoonSwing
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_BloodmoonSwing.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_BloodmoonHit
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_BloodmoonHit.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_StormcallerSwing
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_StormcallerSwing.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_StormcallerHit
+    {
+        category = Item,
+        clip { file = media/sound/PRPGE_Myth_StormcallerHit.ogg, volume = 1.0, }
+    }
+
+    sound PRPGE_Myth_DragonbreathShoot
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_DragonbreathShoot.ogg, volume = 1.0, distanceMax = 1000, }
+    }
+
+    sound PRPGE_Myth_DragonbreathHit
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_DragonbreathHit.ogg, volume = 1.0, distanceMax = 40, }
+    }
+
+    sound PRPGE_Myth_EclipseRifleShoot
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_EclipseRifleShoot.ogg, volume = 1.0, distanceMax = 1000, }
+    }
+
+    sound PRPGE_Myth_EclipseRifleHit
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_EclipseRifleHit.ogg, volume = 1.0, distanceMax = 40, }
+    }
+
+    sound PRPGE_Myth_InfernoShoot
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_InfernoShoot.ogg, volume = 1.0, distanceMax = 1000, }
+    }
+
+    sound PRPGE_Myth_InfernoHit
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_InfernoHit.ogg, volume = 1.0, distanceMax = 40, }
+    }
+
+    sound PRPGE_Myth_PhantomShoot
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_PhantomShoot.ogg, volume = 1.0, distanceMax = 60, }
+    }
+
+    sound PRPGE_Myth_PhantomHit
+    {
+        category = Item,
+        maxInstancesPerEmitter = 4,
+        clip { file = media/sound/PRPGE_Myth_PhantomHit.ogg, volume = 1.0, distanceMax = 40, }
+    }
+}

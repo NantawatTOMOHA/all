@@ -1,0 +1,846 @@
+module Base
+{
+    /* Survivor PDA 1.0.12: the Mythic weapons and gear (tools/parts_1_0_12/mythic2_112.py; made from the game's own items). */
+    item PRPGE_MythicSoulreaver
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 2.0,
+        Icon = PRPGE_MythicSoulreaver,
+        AttachmentType = Sword,
+        BaseSpeed = 1.0,
+        BreakSound = KatanaBreak,
+        Categories = base:longblade,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        CritDmgMultiplier = 6.0,
+        CriticalChance = 55,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 8,
+        DoorHitSound = KatanaHit,
+        DropSound = KatanaDrop,
+        HitAngleMod = -30.0,
+        HitFloorSound = KatanaHit,
+        HitSound = KatanaHit,
+        ImpactSound = KatanaHit,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 0.0,
+        MaxDamage = 14.4,
+        MaxHitcount = 3,
+        MaxRange = 1.4,
+        MinAngle = 0.8,
+        MinDamage = 14.4,
+        MinRange = 0.61,
+        MinimumSwingtime = 3.0,
+        PushBackMod = 0.5,
+        RunAnim = Run_Weapon2,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Bat,
+        SwingSound = KatanaSwing,
+        Swingtime = 3.0,
+        Tags = base:ignorezombiedensity;base:hasmetal;base:fullblade;RPG:Artifacts,
+        TreeDamage = 1,
+        TwoHandWeapon = true,
+        WeaponLength = 0.4,
+        WeaponSprite = PRPGE_MythicSoulreaver,
+        Sharpness = 1.0,
+        DisplayName = [Mythic] Soulreaver Katana,
+        Tooltip = Tooltip_PRPGE_MythicSoulreaver,
+    }
+    model PRPGE_MythicSoulreaver
+    {
+        mesh = weapons/2handed/Katana,
+        texture = PRPGE_MythicSoulreaver,
+        attachment world
+        {
+            offset = 0.0155 0.2859 0.015,
+            rotate = -180.0 0.0 177.566,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.013 0.0001 0.0025,
+            rotate = -23.8537 -86.6222 -22.0887,
+        }
+    }
+    item PRPGE_MythicTitanbreaker
+    {
+        DisplayCategory = ToolWeapon,
+        ItemType = base:weapon,
+        Weight = 6.0,
+        Icon = PRPGE_MythicTitanbreaker,
+        AlwaysKnockdown = true,
+        AttachmentType = BigBlade,
+        BaseSpeed = 0.9,
+        BreakSound = SledgehammerBreak,
+        CantAttackWithLowestEndurance = true,
+        Categories = base:blunt,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        CritDmgMultiplier = 2.0,
+        DoorDamage = 40,
+        DoorHitSound = SledgehammerHit,
+        DropSound = SledgehammerDrop,
+        EnduranceMod = 4.0,
+        HitFloorSound = SledgehammerHit,
+        HitSound = SledgehammerHit,
+        IdleAnim = Idle_Weapon2,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 10.0,
+        MaxDamage = 5.1,
+        MaxHitcount = 4,
+        MaxRange = 1.35,
+        MinAngle = 0.8,
+        MinDamage = 3.4,
+        MinRange = 0.7,
+        MinimumSwingtime = 4.0,
+        PushBackMod = 1.0,
+        RequiresEquippedBothHands = true,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = false,
+        SplatNumber = 3,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.04,
+        SwingAnim = Heavy,
+        SwingSound = SledgehammerSwing,
+        Swingtime = 2.0,
+        TreeDamage = 10,
+        TwoHandWeapon = true,
+        WeaponLength = 0.65,
+        WeaponSprite = PRPGE_MythicTitanbreaker,
+        Tags = base:sledgehammer;base:hastoolhead;base:repairwithglue;base:repairwithtape;RPG:Artifacts,
+        HeadCondition = 30,
+        HeadConditionLowerChanceMultiplier = 0.0,
+        DisplayName = [Mythic] Titanbreaker Sledge,
+        Tooltip = Tooltip_PRPGE_MythicTitanbreaker,
+    }
+    model PRPGE_MythicTitanbreaker
+    {
+        mesh = weapons/2handed/SledgeHammer,
+        texture = PRPGE_MythicTitanbreaker,
+        attachment world
+        {
+            offset = -0.0274 0.297 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    item PRPGE_MythicBloodmoon
+    {
+        DisplayCategory = ToolWeapon,
+        ItemType = base:weapon,
+        Weight = 3.0,
+        Icon = PRPGE_MythicBloodmoon,
+        AttachmentType = BigWeapon,
+        BaseSpeed = 1.15,
+        BreakSound = AxeBreak,
+        Categories = base:axe,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 39,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 20.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 70,
+        DoorHitSound = AxeHit,
+        DropSound = AxeDrop,
+        HitAngleMod = -30.0,
+        HitFloorSound = AxeHit,
+        HitSound = AxeHit,
+        IdleAnim = Idle_Weapon2,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 2.0,
+        MaxDamage = 3.4,
+        MaxHitcount = 2,
+        MaxRange = 1.2,
+        MinAngle = 0.72,
+        MinDamage = 1.36,
+        MinRange = 0.61,
+        MinimumSwingtime = 3.0,
+        PushBackMod = 0.3,
+        RunAnim = Run_Weapon2,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 3,
+        SplatSize = 5,
+        SubCategory = Swinging,
+        SwingAmountBeforeImpact = 0.002,
+        SwingAnim = Bat,
+        SwingSound = AxeSwing,
+        Swingtime = 3.0,
+        TreeDamage = 70,
+        TwoHandWeapon = true,
+        WeaponLength = 0.38,
+        WeaponSprite = PRPGE_MythicBloodmoon,
+        Tags = base:choptree;base:cutplant;base:removebarricade;base:sharpenable;base:killanimal;base:repairwithtape;base:repairwithglue;base:hasmetal;RPG:Artifacts,
+        Sharpness = 1.0,
+        HeadCondition = 39,
+        HeadConditionLowerChanceMultiplier = 0.0,
+        DisplayName = [Mythic] Bloodmoon Axe,
+        Tooltip = Tooltip_PRPGE_MythicBloodmoon,
+    }
+    model PRPGE_MythicBloodmoon
+    {
+        mesh = weapons/2handed/FireAxe,
+        texture = PRPGE_MythicBloodmoon,
+        attachment world
+        {
+            offset = 0.0179 0.173 -0.007,
+            rotate = 180.0 -21.0 180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -86.0322 180.0,
+        }
+    }
+    item PRPGE_MythicStormcaller
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 2.7,
+        Icon = PRPGE_MythicStormcaller,
+        AttachmentType = Shovel,
+        BreakSound = LongSpearBreak,
+        Categories = base:spear,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        CritDmgMultiplier = 5.0,
+        CriticalChance = 20.0,
+        DamageCategory = Slash,
+        DamageMakeHole = true,
+        DoorDamage = 7,
+        DoorHitSound = LongSpearHit,
+        HitFloorSound = LongSpearHit,
+        HitSound = LongSpearHit,
+        IdleAnim = Idle_Weapon2,
+        ImpactSound = LongSpearHit,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        MaxDamage = 2.72,
+        MaxHitcount = 3,
+        MaxRange = 1.88,
+        MinAngle = 0.8,
+        MinDamage = 1.92,
+        MinRange = 0.98,
+        MinimumSwingtime = 2.0,
+        PushBackMod = 0.3,
+        RunAnim = Run_Weapon2,
+        SoundMap = SpearStab LongSpearStab,
+        SplatBloodOnNoDeath = false,
+        SplatNumber = 1,
+        SubCategory = Spear,
+        SwingAmountBeforeImpact = 0.02,
+        SwingAnim = Spear,
+        SwingSound = LongSpearSwing,
+        Swingtime = 2.0,
+        TreeDamage = 0,
+        TwoHandWeapon = true,
+        WeaponSprite = PRPGE_MythicStormcaller,
+        Tags = base:fishingspear;base:hasmetal;base:sharpenable;base:repairwithglue;base:repairwithtape;RPG:Artifacts,
+        Sharpness = 1.0,
+        HeadCondition = 30,
+        HeadConditionMax = 30,
+        HeadConditionLowerChanceMultiplier = 0.0,
+        DisplayName = [Mythic] Stormcaller Spear,
+        Tooltip = Tooltip_PRPGE_MythicStormcaller,
+    }
+    model PRPGE_MythicStormcaller
+    {
+        mesh = weapons/2handed/Spear_Forged_Hand,
+        texture = PRPGE_MythicStormcaller,
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 -88.7733 -178.5756,
+        }
+        attachment world
+        {
+            offset = -0.0117 0.2412 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+    }
+    item PRPGE_MythicDragonbreath
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 4.0,
+        Icon = PRPGE_MythicDragonbreath,
+        AimingMod = 2.0,
+        AimingPerkCritModifier = 10,
+        AimingPerkHitChanceModifier = 4,
+        AimReleaseSound = JS2000ShotgunAimRelease,
+        Aimingtime = 40,
+        AmmoBox = Base.ShotgunShellsBox,
+        AmmoType = base:shotgun_shells,
+        AngleFalloff = false,
+        AttachmentType = Rifle,
+        BreakSound = JS2000ShotgunBreak,
+        BringToBearSound = JS2000ShotgunBringToBear,
+        ClickSound = JS2000ShotgunJam,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        CritDmgMultiplier = 12.0,
+        CriticalChance = 70.0,
+        DoorDamage = 30,
+        DropSound = JS2000ShotgunDrop,
+        EjectAmmoSound = JS2000ShotgunEjectAmmo,
+        EjectAmmoStartSound = JS2000ShotgunEjectAmmoStart,
+        EjectAmmoStopSound = JS2000ShotgunEjectAmmoStop,
+        EquipSound = JS2000ShotgunEquip,
+        FireMode = Single,
+        HitChance = 65,
+        HitSound = BulletImpact,
+        ImpactSound = null,
+        InsertAmmoSound = JS2000ShotgunInsertAmmo,
+        InsertAmmoStartSound = JS2000ShotgunInsertAmmoStart,
+        InsertAmmoStopSound = JS2000ShotgunInsertAmmoStop,
+        IsAimedFirearm = true,
+        IsAimedHandWeapon = true,
+        JamGunChance = 2,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 8.0,
+        MaxAmmo = 8,
+        MaxDamage = 3.74,
+        MaxHitcount = 9,
+        MaxRange = 12.0,
+        MinSightRange = 3,
+        MaxSightRange = 8.0,
+        MinAngle = 0.9,
+        MinDamage = 2.55,
+        MinRange = 0.61,
+        ModelWeaponPart = x2Scope x2Scope scope scope,
+        ModelWeaponPart = RecoilPad RecoilPad recoilpad recoilpad,
+        MultipleHitConditionAffected = false,
+        MuzzleFlashModelKey = muzzle_flash_shotgun,
+        Projectilecount = 9,
+        ProjectileSpread = 1.0,
+        ProjectileWeightCenter = 1.0,
+        PiercingBullets = false,
+        PushBackMod = 0.8,
+        RackAfterShoot = true,
+        RackSound = JS2000ShotgunRack,
+        RangeFalloff = true,
+        Ranged = true,
+        RecoilDelay = 30,
+        Reloadtime = 25,
+        RequiresEquippedBothHands = true,
+        RunAnim = Run_Weapon2,
+        ShellFallSound = JS2000ShotgunCartridgeFall,
+        SoundGain = 2.0,
+        SoundRadius = 200,
+        SoundVolume = 200,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 5,
+        StopPower = 20.0,
+        SubCategory = Firearm,
+        SwingSound = JS2000ShotgunShoot,
+        Swingtime = 2.0,
+        TwoHandWeapon = true,
+        UnequipSound = JS2000ShotgunUnEquip,
+        UseEndurance = false,
+        WeaponReloadType = shotgun,
+        WeaponSprite = PRPGE_MythicDragonbreath,
+        Tags = base:hasmetal;base:firearm;RPG:Artifacts,
+        AlwaysKnockdown = true,
+        DisplayName = [Mythic] Dragonbreath Shotgun,
+        Tooltip = Tooltip_PRPGE_MythicDragonbreath,
+    }
+    model PRPGE_MythicDragonbreath
+    {
+        mesh = weapons/firearm/PumpAction_Shotgun,
+        texture = PRPGE_MythicDragonbreath,
+        attachment muzzle
+        {
+            offset = 0.0 0.4461 0.0262,
+            rotate = -90.0 0.0 180.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0379 0.0402,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0426 0.0499,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1776 -0.0445,
+            rotate = 10.0 0.0 0.0,
+            scale = 1.2998,
+        }
+        attachment world
+        {
+            offset = 0.0158 0.166 0.0,
+            rotate = -180.0 1.0 -180.0,
+        }
+        attachment choketube
+        {
+            offset = 0.0 0.3732 0.0254,
+            rotate = -180.0 0.0 -180.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = 0.0 0.0 0.0,
+            rotate = 180.0 0.0 180.0,
+        }
+    }
+    item PRPGE_MythicEclipseRifle
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 4.0,
+        Icon = PRPGE_MythicEclipseRifle,
+        AimingPerkCritModifier = 6,
+        AimingPerkHitChanceModifier = 4,
+        AimingPerkMinAngleModifier = 0.01,
+        AimingPerkRangeModifier = 0,
+        AimReleaseSound = MSR788AimRelease,
+        Aimingtime = 60,
+        AmmoBox = Base.308Box,
+        AmmoType = base:bullets_308,
+        AttachmentType = Rifle,
+        BreakSound = MSR788Break,
+        BringToBearSound = MSR788BringToBear,
+        ClickSound = MSR788Jam,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        CritDmgMultiplier = 8,
+        CriticalChance = 50,
+        DoorDamage = 5,
+        DropSound = MSR788Drop,
+        EjectAmmoSound = MSR788EjectAmmo,
+        EjectAmmoStartSound = MSR788EjectAmmoStart,
+        EjectAmmoStopSound = MSR788EjectAmmoStop,
+        EquipSound = MSR788Equip,
+        FireMode = Single,
+        HitChance = 50,
+        HitSound = BulletImpact,
+        IdleAnim = Idle_Weapon2,
+        ImpactSound = null,
+        InsertAmmoSound = MSR788InsertAmmo,
+        InsertAmmoStartSound = MSR788InsertAmmoStart,
+        InsertAmmoStopSound = MSR788InsertAmmoStop,
+        IsAimedFirearm = true,
+        JamGunChance = 1,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 2.0,
+        MaxAmmo = 4,
+        MaxDamage = 4.5,
+        MaxHitcount = 1,
+        MaxRange = 60,
+        MinSightRange = 2,
+        MaxSightRange = 10.0,
+        MinAngle = 0.95,
+        MinDamage = 2.7,
+        MinRange = 0.61,
+        MinimumSwingtime = 0.5,
+        ModelWeaponPart = RecoilPad RecoilPad recoilpad recoilpad,
+        ModelWeaponPart = x2Scope x2Scope scope scope,
+        ModelWeaponPart = x4Scope x4Scope scope scope,
+        ModelWeaponPart = x8Scope x8Scope scope scope,
+        MultipleHitConditionAffected = false,
+        MuzzleFlashModelKey = muzzle_flash_hunting_rifle,
+        NPCSoundBoost = 1.5,
+        PiercingBullets = true,
+        Projectilecount = 1,
+        PushBackMod = 0.3,
+        RackAfterShoot = true,
+        RackSound = MSR788Rack,
+        Ranged = true,
+        RecoilDelay = 23,
+        Reloadtime = 25,
+        RequiresEquippedBothHands = true,
+        RunAnim = Run_Weapon2,
+        ShellFallSound = MSR788CartridgeFall,
+        SoundGain = 2.0,
+        SoundRadius = 170,
+        SoundVolume = 200,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 3,
+        SplatSize = 3,
+        StopPower = 20.0,
+        SubCategory = Firearm,
+        SwingAmountBeforeImpact = 0.0,
+        SwingAnim = Rifle,
+        SwingSound = MSR788Shoot,
+        Swingtime = 0.5,
+        ToHitModifier = 1.5,
+        TwoHandWeapon = true,
+        UnequipSound = MSR788UnEquip,
+        UseEndurance = false,
+        WeaponReloadType = boltactionnomag,
+        WeaponSprite = PRPGE_MythicEclipseRifle,
+        Tags = base:hasmetal;base:firearm;RPG:Artifacts,
+        DisplayName = [Mythic] Eclipse Rifle,
+        Tooltip = Tooltip_PRPGE_MythicEclipseRifle,
+    }
+    model PRPGE_MythicEclipseRifle
+    {
+        mesh = weapons/firearm/MSR788_Rifle,
+        texture = PRPGE_MythicEclipseRifle,
+        attachment muzzle
+        {
+            offset = 0.0 0.4968 0.0308,
+            rotate = -90.0 0.0 180.0,
+        }
+        attachment bayonnet
+        {
+            offset = 0.0 0.3702 0.013,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0398 0.0491,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 0.0585 0.0535,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1501 -0.015,
+            rotate = 0.4371 0.0 0.0,
+            scale = 1.1672,
+        }
+        attachment reddot
+        {
+            offset = 0.0 -0.1676 -0.0148,
+            rotate = -180.0 0.0 -180.0,
+            scale = 1.672,
+        }
+        attachment world
+        {
+            offset = 0.012 0.15 0.0,
+            rotate = 180.0 0.0 180.0,
+        }
+    }
+    item PRPGE_MythicInferno
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 4.0,
+        Icon = PRPGE_MythicInferno,
+        AimingPerkCritModifier = 6,
+        AimingPerkHitChanceModifier = 4,
+        AimingPerkMinAngleModifier = 0.01,
+        AimingPerkRangeModifier = 0,
+        AimReleaseSound = M16AimRelease,
+        Aimingtime = 40,
+        AmmoBox = Base.556Box,
+        AmmoType = base:bullets_556,
+        AttachmentType = Rifle,
+        BreakSound = M16Break,
+        BringToBearSound = M16BringToBear,
+        ClickSound = M16Jam,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        CritDmgMultiplier = 4.0,
+        CriticalChance = 35,
+        DoorDamage = 5,
+        DropSound = M16Drop,
+        EjectAmmoSound = M16EjectAmmo,
+        EjectAmmoStartSound = M16EjectAmmoStart,
+        EjectAmmoStopSound = M16EjectAmmoStop,
+        EquipSound = M16Equip,
+        FireMode = Auto,
+        FireModePossibilities = Auto/Single,
+        CyclicRateMultiplier = 1.0,
+        HitChance = 50,
+        HitSound = BulletImpact,
+        IdleAnim = Idle_Weapon2,
+        ImpactSound = null,
+        InsertAmmoSound = M16InsertAmmo,
+        InsertAmmoStartSound = M16InsertAmmoStart,
+        InsertAmmoStopSound = M16InsertAmmoStop,
+        IsAimedFirearm = true,
+        JamGunChance = 1,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 4.0,
+        MagazineType = Base.556Clip,
+        MaxAmmo = 30,
+        MaxDamage = 2.72,
+        MaxHitcount = 2,
+        MaxRange = 30.0,
+        MinSightRange = 2,
+        MaxSightRange = 10.0,
+        MinAngle = 0.965,
+        MinDamage = 1.7,
+        MinRange = 0.61,
+        MinimumSwingtime = 0.5,
+        ModelWeaponPart = TritiumSights IronSight scope2 scope2,
+        ModelWeaponPart = Laser Laser laser laser,
+        ModelWeaponPart = RecoilPad RecoilPad recoilpad recoilpad,
+        ModelWeaponPart = RedDot RedDot reddot reddot,
+        ModelWeaponPart = x2Scope x2Scope scope2 scope2,
+        ModelWeaponPart = x4Scope x4Scope scope scope,
+        MultipleHitConditionAffected = false,
+        MuzzleFlashModelKey = muzzle_flash_assault_rifle,
+        NPCSoundBoost = 1.5,
+        PiercingBullets = true,
+        Projectilecount = 1,
+        PushBackMod = 0.3,
+        RackSound = M16Rack,
+        Ranged = true,
+        RecoilDelay = 11,
+        Reloadtime = 25,
+        RequiresEquippedBothHands = true,
+        RunAnim = Run_Weapon2,
+        ShellFallSound = M16CartridgeFall,
+        SoundGain = 2.0,
+        SoundRadius = 150,
+        SoundVolume = 35,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 3,
+        SplatSize = 3,
+        StopPower = 2.0,
+        SubCategory = Firearm,
+        SwingAmountBeforeImpact = 0.0,
+        SwingAnim = Rifle,
+        SwingSound = M16Shoot,
+        Swingtime = 0.5,
+        ToHitModifier = 1.5,
+        TwoHandWeapon = true,
+        UnequipSound = M16UnEquip,
+        UseEndurance = false,
+        WeaponReloadType = boltaction,
+        WeaponSprite = PRPGE_MythicInferno,
+        Tags = base:hasmetal;base:firearm;RPG:Artifacts,
+        DisplayName = [Mythic] Inferno Assault Rifle,
+        Tooltip = Tooltip_PRPGE_MythicInferno,
+    }
+    model PRPGE_MythicInferno
+    {
+        mesh = weapons/firearm/M16_Rifle,
+        texture = PRPGE_MythicInferno,
+        attachment muzzle
+        {
+            offset = 0.0 0.3993 0.0237,
+            rotate = -90.0 0.0 -180.0,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0132 0.0683,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment scope2
+        {
+            offset = 0.0 -0.0002 0.0678,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment recoilpad
+        {
+            offset = 0.0 -0.1536 -0.0036,
+            rotate = 0.0 0.0 0.0,
+            scale = 1.035,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.0166 0.0552,
+            rotate = 180.0 0.0 -180.0,
+            scale = 1.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.234 0.002,
+            rotate = 180.0 0.0 180.0,
+        }
+        attachment world
+        {
+            offset = 0.02 0.13 0.0,
+            rotate = 180.0 0.0 180.0,
+        }
+    }
+    item PRPGE_MythicPhantom
+    {
+        DisplayCategory = Weapon,
+        ItemType = base:weapon,
+        Weight = 1.5,
+        Icon = PRPGE_MythicPhantom,
+        AimingPerkCritModifier = 6,
+        AimingPerkHitChanceModifier = 4,
+        AimingPerkMinAngleModifier = 0.05,
+        AimingPerkRangeModifier = 0,
+        AimReleaseSound = M9AimRelease,
+        Aimingtime = 25,
+        AmmoBox = Base.Bullets9mmBox,
+        AmmoType = base:bullets_9mm,
+        AttachmentType = Holster,
+        BreakSound = M9Break,
+        BringToBearSound = M9BringToBear,
+        ClickSound = M9Jam,
+        ClipSize = 15,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        CritDmgMultiplier = 4.0,
+        CriticalChance = 35,
+        DoorDamage = 5,
+        DropSound = M9Drop,
+        EjectAmmoSound = M9EjectAmmo,
+        EjectAmmoStartSound = M9EjectAmmoStart,
+        EjectAmmoStopSound = M9EjectAmmoStop,
+        EquipSound = M9Equip,
+        HitChance = 50,
+        HitSound = BulletImpact,
+        ImpactSound = null,
+        InsertAmmoSound = M9InsertAmmo,
+        InsertAmmoStartSound = M9InsertAmmoStart,
+        InsertAmmoStopSound = M9InsertAmmoStop,
+        IsAimedFirearm = true,
+        JamGunChance = 1,
+        KnockBackOnNoDeath = true,
+        KnockdownMod = 2.0,
+        MagazineType = Base.9mmClip,
+        MaxAmmo = 15,
+        MaxDamage = 1.6,
+        MaxHitcount = 1,
+        MaxRange = 15.0,
+        MinSightRange = 2,
+        MaxSightRange = 6.0,
+        MinAngle = 0.95,
+        MinDamage = 0.96,
+        MinRange = 0.61,
+        MinimumSwingtime = 0.5,
+        ModelWeaponPart = GunLight GunLight gunlight gunlight,
+        ModelWeaponPart = Laser Laser laser laser,
+        MultipleHitConditionAffected = false,
+        MuzzleFlashModelKey = muzzle_flash_handgun,
+        NPCSoundBoost = 1.5,
+        Projectilecount = 1,
+        PushBackMod = 0.3,
+        RackSound = M9Rack,
+        Ranged = true,
+        RecoilDelay = 12,
+        Reloadtime = 30,
+        RunAnim = Run_Weapon2,
+        ShellFallSound = M9CartridgeFall,
+        SoundGain = 1.5,
+        SoundRadius = 25,
+        SoundVolume = 8,
+        SplatBloodOnNoDeath = true,
+        SplatNumber = 3,
+        SplatSize = 3,
+        StopPower = 5.0,
+        SubCategory = Firearm,
+        SwingAmountBeforeImpact = 0.0,
+        SwingAnim = Handgun,
+        SwingSound = PRPGE_Myth_PhantomShoot,
+        Swingtime = 0.5,
+        ToHitModifier = 1.5,
+        UnequipSound = M9UnEquip,
+        UseEndurance = false,
+        WeaponReloadType = handgun,
+        WeaponSprite = PRPGE_MythicPhantom,
+        Tags = base:hasmetal;base:firearm;RPG:Artifacts,
+        DisplayName = [Mythic] Phantom Pistol,
+        Tooltip = Tooltip_PRPGE_MythicPhantom,
+    }
+    model PRPGE_MythicPhantom
+    {
+        mesh = weapons/firearm/M9_Pistol,
+        texture = PRPGE_MythicPhantom,
+        attachment muzzle
+        {
+            offset = 0.0 0.1443 -0.0279,
+            rotate = -90.0 0.0 0.0,
+        }
+        attachment reddot
+        {
+            offset = 0.0 0.044 -0.04,
+            rotate = 1.0 1.0 1.0,
+            scale = 0.85,
+        }
+        attachment gunlight
+        {
+            offset = 0.0 0.0973 0.0048,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.6699,
+        }
+        attachment scope
+        {
+            offset = 0.0 0.0503 -0.0458,
+            rotate = 180.0 0.0 -180.0,
+        }
+        attachment laser
+        {
+            offset = 0.0 0.0915 -0.0053,
+            rotate = 0.0 0.0 0.0,
+            scale = 0.875,
+        }
+        attachment world
+        {
+            offset = -0.009 0.062 0.0,
+            rotate = 0.0 0.0 0.0,
+        }
+        attachment Bip01_Prop2
+        {
+            offset = -0.0338 0.0424 0.0,
+            rotate = 90.0008 1.1964 -90.0396,
+        }
+    }
+    item PRPGE_MythicLeviathan
+    {
+        DisplayCategory = Bag,
+        ItemType = base:container,
+        Weight = 0.5,
+        Icon = PRPGE_MythicLeviathan,
+        AttachmentReplacement = Bag,
+        BloodLocation = Bag,
+        CanBeEquipped = base:back,
+        CanHaveHoles = false,
+        Capacity = 50,
+        CloseSound = CloseBag,
+        ClothingItem = PRPGE_MythicLeviathan,
+        EquipSound = EquipBackpackLarge,
+        OpenSound = OpenBag,
+        PutInSound = PutItemInBag,
+        ReplaceInPrimaryHand = Bag_ALICEpack_Army_RHand holdingbagright,
+        ReplaceInSecondHand = Bag_ALICEpack_Army_LHand holdingbagleft,
+        RunSpeedModifier = 1.0,
+        WeightReduction = 95,
+        WorldStaticModel = PRPGE_MythicLeviathan_Ground,
+        AttachmentsProvided = BedrollBottomALICE,
+        Tags = base:ignorezombiedensity;base:isfirefuel;base:isfiretinder;RPG:Artifacts,
+        DisplayName = [Mythic] Leviathan Pack,
+        Tooltip = Tooltip_PRPGE_MythicLeviathan,
+    }
+    model PRPGE_MythicLeviathan_Ground
+    {
+        mesh = WorldItems/Clothing/ALICE_Pack_Ground,
+        texture = PRPGE_MythicLeviathan,
+        scale = 0.4,
+    }
+    item PRPGE_MythicWindrunner
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        Icon = PRPGE_MythicWindrunner,
+        BiteDefense = 100,
+        BloodLocation = Shoes,
+        BodyLocation = base:shoes,
+        BreakSound = ZombieRipClothing,
+        ClothingItem = PRPGE_MythicWindrunner,
+        ConditionLowerChanceOneIn = 1000000,
+        ConditionMax = 30,
+        Insulation = 1.0,
+        RemoveOnBroken = false,
+        RunSpeedModifier = 1.25,
+        ScratchDefense = 100,
+        StompPower = 2.5,
+        WaterResistance = 0.8,
+        WindResistance = 1.0,
+        WorldStaticModel = PRPGE_MythicWindrunner_Ground,
+        DisplayName = [Mythic] Windrunner Boots,
+        Tooltip = Tooltip_PRPGE_MythicWindrunner,
+    }
+    model PRPGE_MythicWindrunner_Ground
+    {
+        mesh = WorldItems/Clothing/Boots_Ground,
+        texture = PRPGE_MythicWindrunner,
+        scale = 0.33,
+    }
+}

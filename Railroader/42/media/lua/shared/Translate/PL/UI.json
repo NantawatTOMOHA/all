@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "Kolejarz",
+    "UI_prof_RailroaderDesc": "Umie uruchomić i prowadzić każdą lokomotywę bez czytania instrukcji. Lepiej radzi sobie z zimnym rozruchem.",
+    "UI_trait_RRRailroader": "Maszynista",
+    "UI_trait_RRRailroader_Desc": "Uprawniony do każdej lokomotywy bez czytania instrukcji.<br>Zimny diesel częściej zaskakuje, a nieudany rozruch zużywa o połowę mniej akumulatora.",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "Głośność lokomotywy. Na te dźwięki nie działają ustawienia dźwięku gry. Suwak diesla działa dodatkowo do pierwszego.",
+    "UI_RR_Opt_Master": "Lokomotywa: wszystkie dźwięki",
+    "UI_RR_Opt_Diesel": "Lokomotywa: silnik diesla"
+}

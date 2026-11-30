@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+    <m_Name>ALifeRopeHangCodex</m_Name>
+    <m_AnimName>ALifeCodex_RappelSlide</m_AnimName>
+    <m_DeferredBoneName></m_DeferredBoneName>
+    <m_ConditionPriority>140</m_ConditionPriority>
+    <m_Looped>true</m_Looped>
+    <m_BlendTime>0.20</m_BlendTime>
+    <m_BlendOutTime>0.20</m_BlendOutTime>
+    <m_SpeedScale>1.00</m_SpeedScale>
+    <m_Conditions>
+        <m_Name>ALifeActor</m_Name>
+        <m_Type>BOOL</m_Type>
+        <m_Value>true</m_Value>
+    </m_Conditions>
+    <m_Conditions>
+        <m_Name>ALifeRappel</m_Name>
+        <m_Type>BOOL</m_Type>
+        <m_Value>true</m_Value>
+    </m_Conditions>
+    <m_Conditions>
+        <m_Name>ALifeRappelPhase</m_Name>
+        <m_Type>STRING</m_Type>
+        <m_Value>slide</m_Value>
+    </m_Conditions>
+    <m_Conditions>
+        <m_Name>ALifeRappelCodex</m_Name>
+        <m_Type>BOOL</m_Type>
+        <m_Value>true</m_Value>
+    </m_Conditions>
+</animNode>

@@ -1,0 +1,39 @@
+module Base
+{
+    sound RPG_BoxTick
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_BoxTick.ogg, volume = 0.4, }
+    }
+    sound RPG_BoxStart
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_BoxStart.ogg, volume = 0.55, }
+    }
+    sound RPG_BoxCommon
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_BoxCommon.ogg, volume = 0.6, }
+    }
+    sound RPG_BoxRare
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_BoxRare.ogg, volume = 0.7, }
+    }
+    sound RPG_BoxLegendary
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_BoxLegendary.ogg, volume = 0.8, }
+    }
+    sound RPG_BoxMythic
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_BoxMythic.ogg, volume = 0.88, }
+    }
+}

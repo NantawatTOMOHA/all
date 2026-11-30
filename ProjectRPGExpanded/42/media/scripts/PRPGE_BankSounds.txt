@@ -1,0 +1,41 @@
+module Base
+{
+    /* Survivor PDA 1.0.9: the SURVIVOR.NET BANK and its slot machine. */
+    sound PRPGE_PDA_BankCoin
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_BankCoin.ogg, volume = 0.7, }
+    }
+    sound PRPGE_PDA_SlotSpin
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_SlotSpin.ogg, volume = 0.55, }
+    }
+    /* 1.0.11: the Wheel of Fortune turning (a loop, stopped when the wheel lands) */
+    sound PRPGE_PDA_WheelLoop
+    {
+        category = UI,
+        loop = true,
+        clip { file = media/sound/PRPGE_PDA_SlotSpin.ogg, volume = 0.38, }
+    }
+    sound PRPGE_PDA_SlotStop
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_SlotStop.ogg, volume = 0.6, }
+    }
+    sound PRPGE_PDA_SlotWin
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_SlotWin.ogg, volume = 0.49, }
+    }
+    sound PRPGE_PDA_SlotJackpot
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_SlotJackpot.ogg, volume = 0.52, }
+    }
+}

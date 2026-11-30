@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>JimmyBedAsleep</m_Name>
+	<m_AnimName>Bob_Asleep</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="ce040581-4ff1-5a15-83da-225063d2bb20">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>JimmyBedAsleep</m_Value>
+	</m_Conditions>
+	<m_Transitions>
+		<m_Target>JimmyBedAwake</m_Target>
+		<m_AnimName>Bob_AsleepToAwake</m_AnimName>
+	</m_Transitions>
+	<m_Events x_name="6920b653-a557-5850-b7bf-7c0b59e79352">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>hideEquippedHandL</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="07dca8cb-e8bf-5975-9bed-9a05d8cbbacf">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>hideEquippedHandR</m_ParameterValue>
+	</m_Events>
+</animNode>

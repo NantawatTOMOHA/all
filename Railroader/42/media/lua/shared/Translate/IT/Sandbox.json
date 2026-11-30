@@ -1,0 +1,5 @@
+{
+    "Sandbox_Railroader": "Railroader",
+    "Sandbox_Railroader_DieselConsumption": "Consumo di gasolio",
+    "Sandbox_Railroader_DieselConsumption_tooltip": "Quanto velocemente il motore diesel di una locomotiva consuma carburante, al minimo e sotto carico. 1.0 è normale, 0.5 la metà, 2.0 il doppio, 0 significa che il serbatoio non si svuota mai."
+}

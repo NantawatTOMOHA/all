@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "铁路工人",
+    "UI_prof_RailroaderDesc": "无需阅读手册即可起动并驾驶任何机车。冷机起动更容易成功。",
+    "UI_trait_RRRailroader": "机车司机",
+    "UI_trait_RRRailroader_Desc": "无需阅读手册即具备驾驶任何机车的资格。<br>冷态柴油机更容易着车，起动失败只消耗一半的电池电量。",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "机车音量。这些声音不受游戏自身音频设置的影响。柴油机滑块在第一个滑块的基础上叠加生效。",
+    "UI_RR_Opt_Master": "机车：全部声音",
+    "UI_RR_Opt_Diesel": "机车：柴油机"
+}

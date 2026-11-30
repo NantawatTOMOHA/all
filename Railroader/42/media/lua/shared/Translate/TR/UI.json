@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "Demiryolcu",
+    "UI_prof_RailroaderDesc": "Kılavuzunu okumadan her lokomotifi çalıştırıp sürebilir. Soğuk çalıştırmada daha başarılıdır.",
+    "UI_trait_RRRailroader": "Lokomotif Makinisti",
+    "UI_trait_RRRailroader_Desc": "Kılavuzunu okumadan her lokomotifi kullanmaya yetkilidir.<br>Soğuk bir dizel daha sık çalışır ve başarısız bir çalıştırma denemesi aküden yarı yarıya daha az yer.",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "Lokomotif ses düzeyi. Bu sesler oyunun kendi Ses ayarlarından etkilenmez. Dizel kaydırıcısı birincinin üzerine uygulanır.",
+    "UI_RR_Opt_Master": "Lokomotif: tüm sesler",
+    "UI_RR_Opt_Diesel": "Lokomotif: dizel motor"
+}

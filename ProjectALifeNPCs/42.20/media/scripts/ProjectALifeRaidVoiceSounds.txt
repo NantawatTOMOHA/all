@@ -1,0 +1,31 @@
+module Base
+{
+    sound PALRaidVoice1
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_raid_voice/pal_raid_voice_1.ogg, distanceMin = 40, distanceMax = 140, volume = 2.5, }
+    }
+    sound PALRaidVoice2
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_raid_voice/pal_raid_voice_2.ogg, distanceMin = 40, distanceMax = 140, volume = 2.5, }
+    }
+    sound PALRaidVoice3
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_raid_voice/pal_raid_voice_3.ogg, distanceMin = 40, distanceMax = 140, volume = 2.5, }
+    }
+    sound PALRaidVoice5
+    {
+        category = Meta,
+        loop = false,
+        is3D = true,
+        clip { file = media/sound/project_alife_raid_voice/pal_raid_voice_5.ogg, distanceMin = 40, distanceMax = 140, volume = 2.5, }
+    }
+}

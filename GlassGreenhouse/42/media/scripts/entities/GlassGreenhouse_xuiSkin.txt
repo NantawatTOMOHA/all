@@ -1,0 +1,36 @@
+module Base
+{
+    xuiSkin default
+    {
+        entity ES_GlassGreenhouseWall
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = Glass Greenhouse Wall,
+            Icon = Build_GlassGreenhouseWall,
+        }
+        entity ES_GlassGreenhouseDoor
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = Glass Greenhouse Door,
+            Icon = Build_GlassGreenhouseDoor,
+        }
+        entity ES_GlassGreenhouseDoubleDoorLeft
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseDoubleDoorLeft,
+            Icon = Build_GlassGreenhouseDoubleDoor,
+        }
+        entity ES_GlassGreenhouseDoubleDoorRight
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseDoubleDoorRight,
+            Icon = Build_GlassGreenhouseDoubleDoor,
+        }
+        entity ES_GlassGreenhouseRoof
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = Glass Greenhouse Roof,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+    }
+}

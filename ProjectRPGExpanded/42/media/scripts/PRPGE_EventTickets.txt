@@ -1,0 +1,74 @@
+module Base
+{
+    /* Survivor PDA 1.0.12: the EVENT TICKETS. Right-click > Activate starts their event for the whole server (server/PRPGE_DropEventsServer.lua). */
+    item PRPGE_TicketXP
+    {
+        DisplayName = XP Event Ticket,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_TicketXP,
+        WorldStaticModel = PRPGE_TicketXP_Ground,
+        Tooltip = Tooltip_PRPGE_TicketXP,
+    }
+    item PRPGE_TicketBox
+    {
+        DisplayName = Box Event Ticket,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_TicketBox,
+        WorldStaticModel = PRPGE_TicketBox_Ground,
+        Tooltip = Tooltip_PRPGE_TicketBox,
+    }
+    item PRPGE_TicketBlood
+    {
+        DisplayName = Blood Event Ticket,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_TicketBlood,
+        WorldStaticModel = PRPGE_TicketBlood_Ground,
+        Tooltip = Tooltip_PRPGE_TicketBlood,
+    }
+    item PRPGE_TicketSoul
+    {
+        DisplayName = Soul Event Ticket,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_TicketSoul,
+        WorldStaticModel = PRPGE_TicketSoul_Ground,
+        Tooltip = Tooltip_PRPGE_TicketSoul,
+    }
+    item PRPGE_TicketMoney
+    {
+        DisplayName = Money Event Ticket,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_TicketMoney,
+        WorldStaticModel = PRPGE_TicketMoney_Ground,
+        Tooltip = Tooltip_PRPGE_TicketMoney,
+    }
+    item PRPGE_TicketMarrow
+    {
+        DisplayName = Evil Marrow Event Ticket,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_TicketMarrow,
+        WorldStaticModel = PRPGE_TicketMarrow_Ground,
+        Tooltip = Tooltip_PRPGE_TicketMarrow,
+    }
+    item PRPGE_TicketBile
+    {
+        DisplayName = Evil Bile Event Ticket,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_TicketBile,
+        WorldStaticModel = PRPGE_TicketBile_Ground,
+        Tooltip = Tooltip_PRPGE_TicketBile,
+    }
+}

@@ -1,0 +1,28 @@
+module Base
+{
+    /* Project RPG Expanded v0.10.55: build a new Survivor PDA (immersive PDA mode).
+       The survivor's progress is saved on the survivor, not on the device: any PDA
+       works, a new one continues exactly where the old one was.
+       v0.10.56: anyone can build it (no skill, no book, any profession): 3 electronics
+       scrap and one charged battery, with any screwdriver (kept). The battery is fitted
+       inside: the new PDA starts with its charge. */
+    craftRecipe PRPGE_MakeSurvivorPDA
+    {
+        timedAction = MakingElectrical,
+        time = 120,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        OnCreate = PRPGE_Recipes.OnCreatePDA,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 3 [Base.ElectronicsScrap],
+            item 1 [Base.Battery] flags[NotEmpty;ItemCount] mode:destroy,
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 Base.PRPGE_SurvivorPDA,
+        }
+    }
+}

@@ -1,0 +1,5 @@
+{
+    "Sandbox_GlassGreenhouse": "Greenhouse",
+    "Sandbox_GlassGreenhouse_GrowthSpeed": "Growth speed under glass",
+    "Sandbox_GlassGreenhouse_GrowthSpeed_tooltip": "How many times faster crops grow under the greenhouse's glass roof. 1 = as outside, 2 = twice as fast, 0.5 = half as fast."
+}

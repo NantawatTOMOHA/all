@@ -1,0 +1,5 @@
+{
+    "Sandbox_Railroader": "Railroader",
+    "Sandbox_Railroader_DieselConsumption": "柴油消耗",
+    "Sandbox_Railroader_DieselConsumption_tooltip": "机车柴油机在怠速和负载时的耗油速度。1.0 为正常，0.5 为一半，2.0 为两倍，0 表示油箱永不耗尽。"
+}

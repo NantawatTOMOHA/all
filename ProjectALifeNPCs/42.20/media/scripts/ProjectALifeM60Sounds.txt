@@ -1,0 +1,14 @@
+module Base
+{
+    sound ALifeM60Shot
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            event = Weapon/Firearm/M16/Shoot,
+            distanceMax = 1000,
+            pitch = 0.5,
+        }
+    }
+}

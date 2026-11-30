@@ -1,0 +1,8 @@
+name=Real Greenhouse
+id=GlassGreenhouse
+description=Build a real glass greenhouse in its own build tab: three kinds of glass walls, glass and wooden doors, flat and sloped glass roofs placed from the ground, paint in 15 colours, garden bed borders and raised planters. Crops under the glass survive winter and the Kill Inside Crops option; they still need watering. Project Viewpoint is optional; with it the parts are drawn in 3D. The air under the glass is warmer than outside: +17 C on a sunny day, +5 overcast, +2 at night.
+poster=poster.png
+modversion=0.8.1
+versionMin=42.21
+tiledef=glassgreenhouse_01 6891
+pack=glassgreenhouse_01

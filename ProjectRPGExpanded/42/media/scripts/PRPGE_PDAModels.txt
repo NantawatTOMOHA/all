@@ -1,0 +1,29 @@
+module Base
+{
+    /* Project RPG Expanded: hand-held PDA shown while the skill tree is open. */
+    /* Reading pose: held like the folded world map (left hand). */
+    model PRPGE_PDA_Read
+    {
+        mesh = WorldItems/PRPGE_PDA_Read,
+        texture = WorldItems/PRPGE_PDA_Hand,
+    }
+    /* Device pose: held like the one-handed walkie-talkie (right hand). */
+    model PRPGE_PDA_Hand
+    {
+        mesh = WorldItems/PRPGE_PDA_Hand,
+        texture = WorldItems/PRPGE_PDA_Hand,
+    }
+    /* v0.10.69: the Survivor PDA item in the hand (vanilla umbrella hold): upright like the vanilla
+       walkie-talkie (grip at the origin, antenna up along +y), the screen on both faces. */
+    model PRPGE_PDA_Held
+    {
+        mesh = WorldItems/PRPGE_PDA_Held,
+        texture = WorldItems/PRPGE_PDA_Hand,
+    }
+    /* v0.10.69: on the ground it lies flat, screen up. */
+    model PRPGE_PDA_Ground
+    {
+        mesh = WorldItems/PRPGE_PDA_Ground,
+        texture = WorldItems/PRPGE_PDA_Hand,
+    }
+}

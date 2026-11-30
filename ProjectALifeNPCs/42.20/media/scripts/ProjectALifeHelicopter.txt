@@ -1,0 +1,408 @@
+module Base
+{
+    model ALifeHeliBody
+    {
+        mesh = vehicles/ALifeHeli_Body,
+        texture = Vehicles/ALifeHeli_Atlas,
+        shader = vehicle,
+        static = true,
+        scale = 1.0,
+    }
+    model ALifeHeliMarkings
+    {
+        mesh = vehicles/ALifeHeli_Markings,
+        texture = Vehicles/ALifeHeli_Atlas,
+        shader = vehicle,
+        static = true,
+        scale = 1.0,
+    }
+    model ALifeHeliGlass
+    {
+        mesh = vehicles/ALifeHeli_Glass,
+        texture = Vehicles/ALifeHeli_Atlas,
+        shader = ALifeHeli_glass,
+        static = true,
+        scale = 1.0,
+    }
+    model ALifeHeliMainRotor
+    {
+        mesh = vehicles/ALifeHeli_MainRotor,
+        texture = Vehicles/ALifeHeli_Atlas,
+        shader = vehicle,
+        static = false,
+        scale = 1.0,
+    }
+    model ALifeHeliTailRotor
+    {
+        mesh = vehicles/ALifeHeli_TailRotor,
+        texture = Vehicles/ALifeHeli_Atlas,
+        shader = vehicle,
+        static = false,
+        scale = 1.0,
+    }
+    model ALifeHeliMainBlur
+    {
+        mesh = vehicles/ALifeHeli_MainBlur,
+        texture = Vehicles/ALifeHeli_Atlas,
+        shader = vehicle,
+        static = false,
+        scale = 1.0,
+    }
+    model ALifeHeliTailBlur
+    {
+        mesh = vehicles/ALifeHeli_TailBlur,
+        texture = Vehicles/ALifeHeli_Atlas,
+        shader = vehicle,
+        static = false,
+        scale = 1.0,
+    }
+    model ALifeHeliDoorLeft { mesh = vehicles/ALifeHeli_DoorLeft, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeHeliDoorRight { mesh = vehicles/ALifeHeli_DoorRight, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeHeliPilotDoorLeft { mesh = vehicles/ALifeHeli_PilotDoorLeft, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeHeliPilotDoorRight { mesh = vehicles/ALifeHeli_PilotDoorRight, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeHeliInteriorFront { mesh = vehicles/ALifeHeli_InteriorFront, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeHeliInteriorRear { mesh = vehicles/ALifeHeli_InteriorRear, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeHeliDashboard { mesh = vehicles/ALifeHeli_Dashboard, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeHeliGlassDoorLeft { mesh = vehicles/ALifeHeli_GlassDoorLeft, texture = Vehicles/ALifeHeli_Atlas, shader = ALifeHeli_glass, static = false, scale = 1, }
+    model ALifeHeliGlassDoorRight { mesh = vehicles/ALifeHeli_GlassDoorRight, texture = Vehicles/ALifeHeli_Atlas, shader = ALifeHeli_glass, static = false, scale = 1, }
+    model ALifeHeliGlassPilotDoorLeft { mesh = vehicles/ALifeHeli_GlassPilotDoorLeft, texture = Vehicles/ALifeHeli_Atlas, shader = ALifeHeli_glass, static = false, scale = 1, }
+    model ALifeHeliGlassPilotDoorRight { mesh = vehicles/ALifeHeli_GlassPilotDoorRight, texture = Vehicles/ALifeHeli_Atlas, shader = ALifeHeli_glass, static = false, scale = 1, }
+    model ALifeHeliRopes { mesh = vehicles/ALifeHeli_Ropes, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeHeliSkidHandholds { mesh = vehicles/ALifeHeli_SkidHandholds, texture = Vehicles/ALifeHeli_Atlas, shader = vehicle, static = true, scale = 1, }
+
+    vehicle ALifeHeli
+    {
+        neverSpawnKey = true,
+        notKillCrops = true,
+        mechanicType = 2,
+        engineRepairLevel = 5,
+        playerDamageProtection = 1.0,
+        engineRPMType = van,
+        model
+        {
+            file = ALifeHeliBody,
+            scale = 1.0,
+            offset = 0.0 0.52 0.0,
+        }
+        skin { texture = Vehicles/ALifeHeli_Skin, }
+        textureShadow = Vehicles/ALifeHeli_Clear,
+        textureMask = Vehicles/ALifeHeli_Mask,
+        textureLights = Vehicles/ALifeHeli_Clear,
+        textureDamage1Overlay = Vehicles/ALifeHeli_Clear,
+        textureDamage2Overlay = Vehicles/ALifeHeli_Clear,
+        textureDamage1Shell = Vehicles/ALifeHeli_Clear,
+        textureDamage2Shell = Vehicles/ALifeHeli_Clear,
+        textureRust = Vehicles/ALifeHeli_Clear,
+        extents = 2.6 40 10.0,
+        physicsChassisShape = 2.35 2.2 6.4,
+        useChassisPhysicsCollision = false,
+        centerOfMassOffset = 0 0 -1.2,
+        shadowExtents = 3.4 14.8,
+        shadowOffset = 0 -3.1,
+        physics box { extents = 2.25 2.15 6.1, offset = 0 .6 1.2, rotate = 0 0 0, }
+        physics box { extents = .65 .7 6.8, offset = 0 .8 -5.45, rotate = 0 0 0, }
+        physics box { extents = .2 1.65 1.2, offset = 0 1.55 -8.6, rotate = 0 0 0, }
+        physics box { extents = .16 .2 4.0, offset = 1.12 -.82 .55, rotate = 0 0 0, }
+        physics box { extents = .16 .2 4.0, offset = -1.12 -.82 .55, rotate = 0 0 0, }
+        mass = 4800,
+        engineForce = 0,
+        engineQuality = 90,
+        engineLoudness = 220,
+        maxSpeed = 90,
+        brakingForce = 0,
+        stoppingMovementForce = 0,
+        steeringClamp = 0,
+        steeringIncrement = 0,
+        rollInfluence = 0,
+        suspensionStiffness = 0,
+        suspensionCompression = 0,
+        suspensionDamping = 0,
+        suspensionRestLength = 0,
+        maxSuspensionTravelCm = 0,
+        wheelFriction = 0,
+        frontEndHealth = 180,
+        rearEndHealth = 140,
+        seats = 8,
+        isSmallVehicle = false,
+        wheel FrontLeft { front = true, offset = 1.12 -.82 1.65, radius = .10, width = .12, }
+        wheel FrontRight { front = true, offset = -1.12 -.82 1.65, radius = .10, width = .12, }
+        wheel RearLeft { front = false, offset = 1.12 -.82 -1.15, radius = .10, width = .10, }
+        wheel RearRight { front = false, offset = -1.12 -.82 -1.15, radius = .10, width = .10, }
+        template = PassengerSeat4,
+        template = Seat/part/SeatFrontLeft,
+        template = Seat/part/SeatFrontRight,
+        template = Seat/part/SeatRearLeft,
+        template = Seat/part/SeatRearRight,
+        template = Battery,
+        template = Engine,
+        template = GasTank,
+        template = Windshield/part/Windshield,
+        template = Door/part/DoorFrontLeft,
+        template = Door/part/DoorFrontRight,
+        template = Door/part/DoorRearLeft,
+        template = Door/part/DoorRearRight,
+        template = Window/part/WindowFrontLeft,
+        template = Window/part/WindowFrontRight,
+        template = Window/part/WindowRearLeft,
+        template = Window/part/WindowRearRight,
+        passenger FrontLeft
+        {
+            area = SeatFrontLeft,
+            door = DoorFrontLeft,
+            showPassenger = true,
+            position inside { offset = 0.600 0.450 2.580, rotate = 0 0 0, }
+            position outside { offset = 1.62 -.97 2.75, rotate = 0 0 0, area = SeatFrontLeft, }
+        }
+        passenger FrontRight
+        {
+            area = SeatFrontRight,
+            door = DoorFrontRight,
+            showPassenger = true,
+            position inside { offset = -0.600 0.450 2.580, rotate = 0 0 0, }
+            position outside { offset = -1.62 -.97 2.75, rotate = 0 0 0, area = SeatFrontRight, }
+        }
+        passenger RearLeft
+        {
+            area = SeatRearLeft,
+            door = DoorRearLeft,
+            showPassenger = true,
+            position inside { offset = 0.660 0.450 1.400, rotate = 0 180 0, }
+            position outside { offset = 1.62 -.97 .1, rotate = 0 0 0, area = SeatRearLeft, }
+        }
+        passenger RearRight
+        {
+            area = SeatRearRight,
+            door = DoorRearRight,
+            showPassenger = true,
+            position inside { offset = -0.660 0.450 1.400, rotate = 0 180 0, }
+            position outside { offset = -1.62 -.97 .1, rotate = 0 0 0, area = SeatRearRight, }
+        }
+        area SeatFrontLeft { xywh = 1.80 2.75 .6 1.3, }
+        area SeatFrontRight { xywh = -1.80 2.75 .6 1.3, }
+        area SeatRearLeft { xywh = 1.80 .1 .6 1.9, }
+        area SeatRearRight { xywh = -1.80 .1 .6 1.9, }
+        area Engine { xywh = 1.9 -2.9 1 1.1, }
+        area GasTank { xywh = -1.9 -1.85 1 1.1, }
+        sound
+        {
+            engine = ALifeHeli_Rotor,
+            engineStart = ALifeHeli_Rotor,
+            engineTurnOff = ALifeHeli_Rotor,
+        }
+        part GasTank
+        {
+            container { capacity = 220, conditionAffectsCapacity = true, contentType = Gasoline, }
+        }
+        part PassengerCompartment
+        {
+            category = nodisplay,
+            lua { update = Vehicles.Update.PassengerCompartment, }
+        }
+        part ALifeHeliMainRotor
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliMainRotor, offset = 0.00000 2.82238 0.00000, scale = 1, }
+            anim Start { anim = UH1MainRotorStart, rate = 1.0, loop = false, animate = true, }
+            anim Stop { anim = UH1MainRotorStop, rate = 1.5, loop = false, animate = true, }
+            anim Park { anim = UH1MainRotorPark, rate = 1.0, loop = false, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+        }
+        part ALifeHeliTailRotor
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliTailRotor, offset = 0.54375 2.11363 -8.99906, scale = 1, }
+            anim Start { anim = UH1TailRotorStart, rate = 1.0, loop = false, animate = true, }
+            anim Stop { anim = UH1TailRotorStop, rate = 1.5, loop = false, animate = true, }
+            anim Park { anim = UH1TailRotorPark, rate = 1.0, loop = false, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+        }
+        part ALifeHeliMainBlur
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliMainBlur, offset = 0.00000 2.82238 0.00000, scale = 1, }
+            anim Run { anim = UH1MainBlurRun, rate = 1.0, loop = true, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliBlur, }
+        }
+        part ALifeHeliTailBlur
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliTailBlur, offset = 0.54375 2.11363 -8.99906, scale = 1, }
+            anim Run { anim = UH1TailBlurRun, rate = 1.0, loop = true, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliBlur, }
+        }
+        part DoorRearLeft
+        {
+            area = SeatRearLeft,
+            model Default { file = ALifeHeliDoorRight, offset = 1.05000 0.45000 -0.65000, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = UH1DoorRightOpen, rate = 1.0, loop = false, animate = true, }
+            anim Close { anim = UH1DoorRightClose, rate = 1.0, loop = false, animate = true, }
+            anim Opened { anim = UH1DoorRightOpened, rate = 1.0, loop = false, animate = false, }
+            anim Closed { anim = UH1DoorRightClosed, rate = 1.0, loop = false, animate = false, }
+        }
+        part DoorRearRight
+        {
+            area = SeatRearRight,
+            model Default { file = ALifeHeliDoorLeft, offset = -1.05000 0.45000 -0.65000, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = UH1DoorLeftOpen, rate = 1.0, loop = false, animate = true, }
+            anim Close { anim = UH1DoorLeftClose, rate = 1.0, loop = false, animate = true, }
+            anim Opened { anim = UH1DoorLeftOpened, rate = 1.0, loop = false, animate = false, }
+            anim Closed { anim = UH1DoorLeftClosed, rate = 1.0, loop = false, animate = false, }
+        }
+        part DoorFrontLeft
+        {
+            area = SeatFrontLeft,
+            model Default { file = ALifeHeliPilotDoorRight, offset = 1.02000 0.20000 3.25000, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = UH1PilotDoorRightOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = UH1PilotDoorRightClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = UH1PilotDoorRightOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = UH1PilotDoorRightClosed, rate = 1, loop = false, animate = false, }
+        }
+        part DoorFrontRight
+        {
+            area = SeatFrontRight,
+            model Default { file = ALifeHeliPilotDoorLeft, offset = -1.02000 0.20000 3.25000, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = UH1PilotDoorLeftOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = UH1PilotDoorLeftClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = UH1PilotDoorLeftOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = UH1PilotDoorLeftClosed, rate = 1, loop = false, animate = false, }
+        }
+        part SeatFrontLeft { area = SeatFrontLeft, }
+        part SeatFrontRight { area = SeatFrontRight, }
+        part SeatRearLeft { area = SeatRearLeft, }
+        part SeatRearRight { area = SeatRearRight, }
+        area SeatCabin1 { xywh = 1.80 .1 .6 1.9, }
+        part SeatCabin1
+        {
+            area = SeatCabin1, category = seat, itemType = Base.NormalCarSeat, specificItem = true,
+            container { capacity = 20, seat = Cabin1, test = Vehicles.ContainerAccess.Seat, }
+            lua { create = Vehicles.Create.Default, }
+        }
+        passenger Cabin1
+        {
+            area = SeatCabin1, door = DoorRearLeft, showPassenger = true, hasRoof = true,
+            position inside { offset = 0.600 0.290 -0.160, rotate = 0 -90 0, }
+            position outside { offset = 1.62 -.97 .1, rotate = 0 0 0, area = SeatCabin1, }
+            anim enter { anim = PassengerRearLeft, rate = .8, }
+            anim exit { anim = PassengerRearLeft, rate = .8, reverse = true, }
+            anim idle { anim = Passenger, }
+        }
+        area SeatCabin2 { xywh = -1.80 .1 .6 1.9, }
+        part SeatCabin2
+        {
+            area = SeatCabin2, category = seat, itemType = Base.NormalCarSeat, specificItem = true,
+            container { capacity = 20, seat = Cabin2, test = Vehicles.ContainerAccess.Seat, }
+            lua { create = Vehicles.Create.Default, }
+        }
+        passenger Cabin2
+        {
+            area = SeatCabin2, door = DoorRearRight, showPassenger = true, hasRoof = true,
+            position inside { offset = -0.600 0.290 -0.160, rotate = 0 90 0, }
+            position outside { offset = -1.62 -.97 .1, rotate = 0 0 0, area = SeatCabin2, }
+            anim enter { anim = PassengerRearRight, rate = .8, }
+            anim exit { anim = PassengerRearRight, rate = .8, reverse = true, }
+            anim idle { anim = Passenger, }
+        }
+        area SeatCabin3 { xywh = 1.80 .1 .6 1.9, }
+        part SeatCabin3
+        {
+            area = SeatCabin3, category = seat, itemType = Base.NormalCarSeat, specificItem = true,
+            container { capacity = 20, seat = Cabin3, test = Vehicles.ContainerAccess.Seat, }
+            lua { create = Vehicles.Create.Default, }
+        }
+        passenger Cabin3
+        {
+            area = SeatCabin3, door = DoorRearLeft, showPassenger = true, hasRoof = true,
+            position inside { offset = 0.600 0.270 -0.620, rotate = 0 -90 0, }
+            position outside { offset = 1.62 -.97 .1, rotate = 0 0 0, area = SeatCabin3, }
+            anim enter { anim = PassengerRearLeft, rate = .8, }
+            anim exit { anim = PassengerRearLeft, rate = .8, reverse = true, }
+            anim idle { anim = Passenger, }
+        }
+        area SeatCabin4 { xywh = -1.80 .1 .6 1.9, }
+        part SeatCabin4
+        {
+            area = SeatCabin4, category = seat, itemType = Base.NormalCarSeat, specificItem = true,
+            container { capacity = 20, seat = Cabin4, test = Vehicles.ContainerAccess.Seat, }
+            lua { create = Vehicles.Create.Default, }
+        }
+        passenger Cabin4
+        {
+            area = SeatCabin4, door = DoorRearRight, showPassenger = true, hasRoof = true,
+            position inside { offset = -0.600 0.270 -0.620, rotate = 0 90 0, }
+            position outside { offset = -1.62 -.97 .1, rotate = 0 0 0, area = SeatCabin4, }
+            anim enter { anim = PassengerRearRight, rate = .8, }
+            anim exit { anim = PassengerRearRight, rate = .8, reverse = true, }
+            anim idle { anim = Passenger, }
+        }
+        part ALifeHeliInteriorFront { category = nodisplay, model Default { file = ALifeHeliInteriorFront, offset = 0 0 0, scale = 1, } lua { init = Vehicles.Init.ALifeHeliSolid, } }
+        part ALifeHeliInteriorRear { category = nodisplay, model Default { file = ALifeHeliInteriorRear, offset = 0 0 0, scale = 1, } lua { init = Vehicles.Init.ALifeHeliSolid, } }
+        part ALifeHeliDashboard { category = nodisplay, model Default { file = ALifeHeliDashboard, offset = 0 0 0, scale = 1, } lua { init = Vehicles.Init.ALifeHeliSolid, } }
+        part ALifeHeliGlass { category = nodisplay, model Default { file = ALifeHeliGlass, offset = 0 0 0, scale = 1, } lua { init = Vehicles.Init.ALifeHeliSolid, } }
+        part ALifeHeliGlassDoorLeft
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliGlassDoorLeft, offset = -1.050000 0.450000 -0.650000, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+            anim Open { anim = UH1DoorLeftOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = UH1DoorLeftClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = UH1DoorLeftOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = UH1DoorLeftClosed, rate = 1, loop = false, animate = false, }
+        }
+        part ALifeHeliGlassDoorRight
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliGlassDoorRight, offset = 1.050000 0.450000 -0.650000, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+            anim Open { anim = UH1DoorRightOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = UH1DoorRightClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = UH1DoorRightOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = UH1DoorRightClosed, rate = 1, loop = false, animate = false, }
+        }
+        part ALifeHeliGlassPilotDoorLeft
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliGlassPilotDoorLeft, offset = -1.020000 0.200000 3.250000, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+            anim Open { anim = UH1PilotDoorLeftOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = UH1PilotDoorLeftClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = UH1PilotDoorLeftOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = UH1PilotDoorLeftClosed, rate = 1, loop = false, animate = false, }
+        }
+        part ALifeHeliGlassPilotDoorRight
+        {
+            category = nodisplay,
+            model Default { file = ALifeHeliGlassPilotDoorRight, offset = 1.020000 0.200000 3.250000, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+            anim Open { anim = UH1PilotDoorRightOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = UH1PilotDoorRightClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = UH1PilotDoorRightOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = UH1PilotDoorRightClosed, rate = 1, loop = false, animate = false, }
+        }
+        part ALifeHeliRopes { category = nodisplay, model Default { file = ALifeHeliRopes, offset = 0 0 0, scale = 1, } lua { init = Vehicles.Init.ALifeHeliBlur, } }
+        part ALifeHeliSkidHandholds { category = nodisplay, model Default { file = ALifeHeliSkidHandholds, offset = 0 0 0, scale = 1, } lua { init = Vehicles.Init.ALifeHeliSolid, } }
+    }
+}

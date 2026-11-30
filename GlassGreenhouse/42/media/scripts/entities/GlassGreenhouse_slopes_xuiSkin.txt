@@ -1,0 +1,180 @@
+module Base
+{
+    xuiSkin default
+    {
+        entity ES_GlassGreenhouseRoofSlope1
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofSlope1,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofCap1
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofCap1,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofGable1
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofGable1,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofRectangle1
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofRectangle1,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofWoodGable1
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofWoodGable1,
+            Icon = Build_GlassGreenhouseWoodGable,
+        }
+        entity ES_GlassGreenhouseRoofWoodRectangle1
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofWoodRectangle1,
+            Icon = Build_GlassGreenhouseWoodGable,
+        }
+        entity ES_GlassGreenhouseRoofVent1
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofVent1,
+            Icon = Build_GlassGreenhouseRoofVent,
+        }
+        entity ES_GlassGreenhouseRoofSlope2
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofSlope2,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofCap2
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofCap2,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofGable2
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofGable2,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofRectangle2
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofRectangle2,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofWoodGable2
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofWoodGable2,
+            Icon = Build_GlassGreenhouseWoodGable,
+        }
+        entity ES_GlassGreenhouseRoofWoodRectangle2
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofWoodRectangle2,
+            Icon = Build_GlassGreenhouseWoodGable,
+        }
+        entity ES_GlassGreenhouseRoofVent2
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofVent2,
+            Icon = Build_GlassGreenhouseRoofVent,
+        }
+        entity ES_GlassGreenhouseRoofSlope3
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofSlope3,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofCap3
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofCap3,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofGable3
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofGable3,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofRectangle3
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofRectangle3,
+            Icon = Build_GlassGreenhouseRoof,
+        }
+        entity ES_GlassGreenhouseRoofWoodGable3
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofWoodGable3,
+            Icon = Build_GlassGreenhouseWoodGable,
+        }
+        entity ES_GlassGreenhouseRoofWoodRectangle3
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofWoodRectangle3,
+            Icon = Build_GlassGreenhouseWoodGable,
+        }
+        entity ES_GlassGreenhouseRoofVent3
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRoofVent3,
+            Icon = Build_GlassGreenhouseRoofVent,
+        }
+        entity ES_GlassGreenhouseBedBox
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseBedBox,
+            Icon = Build_GlassGreenhouseBed,
+        }
+        entity ES_GlassGreenhouseBedMiddle
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseBedMiddle,
+            Icon = Build_GlassGreenhouseBed,
+        }
+        entity ES_GlassGreenhouseBedEnd
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseBedEnd,
+            Icon = Build_GlassGreenhouseBed,
+        }
+        entity ES_GlassGreenhouseRaised
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseRaised,
+            Icon = Build_GlassGreenhouseRaised,
+        }
+        entity ES_GlassGreenhouseBedBoard
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseBedBoard,
+            Icon = Build_GlassGreenhouseBoard,
+        }
+        entity ES_GlassGreenhouseWoodDoor
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseWoodDoor,
+            Icon = Build_GlassGreenhouseWoodDoor,
+        }
+        entity ES_GlassGreenhouseWallPlain
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseWallPlain,
+            Icon = Build_GlassGreenhousePlainWall,
+        }
+        entity ES_GlassGreenhouseWallWindow
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = GlassGreenhouseWallWindow,
+            Icon = Build_GlassGreenhouseWall,
+        }
+    }
+}

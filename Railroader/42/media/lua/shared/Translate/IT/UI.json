@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "Ferroviere",
+    "UI_prof_RailroaderDesc": "Sa avviare e condurre qualsiasi locomotiva senza leggerne il manuale. Più bravo negli avviamenti a freddo.",
+    "UI_trait_RRRailroader": "Macchinista",
+    "UI_trait_RRRailroader_Desc": "Abilitato su qualsiasi locomotiva senza leggerne il manuale.<br>Un diesel freddo si avvia più spesso, e un avviamento fallito costa metà batteria.",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "Volume della locomotiva. Questi suoni non dipendono dalle impostazioni audio del gioco. Il cursore del diesel si applica sopra il primo.",
+    "UI_RR_Opt_Master": "Locomotiva: tutti i suoni",
+    "UI_RR_Opt_Diesel": "Locomotiva: motore diesel"
+}

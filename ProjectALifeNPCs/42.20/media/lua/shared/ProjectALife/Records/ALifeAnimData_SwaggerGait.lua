@@ -1,0 +1,16 @@
+ProjectALife = ProjectALife or {}
+ProjectALife.AnimData = ProjectALife.AnimData or {}
+ProjectALife.AnimData["swagger-gait"] = {
+    family = "swagger-gait",
+    row = "anim4_gait",
+    rows = {
+        { arms = "sidearm", combat = true, id = "a4_handgun_swagger_base", kind = "bump", mask = false, root = false, specs = { 46 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunGangsterStart", "ALifeLocoHandgunGangsterStop", "ALifeLocoHandgunGangsterTurn180L", "ALifeLocoHandgunGangsterTurn180R", "ALifeLocoHandgunGangsterTurn90L", "ALifeLocoHandgunGangsterTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_swagger_drifter", kind = "bump", mask = false, root = false, specs = { 46 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunGangsterDrifterStart", "ALifeLocoHandgunGangsterDrifterStop", "ALifeLocoHandgunGangsterDrifterTurn180L", "ALifeLocoHandgunGangsterDrifterTurn180R", "ALifeLocoHandgunGangsterDrifterTurn90L", "ALifeLocoHandgunGangsterDrifterTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_swagger_listening", kind = "bump", mask = false, root = false, specs = { 46 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunGangsterListeningStart", "ALifeLocoHandgunGangsterListeningStop", "ALifeLocoHandgunGangsterListeningTurn180L", "ALifeLocoHandgunGangsterListeningTurn180R", "ALifeLocoHandgunGangsterListeningTurn90L", "ALifeLocoHandgunGangsterListeningTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_swagger_restless", kind = "bump", mask = false, root = false, specs = { 46 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunGangsterRestlessStart", "ALifeLocoHandgunGangsterRestlessStop", "ALifeLocoHandgunGangsterRestlessTurn180L", "ALifeLocoHandgunGangsterRestlessTurn180R", "ALifeLocoHandgunGangsterRestlessTurn90L", "ALifeLocoHandgunGangsterRestlessTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_swagger_watchful", kind = "bump", mask = false, root = false, specs = { 46 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunGangsterWatchfulStart", "ALifeLocoHandgunGangsterWatchfulStop", "ALifeLocoHandgunGangsterWatchfulTurn180L", "ALifeLocoHandgunGangsterWatchfulTurn180R", "ALifeLocoHandgunGangsterWatchfulTurn90L", "ALifeLocoHandgunGangsterWatchfulTurn90R" } },
+        { arms = "sidearm", combat = false, cp = 113, gait = "none", id = "a4_loco_swaggergait_weaponheldtrue_b3cb", kind = "loco", mask = false, pace = "run", root = false, specs = { 46 }, states = { "pathfind", "walktoward", "walktoward-network" }, variants = { "ALifeLocoHandgunGangsterDrifterRun", "ALifeLocoHandgunGangsterListeningRun", "ALifeLocoHandgunGangsterRestlessRun", "ALifeLocoHandgunGangsterRun", "ALifeLocoHandgunGangsterWatchfulRun" } },
+        { arms = "sidearm", combat = false, cp = 113, gait = "none", id = "a4_loco_swaggergait_weaponheldtrue_b251", kind = "loco", mask = false, pace = "walk", root = false, specs = { 46 }, states = { "pathfind", "walktoward", "walktoward-network" }, variants = { "ALifeLocoHandgunGangsterDrifterWalk", "ALifeLocoHandgunGangsterListeningWalk", "ALifeLocoHandgunGangsterRestlessWalk", "ALifeLocoHandgunGangsterWalk", "ALifeLocoHandgunGangsterWatchfulWalk" } },
+    },
+}
+return ProjectALife.AnimData["swagger-gait"]

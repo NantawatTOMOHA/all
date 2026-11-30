@@ -1,0 +1,40 @@
+module Base
+{
+    /* Project RPG Expanded v0.10.52: node unlock sounds by rank, Epic box reveal. */
+    sound PRPGE_Node_Normal
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Node_Normal.ogg, volume = 0.49, }
+    }
+    sound PRPGE_Node_Proficiency
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Node_Proficiency.ogg, volume = 0.55, }
+    }
+    sound PRPGE_Node_Mastery
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Node_Mastery.ogg, volume = 0.59, }
+    }
+    sound PRPGE_Node_HybridMastery
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Node_HybridMastery.ogg, volume = 0.63, }
+    }
+    sound PRPGE_Node_Prestige
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Node_Prestige.ogg, volume = 0.66, }
+    }
+    sound PRPGE_Box_Epic
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Box_Epic.ogg, volume = 0.59, }
+    }
+}

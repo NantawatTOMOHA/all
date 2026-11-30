@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "Fabryczna instrukcja obsługi jednego typu lokomotywy:<br>sterowanie, rozruch, jazda, co robić, gdy nie chce ruszyć.<br>Po przeczytaniu poprowadzisz GP7 luzem.",
+    "Tooltip_item_RR_TrainHandlingBook": "Firmowy regulamin: hamulec zespolony, luzy na sprzęgach, spadki, sygnały.<br>Hamulec, który już znasz, zatrzymuje samą lokomotywę<br>i nic więcej. Pociąg zatrzymuje się przewodem hamulcowym,<br>a błąd w tym sprawia, że skład ucieka ci na spadku.<br>Na kilka posiedzeń.<br>Uczy prowadzenia pociągu: sprzęgania wagonów i ciągnięcia ich.<br>Bez tego lokomotywa z doczepionymi wagonami nie da mocy.",
+    "Tooltip_Recipe_RR_Operate_GP7": "Umiesz uruchomić i prowadzić GP7 luzem.",
+    "Tooltip_Recipe_RR_TrainHandling": "Umiesz sprzęgać wagony i prowadzić pociąg na hamulcu zespolonym.",
+    "Tooltip_item_RR_RailFrog": "Stalowa najazdownica zakładana na główkę szyny, po której wykolejone koło wjeżdża z powrotem na tor.",
+    "Tooltip_item_RR_TrackJack": "Trzydziestotonowy podnośnik zapadkowy do podnoszenia wykolejonego wózka i przesuwania go nad szyny.",
+    "Tooltip_item_RR_RailSkate": "Stalowy klin na główce szyny, który trzyma lokomotywę w miejscu.",
+    "Tooltip_item_RR_SpikeMaul": "Młot na długim trzonku z wąskim, dwustronnym obuchem do wbijania gwoździ kolejowych. Młot wyburzeniowy też się nada, ale ten jest do tego stworzony."
+}

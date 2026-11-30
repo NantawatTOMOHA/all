@@ -1,0 +1,5 @@
+{
+    "Sandbox_GlassGreenhouse": "Теплица",
+    "Sandbox_GlassGreenhouse_GrowthSpeed": "Скорость роста под стеклом",
+    "Sandbox_GlassGreenhouse_GrowthSpeed_tooltip": "Во сколько раз быстрее растут растения под стеклянной крышей теплицы. 1 = как снаружи, 2 = вдвое быстрее, 0.5 = вдвое медленнее."
+}

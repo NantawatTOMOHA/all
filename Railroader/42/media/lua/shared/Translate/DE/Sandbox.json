@@ -1,0 +1,5 @@
+{
+    "Sandbox_Railroader": "Railroader",
+    "Sandbox_Railroader_DieselConsumption": "Dieselverbrauch",
+    "Sandbox_Railroader_DieselConsumption_tooltip": "Wie schnell der Dieselmotor einer Lokomotive im Leerlauf und unter Last Kraftstoff verbraucht. 1.0 ist normal, 0.5 die Hälfte, 2.0 das Doppelte, 0 bedeutet, dass der Tank nie leer wird."
+}

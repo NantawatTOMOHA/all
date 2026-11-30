@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "制造商为某一型机车编写的操作手册：<br>操纵装置、起动、运行，以及起动不了时该怎么办。<br>读完就能单机驾驶 GP7。",
+    "Tooltip_item_RR_TrainHandlingBook": "铁路公司的规章：自动制动、车钩间隙、坡道、信号。<br>你已经会用的那个制动手柄只能制动机车本身。<br>列车要通过列车管来制动，一旦弄错，<br>列车就会在下坡道上失控。<br>篇幅较长，需要分几次读完。<br>教你操纵列车：连挂车辆并牵引它们。<br>不懂这些，挂着车辆的机车不会给出牵引力。",
+    "Tooltip_Recipe_RR_Operate_GP7": "你能起动并单机驾驶 GP7。",
+    "Tooltip_Recipe_RR_TrainHandling": "你能连挂车辆，并用自动制动操纵列车。",
+    "Tooltip_item_RR_RailFrog": "卡在轨头上的钢制坡块，把脱轨的车轮重新开回轨距内。",
+    "Tooltip_item_RR_TrackJack": "三十吨棘轮千斤顶，用来顶起脱轨的转向架，并一步步移回钢轨上方。",
+    "Tooltip_item_RR_RailSkate": "卡在轨头上的钢楔，让机车停在原地不动。",
+    "Tooltip_item_RR_SpikeMaul": "长柄窄双面锤，用来钉道钉。破墙大锤也能凑合，但这才是专用的工具。"
+}

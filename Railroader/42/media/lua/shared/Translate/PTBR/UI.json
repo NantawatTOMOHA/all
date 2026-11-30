@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "Railroader",
+    "UI_prof_RailroaderDesc": "Consegue dar a partida e operar qualquer locomotiva sem ler o manual. Tem melhor desempenho em partidas a frio.",
+    "UI_trait_RRRailroader": "Maquinista",
+    "UI_trait_RRRailroader_Desc": "Qualificado para operar qualquer locomotiva sem ler o manual.<br>Um motor a diesel frio pega com mais frequência, e uma tentativa de partida frustrada consome só metade da bateria.",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "Volume da locomotiva. Estes sons não são afetados pelas configurações de Áudio do jogo. O controle do diesel é aplicado por cima do primeiro.",
+    "UI_RR_Opt_Master": "Locomotiva: todos os sons",
+    "UI_RR_Opt_Diesel": "Locomotiva: motor diesel"
+}

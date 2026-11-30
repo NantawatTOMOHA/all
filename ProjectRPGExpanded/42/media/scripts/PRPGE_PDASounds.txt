@@ -1,0 +1,187 @@
+module Base
+{
+    /* Project RPG Expanded v0.10.42: PDA interface sounds (local UI). */
+    sound PRPGE_PDA_Open
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Open.ogg, volume = 0.75, }
+    }
+    sound PRPGE_PDA_Close
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Close.ogg, volume = 0.7, }
+    }
+    sound PRPGE_PDA_Tap
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Tap.ogg, volume = 0.45, }
+    }
+    sound PRPGE_PDA_Key
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Key.ogg, volume = 0.55, }
+    }
+    sound PRPGE_PDA_Hover
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Hover.ogg, volume = 0.18, }
+    }
+    sound PRPGE_PDA_Grab
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Grab.ogg, volume = 0.5, }
+    }
+    sound PRPGE_PDA_Drop
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Drop.ogg, volume = 0.5, }
+    }
+    sound PRPGE_PDA_Resize
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Resize.ogg, volume = 0.45, }
+    }
+    sound PRPGE_PDA_Deny
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Deny.ogg, volume = 0.45, }
+    }
+    sound PRPGE_PDA_Static
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Static.ogg, volume = 0.22, }
+    }
+    /* Positional beep heard by nearby players when someone opens a PDA. */
+    sound PRPGE_PDA_World
+    {
+        category = Item,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_World.ogg, volume = 0.6, distanceMax = 14, }
+    }
+    /* v0.10.44: resize direction and RPG HUD sounds. */
+    sound PRPGE_PDA_Grow
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Grow.ogg, volume = 0.5, }
+    }
+    sound PRPGE_PDA_Shrink
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_Shrink.ogg, volume = 0.5, }
+    }
+    sound PRPGE_PDA_HudXP
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_HudXP.ogg, volume = 0.25, }
+    }
+    sound PRPGE_PDA_HudSP
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_HudSP.ogg, volume = 0.49, }
+    }
+    sound PRPGE_PDA_HudDanger
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_HudDanger.ogg, volume = 0.42, }
+    }
+    sound PRPGE_PDA_MailIn
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_MailIn.ogg, volume = 0.49, }
+    }
+    sound PRPGE_PDA_MailSent
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_MailSent.ogg, volume = 0.6, }
+    }
+    sound PRPGE_PDA_MailSend
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_MailSend.ogg, volume = 0.6, }
+    }
+    sound PRPGE_PDA_ContactRequest
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_ContactRequest.ogg, volume = 0.52, }
+    }
+    sound PRPGE_PDA_ContactAdded
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_ContactAdded.ogg, volume = 0.49, }
+    }
+    sound PRPGE_PDA_ContactDeclined
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_ContactDeclined.ogg, volume = 0.55, }
+    }
+    sound PRPGE_PDA_BatteryIn
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_BatteryIn.ogg, volume = 0.6, }
+    }
+    sound PRPGE_PDA_BatteryOut
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_BatteryOut.ogg, volume = 0.6, }
+    }
+    sound PRPGE_PDA_BatteryDead
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_BatteryDead.ogg, volume = 0.45, }
+    }
+    /* v0.10.78: a trader opens her shop to you (her node bought): door bell and a rising chord. */
+    sound PRPGE_PDA_TraderOpen
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_TraderOpen.ogg, volume = 0.7, }
+    }
+    sound PRPGE_PDA_TradeBuy
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_TradeBuy.ogg, volume = 0.6, }
+    }
+    sound PRPGE_PDA_TradeSell
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_TradeSell.ogg, volume = 0.6, }
+    }
+    sound PRPGE_PDA_MissionAccept
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_MissionAccept.ogg, volume = 0.42, }
+    }
+    sound PRPGE_PDA_MissionDone
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_PDA_MissionDone.ogg, volume = 0.49, }
+    }
+}

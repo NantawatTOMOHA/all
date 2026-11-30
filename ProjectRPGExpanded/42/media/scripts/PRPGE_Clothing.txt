@@ -1,0 +1,18 @@
+module Base
+{
+    /* Project RPG Expanded v0.10.75: black ski goggles (Kade's all-black outfit). Vanilla goggles model and stats. */
+    item PRPGE_SkiGogglesBlack
+    {
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = SkiGogglesBlack,
+        BloodLocation = Head,
+        BodyLocation = base:eyes,
+        ChanceToFall = 20,
+        ClothingItem = PRPGE_SkiGogglesBlack,
+        ScratchDefense = 5,
+        VisionModifier = 0.75,
+        Tags = base:isupperdisguise,
+    }
+}

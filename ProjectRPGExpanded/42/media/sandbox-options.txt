@@ -1,0 +1,2231 @@
+VERSION = 1,
+
+/* v0.10.72: what the mod does - switch whole features on or off. */
+option ProjectRPGExpanded.SkillTreeEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Progression,
+    translation = PRPGE_Config_SkillTreeEnabled,
+}
+
+option ProjectRPGExpanded.SessionPace
+{
+    type = enum,
+    numValues = 3,
+    default = 1,
+    page = PRPGE_Progression,
+    translation = PRPGE_SessionPace,
+}
+
+option ProjectRPGExpanded.NodePowerScale
+{
+    type = enum,
+    numValues = 4,
+    default = 2,
+    page = PRPGE_Progression,
+    translation = PRPGE_NodePowerScale,
+}
+
+/* Experience, skill points and drops. */
+option ProjectRPGExpanded.KillXP
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 16,
+    page = PRPGE_Progression,
+    translation = PRPGE_KillXP,
+}
+
+option ProjectRPGExpanded.KillXPFastShambler
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 22,
+    page = PRPGE_Progression,
+    translation = PRPGE_KillXPFastShambler,
+}
+
+option ProjectRPGExpanded.KillXPSprinter
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 32,
+    page = PRPGE_Progression,
+    translation = PRPGE_KillXPSprinter,
+}
+
+option ProjectRPGExpanded.KillXPCrawler
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 12,
+    page = PRPGE_Progression,
+    translation = PRPGE_KillXPCrawler,
+}
+
+option ProjectRPGExpanded.MonsterKillXPPercent
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 100,
+    page = PRPGE_Progression,
+    translation = PRPGE_MonsterKillXPPercent,
+}
+
+option ProjectRPGExpanded.PrestigeEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Progression,
+    translation = PRPGE_Config_PrestigeEnabled,
+}
+
+option ProjectRPGExpanded.SpecializationsEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Progression,
+    translation = PRPGE_Config_SpecializationsEnabled,
+}
+
+option ProjectRPGExpanded.KeepProgressOnDeath
+{
+    type = enum,
+    numValues = 3,
+    default = 1,
+    page = PRPGE_Progression,
+    translation = PRPGE_KeepProgressOnDeath,
+}
+
+option ProjectRPGExpanded.BankKeepOnDeath
+{
+    type = boolean,
+    default = false,
+    page = PRPGE_Progression,
+    translation = PRPGE_BankKeepOnDeath,
+}
+
+option ProjectRPGExpanded.BoxSPEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Progression,
+    translation = PRPGE_Config_BoxSPEnabled,
+}
+
+option ProjectRPGExpanded.BoxSPCost
+{
+    type = integer,
+    min = 1,
+    max = 1000,
+    default = 1,
+    page = PRPGE_Progression,
+    translation = PRPGE_Config_BoxSPCost,
+}
+
+option ProjectRPGExpanded.BoxSPNeedsTrader
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Progression,
+    translation = PRPGE_BoxSPNeedsTrader,
+}
+
+option ProjectRPGExpanded.CompanionKillXP
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 50,
+    page = PRPGE_Progression,
+    translation = PRPGE_CompanionKillXP,
+}
+
+option ProjectRPGExpanded.DangerKillXP1
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 100,
+    page = PRPGE_Progression,
+    translation = PRPGE_DangerKillXP1,
+}
+
+option ProjectRPGExpanded.DangerKillXP2
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 125,
+    page = PRPGE_Progression,
+    translation = PRPGE_DangerKillXP2,
+}
+
+option ProjectRPGExpanded.DangerKillXP3
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 150,
+    page = PRPGE_Progression,
+    translation = PRPGE_DangerKillXP3,
+}
+
+option ProjectRPGExpanded.DangerKillXP4
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 200,
+    page = PRPGE_Progression,
+    translation = PRPGE_DangerKillXP4,
+}
+
+option ProjectRPGExpanded.DangerKillXP5
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 300,
+    page = PRPGE_Progression,
+    translation = PRPGE_DangerKillXP5,
+}
+
+option RPGSkillTree.StartingSkillPoints
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 0,
+    page = PRPGE_Progression,
+    translation = RPGSkillTree_StartingSkillPoints,
+}
+
+option RPGSkillTree.WorldDangerEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Hordes,
+    translation = RPGSkillTree_WorldDangerEnabled,
+}
+
+option ProjectRPGExpanded.WorldDangerDifficulty
+{
+    type = enum,
+    numValues = 6,
+    default = 2,
+    page = PRPGE_Hordes,
+    translation = PRPGE_WorldDangerDifficulty,
+}
+
+option ProjectRPGExpanded.DangerZombieRules
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Hordes,
+    translation = PRPGE_DangerZombieRules,
+}
+
+option ProjectRPGExpanded.DangerZombieRespawn
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Hordes,
+    translation = PRPGE_DangerZombieRespawn,
+}
+
+option ProjectRPGExpanded.DangerZombieInfection
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Hordes,
+    translation = PRPGE_DangerZombieInfection,
+}
+
+option ProjectRPGExpanded.DangerZombieSenses
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Hordes,
+    translation = PRPGE_DangerZombieSenses,
+}
+
+option ProjectRPGExpanded.DangerZombieSpeed
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Hordes,
+    translation = PRPGE_DangerZombieSpeed,
+}
+
+option ProjectRPGExpanded.HordesEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Hordes,
+    translation = PRPGE_Config_HordesEnabled,
+}
+
+/* Horde raids and world danger. */
+option RPGSkillTree.HordeRaidChancePercent
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 0.10,
+    page = PRPGE_Hordes,
+    translation = RPGSkillTree_HordeRaidChancePercent,
+}
+
+option RPGSkillTree.HordeRaidSize
+{
+    type = integer,
+    min = 1,
+    max = 5000,
+    default = 100,
+    page = PRPGE_Hordes,
+    translation = RPGSkillTree_HordeRaidSize,
+}
+
+option RPGSkillTree.HordeRaidDurationHours
+{
+    type = double,
+    min = 0.5,
+    max = 72.0,
+    default = 1.0,
+    page = PRPGE_Hordes,
+    translation = RPGSkillTree_HordeRaidDurationHours,
+}
+
+option RPGSkillTree.HordeRaidCooldownHours
+{
+    type = integer,
+    min = 0,
+    max = 720,
+    default = 18,
+    page = PRPGE_Hordes,
+    translation = RPGSkillTree_HordeRaidCooldownHours,
+}
+
+option RPGSkillTree.WorldDangerDaysPerStage
+{
+    type = integer,
+    min = 1,
+    max = 365,
+    default = 30,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerDaysPerStage,
+}
+
+option RPGSkillTree.WorldDangerS1Slow
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 80,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS1Slow,
+}
+
+option RPGSkillTree.WorldDangerS1Fast
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 20,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS1Fast,
+}
+
+option RPGSkillTree.WorldDangerS1Sprint
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS1Sprint,
+}
+
+option RPGSkillTree.WorldDangerS1HealthPercent
+{
+    type = integer,
+    min = 10,
+    max = 1000,
+    default = 90,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS1HealthPercent,
+}
+
+option RPGSkillTree.WorldDangerS1RaidMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 0.5,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS1RaidMultiplier,
+}
+
+option ProjectRPGExpanded.WorldDangerS1PopulationPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS1PopulationPercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS1DamagePercent
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 70,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS1DamagePercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS1ScratchInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 3,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS1ScratchInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS1LacerationInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 15,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS1LacerationInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS1BiteInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 85,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS1BiteInfect,
+}
+
+option RPGSkillTree.WorldDangerS2Slow
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 60,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS2Slow,
+}
+
+option RPGSkillTree.WorldDangerS2Fast
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 40,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS2Fast,
+}
+
+option RPGSkillTree.WorldDangerS2Sprint
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS2Sprint,
+}
+
+option RPGSkillTree.WorldDangerS2HealthPercent
+{
+    type = integer,
+    min = 10,
+    max = 1000,
+    default = 100,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS2HealthPercent,
+}
+
+option RPGSkillTree.WorldDangerS2RaidMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 1.0,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS2RaidMultiplier,
+}
+
+option ProjectRPGExpanded.WorldDangerS2PopulationPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 130,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS2PopulationPercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS2DamagePercent
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 100,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS2DamagePercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS2ScratchInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 5,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS2ScratchInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS2LacerationInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 20,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS2LacerationInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS2BiteInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 95,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS2BiteInfect,
+}
+
+option RPGSkillTree.WorldDangerS3Slow
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 40,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS3Slow,
+}
+
+option RPGSkillTree.WorldDangerS3Fast
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 57,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS3Fast,
+}
+
+option RPGSkillTree.WorldDangerS3Sprint
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 3,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS3Sprint,
+}
+
+option RPGSkillTree.WorldDangerS3HealthPercent
+{
+    type = integer,
+    min = 10,
+    max = 1000,
+    default = 115,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS3HealthPercent,
+}
+
+option RPGSkillTree.WorldDangerS3RaidMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 1.25,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS3RaidMultiplier,
+}
+
+option ProjectRPGExpanded.WorldDangerS3PopulationPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 170,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS3PopulationPercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS3DamagePercent
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 115,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS3DamagePercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS3ScratchInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 7,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS3ScratchInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS3LacerationInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 25,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS3LacerationInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS3BiteInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS3BiteInfect,
+}
+
+option RPGSkillTree.WorldDangerS4Slow
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 25,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS4Slow,
+}
+
+option RPGSkillTree.WorldDangerS4Fast
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 68,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS4Fast,
+}
+
+option RPGSkillTree.WorldDangerS4Sprint
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 7,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS4Sprint,
+}
+
+option RPGSkillTree.WorldDangerS4HealthPercent
+{
+    type = integer,
+    min = 10,
+    max = 1000,
+    default = 130,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS4HealthPercent,
+}
+
+option RPGSkillTree.WorldDangerS4RaidMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 1.5,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS4RaidMultiplier,
+}
+
+option ProjectRPGExpanded.WorldDangerS4PopulationPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 215,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS4PopulationPercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS4DamagePercent
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 130,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS4DamagePercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS4ScratchInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 10,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS4ScratchInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS4LacerationInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 30,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS4LacerationInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS4BiteInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS4BiteInfect,
+}
+
+option RPGSkillTree.WorldDangerS5Slow
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 15,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS5Slow,
+}
+
+option RPGSkillTree.WorldDangerS5Fast
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 73,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS5Fast,
+}
+
+option RPGSkillTree.WorldDangerS5Sprint
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 12,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS5Sprint,
+}
+
+option RPGSkillTree.WorldDangerS5HealthPercent
+{
+    type = integer,
+    min = 10,
+    max = 1000,
+    default = 150,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS5HealthPercent,
+}
+
+option RPGSkillTree.WorldDangerS5RaidMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 2.0,
+    page = PRPGE_DangerCustom,
+    translation = RPGSkillTree_WorldDangerS5RaidMultiplier,
+}
+
+option ProjectRPGExpanded.WorldDangerS5PopulationPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 275,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS5PopulationPercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS5DamagePercent
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 150,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS5DamagePercent,
+}
+
+option ProjectRPGExpanded.WorldDangerS5ScratchInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 15,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS5ScratchInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS5LacerationInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 40,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS5LacerationInfect,
+}
+
+option ProjectRPGExpanded.WorldDangerS5BiteInfect
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = PRPGE_DangerCustom,
+    translation = PRPGE_WorldDangerS5BiteInfect,
+}
+
+option ProjectRPGExpanded.TradersEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Traders,
+    translation = PRPGE_Config_TradersEnabled,
+}
+
+/* Trader prices, job size and rewards (1.0 = normal). */
+option ProjectRPGExpanded.TraderPriceMult
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 1.0,
+    page = PRPGE_Traders,
+    translation = PRPGE_Config_TraderPriceMult,
+}
+
+option ProjectRPGExpanded.TraderPayMult
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 1.0,
+    page = PRPGE_Traders,
+    translation = PRPGE_Config_TraderPayMult,
+}
+
+option ProjectRPGExpanded.TraderRewardMult
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = PRPGE_Traders,
+    translation = PRPGE_Config_TraderRewardMult,
+}
+
+option ProjectRPGExpanded.ALifeJobsEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Traders,
+    translation = PRPGE_ALifeJobsEnabled,
+}
+
+option ProjectRPGExpanded.ALifeJobsFrequency
+{
+    type = integer,
+    min = 0,
+    max = 3,
+    default = 2,
+    page = PRPGE_Traders,
+    translation = PRPGE_ALifeJobsFrequency,
+}
+
+option ProjectRPGExpanded.ALifeJobsReward
+{
+    type = integer,
+    min = 25,
+    max = 300,
+    default = 100,
+    page = PRPGE_Traders,
+    translation = PRPGE_ALifeJobsReward,
+}
+
+option ProjectRPGExpanded.TraderJobSizeMult
+{
+    type = double,
+    min = 0.1,
+    max = 10.0,
+    default = 1.0,
+    page = PRPGE_Traders,
+    translation = PRPGE_Config_TraderJobSizeMult,
+}
+
+option ProjectRPGExpanded.MailEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Mail,
+    translation = PRPGE_Config_MailEnabled,
+}
+
+option ProjectRPGExpanded.SurvivorMail
+{
+    type = enum,
+    numValues = 4,
+    default = 3,
+    page = PRPGE_Mail,
+    translation = PRPGE_SurvivorMail,
+}
+
+option ProjectRPGExpanded.PlayerTradeEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Mail,
+    translation = PRPGE_PlayerTradeEnabled,
+}
+
+option ProjectRPGExpanded.TradeFreeTiles
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 40,
+    page = PRPGE_Mail,
+    translation = PRPGE_TradeFreeTiles,
+}
+
+option ProjectRPGExpanded.TradeFeeBase
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 5,
+    page = PRPGE_Mail,
+    translation = PRPGE_TradeFeeBase,
+}
+
+option ProjectRPGExpanded.TradeFeeKg
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 10,
+    page = PRPGE_Mail,
+    translation = PRPGE_TradeFeeKg,
+}
+
+option ProjectRPGExpanded.TradeFeeMoneyPercent
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 5,
+    page = PRPGE_Mail,
+    translation = PRPGE_TradeFeeMoneyPercent,
+}
+
+option ProjectRPGExpanded.BanditRaidsEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Missions,
+    translation = PRPGE_BanditRaidsEnabled,
+}
+
+option ProjectRPGExpanded.BanditRaidChancePercent
+{
+    type = integer,
+    min = 0,
+    max = 300,
+    default = 100,
+    page = PRPGE_Missions,
+    translation = PRPGE_BanditRaidChancePercent,
+}
+
+option ProjectRPGExpanded.BanditRaidStrengthPercent
+{
+    type = integer,
+    min = 25,
+    max = 400,
+    default = 100,
+    page = PRPGE_Missions,
+    translation = PRPGE_BanditRaidStrengthPercent,
+}
+
+option ProjectRPGExpanded.BanditRaidCooldownDays
+{
+    type = integer,
+    min = 0,
+    max = 60,
+    default = 5,
+    page = PRPGE_Missions,
+    translation = PRPGE_BanditRaidCooldownDays,
+}
+
+option ProjectRPGExpanded.BanditRandomRaidChancePercent
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Missions,
+    translation = PRPGE_BanditRandomRaidChancePercent,
+}
+
+option ProjectRPGExpanded.BankEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankEnabled,
+}
+
+option ProjectRPGExpanded.BankAccountFee
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 100,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankAccountFee,
+}
+
+option ProjectRPGExpanded.BankFeePercent
+{
+    type = double,
+    min = 0.0,
+    max = 50.0,
+    default = 2.0,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankFeePercent,
+}
+
+option ProjectRPGExpanded.BankInterestPercent
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 0.2,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankInterestPercent,
+}
+
+option ProjectRPGExpanded.BankMarketEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankMarketEnabled,
+}
+
+option ProjectRPGExpanded.BankBoxShopEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankBoxShopEnabled,
+}
+
+option ProjectRPGExpanded.BankBoxNormal
+{
+    type = integer,
+    min = 0,
+    max = 10000000,
+    default = 150,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankBoxNormal,
+}
+
+option ProjectRPGExpanded.BankBoxRare
+{
+    type = integer,
+    min = 0,
+    max = 10000000,
+    default = 400,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankBoxRare,
+}
+
+option ProjectRPGExpanded.BankBoxLegendary
+{
+    type = integer,
+    min = 0,
+    max = 10000000,
+    default = 900,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankBoxLegendary,
+}
+
+option ProjectRPGExpanded.BankTransferEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankTransferEnabled,
+}
+
+option ProjectRPGExpanded.BankPawnEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankPawnEnabled,
+}
+
+option ProjectRPGExpanded.BankPawnEveryDay
+{
+    type = boolean,
+    default = false,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankPawnEveryDay,
+}
+
+option ProjectRPGExpanded.BankPawnWeekCap
+{
+    type = integer,
+    min = 0,
+    max = 10000000,
+    default = 150000,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankPawnWeekCap,
+}
+
+option ProjectRPGExpanded.BankPawnPlayerCap
+{
+    type = integer,
+    min = 0,
+    max = 10000000,
+    default = 5000,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankPawnPlayerCap,
+}
+
+option ProjectRPGExpanded.BankBoxPrice
+{
+    type = integer,
+    min = 0,
+    max = 10000000,
+    default = 300,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankBoxPrice,
+}
+
+option ProjectRPGExpanded.BankTransferFeePercent
+{
+    type = double,
+    min = 0.0,
+    max = 50.0,
+    default = 1.0,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankTransferFeePercent,
+}
+
+option ProjectRPGExpanded.BankTransferFeeMin
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 1,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankTransferFeeMin,
+}
+
+option ProjectRPGExpanded.BankTransferMax
+{
+    type = integer,
+    min = 0,
+    max = 1000000000,
+    default = 0,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankTransferMax,
+}
+
+option ProjectRPGExpanded.BankPawnPricePercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankPawnPricePercent,
+}
+
+option ProjectRPGExpanded.BankPawnListFee
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 5,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankPawnListFee,
+}
+
+option ProjectRPGExpanded.BankPawnListFeeKg
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 10,
+    page = PRPGE_Bank,
+    translation = PRPGE_BankPawnListFeeKg,
+}
+
+option ProjectRPGExpanded.BankCasinoEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankCasinoEnabled,
+}
+
+option ProjectRPGExpanded.BankSlotsEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankSlotsEnabled,
+}
+
+option ProjectRPGExpanded.BankSlotMaxBet
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 10000,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankSlotMaxBet,
+}
+
+option ProjectRPGExpanded.BankWheelEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankWheelEnabled,
+}
+
+option ProjectRPGExpanded.BankWheelPrice
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 300,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankWheelPrice,
+}
+
+option ProjectRPGExpanded.BankWheelCooldown
+{
+    type = integer,
+    min = 0,
+    max = 10080,
+    default = 60,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankWheelCooldown,
+}
+
+option ProjectRPGExpanded.BankBlackjackEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankBlackjackEnabled,
+}
+
+option ProjectRPGExpanded.BankPachinkoEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPachinkoEnabled,
+}
+
+option ProjectRPGExpanded.BankRouletteEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankRouletteEnabled,
+}
+
+option ProjectRPGExpanded.BankPokerEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPokerEnabled,
+}
+
+option ProjectRPGExpanded.BankPokerBigBlind
+{
+    type = integer,
+    min = 2,
+    max = 1000000,
+    default = 20,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPokerBigBlind,
+}
+
+option ProjectRPGExpanded.BankDiceEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankDiceEnabled,
+}
+
+option ProjectRPGExpanded.BankJackpotSeed
+{
+    type = integer,
+    min = 0,
+    max = 250000,
+    default = 1000,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankJackpotSeed,
+}
+
+option ProjectRPGExpanded.BankJackpotCut
+{
+    type = double,
+    min = 0.0,
+    max = 20.0,
+    default = 3.0,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankJackpotCut,
+}
+
+option ProjectRPGExpanded.BankWheelSkipPrice
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 100,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankWheelSkipPrice,
+}
+
+option ProjectRPGExpanded.BankBJMin
+{
+    type = integer,
+    min = 1,
+    max = 1000000,
+    default = 10,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankBJMin,
+}
+
+option ProjectRPGExpanded.BankBJMax
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 500,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankBJMax,
+}
+
+option ProjectRPGExpanded.BankPachiMin
+{
+    type = integer,
+    min = 1,
+    max = 1000000,
+    default = 10,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPachiMin,
+}
+
+option ProjectRPGExpanded.BankPachiMax
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 500,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPachiMax,
+}
+
+option ProjectRPGExpanded.BankRouletteMin
+{
+    type = integer,
+    min = 1,
+    max = 1000000,
+    default = 10,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankRouletteMin,
+}
+
+option ProjectRPGExpanded.BankRouletteMax
+{
+    type = integer,
+    min = 0,
+    max = 10000000,
+    default = 5000,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankRouletteMax,
+}
+
+option ProjectRPGExpanded.BankRouletteMaxPlayers
+{
+    type = integer,
+    min = 1,
+    max = 10,
+    default = 8,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankRouletteMaxPlayers,
+}
+
+option ProjectRPGExpanded.BankRouletteBetSeconds
+{
+    type = integer,
+    min = 10,
+    max = 300,
+    default = 30,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankRouletteBetSeconds,
+}
+
+option ProjectRPGExpanded.BankPokerMinBuy
+{
+    type = integer,
+    min = 1,
+    max = 100000000,
+    default = 400,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPokerMinBuy,
+}
+
+option ProjectRPGExpanded.BankPokerMaxBuy
+{
+    type = integer,
+    min = 1,
+    max = 100000000,
+    default = 4000,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPokerMaxBuy,
+}
+
+option ProjectRPGExpanded.BankPokerMaxPlayers
+{
+    type = integer,
+    min = 2,
+    max = 8,
+    default = 6,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPokerMaxPlayers,
+}
+
+option ProjectRPGExpanded.BankPokerTurnSeconds
+{
+    type = integer,
+    min = 10,
+    max = 120,
+    default = 30,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPokerTurnSeconds,
+}
+
+option ProjectRPGExpanded.BankDiceMinStake
+{
+    type = integer,
+    min = 1,
+    max = 100000000,
+    default = 50,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankDiceMinStake,
+}
+
+option ProjectRPGExpanded.BankDiceMaxStake
+{
+    type = integer,
+    min = 1,
+    max = 100000000,
+    default = 5000,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankDiceMaxStake,
+}
+
+option ProjectRPGExpanded.BankDiceMaxPlayers
+{
+    type = integer,
+    min = 2,
+    max = 6,
+    default = 6,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankDiceMaxPlayers,
+}
+
+option ProjectRPGExpanded.BankDiceTurnSeconds
+{
+    type = integer,
+    min = 10,
+    max = 120,
+    default = 20,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankDiceTurnSeconds,
+}
+
+option ProjectRPGExpanded.BankPayD
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 250,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayD,
+}
+
+option ProjectRPGExpanded.BankPayR
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 120,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayR,
+}
+
+option ProjectRPGExpanded.BankPayB
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 80,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayB,
+}
+
+option ProjectRPGExpanded.BankPayW
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 50,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayW,
+}
+
+option ProjectRPGExpanded.BankPayG
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 25,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayG,
+}
+
+option ProjectRPGExpanded.BankPayL
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 12,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayL,
+}
+
+option ProjectRPGExpanded.BankPayC
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 6,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayC,
+}
+
+option ProjectRPGExpanded.BankPayCC
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 3,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayCC,
+}
+
+option ProjectRPGExpanded.BankPayDD
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 10,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayDD,
+}
+
+option ProjectRPGExpanded.BankPayD1
+{
+    type = integer,
+    min = 0,
+    max = 10000,
+    default = 1,
+    page = PRPGE_Casino,
+    translation = PRPGE_BankPayD1,
+}
+
+option ProjectRPGExpanded.BankForgeEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankForgeEnabled,
+}
+
+option ProjectRPGExpanded.BankForgeBreak
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankForgeBreak,
+}
+
+option ProjectRPGExpanded.BankSoulMendEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankSoulMendEnabled,
+}
+
+option ProjectRPGExpanded.BankClothForgeEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankClothForgeEnabled,
+}
+
+option ProjectRPGExpanded.BankForgePricePercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankForgePricePercent,
+}
+
+option ProjectRPGExpanded.BankForgeBloodPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankForgeBloodPercent,
+}
+
+option ProjectRPGExpanded.BankMendPricePercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankMendPricePercent,
+}
+
+option ProjectRPGExpanded.BankMendSoulPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankMendSoulPercent,
+}
+
+option ProjectRPGExpanded.BankWeavePricePercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankWeavePricePercent,
+}
+
+option ProjectRPGExpanded.BankWeaveMarrowPercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankWeaveMarrowPercent,
+}
+
+option ProjectRPGExpanded.BankStitchPricePercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankStitchPricePercent,
+}
+
+option ProjectRPGExpanded.BankStitchBilePercent
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 100,
+    page = PRPGE_Forge,
+    translation = PRPGE_BankStitchBilePercent,
+}
+
+option ProjectRPGExpanded.TicketDropPercent
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 0.05,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketDropPercent,
+}
+
+option ProjectRPGExpanded.TicketMinutes
+{
+    type = integer,
+    min = 1,
+    max = 1440,
+    default = 15,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketMinutes,
+}
+
+option ProjectRPGExpanded.TicketWeightXPEvent
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketWeightXPEvent,
+}
+
+option ProjectRPGExpanded.TicketWeightBox
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketWeightBox,
+}
+
+option ProjectRPGExpanded.TicketWeightBlood
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketWeightBlood,
+}
+
+option ProjectRPGExpanded.TicketWeightSoul
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketWeightSoul,
+}
+
+option ProjectRPGExpanded.TicketWeightMarrow
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketWeightMarrow,
+}
+
+option ProjectRPGExpanded.TicketWeightBile
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketWeightBile,
+}
+
+option ProjectRPGExpanded.TicketWeightMoney
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketWeightMoney,
+}
+
+option ProjectRPGExpanded.TicketXPMult
+{
+    type = double,
+    min = 1.1,
+    max = 10.0,
+    default = 2.0,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketXPMult,
+}
+
+option ProjectRPGExpanded.TicketBoxChance
+{
+    type = double,
+    min = 0.5,
+    max = 100.0,
+    default = 6.0,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketBoxChance,
+}
+
+option ProjectRPGExpanded.TicketBloodChance
+{
+    type = double,
+    min = 0.5,
+    max = 100.0,
+    default = 25.0,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketBloodChance,
+}
+
+option ProjectRPGExpanded.TicketSoulChance
+{
+    type = double,
+    min = 0.5,
+    max = 100.0,
+    default = 25.0,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketSoulChance,
+}
+
+option ProjectRPGExpanded.TicketMarrowChance
+{
+    type = double,
+    min = 0.5,
+    max = 100.0,
+    default = 25.0,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketMarrowChance,
+}
+
+option ProjectRPGExpanded.TicketBileChance
+{
+    type = double,
+    min = 0.5,
+    max = 100.0,
+    default = 25.0,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketBileChance,
+}
+
+option ProjectRPGExpanded.TicketMoneyMult
+{
+    type = double,
+    min = 1.1,
+    max = 10.0,
+    default = 2.0,
+    page = PRPGE_Events,
+    translation = PRPGE_TicketMoneyMult,
+}
+
+option ProjectRPGExpanded.AdminPanelEnabled
+{
+    type = boolean,
+    default = false,
+    page = PRPGE_PDA,
+    translation = PRPGE_AdminPanelEnabled,
+}
+
+/* The PDA device. */
+option ProjectRPGExpanded.PDAMode
+{
+    type = enum,
+    numValues = 2,
+    default = 2,
+    page = PRPGE_PDA,
+    translation = PRPGE_PDAMode,
+}
+
+option ProjectRPGExpanded.PDAStartWithPDA
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_PDA,
+    translation = PRPGE_PDAStartWithPDA,
+}
+
+option ProjectRPGExpanded.PDAKeepOnDeath
+{
+    type = boolean,
+    default = false,
+    page = PRPGE_PDA,
+    translation = PRPGE_PDAKeepOnDeath,
+}
+
+option ProjectRPGExpanded.PDABatteryMinutes
+{
+    type = integer,
+    min = 0,
+    max = 1440,
+    default = 120,
+    page = PRPGE_PDA,
+    translation = PRPGE_PDABatteryMinutes,
+}
+
+option ProjectRPGExpanded.ActionXPEnabled
+{
+    type = boolean,
+    default = true,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_ActionXPEnabled,
+}
+
+/* XP per action (0 = no XP for it). */
+option ProjectRPGExpanded.BandageXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_BandageXP,
+}
+
+option ProjectRPGExpanded.BandageOtherXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 2.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_BandageOtherXP,
+}
+
+option ProjectRPGExpanded.BurnXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_BurnXP,
+}
+
+option ProjectRPGExpanded.BurnOtherXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 2.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_BurnOtherXP,
+}
+
+option ProjectRPGExpanded.GlassXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 3.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_GlassXP,
+}
+
+option ProjectRPGExpanded.GlassOtherXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 5.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_GlassOtherXP,
+}
+
+option ProjectRPGExpanded.BulletXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 5.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_BulletXP,
+}
+
+option ProjectRPGExpanded.BulletOtherXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 8.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_BulletOtherXP,
+}
+
+option ProjectRPGExpanded.StitchXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 3.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_StitchXP,
+}
+
+option ProjectRPGExpanded.StitchOtherXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 5.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_StitchOtherXP,
+}
+
+option ProjectRPGExpanded.SplintXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 5.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_SplintXP,
+}
+
+option ProjectRPGExpanded.SplintOtherXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 8.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_SplintOtherXP,
+}
+
+option ProjectRPGExpanded.PartRepairXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 2.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_PartRepairXP,
+}
+
+option ProjectRPGExpanded.EngineRepairXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 5.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_EngineRepairXP,
+}
+
+option ProjectRPGExpanded.GeneratorRepairXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 3.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_GeneratorRepairXP,
+}
+
+option ProjectRPGExpanded.UninstallXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_UninstallXP,
+}
+
+option ProjectRPGExpanded.CraftXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_CraftXP,
+}
+
+option ProjectRPGExpanded.AdvancedCraftXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 3.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_AdvancedCraftXP,
+}
+
+option ProjectRPGExpanded.TreeXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 3.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_TreeXP,
+}
+
+option ProjectRPGExpanded.SowXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_SowXP,
+}
+
+option ProjectRPGExpanded.WaterXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_WaterXP,
+}
+
+option ProjectRPGExpanded.FertilizeXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_FertilizeXP,
+}
+
+option ProjectRPGExpanded.CureCropXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 2.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_CureCropXP,
+}
+
+option ProjectRPGExpanded.HarvestXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 5.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_HarvestXP,
+}
+
+option ProjectRPGExpanded.ForageXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_ForageXP,
+}
+
+option ProjectRPGExpanded.FishXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 3.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_FishXP,
+}
+
+option ProjectRPGExpanded.TrapXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 3.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_TrapXP,
+}
+
+option ProjectRPGExpanded.MealXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_MealXP,
+}
+
+option ProjectRPGExpanded.HeartyMealXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 2.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_HeartyMealXP,
+}
+
+option ProjectRPGExpanded.CookingRecipeXP
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 2.0,
+    page = PRPGE_ActionXP,
+    translation = PRPGE_Config_CookingRecipeXP,
+}

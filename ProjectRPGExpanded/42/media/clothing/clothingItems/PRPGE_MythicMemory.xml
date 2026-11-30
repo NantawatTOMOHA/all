@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>media\models_X\Skinned\Clothes\M_Necklace_Stone.X</m_MaleModel>
+	<m_FemaleModel>media\models_X\Skinned\Clothes\F_Necklace_Stone.X</m_FemaleModel>
+	<m_GUID>97601edd-e7bb-5953-856c-c0c5c9b28d98</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<textureChoices>PRPGE_MythicMemory</textureChoices>
+</clothingItem>

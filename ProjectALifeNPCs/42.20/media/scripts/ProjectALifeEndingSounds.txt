@@ -1,0 +1,36 @@
+module Base
+{
+    sound ALifeEndingMusic
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/ending/ending_music.ogg,
+            volume = 1.0,
+        }
+    }
+    sound ALifeEndingMusicRide
+    {
+        category = UI,
+        loop = false,
+        is3D = false,
+        clip
+        {
+            file = media/sound/ending/ending_music.ogg,
+            volume = 1.6,
+        }
+    }
+    sound ALifeEndingHeliInterior
+    {
+        category = UI,
+        loop = true,
+        is3D = false,
+        clip
+        {
+            file = media/sound/ending/ending_heli_interior.ogg,
+            volume = 1.0,
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "Le manuel de conduite du constructeur pour une série de locomotives :<br>commandes, démarrage, marche, que faire quand elle refuse.<br>Lisez-le et vous pourrez conduire une GP7 haut-le-pied.",
+    "Tooltip_item_RR_TrainHandlingBook": "Le règlement de la compagnie : frein automatique, jeu d'attelage, rampes, signaux.<br>Le frein que vous connaissez déjà n'arrête que la locomotive,<br>rien d'autre. Un train s'arrête par la conduite générale,<br>et c'est en s'y trompant qu'on perd un train dans une pente.<br>Assez long pour plusieurs séances de lecture.<br>Enseigne la conduite d'un train : atteler des wagons et les tirer.<br>Sans lui, une locomotive avec des wagons ne prend pas la traction.",
+    "Tooltip_Recipe_RR_Operate_GP7": "Vous savez démarrer et conduire une GP7 haut-le-pied.",
+    "Tooltip_Recipe_RR_TrainHandling": "Vous savez atteler des wagons et conduire un train au frein automatique.",
+    "Tooltip_item_RR_RailFrog": "Une rampe d'acier fixée sur le champignon du rail, sur laquelle on fait remonter une roue déraillée jusque dans la voie.",
+    "Tooltip_item_RR_TrackJack": "Un vérin à cliquet de trente tonnes pour soulever un bogie déraillé et le riper jusqu'aux rails.",
+    "Tooltip_item_RR_RailSkate": "Un coin d'acier posé sur le rail qui immobilise la locomotive là où elle est.",
+    "Tooltip_item_RR_SpikeMaul": "Un marteau à long manche, à double tête étroite, pour enfoncer les crampons de voie. Une masse fera l'affaire, mais c'est fait pour ça."
+}

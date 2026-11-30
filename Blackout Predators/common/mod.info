@@ -1,0 +1,7 @@
+name=Blackout Predators
+id=blackoutpredators
+description=Adds nest-based nocturnal Volatiles that sleep by day, hunt at night, and flee from active UV-purple lights. Supports singleplayer and multiplayer.
+poster=poster.png
+icon=icon.png
+modversion=1.4.9
+versionMin=42.0

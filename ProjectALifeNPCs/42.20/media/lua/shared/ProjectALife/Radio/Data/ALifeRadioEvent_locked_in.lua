@@ -1,0 +1,85 @@
+require "ProjectALife/Radio/ALifeRadioEvents"
+
+ProjectALife.RadioEvents.add({
+    id = "locked_in",
+    title = "Locked in",
+    weight = 10,
+    minDay = 2,
+    place = { kinds = { "house" }, min = 70, max = 240 },
+    windowHours = 14,
+    cast = {
+        { key = "nell", name = "Nell Brannock", role = "School bus driver", sex = "f", faction = "alife_schoolhouse",
+            profile = "k93_schoolhouse_02", outfit = "Teacher", weapon = "Base.BaseballBat",
+            quirk = "counts her breaths out loud when she is scared" },
+        { key = "cass", name = "Cass Brannock", role = "Her brother, line cook", sex = "m", faction = "alife_stockyard",
+            profile = "k93_stockyard_02", outfit = "Cook_Generic",
+            quirk = "answers every question with another question" },
+    },
+    props = { { item = "Base.Candle", dx = 1, dy = 0 }, { item = "Base.Notebook", dx = 0, dy = 1 } },
+    task = {
+        summary = "Nell Brannock called for help on the radio. Her house is about {dist} steps {dir} of you",
+        stages = { "Get to the Brannock house", "Talk to Nell", "Get the family out" },
+    },
+    nodes = {
+        call = {
+            lines = {
+                { who = "nell", text = "Hello? Hello? Anybody on this channel?" },
+                { who = "nell", text = "It's Nell Brannock, I'm in a house about {dist} steps {dir} of you by the sound of your signal" },
+                { who = "cass", text = "Tell them about the door, Nell" },
+                { who = "nell", text = "Front door's jammed, the wardrobe is against the back one, and there's thirty of them in the yard pushing at the fence" },
+                { who = "nell", text = "Three kids upstairs and about two days of water, that's all we've got" },
+            },
+            ask = { who = "nell", text = "Please, tell me somebody's there", seconds = 45 },
+            onTimeout = "end:silence",
+            onSilent = "wait",
+            options = {
+                { id = "accept", tone = "important", text = "Stay quiet, I'm coming",
+                    say = { who = "nell", text = "Oh thank God, oh thank God, one, two, three, okay, okay" },
+                    say2 = { who = "cass", text = "We'll bang on the window twice when we see you" }, next = "wait" },
+                { id = "more", text = "How many are outside?", again = true,
+                    say = { who = "nell", text = "I stopped counting at thirty, they just stand there leaning on the fence" },
+                    say2 = { who = "cass", text = "Why would anyone count them, Nell? What good does counting do?" } },
+                { id = "proof", text = "How do I know this isn't a trap?",
+                    say = { who = "cass", text = "A trap for what? We've got a wardrobe and a can of peaches" },
+                    say2 = { who = "nell", text = "Cass, stop it, they're right to ask" }, next = "wait" },
+                { id = "decline", tone = "risky", text = "Not my problem, find someone else",
+                    say = { who = "nell", text = "Sure, sure, I understand, you look after yourself out there" }, next = "end:declined" },
+            },
+        },
+        scene = {
+            lines = {
+                { who = "nell", text = "Is that the radio voice? You actually came" },
+                { who = "cass", text = "Hands where I can see them, who sent you? Anyone? Anyone at all?" },
+            },
+            ask = { who = "nell", text = "Please, the gate's the only way, they'll hear us if we run", seconds = 60 },
+            onTimeout = "end:abandoned",
+            options = {
+                { id = "lead", tone = "important", text = "Get everyone to the back, I'll draw them off the gate",
+                    say = { who = "nell", text = "Okay, okay, back door, kids first, four, five, six" }, next = "end:helped" },
+                { id = "pay", tone = "risky", text = "What do I get for this?",
+                    say = { who = "cass", text = "What do you get? What do you want, the wardrobe?" }, next = "end:rude" },
+                { id = "look", text = "Show me the door first",
+                    say = { who = "nell", text = "Round the side, mind the glass" }, again = true },
+                { id = "leave", text = "Changed my mind, I'm sorry",
+                    say = { who = "nell", text = "You came this far, that's more than anyone" }, next = "end:abandoned" },
+            },
+        },
+    },
+    outcomes = {
+        helped = { text = "You got the Brannocks out through the back", rep = "finished_job", memory = "helped",
+            give = { { "Base.TinnedBeans", 3 }, { "Base.Crowbar", 1 } },
+            say = { who = "nell", text = "Take the beans, take the crowbar, take whatever you like" } },
+        rude = { text = "You haggled with a family behind a wardrobe", memory = "rude",
+            say = { who = "nell", text = "Go on then, we'll manage" } },
+        abandoned = { text = "You walked away from the Brannock house", memory = "left" },
+        declined = { text = "You told Nell no on the radio", memory = "declined" },
+        silence = { text = "The call went unanswered", memory = "silent" },
+        expired = { text = "You never made it to the Brannock house", memory = "late" },
+    },
+    memory = {
+        { who = "nell", text = "It's Nell Brannock again, you probably don't remember the voice" },
+    },
+    reminder = {
+        { who = "nell", text = "It's been hours, are you still coming? Please say you're still coming" },
+    },
+})

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+ <m_Name>ALifeA4GaitHurtArmWalkLGuardedS1WalktowardNetwork</m_Name>
+ <m_AnimName>ALifeGaitHurtArmWalkLGuarded</m_AnimName>
+<m_ConditionPriority>114</m_ConditionPriority>
+ <m_Looped>true</m_Looped>
+<m_BlendTime>0.25</m_BlendTime>
+<m_BlendOutTime>0.10</m_BlendOutTime>
+<m_deferredBoneAxis>Y</m_deferredBoneAxis>
+ <m_SpeedScale>1.0</m_SpeedScale>
+<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+ <m_useDeferredMovement>false</m_useDeferredMovement>
+ <m_Conditions><m_Name>ALifeActor</m_Name><m_Type>BOOL</m_Type><m_Value>true</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeAimWalk</m_Name><m_Type>BOOL</m_Type><m_Value>false</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeHurtPart</m_Name><m_Type>STRING</m_Type><m_Value>arm</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeHurtSide</m_Name><m_Type>STRING</m_Type><m_Value>l</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeWeaponHeld</m_Name><m_Type>BOOL</m_Type><m_Value>false</m_Value></m_Conditions>
+ <m_Conditions><m_Name>bMoving</m_Name><m_Type>BOOL</m_Type><m_Value>true</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifePace</m_Name><m_Type>STRING</m_Type><m_Value>walk</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeFemale</m_Name><m_Type>BOOL</m_Type><m_Value>false</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeGait</m_Name><m_Type>STRING</m_Type><m_Value>hurt</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeStyle</m_Name><m_Type>STRING</m_Type><m_Value>1</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeA4Gait</m_Name><m_Type>BOOL</m_Type><m_Value>true</m_Value></m_Conditions>
+</animNode>

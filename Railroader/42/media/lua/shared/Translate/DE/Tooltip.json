@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "Die Betriebsanleitung des Herstellers für eine Lokbaureihe:<br>Bedienung, Anlassen, Fahren, was tun, wenn sie nicht will.<br>Wer sie liest, kann eine GP7 als Lokleerfahrt fahren.",
+    "Tooltip_item_RR_TrainHandlingBook": "Das Regelwerk der Bahngesellschaft: selbsttätige Bremse, Pufferspiel,<br>Steigungen, Signale. Der Bremshebel, den du schon kennst, hält die Lok<br>und sonst nichts. Ein Zug wird über die Hauptluftleitung gebremst,<br>und wer das falsch macht, dem läuft der Zug am Gefälle davon.<br>Lang genug für mehrere Lesesitzungen.<br>Lehrt den Zugbetrieb: Wagen ankuppeln und ziehen.<br>Ohne dieses Buch gibt eine Lok mit angehängten Wagen keine Leistung.",
+    "Tooltip_Recipe_RR_Operate_GP7": "Du kannst eine GP7 anlassen und als Lokleerfahrt fahren.",
+    "Tooltip_Recipe_RR_TrainHandling": "Du kannst Wagen ankuppeln und einen Zug mit der selbsttätigen Bremse führen.",
+    "Tooltip_item_RR_RailFrog": "Eine Stahlrampe, die über den Schienenkopf geklemmt wird und auf der ein entgleistes Rad zurück ins Gleis fährt.",
+    "Tooltip_item_RR_TrackJack": "Eine 30-Tonnen-Ratschenwinde, um ein entgleistes Drehgestell anzuheben und Stück für Stück zurück über die Schienen zu bringen.",
+    "Tooltip_item_RR_RailSkate": "Ein Stahlkeil auf dem Schienenkopf, der die Lok dort festhält, wo sie steht.",
+    "Tooltip_item_RR_SpikeMaul": "Ein langstieliger Hammer mit schmalem Doppelkopf zum Einschlagen von Schienennägeln. Ein Vorschlaghammer tut es auch, aber dafür ist dieser gemacht."
+}

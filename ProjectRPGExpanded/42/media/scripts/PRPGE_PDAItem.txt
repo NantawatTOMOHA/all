@@ -1,0 +1,18 @@
+module Base
+{
+    /* Project RPG Expanded v0.10.53: the survivor's PDA, held in the right hand while open. */
+    /* Vanilla arm pose of a held umbrella; equipped items are shown to every player in MP. */
+    item PRPGE_SurvivorPDA
+    {
+        DisplayName = Survivor PDA,
+        DisplayCategory = Communications,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = PRPGE_SurvivorPDA,
+        StaticModel = PRPGE_PDA_Held,
+        WorldStaticModel = PRPGE_PDA_Ground,
+        primaryAnimMask = HoldingUmbrellaRight,
+        secondaryAnimMask = HoldingUmbrellaLeft,
+        Tooltip = Tooltip_PRPGE_SurvivorPDA,
+    }
+}

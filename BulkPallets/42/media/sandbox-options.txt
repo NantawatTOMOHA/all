@@ -1,0 +1,19 @@
+VERSION = 1,
+
+option BulkPallets.FastTransfers
+{
+    type = boolean,
+    default = false,
+    page = BulkPallets,
+    translation = BulkPallets_FastTransfers,
+}
+
+option BulkPallets.FluidTransferSpeed
+{
+    type = integer,
+    min = 1,
+    max = 10,
+    default = 1,
+    page = BulkPallets,
+    translation = BulkPallets_FluidTransferSpeed,
+}

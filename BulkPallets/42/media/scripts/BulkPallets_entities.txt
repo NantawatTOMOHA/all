@@ -1,0 +1,89 @@
+module Base
+{
+    /* 1.0.x: one shared liquid container on the pallet itself. Kept so older
+       saves load; 1.2 moves its liquid into the per-barrel containers. */
+    entity BulkPallets_BarrelPallet
+    {
+        component FluidContainer
+        {
+            ContainerName = BarrelPallet,
+            Capacity = 800.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+    }
+
+    /* Liquid in the back barrel of a barrel pallet (one per barrel). */
+    entity BulkPallets_PalletBarrel1
+    {
+        component FluidContainer
+        {
+            ContainerName = PalletBarrel1,
+            Capacity = 200.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+    }
+
+    /* Liquid in the right barrel of a barrel pallet (one per barrel). */
+    entity BulkPallets_PalletBarrel2
+    {
+        component FluidContainer
+        {
+            ContainerName = PalletBarrel2,
+            Capacity = 200.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+    }
+
+    /* Liquid in the left barrel of a barrel pallet (one per barrel). */
+    entity BulkPallets_PalletBarrel3
+    {
+        component FluidContainer
+        {
+            ContainerName = PalletBarrel3,
+            Capacity = 200.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+    }
+
+    /* Liquid in the front barrel of a barrel pallet (one per barrel). */
+    entity BulkPallets_PalletBarrel4
+    {
+        component FluidContainer
+        {
+            ContainerName = PalletBarrel4,
+            Capacity = 200.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+    }
+
+    /* Water in an open-top metal drum standing in the world: a rain
+       collector like the vanilla collector barrels (RainFactor), 800 L. */
+    entity BulkPallets_OpenDrumWater
+    {
+        component FluidContainer
+        {
+            ContainerName = OpenDrum,
+            Capacity = 800.0,
+            RainFactor = 0.25,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+    }
+
+    /* Liquid in a metal barrel standing on its own in the world. */
+    entity BulkPallets_Barrel
+    {
+        component FluidContainer
+        {
+            ContainerName = MetalBarrel,
+            Capacity = 800.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+    }
+}

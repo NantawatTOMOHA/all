@@ -1,0 +1,264 @@
+module Base
+{
+    /* Survivor PDA 1.0.12: the Mythic artifacts (shared/PRPGE_Mythic.lua) and the Mythic ground models (own textures). */
+    item PRPGE_MythicPhoenix
+    {
+        DisplayName = Phoenix Heart Amulet,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicPhoenix,
+        BodyLocation = base:necklace,
+        ClothingItem = PRPGE_MythicPhoenix,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicPhoenix_Ground,
+        Tooltip = Tooltip_PRPGE_MythicPhoenix,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicBloodthirst
+    {
+        DisplayName = Bloodthirst Signet,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicBloodthirst,
+        BodyLocation = base:right_ringfinger,
+        ClothingItem = PRPGE_MythicBloodthirst,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicBloodthirst_Ground,
+        Tooltip = Tooltip_PRPGE_MythicBloodthirst,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicHourglass
+    {
+        DisplayName = Sage's Hourglass,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicHourglass,
+        BodyLocation = base:necklace_long,
+        ClothingItem = PRPGE_MythicHourglass,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicHourglass_Ground,
+        Tooltip = Tooltip_PRPGE_MythicHourglass,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicHarvester
+    {
+        DisplayName = Harvester's Talisman,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicHarvester,
+        BodyLocation = base:neck,
+        ClothingItem = PRPGE_MythicHarvester,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicHarvester_Ground,
+        Tooltip = Tooltip_PRPGE_MythicHarvester,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicMidas
+    {
+        DisplayName = Midas Signet,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicMidas,
+        BodyLocation = base:left_middlefinger,
+        ClothingItem = PRPGE_MythicMidas,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicMidas_Ground,
+        Tooltip = Tooltip_PRPGE_MythicMidas,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicWraith
+    {
+        DisplayName = Wraithwalk Shroud,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicWraith,
+        BodyLocation = base:scarf,
+        ClothingItem = PRPGE_MythicWraith,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicWraith_Ground,
+        Tooltip = Tooltip_PRPGE_MythicWraith,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicGunslinger
+    {
+        DisplayName = Gunslinger's Sigil,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicGunslinger,
+        BodyLocation = base:right_middlefinger,
+        ClothingItem = PRPGE_MythicGunslinger,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicGunslinger_Ground,
+        Tooltip = Tooltip_PRPGE_MythicGunslinger,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicExecutioner
+    {
+        DisplayName = Executioner's Brand,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicExecutioner,
+        BodyLocation = base:left_ringfinger,
+        ClothingItem = PRPGE_MythicExecutioner,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicExecutioner_Ground,
+        Tooltip = Tooltip_PRPGE_MythicExecutioner,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicEmber
+    {
+        DisplayName = Ember Heart,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicEmber,
+        BodyLocation = base:rightwrist,
+        ClothingItem = PRPGE_MythicEmber,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicEmber_Ground,
+        Tooltip = Tooltip_PRPGE_MythicEmber,
+        Tags = RPG:Artifacts,
+    }
+    item PRPGE_MythicChronos
+    {
+        DisplayName = Chronos Watch,
+        DisplayCategory = Accessory,
+        ItemType = base:clothing,
+        Weight = 0.1,
+        Icon = PRPGE_MythicChronos,
+        BodyLocation = base:leftwrist,
+        ClothingItem = PRPGE_MythicChronos,
+        Cosmetic = true,
+        WorldStaticModel = PRPGE_MythicChronos_Ground,
+        Tooltip = Tooltip_PRPGE_MythicChronos,
+        Tags = RPG:Artifacts,
+    }
+    model PRPGE_MythicPhoenix_Ground
+    {
+        mesh = WorldItems/Locket,
+        texture = PRPGE_MythicPhoenix_Ground,
+        scale = 0.6,
+    }
+    model PRPGE_MythicBloodthirst_Ground
+    {
+        mesh = WorldItems/Ring,
+        texture = PRPGE_MythicBloodthirst_Ground,
+        scale = 0.8,
+    }
+    model PRPGE_MythicHourglass_Ground
+    {
+        mesh = WorldItems/NecklaceLong_Stone_Ground,
+        texture = PRPGE_MythicHourglass,
+        scale = 0.5,
+    }
+    model PRPGE_MythicHarvester_Ground
+    {
+        mesh = WorldItems/Clothing/Choker_Bone_Ground,
+        texture = PRPGE_MythicHarvester,
+        scale = 0.15,
+    }
+    model PRPGE_MythicMidas_Ground
+    {
+        mesh = WorldItems/Ring_Signet,
+        texture = PRPGE_MythicMidas_Ground,
+        scale = 0.25,
+    }
+    model PRPGE_MythicWraith_Ground
+    {
+        mesh = WorldItems/Clothing/Bob_Scarf_Ground,
+        texture = PRPGE_MythicWraith,
+        scale = 0.33,
+    }
+    model PRPGE_MythicGunslinger_Ground
+    {
+        mesh = WorldItems/Ring,
+        texture = PRPGE_MythicGunslinger_Ground,
+        scale = 0.8,
+    }
+    model PRPGE_MythicExecutioner_Ground
+    {
+        mesh = WorldItems/Ring,
+        texture = PRPGE_MythicExecutioner_Ground,
+        scale = 0.8,
+    }
+    model PRPGE_MythicEmber_Ground
+    {
+        mesh = WorldItems/Bracelet_Bangle_Ground,
+        texture = PRPGE_MythicEmber,
+        scale = 0.4,
+    }
+    model PRPGE_MythicChronos_Ground
+    {
+        mesh = WorldItems/WatchClassic,
+        texture = PRPGE_MythicChronos_Ground,
+        scale = 0.4,
+    }
+    model PRPGE_MythicScout_Ground
+    {
+        mesh = WorldItems/Necklace_Stone_Ground,
+        texture = PRPGE_MythicScout,
+        scale = 0.5,
+    }
+    model PRPGE_MythicMemory_Ground
+    {
+        mesh = WorldItems/Necklace_Stone_Ground,
+        texture = PRPGE_MythicMemory,
+        scale = 0.5,
+    }
+    model PRPGE_MythicTitan_Ground
+    {
+        mesh = WorldItems/NecklaceLong_Stone_Ground,
+        texture = PRPGE_MythicTitan,
+        scale = 0.5,
+    }
+    model PRPGE_MythicFortune_Ground
+    {
+        mesh = WorldItems/Choker_Stone_Ground,
+        texture = PRPGE_MythicFortune,
+        scale = 0.4,
+    }
+    model PRPGE_MythicGrove_Ground
+    {
+        mesh = WorldItems/Earring_LoopLrg_Ground,
+        texture = PRPGE_MythicGrove,
+        scale = 0.4,
+    }
+    model PRPGE_MythicSpring_Ground
+    {
+        mesh = WorldItems/Nosering_Ground,
+        texture = PRPGE_MythicSpring,
+        scale = 0.6,
+    }
+    model PRPGE_MythicEclipse_Ground
+    {
+        mesh = WorldItems/Earring_LoopMed_Ground,
+        texture = PRPGE_MythicEclipse,
+        scale = 0.3,
+    }
+    model PRPGE_MythicSalvation_Ground
+    {
+        mesh = WorldItems/Bracelet_Bangle_Ground,
+        texture = PRPGE_MythicSalvation,
+        scale = 0.4,
+    }
+    model PRPGE_MythicHydration_Ground
+    {
+        mesh = WorldItems/Clothing/M_HydrationBackpack_Ground,
+        texture = PRPGE_MythicHydration,
+        scale = 0.125,
+    }
+    model PRPGE_MythicElixir_Ground
+    {
+        mesh = WorldItems/Disinfectant,
+        texture = PRPGE_MythicElixir_Ground,
+        scale = 0.4,
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "ContextMenu_GlassGreenhouse_Remove": "Take Down Glass Part Above",
+    "ContextMenu_GlassGreenhouse_Open": "Open Window",
+    "ContextMenu_GlassGreenhouse_Close": "Close Window",
+    "ContextMenu_GlassGreenhouse_NeedHammer": "Needs a hammer",
+    "ContextMenu_GlassGreenhouse_Paint": "Paint",
+    "ContextMenu_GlassGreenhouse_PaintWall": "Paint wall",
+    "ContextMenu_GlassGreenhouse_PaintDoor": "Paint door",
+    "ContextMenu_GlassGreenhouse_PaintPost": "Paint post",
+    "ContextMenu_GlassGreenhouse_NeedPaint": "You need a paintbrush and a can of paint in another colour.",
+    "ContextMenu_GlassGreenhouse_RemoveBed": "Take Down Bed Side"
+}

@@ -1,0 +1,24 @@
+module Base
+{
+    /* Survivor PDA 1.0.12: the clothing forge materials (Bank > FORGE: MARROW WEAVING and BILE STITCHING, coming soon). */
+    item PRPGE_EvilMarrow
+    {
+        DisplayName = Evil Marrow,
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_EvilMarrow,
+        WorldStaticModel = PRPGE_EvilMarrow_Ground,
+        Tooltip = Tooltip_PRPGE_EvilMarrow,
+    }
+    item PRPGE_EvilBile
+    {
+        DisplayName = Evil Bile,
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.0,
+        Icon = PRPGE_EvilBile,
+        WorldStaticModel = PRPGE_EvilBile_Ground,
+        Tooltip = Tooltip_PRPGE_EvilBile,
+    }
+}

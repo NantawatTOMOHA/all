@@ -1,0 +1,14 @@
+module Base
+{
+    sound ALifeJS5Shot
+    {
+        category = Item,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            event = Weapon/Firearm/M9/Shoot,
+            pitch = 1.175,
+            distanceMax = 1000,
+        }
+    }
+}

@@ -1,0 +1,34 @@
+module Base
+{
+    /* Survivor PDA v0.10.95: world danger stage warning signals (local, one per stage). */
+    sound PRPGE_Danger_Stage1
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Danger_Stage1.ogg, volume = 0.49, }
+    }
+    sound PRPGE_Danger_Stage2
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Danger_Stage2.ogg, volume = 0.56, }
+    }
+    sound PRPGE_Danger_Stage3
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Danger_Stage3.ogg, volume = 0.59, }
+    }
+    sound PRPGE_Danger_Stage4
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Danger_Stage4.ogg, volume = 0.63, }
+    }
+    sound PRPGE_Danger_Stage5
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Danger_Stage5.ogg, volume = 0.66, }
+    }
+}

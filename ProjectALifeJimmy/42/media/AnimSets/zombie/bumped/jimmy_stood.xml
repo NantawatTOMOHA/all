@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>JimmyStood</m_Name>
+	<m_AnimName>Bob_Idle</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.00</m_BlendTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="9e3b3771-5ad1-59e5-9c78-7887b49fbe21">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>JimmyStood</m_Value>
+	</m_Conditions>
+</animNode>

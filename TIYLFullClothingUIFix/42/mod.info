@@ -1,0 +1,10 @@
+name=This Is Your Life - Character Creator Overhaul
+id=TIYLFullClothingUIFix
+require=ThisIsYourLife
+loadModAfter=ThisIsYourLife
+author=KNOXECHOES
+description=An unofficial TIYL character-creator overhaul with a categorized full wardrobe, contextual preview cameras, improved appearance controls, optional Tomb physique and SPNCC integration, status stamps, UI polish, and performance fixes. Let Knox know who you are.
+versionMin=42.20.0
+modversion=1.2.70
+poster=poster.png
+incompatible=\WhoAreYouVanilla

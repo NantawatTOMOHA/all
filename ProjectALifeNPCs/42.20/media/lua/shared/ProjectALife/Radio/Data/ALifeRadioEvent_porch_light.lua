@@ -1,0 +1,88 @@
+require "ProjectALife/Radio/ALifeRadioEvents"
+
+ProjectALife.RadioEvents.add({
+    id = "porch_light",
+    title = "Porch light",
+    weight = 8,
+    minDay = 3,
+    liar = 1,
+    place = { kinds = { "farm", "house" }, min = 90, max = 280 },
+    windowHours = 8,
+    cast = {
+        { key = "ellie", name = "Ellie Marsh", role = "The voice on the radio", sex = "f", faction = "alife_derby_set",
+            profile = "k93_derby_set_09", outfit = "Redneck", hostile = true,
+            quirk = "cries on cue and forgets which name she gave her husband" },
+        { key = "rook", name = "Rook", role = "Porch muscle", sex = "m", faction = "alife_tollmen",
+            profile = "k93_tollmen_05", outfit = "Survivalist", hostile = true,
+            quirk = "answers to nothing but his own nickname and pauses before every threat" },
+        { key = "pell", name = "Pell", role = "Back door lookout", sex = "m", faction = "alife_tollmen",
+            profile = "k93_tollmen_03", outfit = "Biker", hostile = true,
+            quirk = "hums while he waits and stops when he is about to shoot" },
+    },
+    props = { { item = "Base.Candle", dx = 0, dy = 1 } },
+    task = {
+        summary = "A woman called Ellie wants help for her husband at a farmhouse {dist} steps {dir} of you",
+        stages = { "Get to the farmhouse", "Find Ellie" },
+    },
+    nodes = {
+        call = {
+            lines = {
+                { who = "ellie", text = "Please, please, anybody, my husband Marcus is hurt, we're at a farmhouse about {dist} steps {dir} of you" },
+                { who = "ellie", text = "He fell off the porch, it's not bad, it's his chest, it's bad" },
+                { who = "ellie", text = "There's nobody around, it's very quiet, the road is clear, you won't see a single thing on the way" },
+                { who = "rook", text = "Not that line, the other one" },
+                { who = "ellie", text = "Sorry, that was Mike, my husband Mike, the line's bad" },
+                { who = "ellie", text = "Come alone, and leave the guns in the car, they scare him" },
+            },
+            ask = { who = "ellie", text = "You're coming, aren't you?", seconds = 45 },
+            onTimeout = "end:silence",
+            onSilent = "wait",
+            options = {
+                { id = "accept", tone = "important", text = "I'm on my way",
+                    say = { who = "ellie", text = "Bless you, bless you, the porch light's on, come straight to the front" }, next = "wait" },
+                { id = "contradict", text = "Which is it, Marcus or Mike?", again = true,
+                    say = { who = "ellie", text = "Both, he has two names, who cares, he's dying" } },
+                { id = "company", tone = "important", text = "I'm bringing company, a lot of it",
+                    say = { who = "ellie", text = "That's fine, that's fine, the more the merrier, honestly" }, flag = "company", next = "wait" },
+                { id = "decline", text = "I'll send someone else",
+                    say = { who = "ellie", text = "No! Don't send anyone, just you, I mean, just come, please" }, next = "end:declined" },
+            },
+        },
+        scene = {
+            lines = {
+                { who = "rook", text = "That's far enough" },
+                { who = "pell", text = "Evening" },
+                { who = "ellie", text = "Marcus, Mike, whatever, he's fine, he's in the cellar, fine" },
+            },
+            ask = { who = "rook", text = "Bag on the ground and nobody gets hurt, probably", seconds = 40 },
+            onTimeout = "end:fight",
+            options = {
+                { id = "comply", tone = "risky", text = "Fine, take what you want",
+                    say = { who = "rook", text = "See, was that so hard? Pell, stop humming" }, next = "end:paid" },
+                { id = "bluff", tone = "important", text = "My friends have you in their sights",
+                    say = { who = "rook", text = "Pell? Stop humming and count the trees" },
+                    branch = { flag = "company", yes = "end:backed", no = "end:fight" } },
+                { id = "accuse", tone = "risky", text = "Ellie, there's no husband, is there?",
+                    say = { who = "ellie", text = "There was one, once, ask Rook, he was nicer than you" }, next = "end:fight" },
+                { id = "run", text = "Not today",
+                    say = { who = "pell", text = "Oh, that's a shame" }, next = "end:fled" },
+            },
+        },
+    },
+    outcomes = {
+        backed = { text = "The porch crew believed you had friends in the trees", memory = "backed",
+            say = { who = "rook", text = "Fine, fine, nobody is dying today, nobody here" } },
+        paid = { text = "You gave the porch crew what they asked for", memory = "paid" },
+        fight = { text = "The porch light was bait and it turned into a fight", memory = "fought", turn = true },
+        fled = { text = "You walked away from the porch light", memory = "fled", turn = true },
+        declined = { text = "You did not take the bait", memory = "declined" },
+        silence = { text = "You let the pleading go unanswered", memory = "silent" },
+        expired = { text = "The porch light went out before you got there", memory = "late" },
+    },
+    memory = {
+        { who = "ellie", text = "Hello again, it's Ellie, my husband's fine now, Marcus, Mike, whoever" },
+    },
+    reminder = {
+        { who = "ellie", text = "The light's still on, are you still coming? Hurry" },
+    },
+})

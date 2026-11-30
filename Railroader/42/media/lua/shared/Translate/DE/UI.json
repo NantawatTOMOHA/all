@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "Eisenbahner",
+    "UI_prof_RailroaderDesc": "Kann jede Lokomotive anlassen und fahren, ohne ihre Anleitung zu lesen. Besser beim Kaltstart.",
+    "UI_trait_RRRailroader": "Lokführer",
+    "UI_trait_RRRailroader_Desc": "Für jede Lokomotive qualifiziert, ohne ihre Anleitung zu lesen.<br>Ein kalter Diesel springt öfter an, und ein Fehlstart kostet nur halb so viel Batterie.",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "Lautstärke der Lokomotive. Diese Geräusche werden von den Audio-Einstellungen des Spiels nicht beeinflusst. Der Diesel-Regler wirkt zusätzlich zum ersten.",
+    "UI_RR_Opt_Master": "Lokomotive: alle Geräusche",
+    "UI_RR_Opt_Diesel": "Lokomotive: Dieselmotor"
+}

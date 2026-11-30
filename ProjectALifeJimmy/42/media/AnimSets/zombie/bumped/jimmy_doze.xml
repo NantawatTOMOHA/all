@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>JimmyDoze</m_Name>
+	<m_AnimName>Bob_SitGround_SleepIdle</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>0.50</m_SpeedScale>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="f7f5f335-6c10-5719-9810-a8a322955775">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>JimmyDoze</m_Value>
+	</m_Conditions>
+	<m_Transitions>
+		<m_Target>JimmyWake</m_Target>
+		<m_AnimName>Bob_SitGround_SleepToSitIdle</m_AnimName>
+	</m_Transitions>
+	<m_Events x_name="7588bab2-5746-5a00-bd20-793e515e9e22">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>hideEquippedHandL</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="4fc0dace-c3ba-5b50-a233-09aff135d903">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>hideEquippedHandR</m_ParameterValue>
+	</m_Events>
+</animNode>

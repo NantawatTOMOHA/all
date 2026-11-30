@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+  <m_MaleModel>ALifePreview/Held/JS5_SMG</m_MaleModel>
+  <m_FemaleModel>ALifePreview/Held/JS5_SMG</m_FemaleModel>
+  <m_GUID>75f371a9-54ec-4866-f087-4a9f4b9481de</m_GUID>
+  <m_Static>true</m_Static>
+  <m_AllowRandomHue>false</m_AllowRandomHue>
+  <m_AllowRandomTint>false</m_AllowRandomTint>
+  <m_AttachBone>Bip01_Prop1</m_AttachBone>
+  <m_Shader>basicEffect</m_Shader>
+  <textureChoices>ProjectALife/JS5_SMG</textureChoices>
+</clothingItem>

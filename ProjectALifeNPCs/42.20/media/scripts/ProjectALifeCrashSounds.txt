@@ -1,0 +1,31 @@
+module Base
+{
+    sound ALifeCrash_Descent
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = true,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ALifeCrash/descent.wav,
+            volume = 1.0,
+            distanceMin = 6,
+            distanceMax = 160,
+        }
+    }
+    sound ALifeCrash_Alarm
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = true,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ALifeCrash/alarm.wav,
+            volume = 1.0,
+            distanceMin = 3,
+            distanceMax = 55,
+        }
+    }
+}

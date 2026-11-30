@@ -1,0 +1,7 @@
+{
+    "Sandbox_BulkPallets": "Functional Pallets",
+    "Sandbox_BulkPallets_FastTransfers": "Faster Item Transfers",
+    "Sandbox_BulkPallets_FastTransfers_tooltip": "Speeds up every inventory transfer (loot panel, drag and drop, Transfer All, picking up and dropping items) to about 5 items a second. Transfers that vanilla already does faster keep their vanilla speed. Off = vanilla speed.",
+    "Sandbox_BulkPallets_FluidTransferSpeed": "Liquid Transfer Speed",
+    "Sandbox_BulkPallets_FluidTransferSpeed_tooltip": "How many times faster pouring, filling and emptying liquids is. 1 = vanilla speed."
+}

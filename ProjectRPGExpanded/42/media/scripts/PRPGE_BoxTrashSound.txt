@@ -1,0 +1,10 @@
+module Base
+{
+    /* Survivor PDA v0.10.97: a Mystery Box reward thrown away (local). */
+    sound PRPGE_Box_Trash
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/PRPGE_Box_Trash.ogg, volume = 0.8, }
+    }
+}

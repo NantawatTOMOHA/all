@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>PRPGE_H_AimMelee</m_Name>
+	<m_AnimName>Bob_IdleAimBat</m_AnimName>
+	<m_Priority>20</m_Priority>
+	<m_ConditionPriority>50</m_ConditionPriority>
+	<m_deferredBoneAxis>Y</m_deferredBoneAxis>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_SpeedScale>0.80</m_SpeedScale>
+	<m_Conditions>
+		<m_Name>PRPGEHuman</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>PRPGEArms</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>melee</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>PRPGEAim</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+</animNode>

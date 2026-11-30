@@ -1,0 +1,5 @@
+newmtl glassgreenhouse_lightblue
+Kd 1 1 1
+d 1
+illum 1
+map_Kd glassgreenhouse_lightblue.png

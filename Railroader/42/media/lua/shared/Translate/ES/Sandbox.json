@@ -1,0 +1,5 @@
+{
+    "Sandbox_Railroader": "Railroader",
+    "Sandbox_Railroader_DieselConsumption": "Consumo de diésel",
+    "Sandbox_Railroader_DieselConsumption_tooltip": "Lo rápido que el motor diésel de una locomotora gasta combustible, al ralentí y con carga. 1.0 es normal, 0.5 la mitad, 2.0 el doble, 0 significa que el depósito nunca se vacía."
+}

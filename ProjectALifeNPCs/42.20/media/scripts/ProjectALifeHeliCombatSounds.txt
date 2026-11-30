@@ -1,0 +1,45 @@
+module Base
+{
+    sound ALifeHeliFallLoop
+    {
+        category = Vehicle,
+        master = Primary,
+        loop = true,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ALifeHeliCrash/heli1-falling-loop.ogg,
+            volume = 1.0,
+            distanceMin = 6,
+            distanceMax = 160,
+        }
+    }
+    sound ALifeHeliCrashBoom
+    {
+        category = World,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/ALifeHeliCrash/heli-crash-explosion.ogg,
+            volume = 1.0,
+            distanceMin = 8,
+            distanceMax = 180,
+        }
+    }
+    sound ALifeHeliGunHiss
+    {
+        category = World,
+        master = Primary,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/project_alife_radio/pal_radio_static.wav,
+            volume = 0.6,
+            distanceMin = 4,
+            distanceMax = 80,
+        }
+    }
+}

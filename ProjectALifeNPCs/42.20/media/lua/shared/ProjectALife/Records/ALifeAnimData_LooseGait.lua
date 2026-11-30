@@ -1,0 +1,16 @@
+ProjectALife = ProjectALife or {}
+ProjectALife.AnimData = ProjectALife.AnimData or {}
+ProjectALife.AnimData["loose-gait"] = {
+    family = "loose-gait",
+    row = "anim4_gait",
+    rows = {
+        { arms = "sidearm", combat = true, id = "a4_handgun_loose_gait_base", kind = "bump", mask = false, root = false, specs = { 42 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunOnehandStart", "ALifeLocoHandgunOnehandStop", "ALifeLocoHandgunOnehandTurn180L", "ALifeLocoHandgunOnehandTurn180R", "ALifeLocoHandgunOnehandTurn90L", "ALifeLocoHandgunOnehandTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_loose_gait_drifter", kind = "bump", mask = false, root = false, specs = { 42 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunOnehandDrifterStart", "ALifeLocoHandgunOnehandDrifterStop", "ALifeLocoHandgunOnehandDrifterTurn180L", "ALifeLocoHandgunOnehandDrifterTurn180R", "ALifeLocoHandgunOnehandDrifterTurn90L", "ALifeLocoHandgunOnehandDrifterTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_loose_gait_listening", kind = "bump", mask = false, root = false, specs = { 42 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunOnehandListeningStart", "ALifeLocoHandgunOnehandListeningStop", "ALifeLocoHandgunOnehandListeningTurn180L", "ALifeLocoHandgunOnehandListeningTurn180R", "ALifeLocoHandgunOnehandListeningTurn90L", "ALifeLocoHandgunOnehandListeningTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_loose_gait_restless", kind = "bump", mask = false, root = false, specs = { 42 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunOnehandRestlessStart", "ALifeLocoHandgunOnehandRestlessStop", "ALifeLocoHandgunOnehandRestlessTurn180L", "ALifeLocoHandgunOnehandRestlessTurn180R", "ALifeLocoHandgunOnehandRestlessTurn90L", "ALifeLocoHandgunOnehandRestlessTurn90R" } },
+        { arms = "sidearm", combat = true, id = "a4_handgun_loose_gait_watchful", kind = "bump", mask = false, root = false, specs = { 42 }, timeoutMs = 1150, variants = { "ALifeLocoHandgunOnehandWatchfulStart", "ALifeLocoHandgunOnehandWatchfulStop", "ALifeLocoHandgunOnehandWatchfulTurn180L", "ALifeLocoHandgunOnehandWatchfulTurn180R", "ALifeLocoHandgunOnehandWatchfulTurn90L", "ALifeLocoHandgunOnehandWatchfulTurn90R" } },
+        { arms = "sidearm", combat = false, cp = 113, gait = "none", id = "a4_loco_loosegait_weaponheldtrue_ar_af9b", kind = "loco", mask = false, pace = "run", root = false, specs = { 42 }, states = { "pathfind", "walktoward", "walktoward-network" }, variants = { "ALifeLocoHandgunOnehandDrifterRun", "ALifeLocoHandgunOnehandListeningRun", "ALifeLocoHandgunOnehandRestlessRun", "ALifeLocoHandgunOnehandRun", "ALifeLocoHandgunOnehandWatchfulRun" } },
+        { arms = "sidearm", combat = false, cp = 113, gait = "none", id = "a4_loco_loosegait_weaponheldtrue_ar_5fc2", kind = "loco", mask = false, pace = "walk", root = false, specs = { 42 }, states = { "pathfind", "walktoward", "walktoward-network" }, variants = { "ALifeLocoHandgunOnehandDrifterWalk", "ALifeLocoHandgunOnehandListeningWalk", "ALifeLocoHandgunOnehandRestlessWalk", "ALifeLocoHandgunOnehandWalk", "ALifeLocoHandgunOnehandWatchfulWalk" } },
+    },
+}
+return ProjectALife.AnimData["loose-gait"]

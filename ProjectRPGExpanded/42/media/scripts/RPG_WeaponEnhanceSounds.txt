@@ -1,0 +1,33 @@
+module Base
+{
+    sound RPG_EnhanceStart
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_EnhanceStart.ogg, volume = 0.55, }
+    }
+    sound RPG_EnhanceTick
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_EnhanceTick.ogg, volume = 0.40, }
+    }
+    sound RPG_EnhanceCommon
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_EnhanceCommon.ogg, volume = 0.60, }
+    }
+    sound RPG_EnhanceRare
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_EnhanceRare.ogg, volume = 0.70, }
+    }
+    sound RPG_EnhanceLegendary
+    {
+        category = UI,
+        loop = false,
+        clip { file = media/sound/RPG_EnhanceLegendary.ogg, volume = 0.80, }
+    }
+}

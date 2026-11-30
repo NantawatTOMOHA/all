@@ -1,0 +1,12 @@
+{
+    "ContextMenu_GlassGreenhouse_Remove": "Снять стеклянную деталь сверху",
+    "ContextMenu_GlassGreenhouse_Open": "Открыть форточку",
+    "ContextMenu_GlassGreenhouse_Close": "Закрыть форточку",
+    "ContextMenu_GlassGreenhouse_NeedHammer": "Нужен молоток",
+    "ContextMenu_GlassGreenhouse_Paint": "Покрасить",
+    "ContextMenu_GlassGreenhouse_PaintWall": "Покрасить стену",
+    "ContextMenu_GlassGreenhouse_PaintDoor": "Покрасить дверь",
+    "ContextMenu_GlassGreenhouse_PaintPost": "Покрасить стойку",
+    "ContextMenu_GlassGreenhouse_NeedPaint": "Нужны кисть и банка краски другого цвета.",
+    "ContextMenu_GlassGreenhouse_RemoveBed": "Разобрать бортик"
+}

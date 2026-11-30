@@ -1,0 +1,286 @@
+module Base
+{
+    /* Tiles and models come from tools/build_assets.py. The roof has an empty ground layer and the panel one
+       level up, so it is placed from the ground. Crops under it: lua/server/GlassGreenhouse_Farming.lua. */
+    entity GlassGreenhouseWall
+    {
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_GlassGreenhouseWall,
+            uiEnabled = false,
+        }
+        component SpriteConfig
+        {
+            LogicClass = WoodenWall,
+            health = 200,
+            skillBaseHealth = 20,
+            BreakSound = SmashWindow,
+            face W
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_0,
+                }
+            }
+            face N
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_1,
+                }
+            }
+            corner = glassgreenhouse_01_3,
+        }
+        component CraftRecipe
+        {
+            timedAction = BuildWallHammer,
+            time = 200,
+            category = Greenhouse,
+            Tags = Carpentry,
+            SkillRequired = Woodwork:3,
+            xpAward = Woodwork:20,
+            Tooltip = Tooltip_craft_GlassGreenhouseWallDesc,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 2 [Base.GlassPanel],
+                item 2 [Base.Plank],
+                item 4 [Base.Nails],
+            }
+        }
+    }
+
+    entity GlassGreenhouseDoor
+    {
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_GlassGreenhouseDoor,
+            uiEnabled = false,
+        }
+        component SpriteConfig
+        {
+            skillBaseHealth = 150,
+            dontNeedFrame = true,
+            BreakSound = SmashWindow,
+            face W
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_4,
+                }
+            }
+            face N
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_5,
+                }
+            }
+            face W_OPEN
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_6,
+                }
+            }
+            face N_OPEN
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_7,
+                }
+            }
+        }
+        component CraftRecipe
+        {
+            timedAction = BuildWoodenStructureSmall,
+            time = 200,
+            category = Greenhouse,
+            Tags = Carpentry,
+            SkillRequired = Woodwork:3,
+            xpAward = Woodwork:30,
+            Tooltip = Tooltip_craft_GlassGreenhouseDoorDesc,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 2 [Base.GlassPanel],
+                item 2 [Base.Plank],
+                item 4 [Base.Nails],
+                item 2 [Base.Hinge],
+                item 1 [Base.Doorknob],
+            }
+        }
+    }
+
+    entity GlassGreenhouseDoubleDoorLeft
+    {
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_GlassGreenhouseDoubleDoorLeft,
+            uiEnabled = false,
+        }
+        component SpriteConfig
+        {
+            skillBaseHealth = 150,
+            dontNeedFrame = true,
+            BreakSound = SmashWindow,
+            face W
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_8,
+                }
+            }
+            face N
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_9,
+                }
+            }
+            face W_OPEN
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_10,
+                }
+            }
+            face N_OPEN
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_11,
+                }
+            }
+        }
+        component CraftRecipe
+        {
+            timedAction = BuildWoodenStructureSmall,
+            time = 200,
+            category = Greenhouse,
+            Tags = Carpentry,
+            SkillRequired = Woodwork:3,
+            xpAward = Woodwork:30,
+            Tooltip = Tooltip_craft_GlassGreenhouseDoubleDoorLeftDesc,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 2 [Base.GlassPanel],
+                item 2 [Base.Plank],
+                item 4 [Base.Nails],
+                item 2 [Base.Hinge],
+                item 1 [Base.Doorknob],
+            }
+        }
+    }
+
+    entity GlassGreenhouseDoubleDoorRight
+    {
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_GlassGreenhouseDoubleDoorRight,
+            uiEnabled = false,
+        }
+        component SpriteConfig
+        {
+            skillBaseHealth = 150,
+            dontNeedFrame = true,
+            BreakSound = SmashWindow,
+            face W
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_12,
+                }
+            }
+            face N
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_13,
+                }
+            }
+            face W_OPEN
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_14,
+                }
+            }
+            face N_OPEN
+            {
+                layer
+                {
+                    row = glassgreenhouse_01_15,
+                }
+            }
+        }
+        component CraftRecipe
+        {
+            timedAction = BuildWoodenStructureSmall,
+            time = 200,
+            category = Greenhouse,
+            Tags = Carpentry,
+            SkillRequired = Woodwork:3,
+            xpAward = Woodwork:30,
+            Tooltip = Tooltip_craft_GlassGreenhouseDoubleDoorRightDesc,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 2 [Base.GlassPanel],
+                item 2 [Base.Plank],
+                item 4 [Base.Nails],
+                item 2 [Base.Hinge],
+                item 1 [Base.Doorknob],
+            }
+        }
+    }
+
+    entity GlassGreenhouseRoof
+    {
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_GlassGreenhouseRoof,
+            uiEnabled = false,
+        }
+        component SpriteConfig
+        {
+            isThumpable = false,
+            OnIsValid = GlassGreenhouse.RoofOnIsValid,
+            OnCreate = BuildRecipeCode.floor.OnCreate,
+            face W
+            {
+                layer
+                {
+                    row = false,
+                }
+                layer
+                {
+                    row = glassgreenhouse_roof_01_0,
+                }
+            }
+        }
+        component CraftRecipe
+        {
+            timedAction = BuildWallHammer,
+            time = 200,
+            category = Greenhouse,
+            Tags = Carpentry,
+            SkillRequired = Woodwork:4,
+            xpAward = Woodwork:25,
+            Tooltip = Tooltip_craft_GlassGreenhouseRoofDesc,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 2 [Base.GlassPanel],
+                item 2 [Base.Plank],
+                item 4 [Base.Nails],
+            }
+        }
+    }
+}

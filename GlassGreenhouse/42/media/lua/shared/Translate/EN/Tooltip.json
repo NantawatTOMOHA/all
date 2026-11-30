@@ -1,0 +1,20 @@
+{
+    "Tooltip_craft_GlassGreenhouseWallDesc": "A wall of glass panes in a wooden frame. Zombies can see through it too, and it breaks easily.",
+    "Tooltip_craft_GlassGreenhouseDoorDesc": "A glazed door. It needs no door frame.",
+    "Tooltip_craft_GlassGreenhouseDoubleDoorLeftDesc": "Half of a double door: hinges on one side, no post on the other. Put the right leaf next to it on the side without a post. Each leaf opens on its own.",
+    "Tooltip_craft_GlassGreenhouseDoubleDoorRightDesc": "Half of a double door, the left leaf mirrored. Put it next to the left leaf on the side without a post. Each leaf opens on its own.",
+    "Tooltip_craft_GlassGreenhouseRoofDesc": "A glass panel built from the ground onto the level above. It needs a wall below one of its edges or another floor beside it. Crops under it survive winter, but rain does not reach them.",
+    "Tooltip_craft_GlassGreenhouseRoofSlopeDesc": "A sloped glass panel built from the ground onto the level above. Start with row 1 over the walls and go up row by row towards the ridge. R turns it. It needs a wall below or a roof panel beside it.",
+    "Tooltip_craft_GlassGreenhouseRoofVentDesc": "A sloped glass panel with a window that opens: right click it to open or close. Built like the slope, row by row; R turns it.",
+    "Tooltip_craft_GlassGreenhouseRoofGableDesc": "Closes the end of a sloped roof, on the edge of the tile. Use the row of the slope beside it. R turns it.",
+    "Tooltip_craft_GlassGreenhouseRoofCapDesc": "A level glass panel for the middle of a roof of odd width. Row 1 sits level with the top of slope row 1.",
+    "Tooltip_craft_GlassGreenhouseRoofRectangleDesc": "Closes the end under a ridge panel, on the edge of the tile. Use the same row as the panel.",
+    "Tooltip_craft_GlassGreenhouseWallWindowDesc": "A glass wall with a window at the top, propped open on a stick. Right click it to open or close.",
+    "Tooltip_craft_GlassGreenhouseWallPlainDesc": "One pane of glass in the same wooden frame, with no bars across the middle. Zombies see through it too, and it breaks easily.",
+    "Tooltip_craft_GlassGreenhouseBedDesc": "A board border round a garden bed, for looks. It goes over dirt, a furrow or a plant and leaves digging and planting as they are. Middles and two ends make a long bed with no boards inside; R turns it. Take it down with a right click and a hammer.",
+    "Tooltip_craft_GlassGreenhouseWoodDoorDesc": "A board door with a small four-pane window, in the same wood as the greenhouse frame. It needs no door frame. Paints like the rest.",
+    "Tooltip_craft_GlassGreenhouseRaisedDesc": "One framed board side of a raised planter, on any edge of the tile (R turns it). Put sides together into a box, a long bed or any shape; two at a corner meet in a clean mitre. It goes over dirt, a furrow or a plant: dig and plant inside as usual. Paint it or take it down with a right click.",
+    "Tooltip_craft_GlassGreenhouseBedBoardDesc": "A low board round a garden bed, on any edge of the tile (R turns it). Put boards together into any shape. It goes over dirt, a furrow or a plant and leaves digging and planting as they are. Paint it or take it down with a right click.",
+    "Tooltip_craft_GlassGreenhouseRoofWoodGableDesc": "The glass gable's shape in boards: closes the end of a sloped roof on the edge of the tile. Use the row of the slope beside it; R turns it. No glass needed, and it paints like the rest.",
+    "Tooltip_craft_GlassGreenhouseRoofWoodRectangleDesc": "Closes the end under a ridge panel with boards, on the edge of the tile. Use the same row as the panel."
+}

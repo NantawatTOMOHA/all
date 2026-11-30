@@ -1,0 +1,33 @@
+module Base
+{
+    /* Vanilla Empty Pallet, unchanged except for an inventory icon, so the
+       "Make Pallet" recipe (and the inventory) show a pallet instead of "?". */
+    item Mov_PalletEmpty
+    {
+        DisplayCategory = Furniture,
+        ItemType = base:moveable,
+        Icon = BulkPallets_EmptyPallet,
+        Weight = 0.5,
+        WorldObjectSprite = construction_01_5,
+    }
+
+    /* Open-top metal drums: the lidless vanilla drum tiles as furniture you
+       can place. Placed in the world they collect rain (800 L). */
+    item BulkPallets_OpenDrum
+    {
+        DisplayCategory = Furniture,
+        ItemType = base:moveable,
+        Icon = Drum_Grey,
+        Weight = 18.0,
+        WorldObjectSprite = crafted_01_24,
+    }
+
+    item BulkPallets_OpenDrumRusty
+    {
+        DisplayCategory = Furniture,
+        ItemType = base:moveable,
+        Icon = Drum_Orange,
+        Weight = 18.0,
+        WorldObjectSprite = crafted_01_28,
+    }
+}

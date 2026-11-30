@@ -1,0 +1,5 @@
+VERSION = 1,
+
+option GlassGreenhouse.GrowthSpeed = {
+	type = double, min = 0.5, max = 3.0, default = 1.0, page = GlassGreenhouse, translation = GlassGreenhouse_GrowthSpeed,
+}

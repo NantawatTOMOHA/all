@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "El manual de operación del fabricante para una clase de locomotora:<br>mandos, arranque, marcha y qué hacer cuando no arranca.<br>Léelo y podrás manejar una GP7 como locomotora aislada.",
+    "Tooltip_item_RR_TrainHandlingBook": "El reglamento de la compañía: el freno automático, la holgura, las pendientes, las señales.<br>El freno que ya conoces detiene la locomotora y nada más.<br>Un tren se detiene a través de la tubería de freno, y hacerlo mal<br>es lo que hace que un tren se te escape cuesta abajo.<br>Lleva varias sesiones de lectura.<br>Enseña a trabajar con un tren: enganchar vagones y arrastrarlos.<br>Sin él, una locomotora con vagones enganchados no dará tracción.",
+    "Tooltip_Recipe_RR_Operate_GP7": "Puedes arrancar y conducir una GP7 como locomotora aislada.",
+    "Tooltip_Recipe_RR_TrainHandling": "Puedes enganchar vagones y conducir un tren con el freno automático.",
+    "Tooltip_item_RR_RailFrog": "Una rampa de acero sujeta sobre la cabeza del riel por la que se hace subir una rueda descarrilada de vuelta a la vía.",
+    "Tooltip_item_RR_TrackJack": "Un gato de trinquete de treinta toneladas para levantar un bogie descarrilado y llevarlo de vuelta sobre los rieles.",
+    "Tooltip_item_RR_RailSkate": "Una cuña de acero sobre la cabeza del riel que mantiene la locomotora donde está.",
+    "Tooltip_item_RR_SpikeMaul": "Un martillo de mango largo con dos bocas estrechas, para clavar clavos de riel. Una almádena sirve, pero esto es lo que se hizo para ello."
+}

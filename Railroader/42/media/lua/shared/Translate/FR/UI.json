@@ -1,0 +1,10 @@
+{
+    "UI_prof_Railroader": "Cheminot",
+    "UI_prof_RailroaderDesc": "Sait démarrer et conduire n'importe quelle locomotive sans lire son manuel. Meilleur aux démarrages à froid.",
+    "UI_trait_RRRailroader": "Mécanicien de locomotive",
+    "UI_trait_RRRailroader_Desc": "Qualifié sur toute locomotive sans lire son manuel.<br>Un diesel froid démarre plus souvent, et un démarrage raté coûte deux fois moins de batterie.",
+    "UI_RR_Opt_Title": "Railroader",
+    "UI_RR_Opt_Desc": "Volume de la locomotive. Ces sons ne suivent pas les réglages audio du jeu. Le curseur du diesel s'applique en plus du premier.",
+    "UI_RR_Opt_Master": "Locomotive : tous les sons",
+    "UI_RR_Opt_Diesel": "Locomotive : moteur diesel"
+}

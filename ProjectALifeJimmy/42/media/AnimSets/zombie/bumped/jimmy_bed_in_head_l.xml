@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SitOnFurnitureJimmyBedInHeadL</m_Name>
+	<m_AnimName>Jimmy_BedIn_HeadL</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.00</m_BlendTime>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Conditions x_name="0c209944-c5cd-5636-b762-2b88f2a32c88">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>JimmyBedInHeadL</m_Value>
+	</m_Conditions>
+	<m_Events x_name="ec794ab7-e074-5e25-8b50-3079d9d37c7a">
+		<m_EventName>SetVariable</m_EventName>
+		<m_Time>End</m_Time>
+		<m_ParameterValue>BumpAnimFinished=true</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="16a1dc22-1c90-5452-bd73-60401180e01a">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>hideEquippedHandL</m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="9e721bcc-8553-5098-b21b-ac206dd389dc">
+		<m_EventName>FlagWhileAlive</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue>hideEquippedHandR</m_ParameterValue>
+	</m_Events>
+</animNode>

@@ -1,0 +1,419 @@
+module Base
+{
+    model ALifeBlackHawkBody { mesh = vehicles/ALifeBlackHawk_Body, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1.0, }
+    model ALifeBlackHawkSearchlight { mesh = vehicles/ALifeBlackHawk_Searchlight, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkMainRotor { mesh = vehicles/ALifeBlackHawk_MainRotor, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1.0, }
+    model ALifeBlackHawkTailRotor { mesh = vehicles/ALifeBlackHawk_TailRotor, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1.0, }
+    model ALifeBlackHawkMainBlur { mesh = vehicles/ALifeBlackHawk_MainBlur, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1.0, }
+    model ALifeBlackHawkTailBlur { mesh = vehicles/ALifeBlackHawk_TailBlur, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1.0, }
+    model ALifeBlackHawkWinch { mesh = vehicles/ALifeBlackHawk_Winch, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1.0, }
+    model ALifeBlackHawkDefundMarkings { mesh = vehicles/ALifeBlackHawk_DefundMarkings, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkDoorLeft { mesh = vehicles/ALifeBlackHawk_DoorLeft, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeBlackHawkDoorRight { mesh = vehicles/ALifeBlackHawk_DoorRight, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeBlackHawkPilotDoorLeft { mesh = vehicles/ALifeBlackHawk_PilotDoorLeft, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeBlackHawkPilotDoorRight { mesh = vehicles/ALifeBlackHawk_PilotDoorRight, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeBlackHawkGunLeft { mesh = vehicles/ALifeBlackHawk_GunLeft, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeBlackHawkGunRight { mesh = vehicles/ALifeBlackHawk_GunRight, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = false, scale = 1, }
+    model ALifeBlackHawkCabinFloor { mesh = vehicles/ALifeBlackHawk_CabinFloor, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkSeatFrontLeft { mesh = vehicles/ALifeBlackHawk_SeatFrontLeft, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkSeatFrontRight { mesh = vehicles/ALifeBlackHawk_SeatFrontRight, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkSeatRearLeft { mesh = vehicles/ALifeBlackHawk_SeatRearLeft, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkSeatRearRight { mesh = vehicles/ALifeBlackHawk_SeatRearRight, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRescueLadder1 { mesh = vehicles/ALifeBlackHawk_RescueLadder1, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRescueLadder2 { mesh = vehicles/ALifeBlackHawk_RescueLadder2, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRescueLadder3 { mesh = vehicles/ALifeBlackHawk_RescueLadder3, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRescueLadder4 { mesh = vehicles/ALifeBlackHawk_RescueLadder4, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS01 { mesh = vehicles/ALifeBlackHawk_RopeS01, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS02 { mesh = vehicles/ALifeBlackHawk_RopeS02, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS03 { mesh = vehicles/ALifeBlackHawk_RopeS03, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS04 { mesh = vehicles/ALifeBlackHawk_RopeS04, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS05 { mesh = vehicles/ALifeBlackHawk_RopeS05, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS06 { mesh = vehicles/ALifeBlackHawk_RopeS06, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS07 { mesh = vehicles/ALifeBlackHawk_RopeS07, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS08 { mesh = vehicles/ALifeBlackHawk_RopeS08, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS09 { mesh = vehicles/ALifeBlackHawk_RopeS09, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS10 { mesh = vehicles/ALifeBlackHawk_RopeS10, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS11 { mesh = vehicles/ALifeBlackHawk_RopeS11, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS12 { mesh = vehicles/ALifeBlackHawk_RopeS12, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS13 { mesh = vehicles/ALifeBlackHawk_RopeS13, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS14 { mesh = vehicles/ALifeBlackHawk_RopeS14, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS15 { mesh = vehicles/ALifeBlackHawk_RopeS15, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS16 { mesh = vehicles/ALifeBlackHawk_RopeS16, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS17 { mesh = vehicles/ALifeBlackHawk_RopeS17, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeS18 { mesh = vehicles/ALifeBlackHawk_RopeS18, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL01 { mesh = vehicles/ALifeBlackHawk_RopeL01, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL02 { mesh = vehicles/ALifeBlackHawk_RopeL02, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL03 { mesh = vehicles/ALifeBlackHawk_RopeL03, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL04 { mesh = vehicles/ALifeBlackHawk_RopeL04, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL05 { mesh = vehicles/ALifeBlackHawk_RopeL05, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL06 { mesh = vehicles/ALifeBlackHawk_RopeL06, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL07 { mesh = vehicles/ALifeBlackHawk_RopeL07, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL08 { mesh = vehicles/ALifeBlackHawk_RopeL08, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL09 { mesh = vehicles/ALifeBlackHawk_RopeL09, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL10 { mesh = vehicles/ALifeBlackHawk_RopeL10, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL11 { mesh = vehicles/ALifeBlackHawk_RopeL11, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL12 { mesh = vehicles/ALifeBlackHawk_RopeL12, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL13 { mesh = vehicles/ALifeBlackHawk_RopeL13, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL14 { mesh = vehicles/ALifeBlackHawk_RopeL14, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL15 { mesh = vehicles/ALifeBlackHawk_RopeL15, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL16 { mesh = vehicles/ALifeBlackHawk_RopeL16, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL17 { mesh = vehicles/ALifeBlackHawk_RopeL17, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeL18 { mesh = vehicles/ALifeBlackHawk_RopeL18, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR01 { mesh = vehicles/ALifeBlackHawk_RopeR01, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR02 { mesh = vehicles/ALifeBlackHawk_RopeR02, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR03 { mesh = vehicles/ALifeBlackHawk_RopeR03, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR04 { mesh = vehicles/ALifeBlackHawk_RopeR04, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR05 { mesh = vehicles/ALifeBlackHawk_RopeR05, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR06 { mesh = vehicles/ALifeBlackHawk_RopeR06, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR07 { mesh = vehicles/ALifeBlackHawk_RopeR07, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR08 { mesh = vehicles/ALifeBlackHawk_RopeR08, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR09 { mesh = vehicles/ALifeBlackHawk_RopeR09, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR10 { mesh = vehicles/ALifeBlackHawk_RopeR10, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR11 { mesh = vehicles/ALifeBlackHawk_RopeR11, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR12 { mesh = vehicles/ALifeBlackHawk_RopeR12, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR13 { mesh = vehicles/ALifeBlackHawk_RopeR13, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR14 { mesh = vehicles/ALifeBlackHawk_RopeR14, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR15 { mesh = vehicles/ALifeBlackHawk_RopeR15, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR16 { mesh = vehicles/ALifeBlackHawk_RopeR16, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR17 { mesh = vehicles/ALifeBlackHawk_RopeR17, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+    model ALifeBlackHawkRopeR18 { mesh = vehicles/ALifeBlackHawk_RopeR18, texture = Vehicles/ALifeBlackHawk_Atlas, shader = vehicle, static = true, scale = 1, }
+
+    vehicle ALifeBlackHawk
+    {
+        neverSpawnKey = true,
+        notKillCrops = true,
+        mechanicType = 2,
+        engineRepairLevel = 5,
+        playerDamageProtection = 1.0,
+        engineRPMType = van,
+        model
+        {
+            file = ALifeBlackHawkBody,
+            scale = 1.0,
+            offset = 0.0 0.70 0.0,
+        }
+        skin { texture = Vehicles/ALifeBlackHawk_Atlas, }
+        skin { texture = Vehicles/ALifeBlackHawk_Woodland, }
+        skin { texture = Vehicles/ALifeBlackHawk_DesertCamo, }
+        skin { texture = Vehicles/ALifeBlackHawk_Gray, }
+        skin { texture = Vehicles/ALifeBlackHawk_Black, }
+        textureShadow = Vehicles/ALifeBlackHawk_Clear,
+        textureMask = Vehicles/ALifeBlackHawk_Mask,
+        textureLights = Vehicles/ALifeBlackHawk_Clear,
+        textureDamage1Overlay = Vehicles/ALifeBlackHawk_Clear,
+        textureDamage2Overlay = Vehicles/ALifeBlackHawk_Clear,
+        textureDamage1Shell = Vehicles/ALifeBlackHawk_Clear,
+        textureDamage2Shell = Vehicles/ALifeBlackHawk_Clear,
+        textureRust = Vehicles/ALifeBlackHawk_Clear,
+        extents = 2.65 40 11.0,
+        physicsChassisShape = 2.65 2.95 6.7,
+        useChassisPhysicsCollision = false,
+        centerOfMassOffset = 0 0 -1.7,
+        shadowExtents = 3.4 14.8,
+        shadowOffset = 0 -3.1,
+        physics box { extents = 2.25 1.8 6.4, offset = 0 .45 .5, rotate = 0 0 0, }
+        physics box { extents = .6 .65 6.6, offset = 0 1.25 -6.2, rotate = 0 0 0, }
+        physics box { extents = .18 2.2 1.0, offset = 0 2.1 -9.9, rotate = 0 0 0, }
+        physics box { extents = .32 .4 .7, offset = 1.65 -.70 1.55, rotate = 0 0 0, }
+        physics box { extents = .32 .4 .7, offset = -1.65 -.70 1.55, rotate = 0 0 0, }
+        physics box { extents = .3 .35 .55, offset = 0 -.67 -8.0, rotate = 0 0 0, }
+        mass = 5200,
+        engineForce = 0,
+        engineQuality = 90,
+        engineLoudness = 220,
+        maxSpeed = 90,
+        brakingForce = 0,
+        stoppingMovementForce = 0,
+        steeringClamp = 0,
+        steeringIncrement = 0,
+        rollInfluence = 0,
+        suspensionStiffness = 0,
+        suspensionCompression = 0,
+        suspensionDamping = 0,
+        suspensionRestLength = 0,
+        maxSuspensionTravelCm = 0,
+        wheelFriction = 0,
+        frontEndHealth = 180,
+        rearEndHealth = 140,
+        seats = 4,
+        isSmallVehicle = false,
+        wheel FrontLeft { front = true, offset = 1.65 -.70 1.55, radius = .20, width = .12, }
+        wheel FrontRight { front = true, offset = -1.65 -.70 1.55, radius = .20, width = .12, }
+        wheel RearLeft { front = false, offset = .10 -.69 -8.0, radius = .17, width = .10, }
+        wheel RearRight { front = false, offset = -.10 -.69 -8.0, radius = .17, width = .10, }
+        template = PassengerSeat4,
+        template = Seat/part/SeatFrontLeft,
+        template = Seat/part/SeatFrontRight,
+        template = Seat/part/SeatRearLeft,
+        template = Seat/part/SeatRearRight,
+        template = Battery,
+        template = Engine,
+        template = GasTank,
+        template = Windshield/part/Windshield,
+        template = Door/part/DoorFrontLeft,
+        template = Door/part/DoorFrontRight,
+        template = Door/part/DoorRearLeft,
+        template = Door/part/DoorRearRight,
+        template = Window/part/WindowFrontLeft,
+        template = Window/part/WindowFrontRight,
+        template = Window/part/WindowRearLeft,
+        template = Window/part/WindowRearRight,
+        passenger FrontLeft
+        {
+            area = SeatFrontLeft,
+            door = DoorFrontLeft,
+            showPassenger = true,
+            position inside { offset = 0.48 .28 2.85, rotate = 0 0 0, }
+            position outside { offset = 1.8 -.9 2.6, rotate = 0 0 0, area = SeatFrontLeft, }
+        }
+        passenger FrontRight
+        {
+            area = SeatFrontRight,
+            door = DoorFrontRight,
+            showPassenger = true,
+            position inside { offset = -0.48 .28 2.85, rotate = 0 0 0, }
+            position outside { offset = -1.8 -.9 2.6, rotate = 0 0 0, area = SeatFrontRight, }
+        }
+        passenger RearLeft
+        {
+            area = SeatRearLeft,
+            door = DoorRearLeft,
+            showPassenger = true,
+            position inside { offset = .62 -.065 1.35, rotate = 0 90 0, }
+            position outside { offset = 1.8 -.9 -1.2, rotate = 0 0 0, area = SeatRearLeft, }
+        }
+        passenger RearRight
+        {
+            area = SeatRearRight,
+            door = DoorRearRight,
+            showPassenger = true,
+            position inside { offset = -.62 -.065 1.35, rotate = 0 -90 0, }
+            position outside { offset = -1.8 -.9 -1.2, rotate = 0 0 0, area = SeatRearRight, }
+        }
+        area SeatFrontLeft { xywh = 1.8 2.6 1.4 1.6, }
+        area SeatFrontRight { xywh = -1.8 2.6 1.4 1.6, }
+        area SeatRearLeft { xywh = 1.8 -1.2 1.4 1.7, }
+        area SeatRearRight { xywh = -1.8 -1.2 1.4 1.7, }
+        area Engine { xywh = 1.9 -.2 1 1.3, }
+        area GasTank { xywh = -1.9 -.2 1 1.3, }
+        sound
+        {
+            engine = ALifeHeli_Rotor,
+            engineStart = ALifeHeli_Rotor,
+            engineTurnOff = ALifeHeli_Rotor,
+        }
+        part GasTank
+        {
+            container { capacity = 180, conditionAffectsCapacity = true, contentType = Gasoline, }
+        }
+        part PassengerCompartment
+        {
+            category = nodisplay,
+            lua { update = Vehicles.Update.PassengerCompartment, }
+        }
+        part ALifeBHSearchlight
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkSearchlight, offset = 0 0 0, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+        }
+        part ALifeBHRescueLadder
+        {
+            category = nodisplay,
+            model Length1 { file = ALifeBlackHawkRescueLadder1, offset = 0 0 0, scale = 1, }
+            model Length2 { file = ALifeBlackHawkRescueLadder2, offset = 0 0 0, scale = 1, }
+            model Length3 { file = ALifeBlackHawkRescueLadder3, offset = 0 0 0, scale = 1, }
+            model Length4 { file = ALifeBlackHawkRescueLadder4, offset = 0 0 0, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliLadder, }
+        }
+        part ALifeBHRope
+        {
+            category = nodisplay,
+            model S01 { file = ALifeBlackHawkRopeS01, offset = 0 0 0, scale = 1, }
+            model S02 { file = ALifeBlackHawkRopeS02, offset = 0 0 0, scale = 1, }
+            model S03 { file = ALifeBlackHawkRopeS03, offset = 0 0 0, scale = 1, }
+            model S04 { file = ALifeBlackHawkRopeS04, offset = 0 0 0, scale = 1, }
+            model S05 { file = ALifeBlackHawkRopeS05, offset = 0 0 0, scale = 1, }
+            model S06 { file = ALifeBlackHawkRopeS06, offset = 0 0 0, scale = 1, }
+            model S07 { file = ALifeBlackHawkRopeS07, offset = 0 0 0, scale = 1, }
+            model S08 { file = ALifeBlackHawkRopeS08, offset = 0 0 0, scale = 1, }
+            model S09 { file = ALifeBlackHawkRopeS09, offset = 0 0 0, scale = 1, }
+            model S10 { file = ALifeBlackHawkRopeS10, offset = 0 0 0, scale = 1, }
+            model S11 { file = ALifeBlackHawkRopeS11, offset = 0 0 0, scale = 1, }
+            model S12 { file = ALifeBlackHawkRopeS12, offset = 0 0 0, scale = 1, }
+            model S13 { file = ALifeBlackHawkRopeS13, offset = 0 0 0, scale = 1, }
+            model S14 { file = ALifeBlackHawkRopeS14, offset = 0 0 0, scale = 1, }
+            model S15 { file = ALifeBlackHawkRopeS15, offset = 0 0 0, scale = 1, }
+            model S16 { file = ALifeBlackHawkRopeS16, offset = 0 0 0, scale = 1, }
+            model S17 { file = ALifeBlackHawkRopeS17, offset = 0 0 0, scale = 1, }
+            model S18 { file = ALifeBlackHawkRopeS18, offset = 0 0 0, scale = 1, }
+            model L01 { file = ALifeBlackHawkRopeL01, offset = 0 0 0, scale = 1, }
+            model L02 { file = ALifeBlackHawkRopeL02, offset = 0 0 0, scale = 1, }
+            model L03 { file = ALifeBlackHawkRopeL03, offset = 0 0 0, scale = 1, }
+            model L04 { file = ALifeBlackHawkRopeL04, offset = 0 0 0, scale = 1, }
+            model L05 { file = ALifeBlackHawkRopeL05, offset = 0 0 0, scale = 1, }
+            model L06 { file = ALifeBlackHawkRopeL06, offset = 0 0 0, scale = 1, }
+            model L07 { file = ALifeBlackHawkRopeL07, offset = 0 0 0, scale = 1, }
+            model L08 { file = ALifeBlackHawkRopeL08, offset = 0 0 0, scale = 1, }
+            model L09 { file = ALifeBlackHawkRopeL09, offset = 0 0 0, scale = 1, }
+            model L10 { file = ALifeBlackHawkRopeL10, offset = 0 0 0, scale = 1, }
+            model L11 { file = ALifeBlackHawkRopeL11, offset = 0 0 0, scale = 1, }
+            model L12 { file = ALifeBlackHawkRopeL12, offset = 0 0 0, scale = 1, }
+            model L13 { file = ALifeBlackHawkRopeL13, offset = 0 0 0, scale = 1, }
+            model L14 { file = ALifeBlackHawkRopeL14, offset = 0 0 0, scale = 1, }
+            model L15 { file = ALifeBlackHawkRopeL15, offset = 0 0 0, scale = 1, }
+            model L16 { file = ALifeBlackHawkRopeL16, offset = 0 0 0, scale = 1, }
+            model L17 { file = ALifeBlackHawkRopeL17, offset = 0 0 0, scale = 1, }
+            model L18 { file = ALifeBlackHawkRopeL18, offset = 0 0 0, scale = 1, }
+            model R01 { file = ALifeBlackHawkRopeR01, offset = 0 0 0, scale = 1, }
+            model R02 { file = ALifeBlackHawkRopeR02, offset = 0 0 0, scale = 1, }
+            model R03 { file = ALifeBlackHawkRopeR03, offset = 0 0 0, scale = 1, }
+            model R04 { file = ALifeBlackHawkRopeR04, offset = 0 0 0, scale = 1, }
+            model R05 { file = ALifeBlackHawkRopeR05, offset = 0 0 0, scale = 1, }
+            model R06 { file = ALifeBlackHawkRopeR06, offset = 0 0 0, scale = 1, }
+            model R07 { file = ALifeBlackHawkRopeR07, offset = 0 0 0, scale = 1, }
+            model R08 { file = ALifeBlackHawkRopeR08, offset = 0 0 0, scale = 1, }
+            model R09 { file = ALifeBlackHawkRopeR09, offset = 0 0 0, scale = 1, }
+            model R10 { file = ALifeBlackHawkRopeR10, offset = 0 0 0, scale = 1, }
+            model R11 { file = ALifeBlackHawkRopeR11, offset = 0 0 0, scale = 1, }
+            model R12 { file = ALifeBlackHawkRopeR12, offset = 0 0 0, scale = 1, }
+            model R13 { file = ALifeBlackHawkRopeR13, offset = 0 0 0, scale = 1, }
+            model R14 { file = ALifeBlackHawkRopeR14, offset = 0 0 0, scale = 1, }
+            model R15 { file = ALifeBlackHawkRopeR15, offset = 0 0 0, scale = 1, }
+            model R16 { file = ALifeBlackHawkRopeR16, offset = 0 0 0, scale = 1, }
+            model R17 { file = ALifeBlackHawkRopeR17, offset = 0 0 0, scale = 1, }
+            model R18 { file = ALifeBlackHawkRopeR18, offset = 0 0 0, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliRope, }
+        }
+        part ALifeBHWinch
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkWinch, offset = 0 0 0, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+        }
+        part ALifeBHMainRotor
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkMainRotor, offset = 0 2.5 -.0044, scale = 1, }
+            anim Start { anim = BHMainRotorStart, rate = 1.0, loop = false, animate = true, }
+            anim Stop { anim = BHMainRotorStop, rate = 1.5, loop = false, animate = true, }
+            anim Park { anim = BHMainRotorPark, rate = 1.0, loop = false, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+        }
+        part ALifeBHTailRotor
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkTailRotor, offset = 0.3985 2.8874 -9.8891, scale = 1, }
+            anim Start { anim = BHTailRotorStart, rate = 1.0, loop = false, animate = true, }
+            anim Stop { anim = BHTailRotorStop, rate = 1.5, loop = false, animate = true, }
+            anim Park { anim = BHTailRotorPark, rate = 1.0, loop = false, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+        }
+        part ALifeBHMainBlur
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkMainBlur, offset = 0 2.5 -.0044, scale = 1, }
+            anim Run { anim = BHMainBlurRun, rate = 1.0, loop = true, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliBlur, }
+        }
+        part ALifeBHTailBlur
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkTailBlur, offset = 0.3985 2.8874 -9.8891, scale = 1, }
+            anim Run { anim = BHTailBlurRun, rate = 1.0, loop = true, animate = true, }
+            lua { init = Vehicles.Init.ALifeHeliBlur, }
+        }
+        part DoorRearLeft
+        {
+            area = SeatRearLeft,
+            model Default { file = ALifeBlackHawkDoorRight, offset = 1.135 .43 .04, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = BHDoorRightOpen, rate = 1.0, loop = false, animate = true, }
+            anim Close { anim = BHDoorRightClose, rate = 1.0, loop = false, animate = true, }
+            anim Opened { anim = BHDoorRightOpened, rate = 1.0, loop = false, animate = false, }
+            anim Closed { anim = BHDoorRightClosed, rate = 1.0, loop = false, animate = false, }
+        }
+        part DoorRearRight
+        {
+            area = SeatRearRight,
+            model Default { file = ALifeBlackHawkDoorLeft, offset = -1.135 .43 .04, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = BHDoorLeftOpen, rate = 1.0, loop = false, animate = true, }
+            anim Close { anim = BHDoorLeftClose, rate = 1.0, loop = false, animate = true, }
+            anim Opened { anim = BHDoorLeftOpened, rate = 1.0, loop = false, animate = false, }
+            anim Closed { anim = BHDoorLeftClosed, rate = 1.0, loop = false, animate = false, }
+        }
+        part DoorFrontLeft
+        {
+            area = SeatFrontLeft,
+            model Default { file = ALifeBlackHawkPilotDoorRight, offset = 1.05 .45 3.26, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = BHPilotDoorRightOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = BHPilotDoorRightClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = BHPilotDoorRightOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = BHPilotDoorRightClosed, rate = 1, loop = false, animate = false, }
+        }
+        part DoorFrontRight
+        {
+            area = SeatFrontRight,
+            model Default { file = ALifeBlackHawkPilotDoorLeft, offset = -1.05 .45 3.26, scale = 1, }
+            lua {
+                create = Vehicles.Create.Door, init = Vehicles.Init.ALifeHeliDoor,
+                use = Vehicles.Use.Door,
+                checkInstall = Vehicles.InstallTest.Default, checkUninstall = Vehicles.UninstallTest.Default,
+                completeInstall = Vehicles.InstallComplete.Door, completeUninstall = Vehicles.UninstallComplete.Door,
+            }
+            anim Open { anim = BHPilotDoorLeftOpen, rate = 1, loop = false, animate = true, }
+            anim Close { anim = BHPilotDoorLeftClose, rate = 1, loop = false, animate = true, }
+            anim Opened { anim = BHPilotDoorLeftOpened, rate = 1, loop = false, animate = false, }
+            anim Closed { anim = BHPilotDoorLeftClosed, rate = 1, loop = false, animate = false, }
+        }
+        part ALifeBHGunLeft
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkGunLeft, offset = -1.35 .45 1.35, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+            anim Aim0P0 { anim = BHGunLeftAim0P0, rate = 1, loop = false, animate = false, }
+            anim Fire0P0 { anim = BHGunLeftFire0P0, rate = 1, loop = false, animate = true, }
+        }
+        part ALifeBHGunRight
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkGunRight, offset = 1.35 .45 1.35, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+            anim Aim0P0 { anim = BHGunRightAim0P0, rate = 1, loop = false, animate = false, }
+            anim Fire0P0 { anim = BHGunRightFire0P0, rate = 1, loop = false, animate = true, }
+        }
+        part ALifeBHCabinFloor
+        {
+            category = nodisplay,
+            model Default { file = ALifeBlackHawkCabinFloor, offset = 0 0 0, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliSolid, }
+        }
+        part ALifeBHMarkings
+        {
+            category = nodisplay,
+            model Defund { file = ALifeBlackHawkDefundMarkings, offset = 0 0 0, scale = 1, }
+            lua { init = Vehicles.Init.ALifeHeliMarkings, }
+        }
+        part SeatFrontLeft { area = SeatFrontLeft, model Default { file = ALifeBlackHawkSeatFrontRight, offset = 0 0 0, scale = 1, } }
+        part SeatFrontRight { area = SeatFrontRight, model Default { file = ALifeBlackHawkSeatFrontLeft, offset = 0 0 0, scale = 1, } }
+        part SeatRearLeft { area = SeatRearLeft, model Default { file = ALifeBlackHawkSeatRearRight, offset = 0 0 0, scale = 1, } }
+        part SeatRearRight { area = SeatRearRight, model Default { file = ALifeBlackHawkSeatRearLeft, offset = 0 0 0, scale = 1, } }
+    }
+}

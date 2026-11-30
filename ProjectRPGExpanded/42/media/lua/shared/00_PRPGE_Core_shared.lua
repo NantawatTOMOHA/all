@@ -1,0 +1,23 @@
+-- Standalone v0.10.30: bundled core first, expanded adapters afterwards.
+-- Do not pcall these loads: missing core modules must not silently disable systems.
+require 'RPG_Shared_AmmoDrops'
+require 'RPG_Shared_BoxCatalog'
+require 'RPG_Shared_DimensionalVault'
+require 'RPG_Shared_EnduranceKeystone'
+require 'RPG_Shared_EvilDropChance'
+require 'RPG_Shared_FrostBackpack'
+require 'RPG_Shared_GeneTraits'
+require 'RPG_Shared_GrowthElixirs'
+require 'RPG_Shared_HUDConfig'
+require 'RPG_Shared_HordeRaid'
+require 'RPG_Shared_ItemFindChance'
+require 'RPG_Shared_MemoryStone'
+require 'RPG_Shared_MythicElixir'
+require 'RPG_Shared_OpenRandomboxAction'
+require 'RPG_Shared_RandomboxChance'
+require 'RPG_Shared_RandomboxLoot'
+require 'RPG_Shared_ScoutArtifact'
+require 'RPG_Shared_SkeletonKey'
+require 'RPG_Shared_WorldDanger'
+require 'RPG_Shared_ZombieLootGuard'
+return true

@@ -1,0 +1,28 @@
+{
+ "mainClass": "zombie/gameStates/MainScreenState",
+ "classpath": [
+  ".",
+  "projectzomboid.jar"
+ ],
+ "windows": {
+  "10.0.17134": {"vmArgs": ["-XX:+UseShenandoahGC"]},
+  "6.1": {"vmArgs": ["-XX:+UseG1GC"]}
+ },
+ "vmArgs": [
+  "-Djava.awt.headless=true",
+  "--enable-native-access=ALL-UNNAMED",
+  "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED",
+  "-Xmx16g",
+  "-XX:+AlwaysPreTouch",
+  "-Dzomboid.steam=1",
+  "-Dzomboid.znetlog=1",
+  "-Djava.library.path=win64/;.",
+  "-XX:-CreateCoredumpOnCrash",
+  "-XX:-OmitStackTraceInFastThrow",
+  "-Doshi.util.wmi.timeout=5000",
+  "-Dpzopt.jit=steady",
+  "-XX:PerMethodTrapLimit=0",
+  "-XX:PerBytecodeTrapLimit=0",
+  "-XX:-UseTypeSpeculation"
+ ]
+}

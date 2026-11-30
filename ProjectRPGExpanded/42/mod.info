@@ -1,0 +1,10 @@
+name=Survivor PDA - RPG Skill Tree & Traders
+id=ProjectRPGExpanded
+incompatible=ProjectRPG
+modversion=1.10.16b
+author=Batoonchi
+versionMin=42.21
+category=features
+description=Skill tree with 8 classes, hybrids and prestige professions; world danger in 5 stages with horde raids; 8 traders with shops, jobs and relationships; survivor missions and mail; mystery boxes - all on one Survivor PDA, in single player and multiplayer. Languages: English, Spanish, French, German, Italian, Portuguese, Brazilian Portuguese, Russian, Ukrainian, Turkish, Simplified Chinese, Korean and Japanese.
+poster=poster.png
+icon=icon.png

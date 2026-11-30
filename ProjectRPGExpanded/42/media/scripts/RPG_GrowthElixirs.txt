@@ -1,0 +1,73 @@
+module RPGSkillTree
+{
+    imports { Base }
+
+    item ExperienceElixir_Small
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Alcohol,
+        WorldStaticModel = Disinfectant,
+        Tooltip = Tooltip_RPGSkillTree_ExperienceElixir_Small,
+    }
+    item ExperienceElixir_Medium
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Alcohol,
+        WorldStaticModel = Disinfectant,
+        Tooltip = Tooltip_RPGSkillTree_ExperienceElixir_Medium,
+    }
+    item ExperienceElixir_Large
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Alcohol,
+        WorldStaticModel = Disinfectant,
+        Tooltip = Tooltip_RPGSkillTree_ExperienceElixir_Large,
+    }
+    item LevelUpElixir
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Alcohol,
+        WorldStaticModel = Disinfectant,
+        Tooltip = Tooltip_RPGSkillTree_LevelUpElixir,
+    }
+    item SkillPointElixir
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Alcohol,
+        WorldStaticModel = Disinfectant,
+        Tooltip = Tooltip_RPGSkillTree_SkillPointElixir,
+    }
+    item ResetPointElixir
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = Alcohol,
+        WorldStaticModel = Disinfectant,
+        Tooltip = Tooltip_RPGSkillTree_ResetPointElixir,
+    }
+    /* Mythic one-use universal recovery item. Random Box ONLY. */
+    item MythicElixir
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = PRPGE_MythicElixir,
+        WorldStaticModel = PRPGE_MythicElixir_Ground,
+        Tooltip = Tooltip_RPGSkillTree_MythicElixir,
+        ColorRed = 255,
+        ColorGreen = 48,
+        ColorBlue = 65,
+        Tags = RPG:Artifacts,
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "Tek bir lokomotif sınıfı için üreticinin işletme kılavuzu:<br>kumanda, çalıştırma, sürüş, çalışmadığında ne yapılacağı.<br>Okursan vagonsuz bir GP7 lokomotifi kullanabilirsin.",
+    "Tooltip_item_RR_TrainHandlingBook": "Şirketin kitabı: otomatik fren, boşluk, eğimler, sinyaller.<br>Bildiğin fren kolu yalnızca lokomotifi durdurur,<br>başka hiçbir şeyi değil. Tren fren borusu üzerinden durdurulur;<br>bunu yanlış yapmak treni yokuş aşağı kaçırır.<br>Birkaç oturuşta okunacak kadar uzun.<br>Tren sevkini öğretir: vagon bağlamak ve onları çekmek.<br>Bu bilgi olmadan vagonlu bir lokomotif çekiş vermez.",
+    "Tooltip_Recipe_RR_Operate_GP7": "Vagonsuz bir GP7 lokomotifini çalıştırıp sürebilirsin.",
+    "Tooltip_Recipe_RR_TrainHandling": "Vagon bağlayabilir ve treni otomatik frenle sevk edebilirsin.",
+    "Tooltip_item_RR_RailFrog": "Ray mantarının üzerine kenetlenen çelik rampa; raydan çıkmış tekerlek bunun üzerinden sürülerek raya geri çıkarılır.",
+    "Tooltip_item_RR_TrackJack": "Raydan çıkmış bojiyi kaldırıp rayların üzerine geri kaydırmak için otuz tonluk cırcırlı kriko.",
+    "Tooltip_item_RR_RailSkate": "Ray mantarının üzerine konan çelik takoz; lokomotifi durduğu yerde tutar.",
+    "Tooltip_item_RR_SpikeMaul": "Ray çivisi çakmak için dar, çift yüzlü, uzun saplı çekiç. Balyoz da iş görür ama asıl alet budur."
+}

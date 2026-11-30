@@ -1,0 +1,9 @@
+name=Railroader
+id=Railroader
+author=SlavaPo
+description=The first working railroad for Project Zomboid - drive a 1950s EMD diesel on real Knox County rails, couple boxcars and a caboose you can live in, walk her walkways, run zombies over. Railwayman profession or learn to drive from the books. Multiplayer (dedicated servers and co-op) and Project Viewpoint 3D. The world ended. The trains didn't. (c) 2026 SlavaPo, all rights reserved - see LICENSE.txt in the mod folder; add-ons via RR.API are welcome, reuploads are not.
+poster=poster.png
+poster=screen_depot.png
+modversion=3.2.0
+url=https://www.youtube.com/@SlavaPo-pz
+tiledef=rr_caboose_01 4817

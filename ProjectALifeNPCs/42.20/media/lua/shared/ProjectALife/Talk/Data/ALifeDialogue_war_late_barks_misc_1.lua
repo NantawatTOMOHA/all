@@ -1,0 +1,16 @@
+ProjectALife = ProjectALife or {}
+ProjectALife.DialogueShards = ProjectALife.DialogueShards or {}
+ProjectALife.DialogueShards["war_late_barks_misc_1"] = {
+{"HURT","faction=alife_iron_orchard",{"Ah! That's my good hand!","Ow! You broke the skin!","That hurts worse than the hunger!","My leg won't take my weight!","I can feel blood in my boot!","Damn it! I can't grip anything!"}},
+{"HURT","faction=alife_argent_isolation",{"Ah! Check my suit when this stops!","It went through! I felt it!","My shoulder's burning under this thing!","Don't pull the fabric, it hurts!","I need a clean bandage!","I can't tell how bad it is through the suit!"}},
+{"HURT","faction=alife_blackglass",{"Ah! Give me a second to breathe!","I'm hurt, not finished!","My hand's shaking!","I felt that in my ribs!","Wait! I can't straighten my knee!","That's blood, that's mine!"}},
+{"RETREAT","faction=alife_iron_orchard",{"Leave the bags! I want to live!","We can't eat loot if we're dead!","I'm getting out, come with me!","Forget what we came for!","This wasn't worth a single can!","I'm not dying for somebody else's food!"}},
+{"RETREAT","faction=alife_argent_isolation",{"I need room to breathe in this mask!","We're leaving, take the medical bag!","We can replace supplies, not people!","Don't stop to mend the suit!","I've had enough, I'm coming with you!","We need a chance to rest!"}},
+{"RETREAT","faction=alife_blackglass",{"We're still alive, let's keep it that way!","Come on, nobody gets left for a bag!","Leave it, we have enough to carry!","I'm done gambling with our lives!","Keep moving, we'll argue afterward!","We can't afford another funeral!"}},
+{"SPOT_STRANGER","faction=alife_iron_orchard",{"You got food in that bag?","Don't make me ask twice!","Keep your hands where I can see them!","We don't share with strangers!","That's far enough, I don't know you!","You picked a bad crowd to bother!"}},
+{"SPOT_STRANGER","faction=alife_argent_isolation",{"Don't touch my suit!","Stay away from our supplies!","I don't know where you've been!","Show me your hands, slowly!","We aren't taking anyone with us!","No closer, I mean it!"}},
+{"SPOT_STRANGER","faction=alife_blackglass",{"Don't reach for anything!","We didn't invite company!","I'd think carefully before moving!","Keep away from my people!","Say what you want and stay still!","I'm watching your hands!"}},
+{"SUPPORT_CALL","faction=alife_iron_orchard",{"It's Orchard, we need some help!","Answer me, this isn't about food!","I wouldn't call if we could manage!","Please tell me somebody kept their radio!","We need more than this handful of shells!","We're in trouble, don't ignore us!"}},
+{"SUPPORT_CALL","faction=alife_argent_isolation",{"Argent calling, we need help staying alive!","Can anybody from Argent hear me?","Bring bandages if you can come!","We're asking for people, not more promises!","Please answer, we can't keep doing this alone!","I need to hear a familiar voice!"}},
+{"SUPPORT_CALL","faction=alife_blackglass",{"Blackglass needs help, can you hear us?","I'm calling for everyone still with us!","Bring what you can, we need you!","Don't let the radio go quiet now!","We need another pair of hands!","If you can help, please answer!"}},
+}

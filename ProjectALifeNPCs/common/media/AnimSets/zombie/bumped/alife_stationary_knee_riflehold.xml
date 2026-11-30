@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+ <m_Name>ALifeStationaryKneeRifleHold</m_Name>
+ <m_AnimName>ALifeStationaryKneeRifleHold</m_AnimName>
+ <m_Priority>100</m_Priority>
+<m_ConditionPriority>100</m_ConditionPriority>
+ <m_Looped>true</m_Looped>
+<m_BlendTime>0.16</m_BlendTime>
+<m_BlendOutTime>0.12</m_BlendOutTime>
+<m_deferredBoneAxis>Y</m_deferredBoneAxis>
+ <m_SpeedScale>1.0</m_SpeedScale>
+<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+ <m_Conditions><m_Name>BumpType</m_Name><m_Type>STRING</m_Type><m_Value>ALifeStationaryKneeRifleHold</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeActor</m_Name><m_Type>BOOL</m_Type><m_Value>true</m_Value></m_Conditions>
+ <m_Conditions><m_Name>ALifeCombatAssetPreview</m_Name><m_Type>BOOL</m_Type><m_Value>true</m_Value></m_Conditions>
+</animNode>

@@ -1,0 +1,62 @@
+module Base
+{
+    /* Build an empty pallet: 4 planks + 4 nails, with a hammer (kept).
+       Makes the vanilla "Empty Pallet" furniture item (Base.Mov_PalletEmpty);
+       place it like any furniture and it works as a Bulk Pallet. */
+    craftRecipe BulkPallets_MakePallet
+    {
+        timedAction = Making,
+        time = 150,
+        Tags = InHandCraft;CanBeDoneFromFloor;Carpentry,
+        category = Carpentry,
+        xpAward = Woodwork:10,
+        inputs
+        {
+            item 1 tags[base:hammer] mode:keep flags[MayDegradeVeryLight],
+            item 4 [Base.Plank] flags[Prop2],
+            item 4 [Base.Nails],
+        }
+        outputs
+        {
+            item 1 Base.Mov_PalletEmpty,
+        }
+    }
+
+    /* Saw the lid off a grey Metal Drum or a dark / light green barrel:
+       the grey open-top drum that collects rain (vanilla has no green
+       open-drum tile, so green barrels become the grey one). */
+    craftRecipe BulkPallets_MakeOpenDrum
+    {
+        timedAction = SawSmallItemMetal,
+        time = 300,
+        Tags = InHandCraft;CanBeDoneFromFloor,
+        category = Metalworking,
+        inputs
+        {
+            item 1 [Base.MetalDrum;Base.Mov_DarkGreenBarrel;Base.Mov_LightGreenBarrel],
+            item 1 tags[base:metalsaw] mode:keep flags[Prop1;MayDegrade],
+        }
+        outputs
+        {
+            item 1 Base.BulkPallets_OpenDrum,
+        }
+    }
+
+    /* Same for an Orange Barrel (gives the rusty open drum). */
+    craftRecipe BulkPallets_MakeOpenDrumRusty
+    {
+        timedAction = SawSmallItemMetal,
+        time = 300,
+        Tags = InHandCraft;CanBeDoneFromFloor,
+        category = Metalworking,
+        inputs
+        {
+            item 1 [Base.Mov_OrangeBarrel],
+            item 1 tags[base:metalsaw] mode:keep flags[Prop1;MayDegrade],
+        }
+        outputs
+        {
+            item 1 Base.BulkPallets_OpenDrumRusty,
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "Il manuale d'uso del costruttore per una classe di locomotive:<br>comandi, avviamento, marcia, cosa fare quando non parte.<br>Leggilo e potrai condurre una GP7 isolata.",
+    "Tooltip_item_RR_TrainHandlingBook": "Il regolamento della compagnia: freno automatico, giochi degli<br>agganci, pendenze, segnali. Il freno che già conosci ferma la<br>locomotiva e nient'altro. Un treno si ferma con la condotta<br>generale, e sbagliare è ciò che te lo fa scappare in discesa.<br>Abbastanza lungo da richiedere diverse sessioni.<br>Insegna a condurre un treno: agganciare i carri e trainarli.<br>Senza di esso una locomotiva con carri agganciati non dà trazione.",
+    "Tooltip_Recipe_RR_Operate_GP7": "Sai avviare e condurre una GP7 isolata.",
+    "Tooltip_Recipe_RR_TrainHandling": "Sai agganciare i carri e condurre un treno con il freno automatico.",
+    "Tooltip_item_RR_RailFrog": "Una rampa d'acciaio fissata sul fungo della rotaia, su cui una ruota sviata viene riportata in sede.",
+    "Tooltip_item_RR_TrackJack": "Un martinetto a cricchetto da trenta tonnellate per sollevare un carrello sviato e riportarlo sopra le rotaie.",
+    "Tooltip_item_RR_RailSkate": "Un cuneo d'acciaio sul fungo della rotaia che tiene ferma la locomotiva dov'è.",
+    "Tooltip_item_RR_SpikeMaul": "Un martello dal manico lungo con doppia testa stretta, per piantare le caviglie del binario. Anche un martello da demolizione fa il lavoro, ma questo è fatto apposta."
+}

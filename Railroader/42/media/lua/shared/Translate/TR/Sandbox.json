@@ -1,0 +1,5 @@
+{
+    "Sandbox_Railroader": "Railroader",
+    "Sandbox_Railroader_DieselConsumption": "Dizel tüketimi",
+    "Sandbox_Railroader_DieselConsumption_tooltip": "Bir lokomotifin dizel motorunun rölantide ve yük altında yakıtı ne kadar hızlı tükettiği. 1.0 normal, 0.5 yarısı, 2.0 iki katı, 0 deponun hiç boşalmayacağı anlamına gelir."
+}

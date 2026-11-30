@@ -1,0 +1,10 @@
+{
+    "Tooltip_item_RR_ModelManual_GP7": "O manual de operação do fabricante para uma classe de locomotiva:<br>controles, partida, condução e o que fazer quando ela não funcionar.<br>Leia-o e você conseguirá operar uma GP7 isolada (sem vagões).",
+    "Tooltip_item_RR_TrainHandlingBook": "O manual da empresa: o freio automático, a folga, as rampas, os sinais.<br>A manete de freio que você já conhece para a locomotiva e<br>nada mais. Um trem é parado através da tubulação de freio, e<br>errar nisso é o que faz você perder o controle do trem em uma rampa.<br>Extenso o suficiente para exigir várias sessões de leitura.<br>Ensina a operar um trem: engatar vagões e puxá-los.<br>Sem ele, uma locomotiva com vagões engatados não recebe tração.",
+    "Tooltip_Recipe_RR_Operate_GP7": "Você pode dar a partida e operar uma locomotiva GP7 isolada.",
+    "Tooltip_Recipe_RR_TrainHandling": "Você pode acoplar vagões e operar um trem utilizando o freio automático.",
+    "Tooltip_item_RR_RailFrog": "Uma rampa de aço presa sobre o boleto do trilho, pela qual uma roda descarrilada é levada de volta à bitola.",
+    "Tooltip_item_RR_TrackJack": "Um macaco de catraca de trinta toneladas para erguer um truque descarrilado e levá-lo de volta sobre os trilhos.",
+    "Tooltip_item_RR_RailSkate": "Uma cunha de aço sobre o boleto do trilho que segura a locomotiva onde ela está.",
+    "Tooltip_item_RR_SpikeMaul": "Uma marreta de cabo longo com face dupla estreita, para cravar cravos de trilho. Uma marreta comum dá conta, mas esta é feita para isso."
+}

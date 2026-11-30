@@ -1,0 +1,9 @@
+name=Project A-Life - Jeem Extension
+id=ProjectALifeJimmy
+author=jeemlettuce
+modversion=0.8.3
+versionMin=42.21.0
+require=\ProjectALifeNPCs
+loadModAfter=\ProjectALifeNPCs
+poster=poster.png
+description=Bases, residents, missions, reputation and a living world for Project A-Life [ALIFE NPCS]. Requires Project A-Life.
