@@ -210,44 +210,43 @@ function CA.animalTickSliced(now)
     if batch == nil then
         if now < CA.nextAnimalMs then return 0 end
         CA.nextAnimalMs = now + CA.settings.animalTickMs
-        local cell = type(getCell) == "function" and getCell() or nil
-        local perception = ProjectALife.Perception
-        if cell == nil or type(cell.getAnimals) ~= "function" or perception == nil
-                or type(perception.snapshotFor) ~= "function" then return 0 end
-        local ok, list = pcall(cell.getAnimals, cell)
-        if not ok or list == nil or type(list.size) ~= "function" then return 0 end
-        local snapshot = perception.snapshotFor(now)
-        local actors = type(snapshot) == "table" and snapshot.actors or nil
-        if type(actors) ~= "table" or #actors == 0 then return 0 end
-        local items = {}
-        local size = math.min(tonumber(list:size()) or 0, CA.settings.animalMax)
-        for index = 0, size - 1 do
-            local animal = list:get(index)
-            if animal ~= nil then items[#items + 1] = animal end
-        end
-        if #items == 0 then return 0 end
-        batch = {
-            items = items,
-            actors = actors,
-            bodies = type(snapshot.bodies) == "table" and snapshot.bodies or {},
-            limit = CA.settings.animalTiles * CA.settings.animalTiles,
-            cursor = 1,
-            now = now,
-        }
+        batch = { cursor = 0, limit = CA.settings.animalTiles * CA.settings.animalTiles }
         CA.animalBatch = batch
     end
 
+    -- Re-fetch the current list each frame. Do not retain Java animal objects across frames:
+    -- animals may despawn or be replaced while a sliced pass is in progress.
+    local cell = type(getCell) == "function" and getCell() or nil
+    local perception = ProjectALife.Perception
+    if cell == nil or type(cell.getAnimals) ~= "function" or perception == nil
+            or type(perception.snapshotFor) ~= "function" then
+        CA.animalBatch = nil
+        return 0
+    end
+    local ok, list = pcall(cell.getAnimals, cell)
+    if not ok or list == nil or type(list.size) ~= "function" or type(list.get) ~= "function" then
+        CA.animalBatch = nil
+        return 0
+    end
+    local size = math.min(tonumber(list:size()) or 0, CA.settings.animalMax)
+    if batch.cursor >= size then CA.animalBatch = nil; return 0 end
+
+    local snapshot = perception.snapshotFor(now)
+    local actors = type(snapshot) == "table" and snapshot.actors or nil
+    if type(actors) ~= "table" or #actors == 0 then CA.animalBatch = nil; return 0 end
+    local bodies = type(snapshot.bodies) == "table" and snapshot.bodies or {}
+
     local first = batch.cursor
-    local last = math.min(#batch.items, first + CA.settings.animalBatchPerFrame - 1)
+    local last = math.min(size - 1, first + CA.settings.animalBatchPerFrame - 1)
     local calmed = 0
     for index = first, last do
-        local animal = batch.items[index]
-        if animal ~= nil and CA.calmAnimal(animal, batch.actors, batch.bodies, batch.limit, batch.now) then
+        local animal = list:get(index)
+        if animal ~= nil and CA.calmAnimal(animal, actors, bodies, batch.limit, now) then
             calmed = calmed + 1
         end
     end
     batch.cursor = last + 1
-    if batch.cursor > #batch.items then CA.animalBatch = nil end
+    if batch.cursor >= size then CA.animalBatch = nil end
     return calmed
 end
 
