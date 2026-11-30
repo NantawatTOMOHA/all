@@ -18,8 +18,7 @@ function Find-OneFile([string]$Root, [string]$Name, [string]$Pattern = "") {
     $found = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter $Name -ErrorAction Stop |
         Where-Object {
             if ([string]::IsNullOrWhiteSpace($Pattern)) { return $true }
-            $normalized = $_.FullName.Replace('/', '\\')
-            return $normalized.EndsWith($Pattern, [System.StringComparison]::OrdinalIgnoreCase)
+            return $_.FullName.EndsWith($Pattern, [System.StringComparison]::OrdinalIgnoreCase)
         })
     if ($found.Count -ne 1) {
         throw "Expected exactly one $Name under '$Root', found $($found.Count). No files were changed."
