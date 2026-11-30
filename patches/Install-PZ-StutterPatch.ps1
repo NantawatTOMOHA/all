@@ -18,7 +18,8 @@ function Find-OneFile([string]$Root, [string]$Name, [string]$Pattern = "") {
     $found = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter $Name -ErrorAction Stop |
         Where-Object {
             if ([string]::IsNullOrWhiteSpace($Pattern)) { return $true }
-            return $_.FullName -match $Pattern
+            $normalized = $_.FullName.Replace('/', '\\')
+            return $normalized.EndsWith($Pattern, [System.StringComparison]::OrdinalIgnoreCase)
         })
     if ($found.Count -ne 1) {
         throw "Expected exactly one $Name under '$Root', found $($found.Count). No files were changed."
@@ -60,7 +61,7 @@ Assert-GameClosed
 if ([string]::IsNullOrWhiteSpace($WorkshopRoot)) {
     $candidates = @(
         "D:\steam\steamapps\workshop\content\108600",
-        "$env:ProgramFiles(x86)\Steam\steamapps\workshop\content\108600",
+        (([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) + "\Steam\steamapps\workshop\content\108600"),
         "$env:ProgramFiles\Steam\steamapps\workshop\content\108600"
     )
     $WorkshopRoot = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
