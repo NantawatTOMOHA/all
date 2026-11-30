@@ -77,7 +77,7 @@ $bundleRaw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$bundleCommit
 $animal = Find-OneFile $WorkshopRoot "ALifeCorpseAnimal.lua" '\42.20\media\lua\server\ProjectALife\Senses\ALifeCorpseAnimal.lua'
 $experiments = Find-OneFile $WorkshopRoot "ALifeExperiments.lua" '\42.20\media\lua\shared\ProjectALife\Core\ALifeExperiments.lua'
 
-$fx = Find-OneFile $WorkshopRoot "ALifeFx.lua"
+$fx = Find-OneFile $WorkshopRoot "ALifeFx.lua" '\media\lua\client\ALifeNPCOverhaul\ALifeFx.lua'
 $fxDir = Split-Path -Parent $fx
 $glyphs = Join-Path $fxDir "ALifeFxGlyphs.lua"
 $arrows = Join-Path $fxDir "ALifeFxArrows.lua"
