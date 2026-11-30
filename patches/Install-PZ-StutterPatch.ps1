@@ -70,9 +70,9 @@ if ([string]::IsNullOrWhiteSpace($WorkshopRoot) -or -not (Test-Path -LiteralPath
 }
 
 $alifeCommit = "74af000bb043bd4055908c5207aa098517b8221c"
-$chatCommit = "35b96867ef65278ee5ca8f7071aa12ecb0fc686f"
+$bundleCommit = "6f8a95352d2f7e3f53f78f296f5dce67a3a1a2d9"
 $alifeRaw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$alifeCommit"
-$chatRaw = "https://raw.githubusercontent.com/NantawatTOMOHA/ALifeChatPlus/$chatCommit"
+$bundleRaw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$bundleCommit"
 
 $animal = Find-OneFile $WorkshopRoot "ALifeCorpseAnimal.lua" '\42.20\media\lua\server\ProjectALife\Senses\ALifeCorpseAnimal.lua'
 $experiments = Find-OneFile $WorkshopRoot "ALifeExperiments.lua" '\42.20\media\lua\shared\ProjectALife\Core\ALifeExperiments.lua'
@@ -94,10 +94,10 @@ $backupRoot = Join-Path ([Environment]::GetFolderPath("Desktop")) "PZ_StutterPat
 $plan = @(
     @{ name = "ALifeCorpseAnimal.lua"; target = $animal; url = "$alifeRaw/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifeCorpseAnimal.lua"; check = "animalTickSliced" },
     @{ name = "ALifeExperiments.lua"; target = $experiments; url = "$alifeRaw/ProjectALifeNPCs/42.20/media/lua/shared/ProjectALife/Core/ALifeExperiments.lua"; check = "corpseanimal_slice" },
-    @{ name = "ALifeFx.lua"; target = $fx; url = "$chatRaw/common/media/lua/client/ALifeNPCOverhaul/ALifeFx.lua"; check = "screenCheckAt" },
-    @{ name = "ALifeFxGlyphs.lua"; target = $glyphs; url = "$chatRaw/common/media/lua/client/ALifeNPCOverhaul/ALifeFxGlyphs.lua"; check = "frameItems" },
-    @{ name = "ALifeFxArrows.lua"; target = $arrows; url = "$chatRaw/common/media/lua/client/ALifeNPCOverhaul/ALifeFxArrows.lua"; check = "screenCache" },
-    @{ name = "ALifeFxFight.lua"; target = $fight; url = "$chatRaw/common/media/lua/client/ALifeNPCOverhaul/ALifeFxFight.lua"; check = "partyAt" }
+    @{ name = "ALifeFx.lua"; target = $fx; url = "$bundleRaw/patches/ALifeChatPlus/ALifeFx.lua"; check = "screenCheckAt" },
+    @{ name = "ALifeFxGlyphs.lua"; target = $glyphs; url = "$bundleRaw/patches/ALifeChatPlus/ALifeFxGlyphs.lua"; check = "frameItems" },
+    @{ name = "ALifeFxArrows.lua"; target = $arrows; url = "$bundleRaw/patches/ALifeChatPlus/ALifeFxArrows.lua"; check = "screenCache" },
+    @{ name = "ALifeFxFight.lua"; target = $fight; url = "$bundleRaw/patches/ALifeChatPlus/ALifeFxFight.lua"; check = "partyAt" }
 )
 
 try {
