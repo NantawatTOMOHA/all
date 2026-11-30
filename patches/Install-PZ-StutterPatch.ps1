@@ -74,8 +74,8 @@ $chatCommit = "35b96867ef65278ee5ca8f7071aa12ecb0fc686f"
 $alifeRaw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$alifeCommit"
 $chatRaw = "https://raw.githubusercontent.com/NantawatTOMOHA/ALifeChatPlus/$chatCommit"
 
-$animal = Find-OneFile $WorkshopRoot "ALifeCorpseAnimal.lua" '\\42\.20\\media\\lua\\server\\ProjectALife\\Senses\\ALifeCorpseAnimal\.lua$'
-$experiments = Find-OneFile $WorkshopRoot "ALifeExperiments.lua" '\\42\.20\\media\\lua\\shared\\ProjectALife\\Core\\ALifeExperiments\.lua$'
+$animal = Find-OneFile $WorkshopRoot "ALifeCorpseAnimal.lua" '\42.20\media\lua\server\ProjectALife\Senses\ALifeCorpseAnimal.lua'
+$experiments = Find-OneFile $WorkshopRoot "ALifeExperiments.lua" '\42.20\media\lua\shared\ProjectALife\Core\ALifeExperiments.lua'
 
 $fx = Find-OneFile $WorkshopRoot "ALifeFx.lua"
 $fxDir = Split-Path -Parent $fx
