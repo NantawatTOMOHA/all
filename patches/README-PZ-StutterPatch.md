@@ -43,6 +43,10 @@ Use the backup folder printed by the installer:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-PZ-StutterPatch.ps1 -Rollback -RollbackPath "C:\Users\YOUR_USER\Desktop\PZ_StutterPatch_Backup_YYYYMMDD_HHMMSS"
 ```
 
+## Detailed review report
+
+See [`STUTTER_PATCH_REPORT.md`](./STUTTER_PATCH_REPORT.md) for the profiler findings, exact installed-file list, why the Runtime/Handlers loop is not blindly throttled, and the B42.22.2 acceptance test.
+
 ## Validation status and limits
 
 - Source files and pinned patch commits were checked against the GitHub repositories.
