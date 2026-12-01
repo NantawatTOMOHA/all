@@ -577,18 +577,17 @@ function Director.pickPreset(day, r, accept)
     local holderContext = { hour = math.floor(worldHours()) }
     local compoundAlive
     for _, preset in ipairs(Presets.list) do
+        local eligibleByDay = preset.placeholder ~= true and preset.manualOnly ~= true
+            and (accept == nil or accept(preset) == true)
+            and day >= (tonumber(preset.minDay) or 0)
+            and (preset.lastDay == nil or day < preset.lastDay)
+            and Presets.rotationOk(preset)
         local compoundOk = true
-        if Director.isCompound(preset) then
+        if eligibleByDay and Director.isCompound(preset) then
             if compoundAlive == nil then compoundAlive = Director.compounds() end
             compoundOk = compoundAlive < Director.settings.maxCompounds
         end
-        if preset.placeholder ~= true and preset.manualOnly ~= true
-                and (accept == nil or accept(preset) == true)
-                and day >= (tonumber(preset.minDay) or 0)
-                and (preset.lastDay == nil or day < preset.lastDay)
-                and compoundOk
-                and Presets.rotationOk(preset)
-                and Director.hasHolder(preset, holderContext) then
+        if eligibleByDay and compoundOk and Director.hasHolder(preset, holderContext) then
             -- Weight functions are deterministic for this proposal; calculate once,
             -- rather than invoking world/hub weighting twice for every eligible preset.
             local weight = Director.weightOf(preset, day)
