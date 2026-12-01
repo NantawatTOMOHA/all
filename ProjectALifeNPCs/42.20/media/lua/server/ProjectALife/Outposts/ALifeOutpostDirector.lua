@@ -513,21 +513,25 @@ function Director.factionCounts()
     return counts
 end
 
-function Director.holdsFilter(preset)
+function Director.holdsFilter(preset, counts)
     local rules = ProjectALife.FactionSpawnRules
     local cap = Director.rotationOn() and tonumber(Director.settings.perFaction) or 0
-    local counts = cap > 0 and Director.factionCounts() or nil
+    if cap > 0 and counts == nil then counts = Director.factionCounts() end
     return function(faction)
         if counts ~= nil and (counts[faction.id] or 0) >= cap then return false end
         return rules.holdsGround(faction, preset) and rules.seatAllows(faction, preset.id)
     end
 end
 
-function Director.hasHolder(preset)
+-- A proposal considers many presets against the same faction/site snapshot.
+-- Share that snapshot across cache misses instead of rebuilding it once per preset.
+function Director.hasHolder(preset, context)
     local rules, catalog = ProjectALife.FactionSpawnRules, ProjectALife.Catalog
-    if not Director.rotationOn() or rules == nil or type(rules.pickList) ~= "function"
+    if not Director.rotationOn() or rules == nil
+            or (type(rules.anyPick) ~= "function" and type(rules.pickList) ~= "function")
             or catalog == nil or catalog.current == nil then return true end
-    local hour = math.floor(worldHours())
+    context = type(context) == "table" and context or {}
+    local hour = tonumber(context.hour) or math.floor(worldHours())
     local cache = Director.holderCache
     if cache == nil then
         cache = {}
@@ -535,13 +539,18 @@ function Director.hasHolder(preset)
     end
     local row = cache[preset.id]
     if row ~= nil and row.hour == hour then return row.ok end
+
+    local cap = tonumber(Director.settings.perFaction) or 0
+    if cap > 0 and context.counts == nil then context.counts = Director.factionCounts() end
     local kind = preset.id == "forest_camp" and "camp" or "outpost"
+    local filter = Director.holdsFilter(preset, context.counts)
     local ok
-    local lab = ProjectALife.Experiments
-    if lab ~= nil and lab.enabled("sleep_pace") == true and type(rules.anyPick) == "function" then
-        ok = rules.anyPick(catalog.current, kind, false, nil, nil, nil, Director.holdsFilter(preset)) == true
+    -- anyPick is explicitly equivalent to (#pickList(...) > 0), but short-circuits
+    -- on the first qualifying faction and avoids allocating/weighting the full list.
+    if type(rules.anyPick) == "function" then
+        ok = rules.anyPick(catalog.current, kind, false, nil, nil, nil, filter) == true
     else
-        ok = #rules.pickList(catalog.current, kind, false, nil, nil, nil, Director.holdsFilter(preset)) > 0
+        ok = #rules.pickList(catalog.current, kind, false, nil, nil, nil, filter) > 0
     end
     cache[preset.id] = { hour = hour, ok = ok }
     if not ok then
@@ -564,27 +573,35 @@ function Director.hubChance(hours)
 end
 
 function Director.pickPreset(day, r, accept)
-    local eligible = {}
+    local eligible, total = {}, 0
+    local holderContext = { hour = math.floor(worldHours()) }
+    local compoundAlive
     for _, preset in ipairs(Presets.list) do
-        if preset.placeholder ~= true and preset.manualOnly ~= true
-                and (accept == nil or accept(preset) == true)
-                and day >= (tonumber(preset.minDay) or 0)
-                and (preset.lastDay == nil or day < preset.lastDay)
-                and Director.compoundAllowed(preset)
-                and Presets.rotationOk(preset)
-                and Director.hasHolder(preset) then
-            eligible[#eligible + 1] = preset
+        local eligibleByDay = preset.placeholder ~= true and preset.manualOnly ~= true
+            and (accept == nil or accept(preset) == true)
+            and day >= (tonumber(preset.minDay) or 0)
+            and (preset.lastDay == nil or day < preset.lastDay)
+            and Presets.rotationOk(preset)
+        local compoundOk = true
+        if eligibleByDay and Director.isCompound(preset) then
+            if compoundAlive == nil then compoundAlive = Director.compounds() end
+            compoundOk = compoundAlive < Director.settings.maxCompounds
+        end
+        if eligibleByDay and compoundOk and Director.hasHolder(preset, holderContext) then
+            -- Weight functions are deterministic for this proposal; calculate once,
+            -- rather than invoking world/hub weighting twice for every eligible preset.
+            local weight = Director.weightOf(preset, day)
+            eligible[#eligible + 1] = { preset = preset, weight = weight }
+            total = total + weight
         end
     end
     if #eligible == 0 then return nil end
-    local total = 0
-    for _, preset in ipairs(eligible) do total = total + Director.weightOf(preset, day) end
     local mark = (tonumber(r) or 0) * total
-    for _, preset in ipairs(eligible) do
-        mark = mark - Director.weightOf(preset, day)
-        if mark < 0 then return preset end
+    for _, row in ipairs(eligible) do
+        mark = mark - row.weight
+        if mark < 0 then return row.preset end
     end
-    return eligible[#eligible]
+    return eligible[#eligible].preset
 end
 
 function Director.roadOk(preset, bounds)

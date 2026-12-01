@@ -195,9 +195,16 @@ function Diag.holderless(director, considered)
         return nil, "not_checked(no_catalog)"
     end
     local missing = {}
+    local counts = type(director.factionCounts) == "function" and director.factionCounts() or nil
     for _, preset in ipairs(considered) do
-        local rows = rules.pickList(catalog.current, Diag.kindOf(preset), false, nil, nil, nil, director.holdsFilter(preset))
-        if #rows == 0 then missing[#missing + 1] = preset end
+        local filter = director.holdsFilter(preset, counts)
+        local has
+        if type(rules.anyPick) == "function" then
+            has = rules.anyPick(catalog.current, Diag.kindOf(preset), false, nil, nil, nil, filter) == true
+        else
+            has = #rules.pickList(catalog.current, Diag.kindOf(preset), false, nil, nil, nil, filter) > 0
+        end
+        if not has then missing[#missing + 1] = preset end
     end
     return missing, "checked"
 end
