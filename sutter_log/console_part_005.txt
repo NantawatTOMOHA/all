@@ -1,0 +1,983 @@
+LOG  : General      f:74085>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74090>     [ALIFE-ENCOUNTER] roll=51 outcome=spawn_failed:census_exhausted def=scavenger_crew faction=alife_lone_farmhand count=2 at=2074,5941 spawn=2029,5914 dist=52 off=83
+LOG  : General      f:74094>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74111>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74114>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74118>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74137>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74139>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74139>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74163>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74186>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74195>     [ALIFE-PERF] 60s hitches=39 total=47/26/22/0/91ms outposts=33/25/16/0/89ms offline_director=4/0/0/0/30ms encounter_director=2/0/0/0/23ms detail outposts:talk=22/5/3/0/54ms perception:snapshot=55/6/0/0/46ms outposts:state:built=23/3/0/0/35ms offline:service=4/0/0/0/30ms +2
+LOG  : General      f:74196>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74201>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74204>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=719 | worst=843ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:74204>     [Tempo_PerfKit][Perf] Render n=315 mean=205.5 p50=463.0 p95=805.0 p99=835.4 p99.9=842.2 1%low=1FPS jitter=38% pacing=81.9ms/286 microStut=0%
+LOG  : General      f:74204>     [Tempo_PerfKit][Perf] Logic  n=315 mean=205.4 p50=377.5 p95=642.6 p99=666.1 p99.9=671.4 1%low=2FPS jitter=36% pacing=78.5ms/293 microStut=0%
+LOG  : General      f:74204>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=2.0 maxMs=1.00
+LOG  : General      f:74211>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74215>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74220>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74222>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74222>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74237>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74247>     [ALIFE-OFFLINE] offline_tasked squad=squad:599 scavenge Fallas Lake town=town28 "Fallas Lake 3" region=Fallas Lake at=7111,8445
+LOG  : General      f:74254> [VRAMSteady] last minute: 947790 uploads, 139 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:74257>     [ALIFE-OFFLINE] offline_tasked squad=squad:604 scavenge Irvington town=town43 "Irvington" region=Irvington at=2729,13797
+LOG  : General      f:74260>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74263>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74282>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74286>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74287>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74301>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74303>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74303>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74311>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74313>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74330> [SmartZOptimizer] LOD frame=91500 total=74 lod0=28 lod1=46
+LOG  : General      f:74330> [SmartZOptimizer] ParticleLOD frame=91500 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:74339>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74363>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74365>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74365>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74381>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74383>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74383>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74397>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:74397>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74412>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74413>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74434>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74437>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74462>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74463>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74464>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74465>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74465>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74489>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74490>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74490>     [ALIFE-PERF] 60s hitches=40 total=47/30/22/0/97ms outposts=36/28/16/0/91ms offline_director=4/0/0/0/32ms detail outposts:talk=23/6/2/0/55ms perception:snapshot=54/4/0/0/50ms outposts:state:built=24/1/0/0/38ms outposts:propose=4/1/0/0/41ms +2
+LOG  : General      f:74513>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74517>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74519>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=718 | worst=478ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:74519>     [Tempo_PerfKit][Perf] Render n=315 mean=203.2 p50=280.5 p95=458.2 p99=474.1 p99.9=477.6 1%low=2FPS jitter=33% pacing=75.8ms/299 microStut=0%
+LOG  : General      f:74519>     [Tempo_PerfKit][Perf] Logic  n=315 mean=202.8 p50=241.5 p95=384.2 p99=396.8 p99.9=399.7 1%low=3FPS jitter=31% pacing=72.3ms/289 microStut=0%
+LOG  : General      f:74519>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=7.0 maxMs=2.00
+LOG  : General      f:74540>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74541>     [ALIFE-OFFLINE] offline_tasked squad=squad:598 scavenge Valley Station town=town39 "Valley Station" region=Valley Station at=13056,6031
+LOG  : General      f:74544>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74545>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74545>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74553> [VRAMSteady] last minute: 966758 uploads, 142 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:74564>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74566>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74571>     [ALIFE-OFFLINE] offline_tasked squad=squad:605 scavenge Muldraugh town=town35 "Muldraugh" region=Muldraugh at=11181,9725
+LOG  : General      f:74582>     [ALIFE-OFFLINE] offline_tasked squad=squad:606 rest at Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:74594>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74594>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74600>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74609>     [ALIFE-JIMMY] outposts this session: proposed=1 refused=689 building=1 built=1 garrisoned=0 expired=2 | refused: ground=636 keepout_build=22 keepout_base=9 rooms=8 keepout_generator=6 pressure_pending=4 area=2 keepout_farm=1 no_eligible_faction=1 | expired: max_life=2
+LOG  : General      f:74614>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74615>     [ALIFE-OFFLINE] offline_tasked squad=squad:636 travel to Riverside town=town20 "Town 20" region=Riverside at=7373,6516
+LOG  : General      f:74621>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74625>     [ALIFE-OFFLINE] offline_tasked squad=squad:696 rest at Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:74630> [SmartZOptimizer] LOD frame=91800 total=71 lod0=20 lod1=51
+LOG  : General      f:74630> [SmartZOptimizer] ParticleLOD frame=91800 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:74631>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74632>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74645>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74665>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74670>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74681>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74681>     [NMRadioAddon] Community Radio 3 now playing UI_NMGreatestHits_GreatestHits3_Song_03 (NMGreatestHitsGreatestHits303) 104/206
+LOG  : General      f:74686>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74703>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74711>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74713>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74714>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74718>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74745>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74767>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74769>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74774>     [Collapse] perf 5 sn: 6 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74782>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:74782>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74787>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74793>     [ALIFE-PERF] 60s hitches=32 total=42/26/23/0/91ms outposts=29/26/18/0/86ms offline_director=3/0/0/0/28ms detail outposts:talk=22/6/5/0/54ms perception:snapshot=54/5/0/0/40ms outposts:state:built=23/1/0/0/37ms outposts:diag:proposeOpen=3/0/0/0/33ms +2
+LOG  : General      f:74797>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74798>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74799>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74819>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74835>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=316 | moving=0 (driving=0) chunk=0 menu=0 uncat=316 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=717 | worst=868ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:74835>     [Tempo_PerfKit][Perf] Render n=316 mean=198.3 p50=475.5 p95=828.8 p99=860.1 p99.9=867.2 1%low=1FPS jitter=39% pacing=76.5ms/283 microStut=0%
+LOG  : General      f:74835>     [Tempo_PerfKit][Perf] Logic  n=316 mean=198.6 p50=413.9 p95=713.7 p99=740.3 p99.9=746.3 1%low=1FPS jitter=39% pacing=79.0ms/295 microStut=0%
+LOG  : General      f:74835>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=316 totalMs=4.0 maxMs=1.00
+LOG  : General      f:74849>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74850>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74856> [VRAMSteady] last minute: 983048 uploads, 144 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:74869>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74870>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74873>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74877>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74879>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74921>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74925>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:74929>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:74930> [SmartZOptimizer] LOD frame=92100 total=76 lod0=26 lod1=50
+LOG  : General      f:74930> [SmartZOptimizer] ParticleLOD frame=92100 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:74950>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:74957>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:74958>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:74971>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:74975>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:74976>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75001>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75012>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75019>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75024>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75026>     [ALIFE-OFFLINE] offline_tasked squad=squad:574 rest at Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:75030>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75030>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75034>     [ALIFE-POLRADIO] car=244 script=Base.SmallCar02 day=55 roll=- result=not_police
+LOG  : General      f:75039>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75050>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75066>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75066>     [ALIFE-OFFLINE] offline_tasked squad=squad:578 scavenge Valley Station town=town39 "Valley Station" region=Valley Station at=13056,6031
+LOG  : General      f:75066>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75083>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75087>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:75087>     [ALIFE-OFFLINE] offline_tasked squad=squad:581 scavenge Valley Station town=town39 "Valley Station" region=Valley Station at=13056,6031
+LOG  : General      f:75087>     [ALIFE-PERF] 60s hitches=39 total=50/29/20/0/95ms outposts=33/25/13/0/86ms meta_director=1/1/1/0/85ms offline_director=5/0/0/0/32ms detail perception:snapshot=54/10/1/0/51ms outposts:talk=20/5/1/0/55ms outposts:state:built=22/1/0/0/35ms outposts:propose=3/1/0/0/38ms +2
+LOG  : General      f:75093>     [ALIFE-PERF] tick=103ms slowest=outposts:91ms
+LOG  : General      f:75096>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75104>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75104>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75110>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75114>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75121>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75146>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75148> [VRAMSteady] last minute: 944490 uploads, 139 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:75150>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=714 | worst=998ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:75150>     [Tempo_PerfKit][Perf] Render n=315 mean=206.5 p50=539.0 p95=952.1 p99=988.8 p99.9=997.1 1%low=1FPS jitter=40% pacing=82.5ms/290 microStut=0%
+LOG  : General      f:75150>     [Tempo_PerfKit][Perf] Logic  n=315 mean=206.6 p50=442.0 p95=765.1 p99=793.8 p99.9=800.3 1%low=1FPS jitter=38% pacing=83.7ms/288 microStut=0%
+LOG  : General      f:75150>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=7.0 maxMs=2.00
+LOG  : General      f:75157>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75164>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75165>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75183>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75184>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75192>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75198>     [ALifeHealth] NPC Overhaul cost per 5 s: 247.6 ms total; most: background ticks (all) 152.9 ms/20.1 calls (max 193), ALifeTalk_CampBitten 29.5 ms/20.1 calls (max 62), ALifeHover 24.1 ms/63.6 calls (max 15), ALifeTalk_Camp 11.8 ms/20.1 calls (max 133), ALifeSignText 11.5 ms/63.6 calls (max 8) | spikes: ALifeLLMTalk_Settlers:tick max 193, ALifeTalk_PermanentNPCs:tick max 180, Main:poll max 164
+LOG  : General      f:75208>     [NMRadioAddon] Scan: Community Radio has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:75208>     [NMRadioAddon] Scan: Community Radio 2 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:75208>     [NMRadioAddon] Scan: Community Radio 4 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:75208>     [NMRadioAddon] Scan: Community Radio 5 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:75208>     [NMRadioAddon] Scan: Community Radio 6 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:75216>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75224>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75228>     [ALIFE-OFFLINE] offline_tasked squad=squad:610 holding the Cedar House town=town43 "Irvington" region=Irvington at=2729,13797
+LOG  : General      f:75230> [SmartZOptimizer] LOD frame=92400 total=54 lod0=16 lod1=38
+LOG  : General      f:75230> [SmartZOptimizer] ParticleLOD frame=92400 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:75242>     [ALIFE-POLRADIO] car=235 script=Base.StepVan_Propane day=55 roll=- result=not_police
+LOG  : General      f:75242>     [ALIFE-POLRADIO] car=246 script=Base.84mercLWB2 day=55 roll=- result=not_police
+LOG  : General      f:75245>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75249>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75249>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75259>     [ALIFE-OFFLINE] offline_tasked squad=squad:714 rest at Riverside town=town7 "Riverside 15" region=Riverside at=7092,5329
+LOG  : General      f:75265>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75265>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75267>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75271>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75274>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75300>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75316>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75324>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75325>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75340>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75345>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75346>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75347>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75348>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75366>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75375>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75385>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:75385>     [ALIFE-PERF] 60s hitches=34 total=45/30/25/1/103ms outposts=30/27/15/0/91ms offline_director=4/0/0/0/33ms overruns=1(outposts:1) detail outposts:talk=24/6/2/0/57ms perception:snapshot=53/12/0/0/48ms outposts:state:built=25/6/0/0/38ms offline:service=4/0/0/0/33ms +2
+LOG  : General      f:75400>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75407>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75416>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75425>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75426>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75427>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75427>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75441>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75447> [VRAMSteady] last minute: 963920 uploads, 141 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:75450>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75465>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=712 | worst=505ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:75465>     [Tempo_PerfKit][Perf] Render n=315 mean=201.0 p50=294.0 p95=483.9 p99=500.8 p99.9=504.6 1%low=2FPS jitter=34% pacing=76.5ms/286 microStut=0%
+LOG  : General      f:75465>     [Tempo_PerfKit][Perf] Logic  n=315 mean=201.2 p50=256.5 p95=412.6 p99=426.5 p99.9=429.7 1%low=2FPS jitter=32% pacing=73.6ms/297 microStut=0%
+LOG  : General      f:75465>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=0.0 maxMs=0.00
+LOG  : General      f:75465>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75472>     [ALIFE-OFFLINE] offline_tasked squad=squad:600 secure shelter in Riverside town=town13 "Riverside 4" region=Riverside at=6562,5858
+LOG  : General      f:75474>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75488>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75500>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75506>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75508>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75508>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75512>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75530> [SmartZOptimizer] LOD frame=92700 total=74 lod0=32 lod1=42
+LOG  : General      f:75530> [SmartZOptimizer] ParticleLOD frame=92700 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:75532>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75549>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75560>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75568>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75572>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75587>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75590>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75590>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75597>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75600>     [ALIFE-JIMMY] missions: mission:98 (base:3): 1 กลับมาจากการลาดตระเวน
+LOG  : General      f:75608>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75620>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75621>     [ALIFE-ENCOUNTER] roll=52 outcome=spawn_failed:census_exhausted def=scavenger_crew faction=alife_guard_remnants count=2 at=2074,5941 spawn=2067,5890 dist=51 off=32
+LOG  : General      f:75632>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75645>     [ALIFE-JIMMY] residents: Mamie Dameron (palife:1795024477780:226) arrived off screen at their spot 6216,5240 (was at 6304,5276)
+LOG  : General      f:75645>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75647>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75656>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75665>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75666>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75667>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75674>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:75674>     [ALIFE-PERF] 60s hitches=41 total=46/27/22/0/98ms outposts=35/26/17/0/92ms offline_director=4/0/0/0/29ms encounter_director=2/0/0/0/23ms detail outposts:talk=20/6/5/0/60ms perception:snapshot=53/5/0/0/42ms outposts:state:built=23/2/0/0/39ms outposts:propose=3/2/0/0/37ms +2
+LOG  : General      f:75679> [RealLimbs] compatibility, the last minute: 1 x a body apart from its zombie
+LOG  : General      f:75694>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75706>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75729>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75735> [VRAMSteady] last minute: 934494 uploads, 137 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:75739>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75740>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75740>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75744>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75754>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75781>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=316 | moving=0 (driving=0) chunk=0 menu=0 uncat=316 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=711 | worst=856ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:75781>     [Tempo_PerfKit][Perf] Render n=316 mean=208.5 p50=469.5 p95=817.3 p99=848.3 p99.9=855.2 1%low=1FPS jitter=36% pacing=76.4ms/287 microStut=0%
+LOG  : General      f:75781>     [Tempo_PerfKit][Perf] Logic  n=316 mean=208.2 p50=393.5 p95=672.9 p99=697.8 p99.9=703.4 1%low=1FPS jitter=33% pacing=72.5ms/297 microStut=0%
+LOG  : General      f:75781>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=316 totalMs=2.0 maxMs=1.00
+LOG  : General      f:75795>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75803>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75809>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75818>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75820>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75820>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75820>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75830> [SmartZOptimizer] LOD frame=93000 total=71 lod0=23 lod1=48
+LOG  : General      f:75830> [SmartZOptimizer] ParticleLOD frame=93000 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:75834>     [ALIFE-OUTPOST] outpost_propose_refused site=? keepout_generator
+LOG  : General      f:75844>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75844>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75852>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75870>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75874>     [ALIFE-OFFLINE] offline_tasked squad=squad:563 rest at Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:75890>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75900>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75901>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75902>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75903>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75920>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75944>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:75946>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75953>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75961>     [BrainPatch] hour: offers=0 boarded=0 noPlanks=0 planksGiven=0 nudges=0
+LOG  : General      f:75961>     [ForestWildlife] rejects: zone=885 zombie=16 sight=0 tiles=0 spacing=7 cap=0 crowd=0 roll=20 farmcap=0
+LOG  : General      f:75961>     [ALifeInspire] Ruth inspired: work
+LOG  : General      f:75961>     [ALifeCampKitPerf] hour=1334 callbacks=12/12 total=227.00ms details={[ALifeBeds]=0.00ms | [ALifeBrainYou]=129.00ms | [ALifeBrainCommandYou]Pins=0.00ms | [ALifeBrainDead]=1.00ms | [ALifeBrainLearn]=0.00ms | [ALifeBreaks]=0.00ms | [ALifeCamp]=11.00ms | [ALifeFistfight]=30.00ms | [ALifeInspire]=4.00ms | [ALifeKeepStocked]=2.00ms | [ALifeKnownWorth]=0.00ms | [ALifeWork]=50.00ms}
+LOG  : General      f:75961>     [ALIFE-JIMMY] outposts this session: proposed=1 refused=703 building=1 built=1 garrisoned=0 expired=2 | refused: ground=649 keepout_build=22 keepout_base=9 rooms=8 keepout_generator=7 pressure_pending=4 area=2 keepout_farm=1 no_eligible_faction=1 | expired: max_life=2
+LOG  : General      f:75961>     [ALIFE-JIMMY] residents: beds at base:3: 30 (area:4: 34.00 (last whole count; not all loaded here))
+LOG  : General      f:75961>     [ALIFE-JIMMY] residents: beds at base:11: 9 (area:13: 2.00 (last whole count; not all loaded here), area:14: 7.00 (last whole count; not all loaded here))
+LOG  : General      f:75961>     [ALifeTalkPatch] pair stance palife:1794871514378:38 -> palife:1794910454591:67 = hostile for 12.0 h (feud)
+LOG  : General      f:75961>     [ALifeTalkPatch] pair stance palife:1794910454591:67 -> palife:1794871514378:38 = hostile for 12.0 h (feud)
+LOG  : General      f:75961>     [ALifeTalkPatch] pair stance palife:1794874870942:52 -> palife:1795029284848:253 = hostile for 12.0 h (feud)
+LOG  : General      f:75961>     [ALifeTalkPatch] pair stance palife:1795029284848:253 -> palife:1794874870942:52 = hostile for 12.0 h (feud)
+LOG  : General      f:75961>     [ALifeTalkLLM] bond: Marcia Bledsoe and Stephanie Fielder drifted apart (buddy -> friend)
+LOG  : General      f:75962>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:75962>     [ALIFE-PERF] 60s hitches=40 total=52/32/21/0/92ms outposts=37/28/14/0/88ms offline_director=3/0/0/0/31ms detail outposts:talk=23/6/1/0/54ms perception:snapshot=54/6/0/0/50ms outposts:state:built=25/3/0/0/39ms outposts:propose=4/2/0/0/38ms +3
+LOG  : General      f:75968>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:75970>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:75970>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:75970>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:75974>     [ALIFE-OFFLINE] offline_tasked squad=squad:580 scavenge Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:75990>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:75996>     [ALIFE-POLRADIO] car=245 script=Base.SmallCar02 day=55 roll=- result=not_police
+LOG  : General      f:75996>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:75997>     [ALifeTalkPatch] settle: palife:1795024477780:226 home follows the base to 6269,5242 (jeem:base:3)
+LOG  : General      f:76006>     [NMRadioAddon] Community Radio 3 now playing UI_NMGreatestHits_GreatestHits6_Song_01 (NMGreatestHitsGreatestHits601) 105/206
+LOG  : General      f:76014>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76023> [VRAMSteady] last minute: 932432 uploads, 137 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:76035>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76035>     [ALIFE-PERF] tick=683ms slowest=outposts:676ms
+LOG  : General      f:76040>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76040>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76041>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76041>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76041>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76088>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76096>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=708 | worst=1628ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:76096>     [Tempo_PerfKit][Perf] Render n=314 mean=208.3 p50=511.0 p95=896.2 p99=930.4 p99.9=938.1 1%low=1FPS jitter=38% pacing=78.3ms/294 microStut=0%
+LOG  : General      f:76096>     [Tempo_PerfKit][Perf] Logic  n=313 mean=206.2 p50=283.5 p95=463.9 p99=480.0 p99.9=483.6 1%low=2FPS jitter=34% pacing=76.2ms/286 microStut=0%
+LOG  : General      f:76096>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=1.0 maxMs=1.00
+LOG  : General      f:76119>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76120>     [ALifeTalk][Keep] list: Mamie Dameron (palife:1795002684478:198) is the same person as palife:1795024477780:226 - one row
+LOG  : General      f:76121>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76121>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76121>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76130>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76130> [SmartZOptimizer] LOD frame=93300 total=72 lod0=30 lod1=42
+LOG  : General      f:76130> [SmartZOptimizer] ParticleLOD frame=93300 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:76135>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76135>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76140>     [ALIFE-PERF] tick=103ms slowest=outposts:99ms
+LOG  : General      f:76153>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76181>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76189>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76190>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76190>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76190>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76200>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76226>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76226>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76229>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76240>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:76240>     [ALIFE-PERF] 60s hitches=36 total=46/28/21/3/683ms outposts=32/26/17/1/676ms offline_director=4/1/0/0/35ms overruns=3(outposts:3) detail outposts:propose=3/1/1/1/672ms outposts:diag:proposeOpen=3/1/1/1/671ms outposts:talk=23/6/3/0/66ms perception:snapshot=54/3/0/0/47ms +2
+LOG  : General      f:76249>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76270>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76271>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76272>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76272>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76274>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76276>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76300> [VRAMSteady] last minute: 896732 uploads, 132 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:76316>     [ALIFE-OFFLINE] offline_tasked squad=squad:595 scavenge Riverside town=town19 "Town 19" region=Riverside at=7362,6246
+LOG  : General      f:76321>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76324>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76326>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76342>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76350>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76352>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76352>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76369>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76373>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76376>     [ALIFE-OFFLINE] offline_tasked squad=squad:607 scavenge Fallas Lake town=town23 "Fallas Lake 12" region=Fallas Lake at=7016,7580
+LOG  : General      f:76394>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76396>     [ALIFE-OFFLINE] offline_tasked squad=squad:609 resting at the Blue House town=town38 "March Ridge" region=March Ridge at=9921,12603
+LOG  : General      f:76411>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=706 | worst=585ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:76411>     [Tempo_PerfKit][Perf] Render n=315 mean=213.5 p50=334.0 p95=559.9 p99=580.0 p99.9=584.5 1%low=2FPS jitter=35% pacing=85.8ms/295 microStut=0%
+LOG  : General      f:76411>     [Tempo_PerfKit][Perf] Logic  n=315 mean=213.6 p50=374.0 p95=635.9 p99=659.2 p99.9=664.4 1%low=2FPS jitter=33% pacing=80.2ms/297 microStut=0%
+LOG  : General      f:76411>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=1.0 maxMs=1.00
+LOG  : General      f:76412>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76418>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76421>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76422>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76423>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76430> [SmartZOptimizer] LOD frame=93600 total=62 lod0=19 lod1=43
+LOG  : General      f:76430> [SmartZOptimizer] ParticleLOD frame=93600 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:76436>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76439>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76462>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76465>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76487>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76492>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76501>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76503>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76503>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76514>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76522>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:76522>     [ALIFE-PERF] 60s hitches=32 total=47/28/15/0/96ms outposts=28/25/12/0/92ms offline_director=4/0/0/0/32ms detail outposts:talk=23/5/3/0/60ms perception:snapshot=54/4/0/0/41ms outposts:state:built=24/4/0/0/41ms outposts:propose=2/1/0/0/35ms +2
+LOG  : General      f:76535>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76537>     [ALIFE-OUTPOST] outpost_propose_refused site=? rooms
+LOG  : General      f:76559>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76562>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76563>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76581>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76582> [VRAMSteady] last minute: 909238 uploads, 133 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:76583>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76583>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76584>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76609>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76612>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76627>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76628>     [ALifeHealth] NPC Overhaul cost per 5 s: 247.4 ms total; most: background ticks (all) 152.9 ms/20.2 calls (max 193), ALifeTalk_CampBitten 29.5 ms/20.2 calls (max 62), ALifeHover 24.1 ms/63 calls (max 15), ALifeTalk_Camp 11.8 ms/20.2 calls (max 133), ALifeSignText 11.4 ms/63 calls (max 8) | spikes: ALifeLLMTalk_Settlers:tick max 193, ALifeTalk_PermanentNPCs:tick max 180, Main:poll max 164
+LOG  : General      f:76635>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76636>     [NMRadioAddon] Scan: Community Radio has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:76636>     [NMRadioAddon] Scan: Community Radio 2 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:76636>     [NMRadioAddon] Scan: Community Radio 4 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:76636>     [NMRadioAddon] Scan: Community Radio 5 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:76636>     [NMRadioAddon] Scan: Community Radio 6 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:76643>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76658>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76661>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76662>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76664>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76664>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76706>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76707>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76714>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76718>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76726>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=704 | worst=873ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:76726>     [Tempo_PerfKit][Perf] Render n=315 mean=212.7 p50=478.0 p95=833.5 p99=865.1 p99.9=872.2 1%low=1FPS jitter=35% pacing=74.2ms/295 microStut=0%
+LOG  : General      f:76726>     [Tempo_PerfKit][Perf] Logic  n=315 mean=212.7 p50=409.5 p95=703.4 p99=729.5 p99.9=735.3 1%low=1FPS jitter=34% pacing=75.0ms/292 microStut=0%
+LOG  : General      f:76726>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=7.0 maxMs=2.00
+LOG  : General      f:76729>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76730> [SmartZOptimizer] LOD frame=93900 total=71 lod0=27 lod1=44
+LOG  : General      f:76730> [SmartZOptimizer] ParticleLOD frame=93900 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:76733>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76733>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76741>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76748>     [ALIFE-OFFLINE] offline_tasked squad=squad:560 rest at West Point town=town36 "West Point" region=West Point at=11581,6916
+LOG  : General      f:76754>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76754>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76759>     [ALIFE-OFFLINE] offline_tasked squad=squad:564 scavenge outskirts of Fallas Lake town=town22 "Town 22" region=Fallas Lake+97 at=6824,7224
+LOG  : General      f:76777>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76786>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76801>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76802>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76806>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:76806>     [ALIFE-PERF] 60s hitches=34 total=44/31/22/0/95ms outposts=30/26/16/0/91ms meta_director=1/1/1/0/63ms offline_director=3/0/0/0/32ms detail outposts:talk=22/6/3/0/60ms perception:snapshot=53/8/0/0/45ms outposts:state:built=24/3/0/0/41ms outposts:propose=3/2/0/0/40ms +3
+LOG  : General      f:76807>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76807>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76813>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76822>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76843>     [ALIFE-OFFLINE] offline_tasked squad=squad:585 scavenge Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:76849>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76850>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76852>     [ALIFE-OFFLINE] offline_tasked squad=squad:589 rest at Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:76863> [VRAMSteady] last minute: 912466 uploads, 134 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:76867>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76884>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76885>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76885>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76898>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76899>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76922>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76922>     [ALIFE-OFFLINE] offline_tasked squad=squad:604 rest at Irvington town=town43 "Irvington" region=Irvington at=2729,13797
+LOG  : General      f:76932>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:76946>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76948>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.2), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76949>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:76958>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:76960>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:76960>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:76972>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:76996>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:76997>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77023>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77028>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77030> [SmartZOptimizer] LOD frame=94200 total=72 lod0=24 lod1=48
+LOG  : General      f:77030> [SmartZOptimizer] ParticleLOD frame=94200 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:77038>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77040>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77040>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77042>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=316 | moving=0 (driving=0) chunk=0 menu=0 uncat=316 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=702 | worst=941ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:77042>     [Tempo_PerfKit][Perf] Render n=316 mean=211.0 p50=512.0 p95=898.1 p99=932.4 p99.9=940.1 1%low=1FPS jitter=40% pacing=82.8ms/294 microStut=0%
+LOG  : General      f:77042>     [Tempo_PerfKit][Perf] Logic  n=316 mean=210.8 p50=489.5 p95=855.4 p99=887.9 p99.9=895.2 1%low=1FPS jitter=39% pacing=84.4ms/294 microStut=0%
+LOG  : General      f:77042>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=316 totalMs=6.0 maxMs=1.00
+LOG  : General      f:77043>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77046>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77072>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77081>     [ALIFE-PERF] tick=104ms slowest=outposts:100ms
+LOG  : General      f:77092>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77094>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:77094>     [ALIFE-PERF] 60s hitches=30 total=44/28/14/1/104ms outposts=26/24/13/0/100ms offline_director=4/0/0/0/33ms overruns=1(outposts:1) detail outposts:talk=19/6/3/0/55ms perception:snapshot=53/4/0/0/42ms outposts:state:built=22/0/0/0/33ms offline:service=4/0/0/0/33ms +2
+LOG  : General      f:77097>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77101>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77110>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77112>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77115>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77120>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77122>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77129>     [ALIFE-ENCOUNTER] roll=53 outcome=spawn_failed:census_exhausted def=town_patrol faction=custom_faction_1792568721645_1 count=4 at=2074,5941 spawn=2037,5901 dist=54 off=67
+LOG  : General      f:77140>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77144>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77153> [VRAMSteady] last minute: 937020 uploads, 137 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:77172>     [ALIFE-PERF] tick=103ms slowest=outposts:98ms
+LOG  : General      f:77180>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77189>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77190>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77191>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77192>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77201>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77215>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77217>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77225>     [ALIFE-OFFLINE] offline_tasked squad=squad:605 scavenge Muldraugh town=town35 "Muldraugh" region=Muldraugh at=11181,9725
+LOG  : General      f:77235>     [ALIFE-OFFLINE] offline_tasked squad=squad:606 scavenge Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:77237>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77241>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77261>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77270>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77272>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77273>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77276>     [ALIFE-OFFLINE] offline_tasked squad=squad:629 scavenge Fallas Lake town=town28 "Fallas Lake 3" region=Fallas Lake at=7111,8445
+LOG  : General      f:77276>     [NMRadioAddon] Community Radio 3 now playing UI_NMGreatestHits_GreatestHits13_Song_06 (NMGreatestHitsGreatestHits1306) 106/206
+LOG  : General      f:77284>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77306>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77312>     [ALIFE-JIMMY] outposts this session: proposed=1 refused=717 building=1 built=1 garrisoned=0 expired=2 | refused: ground=662 keepout_build=22 keepout_base=9 rooms=9 keepout_generator=7 pressure_pending=4 area=2 keepout_farm=1 no_eligible_faction=1 | expired: max_life=2
+LOG  : General      f:77312>     [Collapse] perf 6 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77312>     [ALIFE-PERF] tick=104ms slowest=outposts:93ms
+LOG  : General      f:77328>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77330> [SmartZOptimizer] LOD frame=94500 total=73 lod0=26 lod1=47
+LOG  : General      f:77330> [SmartZOptimizer] ParticleLOD frame=94500 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:77332>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77340>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77342>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77342>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77357>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=702 | worst=1079ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:77357>     [Tempo_PerfKit][Perf] Render n=314 mean=210.8 p50=299.0 p95=493.4 p99=510.7 p99.9=514.6 1%low=2FPS jitter=34% pacing=77.8ms/290 microStut=0%
+LOG  : General      f:77357>     [Tempo_PerfKit][Perf] Logic  n=315 mean=213.8 p50=468.5 p95=815.4 p99=846.3 p99.9=853.2 1%low=1FPS jitter=37% pacing=77.1ms/291 microStut=0%
+LOG  : General      f:77357>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=4.0 maxMs=1.00
+LOG  : General      f:77373>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:77373>     [ALIFE-PERF] 60s hitches=34 total=48/30/18/2/104ms outposts=27/26/13/0/98ms meta_director=1/1/1/0/82ms offline_director=4/0/0/0/32ms encounter_director=2/0/0/0/25ms overruns=2(outposts:2) detail outposts:talk=20/6/3/0/61ms perception:snapshot=52/6/0/0/50ms outposts:state:built=23/3/0/0/37ms outposts:propose=3/2/0/0/35ms +2
+LOG  : General      f:77375>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77403>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77406>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77411>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77413>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77413>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77424>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77432>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77434> [VRAMSteady] last minute: 906534 uploads, 133 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:77456>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77472>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77480>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77483>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77492>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77494>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77494>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77508>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77520>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77528>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77551>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77563>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77567>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77572>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77574>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77574>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77576>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77588>     [ALIFE-OFFLINE] offline_tasked squad=squad:660 resting at the Birch House town=town1 "Riverside 10" region=Riverside at=5815,5354
+LOG  : General      f:77600>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77608>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77616>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77625>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77630> [SmartZOptimizer] LOD frame=94800 total=56 lod0=13 lod1=43
+LOG  : General      f:77630> [SmartZOptimizer] ParticleLOD frame=94800 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:77643>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77644>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77648>     [ALIFE-OFFLINE] offline_tasked squad=squad:569 scavenge Valley Station town=town39 "Valley Station" region=Valley Station at=13056,6031
+LOG  : General      f:77649>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77653>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77653>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77658>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:77658>     [ALIFE-OFFLINE] offline_tasked squad=squad:573 scavenge Valley Station town=town39 "Valley Station" region=Valley Station at=13056,6031
+LOG  : General      f:77658>     [ALIFE-PERF] 60s hitches=34 total=46/30/23/0/97ms outposts=30/28/18/0/88ms offline_director=4/0/0/0/33ms detail outposts:talk=23/6/2/0/53ms perception:snapshot=53/4/0/0/41ms outposts:state:built=25/4/0/0/36ms outposts:propose=3/1/0/0/35ms +2
+LOG  : General      f:77663>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77672>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=700 | worst=583ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:77672>     [Tempo_PerfKit][Perf] Render n=315 mean=210.9 p50=333.0 p95=558.0 p99=578.0 p99.9=582.5 1%low=2FPS jitter=37% pacing=87.6ms/297 microStut=0%
+LOG  : General      f:77672>     [Tempo_PerfKit][Perf] Logic  n=315 mean=210.7 p50=319.5 p95=532.3 p99=551.3 p99.9=555.5 1%low=2FPS jitter=36% pacing=88.6ms/296 microStut=0%
+LOG  : General      f:77672>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=6.0 maxMs=2.00
+LOG  : General      f:77673>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77698>     [ALIFE-OFFLINE] offline_tasked squad=squad:578 rest at Valley Station town=town39 "Valley Station" region=Valley Station at=13056,6031
+LOG  : General      f:77699>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77708>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77712>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77718> [VRAMSteady] last minute: 919336 uploads, 135 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:77723>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77723>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77724>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77734>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77734>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77748>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77748>     [ALIFE-OFFLINE] offline_tasked squad=squad:594 scavenge outskirts of Fallas Lake town=town22 "Town 22" region=Fallas Lake+97 at=6824,7224
+LOG  : General      f:77761>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77762>     [ALIFE-JIMMY] residents: Donnie Pearson (palife:1795024482626:228) is called to relieve Rodney Salyers (palife:1795025263293:238) at 6235,5217,0, base:3: waits at 6236,5217,0, the guard goes to 6240,5220,0
+LOG  : General      f:77762>     [ALIFE-JIMMY] residents: night shift called at base:3: 1 hand-over(s), 0 post(s) with no relief
+LOG  : General      f:77762>     [ALIFE-JIMMY] residents: Donnie Pearson (palife:1795024482626:228) relieved Rodney Salyers (palife:1795025263293:238) at 6235,5217,0, base:3 (unseen)
+LOG  : General      f:77762>     [ALIFE-JIMMY] residents: Priscilla Howell (palife:1795080258888:282) is called to relieve Ingrid "Dixie" Martin (palife:1795024480134:227) at 7024,8448,0, base:11: waits at 7025,8448,0, the guard goes to 7018,8428,0
+LOG  : General      f:77762>     [ALIFE-JIMMY] residents: night shift called at base:11: 1 hand-over(s), 0 post(s) with no relief
+LOG  : General      f:77762>     [ALIFE-JIMMY] residents: Priscilla Howell (palife:1795080258888:282) relieved Ingrid "Dixie" Martin (palife:1795024480134:227) at 7024,8448,0, base:11 (unseen)
+LOG  : General      f:77792>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77793>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77795>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77799>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:77805>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77805>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77806>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77816>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77839>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77851>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77862>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77864>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77866>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77876>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77876>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77887>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77897>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77910>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77913>     [ALIFE-POLRADIO] car=244 script=Base.SmallCar02 day=55 roll=- result=not_police
+LOG  : General      f:77930> [SmartZOptimizer] LOD frame=95100 total=74 lod0=29 lod1=45
+LOG  : General      f:77930> [SmartZOptimizer] ParticleLOD frame=95100 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:77935>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77938>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:77938>     [ALIFE-PERF] 60s hitches=37 total=44/29/23/0/93ms outposts=34/26/18/0/89ms offline_director=3/0/0/0/32ms detail outposts:talk=23/6/2/0/57ms perception:snapshot=53/8/0/0/48ms outposts:propose=4/3/0/0/45ms outposts:diag:proposeOpen=3/2/0/0/44ms +3
+LOG  : General      f:77943>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77945>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:77946>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:77947>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:77947>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:77958>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77982>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:77988>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=316 | moving=0 (driving=0) chunk=0 menu=0 uncat=316 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=699 | worst=1693ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:77988>     [Tempo_PerfKit][Perf] Render n=315 mean=211.1 p50=428.5 p95=739.4 p99=767.1 p99.9=773.3 1%low=1FPS jitter=40% pacing=83.3ms/288 microStut=0%
+LOG  : General      f:77988>     [Tempo_PerfKit][Perf] Logic  n=315 mean=211.6 p50=385.0 p95=656.8 p99=681.0 p99.9=686.4 1%low=1FPS jitter=38% pacing=84.3ms/293 microStut=0%
+LOG  : General      f:77988>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=316 totalMs=4.0 maxMs=1.00
+LOG  : General      f:77989>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:77991>     [ALIFE-OUTPOST] outpost_propose_refused site=? keepout_generator
+LOG  : General      f:77995> [VRAMSteady] last minute: 898208 uploads, 132 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:78002>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78004>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78017>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78019>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78019>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78019>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78029>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78037>     [ALifeHealth] NPC Overhaul cost per 5 s: 247.2 ms total; most: background ticks (all) 153 ms/20.3 calls (max 193), ALifeTalk_CampBitten 29.5 ms/20.3 calls (max 62), ALifeHover 24 ms/62.4 calls (max 15), ALifeTalk_Camp 11.7 ms/20.3 calls (max 133), ALifeSignText 11.3 ms/62.4 calls (max 8) | spikes: ALifeLLMTalk_Settlers:tick max 193, ALifeTalk_PermanentNPCs:tick max 180, Main:poll max 164
+LOG  : General      f:78037>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78046>     [NMRadioAddon] Scan: Community Radio has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:78046>     [NMRadioAddon] Scan: Community Radio 2 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:78046>     [NMRadioAddon] Scan: Community Radio 4 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:78046>     [NMRadioAddon] Scan: Community Radio 5 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:78046>     [NMRadioAddon] Scan: Community Radio 6 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:78051>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78069>     [ALIFE-PERF] tick=105ms slowest=outposts:98ms
+LOG  : General      f:78077>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78086>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78095>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78096>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78096>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78097>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78100>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78109>     [ALIFE-POLRADIO] car=235 script=Base.StepVan_Propane day=55 roll=- result=not_police
+LOG  : General      f:78109>     [ALIFE-POLRADIO] car=246 script=Base.84mercLWB2 day=55 roll=- result=not_police
+LOG  : General      f:78133>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78149>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78164>     [ALIFE-OFFLINE] offline_tasked squad=squad:696 scavenge Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:78177>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78178>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78178>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78178>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78182>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78184>     [ALIFE-OUTPOST] outpost_propose_refused site=? rooms
+LOG  : General      f:78194>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78197>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78218>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78218>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:78218>     [ALIFE-PERF] 60s hitches=40 total=51/27/23/1/105ms outposts=35/25/17/0/98ms offline_director=5/0/0/0/31ms overruns=1(outposts:1) detail outposts:talk=21/6/1/0/67ms outposts:propose=7/3/1/0/58ms outposts:diag:stage_building=5/1/1/0/58ms perception:snapshot=53/8/0/0/42ms +3
+LOG  : General      f:78227>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78230> [SmartZOptimizer] LOD frame=95400 total=75 lod0=29 lod1=46
+LOG  : General      f:78230> [SmartZOptimizer] ParticleLOD frame=95400 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:78243>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78249>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78249>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78249>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78249>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78267>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.2), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78275>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78277> [VRAMSteady] last minute: 912486 uploads, 134 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:78287>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78303>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=699 | worst=1090ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:78303>     [Tempo_PerfKit][Perf] Render n=314 mean=210.0 p50=435.5 p95=752.8 p99=781.0 p99.9=787.3 1%low=1FPS jitter=44% pacing=93.1ms/295 microStut=0%
+LOG  : General      f:78303>     [Tempo_PerfKit][Perf] Logic  n=315 mean=213.0 p50=494.2 p95=866.6 p99=899.7 p99.9=907.2 1%low=1FPS jitter=44% pacing=88.9ms/298 microStut=0%
+LOG  : General      f:78303>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=2.0 maxMs=1.00
+LOG  : General      f:78320>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78320>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78320>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78320>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78321>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78367>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78386>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78390>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78391>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78391>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78391>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78397>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78413>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78433>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78459>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78461>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78461>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78461>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78462>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78489>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78495>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:78495>     [ALIFE-PERF] 60s hitches=34 total=46/28/21/0/94ms outposts=30/27/14/0/90ms offline_director=4/1/0/0/36ms detail outposts:talk=23/6/2/0/56ms perception:snapshot=54/4/0/0/41ms outposts:state:built=24/1/0/0/35ms offline:service=4/1/0/0/36ms +2
+LOG  : General      f:78502>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78506>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78527>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78530> [SmartZOptimizer] LOD frame=95700 total=73 lod0=24 lod1=49
+LOG  : General      f:78530> [SmartZOptimizer] ParticleLOD frame=95700 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:78532>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78532>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78533>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78533>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78544>     [NMRadioAddon] Community Radio 3 now playing UI_NMGreatestHits_GreatestHits14_Song_08 (NMGreatestHitsGreatestHits1408) 107/206
+LOG  : General      f:78553> [VRAMSteady] last minute: 890765 uploads, 130 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:78554>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78560>     [ALIFE-OFFLINE] offline_tasked squad=squad:579 scavenge West Point town=town36 "West Point" region=West Point at=11581,6916
+LOG  : General      f:78573>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78580>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78597>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78600>     [ALIFE-OFFLINE] offline_tasked squad=squad:593 scavenge Muldraugh town=town35 "Muldraugh" region=Muldraugh at=11181,9725
+LOG  : General      f:78601>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78604>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78606>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78606>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78606>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78618>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=699 | worst=809ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:78618>     [Tempo_PerfKit][Perf] Render n=315 mean=218.6 p50=446.0 p95=772.7 p99=801.7 p99.9=808.3 1%low=1FPS jitter=44% pacing=91.7ms/299 microStut=0%
+LOG  : General      f:78618>     [Tempo_PerfKit][Perf] Logic  n=315 mean=218.7 p50=391.0 p95=670.0 p99=694.8 p99.9=700.4 1%low=1FPS jitter=40% pacing=87.6ms/294 microStut=0%
+LOG  : General      f:78618>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=5.0 maxMs=2.00
+LOG  : General      f:78619>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78620>     [ALIFE-OFFLINE] offline_tasked squad=squad:599 scavenge Fallas Lake town=town33 "Fallas Lake 4" region=Fallas Lake at=7196,8618
+LOG  : General      f:78638>     [ALIFE-SPAWN] spawn_deferred reason=fair_sight x=2058 y=5896
+LOG  : General      f:78644>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78646>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78657>     [ALIFE-ENCOUNTER] roll=54 outcome=spawn_failed:census_exhausted def=town_patrol faction=alife_kettle count=4 refused=fair_sight at=2074,5941 spawn=2117,5904 dist=57 off=25
+LOG  : General      f:78663>     [BrainPatch] hour: offers=0 boarded=0 noPlanks=0 planksGiven=0 nudges=0
+LOG  : General      f:78663>     [ForestWildlife] rejects: zone=921 zombie=16 sight=0 tiles=0 spacing=7 cap=0 crowd=0 roll=20 farmcap=0
+LOG  : General      f:78663>     [ALifeCampKitPerf] hour=1335 callbacks=12/12 total=95.00ms details={[ALifeBeds]=0.00ms | [ALifeBrainYou]=56.00ms | [ALifeBrainCommandYou]Pins=0.00ms | [ALifeBrainDead]=0.00ms | [ALifeBrainLearn]=0.00ms | [ALifeBreaks]=25.00ms | [ALifeCamp]=10.00ms | [ALifeFistfight]=4.00ms | [ALifeInspire]=0.00ms | [ALifeKeepStocked]=0.00ms | [ALifeKnownWorth]=0.00ms | [ALifeWork]=0.00ms}
+LOG  : General      f:78663>     [ALifeTalkLLM] bond: someone and someone stopped trusting each other (enemy -> distrust)
+LOG  : General      f:78663>     [ALifeTalkPatch] pair stance palife:1794871514378:38 -> palife:1794910454591:67 = hostile for 12.0 h (feud)
+LOG  : General      f:78663>     [ALifeTalkPatch] pair stance palife:1794910454591:67 -> palife:1794871514378:38 = hostile for 12.0 h (feud)
+LOG  : General      f:78663>     [ALifeTalkPatch] pair stance palife:1794874870942:52 -> palife:1795029284848:253 = hostile for 12.0 h (feud)
+LOG  : General      f:78663>     [ALifeTalkPatch] pair stance palife:1795029284848:253 -> palife:1794874870942:52 = hostile for 12.0 h (feud)
+LOG  : General      f:78671>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78671>     [ALIFE-PERF] tick=712ms slowest=outposts:703ms
+LOG  : General      f:78675>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78677>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78677>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78678>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78683>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78708>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78731>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78731>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78754>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78756>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78758>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78758>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78758>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78758>     [ALIFE-PERF] tick=111ms slowest=outposts:107ms
+LOG  : General      f:78765>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:78765>     [ALIFE-PERF] 60s hitches=37 total=44/26/18/2/712ms outposts=32/22/11/2/703ms offline_director=4/0/0/0/33ms encounter_director=1/0/0/0/20ms overruns=2(outposts:2) detail outposts:propose=2/1/1/1/698ms outposts:diag:proposeOpen=2/1/1/1/697ms outposts:talk=21/5/1/0/76ms perception:snapshot=53/8/0/0/47ms +2
+LOG  : General      f:78772>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78779>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78780>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78803>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78823> [VRAMSteady] last minute: 876651 uploads, 129 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:78827>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78828>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78830> [SmartZOptimizer] LOD frame=96000 total=59 lod0=19 lod1=40
+LOG  : General      f:78830> [SmartZOptimizer] ParticleLOD frame=96000 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:78836>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78838>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78838>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78838>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78841>     [ALIFE-POLRADIO] car=245 script=Base.SmallCar02 day=55 roll=- result=not_police
+LOG  : General      f:78863>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78873>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78876>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78893>     [ALIFE-OFFLINE] offline_tasked squad=squad:598 rest at Valley Station town=town39 "Valley Station" region=Valley Station at=13056,6031
+LOG  : General      f:78899>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78907>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78908>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78909>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78909>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78922>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78925>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78933>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=698 | worst=1717ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:78933>     [Tempo_PerfKit][Perf] Render n=313 mean=213.0 p50=437.0 p95=755.6 p99=783.9 p99.9=790.3 1%low=1FPS jitter=43% pacing=89.7ms/300 microStut=0%
+LOG  : General      f:78933>     [Tempo_PerfKit][Perf] Logic  n=313 mean=213.2 p50=376.5 p95=640.6 p99=664.1 p99.9=669.4 1%low=2FPS jitter=39% pacing=83.3ms/294 microStut=0%
+LOG  : General      f:78933>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=7.0 maxMs=1.00
+LOG  : General      f:78946>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78954>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:78967>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:78970>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:78979>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:78981>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:78981>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:78981>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:78992>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79014>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79040>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79045>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:79045>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:79045>     [ALIFE-PERF] 60s hitches=35 total=41/28/20/0/94ms outposts=32/26/17/0/89ms offline_director=3/0/0/0/33ms detail perception:snapshot=52/8/0/0/44ms outposts:talk=20/6/0/0/48ms outposts:state:built=23/1/0/0/35ms outposts:propose=4/1/0/0/37ms +2
+LOG  : General      f:79059>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79061>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79061>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79061>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79061>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79064>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79086>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79101> [VRAMSteady] last minute: 899438 uploads, 132 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:79108>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79112>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79114>     [ALIFE-JIMMY] outposts this session: proposed=1 refused=735 building=1 built=1 garrisoned=0 expired=2 | refused: ground=678 keepout_build=22 rooms=10 keepout_base=9 keepout_generator=8 pressure_pending=4 area=2 keepout_farm=1 no_eligible_faction=1 | expired: max_life=2
+LOG  : General      f:79114>     [ALIFE-JIMMY] residents: beds at base:3: 30 (area:4: 34.00 (last whole count; not all loaded here))
+LOG  : General      f:79114>     [ALIFE-JIMMY] residents: beds at base:11: 9 (area:13: 2.00 (last whole count; not all loaded here), area:14: 7.00 (last whole count; not all loaded here))
+LOG  : General      f:79130> [SmartZOptimizer] LOD frame=96300 total=70 lod0=30 lod1=40
+LOG  : General      f:79130> [SmartZOptimizer] ParticleLOD frame=96300 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:79131>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79133>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79133>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79133>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79147>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:79154>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79159>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79184>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79201>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79206>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79210>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79211>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79211>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79211>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79232>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79248>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:79249>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=316 | moving=0 (driving=0) chunk=0 menu=0 uncat=316 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=698 | worst=1039ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:79249>     [Tempo_PerfKit][Perf] Render n=315 mean=212.9 p50=375.1 p95=639.6 p99=663.1 p99.9=668.4 1%low=2FPS jitter=40% pacing=85.8ms/295 microStut=0%
+LOG  : General      f:79249>     [Tempo_PerfKit][Perf] Logic  n=316 mean=215.7 p50=477.5 p95=832.6 p99=864.1 p99.9=871.2 1%low=1FPS jitter=41% pacing=84.0ms/294 microStut=0%
+LOG  : General      f:79249>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=316 totalMs=4.0 maxMs=1.00
+LOG  : General      f:79249>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79256>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79281>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79290>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79291>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79291>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79291>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79297>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79304>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79318>     [ALIFE-OFFLINE] offline_tasked squad=squad:557 rest at Fallas Lake town=town26 "Fallas Lake" region=Fallas Lake at=7377,8271
+LOG  : General      f:79326>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:79326>     [ALIFE-PERF] 60s hitches=36 total=44/29/19/0/90ms outposts=32/26/13/0/87ms offline_director=4/1/0/0/37ms detail outposts:talk=22/6/2/0/55ms perception:snapshot=53/5/0/0/43ms outposts:state:built=24/2/0/0/37ms offline:service=4/1/0/0/37ms +2
+LOG  : General      f:79338>     [ALIFE-OFFLINE] offline_tasked squad=squad:563 rest at Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:79344>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79348>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:79353>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79361>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79361>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79361>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79361>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79369>     [ALIFE-OFFLINE] offline_tasked squad=squad:574 rest at Louisville town=town44 "Louisville" region=Louisville at=12600,1800
+LOG  : General      f:79381>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79384>     [ALIFE-JIMMY] residents: Rodney Salyers (palife:1795025263293:238) sleep block 1 at base:3: spot 6240,5220,0 for 7.4 h, no bed: their spot is over 3 tiles from their bed
+LOG  : General      f:79384> [VRAMSteady] last minute: 916930 uploads, 134 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:79395>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79405>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79429>     [ALifeHealth] NPC Overhaul cost per 5 s: 246.9 ms total; most: background ticks (all) 152.9 ms/20.3 calls (max 193), ALifeTalk_CampBitten 29.5 ms/20.3 calls (max 62), ALifeHover 24 ms/61.8 calls (max 15), ALifeTalk_Camp 11.7 ms/20.3 calls (max 133), ALifeSignText 11.2 ms/61.8 calls (max 8) | spikes: ALifeLLMTalk_Settlers:tick max 193, ALifeTalk_PermanentNPCs:tick max 180, Main:poll max 164
+LOG  : General      f:79430>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79430> [SmartZOptimizer] LOD frame=96600 total=73 lod0=25 lod1=48
+LOG  : General      f:79430> [SmartZOptimizer] ParticleLOD frame=96600 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:79437>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79437>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79437>     [NMRadioAddon] Scan: Community Radio has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:79437>     [NMRadioAddon] Scan: Community Radio 2 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:79437>     [NMRadioAddon] Scan: Community Radio 4 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:79437>     [NMRadioAddon] Scan: Community Radio 5 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:79437>     [NMRadioAddon] Scan: Community Radio 6 has 0 track(s) (0 crate(s) loaded of 2 registered)
+LOG  : General      f:79438>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79443>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79444>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79454>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79478>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.2), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79492>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79516>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79518>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79518>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79518>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79539>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79550>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79563>     [ALIFE-OFFLINE] offline_tasked squad=squad:610 resting at the Cedar House town=town43 "Irvington" region=Irvington at=2729,13797
+LOG  : General      f:79564>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=697 | worst=671ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:79564>     [Tempo_PerfKit][Perf] Render n=315 mean=211.3 p50=376.1 p95=641.5 p99=665.1 p99.9=670.4 1%low=2FPS jitter=40% pacing=87.8ms/293 microStut=0%
+LOG  : General      f:79564>     [Tempo_PerfKit][Perf] Logic  n=315 mean=211.0 p50=321.0 p95=535.2 p99=554.2 p99.9=558.5 1%low=2FPS jitter=38% pacing=89.1ms/292 microStut=0%
+LOG  : General      f:79564>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=5.0 maxMs=2.00
+LOG  : General      f:79570>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.2 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79581>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79583>     [ALIFE-OUTPOST] outpost_propose_refused site=? keepout_base
+LOG  : General      f:79587>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79589>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79589>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79590>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79593>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79603>     [ALIFE-OFFLINE] offline_tasked squad=squad:714 rest at Riverside town=town7 "Riverside 15" region=Riverside at=7092,5329
+LOG  : General      f:79603>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:79608>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:79608>     [ALIFE-PERF] 60s hitches=42 total=51/28/18/0/92ms outposts=38/26/13/0/88ms offline_director=4/0/0/0/31ms detail outposts:talk=20/5/4/0/57ms outposts:propose=6/3/1/0/56ms perception:snapshot=54/7/0/0/40ms outposts:state:built=21/5/0/0/37ms +4
+LOG  : General      f:79609>     [ALIFE-JIMMY] residents: Violet Flores (palife:1795025269172:240) sleep block 1 at base:11: spot 7017,8428,0 for 7.6 h, no bed: their spot is over 3 tiles from their bed
+LOG  : General      f:79616>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79628>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79640>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.3 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.1, diger 0.2), en kotu 2 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79658>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79659>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79659>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79662> [VRAMSteady] last minute: 899296 uploads, 132 MiB, 0 storage changes, 0 left to stock, 2 buffers
+LOG  : General      f:79667>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79675>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79703>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:79712>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79724>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79730> [SmartZOptimizer] LOD frame=96900 total=75 lod0=26 lod1=49
+LOG  : General      f:79730> [SmartZOptimizer] ParticleLOD frame=96900 not-applied (pct=100 enabled=true fieldsReady=true renderCalls=300)
+LOG  : General      f:79736>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79737>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79739>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79739>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79744>     [ALIFE-JIMMY] residents: Jane Hacker (palife:1795030127561:274) sleep block 1 at base:11: spot 7012,8439,0 for 7.6 h, no bed: their spot is over 3 tiles from their bed
+LOG  : General      f:79747>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79758>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79763>     [ALIFE-OFFLINE] offline_tasked squad=squad:595 rest at Riverside town=town19 "Town 19" region=Riverside at=7362,6246
+LOG  : General      f:79770>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79783>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79783>     [ALIFE-OFFLINE] offline_tasked squad=squad:600 rest at Riverside town=town13 "Riverside 4" region=Riverside at=6562,5858
+LOG  : General      f:79802>     [NMRadioAddon] Community Radio 3 now playing UI_NMGreatestHits_GreatestHits6_Song_02 (NMGreatestHitsGreatestHits602) 108/206
+LOG  : General      f:79803>     [ALIFE-OUTPOST] outpost_propose_refused site=? ground
+LOG  : General      f:79806>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 0 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79808>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79810>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79810>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79817>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79817>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79831>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79834>     [ALIFE-JIMMY] residents: Jennifer Scott (palife:1795282713539:359) sleep block 1 at base:11: spot 7017,8429,0 for 7.6 h, in their bed 7016,8426,0 place 1
+LOG  : General      f:79855>     [Collapse] perf 5 sn: 5 tick/sn, Lua 0.1 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.1), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79867>     [WaterPhysicality] tracking 0 fixtures (), 0 overlays
+LOG  : General      f:79871>     [ALIFE-PERF] tick=106ms slowest=outposts:102ms
+LOG  : General      f:79878>     [Collapse] perf 5 sn: 4 tick/sn, Lua 0.0 ms/tick (fizik 0.0, yerlestirme+cizim 0.0, arac 0.0, cokme 0.0, diger 0.0), en kotu 1 ms, chunk yenileme 0.0/tick, parca 1 (hareketli 0), dogrudan yigina 0, toz 0, atlas 4113
+LOG  : General      f:79879>     [Tempo_PerfKit][Attrib] Spikes>50ms: total=315 | moving=0 (driving=0) chunk=0 menu=0 uncat=315 | banditSpk=0(maxB=0 maxZ=0) arkEvtSpk=0 | streamBurst25-50=0 | chunkLoads/win=0 | zedsNow=695 | worst=891ms [mv=N chunk=N menu=N b=- z=- arkEvt=-]
+LOG  : General      f:79879>     [Tempo_PerfKit][Perf] Render n=315 mean=217.8 p50=487.0 p95=850.6 p99=882.9 p99.9=890.2 1%low=1FPS jitter=40% pacing=84.2ms/292 microStut=0%
+LOG  : General      f:79879>     [Tempo_PerfKit][Perf] Logic  n=315 mean=217.3 p50=465.8 p95=812.5 p99=843.3 p99.9=850.2 1%low=1FPS jitter=39% pacing=85.1ms/288 microStut=0%
+LOG  : General      f:79879>     [Tempo_PerfKit][Perf]   tickSub 'perfTickDist': calls=315 totalMs=8.0 maxMs=1.00
+LOG  : General      f:79879>     [ALIFE-OUTPOST] build site=site:59 needed=? done=0 waiting=player_far
+LOG  : General      f:79881>     [ALIFE-OUTPOST] build site=site:67 needed=? done=0 waiting=player_far
+LOG  : General      f:79882>     [ALIFE-OUTPOST] build site=site:68 needed=? done=0 waiting=player_far
+LOG  : General      f:79883>     [ALIFE-LOG] log limiter held back 2 lines in the last minute: runtime_slice_summary x2
+LOG  : General      f:79883>     [ALIFE-PERF] 60s hitches=32 total=42/26/22/1/106ms outposts=29/26/15/1/102ms offline_director=3/0/0/0/28ms overruns=1(outposts:1) detail outposts:talk=21/6/3/0/62ms outposts:state:built=24/6/0/0/38ms perception:snapshot=53/2/0/0/43ms outposts:diag:proposeOpen=2/1/0/0/34ms +2
+LOG  : General      f:79888>     [ALIFE-OUTPOST] build site=site:69 needed=? done=0 waiting=player_far
+LOG  : General      f:79896> [Viewpoint] frames between the game's: none while a frame holds viewpoint.IsoUpkeep$Job
+LOG  : General      f:79896> Saving worldgen params
+LOG  : General      f:79896> IsoChunk.Save: BufferOverflowException, growing ByteBuffer
+LOG  : General      f:79896> Saving GlobalModData
+LOG  : General      f:79896>     removing all player data
+LOG  : General      f:79896>     - player: 0
+LOG  : General      f:79896>     removing tuningUI
+LOG  : General      f:79896>     removing all player data
+LOG  : General      f:79896>     - player: 0
+LOG  : General      f:79896> GameThread exited.
