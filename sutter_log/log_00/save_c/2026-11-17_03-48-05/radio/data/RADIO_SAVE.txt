@@ -1,0 +1,29 @@
+DaysSinceStart = 56
+LvObfuscation = true
+93200,1,1,none,-1,none,-1
+98000,1,1,none,-1,none,-1
+101200,1,1,none,-1,none,-1
+89400,1,1,none,-1,none,-1
+200,1,1,none,-1,none,-1
+201,1,1,none,-1,none,-1
+203,1,1,none,-1,none,-1
+204,1,1,none,-1,none,-1
+205,1,1,none,-1,none,-1
+91200,1,1,none,-1,none,-1
+107600,1,1,none,-1,none,-1
+95000,1,1,none,-1,none,-1
+206,1,1,none,-1,none,-1
+207,1,1,none,-1,none,-1
+208,1,1,none,-1,none,-1
+209,1,1,none,-1,none,-1
+210,1,1,none,-1,none,-1
+94200,1,1,none,-1,none,-1
+98600,1,1,none,-1,none,-1
+98400,1,1,none,-1,none,-1
+98800,1,1,none,-1,none,-1
+92200,1,1,none,-1,none,-1
+92400,1,1,none,-1,none,-1
+92600,1,1,none,-1,none,-1
+98200,1,1,none,-1,GEN-404138,-1
+143400,1,1,none,-1,none,-1
+99600,1,1,none,-1,PAL-KNOX-1993-news-1322,-1

@@ -1,0 +1,169 @@
+KB1
+S	Pockets		-	4	3	10	4x2+2		3	
+I	Base.Gloves_LeatherGloves	ถุงมือหนัง	Item_GlovesLeatherBlackpng	2	0	0	1	1	1	clo	0.500	-1.000		0	0	0.10
+I	Base.PRPGE_SurvivorPDA	PDA of leon ken	D:\steam\steamapps\workshop\content\108600\3826426915\mods\ProjectRPGExpanded\42\media\textures\Item_PRPGE_SurvivorPDA.png	0	1	0	2	1	1	tool	-1.000	-1.000		0	0	0.30
+I	Base.CarKey	กุญแจรถ - '86 Oshkosh P19A KYFD	Item_CarKey	0	0	0	1	1	2	info	-1.000	-1.000		0	0	0.10
+I	Base.Battery	แบตเตอรี่	Item_Battery	3	1	0	1	1	8	tool	-1.000	0.994	u	0	0	0.80
+I	Base.GasmaskFilter	ไส้กรองหน้ากากกันแก๊ส	Item_GasmaskFilter	3	0	0	1	1	3	clo	-1.000	0.667	u	0	0	0.90
+I	Base.FloppyDisk_Snake	Floppy Disk: Survivor Snake 1993	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk_Snake.png	1	0	0	1	1	1	misc	-1.000	-1.000		0	0	0.10
+S	กระเป๋าสะพายยุทธวิธี	TheyKnew.MysteriousSatchel	-	8	8	0	8x8  29.1/30		8	
+I	bdtmre.bdtmre26b16	Chicken Burrito Bowl	D:\steam\steamapps\workshop\content\108600\3765409550\mods\MRE Mod\42\media\textures\Item_bdtmre.png	6	6	0	1	2	1	food	-1.000	-1.000		0	0	0.50
+I	FieldMedicine.FM_SplintField	เฝือก Tigzresq	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_SplintField.png	4	7	1	1	2	1	med	-1.000	1.000	u	0	0	0.80
+I	Base.GasmaskFilter	ไส้กรองหน้ากากกันแก๊ส	Item_GasmaskFilter	5	6	0	1	1	2	clo	-1.000	1.000	u	0	0	0.60
+I	EscapeFromZomboidFirearms.A_5656eb674bdc2d35148b457c	40mm VOG-25 grenade	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5656eb674bdc2d35148b457c.png	7	6	0	1	1	3	ammo	-1.000	-1.000		0	0	0.76
+I	EscapeFromZomboidFirearms.A_5656eb674bdc2d35148b457c	40mm VOG-25 grenade	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5656eb674bdc2d35148b457c.png	1	5	0	1	1	1	ammo	-1.000	-1.000		0	0	0.25
+I	Base.Canteen	กระติกน้ำ	Item_Canteen_Black	0	1	0	1	1	1	food	-1.000	1.000	f	0	0	1.10
+I	Base.556Box	กระสุน 5.56x45 มม. (บรรจุกล่อง)	Item_RifleAmmo308	3	7	0	1	1	1	ammo	-1.000	-1.000		0	0	0.50
+I	Base.Necklace_Choker	ปลอกคอ	Item_Necklace_Choker	0	6	0	1	1	1	clo	1.000	-1.000		0	0	0.10
+I	TombAlternative.Goth_Armbands	ปลอกแขนโกธิค	D:\steam\steamapps\workshop\content\108600\3616536783\mods\Tomb's Wardrobe - Alternative\common\media\textures\item_Armbands2B.png	1	6	0	1	2	1	clo	1.000	-1.000		0	0	0.10
+I	Base.PorkRinds	แคบหมู	Item_PorkRinds	0	0	0	1	1	1	food	-1.000	-1.000		0	0	0.10
+I	EscapeFromZomboidFirearms.P_6709133fa532466d5403fb7c	AA-12 12ga 20-round drum magazine	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_6709133fa532466d5403fb7c.png	4	0	0	1	1	1	misc	-1.000	-1.000	m	0	0	1.13
+I	EscapeFromZomboidFirearms.P_6709133fa532466d5403fb7c	AA-12 12ga 20-round drum magazine	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_6709133fa532466d5403fb7c.png	3	4	0	1	1	1	misc	-1.000	-1.000	m	0	0	1.13
+I	EscapeFromZomboidFirearms.P_5ba26586d4351e44f824b340	HK MP7 4.6x30 40-round magazine	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5ba26586d4351e44f824b340.png	1	4	0	1	1	1	misc	-1.000	-1.000	m	0	0	0.20
+I	EscapeFromZomboidFirearms.P_5a718f958dc32e00094b97e7	Glock 9x19 SGM Tactical 50-round drum magazine	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5a718f958dc32e00094b97e7.png	7	7	0	1	1	1	misc	-1.000	-1.000	m	0	0	0.60
+I	EscapeFromZomboidFirearms.A_5f0c892565703e5c461894e9	40x46mm M433 (HEDP) grenade	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5f0c892565703e5c461894e9.png	0	5	0	1	1	1	ammo	-1.000	-1.000		0	0	0.23
+I	VFX.MagazineDairy3	Magazine: Dairyman's Digest - December 1992	D:\steam\steamapps\workshop\content\108600\3577903007\mods\Vanilla Foods Expanded\common\media\textures\item_VFX_RecipeBook_MagazineDairy1.png	1	0	0	1	2	1	info	-1.000	-1.000		0	0	0.50
+I	Base.FloppyDisk_Electricity_Vol3	KCDS Disk: Electricity Vol. 3 (Level 4-6)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	2	0	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.DuctTape	เทปกาว	Item_DuctTape	3	0	0	1	1	1	mat	-1.000	1.000	u	0	0	0.50
+I	VFX.BottleCap	Bottle Cap	D:\steam\steamapps\workshop\content\108600\3577903007\mods\Vanilla Foods Expanded\common\media\textures\item_VFX_Junk_BottleCap.png	2	7	0	1	1	1	misc	-1.000	-1.000		0	0	0.01
+I	Base.Wine2	ไวน์แดง	Item_Wine2	0	2	0	1	2	1	food	-1.000	1.000	f	0	0	1.30
+I	Base.WristWatch_Left_ClassicBrown	นาฬิกาข้อมือ - แบบคลาสสิก	Item_Watch_Brown	5	1	0	1	1	1	clo	1.000	-1.000		0	0	0.10
+I	Base.LouisvilleMap6	แผนที่พร้อมข้อความ	Item_Map	3	3	1	1	2	1	info	-1.000	-1.000		0	0	0.20
+I	EscapeFromZomboidFirearms.AB_5e023e88277cce2b522ff2b1	7.62x51mm Ultra Nosler ammo pack (20 pcs)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_6570255dbfc87b3a3409324a.png	7	4	0	1	1	1	ammo	-1.000	-1.000		0	0	0.43
+I	EscapeFromZomboidFirearms.P_5addccf45acfc400185c2989	M14 7.62x51 X Products X-14 50-round drum magazine	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5addccf45acfc400185c2989.png	7	5	0	1	1	1	misc	-1.000	-1.000	m	0	0	0.70
+I	EscapeFromZomboidFirearms.P_5d0a3a58d7ad1a669c15ca14	KMZ 1P59 3-10x riflescope	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5d0a3a58d7ad1a669c15ca14.png	7	0	0	1	2	1	ammo	-1.000	-1.000		0	0	0.94
+I	EscapeFromZomboidFirearms.AB_5cadf6ddae9215051e1c23b2	12.7x55mm PS12 ammo pack (15 pcs)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_6570241bcfc010a0f50069f5.png	6	5	0	1	1	1	ammo	-1.000	-1.000		0	0	1.06
+I	EscapeFromZomboidFirearms.P_5fbe7618d6fa9c00c571bb6c	SIG Sauer SRD762Ti 7.62x51 sound suppressor	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5fbe7618d6fa9c00c571bb6c.png	6	4	0	1	1	1	ammo	-1.000	-1.000		0	0	0.46
+I	EscapeFromZomboidFirearms.P_64c196ad26a15b84aa07132f	AK-12 5.45x39 sound suppressor	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_64c196ad26a15b84aa07132f.png	4	5	0	1	1	1	ammo	-1.000	-1.000		0	0	0.45
+I	VFX.BeefSausage	Beef Sausage	D:\steam\steamapps\workshop\content\108600\3577903007\mods\Vanilla Foods Expanded\common\media\textures\item_VFX_Fridge_MeatSausageBeefRotten.png	5	0	0	1	1	1	food	-1.000	-1.000		0	0	0.10
+I	VFX.BottlePorter	Bottle of Porter	D:\steam\steamapps\workshop\content\108600\3577903007\mods\Vanilla Foods Expanded\common\media\textures\item_VFX_Beverages_BottlePorter.png	4	1	0	1	2	1	food	-1.000	1.000	f	0	0	0.70
+I	Base.Rum	รัม	Item_Rum	2	2	0	1	1	1	food	-1.000	0.000	f	0	0	1.00
+I	Base.Needle	เข็ม	Item_Needle	7	2	0	1	1	1	tool	-1.000	-1.000		0	0	0.01
+I	EscapeFromZomboidFirearms.AB_54527ac44bdc2d36668b4567	5.56x45mm M855A1 ammo pack (30 pcs)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_657024e3c5d7d4cb4d07856a.png	5	5	0	1	1	1	ammo	-1.000	-1.000		0	0	0.37
+I	Base.Gloves_LeatherGloves	ถุงมือหนัง	Item_GlovesLeatherBlackpng	2	6	0	1	1	1	clo	1.000	-1.000		0	0	0.10
+I	Base.CameraExpensive	กล้องถ่ายรูประดับสูง	Item_CameraExpensive	4	6	0	1	1	1	misc	-1.000	-1.000		0	0	0.80
+I	VFX.BottleAmericanWheatBeer	Bottle of American Wheat Beer	D:\steam\steamapps\workshop\content\108600\3577903007\mods\Vanilla Foods Expanded\common\media\textures\item_VFX_Beverages_BottleAmericanWheatBeer.png	5	2	0	1	2	1	food	-1.000	0.000	f	0	0	0.40
+I	Base.Port	พอร์ตไวน์	Item_Port	1	3	1	1	2	1	food	-1.000	1.000	f	0	0	2.00
+I	Base.RippedSheetsDirty	เศษผ้า (สกปรก)	Item_RagDirty	2	4	0	1	2	4	misc	-1.000	-1.000		0	0	0.40
+I	Base.CoffeeLiquer	เหล้ารสกาแฟ	Item_CoffeeLiquer	6	0	0	1	1	1	food	-1.000	1.000	f	0	0	2.00
+I	Base.Vermouth	เวอร์มุท	Item_Vermouth	3	1	0	1	2	1	food	-1.000	1.000	f	0	0	2.00
+I	Base.Gin	เหล้าจิน	Item_Gin	6	1	0	1	2	1	food	-1.000	0.850	f	0	0	1.85
+I	Base.Whiskey	ขวดวิสกี้	Item_Whiskey	1	2	0	1	1	1	food	-1.000	0.000	f	0	0	0.70
+I	Base.BeerImported	เบียร์นำเข้า	Item_BeerImported	3	5	0	1	2	1	food	-1.000	1.000	f	0	0	0.70
+I	Base.Bikini_Pattern01	ชุดบิกินี	Item_Bikini_OrangePolkaDot	5	4	0	1	1	1	clo	1.000	-1.000		0	0	0.20
+I	Base.FloppyDisk_Metalwork_Vol3	KCDS Disk: Metalworking Vol. 3 (Level 4-6)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	6	3	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.Receipt	ใบเสร็จ	Item_Receipt	7	3	0	1	1	1	info	-1.000	-1.000		0	0	0.05
+I	Base.SheetPaper2	แผ่นกระดาษ	Item_Paper	0	4	0	1	1	1	info	-1.000	-1.000		0	0	0.10
+I	Base.LetterHandwritten	จดหมาย	Item_LetterHandwritten2	4	4	0	1	1	1	info	-1.000	-1.000		0	0	0.10
+I	RPGSkillTree.Evil_Soul	Evil Soul	D:\steam\steamapps\workshop\content\108600\3826426915\mods\ProjectRPGExpanded\42\media\textures\Item_PRPGE_EvilSoul.png	2	1	0	1	1	4	mat	-1.000	-1.000		0	0	0.40
+I	Base.ElectronicsScrap	ชิ้นส่วนอุปกรณ์อิเล็กทรอนิกส์	Item_ElectronicsScrap	0	7	0	1	1	2	tool	-1.000	-1.000		0	0	0.20
+S	Big Thigh Pouch (Left)	NMS.Pouch2Left_Loosen	-	6	4	0	6x4  10.2/11		4	
+I	FieldMedicine.FM_TourniquetEsmarch	สายรัดห้ามเลือด Esmarch	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_TourniquetEsmarch.png	0	0	0	1	1	3	med	-1.000	1.000	u	0	0	0.60
+I	FieldMedicine.FM_TourniquetEsmarch	สายรัดห้ามเลือด Esmarch	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_TourniquetEsmarch.png	1	0	0	1	1	6	med	-1.000	1.000	u	0	0	1.20
+I	FieldMedicine.FM_BandageAseptic	ผ้าพันแผลปลอดเชื้อ (Aseptic)	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_BandageAseptic.png	2	0	0	1	1	8	med	-1.000	1.000	u	0	0	0.80
+I	FieldMedicine.FM_MedkitAI2	ชุดปฐมพยาบาล AI-2	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_MedkitAI2.png	5	0	0	1	1	3	med	-1.000	0.577	u	0	0	0.60
+I	FieldMedicine.FM_MedkitAI2	ชุดปฐมพยาบาล AI-2	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_MedkitAI2.png	5	1	0	1	1	8	med	-1.000	1.000	u	0	0	1.60
+I	Base.SutureNeedle	เข็มเย็บแผล	Item_SutureNeedle	0	1	0	1	1	10	med	-1.000	-1.000		0	0	1.00
+I	Base.SutureNeedleHolder	คีมคีบ	Item_SutureNeedleHolder	1	1	0	1	2	2	med	-1.000	-1.000		0	0	0.60
+I	FieldMedicine.FM_TourniquetCAT	สายรัดห้ามเลือด CAT	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_TourniquetCAT.png	3	1	0	1	1	9	med	-1.000	1.000	u	0	0	0.90
+I	Base.ScissorsBluntMedical	กรรไกรทางการแพทย์	Item_ScissorsBluntMedical	4	1	0	1	2	2	med	-1.000	-1.000		0	0	0.60
+I	FieldMedicine.FM_TourniquetCALOK	อุปกรณ์ห้ามเลือด CALOK-B	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_TourniquetCALOK.png	3	2	0	1	1	1	med	-1.000	0.999	u	0	0	0.10
+I	FieldMedicine.FM_MedkitSalewa	ชุดปฐมพยาบาล Salewa	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_MedkitSalewa.png	5	2	0	1	2	2	med	-1.000	0.922	u	0	0	1.20
+I	Base.Nails	ตะปู	Item_Nails	4	0	0	1	1	1	mat	-1.000	-1.000		0	0	0.05
+I	FieldMedicine.FM_SurgKitBasic	ชุดผ่าตัด CMS	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_SurgKitBasic.png	2	1	0	1	2	1	med	-1.000	0.333	u	0	0	0.50
+I	Base.FloppyDisk_FirstAid_Vol4	KCDS Disk: First Aid Vol. 4 (Level 6-8)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	0	3	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.FloppyDisk_Electricity_Vol3	KCDS Disk: Electricity Vol. 3 (Level 4-6)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	1	3	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.FloppyDisk_Metalwork_Vol1	KCDS Disk: Metalworking Vol. 1 (Level 0-2)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	2	3	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.FloppyDisk_Electricity_Vol4	KCDS Disk: Electricity Vol. 4 (Level 6-8)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	3	3	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+S	Big Thigh Pouch (Right)	NMS.Pouch2Right_Loosen	-	6	4	0	6x4  10.4/11		4	
+I	FieldMedicine.FM_SurgKitBasic	ชุดผ่าตัด CMS	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_SurgKitBasic.png	3	0	0	1	2	1	med	-1.000	0.999	u	0	0	0.50
+I	Base.Bandage	ผ้าพันแผล	Item_Bandage	2	1	0	1	1	3	med	-1.000	-1.000		0	0	0.30
+I	FieldMedicine.FM_MedkitSalewa	ชุดปฐมพยาบาล Salewa	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_MedkitSalewa.png	5	0	0	1	2	1	med	-1.000	0.485	u	0	0	0.60
+I	Base.SteelChunk	ก้อนเหล็กกล้า	Item_SteelChunk	2	0	0	1	1	1	mat	-1.000	-1.000		0	0	0.50
+I	TheyKnew.ViralTestingKit	ชุดตรวจไวรัส	D:\steam\steamapps\workshop\content\108600\3813362974\mods\TheyKnewContinued\common\media\textures\Item_ViralTestingKit.png	4	0	0	1	2	1	med	-1.000	0.600	u	0	0	0.30
+I	Base.Whiskey	ขวดวิสกี้	Item_Whiskey	3	2	0	1	1	1	food	-1.000	1.000	f	0	0	1.70
+I	Base.Whiskey	ขวดวิสกี้	Item_Whiskey	2	2	0	1	1	1	food	-1.000	1.000	f	0	0	1.70
+I	Base.78lamboCountachMagazine	78 Lamborghini Countach LP400 Auto Manual	D:\steam\steamapps\workshop\content\108600\3726526329\mods\78lamboCountach\common\media\textures\Item_LP400_mag.png	4	2	0	1	2	1	info	-1.000	-1.000		0	0	0.50
+I	Base.KI5trailersMagazine	Cargo/Utility Trailers Manual	D:\steam\steamapps\workshop\content\108600\3330403100\mods\KI5trailers\common\media\textures\Item_KI5TR_mag.png	5	2	0	1	2	1	info	-1.000	-1.000		0	0	0.50
+I	Base.66pontiacLeMansMagazine	66 Pontiac LeMans / GTO Auto Manual	D:\steam\steamapps\workshop\content\108600\3447272250\mods\66pontiacLeMans\common\media\textures\Item_GTO66_mag.png	0	0	1	1	2	1	info	-1.000	-1.000		0	0	0.50
+I	RPGSkillTree.Evil_Soul	Evil Soul	D:\steam\steamapps\workshop\content\108600\3826426915\mods\ProjectRPGExpanded\42\media\textures\Item_PRPGE_EvilSoul.png	3	3	0	1	1	1	mat	-1.000	-1.000		0	0	0.10
+I	VGE.Holster_TacticalBelt	Tactical Belt	D:\steam\steamapps\workshop\content\108600\3401134276\mods\Vanilla Gear Expanded\42\media\textures\Item_Belt_Tactical.png	1	2	0	1	1	1	clo	1.000	-1.000		0	0	0.20
+I	EscapeFromZomboidFirearms.FN40GL	FN40GL Mk2 40mm grenade launcher	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5e81ebcd8e146c7080625e15.png	0	3	1	1	3	1	wpn	1.000	-1.000		0	0	3.00
+S	Tactical Pouch (Front)	NMS.PouchFront	-	6	4	0	6x4  8.2/12		4	
+I	Base.308Box	กระสุน 7.62x51 มม. (บรรจุกล่อง)	Item_RifleAmmo308	2	2	0	1	1	1	ammo	-1.000	-1.000		0	0	0.60
+I	EscapeFromZomboidFirearms.P_544a3f024bdc2d1d388b4568	ELCAN Specter OS4x assault scope	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_544a3f024bdc2d1d388b4568.png	4	0	0	1	1	1	ammo	-1.000	-1.000		0	0	0.53
+I	Base.Grenadine	น้ำเชื่อมทับทิม	Item_Grenadine	1	1	0	1	2	1	food	-1.000	1.000	f	0	0	2.00
+I	Base.MechanicMag3	นิตยสาร: คู่มือรถยนต์สมรรถนะสูงเลนส์	Item_MagazineMechanic3	5	0	0	1	2	1	info	-1.000	-1.000		0	0	0.50
+I	Base.NormalBrake1	ระบบเบรก - ธรรมดา	Item_CarBrakes	3	0	0	1	2	1	tool	-1.000	-1.000		0	0	3.00
+I	BurdJournals.FilledSurvivalJournal_Worn	Worn Journal (Previous Nurse - Chris)	D:\steam\steamapps\workshop\content\108600\3639628777\mods\BurdSurvivalJournals\42.15\media\textures\Item_FilledJournalWorn.png	2	0	0	1	2	1	misc	-1.000	-1.000		0	0	0.30
+I	Base.R32Magazine	92 Nissan Skyline R32 Auto Manual	D:\steam\steamapps\workshop\content\108600\2846036306\mods\92nissanGTR\common\media\textures\Item_R32_mag.png	0	0	1	1	2	1	info	-1.000	-1.000		0	0	0.50
+I	Base.CookingMag4	นิตยสาร: ครัวคุณยาย	Item_MagazineFood4	4	2	1	1	2	1	info	-1.000	-1.000		0	0	0.50
+I	TombAlternative.GothMicroshorts	ไมโครชอร์ตโกธิค	D:\steam\steamapps\workshop\content\108600\3616536783\mods\Tomb's Wardrobe - Alternative\common\media\textures\item_Microshorts_Goth.png	4	3	1	1	2	1	clo	1.000	-1.000		0	0	0.30
+S	6sh118 raid Backpack	EFTBP.Bag_Raid	-	8	12	0	8x12  39.9/46	back	12	
+I	Base.RubberHose	สายยาง	Item_RubberHose	2	7	0	1	2	4	tool	-1.000	-1.000		0	0	1.20
+I	Base.KeyRing	พวงกุญแจของ leon ken	Item_KeyRing	1	10	0	1	1	1	clo	-1.000	-1.000		0	0	1.00
+I	Base.KeyRing	พวงกุญแจ	Item_KeyRing	0	10	0	1	1	1	clo	-1.000	-1.000		0	0	0.65
+I	TheyKnew.Zomboxycycline	แพ็กซอมบอกซีไซคลิน	D:\steam\steamapps\workshop\content\108600\3813362974\mods\TheyKnewContinued\common\media\textures\Item_Zomboxycycline.png	6	4	0	1	1	2	med	-1.000	0.650	u	0	0	0.40
+I	Base.Battery	แบตเตอรี่	Item_Battery	6	9	0	1	1	10	tool	-1.000	0.904	u	0	0	1.00
+I	Base.Battery	แบตเตอรี่	Item_Battery	3	7	0	1	1	1	tool	-1.000	0.147	u	0	0	0.10
+I	Base.Pills	ยาแก้ปวด	Item_PillsPainkiller	1	4	0	1	1	9	med	-1.000	0.878	u	0	0	1.80
+I	Base.Pills	ยาแก้ปวด	Item_PillsPainkiller	2	4	0	1	1	6	med	-1.000	0.700	u	0	0	1.20
+I	FieldMedicine.FM_TourniquetCAT	สายรัดห้ามเลือด CAT	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_TourniquetCAT.png	4	4	0	1	1	4	med	-1.000	1.000	u	0	0	0.40
+I	Base.Bandaid	พลาสเตอร์ปิดแผล - ชนิดมีกาว	Item_Bandaid	0	4	0	1	1	1	med	-1.000	-1.000		0	0	0.05
+I	TheyKnew.Zomboxivir	แอมพูลซอมบอกซิเวียร์	D:\steam\steamapps\workshop\content\108600\3813362974\mods\TheyKnewContinued\common\media\textures\Item_Zomboxivir.png	5	4	0	1	1	1	med	-1.000	-1.000		0	0	0.01
+I	Base.SutureNeedle	เข็มเย็บแผล	Item_SutureNeedle	3	4	0	1	1	6	med	-1.000	-1.000		0	0	0.60
+I	Base.CarKey	กุญแจรถ - Honda CRV	Item_CarKey	0	11	0	1	1	7	info	-1.000	-1.000		0	0	0.35
+I	EscapeFromZomboidFirearms.A_5c0d5ae286f7741e46554302	5.56x45mm Warmageddon	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5c0d5ae286f7741e46554302.png	2	3	0	1	1	7	ammo	-1.000	-1.000		0	0	0.08
+I	Base.ElectricWire	สายไฟ	Item_Wires_Multicolor	4	7	0	1	1	3	tool	-1.000	-1.000		0	0	0.30
+I	Base.Thread	ด้าย	Item_Thread	3	9	0	1	1	4	mat	-1.000	1.000	u	0	0	0.40
+I	Base.Soap2	สบู่	Item_Soap	1	0	0	1	1	2	misc	-1.000	0.675	u	0	0	0.40
+I	Base.FloppyDisk_Unknown_Corrupted	Unknown Floppy Disk [CORRUPTED SECTORS]	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	2	0	0	1	1	3	misc	-1.000	-1.000		0	0	0.30
+I	Base.FloppyDisk_Carpentry_Vol1	KCDS Disk: Carpentry Vol. 1 (Level 0-2)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	5	7	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.LightBulb	หลอดไฟ	Item_LightBulb	3	8	0	1	1	1	tool	-1.000	-1.000		0	0	0.30
+I	EscapeFromZomboidFirearms.A_5efb0da7a29a85116f6ea05f	9x19mm PBP gzh	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5efb0da7a29a85116f6ea05f.png	3	3	0	1	1	1	ammo	-1.000	-1.000		0	0	0.01
+I	bdtmre.bdtmre26b20	Italian Sausage with Peppers & Onions	D:\steam\steamapps\workshop\content\108600\3765409550\mods\MRE Mod\42\media\textures\Item_bdtmre.png	4	8	0	1	2	1	food	-1.000	-1.000		0	0	0.50
+I	Base.Screwdriver	ไขควง	Item_Screwdriver	3	0	0	1	2	1	wpn	1.000	-1.000		0	0	0.50
+I	Base.CanteenMilitary	กระติกน้ำ	Item_Canteen_Military_Camo	6	0	0	1	1	1	food	-1.000	0.000	f	0	0	0.20
+I	Base.FloppyDisk_Metalwork_Vol2	KCDS Disk: Metalworking Vol. 2 (Level 2-4)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	5	8	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	EscapeFromZomboidFirearms.AB_5a6086ea4f39f99cd479502f	7.62x51mm M61 ammo pack (20 pcs)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_6570254fcfc010a0f5006a22.png	0	3	0	1	1	4	ammo	-1.000	-1.000		0	0	1.96
+I	EscapeFromZomboidFirearms.AB_5a6086ea4f39f99cd479502f	7.62x51mm M61 ammo pack (20 pcs)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_6570254fcfc010a0f5006a22.png	0	2	0	1	1	4	ammo	-1.000	-1.000		0	0	1.96
+I	EscapeFromZomboidFirearms.AB_5a6086ea4f39f99cd479502f	7.62x51mm M61 ammo pack (20 pcs)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_6570254fcfc010a0f5006a22.png	5	6	0	1	1	3	ammo	-1.000	-1.000		0	0	1.47
+I	EscapeFromZomboidFirearms.AB_54527ac44bdc2d36668b4567	5.56x45mm M855A1 ammo pack (30 pcs)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_657024e3c5d7d4cb4d07856a.png	5	3	0	1	1	5	ammo	-1.000	-1.000		0	0	1.85
+I	Base.FloppyDisk_Carpentry_Corrupted	KCDS Disk: Carpentry [BAD SECTORS]	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	3	2	0	1	1	2	misc	-1.000	-1.000		0	0	0.20
+I	Base.FloppyDisk_Electricity_Corrupted	KCDS Disk: Electricity [BAD SECTORS]	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	6	3	0	1	1	1	misc	-1.000	-1.000		0	0	0.10
+I	Base.FirstAidKit_Military	ชุดปฐมพยาบาล - ทหาร	Item_FirstAid_Military	2	11	0	1	1	1	clo	-1.000	-1.000		0	0	2.10
+I	damnCraft.TireRepairRubberSolution	Tire Repair Rubber Solution	D:\steam\steamapps\workshop\content\108600\3171167894\mods\damnlib\common\media\textures\Item_damn_tirerepair_glue.png	0	9	0	1	1	1	mat	-1.000	1.000	u	0	0	0.10
+I	Base.FloppyDisk_Electricity_Vol1	KCDS Disk: Electricity Vol. 1 (Level 0-2)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	1	9	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.Hat_GasMask	หน้ากากกันแก๊ส	Item_GasMask	2	9	0	1	2	1	clo	1.000	-1.000		0	0	1.00
+I	FieldMedicine.FM_BandageArmy	ผ้าพันแผลทหาร (Army)	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_BandageArmy.png	6	5	0	1	1	1	med	-1.000	1.000	u	0	0	0.15
+I	Base.PillsBeta	ยาลดความดันโลหิต	Item_PillsBetablocker	7	5	0	1	1	1	med	-1.000	1.000	u	0	0	0.20
+I	EscapeFromZomboidFirearms.A_54527ac44bdc2d36668b4567	5.56x45mm M855A1	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_54527ac44bdc2d36668b4567.png	5	1	0	1	1	76	ammo	-1.000	-1.000		0	0	0.91
+I	Base.Ratchet	ประแจแหวนฟรี	Item_Ratchet	7	1	0	1	2	1	wpn	1.000	-1.000		0	0	1.00
+I	Base.308Box	กระสุน 7.62x51 มม. (บรรจุกล่อง)	Item_RifleAmmo308	6	8	0	1	1	1	ammo	-1.000	-1.000		0	0	0.60
+I	Base.308Box	กระสุน 7.62x51 มม. (บรรจุกล่อง)	Item_RifleAmmo308	7	8	0	1	1	1	ammo	-1.000	-1.000		0	0	0.60
+I	Base.308Box	กระสุน 7.62x51 มม. (บรรจุกล่อง)	Item_RifleAmmo308	4	2	0	1	1	3	ammo	-1.000	-1.000		0	0	1.80
+I	FieldMedicine.FM_MedkitAFAK	ชุดปฐมพยาบาลยุทธวิธี AFAK	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_MedkitAFAK.png	2	5	0	1	2	1	med	-1.000	0.380	u	0	0	0.50
+I	Base.Hat_SurgicalMask	หน้ากากอนามัย	Item_SurgicalMaskBlue	7	4	0	1	1	1	med	1.000	-1.000		0	0	0.20
+I	Base.Hat_SurgicalMask	หน้ากากอนามัย	Item_SurgicalMaskBlue	7	3	0	1	1	1	med	1.000	-1.000		0	0	0.20
+I	Base.FlashLight_AngleHead	ไฟฉาย - หัวงอ	Item_FlashlightAngled_Black	6	7	0	1	1	1	tool	-1.000	0.000	u	0	0	0.50
+I	EscapeFromZomboidFirearms.P_5c5db6742e2216000f1b2852	MPX 9x19 F5 MFG 50-round drum magazine	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_5c5db6742e2216000f1b2852.png	5	0	0	1	1	1	misc	-1.000	-1.000	m	0	0	0.65
+I	EscapeFromZomboidFirearms.P_59c1383d86f774290a37e0ca_300blk	AR-15 5.56x45 Magpul PMAG D-60 STANAG 60-round magazine (.300 Blackout)	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_59c1383d86f774290a37e0ca.png	1	1	0	1	1	1	misc	-1.000	-1.000	m	0	0	0.58
+I	Base.556Box	กระสุน 5.56x45 มม. (บรรจุกล่อง)	Item_RifleAmmo308	4	5	0	1	1	1	ammo	-1.000	-1.000		0	0	0.50
+I	Base.556Box	กระสุน 5.56x45 มม. (บรรจุกล่อง)	Item_RifleAmmo308	3	5	0	1	1	1	ammo	-1.000	-1.000		0	0	0.50
+I	Base.FloppyDisk_FirstAid_Vol2	KCDS Disk: First Aid Vol. 2 (Level 2-4)	D:\steam\steamapps\workshop\content\108600\3788479995\mods\KnoxMarketCustom\42\media\textures\Item_FloppyDisk.png	7	7	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	Base.RadioTransmitter	เครื่องส่งวิทยุ	Item_Receiver	5	9	0	1	1	1	tool	-1.000	-1.000		0	0	0.10
+I	FieldMedicine.FM_TourniquetEsmarch	สายรัดห้ามเลือด Esmarch	D:\steam\steamapps\workshop\content\108600\3809838546\mods\FieldMedicine\42\media\textures\Item_FM_TourniquetEsmarch.png	3	10	0	1	1	1	med	-1.000	1.000	u	0	0	0.20
+I	Base.Handiknife	มีดแฮนดิไนฟ์	Item_KnifeMultitool	7	0	0	1	1	1	wpn	1.000	-1.000		0	0	0.40
+I	Base.RippedSheetsDirty	เศษผ้า (สกปรก)	Item_RagDirty	6	10	0	1	2	2	misc	-1.000	-1.000		0	0	0.20
+I	Base.Vinegar2	น้ำส้มสายชู	Item_Vinegar	7	9	0	1	2	1	food	-1.000	1.000	u	0	0	0.20
+I	VFX.IcedTeaPeach	Peach Iced Tea	D:\steam\steamapps\workshop\content\108600\3577903007\mods\Vanilla Foods Expanded\common\media\textures\item_VFX_Beverage_IcedTeaPeach.png	4	10	0	1	2	1	food	-1.000	1.000	f	0	0	0.90
+I	Base.Gin	เหล้าจิน	Item_Gin	5	10	0	1	2	1	food	-1.000	1.000	f	0	0	2.00
+I	Base.WaterBottle	ขวดน้ำ	Item_WaterBottle	0	0	0	1	2	1	food	-1.000	0.000	f	0	0	0.10
+I	Base.BoltCutters	คีมตัดเหล็กเส้น	Item_Boltcutters	0	5	0	1	4	1	wpn	1.000	-1.000		0	0	4.00
+S	[Legendary]ALICE BeltSus	RPGSkillTree.Bag_ALICE_BeltSus_Legendary	-	5	4	0	5x4  1.9/10		4	
+I	Base.PillsBeta	ยาลดความดันโลหิต	Item_PillsBetablocker	0	2	0	1	1	1	med	-1.000	1.000	u	0	0	0.20
+I	EscapeFromZomboidFirearms.P_660ea4453786cc0af808a1be	M60 7.62x51 Capco 100-round Assault Box	D:\steam\steamapps\workshop\content\108600\3824755284\mods\EscapeFromZomboidFirearms\42\media\textures\Item_TW_660ea4453786cc0af808a1be.png	3	0	0	1	1	3	misc	-1.000	0.000	m	0	0	1.27
+I	BPE.UVHeadlightKit	BPE.UVHeadlightKit	D:\steam\steamapps\workshop\content\108600\3807510799\mods\BlackoutPredatorsExtended\42\media\textures\Item_BPE_UVHeadlightKit.png	2	2	0	2	2	1	tool	-1.000	-1.000		0	0	0.00
+I	Base.Bandage	ผ้าพันแผล	Item_Bandage	4	3	0	1	1	4	med	-1.000	-1.000		0	0	0.40
+S	Tactical Pouch (Back)	NMS.PouchBack	-	4	6	0	4x6  8.4/12		6	
+I	Base.PetrolCan	แกลลอนมีน้ำมันเชื้อเพลิง	Item_Petrol	2	1	0	2	2	1	tool	-1.000	0.680	f	0	0	8.40
