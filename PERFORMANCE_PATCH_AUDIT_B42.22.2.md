@@ -156,3 +156,44 @@ A rollback-safe local patch script is added at `patches/Bridge/Apply-BridgeProbe
 
 This removes diagnostic overhead only. The 259.2 ms maximum includes the full `Bridge.onZombieUpdate` call; the companion AI itself still needs a targeted profile and in-game regression test. The script has **not** been run against the user's Workshop folder.
 
+
+
+## 2026-12-02 fresh spike correlation and follow-up patches
+
+The 05:28 DebugLog contains a useful correlation that was not visible from the whole-session totals alone:
+
+- `ALIFE-PERF`: one runtime tick reached **459 ms**, with `outposts=438 ms`.
+- The detail row attributes **429 ms** to `outposts:diag:proposeOpen`.
+- A decision tick reached **416 ms**; `state:idle` and `decide:passive` each report a **410 ms** maximum.
+- `ALifeHealth` reports `ALifeTalk_PermanentNPCs:tick` max **253.5 ms**, `ALifeLLMTalk_Main:events` max **97.2 ms**, and `ALifeLLMTalk_Settlers:tick` max **56.4 ms**.
+
+These records were captured with only a small nearby zombie sample (roughly 4–13 in the immediate stutter entries), so they identify independent periodic spikes but do **not** constitute the requested 1,000–3,000 zombie stress test.
+
+### ProjectALifeNPCs — passive threat scan
+
+Source review found that `Perception.findThreat` incremented `sightChecks` only when a candidate was visible. If candidates were blocked by walls/cover, failed LOS attempts did not consume `maximumSightChecks`, allowing the scan to raycast across the whole shortlist. The patch now counts every attempted LOS query, restoring the intended bound. It also emits a runtime detail when one threat scan takes at least 16 ms, so the next capture can confirm whether this was the 410 ms passive-decision path.
+
+### ProjectALifeNPCs — outpost proposal cold-cache spike
+
+`Director.pickPreset` checks holder eligibility for each eligible preset, and `Director.hasHolder` caches the result per world-hour. The first proposal after the cache hour changes could therefore calculate all holder results synchronously inside `proposeOpen`. The patch warms one preset per runtime tick and defers the proposal roll until the current-hour cache is ready. This spreads the cold-cache work; it does not change the proposal chance or preset eligibility rules.
+
+### ALifeChatPlus — permanent NPC and event background work
+
+The companion PR now:
+- batches permanent-NPC `ModData.add` writes instead of serializing the whole copies table once per NPC;
+- processes permanent-NPC copy refreshes in bounded ALifeTick slices, with nearby discovery every 15 seconds and a 1 ms per-call work budget;
+- prefilters distant A-Life records by their last known position before resolving live shells in `nearbyNpcs`;
+- caches the single-player coordinates once per respawn scan instead of calling player position getters for every saved NPC;
+- reuses `ProjectALife.Perception.snapshotFor` for ambient horde-event counting when available, avoiding a second full Java zombie-list position scan;
+- splits heavy-copy and respawn timings so the next profile identifies which subtask still spikes.
+
+The Settlers `baseTick` runs on a 30-second interval and its 56 ms maximum may be a load-repair/base-rehome pass; it remains separately measurable rather than being throttled blindly.
+
+### Remaining source gaps / attribution cautions
+
+- WaterRestoration and TilterWreck are in the 219-mod startup list, but their source folders are absent from `all`. `tools/Collect-PerfModSources.ps1` copies their Lua and mod metadata from Workshop folders into a Desktop folder and opens it; it does not modify Workshop files or saves.
+- Bridge (Stay With Me, Workshop ID `3800989007`) is active and has an upstream source repository. The rollback-safe local diagnostic-probe patch is documented under `patches/Bridge`.
+- `A-Qo-Life/PublicMapServer.lua` appears in one profiler attribution but is absent from the 219-mod startup list and repository tree; do not treat it as a confirmed active mod until the capture is reconciled.
+- The `ALifeFx.lua:191` whole-session attribution is not yet correlated with a matching `[ALifeFxPerf]` report from the current DebugLog; do not patch it based on that line alone.
+- `KnoxMenuScene.lua:2013` is a UI render bracket around the Knox menu. Its high total is not evidence of a Horde-path hotspot, and changing its true/false bracket without testing could break UI fade behavior.
+
