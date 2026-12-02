@@ -3152,7 +3152,7 @@ function R.tick(hours)
         if not ok then J.log("residents: the mode flip failed: " .. tostring(err)) end
     end
     local okCell, cell = pcall(getCell)
-    for _, base in pairs(B().data().bases) do
+    for _, base in pairs(bases) do
         if base.siteId ~= nil then
             pcall(R.clearSiteFaction, base)
             -- (clock watches first: a watch's call makes its own reassign, which the check must not repeat without the hand-over)
@@ -3207,7 +3207,7 @@ function R.tick(hours)
     local crewDirty = false
     local reg = actors()
     local players = playerPositions()
-    for _, base in pairs(B().data().bases) do
+    for _, base in pairs(bases) do
         if base.siteId ~= nil then
             local site = R.site(base)
             local residents = R.residents(base.id)
