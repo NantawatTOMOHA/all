@@ -5,17 +5,26 @@ if (!ZVersion) throw new GradleException("ZVersion must be set: -PZVersion=42.20
 
 // Project Zomboid install dir — edit if your Steam library is elsewhere
 def os = System.getProperty("os.name").toLowerCase()
-def GAME_DIR = os.contains("win")
+def DEFAULT_GAME_DIR = os.contains("win")
     ? "C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid"
     : os.contains("mac")
         ? "${System.getProperty('user.home')}/Library/Application Support/Steam/steamapps/common/ProjectZomboid/Project Zomboid.app/Contents/Java"
         : "${System.getProperty('user.home')}/.steam/steam/steamapps/common/ProjectZomboid"
+def GAME_DIR = (findProperty('GameDir') ?: DEFAULT_GAME_DIR).toString()
+def GAME_JAR = file("${GAME_DIR}/projectzomboid.jar")
+def ZOMBIE_BUDDY_JAR = file("${GAME_DIR}/ZombieBuddy.jar")
+
+if (!GAME_JAR.isFile()) {
+    throw new GradleException("projectzomboid.jar not found: ${GAME_JAR}. Pass -PGameDir=<Project Zomboid install directory>.")
+}
+if (!ZOMBIE_BUDDY_JAR.isFile()) {
+    throw new GradleException("ZombieBuddy.jar not found: ${ZOMBIE_BUDDY_JAR}. Install/initialize ZombieBuddy in this game directory first.")
+}
 
 repositories { mavenCentral() }
 
 dependencies {
-    compileOnly files("${GAME_DIR}/ZombieBuddy.jar")
-    compileOnly files("${GAME_DIR}/projectzomboid.jar")
+    compileOnly files(ZOMBIE_BUDDY_JAR, GAME_JAR)
     implementation 'org.lwjgl:lwjgl:3.3.4'
     implementation 'org.lwjgl:lwjgl-opencl:3.3.4'
     runtimeOnly    'org.lwjgl:lwjgl:3.3.4:natives-windows'
