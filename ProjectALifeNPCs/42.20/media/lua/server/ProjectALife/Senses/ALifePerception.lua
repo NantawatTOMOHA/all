@@ -1569,10 +1569,10 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
         end
     end
 
-    if count * 8 > total then
-        for slot = count, 1, -1 do order[slot] = nil end
-        return nil
-    end
+    -- Keep the exact in-range index list even when the horde is dense.
+    -- Returning nil here discarded the already-built local list and made findThreat
+    -- rescan every zombie in snapshot.bodies, repeating distance checks for out-of-range
+    -- zombies. The list contains every in-range body, so using it preserves target semantics.
     if count > 1 then table.sort(order) end
     return order
 end
