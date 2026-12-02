@@ -32,7 +32,7 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 
 - The Lua options expose `ActiveChaseLOD` and call `javaRef.setActiveChaseLOD(...)`.
 - The checked-in Java source did not define that method. The call was inside the same `pcall` as core options, so a missing method could abort application of particle LOD, master enable, and OpenCL settings.
-- This branch adds the missing Java option and a narrow experimental implementation. It only staggers at most 1 of 3 updates for a targeted zombie when it is not alerted, running, sound-attracted, or lunging, and only in `PathFindState` / `WalkTowardState`. The option defaults OFF. Other targeted zombies remain full-rate.
+- This branch adds the missing Java option and a narrow experimental implementation. It skips 1 in 4 updates only when a targeted zombie is non-running, not sound-attracted, not lunging, and in `PathFindState`. `WalkTowardState`, sprinting, sound-attracted, and lunge/combat updates remain full-rate. The option defaults OFF.
 - Lua now isolates this optional setter from core option application. If an older JAR lacks it, the option is skipped with a warning while the supported settings still apply.
 - The packaged `SmartZOptimizer.jar` is still the existing binary. It has NOT been rebuilt from this source or validated against B42.22.2. Do not assume the new Java code is active until rebuilt and tested.
 - This branch also updates `java/build.gradle` to accept `-PGameDir=...` and fail early if either local `projectzomboid.jar` or `ZombieBuddy.jar` is missing. The Gradle deploy task targets the mod's `42` folder; it does not install into the live Steam game directory.
