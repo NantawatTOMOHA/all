@@ -1101,19 +1101,18 @@ function Runtime.tick()
             return SpawnService.settleTick(spawnBudget)
         end)
         + runSubsystem("server_shells", function()
-
             local dedicated = type(isServer) == "function" and isServer()
-            local guard = ProjectALife.AIFence
-            for index = 1, #Watchdog.order do
-                local binding = Watchdog.bindings[Watchdog.order[index]]
-                if binding then
-                    ProjectALife.ShellSimulation.reconcileHealth(binding.shell)
-                    if dedicated and ShellAdapter.shellAlive(binding.shell) then
+            if dedicated then
+                -- Keep authoritative AI-fence updates at their original full cadence.
+                local guard = ProjectALife.AIFence
+                for index = 1, #Watchdog.order do
+                    local binding = Watchdog.bindings[Watchdog.order[index]]
+                    if binding and ShellAdapter.shellAlive(binding.shell) then
                         guard.onZombieUpdate(binding.shell)
                     end
                 end
             end
-            return #Watchdog.order
+            return Runtime.reconcileShellHealthBudget()
         end)
         + runSubsystem("lifecycle", function() return Lifecycle.tick(8) end)
         + runBackground("director", Director.tick, 0)
@@ -1330,19 +1329,49 @@ function Runtime.hoSpawnSettle()
     return SpawnService.settleTick(Runtime.hoistLive.spawnBudget)
 end
 
+-- Health reconciliation is independent of the per-zombie AI fence. In single-player,
+-- spreading this lightweight consistency pass over a bounded number of shells avoids
+-- scanning every registered NPC on every 100 ms runtime tick. At 3,000 tracked shells,
+-- the 512-shell cap completes a full pass in about 600 ms (six runtime ticks).
+function Runtime.reconcileShellHealthBudget()
+    local order = Watchdog.order
+    local count = #order
+    if count == 0 then
+        Runtime.shellHealthCursor = 0
+        return 0
+    end
+
+    local budget = math.min(count, math.max(32, math.min(512, math.ceil(count / 4))))
+    local cursor = tonumber(Runtime.shellHealthCursor) or 0
+    if cursor < 0 or cursor > count then cursor = 0 end
+
+    local processed = 0
+    for _ = 1, budget do
+        cursor = cursor + 1
+        if cursor > count then cursor = 1 end
+        local binding = Watchdog.bindings[order[cursor]]
+        if binding ~= nil and binding.shell ~= nil then
+            ProjectALife.ShellSimulation.reconcileHealth(binding.shell)
+            processed = processed + 1
+        end
+    end
+    Runtime.shellHealthCursor = cursor
+    return processed
+end
+
 function Runtime.hoServerShells()
     local dedicated = type(isServer) == "function" and isServer()
-    local fence = ProjectALife.AIFence
-    for index = 1, #Watchdog.order do
-        local binding = Watchdog.bindings[Watchdog.order[index]]
-        if binding then
-            ProjectALife.ShellSimulation.reconcileHealth(binding.shell)
-            if dedicated and ShellAdapter.shellAlive(binding.shell) then
+    if dedicated then
+        -- Keep authoritative AI-fence updates at their original full cadence.
+        local fence = ProjectALife.AIFence
+        for index = 1, #Watchdog.order do
+            local binding = Watchdog.bindings[Watchdog.order[index]]
+            if binding and ShellAdapter.shellAlive(binding.shell) then
                 fence.onZombieUpdate(binding.shell)
             end
         end
     end
-    return #Watchdog.order
+    return Runtime.reconcileShellHealthBudget()
 end
 
 function Runtime.hoLifecycle()
