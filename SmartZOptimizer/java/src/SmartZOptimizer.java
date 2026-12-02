@@ -10,7 +10,7 @@ public class SmartZOptimizer {
     // Zombie LOD
     public static boolean g_Enabled       = false;
     public static boolean g_EnableMetrics = false;
-    // Experimental: stagger only non-alerted, non-running targeted zombies in pathing states.
+    // Experimental: stagger 1 of every 4 non-running targeted PathFindState updates.
     public static boolean g_ActiveChaseLOD = false;
 
     // OpenCL / Particle LOD
