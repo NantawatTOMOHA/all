@@ -197,3 +197,13 @@ The Settlers `baseTick` runs on a 30-second interval and its 56 ms maximum may b
 - The `ALifeFx.lua:191` whole-session attribution is not yet correlated with a matching `[ALifeFxPerf]` report from the current DebugLog; do not patch it based on that line alone.
 - `KnoxMenuScene.lua:2013` is a UI render bracket around the Knox menu. Its high total is not evidence of a Horde-path hotspot, and changing its true/false bracket without testing could break UI fade behavior.
 
+
+
+## Follow-up scheduling review — 2026-12-02 19:xx
+
+A second pass over the new resident schedulers found two avoidable repeated operations introduced by splitting the ten-minute work into per-base calls:
+
+- ProjectALifeJimmy Residents Stores previously built one online-player position snapshot for the whole ten-minute pass. After per-base scheduling, that scan would have repeated once for every base processed in the same minute. The scheduler now lazily builds one snapshot per minute and passes the same read-only snapshot to each due base, restoring one-snapshot-per-batch behavior.
+- Residents Adopt's A.rebuild walked every deferred A.unmarked entry on each per-base slice. That reconciliation now runs once in A.tick before the scheduled base slices, avoiding repeated full scans of the same deferred-mark table in one minute.
+
+These are source-level redundant-work reductions. They do not change the ten-minute per-base cadence, and still require runtime tests for player-presence/quarters behavior and resident profile persistence.
