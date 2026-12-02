@@ -1753,6 +1753,7 @@ function Perception.findThreat(actor, shell, mode)
         local snapshot = Perception.snapshotFor(ignoreNow)
 
         local shortlist, shortlistCount = {}, 0
+        local candidateLimit = math.max(1, math.floor(tonumber(Perception.maximumZombieCandidates) or 48))
         local worst = range * range
         local recycle = Perception.perf.rows == true
 
@@ -1771,22 +1772,48 @@ function Perception.findThreat(actor, shell, mode)
                         local dz = sampled.z - oz
                         local distance = dx * dx + dy * dy + dz * dz
                         if distance <= worst then
-                            shortlistCount = shortlistCount + 1
-                            if recycle then shortlist[shortlistCount] = Perception.takeRow(candidate, distance)
-                            else shortlist[shortlistCount] = { body = candidate, flat = distance } end
-                            if shortlistCount > Perception.maximumZombieCandidates then
-
-                                local farthest, farthestAt = -1, 1
-                                for slot = 1, shortlistCount do
-                                    if shortlist[slot].flat > farthest then
-                                        farthest, farthestAt = shortlist[slot].flat, slot
-                                    end
+                            if shortlistCount < candidateLimit then
+                                -- Keep the nearest candidates in a bounded max-heap. The former
+                                -- implementation rescanned all 49 rows whenever the cap was exceeded,
+                                -- making dense-horde selection O(candidates * candidateLimit).
+                                shortlistCount = shortlistCount + 1
+                                local row
+                                if recycle then row = Perception.takeRow(candidate, distance)
+                                else row = { body = candidate, flat = distance } end
+                                local child = shortlistCount
+                                while child > 1 do
+                                    local parent = math.floor(child / 2)
+                                    if shortlist[parent].flat >= row.flat then break end
+                                    shortlist[child] = shortlist[parent]
+                                    child = parent
                                 end
-                                if recycle then Perception.giveRow(shortlist[farthestAt]) end
-                                shortlist[farthestAt] = shortlist[shortlistCount]
-                                shortlist[shortlistCount] = nil
-                                shortlistCount = shortlistCount - 1
-                                worst = farthest
+                                shortlist[child] = row
+                                if shortlistCount == candidateLimit then worst = shortlist[1].flat end
+                            elseif distance < shortlist[1].flat then
+                                -- Replace the farthest retained candidate and sift down.
+                                local root = shortlist[1]
+                                local row
+                                if recycle then
+                                    row = Perception.takeRow(candidate, distance)
+                                    Perception.giveRow(root)
+                                else
+                                    row = { body = candidate, flat = distance }
+                                end
+                                local parent = 1
+                                while true do
+                                    local left = parent * 2
+                                    if left > shortlistCount then break end
+                                    local right = left + 1
+                                    local child = left
+                                    if right <= shortlistCount and shortlist[right].flat > shortlist[left].flat then
+                                        child = right
+                                    end
+                                    if shortlist[child].flat <= row.flat then break end
+                                    shortlist[parent] = shortlist[child]
+                                    parent = child
+                                end
+                                shortlist[parent] = row
+                                worst = shortlist[1].flat
                             end
                         end
                     end
