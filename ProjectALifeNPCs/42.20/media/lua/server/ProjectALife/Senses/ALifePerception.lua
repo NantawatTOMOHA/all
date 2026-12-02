@@ -1534,7 +1534,16 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
     end
     if covered * 2 > total then return nil end
     local worst = range * range
-    local order, count = {}, 0
+    -- This index list is consumed synchronously by findThreat and is not retained by callers.
+    -- Reuse it across NPC decisions instead of allocating a new dense array for every scan.
+    local order = snapshot.cellOrderBuffer
+    if type(order) ~= "table" then
+        order = {}
+        snapshot.cellOrderBuffer = order
+    else
+        for slot = #order, 1, -1 do order[slot] = nil end
+    end
+    local count = 0
     for cx = x1, x2 do
         local base = cx * 2097152
         for cy = y1, y2 do
@@ -1544,7 +1553,10 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
                     local index = list[slot]
                     local sampled = bodies[index]
                     local z = sampled.z
-                    if type(z) ~= "number" then return nil end
+                    if type(z) ~= "number" then
+                        for used = count, 1, -1 do order[used] = nil end
+                        return nil
+                    end
                     local dx = sampled.x - ox
                     local dy = sampled.y - oy
                     local dz = z - oz
@@ -1557,7 +1569,10 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
         end
     end
 
-    if count * 8 > total then return nil end
+    if count * 8 > total then
+        for slot = count, 1, -1 do order[slot] = nil end
+        return nil
+    end
     if count > 1 then table.sort(order) end
     return order
 end
