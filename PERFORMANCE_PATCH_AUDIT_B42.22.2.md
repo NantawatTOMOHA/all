@@ -217,3 +217,14 @@ The profiler attributes a 492.9 ms worst call to TIYLFullClothingUIFix during Ch
 ## Additional profiler-source coverage check — 2026-12-02
 
 The whole-session totals also attribute 11,067 ms to the mod label Lifestyle, including LSMoodleManager and LSEffects paths. The current all repository does not contain a Lifestyle source folder. A separate 2026-11-30 DebugLog shows LifestyleHobbies loading, but that is not the same capture as the 2026-12-02 profiler; treat LifestyleHobbies as a likely source candidate, not a confirmed mapping until the exact active-mod list is correlated. The source-collection helper now also searches the Workshop tree for LifestyleHobbies, and collects Bridge alongside the known WaterRestoration and TilterWreck Workshop items.
+
+
+## UI-only hotspots classified before changing behavior
+
+A source pass on several other top-ranked profiler rows separated menu/UI stalls from the movement/Horde path:
+
+- KnoxInventoryBeta's 41,357.9 ms maximum is attributed to the start of KnoxMenuScene.prerender, which calls the complete 3D menu-scene frame. This is a main-menu renderer, not an in-world zombie update. The capture's extreme maximum is not sufficient evidence to alter the menu scene's frame/fade lifecycle; sub-painter profiling is needed before changing it.
+- GlassGreenhouse_Menu.lua:329 is inside OnFillWorldObjectContextMenu, invoked when the player opens a world-object context menu. Its 239.6 ms worst call can cause a context-menu hitch, but it is not a per-frame Horde tick. It should be profiled/optimized as a separate UI interaction path.
+- PRPGE_PlayerCard render averages about 1.84 ms per call with a 4.8 ms worst in this capture. Its render path includes danger-state lookup, text/layout and multiple draw operations. No throttling was added without sub-operation evidence because that could delay danger alerts or HUD state.
+
+These rows remain in the audit, but are not being misrepresented as proven causes of the movement stutter. The horde benchmark and frame-correlated trace remain the deciding evidence.
