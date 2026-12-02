@@ -35,6 +35,7 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 - This branch adds the missing Java option and a narrow experimental implementation. It only staggers at most 1 of 3 updates for a targeted zombie when it is not alerted, running, sound-attracted, or lunging, and only in `PathFindState` / `WalkTowardState`. The option defaults OFF. Other targeted zombies remain full-rate.
 - Lua now isolates this optional setter from core option application. If an older JAR lacks it, the option is skipped with a warning while the supported settings still apply.
 - The packaged `SmartZOptimizer.jar` is still the existing binary. It has NOT been rebuilt from this source or validated against B42.22.2. Do not assume the new Java code is active until rebuilt and tested.
+- This branch also updates `java/build.gradle` to accept `-PGameDir=...` and fail early if either local `projectzomboid.jar` or `ZombieBuddy.jar` is missing. The Gradle deploy task targets the mod's `42` folder; it does not install into the live Steam game directory.
 
 ### Tempo PerfKit
 
@@ -55,14 +56,15 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 2. Implement conservative, opt-in, staggered pathing LOD for a narrow subset of targeted zombies.
 3. Isolate the optional Lua setter so a missing method cannot abort core option application.
 4. Budget A-Life shell health reconciliation with a round-robin cursor while retaining the original server-side AI-fence cadence.
-5. Update the README to document the experiment and explicitly mark the current packaged JAR as unvalidated for B42.22.2.
+5. Add a configurable local game-directory property and input-JAR checks to the Gradle build.
+6. Update the README with the build command and explicitly mark the current packaged JAR as unvalidated for B42.22.2.
 
 ## Validation status
 
 - Static source checks: passed for the expected setter, state guards, cadence, and Lua fallback.
 - Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
 - Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
-- Java compilation: NOT run (the repository's README states this package does not include a complete build launcher/dependency setup).
+- Java compilation: NOT run. The Gradle build now supports a custom game directory, but the current tool session does not contain the user's B42.22.2 `projectzomboid.jar` and matching `ZombieBuddy.jar`.
 - Packaged JAR rebuilt: no.
 - B42.22.2 launch / save-load / AI regression test: no.
 - 1,000–3,000 zombie horde benchmark: no.
