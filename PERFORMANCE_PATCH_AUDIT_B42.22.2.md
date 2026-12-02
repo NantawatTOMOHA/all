@@ -64,7 +64,8 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 - Static source checks: passed for the expected setter, state guards, cadence, and Lua fallback.
 - Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
 - Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
-- Java compilation: NOT run. The Gradle build now supports a custom game directory, but the current tool session does not contain the user's B42.22.2 `projectzomboid.jar` and matching `ZombieBuddy.jar`.
+- Uploaded `projectzomboid(1).jar` was inspected: `zombie.GitVersion.REVISION` is exactly `3d39148846` and the class-file major version is 69 (Java 25). Uploaded `ZombieBuddy.jar` manifest reports implementation version `2.3.4`.
+- Java compilation: NOT run. The current build container only has JDK 21 and no Gradle; it cannot compile against the Java-25 game classes. Do not downgrade or rewrite the game JAR's class versions to force a local compile. The Gradle build now accepts the exact game directory so it can be run on the user's Windows machine with JDK 25 and Gradle 9.x.
 - Packaged JAR rebuilt: no.
 - B42.22.2 launch / save-load / AI regression test: no.
 - 1,000–3,000 zombie horde benchmark: no.
