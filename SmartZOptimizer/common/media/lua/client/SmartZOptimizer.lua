@@ -23,9 +23,21 @@ options.apply = function(self)
         print("[SmartZOptimizer] apply: class not available")
         return
     end
+    -- ActiveChaseLOD is an experimental UI option, but the checked-in Java
+    -- source does not expose setActiveChaseLOD(). Treat it as optional so a
+    -- missing/failed experimental setter cannot abort the core settings below.
+    local chaseSetter = javaRef.setActiveChaseLOD
+    if chaseSetter then
+        local chaseOk, chaseErr = pcall(chaseSetter, self:getOption("ActiveChaseLOD"):getValue())
+        if not chaseOk then
+            print("[SmartZOptimizer] ActiveChaseLOD unavailable: " .. tostring(chaseErr))
+        end
+    else
+        print("[SmartZOptimizer] ActiveChaseLOD is not implemented by the loaded Java build; skipping this option.")
+    end
+
     local ok, err = pcall(function()
         javaRef.setEnableMetrics(self:getOption("EnableMetrics"):getValue())
-        javaRef.setActiveChaseLOD(self:getOption("ActiveChaseLOD"):getValue())
         javaRef.setParticlePercent(self:getOption("ParticlePct"):getValue())
         javaRef.setEnabled(self:getOption("Enable"):getValue())
         javaRef.setOpenCLEnabled(self:getOption("EnableOpenCL"):getValue())
