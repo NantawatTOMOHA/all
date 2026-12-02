@@ -822,9 +822,11 @@ function S.foodCount(base, hours)
     return out
 end
 
-function S.tick(hours, onlyBase)
+function S.tick(hours, onlyBase, playersSnapshot)
     local data = S.data()
-    local players = playerTiles()
+    -- The scheduler shares one online-player snapshot across all bases due in this minute.
+    -- Preserve the old single-snapshot behavior instead of rescanning players per base.
+    local players = playersSnapshot or playerTiles()
     local bases = onlyBase ~= nil and { onlyBase } or J.BaseAreas.data().bases
     for _, base in pairs(bases) do
         local okBeds, bedsNow, bedsWhole = pcall(R.beds, base)   -- every base, lived in or not: menus show this count, and nobody can move in without it
@@ -966,6 +968,7 @@ if Events ~= nil and Events.EveryOneMinute then
         if count == 0 then S.tickSchedule.cursor = 0; return end
         local hours = J.worldHours()
         local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
+        local playersSnapshot, playersReady = nil, false
         local budget = math.max(1, math.ceil(count / 10))
         if S.tickSchedule.cursor == nil then S.tickSchedule.cursor = math.floor(count / 2) end
         local start = (S.tickSchedule.cursor % count) + 1
@@ -975,7 +978,11 @@ if Events ~= nil and Events.EveryOneMinute then
             local base = bases[index]
             local last = S.tickSchedule.last[base.id]
             if last == nil or minute - last >= 10 then
-                local ok, err = pcall(S.tick, hours, base)
+                if not playersReady then
+                    playersSnapshot = playerTiles()
+                    playersReady = true
+                end
+                local ok, err = pcall(S.tick, hours, base, playersSnapshot)
                 if ok then S.tickSchedule.last[base.id] = minute
                 else J.log("resident stores tick failed at " .. tostring(base.id) .. ": " .. tostring(err)) end
                 S.tickSchedule.cursor = index
