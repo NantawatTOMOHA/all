@@ -212,3 +212,8 @@ These are source-level redundant-work reductions. They do not change the ten-min
 ## TIYL character-creation diagnostic overhead — 2026-12-02
 
 The profiler attributes a 492.9 ms worst call to TIYLFullClothingUIFix during Character Creation. Source inspection found temporary Probe2 instrumentation still active by default: multiple update/prerender helpers and the physique-control path read the engine clock and update timing buckets on every relevant UI pass. The branch now makes Probe2 opt-in and bypasses the timing reads/bucket writes when disabled. Clothing/wardrobe logic remains active. This specifically removes diagnostic overhead; the underlying Character Creation layout work still requires a separate profile with Probe2 enabled on demand and UI regression testing.
+
+
+## Additional profiler-source coverage check — 2026-12-02
+
+The whole-session totals also attribute 11,067 ms to the mod label Lifestyle, including LSMoodleManager and LSEffects paths. The current all repository does not contain a Lifestyle source folder. A separate 2026-11-30 DebugLog shows LifestyleHobbies loading, but that is not the same capture as the 2026-12-02 profiler; treat LifestyleHobbies as a likely source candidate, not a confirmed mapping until the exact active-mod list is correlated. The source-collection helper now also searches the Workshop tree for LifestyleHobbies, and collects Bridge alongside the known WaterRestoration and TilterWreck Workshop items.
