@@ -562,7 +562,7 @@ end
 -- Warm the per-preset faction-holder cache incrementally. Without this, the first
 -- proposal after each world-hour change can run anyPick for every preset in one tick.
 function Director.warmHolderCache(hours, budget)
-    local hour = math.floor(worldHours())
+    local hour = math.floor(tonumber(hours) or worldHours())
     if not Director.rotationOn() or (tonumber(Director.settings.chancePercent) or 0) <= 0 then
         Director.holderWarmHour = hour
         Director.holderWarmReadyHour = hour
