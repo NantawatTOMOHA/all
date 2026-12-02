@@ -99,17 +99,23 @@ Target bytecode: **Java 25** (PZ B42.13+ bundles a JDK 25 runtime).
 
 ## Rebuilding
 
-This package does not include a build launcher. If you want to regenerate `SmartZOptimizer.jar` from the included sources:
+The source distribution includes `java/build.gradle` and a `deploy` task. Rebuilding requires:
 
-1. Install **JDK 25** and **Gradle 9.x**.
-2. Put `projectzomboid.jar` and `ZombieBuddy.jar` alongside `build.gradle` (or edit `build.gradle`'s `compileOnly files(...)` paths to point elsewhere).
-3. From inside the `java/` folder:
-   ```
-   gradle -PZVersion=42.20 clean build
-   ```
-   The resulting JAR ends up in `java/build/libs/SmartZOptimizer.jar`. You will need to add a `deploy` task (not included in this read-only `build.gradle`) or copy it manually into `42/media/java/client/libs/`.
+1. JDK 25.
+2. Gradle 9.x.
+3. The exact target build's `projectzomboid.jar` and the matching `ZombieBuddy.jar` in the Project Zomboid install directory.
 
-For the full build tree with launchers and pre-wired local `lwjgl-*.jar` files, use the separate source distribution.
+From the `SmartZOptimizer/java` directory, build and deploy into this mod's `42/media/java/client/libs/SmartZOptimizer.jar`:
+
+```powershell
+gradle -PZVersion=42 -PGameDir="D:/steam/steamapps/common/ProjectZomboid" clean build
+```
+
+Replace the `GameDir` value if Project Zomboid is installed elsewhere. The build checks for both required JARs and stops with a clear error if either is missing. `ZVersion=42` selects this distribution's B42 mod folder; it does not select the game revision.
+
+**B42.22.2 requirement:** build only against the installed B42.22.2 `projectzomboid.jar` and the ZombieBuddy JAR initialized for that same installation. Verify the game revision is `3d39148846` before building. The packaged JAR currently in this repository has not been rebuilt or runtime-tested against that revision. Do not copy a JAR compiled against another B42 revision into the live mod or game.
+
+The Gradle deploy task writes to the mod source tree under `42/media/java/client/libs`; it does not install files into the Steam game directory. Keep the generated JAR on a test branch until the save-load, chase behavior, and horde regression tests pass.
 
 ## Credits
 
