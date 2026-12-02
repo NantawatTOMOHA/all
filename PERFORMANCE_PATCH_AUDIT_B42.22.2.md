@@ -97,7 +97,7 @@ Measured examples from this same capture:
 
 ### ProjectALifeJimmy source changes added to this branch
 
-- Residents Adopt: the legacy profile rebuild scan now runs every five game minutes rather than every game minute. New adoptions still create their profile copy through the normal adoption path; the repair scan is maintenance work.
+- Residents Adopt: the legacy profile rebuild is round-robined by base across successive game minutes. Each base is revisited every five game minutes rather than scanning all bases every minute; new adoptions still create their profile copy through the normal adoption path.
 - Residents Manage: its per-base ten-minute work is scheduled over successive game minutes. Each base retains a ten-game-minute cadence; the work is no longer executed for every base in one callback.
 - Residents Stores: the per-base stores / quarters pass is similarly spread over successive game minutes, preserving a ten-game-minute per-base cadence.
 - These are source-level scheduling changes only. They still require tests for recruitment/adoption delay, resident training/jobs/weapons, pantry/supplies, bed assignment, and base UI consistency.
