@@ -25,6 +25,8 @@ A.checked = A.checked or {}   -- uid -> true: seen by this session's rebuild pas
 A.unmarked = A.unmarked or {}   -- uid -> copy id: rebuilt, but the record was busy when we went to note it
 A.made = A.made or {}   -- uid -> { id = copy id, from = profile id, frozen }: written for an adoption that hasn't gone through
                          -- yet (a busy record's retry doesn't write it again); one per resident, so never stale
+A.rebuildSchedule = A.rebuildSchedule or { last = {}, cursor = 0 }
+A.rebuildSchedule.last = A.rebuildSchedule.last or {}
 
 local function copy(value, depth)
     if type(value) ~= "table" or (depth or 0) > 8 then return value end
@@ -381,14 +383,15 @@ end
 -- Each resident is looked at once a session (a mission's people keep their uid: not again on coming home). A refused
 -- save is tried again after retryHours of game time, not every minute. hours: the game clock (J.worldHours); lists:
 -- residents by base id (A.tick's, read once). Returns how many were remade.
-function A.rebuild(hours, lists)
+function A.rebuild(hours, lists, onlyBase)
     for uid, copyId in pairs(A.unmarked) do markFrozen(uid, copyId) end
     hours = tonumber(hours) or J.worldHours()
     if A.retryAt ~= nil and hours < A.retryAt then return 0 end
     local c = catalog()
     if c == nil or type(c.npc) ~= "function" then return 0 end
     local list, who = {}, {}
-    for _, base in pairs(J.BaseAreas.data().bases) do
+    local bases = onlyBase ~= nil and { onlyBase } or J.BaseAreas.data().bases
+    for _, base in pairs(bases) do
         if base.siteId ~= nil then
             for _, record in ipairs(lists and lists[base.id] or R.residents(base.id)) do
                 local mine = not A.checked[record.uid] and c.npc(record.profileId) or nil
@@ -519,12 +522,33 @@ function A.tick()
     end
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
-    -- Rebuild is a legacy-profile repair pass. It scans every resident, but new adoptions already
-    -- create their profile copy in A.adopt; run the repair scan every five game minutes, not every minute.
-    if A.rebuildAtMinute == nil or minute >= A.rebuildAtMinute then
-        A.rebuildAtMinute = minute + A.rebuildEveryMinutes
-        local okRebuild, err = pcall(A.rebuild, hours, lists)
-        if not okRebuild then J.log("residents: rebuilding profile copies failed: " .. tostring(err)) end
+    -- Rebuild is a legacy-profile repair pass. Spread it by base so one minute does not scan
+    -- every resident in every base; each base is revisited on a five-game-minute cadence.
+    local rebuildBases = {}
+    for _, base in pairs(bases) do
+        if base.siteId ~= nil then rebuildBases[#rebuildBases + 1] = base end
+    end
+    table.sort(rebuildBases, function(a, b) return tostring(a.id) < tostring(b.id) end)
+    local rebuildCount = #rebuildBases
+    if rebuildCount > 0 then
+        local schedule = A.rebuildSchedule
+        local budget = math.max(1, math.ceil(rebuildCount / A.rebuildEveryMinutes))
+        local start = (schedule.cursor % rebuildCount) + 1
+        local done = 0
+        for offset = 0, rebuildCount - 1 do
+            local index = (start + offset - 1) % rebuildCount + 1
+            local base = rebuildBases[index]
+            local last = schedule.last[base.id]
+            if last == nil or minute - last >= A.rebuildEveryMinutes then
+                local oneList = { [base.id] = lists[base.id] or {} }
+                local okRebuild, err = pcall(A.rebuild, hours, oneList, base)
+                if okRebuild then schedule.last[base.id] = minute
+                else J.log("residents: rebuilding profile copies failed at " .. tostring(base.id) .. ": " .. tostring(err)) end
+                schedule.cursor = index
+                done = done + 1
+                if done >= budget then break end
+            end
+        end
     end
     if J.opt("Residents_JoinFaction", true) ~= true then return 0 end
     local actors = ProjectALife and ProjectALife.ActorRegistry
