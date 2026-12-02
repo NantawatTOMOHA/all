@@ -140,3 +140,19 @@ The branch now:
 
 This is a targeted reduction for PDA-open UI overhead. It still needs regression testing with every dockable PDA page, closing pages through their own close buttons, BACK, opening/closing the PDA, and screen resize. It is not evidence of a horde fix.
 
+
+
+### Bridge / Stay With Me companion — diagnostic timing is enabled by default
+
+The active 219-mod startup list includes Mod ID `Bridge` (Stay With Me, Workshop ID `3800989007`). Its upstream source is maintained at `rdflwr13/stay-with-me`; the profiler line numbers match the current `BridgeMain.lua` layout.
+
+The profiler totals attribute 2,264.5 ms to `BridgeMain.lua:10515` over 2,861 calls, with a 259.2 ms worst call. Source review found that `Bridge.probe = Bridge.probe ~= false` makes the per-zombie timing probe default ON. The `timedZombieUpdate` wrapper calls `getTimestampMs()` before and after every `Bridge.onZombieUpdate`, even though this is diagnostic instrumentation.
+
+A rollback-safe local patch script is added at `patches/Bridge/Apply-BridgeProbePatch.ps1`. It:
+- changes the default to opt-in while preserving explicit `Bridge.probe = true`;
+- bypasses both clock calls when the probe is off;
+- verifies the exact expected source blocks before editing;
+- creates a side-by-side backup and supports rollback.
+
+This removes diagnostic overhead only. The 259.2 ms maximum includes the full `Bridge.onZombieUpdate` call; the companion AI itself still needs a targeted profile and in-game regression test. The script has **not** been run against the user's Workshop folder.
+
