@@ -34,8 +34,26 @@ public class ZombieLODManager implements AutoCloseable {
     }
 
     public static boolean shouldSkip(IsoZombie z) {
-        // ── 活性チェック（フィールド直接参照）──────────────────────────────
-        if (z.target             != null) return notSkipped();
+        // Experimental chase LOD: only stagger a narrow, low-risk subset.
+        // Never skip alerted, running, sound-attracted, lunging, or non-pathing zombies.
+        if (z.target != null) {
+            State targetState = z.getCurrentState();
+            if (SmartZOptimizer.g_ActiveChaseLOD
+                    && !z.alerted
+                    && z.soundAttract <= 0f
+                    && z.soundAttractTimeout <= 0f
+                    && !z.running
+                    && z.lungeTimer <= 0f
+                    && (targetState == S_PATHFIND || targetState == S_WALKTORWARD)) {
+                // Skip at most 1 of every 3 frames, staggered per instance to avoid
+                // synchronizing a whole horde onto the same update frame.
+                boolean chaseSkip = (Math.floorMod(frameCounter + System.identityHashCode(z), 3) != 0);
+                if (chaseSkip) INSTANCE._skipped++;
+                else INSTANCE._active++;
+                return chaseSkip;
+            }
+            return notSkipped();
+        }
         if (z.alerted                   ) return notSkipped();
         if (z.soundAttract        > 0f  ) return notSkipped();
         if (z.soundAttractTimeout > 0f  ) return notSkipped();
