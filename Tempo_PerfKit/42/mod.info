@@ -1,0 +1,7 @@
+name=Tempo - A Performance & FPS Optimizer
+poster=poster.png
+id=Tempo_PerfKit
+description=Compatibility-first performance optimizer for B42. Snappier right-click menus (scales with your mod count!), smoother chunk streaming while traveling, lighter dense-horde rendering, and an opt-in tooltip cache that stands down for tooltip mods (TooltipLib-friendly) - all measured, modular, independently toggleable, and built to stay out of the way of heavy mod lists. Pure-Lua and MP/save-safe by default; optional manual engine patches add deeper, client-side wins. It targets smoothness and fewer hitches more than a bigger average-FPS number.
+author=Vyper
+version=1.2.1
+modversion=1.2.1

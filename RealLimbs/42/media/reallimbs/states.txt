@@ -1,0 +1,27 @@
+# Real Limbs and the zombie's action states (States.java): what it does in each. The names are the game's own, read from
+# media/actiongroups/zombie and zombie-crawler as the game starts; a state another mod adds is none of these: it gets no exits into
+# ours, and a zombie in it is left to that mod (logged once).
+# A line: a group, then names: "idle" that state, "getup*" every state its name begins with, "*climb*" every state with it in its name.
+# The multiplayer twins of walktoward, lunge and attack (walktoward-network, lunge-network, attack-network; the crawler's attack-network
+# and walktoward-network) are not in out or game: they get our exits as their single-player states do.
+
+# out: no exits into our states; the game keeps a zombie there (its ragdolls, falls, corpses, cars, sitting, playing dead, held, getting down)
+out *ragdoll* *onground* *fakedead* *corpse* *grappled* *vehicle* *sitting* *falldown* *getdown*
+# game: a hit, a bump or a takeover there is the game's (a kill on a fence or in a window, and a hit while eating, have their own settings)
+game *climb* *eatbody* *sitting* *fakedead* *grappled* *vehicle* *corpse* *falling* getdown*
+# down: going down, lying, the game's ragdoll: no push of another mod and no death on its feet is taken there
+down *fall* *onground* *ragdoll*
+# rising: getting up, or the game's bump: no push of another mod is taken there
+rising *getup* *bumped*
+# clip: the clip uses the arms on something (a lunge, an attack, a door, a climb, eating): a body walking on keeps the clip's arms
+clip lunge attack* thump climb* eat*
+# arms: on its feet, standing or walking: our arms on the zombies the game animates
+arms idle walktoward pathfind turnalerted face-target wander
+# coming: walking at what it is after: the arms reach for it
+coming walktoward pathfind turnalerted face-target
+# lying: the game's on-ground states; getup: its get-ups
+lying *onground*
+getup getup*
+# climb: over a fence or through a window; eat: eating a body
+climb *climb*
+eat *eatbody*

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<transitions>
+
+	<transition>
+		<transitionTo>onground-ragdoll</transitionTo>
+		<conditions>
+			<isTrue>isRagdoll</isTrue>
+			<isTrue>bOnFloor</isTrue>
+			<isFalse>rlHold</isFalse>
+		</conditions>
+	</transition>
+	<transition>
+		<transitionTo>onground-ragdoll</transitionTo>
+		<conditions>
+			<isTrue>isRagdoll</isTrue>
+			<isTrue>bDead</isTrue>
+			<isFalse>rlHold</isFalse>
+		</conditions>
+	</transition>
+	<transition>
+		<transitionTo>onground-ragdoll</transitionTo>
+		<conditions>
+			<isTrue>isRagdoll</isTrue>
+			<isTrue>rlFallTimeout</isTrue>
+		</conditions>
+	</transition>
+</transitions>
+

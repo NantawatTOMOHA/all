@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<transition>
+	<transitionTo>idle</transitionTo>
+	<conditions>
+		<isFalse>rlActive</isFalse>
+		<isFalse>rlFall</isFalse>
+	</conditions>
+</transition>
+

@@ -1,0 +1,13 @@
+name=Visceral (Viewpoint)
+id=VisceralViewpoint
+description=Layered, see-into wounds, dismemberment and gore for zombies in Project Viewpoint.
+author=Leonardoinc22
+modversion=1.3.0
+poster=poster.png
+versionMin=42.21
+versionMax=42.22
+
+require=\ZombieBuddy,\Viewpoint
+ZBVersionMin=2.3.0
+javaJarFile=media/java/client/Visceral.jar
+javaPkgName=zombiechunking

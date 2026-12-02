@@ -1,0 +1,70 @@
+Tempo - How to Configure
+========================================================================
+
+All of Tempo's settings live in ONE Lua file, with every option explained
+in comments right next to it:
+
+    42\media\lua\shared\Tempo_Config.lua
+
+If you subscribed on the Workshop, the full path is:
+
+    <Steam>\steamapps\workshop\content\108600\3736629791\mods\Tempo_PerfKit\42\media\lua\shared\Tempo_Config.lua
+
+(Steam > right-click Project Zomboid > Manage > Browse local files gets you
+to steamapps; workshop content is in the sibling "workshop" folder.)
+
+Open it in any text editor. Changes take effect the next time you launch.
+
+THE SETTINGS PEOPLE ACTUALLY CHANGE
+------------------------------------------------------------------------
+  chunkBudget.budgetMs = 2.5
+      ms per frame spent finalizing map chunks while traveling (needs the
+      optional manual engine patch - see manual_installation folder).
+      Lower = smoother driving, slightly more chunk pop-in.
+
+  renderTune.numberZombiesBlended = 10      ("Smooth animation blending limit" in Options > Mods > Tempo)
+      How many of the NEAREST zombies get the expensive smooth animation
+      blending (vanilla 20; needs the manual patch). Lower (8-10) = less
+      CPU in dense hordes; distant zombies blend poses less smoothly.
+
+  renderTune.numberZombies3D = 510
+      "Full 3D zombie limit": how many on-screen zombies get full 3D models (vanilla
+      510, needs the manual IsoWorld.class). The least relevant past the cap draw as
+      sprites - still visible, still attack. Slider goes down to 50. With Bandits2 loaded
+      the floor is renderTune.banditsCapFloor (300) so bandits are never demoted; lower
+      that here only if you accept bandits occasionally turning into sprites.
+
+  rightclick.fixDoubleClickEat = true
+      Quick right double-taps open the menu instead of being swallowed.
+      Hold-right-click-to-aim is completely untouched.
+
+  menusnappy.calcWidthCache = true          ("Snappy right click menus" in Options > Mods > Tempo)
+      The right-click menu speedup. Self-validates against vanilla and
+      disables itself automatically if it ever disagrees. Safe to leave on.
+
+  uidraw.tooltipCache = false      (OPT-IN - read before enabling!)
+      Inventory tooltip layout cache. Leave OFF if you run TooltipLib or
+      any tooltip-modifying mods - Tempo auto-stands-down when it detects
+      them, but off is the guaranteed-compatible setting.
+
+  perf.enabled / attribute.enabled = true
+      The diagnostics console reports (one summary per real minute in
+      console.txt). Set false if you want a silent log.
+
+NOTE: Steam overwrites this file whenever the mod updates, so re-apply
+your edits after a Tempo update.
+
+The optional engine patches (chunk-streaming smoothing, the Smooth animation
+are a separate manual install - see "manual_installation\HOW TO INSTALL.txt".
+
+IN-GAME OPTIONS PAGE (v1.2+)
+------------------------------------------------------------------------
+Main menu (or pause menu) > Options > Mods > Tempo. The common settings live there
+with tooltips. Press Accept to apply; the game saves your choices to
+<Zomboid>\Lua\ModOptions.ini and they take effect on every launch from then on.
+
+Precedence: once you have pressed Accept on that page, your in-game choices override
+the defaults or modified values in Tempo_Config.lua. The file remains the place for defaults and for the
+power-user extras that have no widget (lightingFps, spike thresholds, calibration
+counts, etc.). Prefer the file only? Set  ui.enabled = false  in Tempo_Config.lua and the
+page disappears; the file then rules alone.

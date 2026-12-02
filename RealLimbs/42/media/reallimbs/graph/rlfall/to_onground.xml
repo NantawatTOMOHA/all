@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<transitions>
+	<transition>
+		<transitionTo>onground</transitionTo>
+		<conditions>
+			<isFalse>isRagdoll</isFalse>
+			<eventOccurred>ActiveAnimFinishing</eventOccurred>
+		</conditions>
+	</transition>
+	<transition>
+		<transitionTo>onground</transitionTo>
+		<conditions>
+			<isFalse>isRagdoll</isFalse>
+			<isTrue>rlFallTimeout</isTrue>
+		</conditions>
+	</transition>
+</transitions>
+

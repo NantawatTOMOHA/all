@@ -1,0 +1,192 @@
+# Project Viewpoint License
+
+**Version 2.0 — October 23, 2026**
+
+Copyright (c) 2026 ellu and nrrk. All rights reserved.
+
+## 1. Ownership and Scope
+
+Project Viewpoint ("the Software") is proprietary software developed for use with Project Zomboid.
+
+All rights to the Software, including its original code, compiled binaries, assets, documentation, and other original materials, are reserved by its copyright holders, collectively referred to in this license as "the Authors":
+
+- **ellu**: Steam account "ellu", SteamID64 76561198033634624, https://steamcommunity.com/profiles/76561198033634624
+- **nrrk**: Steam account "norkus", SteamID64 76561199205717643, https://steamcommunity.com/profiles/76561199205717643
+
+Each Author is identified by the SteamID64 above, which stays the same when a Steam display name or custom profile URL changes.
+
+In this license:
+
+- "Authorized Channel" means the Steam Workshop item 3809306528 (https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528), published by the Authors' Steam accounts above, and any other channel the Authors name as official on that page.
+- "Official Release" means a build of the Software published by the Authors through an Authorized Channel.
+- "Protected Material" means the Software, except third-party components and public-domain material.
+
+This license applies only to materials for which the Authors hold the necessary rights. Third-party components remain subject to their respective licenses, which are listed with their notices on the About page of the Software's settings and in the notice files of its JAR file; nothing in this license limits the rights those licenses grant. Libraries that the Software downloads from their makers at the user's request (such as NVIDIA DLSS, Intel XeSS, AMD FidelityFX, and Steam Audio) are not part of the Software and are governed only by their makers' terms; this license grants no rights in them. Public-domain material, such as the U.S. Geological Survey elevation data from which the terrain relief is derived, remains in the public domain.
+
+The Software is not open-source software. The permissions granted below do not constitute a general license to reproduce, modify, redistribute, or create derivative versions of the Software.
+
+## 2. Permitted Use
+
+You are granted a non-exclusive, royalty-free, non-transferable license to:
+
+a. Download, install, and use Official Releases of the Software with a legally obtained copy of Project Zomboid.
+
+b. Make copies reasonably necessary for installation, execution, private backup, and troubleshooting, subject to applicable platform terms.
+
+c. Use the Software alongside compatible third-party modifications, including independently developed Project Viewpoint addons.
+
+d. Inspect and analyze the Software as expressly permitted by Section 3.
+
+e. Install the Software on a Project Zomboid server you operate, including a server that a hosting provider runs for you, and let players use it there.
+
+f. Make and publish screenshots, videos, streams, reviews, and guides that show the Software in use, including monetized ones.
+
+g. Share settings, presets, and configuration files for the Software, and shader packs that you have the right to share.
+
+These permissions apply only to copies obtained through Authorized Channels and are subject to the terms of the relevant platforms and Project Zomboid.
+
+## 3. Inspection, Decompilation, and Reverse Engineering
+
+The Authors expressly permit good-faith inspection, decompilation, disassembly, debugging, and reverse engineering of lawfully obtained copies of the Software for the following purposes:
+
+a. Evaluating the Software's security, privacy, and behavior.
+
+b. Investigating suspected vulnerabilities, malicious behavior, or unintended functionality.
+
+c. Understanding the Software's interfaces and behavior for the purpose of developing independently written, interoperable modifications.
+
+d. Diagnosing compatibility problems, crashes, and other technical issues affecting the Software or third-party addons.
+
+e. Conducting research, testing, or verification related to the purposes above.
+
+You may create and retain private copies of decompiled or reconstructed code as reasonably necessary for these activities.
+
+You may share findings, technical explanations, and limited code excerpts reasonably necessary to document vulnerabilities, demonstrate compatibility problems, or explain interfaces. Such disclosure must not amount to publishing or reconstructing a substantial portion of the Software's proprietary implementation.
+
+**These permissions do not authorize the redistribution of the Software's source code, reconstructed source code, compiled binaries, assets, or substantial portions thereof.**
+
+Information obtained through these activities may be used to understand the Software and develop interoperable, independently written code. Code is not independently written if it was produced by translating, paraphrasing, or otherwise transforming the Software's implementation, by hand or with automated tools, including AI systems. Such information may not be used to reproduce or distribute the Software's protected implementation without separate permission.
+
+Nothing in this license restricts rights to inspection, reverse engineering, or interoperability that cannot lawfully be excluded.
+
+## 4. Private Modification
+
+You may modify a lawfully obtained copy of the Software for private use, testing, debugging, compatibility research, or security analysis.
+
+Such modifications must remain private and may not be published, redistributed, or provided as replacement releases of Project Viewpoint without prior written permission from the Authors. You may send them to the Authors, for example as a bug report or a proposed fix; Section 10 applies to what you send.
+
+This permission does not authorize the removal of copyright notices from redistributed materials, the circumvention of third-party rights, or any activity prohibited by applicable law.
+
+## 5. Third-Party Addons and Interoperability
+
+The Authors welcome independently developed modifications that extend, integrate with, or depend upon Project Viewpoint.
+
+You may create, publish, and distribute such addons without requesting permission from the Authors, provided that they:
+
+a. Are independently developed and do not incorporate or redistribute substantial portions of Protected Material without authorization.
+
+b. Do not contain copies of the Software's files, modified or not, or repackaged copies of Project Viewpoint.
+
+c. Do not falsely imply authorship, approval, affiliation, sponsorship, or endorsement by the Project Viewpoint team.
+
+d. Comply with applicable laws, platform rules, and the Project Zomboid modding policies.
+
+Addons may hook, wrap, patch, or override the Software's code at run time, for example through ZombieBuddy patches or Lua function overrides, provided that they do not include the Software's files.
+
+Addons may reference Project Viewpoint's interfaces, identifiers, class names, method signatures, and other technical information to the extent reasonably necessary to achieve interoperability.
+
+An addon may identify itself as compatible with, dependent upon, or developed for Project Viewpoint, provided that this description is accurate and not misleading.
+
+The Authors retain no ownership claim over independently authored addon code or original addon assets merely because an addon depends on or interacts with Project Viewpoint.
+
+Third-party addon developers are solely responsible for their own software, its distribution, security, maintenance, and compatibility.
+
+## 6. Restrictions on Redistribution and Derivative Releases
+
+Except where expressly permitted by this license, applicable law, or a separate written authorization from the Authors, you may not:
+
+a. Redistribute, mirror, re-upload, sell, sublicense, or otherwise make the Software available through unauthorized distribution channels, including in modpacks.
+
+b. Publish or distribute modified, repackaged, recompiled, or reconstructed versions of the Software.
+
+c. Copy or incorporate Protected Material into another project, including in translated, paraphrased, or machine-transformed form.
+
+d. Publish the Software's source code or substantial decompiled equivalents, including through public repositories or code-sharing services.
+
+e. Remove or misrepresent copyright, authorship, or licensing notices.
+
+f. Represent an unofficial release, fork, modification, or replacement as an official continuation of Project Viewpoint.
+
+These restrictions do not prohibit the distribution of independently developed addons as described in Section 5.
+
+Linking to official distribution channels, using Steam Workshop Collections without repackaging the Software, and sharing information about the Software are permitted.
+
+## 7. Name, Identity, and Attribution
+
+The names "Project Viewpoint" and "Viewpoint", together with the Software's original logos and distinctive branding, identify the project maintained by the Authors.
+
+This license grants no permission to use the project's branding in a manner that falsely suggests an official release, affiliation, or endorsement.
+
+Accurate, descriptive references to the Software, including statements of compatibility or dependency, are permitted.
+
+Third-party projects must make their independent status clear where confusion with official Project Viewpoint releases would otherwise be likely.
+
+Nothing in this section claims exclusive rights over general gameplay concepts, camera perspectives, technical ideas, or independently developed implementations.
+
+## 8. Third-Party Rights and Platform Terms
+
+Project Zomboid and its associated intellectual property belong to The Indie Stone and their respective rights holders.
+
+Project Viewpoint is an independent modification and is not an official product of The Indie Stone.
+
+This license does not grant rights to Project Zomboid or any other third-party software, assets, or intellectual property.
+
+Shader packs and other third-party content that a user loads into the Software are not part of the Software. The Authors claim no rights in them, and the user is responsible for following their terms.
+
+Where the Software is distributed through Steam Workshop or another authorized platform, the applicable platform agreements and mandatory distribution rights continue to apply. Nothing in this license limits the licenses the Authors have granted to Valve under the Steam Subscriber Agreement, to The Indie Stone under its Modding Policy, or to any other platform, or rights that applicable law otherwise requires.
+
+## 9. Support, Compatibility, and Updates
+
+The Software is provided without any obligation to offer technical support, maintenance, compatibility updates, or continued development.
+
+The Authors may update, modify, discontinue, or cease distribution of the Software at their discretion, subject to applicable legal and platform obligations.
+
+If the Authors stop updating the Software, or it stops working with a version of Project Zomboid, this license continues to apply. The Authors do not consent to others reuploading, continuing, or expanding the Software as an abandoned mod, including under section 8 of The Indie Stone's Modding Policy, without their written permission.
+
+The Authors are not responsible for supporting, reviewing, endorsing, or maintaining independently developed addons.
+
+Permission to develop or distribute a compatible addon does not imply that the Authors will preserve any particular interface, behavior, or compatibility guarantee.
+
+## 10. Contributions
+
+By submitting code, assets, translations, or other material to the Authors for inclusion in the Software, for example as a patch, pull request, or file, the contributor keeps the copyright in it and grants the Authors a perpetual, worldwide, non-exclusive, royalty-free, irrevocable, and sublicensable license to use, modify, and distribute it as part of the Software, under this license or any later one, unless a separate written agreement with the Authors says otherwise. The contributor confirms that they have the right to grant this license.
+
+## 11. Disclaimer of Warranty
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NONINFRINGEMENT, SECURITY, RELIABILITY, OR COMPATIBILITY.
+
+THE AUTHORS DO NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE, UNINTERRUPTED, SECURE, OR COMPATIBLE WITH ANY PARTICULAR VERSION OF PROJECT ZOMBOID OR THIRD-PARTY SOFTWARE.
+
+## 12. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE AUTHORS AND COPYRIGHT HOLDERS SHALL NOT BE LIABLE FOR ANY DAMAGES, LOSSES, CLAIMS, OR LIABILITIES ARISING FROM OR RELATED TO THE INSTALLATION, USE, MISUSE, MODIFICATION, OR INABILITY TO USE THE SOFTWARE, INCLUDING LOSS OF DATA, SYSTEM FAILURE, SERVICE INTERRUPTION, OR DAMAGE ARISING FROM THIRD-PARTY MODIFICATIONS.
+
+THIS LIMITATION APPLIES REGARDLESS OF THE LEGAL THEORY ASSERTED, EXCEPT TO THE EXTENT THAT LIABILITY CANNOT LAWFULLY BE EXCLUDED OR LIMITED.
+
+## 13. Reservation of Rights and License Violations
+
+All rights not expressly granted under this license are reserved by the Authors or their respective rights holders.
+
+Permissions granted by this license are conditional upon compliance with its terms. Unauthorized distribution, reproduction, or other uses outside those permissions may constitute infringement of the applicable rights.
+
+Nothing in this license limits any rights or exceptions that cannot lawfully be waived or restricted.
+
+The Authors may grant additional permissions through separate written agreements. Written permission under this license means permission given in writing by all of the Authors, for example in messages from the Steam accounts listed in Section 1, to which requests may be sent.
+
+This version replaces the license distributed with earlier releases and also applies to them. A later version applies to the releases distributed with it; the Authors may extend a later version to earlier releases.
+
+---
+
+**Project Viewpoint is an independent modification for Project Zomboid.**
+
+**All rights reserved, except as expressly granted above.**

@@ -1,0 +1,28 @@
+Project Real Limbs
+Copyright (c) 2026 deewindler
+
+Licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0):
+https://creativecommons.org/licenses/by-nc/4.0/
+
+You are free to download, use, change and share this mod, changed or not, for non-commercial purposes,
+as long as you give credit as follows.
+
+Every time you share it or anything made from it (a reupload, a modpack, an edited version,
+a mod built on its code), you must, where people will see it (the Workshop page, the mod page,
+the readme or the description):
+  1. name deewindler as the original author of Project Real Limbs,
+  2. link deewindler's YouTube channel, https://www.youtube.com/@DwindleDwindle
+     (where a link is not possible, write @DwindleDwindle), and
+  3. say whether you changed it.
+Keep this file in every copy.
+
+Commercial use needs deewindler's written permission first: selling the mod or anything made from
+it, putting it or its code into a paid product or game, or any other use mainly meant for money.
+Ask through the mod's Steam Workshop page.
+
+Videos and streams that show the mod, monetized or not, are fine and need no permission.
+
+deewindler on Steam: https://steamcommunity.com/profiles/76561198617446036/
+
+Project Real Limbs needs ZombieBuddy, a separate mod by its own author, which it does not include
+and which this license does not cover.

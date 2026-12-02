@@ -1,0 +1,2811 @@
+VERSION = 1,
+
+option RealLimbs.PlayerFallDamage = {
+    type = double, min = 0, max = 10, default = 1.00,
+    page = RealLimbs, translation = RealLimbs.PlayerFallDamage,
+}
+
+option RealLimbs.ZombieFallDamage = {
+    type = double, min = 0, max = 10, default = 1.00,
+    page = RealLimbs, translation = RealLimbs.ZombieFallDamage,
+}
+
+option RealLimbs.Bodies = {
+    type = boolean, default = true,
+    page = RealLimbs, translation = RealLimbs.Bodies,
+}
+
+option RealLimbs.SafeMode = {
+    type = boolean, default = false,
+    page = RealLimbs, translation = RealLimbs.SafeMode,
+}
+
+option RealLimbs.HumanBodies = {
+    type = boolean, default = true,
+    page = RealLimbs, translation = RealLimbs.HumanBodies,
+}
+
+option RealLimbs.CorpsePose = {
+    type = enum, numValues = 3, default = 1,
+    page = RealLimbs, translation = RealLimbs.CorpsePose, valueTranslation = RealLimbs.CorpsePose,
+}
+
+option RealLimbs.CorpseWait = {
+    type = integer, min = 2, max = 60, default = 20,
+    page = RealLimbs, translation = RealLimbs.CorpseWait,
+}
+
+option RealLimbs.MaxBodiesPerPlayer = {
+    type = integer, min = 1, max = 64, default = 12,
+    page = RealLimbs, translation = RealLimbs.MaxBodiesPerPlayer,
+}
+
+option RealLimbs.MaxBodies = {
+    type = integer, min = 0, max = 100000, default = 1000,
+    page = RealLimbs, translation = RealLimbs.MaxBodies,
+}
+
+option RealLimbs.ShareRange = {
+    type = integer, min = 10, max = 200, default = 70,
+    page = RealLimbs, translation = RealLimbs.ShareRange,
+}
+
+option RealLimbs.SendRate = {
+    type = integer, min = 2, max = 20, default = 20,
+    page = RealLimbs, translation = RealLimbs.SendRate,
+}
+
+option RealLimbs.MaxCorpseMove = {
+    type = integer, min = 1, max = 50, default = 12,
+    page = RealLimbs, translation = RealLimbs.MaxCorpseMove,
+}
+
+option RealLimbs.CommandLimit = {
+    type = integer, min = 10, max = 200, default = 40,
+    page = RealLimbs, translation = RealLimbs.CommandLimit,
+}
+
+option RealLimbs.ServerSettings = {
+    type = boolean, default = false,
+    page = RealLimbs, translation = RealLimbs.ServerSettings,
+}
+
+option RealLimbs.PlayerSettings = {
+    type = boolean, default = false,
+    page = RealLimbs, translation = RealLimbs.PlayerSettings,
+}
+
+option RealLimbs.SandboxSettings = {
+    type = boolean, default = false,
+    page = RealLimbs, translation = RealLimbs.SandboxSettings,
+}
+
+option RealLimbs.zombieToughness = {
+    type = integer, min = 0, max = 2, default = 0,
+    page = RealLimbsGameplay, translation = RealLimbs.zombieToughness,
+}
+
+option RealLimbs.kickScale = {
+    type = double, min = 0, max = 10, default = 1.0,
+    page = RealLimbsGameplay, translation = RealLimbs.kickScale,
+}
+
+option RealLimbs.bodyGravity = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsGameplay, translation = RealLimbs.bodyGravity,
+}
+
+option RealLimbs.torqueScale = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsGameplay, translation = RealLimbs.torqueScale,
+}
+
+option RealLimbs.muscleScale = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsGameplay, translation = RealLimbs.muscleScale,
+}
+
+option RealLimbs.pinScale = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsGameplay, translation = RealLimbs.pinScale,
+}
+
+option RealLimbs.blood = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsGameplay, translation = RealLimbs.blood,
+}
+
+option RealLimbs.headshotDrop = {
+    type = double, min = 0, max = 1, default = 0.25,
+    page = RealLimbsGameplay, translation = RealLimbs.headshotDrop,
+}
+
+option RealLimbs.dropDeadChance = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsGameplay, translation = RealLimbs.dropDeadChance,
+}
+
+option RealLimbs.throes = {
+    type = double, min = 0, max = 10, default = 0.75,
+    page = RealLimbsGameplay, translation = RealLimbs.throes,
+}
+
+option RealLimbs.throesNone = {
+    type = double, min = 0, max = 1, default = 0.7,
+    page = RealLimbsGameplay, translation = RealLimbs.throesNone,
+}
+
+option RealLimbs.lootWait = {
+    type = double, min = 0, max = 18, default = 1.8,
+    page = RealLimbsGameplay, translation = RealLimbs.lootWait,
+}
+
+option RealLimbs.lootAsTheyFall = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.lootAsTheyFall,
+}
+
+option RealLimbs.intentStagger = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsGameplay, translation = RealLimbs.intentStagger,
+}
+
+option RealLimbs.ownMelee = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownMelee,
+}
+
+option RealLimbs.ownShove = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownShove,
+}
+
+option RealLimbs.ownStomp = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownStomp,
+}
+
+option RealLimbs.ownPistol = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownPistol,
+}
+
+option RealLimbs.ownRifle = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownRifle,
+}
+
+option RealLimbs.ownShotgun = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownShotgun,
+}
+
+option RealLimbs.ownBlasts = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownBlasts,
+}
+
+option RealLimbs.ownCars = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownCars,
+}
+
+option RealLimbs.ownFalls = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownFalls,
+}
+
+option RealLimbs.ownTrips = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownTrips,
+}
+
+option RealLimbs.ownBumps = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownBumps,
+}
+
+option RealLimbs.ownClimbHits = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownClimbHits,
+}
+
+option RealLimbs.ownClimbKills = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownClimbKills,
+}
+
+option RealLimbs.ownClimbEnd = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownClimbEnd,
+}
+
+option RealLimbs.ownCrawlerHits = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownCrawlerHits,
+}
+
+option RealLimbs.ownCrawlerKills = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownCrawlerKills,
+}
+
+option RealLimbs.ownEaterHits = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownEaterHits,
+}
+
+option RealLimbs.ownFireDeaths = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownFireDeaths,
+}
+
+option RealLimbs.ownOtherDeaths = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownOtherDeaths,
+}
+
+option RealLimbs.ownNpcs = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownNpcs,
+}
+
+option RealLimbs.ownLivingHumans = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownLivingHumans,
+}
+
+option RealLimbs.ownHumanFalls = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownHumanFalls,
+}
+
+option RealLimbs.ownHumans = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownHumans,
+}
+
+option RealLimbs.ownForeignHits = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.ownForeignHits,
+}
+
+option RealLimbs.fenceThump = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.fenceThump,
+}
+
+option RealLimbs.floorTargets = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.floorTargets,
+}
+
+option RealLimbs.knockdownsOnly = {
+    type = boolean, default = false,
+    page = RealLimbsGameplay, translation = RealLimbs.knockdownsOnly,
+}
+
+option RealLimbs.carGrabChance = {
+    type = double, min = 0, max = 1, default = 0.1,
+    page = RealLimbsGameplay, translation = RealLimbs.carGrabChance,
+}
+
+option RealLimbs.carGrabTime = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsGameplay, translation = RealLimbs.carGrabTime,
+}
+
+option RealLimbs.headshotKills = {
+    type = boolean, default = false,
+    page = RealLimbsGameplay, translation = RealLimbs.headshotKills,
+}
+
+option RealLimbs.fightsBack = {
+    type = boolean, default = false,
+    page = RealLimbsGameplay, translation = RealLimbs.fightsBack,
+}
+
+option RealLimbs.fightsBackReach = {
+    type = double, min = 0, max = 16, default = 1.6,
+    page = RealLimbsGameplay, translation = RealLimbs.fightsBackReach,
+}
+
+option RealLimbs.fightsBackAfter = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsGameplay, translation = RealLimbs.fightsBackAfter,
+}
+
+option RealLimbs.headshotsByPart = {
+    type = boolean, default = true,
+    page = RealLimbsGameplay, translation = RealLimbs.headshotsByPart,
+}
+
+option RealLimbs.zombiesAsPeople = {
+    type = boolean, default = false,
+    page = RealLimbsGameplay, translation = RealLimbs.zombiesAsPeople,
+}
+
+option RealLimbs.rifleKick = {
+    type = double, min = 0, max = 16, default = 1.6,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.rifleKick,
+}
+
+option RealLimbs.pistolKick = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pistolKick,
+}
+
+option RealLimbs.pistolStaggerKick = {
+    type = double, min = 0, max = 14, default = 1.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pistolStaggerKick,
+}
+
+option RealLimbs.pistolLight = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pistolLight,
+}
+
+option RealLimbs.pistolHeavy = {
+    type = double, min = 0, max = 10, default = 1.05,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pistolHeavy,
+}
+
+option RealLimbs.pistolHitsToStagger = {
+    type = integer, min = 0, max = 100, default = 3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pistolHitsToStagger,
+}
+
+option RealLimbs.pistolWindow = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pistolWindow,
+}
+
+option RealLimbs.blastStun = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.blastStun,
+}
+
+option RealLimbs.blastKick = {
+    type = double, min = 0, max = 35, default = 3.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.blastKick,
+}
+
+option RealLimbs.shotgunKick = {
+    type = double, min = 0, max = 19, default = 1.9,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.shotgunKick,
+}
+
+option RealLimbs.pelletShare = {
+    type = double, min = 0, max = 1, default = 0.34,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pelletShare,
+}
+
+option RealLimbs.pelletParts = {
+    type = boolean, default = true,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pelletParts,
+}
+
+option RealLimbs.meleeKick = {
+    type = double, min = 0, max = 14, default = 1.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeKick,
+}
+
+option RealLimbs.meleeOneHanded = {
+    type = double, min = 0, max = 13, default = 1.3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeOneHanded,
+}
+
+option RealLimbs.meleeTwoHanded = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeTwoHanded,
+}
+
+option RealLimbs.shoveKick = {
+    type = double, min = 0, max = 18, default = 1.75,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.shoveKick,
+}
+
+option RealLimbs.shoveMaxSpeed = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.shoveMaxSpeed,
+}
+
+option RealLimbs.stompKick = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.stompKick,
+}
+
+option RealLimbs.kickStamina = {
+    type = double, min = -10, max = 10, default = -1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickStamina,
+}
+
+option RealLimbs.playerKick = {
+    type = double, min = 0, max = 26, default = 2.6,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.playerKick,
+}
+
+option RealLimbs.kickChargeTime = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickChargeTime,
+}
+
+option RealLimbs.kickTapPower = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickTapPower,
+}
+
+option RealLimbs.kickFullPower = {
+    type = double, min = 0, max = 12, default = 1.15,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickFullPower,
+}
+
+option RealLimbs.kickTapStamina = {
+    type = double, min = 0, max = 10, default = 0.7,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickTapStamina,
+}
+
+option RealLimbs.kickFullStamina = {
+    type = double, min = 0, max = 13, default = 1.3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickFullStamina,
+}
+
+option RealLimbs.kickByAddon = {
+    type = boolean, default = true,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickByAddon,
+}
+
+option RealLimbs.kickChargeSlow = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.kickChargeSlow,
+}
+
+option RealLimbs.critMultiplier = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.critMultiplier,
+}
+
+option RealLimbs.meleeSideSign = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeSideSign,
+}
+
+option RealLimbs.meleeHold = {
+    type = double, min = 0, max = 10, default = 0.65,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeHold,
+}
+
+option RealLimbs.handBackHold = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.handBackHold,
+}
+
+option RealLimbs.meleeStun = {
+    type = double, min = -10, max = 10, default = -1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeStun,
+}
+
+option RealLimbs.meleeStunForce = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeStunForce,
+}
+
+option RealLimbs.meleeWeakest = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeWeakest,
+}
+
+option RealLimbs.meleeStunTime = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeStunTime,
+}
+
+option RealLimbs.meleeStunPush = {
+    type = double, min = 0, max = 600, default = 60,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeStunPush,
+}
+
+option RealLimbs.meleeFlinch = {
+    type = boolean, default = true,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeFlinch,
+}
+
+option RealLimbs.meleeFlinchPush = {
+    type = double, min = 0, max = 400, default = 40,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleeFlinchPush,
+}
+
+option RealLimbs.knockdownKick = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.knockdownKick,
+}
+
+option RealLimbs.killThrow = {
+    type = double, min = 0, max = 17, default = 1.7,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.killThrow,
+}
+
+option RealLimbs.killThrowNear = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.killThrowNear,
+}
+
+option RealLimbs.killThrowFar = {
+    type = double, min = 0, max = 60, default = 6,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.killThrowFar,
+}
+
+option RealLimbs.killThrowSpeed = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.killThrowSpeed,
+}
+
+option RealLimbs.killArmsCarry = {
+    type = double, min = 0, max = 1, default = 1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.killArmsCarry,
+}
+
+option RealLimbs.blastLegsGive = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.blastLegsGive,
+}
+
+option RealLimbs.killThrowUp = {
+    type = double, min = 0, max = 1, default = 0,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.killThrowUp,
+}
+
+option RealLimbs.legTrip = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.legTrip,
+}
+
+option RealLimbs.legShotWalksOn = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.legShotWalksOn,
+}
+
+option RealLimbs.sprintFrom = {
+    type = double, min = 0, max = 18, default = 1.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.sprintFrom,
+}
+
+option RealLimbs.sprintSteady = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.sprintSteady,
+}
+
+option RealLimbs.buckleDrop = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.buckleDrop,
+}
+
+option RealLimbs.pushPerKick = {
+    type = double, min = 0, max = 340, default = 34,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pushPerKick,
+}
+
+option RealLimbs.meleePush = {
+    type = double, min = 0, max = 240, default = 24,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.meleePush,
+}
+
+option RealLimbs.shovePush = {
+    type = double, min = 0, max = 400, default = 40,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.shovePush,
+}
+
+option RealLimbs.hurtPerKick = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.hurtPerKick,
+}
+
+option RealLimbs.hurtFade = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.hurtFade,
+}
+
+option RealLimbs.hipLag = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.hipLag,
+}
+
+option RealLimbs.unpinPerKick = {
+    type = double, min = 0, max = 10, default = 1.0,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.unpinPerKick,
+}
+
+option RealLimbs.pinRegain = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pinRegain,
+}
+
+option RealLimbs.pinReach = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.pinReach,
+}
+
+option RealLimbs.shoulderShare = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.shoulderShare,
+}
+
+option RealLimbs.spinPerKick = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.spinPerKick,
+}
+
+option RealLimbs.spinStiffness = {
+    type = double, min = 0, max = 150, default = 15,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.spinStiffness,
+}
+
+option RealLimbs.foldPerKick = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.foldPerKick,
+}
+
+option RealLimbs.foldAngle = {
+    type = double, min = 0, max = 10, default = 1.0,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.foldAngle,
+}
+
+option RealLimbs.foldFade = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.foldFade,
+}
+
+option RealLimbs.foldRise = {
+    type = double, min = 0, max = 10, default = 0.06,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.foldRise,
+}
+
+option RealLimbs.recoilPerKick = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.recoilPerKick,
+}
+
+option RealLimbs.recoilMax = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.recoilMax,
+}
+
+option RealLimbs.recoilPeak = {
+    type = double, min = 0, max = 10, default = 0.08,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.recoilPeak,
+}
+
+option RealLimbs.braceDelay = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.braceDelay,
+}
+
+option RealLimbs.braceTrunk = {
+    type = double, min = 0, max = 10, default = 0.75,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.braceTrunk,
+}
+
+option RealLimbs.braceRate = {
+    type = double, min = 0, max = 100, default = 10,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.braceRate,
+}
+
+option RealLimbs.legHitDamage = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.legHitDamage,
+}
+
+option RealLimbs.limpBelow = {
+    type = double, min = 0, max = 10, default = 0.85,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.limpBelow,
+}
+
+option RealLimbs.limpDip = {
+    type = double, min = 0, max = 10, default = 0.08,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.limpDip,
+}
+
+option RealLimbs.armHitDamage = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.armHitDamage,
+}
+
+option RealLimbs.danglingBelow = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.danglingBelow,
+}
+
+option RealLimbs.neckHitDamage = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.neckHitDamage,
+}
+
+option RealLimbs.lollingBelow = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.lollingBelow,
+}
+
+option RealLimbs.headPush = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headPush,
+}
+
+option RealLimbs.headSnap = {
+    type = double, min = 0, max = 90, default = 9,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headSnap,
+}
+
+option RealLimbs.headRoundTurn = {
+    type = double, min = 0, max = 1, default = 0,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headRoundTurn,
+}
+
+option RealLimbs.headSnapKill = {
+    type = double, min = 0, max = 220, default = 22,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headSnapKill,
+}
+
+option RealLimbs.headSnapTime = {
+    type = double, min = 0, max = 10, default = 0.08,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headSnapTime,
+}
+
+option RealLimbs.headBlowTake = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headBlowTake,
+}
+
+option RealLimbs.neckTurnMax = {
+    type = double, min = 0, max = 50, default = 5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.neckTurnMax,
+}
+
+option RealLimbs.neckSteadyTime = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.neckSteadyTime,
+}
+
+option RealLimbs.neckHold = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.neckHold,
+}
+
+option RealLimbs.headBlowDown = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headBlowDown,
+}
+
+option RealLimbs.headLeads = {
+    type = double, min = 0, max = 10, default = 0.08,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headLeads,
+}
+
+option RealLimbs.headShare = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headShare,
+}
+
+option RealLimbs.rippleFollow = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.rippleFollow,
+}
+
+option RealLimbs.headHold = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headHold,
+}
+
+option RealLimbs.deadNeckHold = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.deadNeckHold,
+}
+
+option RealLimbs.deadNeckThick = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.deadNeckThick,
+}
+
+option RealLimbs.headshotNeck = {
+    type = double, min = 0, max = 10, default = 0.05,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headshotNeck,
+}
+
+option RealLimbs.lightsOutAbove = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.lightsOutAbove,
+}
+
+option RealLimbs.bonkSlack = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.bonkSlack,
+}
+
+option RealLimbs.bonkFold = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.bonkFold,
+}
+
+option RealLimbs.bonkLegs = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.bonkLegs,
+}
+
+option RealLimbs.rippleMin = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.rippleMin,
+}
+
+option RealLimbs.rippleMax = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.rippleMax,
+}
+
+option RealLimbs.deadHoldFollow = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.deadHoldFollow,
+}
+
+option RealLimbs.faceStillChance = {
+    type = double, min = 0, max = 1, default = 1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.faceStillChance,
+}
+
+option RealLimbs.facePlank = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.facePlank,
+}
+
+option RealLimbs.facePlankHold = {
+    type = double, min = 0, max = 10, default = 0.7,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.facePlankHold,
+}
+
+option RealLimbs.facePitch = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.facePitch,
+}
+
+option RealLimbs.headshotStandMin = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headshotStandMin,
+}
+
+option RealLimbs.headshotStandMax = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.headshotStandMax,
+}
+
+option RealLimbs.dripEvery = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.dripEvery,
+}
+
+option RealLimbs.bleedTime = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.bleedTime,
+}
+
+option RealLimbs.fencing = {
+    type = double, min = 0, max = 1, default = 0.2,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.fencing,
+}
+
+option RealLimbs.fenceStrength = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsHitsAndWeapons, translation = RealLimbs.fenceStrength,
+}
+
+option RealLimbs.staggerAbove = {
+    type = double, min = 0, max = 10, default = 0.75,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.staggerAbove,
+}
+
+option RealLimbs.hipHeight = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.hipHeight,
+}
+
+option RealLimbs.pendulum = {
+    type = double, min = 0, max = 11, default = 1.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.pendulum,
+}
+
+option RealLimbs.gravity = {
+    type = double, min = 0, max = 98, default = 9.8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.gravity,
+}
+
+option RealLimbs.muscle = {
+    type = double, min = 0, max = 220, default = 22,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.muscle,
+}
+
+option RealLimbs.muscleSat = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.muscleSat,
+}
+
+option RealLimbs.damping = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.damping,
+}
+
+option RealLimbs.returnDamping = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.returnDamping,
+}
+
+option RealLimbs.swayStiffness = {
+    type = double, min = 0, max = 800, default = 80,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.swayStiffness,
+}
+
+option RealLimbs.swayDamping = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.swayDamping,
+}
+
+option RealLimbs.stepAt = {
+    type = double, min = 0, max = 10, default = 0.18,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepAt,
+}
+
+option RealLimbs.stepSpeed = {
+    type = double, min = 0, max = 10, default = 0.77,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepSpeed,
+}
+
+option RealLimbs.stepOver = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepOver,
+}
+
+option RealLimbs.stepSide = {
+    type = double, min = 0, max = 10, default = 0.11,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepSide,
+}
+
+option RealLimbs.stepSideSpeed = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepSideSpeed,
+}
+
+option RealLimbs.runStepFrom = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.runStepFrom,
+}
+
+option RealLimbs.runStepReach = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.runStepReach,
+}
+
+option RealLimbs.sideFirst = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.sideFirst,
+}
+
+option RealLimbs.footGap = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.footGap,
+}
+
+option RealLimbs.stepAhead = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepAhead,
+}
+
+option RealLimbs.stepLegShare = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepLegShare,
+}
+
+option RealLimbs.stepLift = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepLift,
+}
+
+option RealLimbs.stepLiftMax = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepLiftMax,
+}
+
+option RealLimbs.stepDip = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepDip,
+}
+
+option RealLimbs.hipsSink = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.hipsSink,
+}
+
+option RealLimbs.legStraight = {
+    type = double, min = 0, max = 1, default = 0.99,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.legStraight,
+}
+
+option RealLimbs.legs2 = {
+    type = boolean, default = true,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.legs2,
+}
+
+option RealLimbs.stepEaseMin = {
+    type = double, min = 0, max = 10, default = 0.05,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepEaseMin,
+}
+
+option RealLimbs.stepEase = {
+    type = double, min = 0, max = 1, default = 0.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepEase,
+}
+
+option RealLimbs.ledgeReach = {
+    type = boolean, default = true,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeReach,
+}
+
+option RealLimbs.stepDownMax = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepDownMax,
+}
+
+option RealLimbs.legSoft = {
+    type = double, min = 0, max = 1, default = 0.03,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.legSoft,
+}
+
+option RealLimbs.sideSit = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.sideSit,
+}
+
+option RealLimbs.stride = {
+    type = double, min = 0, max = 10, default = 0.62,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stride,
+}
+
+option RealLimbs.stepTime = {
+    type = double, min = 0, max = 10, default = 0.36,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepTime,
+}
+
+option RealLimbs.stepBrake = {
+    type = double, min = 0, max = 1, default = 0.8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepBrake,
+}
+
+option RealLimbs.kneeTopple = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.kneeTopple,
+}
+
+option RealLimbs.stepReaction = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepReaction,
+}
+
+option RealLimbs.stepReachSpeed = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stepReachSpeed,
+}
+
+option RealLimbs.stanceTurn = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stanceTurn,
+}
+
+option RealLimbs.stanceShoulders = {
+    type = double, min = 0, max = 1, default = 0.7,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.stanceShoulders,
+}
+
+option RealLimbs.tripChance = {
+    type = double, min = 0, max = 1, default = 0.05,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.tripChance,
+}
+
+option RealLimbs.tripOnBodies = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.tripOnBodies,
+}
+
+option RealLimbs.runnerTrips = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.runnerTrips,
+}
+
+option RealLimbs.tripEvery = {
+    type = double, min = 0, max = 100, default = 10,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.tripEvery,
+}
+
+option RealLimbs.tripFootSpeed = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.tripFootSpeed,
+}
+
+option RealLimbs.tripPitch = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.tripPitch,
+}
+
+option RealLimbs.tripStep = {
+    type = double, min = 0, max = 1, default = 0.6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.tripStep,
+}
+
+option RealLimbs.tallFenceTop = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.tallFenceTop,
+}
+
+option RealLimbs.sitFrom = {
+    type = double, min = 0, max = 200, default = 20,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.sitFrom,
+}
+
+option RealLimbs.sitDepth = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.sitDepth,
+}
+
+option RealLimbs.fallLean = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.fallLean,
+}
+
+option RealLimbs.loseBalanceAt = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.loseBalanceAt,
+}
+
+option RealLimbs.doomTime = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.doomTime,
+}
+
+option RealLimbs.doomGrip = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.doomGrip,
+}
+
+option RealLimbs.doomSink = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.doomSink,
+}
+
+option RealLimbs.carryMomentum = {
+    type = double, min = 0, max = 1, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.carryMomentum,
+}
+
+option RealLimbs.sweepSpeed = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.sweepSpeed,
+}
+
+option RealLimbs.kneeGive = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.kneeGive,
+}
+
+option RealLimbs.settleTime = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.settleTime,
+}
+
+option RealLimbs.footFlat = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.footFlat,
+}
+
+option RealLimbs.wallSlump = {
+    type = boolean, default = true,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.wallSlump,
+}
+
+option RealLimbs.wallSlumpLegs = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.wallSlumpLegs,
+}
+
+option RealLimbs.slumpHips = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.slumpHips,
+}
+
+option RealLimbs.slumpKnees = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.slumpKnees,
+}
+
+option RealLimbs.slumpLean = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.slumpLean,
+}
+
+option RealLimbs.slumpHold = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.slumpHold,
+}
+
+option RealLimbs.wallBounce = {
+    type = double, min = 0, max = 1, default = 0.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.wallBounce,
+}
+
+option RealLimbs.wallBounceFrom = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.wallBounceFrom,
+}
+
+option RealLimbs.wallBounceKick = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.wallBounceKick,
+}
+
+option RealLimbs.dazeMin = {
+    type = double, min = 0, max = 34, default = 3.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.dazeMin,
+}
+
+option RealLimbs.dazeMax = {
+    type = double, min = 0, max = 60, default = 6.0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.dazeMax,
+}
+
+option RealLimbs.dazeDecay = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.dazeDecay,
+}
+
+option RealLimbs.carryMax = {
+    type = double, min = 0, max = 80, default = 8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.carryMax,
+}
+
+option RealLimbs.wallSlam = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.wallSlam,
+}
+
+option RealLimbs.bodySlam = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.bodySlam,
+}
+
+option RealLimbs.bumpAbove = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.bumpAbove,
+}
+
+option RealLimbs.bumpShare = {
+    type = double, min = 0, max = 1, default = 0.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.bumpShare,
+}
+
+option RealLimbs.ownArms = {
+    type = boolean, default = true,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ownArms,
+}
+
+option RealLimbs.armHang = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armHang,
+}
+
+option RealLimbs.armSwing = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armSwing,
+}
+
+option RealLimbs.armOut = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armOut,
+}
+
+option RealLimbs.reachNone = {
+    type = double, min = 0, max = 1, default = 0.6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachNone,
+}
+
+option RealLimbs.reachBoth = {
+    type = double, min = 0, max = 1, default = 0.15,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachBoth,
+}
+
+option RealLimbs.reachFrom = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachFrom,
+}
+
+option RealLimbs.reachFull = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachFull,
+}
+
+option RealLimbs.reachYaw = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachYaw,
+}
+
+option RealLimbs.reachTurn = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachTurn,
+}
+
+option RealLimbs.armWorldHang = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armWorldHang,
+}
+
+option RealLimbs.armFrameSmooth = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armFrameSmooth,
+}
+
+option RealLimbs.reachUpMin = {
+    type = double, min = 0, max = 10, default = 0.7,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachUpMin,
+}
+
+option RealLimbs.backToFight = {
+    type = double, min = 0, max = 13, default = 1.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.backToFight,
+}
+
+option RealLimbs.reachAfterHit = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachAfterHit,
+}
+
+option RealLimbs.reachKeep = {
+    type = double, min = 0, max = 1, default = 0.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachKeep,
+}
+
+option RealLimbs.reachHigh = {
+    type = double, min = 0, max = 24, default = 2.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachHigh,
+}
+
+option RealLimbs.reachUpMax = {
+    type = double, min = 0, max = 11, default = 1.1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.reachUpMax,
+}
+
+option RealLimbs.armsRange = {
+    type = double, min = 0, max = 200, default = 20,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armsRange,
+}
+
+option RealLimbs.gazeStrength = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.gazeStrength,
+}
+
+option RealLimbs.intentRange = {
+    type = double, min = 0, max = 60, default = 6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.intentRange,
+}
+
+option RealLimbs.intentReach = {
+    type = double, min = 0, max = 10, default = 0.7,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.intentReach,
+}
+
+option RealLimbs.intentStrength = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.intentStrength,
+}
+
+option RealLimbs.intentSides = {
+    type = double, min = 0, max = 10, default = 0.05,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.intentSides,
+}
+
+option RealLimbs.staggerLean = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.staggerLean,
+}
+
+option RealLimbs.staggerCalm = {
+    type = double, min = 0, max = 20, default = 2.0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.staggerCalm,
+}
+
+option RealLimbs.calmBack = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.calmBack,
+}
+
+option RealLimbs.staggerArm = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.staggerArm,
+}
+
+option RealLimbs.staggerArmDamping = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.staggerArmDamping,
+}
+
+option RealLimbs.armHeft = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armHeft,
+}
+
+option RealLimbs.takeOverUp = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.takeOverUp,
+}
+
+option RealLimbs.takeOverSide = {
+    type = double, min = 0, max = 80, default = 8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.takeOverSide,
+}
+
+option RealLimbs.armTakeOver = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armTakeOver,
+}
+
+option RealLimbs.flailRate = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.flailRate,
+}
+
+option RealLimbs.flailStrength = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.flailStrength,
+}
+
+option RealLimbs.braceStrength = {
+    type = double, min = 0, max = 10, default = 0.65,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.braceStrength,
+}
+
+option RealLimbs.leanStrength = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.leanStrength,
+}
+
+option RealLimbs.fallLegs = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.fallLegs,
+}
+
+option RealLimbs.sitKnees = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.sitKnees,
+}
+
+option RealLimbs.squatKnees = {
+    type = double, min = 0, max = 13, default = 1.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.squatKnees,
+}
+
+option RealLimbs.squatHips = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.squatHips,
+}
+
+option RealLimbs.squatTime = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.squatTime,
+}
+
+option RealLimbs.landHold = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.landHold,
+}
+
+option RealLimbs.landHips = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.landHips,
+}
+
+option RealLimbs.releaseSpread = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.releaseSpread,
+}
+
+option RealLimbs.ledgeHelp = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeHelp,
+}
+
+option RealLimbs.ledgeLift = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeLift,
+}
+
+option RealLimbs.ledgeRaise = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeRaise,
+}
+
+option RealLimbs.ledgeAcross = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeAcross,
+}
+
+option RealLimbs.ledgeBend = {
+    type = double, min = 0, max = 1, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeBend,
+}
+
+option RealLimbs.ledgeTime = {
+    type = double, min = 0, max = 20, default = 2.0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeTime,
+}
+
+option RealLimbs.ledgeArch = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeArch,
+}
+
+option RealLimbs.ledgeArmsUp = {
+    type = double, min = 0, max = 10, default = 0.7,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeArmsUp,
+}
+
+option RealLimbs.ledgeUpTo = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.ledgeUpTo,
+}
+
+option RealLimbs.fallFree = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.fallFree,
+}
+
+option RealLimbs.fallLethal = {
+    type = double, min = 0, max = 40, default = 4.0,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.fallLethal,
+}
+
+option RealLimbs.fallDamage = {
+    type = double, min = 0, max = 24, default = 2.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.fallDamage,
+}
+
+option RealLimbs.fallTakeover = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.fallTakeover,
+}
+
+option RealLimbs.fallCripples = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.fallCripples,
+}
+
+option RealLimbs.carKnock = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.carKnock,
+}
+
+option RealLimbs.carLift = {
+    type = double, min = 0, max = 1, default = 0.25,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.carLift,
+}
+
+option RealLimbs.carWrapAfter = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.carWrapAfter,
+}
+
+option RealLimbs.carHoldMax = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.carHoldMax,
+}
+
+option RealLimbs.carGoesOn = {
+    type = boolean, default = true,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.carGoesOn,
+}
+
+option RealLimbs.thudsMore = {
+    type = integer, min = 0, max = 100, default = 2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.thudsMore,
+}
+
+option RealLimbs.thudHeavy = {
+    type = double, min = 0, max = 22, default = 2.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.thudHeavy,
+}
+
+option RealLimbs.thudAbove = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.thudAbove,
+}
+
+option RealLimbs.dust = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.dust,
+}
+
+option RealLimbs.dustAbove = {
+    type = double, min = 0, max = 22, default = 2.2,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.dustAbove,
+}
+
+option RealLimbs.legsFirstChance = {
+    type = double, min = 0, max = 1, default = 0.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.legsFirstChance,
+}
+
+option RealLimbs.legsGiveMin = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.legsGiveMin,
+}
+
+option RealLimbs.legsGiveMax = {
+    type = double, min = 0, max = 10, default = 0.55,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.legsGiveMax,
+}
+
+option RealLimbs.kneelPause = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.kneelPause,
+}
+
+option RealLimbs.kneelFold = {
+    type = double, min = 0, max = 120, default = 12,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.kneelFold,
+}
+
+option RealLimbs.kneelBack = {
+    type = double, min = 0, max = 1, default = 0.4,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.kneelBack,
+}
+
+option RealLimbs.kneelSide = {
+    type = double, min = 0, max = 1, default = 0.35,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.kneelSide,
+}
+
+option RealLimbs.deathThroesMin = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.deathThroesMin,
+}
+
+option RealLimbs.deathThroesMax = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.deathThroesMax,
+}
+
+option RealLimbs.slumpTime = {
+    type = double, min = 0, max = 10, default = 0.75,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.slumpTime,
+}
+
+option RealLimbs.slumpLegs = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.slumpLegs,
+}
+
+option RealLimbs.slumpTrunk = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.slumpTrunk,
+}
+
+option RealLimbs.kneeBuckle = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.kneeBuckle,
+}
+
+option RealLimbs.writheChance = {
+    type = double, min = 0, max = 1, default = 0,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.writheChance,
+}
+
+option RealLimbs.writheMin = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.writheMin,
+}
+
+option RealLimbs.writheMax = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.writheMax,
+}
+
+option RealLimbs.writheStrength = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.writheStrength,
+}
+
+option RealLimbs.hitTheDying = {
+    type = boolean, default = true,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.hitTheDying,
+}
+
+option RealLimbs.fireLegsMin = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.fireLegsMin,
+}
+
+option RealLimbs.fireLegsMax = {
+    type = double, min = 0, max = 10, default = 1.0,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.fireLegsMax,
+}
+
+option RealLimbs.fireFade = {
+    type = double, min = 0, max = 10, default = 1.0,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.fireFade,
+}
+
+option RealLimbs.deadTone = {
+    type = double, min = 0, max = 10, default = 0.03,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.deadTone,
+}
+
+option RealLimbs.deadArmForward = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.deadArmForward,
+}
+
+option RealLimbs.deadArmUp = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.deadArmUp,
+}
+
+option RealLimbs.deadArmHold = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.deadArmHold,
+}
+
+option RealLimbs.deadThick = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.deadThick,
+}
+
+option RealLimbs.floorDeathStill = {
+    type = boolean, default = true,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.floorDeathStill,
+}
+
+option RealLimbs.capArmsDown = {
+    type = boolean, default = false,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.capArmsDown,
+}
+
+option RealLimbs.restAnchors = {
+    type = boolean, default = true,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.restAnchors,
+}
+
+option RealLimbs.anchorRelease = {
+    type = double, min = 0, max = 10, default = 0.02,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.anchorRelease,
+}
+
+option RealLimbs.anchorGap = {
+    type = double, min = 0, max = 10, default = 0.01,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.anchorGap,
+}
+
+option RealLimbs.floorFriction = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.floorFriction,
+}
+
+option RealLimbs.selfFriction = {
+    type = double, min = 0, max = 1, default = 0.25,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.selfFriction,
+}
+
+option RealLimbs.selfSlip = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.selfSlip,
+}
+
+option RealLimbs.stairFriction = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.stairFriction,
+}
+
+option RealLimbs.stairHold = {
+    type = double, min = 0, max = 13, default = 1.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.stairHold,
+}
+
+option RealLimbs.carFriction = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.carFriction,
+}
+
+option RealLimbs.wallFriction = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.wallFriction,
+}
+
+option RealLimbs.headDownSlide = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.headDownSlide,
+}
+
+option RealLimbs.slideOff = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.slideOff,
+}
+
+option RealLimbs.slideFriction = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.slideFriction,
+}
+
+option RealLimbs.stepUpMax = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.stepUpMax,
+}
+
+option RealLimbs.groundGrip = {
+    type = double, min = 0, max = 120, default = 12,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.groundGrip,
+}
+
+option RealLimbs.tissue = {
+    type = double, min = 0, max = 800, default = 80,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.tissue,
+}
+
+option RealLimbs.settleBelow = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.settleBelow,
+}
+
+option RealLimbs.settleIn = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.settleIn,
+}
+
+option RealLimbs.settleThick = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.settleThick,
+}
+
+option RealLimbs.settleDrag = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.settleDrag,
+}
+
+option RealLimbs.corpseFade = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.corpseFade,
+}
+
+option RealLimbs.holdGive = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.holdGive,
+}
+
+option RealLimbs.holdGiveAir = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.holdGiveAir,
+}
+
+option RealLimbs.lieLoose = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.lieLoose,
+}
+
+option RealLimbs.lowerArm = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.lowerArm,
+}
+
+option RealLimbs.limpTouch = {
+    type = double, min = 0, max = 1, default = 0.9,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.limpTouch,
+}
+
+option RealLimbs.limpGrow = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.limpGrow,
+}
+
+option RealLimbs.lyingLiftMax = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.lyingLiftMax,
+}
+
+option RealLimbs.crawlHipsBelow = {
+    type = double, min = 0, max = 10, default = 0.55,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.crawlHipsBelow,
+}
+
+option RealLimbs.groundTimeMin = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.groundTimeMin,
+}
+
+option RealLimbs.groundTimeMax = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.groundTimeMax,
+}
+
+option RealLimbs.climbLieMin = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.climbLieMin,
+}
+
+option RealLimbs.climbLieMax = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.climbLieMax,
+}
+
+option RealLimbs.climbRiseSpeed = {
+    type = double, min = 0, max = 20, default = 2.0,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.climbRiseSpeed,
+}
+
+option RealLimbs.sprinterRiseSpeed = {
+    type = double, min = 0, max = 16, default = 1.6,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.sprinterRiseSpeed,
+}
+
+option RealLimbs.maxHold = {
+    type = double, min = 0, max = 70, default = 7,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.maxHold,
+}
+
+option RealLimbs.risePace = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.risePace,
+}
+
+option RealLimbs.riseSurge = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseSurge,
+}
+
+option RealLimbs.riseFlow = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseFlow,
+}
+
+option RealLimbs.riseLead = {
+    type = double, min = 0, max = 1, default = 0.7,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseLead,
+}
+
+option RealLimbs.riseHeadSpeed = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseHeadSpeed,
+}
+
+option RealLimbs.riseArmLimit = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseArmLimit,
+}
+
+option RealLimbs.riseKeyMargin = {
+    type = double, min = 0, max = 10, default = 0.03,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseKeyMargin,
+}
+
+option RealLimbs.riseKeyShift = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseKeyShift,
+}
+
+option RealLimbs.riseOutside = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseOutside,
+}
+
+option RealLimbs.riseWindup = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseWindup,
+}
+
+option RealLimbs.riseFalter = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseFalter,
+}
+
+option RealLimbs.intentFalter = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.intentFalter,
+}
+
+option RealLimbs.riseLostAt = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseLostAt,
+}
+
+option RealLimbs.riseReachArm = {
+    type = double, min = 0, max = 10, default = 0.5,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseReachArm,
+}
+
+option RealLimbs.reachDrift = {
+    type = double, min = 0, max = 10, default = 0.07,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.reachDrift,
+}
+
+option RealLimbs.riseLimpArm = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseLimpArm,
+}
+
+option RealLimbs.riseHead = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseHead,
+}
+
+option RealLimbs.riseTouch = {
+    type = double, min = 0, max = 1, default = 0.85,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.riseTouch,
+}
+
+option RealLimbs.handBackBlend = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.handBackBlend,
+}
+
+option RealLimbs.partedHandBack = {
+    type = boolean, default = true,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.partedHandBack,
+}
+
+option RealLimbs.noSnapUp = {
+    type = boolean, default = true,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.noSnapUp,
+}
+
+option RealLimbs.lieOnLong = {
+    type = boolean, default = true,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.lieOnLong,
+}
+
+option RealLimbs.upLag = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsDownAndBackUp, translation = RealLimbs.upLag,
+}
+
+option RealLimbs.muscleRegain = {
+    type = double, min = 0, max = 60, default = 6,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.muscleRegain,
+}
+
+option RealLimbs.dampingRatio = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.dampingRatio,
+}
+
+option RealLimbs.armDamping = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.armDamping,
+}
+
+option RealLimbs.neckInertia = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.neckInertia,
+}
+
+option RealLimbs.neckShare = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.neckShare,
+}
+
+option RealLimbs.shoulderFollow = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.shoulderFollow,
+}
+
+option RealLimbs.shoulderMax = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsStayingUpAndFalling, translation = RealLimbs.shoulderMax,
+}
+
+option RealLimbs.humanStandMin = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStandMin,
+}
+
+option RealLimbs.humanStandMax = {
+    type = double, min = 0, max = 35, default = 3.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStandMax,
+}
+
+option RealLimbs.humanFadeMin = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanFadeMin,
+}
+
+option RealLimbs.humanFadeMax = {
+    type = double, min = 0, max = 30, default = 3.0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanFadeMax,
+}
+
+option RealLimbs.humanHeart = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanHeart,
+}
+
+option RealLimbs.humanStumble = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStumble,
+}
+
+option RealLimbs.humanLegs = {
+    type = double, min = 0, max = 10, default = 0.55,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLegs,
+}
+
+option RealLimbs.foreignKick = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.foreignKick,
+}
+
+option RealLimbs.leftHold = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.leftHold,
+}
+
+option RealLimbs.humanFar = {
+    type = double, min = 0, max = 300, default = 30,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanFar,
+}
+
+option RealLimbs.clutchStrength = {
+    type = double, min = 0, max = 10, default = 0.8,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.clutchStrength,
+}
+
+option RealLimbs.clutchDelayMin = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.clutchDelayMin,
+}
+
+option RealLimbs.clutchDelayMax = {
+    type = double, min = 0, max = 10, default = 0.19,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.clutchDelayMax,
+}
+
+option RealLimbs.humanStandTone = {
+    type = double, min = 0, max = 10, default = 0.75,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStandTone,
+}
+
+option RealLimbs.humanPainHunch = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanPainHunch,
+}
+
+option RealLimbs.humanLevel = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLevel,
+}
+
+option RealLimbs.humanLevelFree = {
+    type = double, min = 0, max = 10, default = 0.12,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLevelFree,
+}
+
+option RealLimbs.humanPainBend = {
+    type = double, min = 0, max = 10, default = 0.2,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanPainBend,
+}
+
+option RealLimbs.humanSag = {
+    type = double, min = 0, max = 10, default = 0.85,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanSag,
+}
+
+option RealLimbs.humanPainMin = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanPainMin,
+}
+
+option RealLimbs.humanPainMax = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanPainMax,
+}
+
+option RealLimbs.humanGlances = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanGlances,
+}
+
+option RealLimbs.humanLegShot = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLegShot,
+}
+
+option RealLimbs.humanStepsMin = {
+    type = integer, min = 0, max = 120, default = 12,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStepsMin,
+}
+
+option RealLimbs.humanStepsMax = {
+    type = integer, min = 0, max = 200, default = 20,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStepsMax,
+}
+
+option RealLimbs.humanLurch = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLurch,
+}
+
+option RealLimbs.humanLurchMax = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLurchMax,
+}
+
+option RealLimbs.clutchElbowDown = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.clutchElbowDown,
+}
+
+option RealLimbs.deadHandsOver = {
+    type = double, min = 0, max = 10, default = 0.1,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.deadHandsOver,
+}
+
+option RealLimbs.humanHandsOver = {
+    type = double, min = 0, max = 10, default = 0.05,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanHandsOver,
+}
+
+option RealLimbs.humanGuardDrop = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanGuardDrop,
+}
+
+option RealLimbs.humanTipOut = {
+    type = double, min = 0, max = 10, default = 0.25,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanTipOut,
+}
+
+option RealLimbs.humanTipFor = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanTipFor,
+}
+
+option RealLimbs.humanDazed = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanDazed,
+}
+
+option RealLimbs.humanDazedMin = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanDazedMin,
+}
+
+option RealLimbs.humanDazedMax = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanDazedMax,
+}
+
+option RealLimbs.dazedLetGo = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.dazedLetGo,
+}
+
+option RealLimbs.drunkLean = {
+    type = double, min = 0, max = 10, default = 0.04,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.drunkLean,
+}
+
+option RealLimbs.humanLurchRestart = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLurchRestart,
+}
+
+option RealLimbs.humanLurchChance = {
+    type = double, min = 0, max = 1, default = 0.6,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanLurchChance,
+}
+
+option RealLimbs.humanCrouch = {
+    type = double, min = 0, max = 10, default = 0.08,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanCrouch,
+}
+
+option RealLimbs.humanSlide = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanSlide,
+}
+
+option RealLimbs.humanStartleMin = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStartleMin,
+}
+
+option RealLimbs.humanStartleMax = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStartleMax,
+}
+
+option RealLimbs.kneelKeep = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.kneelKeep,
+}
+
+option RealLimbs.humanGroundPain = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanGroundPain,
+}
+
+option RealLimbs.humanThrownPain = {
+    type = double, min = 0, max = 1, default = 1,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanThrownPain,
+}
+
+option RealLimbs.keepClothes = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.keepClothes,
+}
+
+option RealLimbs.vanillaCorpse = {
+    type = boolean, default = false,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.vanillaCorpse,
+}
+
+option RealLimbs.vanillaCorpseShift = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.vanillaCorpseShift,
+}
+
+option RealLimbs.corpseKeepsPose = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.corpseKeepsPose,
+}
+
+option RealLimbs.oldCorpsePoses = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.oldCorpsePoses,
+}
+
+option RealLimbs.corpseOnFurniture = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.corpseOnFurniture,
+}
+
+option RealLimbs.downedNoObstacle = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.downedNoObstacle,
+}
+
+option RealLimbs.corpseOnASquare = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.corpseOnASquare,
+}
+
+option RealLimbs.personStep = {
+    type = double, min = 0, max = 1, default = 0.65,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personStep,
+}
+
+option RealLimbs.personStepReaction = {
+    type = double, min = 0, max = 10, default = 0.06,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personStepReaction,
+}
+
+option RealLimbs.personStepTime = {
+    type = double, min = 0, max = 1, default = 0.8,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personStepTime,
+}
+
+option RealLimbs.personNerve = {
+    type = double, min = 0, max = 14, default = 1.4,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personNerve,
+}
+
+option RealLimbs.personMoreSteps = {
+    type = integer, min = 0, max = 100, default = 3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personMoreSteps,
+}
+
+option RealLimbs.personCalm = {
+    type = double, min = 0, max = 10, default = 0.15,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personCalm,
+}
+
+option RealLimbs.humanRiseOwn = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanRiseOwn,
+}
+
+option RealLimbs.humanRisePace = {
+    type = double, min = 0, max = 10, default = 0.75,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanRisePace,
+}
+
+option RealLimbs.personGroundMin = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personGroundMin,
+}
+
+option RealLimbs.personGroundMax = {
+    type = double, min = 0, max = 16, default = 1.6,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personGroundMax,
+}
+
+option RealLimbs.personBlend = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.personBlend,
+}
+
+option RealLimbs.humanRiseClip = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanRiseClip,
+}
+
+option RealLimbs.humanRiseClipPace = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanRiseClipPace,
+}
+
+option RealLimbs.humanRiseClipBlend = {
+    type = double, min = 0, max = 10, default = 0.35,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanRiseClipBlend,
+}
+
+option RealLimbs.humanRiseGrit = {
+    type = double, min = 0, max = 1, default = 0.6,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanRiseGrit,
+}
+
+option RealLimbs.humanHoldFacing = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanHoldFacing,
+}
+
+option RealLimbs.humanArmSlack = {
+    type = double, min = 0, max = 10, default = 0.45,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanArmSlack,
+}
+
+option RealLimbs.aimTurn = {
+    type = double, min = 0, max = 7200, default = 720,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.aimTurn,
+}
+
+option RealLimbs.humanArmSlackStrength = {
+    type = double, min = 0, max = 1, default = 0.2,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanArmSlackStrength,
+}
+
+option RealLimbs.groundKick = {
+    type = double, min = 0, max = 1, default = 0.75,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.groundKick,
+}
+
+option RealLimbs.groundPainMin = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.groundPainMin,
+}
+
+option RealLimbs.groundPainMax = {
+    type = double, min = 0, max = 70, default = 7,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.groundPainMax,
+}
+
+option RealLimbs.humanBackKnees = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanBackKnees,
+}
+
+option RealLimbs.humanGuard = {
+    type = boolean, default = false,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanGuard,
+}
+
+option RealLimbs.humanArm = {
+    type = double, min = 0, max = 10, default = 0.6,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanArm,
+}
+
+option RealLimbs.humanDeadArm = {
+    type = double, min = 0, max = 10, default = 0.3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanDeadArm,
+}
+
+option RealLimbs.humanStumbleBack = {
+    type = double, min = 0, max = 1, default = 0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStumbleBack,
+}
+
+option RealLimbs.humanTurnChance = {
+    type = double, min = 0, max = 1, default = 0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanTurnChance,
+}
+
+option RealLimbs.humanTurnRateMin = {
+    type = double, min = 0, max = 10, default = 0.4,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanTurnRateMin,
+}
+
+option RealLimbs.humanTurnRateMax = {
+    type = double, min = 0, max = 10, default = 1.0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanTurnRateMax,
+}
+
+option RealLimbs.humanTurnMax = {
+    type = double, min = 0, max = 12, default = 1.2,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanTurnMax,
+}
+
+option RealLimbs.humanBurstCap = {
+    type = double, min = 0, max = 10, default = 0,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanBurstCap,
+}
+
+option RealLimbs.humanThrown = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanThrown,
+}
+
+option RealLimbs.humanThrowKick = {
+    type = double, min = 0, max = 20, default = 2,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanThrowKick,
+}
+
+option RealLimbs.humanThrowRounds = {
+    type = integer, min = 0, max = 100, default = 8,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanThrowRounds,
+}
+
+option RealLimbs.humanStagger = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanStagger,
+}
+
+option RealLimbs.humanRoundsKnockDown = {
+    type = boolean, default = false,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanRoundsKnockDown,
+}
+
+option RealLimbs.humanVanilla = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanVanilla,
+}
+
+option RealLimbs.humanFlinch = {
+    type = double, min = 0, max = 10, default = 0.9,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanFlinch,
+}
+
+option RealLimbs.humanBlastDown = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanBlastDown,
+}
+
+option RealLimbs.humanAimHold = {
+    type = double, min = 0, max = 1, default = 0.7,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanAimHold,
+}
+
+option RealLimbs.humanFlinchTime = {
+    type = double, min = 0, max = 15, default = 1.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanFlinchTime,
+}
+
+option RealLimbs.humanOwnGetUp = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanOwnGetUp,
+}
+
+option RealLimbs.humanNeckShare = {
+    type = double, min = 0, max = 1, default = 0.3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanNeckShare,
+}
+
+option RealLimbs.humanVoice = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanVoice,
+}
+
+option RealLimbs.humanMoanMin = {
+    type = double, min = 0, max = 25, default = 2.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanMoanMin,
+}
+
+option RealLimbs.humanMoanMax = {
+    type = double, min = 0, max = 60, default = 6,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanMoanMax,
+}
+
+option RealLimbs.humanAgain = {
+    type = double, min = 0, max = 1, default = 0.75,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.humanAgain,
+}
+
+option RealLimbs.netSendsDrawn = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.netSendsDrawn,
+}
+
+option RealLimbs.netAskServer = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.netAskServer,
+}
+
+option RealLimbs.netDeathGrace = {
+    type = double, min = 0, max = 7000, default = 700,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.netDeathGrace,
+}
+
+option RealLimbs.ghostAhead = {
+    type = double, min = 0, max = 1, default = 0.5,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.ghostAhead,
+}
+
+option RealLimbs.netRestPose = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.netRestPose,
+}
+
+option RealLimbs.npcWindowDrops = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.npcWindowDrops,
+}
+
+option RealLimbs.alifeHold = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.alifeHold,
+}
+
+option RealLimbs.viewpointDrips = {
+    type = double, min = 0, max = 30, default = 3,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.viewpointDrips,
+}
+
+option RealLimbs.bloodFxDrips = {
+    type = double, min = 0, max = 40, default = 4,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.bloodFxDrips,
+}
+
+option RealLimbs.viewpointSkeletons = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.viewpointSkeletons,
+}
+
+option RealLimbs.rootWithHips = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.rootWithHips,
+}
+
+option RealLimbs.npcStunNoFire = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.npcStunNoFire,
+}
+
+option RealLimbs.viewpointCutsShown = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.viewpointCutsShown,
+}
+
+option RealLimbs.biteDefendShove = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.biteDefendShove,
+}
+
+option RealLimbs.sentientClimbs = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.sentientClimbs,
+}
+
+option RealLimbs.pauseHoldsSelfCheck = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.pauseHoldsSelfCheck,
+}
+
+option RealLimbs.headlessDies = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.headlessDies,
+}
+
+option RealLimbs.headlessDrops = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.headlessDrops,
+}
+
+option RealLimbs.visceral = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.visceral,
+}
+
+option RealLimbs.ballisticsHitDying = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.ballisticsHitDying,
+}
+
+option RealLimbs.cutWeight = {
+    type = double, min = 0, max = 1, default = 0.05,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.cutWeight,
+}
+
+option RealLimbs.monstersCryOfFear = {
+    type = boolean, default = false,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.monstersCryOfFear,
+}
+
+option RealLimbs.monstersSilentHill = {
+    type = boolean, default = false,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.monstersSilentHill,
+}
+
+option RealLimbs.monstersMutants = {
+    type = boolean, default = false,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.monstersMutants,
+}
+
+option RealLimbs.monstersOther = {
+    type = boolean, default = false,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.monstersOther,
+}
+
+option RealLimbs.parkourHits = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.parkourHits,
+}
+
+option RealLimbs.parkourDropKick = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.parkourDropKick,
+}
+
+option RealLimbs.parkourKick = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.parkourKick,
+}
+
+option RealLimbs.parkourOther = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.parkourOther,
+}
+
+option RealLimbs.modShots = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.modShots,
+}
+
+option RealLimbs.sttRounds = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.sttRounds,
+}
+
+option RealLimbs.cancelledHits = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.cancelledHits,
+}
+
+option RealLimbs.crossedPeople = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.crossedPeople,
+}
+
+option RealLimbs.btfPeople = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.btfPeople,
+}
+
+option RealLimbs.modShotsLegs = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.modShotsLegs,
+}
+
+option RealLimbs.efzRounds = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.efzRounds,
+}
+
+option RealLimbs.dropKickHits = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.dropKickHits,
+}
+
+option RealLimbs.dropKickPush = {
+    type = double, min = 0, max = 10, default = 1,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.dropKickPush,
+}
+
+option RealLimbs.addonBodies = {
+    type = boolean, default = true,
+    page = RealLimbsHumansAndOtherMods, translation = RealLimbs.addonBodies,
+}

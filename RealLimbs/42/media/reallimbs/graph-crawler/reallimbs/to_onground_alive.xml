@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<transition>
+	<transitionTo>onground</transitionTo>
+	<conditionPriority>120</conditionPriority>
+	<conditions>
+		<isTrue>rlLie</isTrue>
+	</conditions>
+</transition>
+

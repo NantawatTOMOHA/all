@@ -1,0 +1,61 @@
+Tempo | OPTIONAL Manual Engine Patches
+===============================================================
+
+WHAT THIS IS
+  Optional, client-side engine optimizations. The Steam Workshop mod works fully WITHOUT
+  these files; they only add deeper engine optimization. They should not override anything in your root directory.
+
+  The bundle (manual_installation/42.21.0/zombie/) contains, for B42.21.0 stable:
+    * zombie/iso/IsoChunkMap.class        -- chunk-streaming budget: spreads big chunk-load
+                                             bursts (fast travel / sprinting) across a few
+                                             frames instead of one freeze. Default ON, ~2.5ms/frame.
+    * zombie/core/PerformanceSettings.class -- adds a Lua-tunable "numberZombiesBlended" so Tempo
+                                             can lower how many distant zombies use the expensive
+                                             animation-blend path in dense hordes. Default = vanilla
+                                             (no change) until you lower it ("Smooth animation blending
+                                             limit" in Options > Mods > Tempo, or the config file).
+    * zombie/iso/IsoWorld.class            -- (v1.2) "Full 3D zombie limit": caps how many on-screen
+                                             zombies get full 3D models; the least relevant past the
+                                             cap draw as sprites (still visible, still attack). Default
+                                             510 = vanilla (no change) until you lower it in Options.
+
+BUILD COMPATIBILITY (IMPORTANT -- version-locked)
+  ONLY select the folder that matches your EXACT build of B42, these files are compiled for that specific version of Project Zomboid.
+  After ANY game update, REMOVE them (see UNINSTALL) until Tempo ships a folder
+  matching your new build. If the build doesn't match, Tempo prints a
+  console warning AND disables the patch features rather than run stale engine
+  code -- but a big game update can make an old .class crash the game on world
+  load before Tempo can react, so REMOVING the files after an update is the rule.
+
+INSTALL  (use the folder matching your game version)
+  Copy the 'zombie' folder from:
+      manual_installation/42.21.0/zombie
+  into your Project Zomboid install root (Steam > right-click PZ > Manage > Browse local files):
+      <Steam>/steamapps/common/ProjectZomboid/
+  Files land at:
+      <Steam>/.../ProjectZomboid/zombie/iso/IsoChunkMap.class
+      <Steam>/.../ProjectZomboid/zombie/core/PerformanceSettings.class
+      <Steam>/.../ProjectZomboid/zombie/iso/IsoWorld.class
+  (PZ launches with the install root on the classpath BEFORE projectzomboid.jar, so loose
+   classes here shadow the stock ones. Same mechanism car-physics mods use.)
+
+TUNE / TOGGLE  (Workshop_mod_ID/42/media/lua/shared/Tempo_Config.lua -- or in-game: Options > Mods > Tempo)
+      chunkBudget.budgetMs        = 2.5   -- lower = smoother traversal, more chunk pop-in
+      chunkBudget.enabled         = true
+      renderTune.numberZombiesBlended = 10  -- lower (8-10) = less anim-blend CPU and less stuttering near large
+                                            -- groups; distant zombies blend poses less smoothly (Vanilla is 20)
+      renderTune.numberZombies3D  = 510   -- (v1.2) full-3D zombie limit; lower (200-300; never below 300 with Bandits2
+                                            -- loaded, see HOW_TO_CONFIGURE.txt) = big CPU+GPU relief in
+                                            -- hordes, zombies past the cap draw as sprites. Also in Options > Mods > Tempo.
+      renderTune.lightingFps      = 0     -- pure-Lua lighting-thread rate (0 = leave alone)
+
+DEDICATED SERVER
+  Not needed on the server -- all three patches are client-only in code; the server keeps vanilla behavior.
+
+UNINSTALL  (fully reversible)
+  1. Delete the loose files you copied:
+       <Steam>/.../ProjectZomboid/zombie/iso/IsoChunkMap.class
+       <Steam>/.../ProjectZomboid/zombie/core/PerformanceSettings.class
+       <Steam>/.../ProjectZomboid/zombie/iso/IsoWorld.class
+  2. Steam > right-click Project Zomboid > Properties > Installed Files >
+     "Verify integrity of game files" Just to be safe.

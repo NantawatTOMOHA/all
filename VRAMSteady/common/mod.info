@@ -1,0 +1,12 @@
+name=VRAM Steady
+id=VRAMSteady
+poster=poster.png
+icon=icon.png
+description=Stops video memory from slowly filling up and then hitching. Stock B42 re-creates a GPU buffer for every VBORenderer batch (tens of thousands per second); the driver frees those only in bulk. VRAM Steady uploads the same data into reused fixed-size buffers. No gameplay change, client side, needs ZombieBuddy.
+modversion=1.2.0
+versionMin=42.0
+require=\ZombieBuddy
+loadModAfter=\ZombieBuddy
+javaJarFile=media/java/client/VRAMSteady.jar
+javaPkgName=vramsteady
+ZBVersionMin=2.3.0

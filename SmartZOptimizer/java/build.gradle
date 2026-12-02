@@ -1,0 +1,58 @@
+plugins { id 'java' }
+
+def ZVersion = findProperty('ZVersion')
+if (!ZVersion) throw new GradleException("ZVersion must be set: -PZVersion=42.20")
+
+// Project Zomboid install dir — edit if your Steam library is elsewhere
+def os = System.getProperty("os.name").toLowerCase()
+def GAME_DIR = os.contains("win")
+    ? "C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid"
+    : os.contains("mac")
+        ? "${System.getProperty('user.home')}/Library/Application Support/Steam/steamapps/common/ProjectZomboid/Project Zomboid.app/Contents/Java"
+        : "${System.getProperty('user.home')}/.steam/steam/steamapps/common/ProjectZomboid"
+
+repositories { mavenCentral() }
+
+dependencies {
+    compileOnly files("${GAME_DIR}/ZombieBuddy.jar")
+    compileOnly files("${GAME_DIR}/projectzomboid.jar")
+    implementation 'org.lwjgl:lwjgl:3.3.4'
+    implementation 'org.lwjgl:lwjgl-opencl:3.3.4'
+    runtimeOnly    'org.lwjgl:lwjgl:3.3.4:natives-windows'
+    runtimeOnly    'org.lwjgl:lwjgl:3.3.4:natives-linux'
+    runtimeOnly    'org.lwjgl:lwjgl:3.3.4:natives-macos'
+}
+
+sourceSets {
+    main {
+        java      { srcDirs = ['src'] }
+        resources { srcDirs = ['resources'] }
+    }
+}
+
+compileJava {
+    sourceCompatibility = 25
+    targetCompatibility = 25
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    archiveBaseName.set("SmartZOptimizer")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+}
+
+task deploy(dependsOn: jar) {
+    doLast {
+        def dest = file("../${ZVersion}/media/java/client/libs")
+        dest.mkdirs()
+        copy {
+            from jar.archiveFile
+            into dest
+            rename { "SmartZOptimizer.jar" }
+        }
+        println "[SmartZOptimizer] Deployed."
+    }
+}
+
+build.finalizedBy deploy

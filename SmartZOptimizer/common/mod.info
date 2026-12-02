@@ -1,0 +1,11 @@
+name=Smart Z Optimizer
+id=SmartZOptimizer
+description=Performance optimization for Project Zomboid B42. Weather particle reduction, optional OpenCL GPU-accelerated weather noise, and dead body container exclusion from craft/build scanning.
+
+poster=poster.png
+icon=icon.png
+versionMin=42.16
+require=\ZombieBuddy
+javaJarFile=media/java/client/libs/SmartZOptimizer.jar
+javaPkgName=smartzoptimizer.szo
+ZBVersionMin=2.1.0

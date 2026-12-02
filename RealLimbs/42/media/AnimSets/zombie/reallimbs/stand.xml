@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>rl_stand</m_Name>
+	<m_AnimName>Zombie_Idle</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_SpeedScale>rlSpeed</m_SpeedScale>
+	<m_Conditions>
+		<m_Name>rlClip</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>stand</m_Value>
+	</m_Conditions>
+</animNode>
+

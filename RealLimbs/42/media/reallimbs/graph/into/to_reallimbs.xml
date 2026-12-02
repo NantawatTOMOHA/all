@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<transition>
+	<transitionTo>reallimbs</transitionTo>
+	<conditionPriority>100</conditionPriority>
+	<conditions>
+		<isTrue>rlActive</isTrue>
+		<isFalse>rlFall</isFalse>
+	</conditions>
+</transition>
+

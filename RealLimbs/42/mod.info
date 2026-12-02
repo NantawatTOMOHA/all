@@ -1,0 +1,14 @@
+name=Project Real Limbs
+id=RealLimbs
+description=Zombies and human NPCs get a real physics body when you hit them. Every bullet and swing lands where it hits and pushes the way it travels; heavy hits make them stagger and step to catch themselves; walls, fences, stairs, cars and other zombies get in the way; they fall, slide, lie hurt and get back up with their own body. No hit animations, no damage changes. Works with Project A-Life, Bandits and Viewpoint. Requires ZombieBuddy. Single player and multiplayer (new: every player needs it and ZombieBuddy). Includes the Real Limbs Sandbox (Challenges).
+modversion=0.5.0
+versionMin=42.21
+require=\ZombieBuddy
+loadModAfter=Viewpoint
+ZBVersionMin=2.3.0
+javaJarFile=media/java/RealLimbs.jar
+javaPkgName=reallimbs
+author=deewindler
+url=https://steamcommunity.com/profiles/76561198617446036/
+poster=poster.png
+icon=icon.png
