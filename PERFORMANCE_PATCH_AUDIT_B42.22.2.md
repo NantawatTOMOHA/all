@@ -104,7 +104,7 @@ Measured examples from this same capture:
 
 ### Source coverage gaps
 
-The `all` repository root currently contains source folders for ProjectALifeJimmy, BulkPallets, Railroader, KnoxInventoryBeta, and TIYLFullClothingUIFix, but it does not contain source folders for A-Qo-Life, WaterRestoration, Bridge, or TilterWreck. Those measured hotspots cannot be patched safely from this repository snapshot; their exact B42.22.2 source trees are required.
+The 219-mod startup list in the 2026-12-02 DebugLog includes WaterRestoration, Bridge, and TilterWreck, but the `all` repository root does not contain their source folders, so their per-square handlers cannot be patched safely from this snapshot. `A-Qo-Life/PublicMapServer.lua` appears in one stutter attribution, but `A-Qo-Life` is absent from the 219-mod startup list and its file is absent from the repository tree; treat that attribution as stale/mismatched or otherwise unconfirmed until it is correlated with the exact capture.
 
 ### ALifeChatPlus companion patch
 
