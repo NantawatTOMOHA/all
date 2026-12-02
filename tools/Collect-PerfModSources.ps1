@@ -8,7 +8,9 @@ $ErrorActionPreference = "Stop"
 
 $targets = @(
     @{ WorkshopId = "3818894167"; ModId = "WaterRestoration" },
-    @{ WorkshopId = "3831085225"; ModId = "TilterWreck" }
+    @{ WorkshopId = "3831085225"; ModId = "TilterWreck" },
+    @{ WorkshopId = "3800989007"; ModId = "Bridge" },
+    @{ WorkshopId = "AUTO"; ModId = "LifestyleHobbies" }
 )
 
 if (-not (Test-Path -LiteralPath $SteamWorkshopRoot -PathType Container)) {
@@ -23,12 +25,15 @@ $manifest.Add("Workshop root: $SteamWorkshopRoot")
 $manifest.Add("")
 
 foreach ($item in $targets) {
-    $itemRoot = Join-Path $SteamWorkshopRoot $item.WorkshopId
+    $itemRoot = if ($item.WorkshopId -eq "AUTO") { $SteamWorkshopRoot } else { Join-Path $SteamWorkshopRoot $item.WorkshopId }
     if (-not (Test-Path -LiteralPath $itemRoot -PathType Container)) {
         $manifest.Add("MISSING WORKSHOP ITEM: $($item.ModId) ($($item.WorkshopId))")
         continue
     }
 
+    if ($item.WorkshopId -eq "AUTO") {
+        $manifest.Add("AUTO DISCOVERY: searching all Workshop items for $($item.ModId)")
+    }
     $modRoot = Get-ChildItem -LiteralPath $itemRoot -Directory -Recurse -ErrorAction SilentlyContinue |
         Where-Object {
             $_.Name -eq $item.ModId -and (
