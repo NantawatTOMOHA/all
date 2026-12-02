@@ -1,0 +1,11 @@
+name=EFZ: dedicated server module
+id=EscapeFromZomboidFirearmsServer
+author=Manul
+require=EscapeFromZomboidFirearms,ZombieBuddy
+loadModAfter=EscapeFromZomboidFirearms,ZombieBuddy
+javaJarFile=media/java/EscapeFromZomboidFirearms-Server.jar
+javaPkgName=pz.escapefromzomboidfirearms.server
+ZBVersionMin=2.3.4
+versionMin=42.22
+modversion=1.2.4.2
+description=Optional dedicated server part of Escape From Zomboid Firearms: with the sandbox option "Server ballistics" set to Live, the server flies Tarkov rounds (ballistics, penetration, wounds) of Viewpoint first-person shooters and applies their hits through PZ for every client; otherwise every shot stays PZ's own. Also exact smoke-grenade vision. Loads on both sides and is inert outside a dedicated server. Enable together with the main weapon pack on the server.
