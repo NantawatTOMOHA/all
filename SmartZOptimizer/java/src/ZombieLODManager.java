@@ -38,13 +38,12 @@ public class ZombieLODManager implements AutoCloseable {
         // for non-running zombies while they are calculating a path to a target.
         // Keep WalkToward, sprinting, sound-attracted, and lunge/combat updates full-rate.
         if (z.target != null) {
-            State targetState = z.getCurrentState();
             if (SmartZOptimizer.g_ActiveChaseLOD
                     && z.soundAttract <= 0f
                     && z.soundAttractTimeout <= 0f
                     && !z.running
                     && z.lungeTimer <= 0f
-                    && targetState == S_PATHFIND) {
+                    && z.getCurrentState() == S_PATHFIND) {
                 // Stagger per instance so a whole horde does not update on the same frame.
                 boolean chaseSkip = (Math.floorMod(frameCounter + System.identityHashCode(z), 4) == 0);
                 if (chaseSkip) INSTANCE._skipped++;
