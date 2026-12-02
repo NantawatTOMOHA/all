@@ -199,7 +199,7 @@ The Settlers `baseTick` runs on a 30-second interval and its 56 ms maximum may b
 
 
 
-## Follow-up scheduling review — 2026-12-02 19:xx
+## Follow-up scheduling review — 2026-12-02 19:01
 
 A second pass over the new resident schedulers found two avoidable repeated operations introduced by splitting the ten-minute work into per-base calls:
 
