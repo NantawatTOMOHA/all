@@ -854,7 +854,7 @@ function R.syncNames()
         end
     end
     local Ms = R.missions
-    for _, base in pairs(B().data().bases) do
+    for _, base in pairs(bases) do
         for _, a in ipairs(Ms and type(Ms.awayRecords) == "function" and Ms.awayRecords(base.id) or {}) do
             if J.nameDiverged(a) and Ms.patchSnapshot(a.uid, function(memory) syncOne({ memory = memory }) end) == true then changed = changed + 1 end
         end
@@ -3135,6 +3135,7 @@ end
 
 function R.tick(hours)
     local nowMs = J.nowMs()
+    local bases = B().data().bases
     do
         local okOwn, errOwn = pcall(R.repairOwn)
         if not okOwn then J.log("residents: putting own people right failed: " .. tostring(errOwn)) end
@@ -3198,6 +3199,11 @@ function R.tick(hours)
     end
     for baseId in pairs(R.postsDirty) do R.postsDirty[baseId] = nil R.reassign(baseId) end
     R.applyPending(nowMs)
+    -- Build the pending-base membership once; the previous per-base scan was O(bases * pending residents).
+    local pendingByBase = {}
+    for _, entry in pairs(R.pending) do
+        if type(entry) == "table" and entry.baseId ~= nil then pendingByBase[entry.baseId] = true end
+    end
     local crewDirty = false
     local reg = actors()
     local players = playerPositions()
@@ -3209,8 +3215,7 @@ function R.tick(hours)
             local okCrew, changedCrew = pcall(R.syncCrew, base, residents)
             if okCrew and changedCrew then crewDirty = true end
             if R.syncHeadcount(base, #residents + away) then crewDirty = true end
-            local pending = false
-            for _, entry in pairs(R.pending) do if entry.baseId == base.id then pending = true end end
+            local pending = pendingByBase[base.id] == true
             if site == nil or (#residents + away == 0 and not pending) then   -- gone, or nobody left (e.g. a raid)
                 if site ~= nil and type(registry().expire) == "function" then
                     pcall(registry().expire, site.id, site.revision, hours, "jimmy_empty")
