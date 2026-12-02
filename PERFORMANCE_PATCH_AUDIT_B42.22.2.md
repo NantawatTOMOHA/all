@@ -80,3 +80,33 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 5. Compare frame-time percentiles and the same profiler counters, not just average FPS.
 
 Do not merge this branch or install its Java code until the runtime checks pass.
+
+
+## New evidence and resident-work scheduling — 2026-12-02 05:29 capture
+
+The newer `sutter_log/log_00` capture changes the investigation scope. It contains major menu / character-creation / world-load stalls, recurring Lua work, and GC / engine-only pauses. It does **not** reproduce the 1,000–3,000 zombie horde case: the DebugLog reports zero zombies at 05:33:50 and four at 05:34:14.
+
+Measured examples from this same capture:
+
+- 05:30:23: 2,025.7 ms frame; Lua 2,023.9 ms. Vanilla `MainScreen.lua:1667` 1,628.9 ms; Knox `KnoxMenuScene.lua:3278` 311.3 ms; EscapeFromZomboidFirearms 44.3 ms.
+- 05:30:24: 556.3 ms frame; `TIYLFullClothingUIFix.lua:3284` 492.9 ms.
+- 05:32:11: 6,570.3 ms frame; Lua 3,090.3 ms, engine 3,480.0 ms. A-Qo-Life `PublicMapServer.lua:3` 1,321.1 ms; vanilla WorldGen attachments 669.1 ms; ProjectALife runtime module load 162.9 ms.
+- 05:34:14: 16,573.6 ms frame; Lua 10,692.5 ms, engine 5,881.0 ms. ProjectALife server bootstrap startup 3,215.3 ms; ALifeHandlers runner 634.3 ms / 24,038 calls; WaterRestoration 578.5 ms / 24,037 calls; BulkPallets 521.0 ms / 24,037 calls; Railroader 404.8 ms / 24,037 calls. The matching callback counts strongly suggest high-volume event fan-out during load, but the exact event still needs attribution.
+- 05:34:20: 1,254.8 ms frame; Lua 947.7 ms. ProjectALifeJimmy Residents Adopt 162.1 ms, Manage 94.7 ms, Stores 92.1 ms, Residents Server 69.7 ms, and ALifeCampKit 62.5 ms.
+- The collector also reports GC readings up to approximately 1.76 s and engine-only stalls above 1.6 s. Lua mod changes cannot guarantee removal of engine / JVM / GPU / driver pauses.
+
+### ProjectALifeJimmy source changes added to this branch
+
+- Residents Adopt: the legacy profile rebuild scan now runs every five game minutes rather than every game minute. New adoptions still create their profile copy through the normal adoption path; the repair scan is maintenance work.
+- Residents Manage: its per-base ten-minute work is scheduled over successive game minutes. Each base retains a ten-game-minute cadence; the work is no longer executed for every base in one callback.
+- Residents Stores: the per-base stores / quarters pass is similarly spread over successive game minutes, preserving a ten-game-minute per-base cadence.
+- These are source-level scheduling changes only. They still require tests for recruitment/adoption delay, resident training/jobs/weapons, pantry/supplies, bed assignment, and base UI consistency.
+
+### Source coverage gaps
+
+The `all` repository root currently contains source folders for ProjectALifeJimmy, BulkPallets, Railroader, KnoxInventoryBeta, and TIYLFullClothingUIFix, but it does not contain source folders for A-Qo-Life, WaterRestoration, Bridge, or TilterWreck. Those measured hotspots cannot be patched safely from this repository snapshot; their exact B42.22.2 source trees are required.
+
+### ALifeChatPlus companion patch
+
+A separate draft PR was opened in `NantawatTOMOHA/ALifeChatPlus`: https://github.com/NantawatTOMOHA/ALifeChatPlus/pull/3. It samples ALifeHealth timings (exact call counts, one-in-eight timing samples), makes ALifeFx painter profiling opt-in, avoids per-frame glyph/arrow filter-list allocations, and skips idle RTS overlay lookups. This is not part of the `all` PR diff because ALifeChatPlus is maintained in its own repository.
+
