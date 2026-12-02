@@ -8,14 +8,14 @@ This distribution is **installable and runnable out of the box**, and also conta
 
 | Feature | What it does |
 |---|---|
-| **Zombie LOD** | Skips most per-frame updates on inactive zombies with 60-frame hysteresis. Active zombies (targeting, alerted, moving, lunging, sound-attracted) always tick at full rate. |
+| **Zombie LOD** | Skips most per-frame updates on inactive zombies with 60-frame hysteresis. Active zombies normally tick at full rate. An opt-in experimental Active Chase LOD can stagger at most 1 in 3 updates for targeted, non-alerted, non-running zombies only while in PathFindState or WalkTowardState; alerted, sprinting, sound-attracted, lunging, and other states remain full-rate. |
 | **Weather Particle LOD** | Scales down the number of rain / snow / fog / cloud particles rendered per frame via a user-configurable percentage (50–100%). |
 | **OpenCL Weather Noise (optional)** | Pre-computes `WeatherPeriod` Simplex noise on the GPU to offload the CPU on long weather transitions. Auto-selects the best available platform (NVIDIA GPU preferred, CPU fallback). |
 | **Performance Metrics (optional)** | Prints zombie LOD and particle LOD statistics to the console every 300 frames. |
 
 ## Requirements
 
-- Project Zomboid **B42.20.3 Stable (42 Stable)** (requires Java 25, bundled with the game since 42.13.0)
+- Project Zomboid **B42.20.3 Stable (42 Stable)** is the original packaged-JAR baseline (requires Java 25). The experimental source changes in this repository have NOT been runtime-validated on B42.22.2; do not install the existing JAR or loose engine classes as if they were B42.22.2-compatible.
 - [ZombieBuddy](https://github.com/zed-0xff/ZombieBuddy) **1.7.2 or later** — subscribe on Steam Workshop and complete its one-time setup first
 - For the OpenCL feature: any OpenCL 1.2-capable GPU or CPU runtime (`OpenCLOn12` is intentionally skipped for stability)
 
@@ -42,6 +42,7 @@ This distribution is **installable and runnable out of the box**, and also conta
 | Weather Particle Render % | 100 | 50 halves particle count; 100 disables the reduction |
 | Enable OpenCL Weather Acceleration | Off | GPU weather-noise precomputation. Status is reported in chat ~3 s after game start |
 | Enable Performance Metrics | Off | Console output only. Prints `LOD frame=... lod0=... lod1=...` and, when particle LOD was applied this interval, `ParticleLOD frame=... pct=... rain=before->after snow=... fog=... cloud=...` |
+| Enable Active Chase LOD (experimental) | Off | Staggers only non-alerted, non-running targeted zombies in pathfinding/walk-toward states. Disable immediately if chase response, pathing, or combat behavior changes. Requires a JAR rebuilt from the matching source. |
 
 ## Multiplayer Notes
 
