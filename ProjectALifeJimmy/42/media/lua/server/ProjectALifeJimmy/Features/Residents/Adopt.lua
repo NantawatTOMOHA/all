@@ -384,7 +384,6 @@ end
 -- save is tried again after retryHours of game time, not every minute. hours: the game clock (J.worldHours); lists:
 -- residents by base id (A.tick's, read once). Returns how many were remade.
 function A.rebuild(hours, lists, onlyBase)
-    for uid, copyId in pairs(A.unmarked) do markFrozen(uid, copyId) end
     hours = tonumber(hours) or J.worldHours()
     if A.retryAt ~= nil and hours < A.retryAt then return 0 end
     local c = catalog()
@@ -522,6 +521,8 @@ function A.tick()
     end
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
+    -- Reconcile deferred frozen-copy marks once per minute, not once for every base slice.
+    for uid, copyId in pairs(A.unmarked) do markFrozen(uid, copyId) end
     -- Rebuild is a legacy-profile repair pass. Spread it by base so one minute does not scan
     -- every resident in every base; each base is revisited on a five-game-minute cadence.
     local rebuildBases = {}
