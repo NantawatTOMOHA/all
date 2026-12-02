@@ -563,10 +563,17 @@ end
 -- proposal after each world-hour change can run anyPick for every preset in one tick.
 function Director.warmHolderCache(hours, budget)
     local hour = math.floor(tonumber(hours) or worldHours())
-    if not Director.rotationOn() or (tonumber(Director.settings.chancePercent) or 0) <= 0 then
+    local shouldWarm = Director.rotationOn() and (tonumber(Director.settings.chancePercent) or 0) > 0
+    if not shouldWarm then
+        Director.holderWarmActive = false
         Director.holderWarmHour = hour
         Director.holderWarmReadyHour = hour
         return true
+    end
+    if Director.holderWarmActive ~= true then
+        Director.holderWarmActive = true
+        Director.holderWarmHour = nil
+        Director.holderWarmReadyHour = nil
     end
 
     local list = Presets.list or {}
