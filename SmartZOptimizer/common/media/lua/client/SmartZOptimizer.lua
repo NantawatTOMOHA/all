@@ -25,14 +25,11 @@ options.apply = function(self)
     end
     -- Active chase LOD is experimental and may be absent from older installed JARs.
     -- Isolate it so a missing Java method cannot abort the supported core settings.
-    local chaseSetter = javaRef.setActiveChaseLOD
-    if chaseSetter then
-        local chaseOk, chaseErr = pcall(chaseSetter, self:getOption("ActiveChaseLOD"):getValue())
-        if not chaseOk then
-            print("[SmartZOptimizer] ActiveChaseLOD unavailable: " .. tostring(chaseErr))
-        end
-    else
-        print("[SmartZOptimizer] ActiveChaseLOD is not implemented by the loaded Java build; skipping.")
+    local chaseOk, chaseErr = pcall(function()
+        javaRef.setActiveChaseLOD(self:getOption("ActiveChaseLOD"):getValue())
+    end)
+    if not chaseOk then
+        print("[SmartZOptimizer] ActiveChaseLOD unavailable: " .. tostring(chaseErr))
     end
 
     local ok, err = pcall(function()
