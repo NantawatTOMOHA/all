@@ -45,7 +45,7 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 ### ProjectALifeNPCs
 
 - Current `Runtime.tick` already has a 100 ms interval, budget helpers, subsystem timing, background slots, and slice/governor components.
-- However, the current `server_shells` subsystem loops through the entire `Watchdog.order` on each runtime tick and calls `ShellSimulation.reconcileHealth` for each binding; on a dedicated server it also calls the AI fence. This is a candidate for a bounded/cursor-based review, but changing its cadence without checking the health reconciliation and AI-fence invariants could break NPC health or zombie behavior. No cadence change is included in this patch.
+- The `server_shells` subsystem originally looped through the entire `Watchdog.order` on every runtime tick and called `ShellSimulation.reconcileHealth` for every binding. This branch now moves health reconciliation to a round-robin cursor with a bounded budget (minimum 32, maximum 512, approximately one quarter of the tracked set per tick). At 3,000 tracked shells, one complete health pass takes about 600 ms at the 100 ms runtime interval. The server-side AI-fence update remains at its original full cadence; only the separate health consistency pass is spread across ticks. This still requires runtime tests for damage/health acknowledgement timing.
 - `ALifeOutpostDirector.actorIndex()` builds and caches a full actor index when invalidated. Before altering it, measure index rebuild frequency and identify every invalidation path; do not remove cache invalidation.
 - `ALifeChatPlus/shared/ALifeNPCOverhaul/AA_Tick.lua` already consolidates background handlers into one round-robin hook with a 2 ms budget and a 3-to-12 handler cap. Avoid adding another OnTick fan-out.
 
@@ -60,6 +60,7 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 ## Validation status
 
 - Static source checks: passed for the expected setter, state guards, cadence, and Lua fallback.
+- Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
 - Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
 - Java compilation: NOT run (the repository's README states this package does not include a complete build launcher/dependency setup).
 - Packaged JAR rebuilt: no.
