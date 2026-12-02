@@ -854,7 +854,7 @@ function R.syncNames()
         end
     end
     local Ms = R.missions
-    for _, base in pairs(bases) do
+    for _, base in pairs(B().data().bases) do
         for _, a in ipairs(Ms and type(Ms.awayRecords) == "function" and Ms.awayRecords(base.id) or {}) do
             if J.nameDiverged(a) and Ms.patchSnapshot(a.uid, function(memory) syncOne({ memory = memory }) end) == true then changed = changed + 1 end
         end
