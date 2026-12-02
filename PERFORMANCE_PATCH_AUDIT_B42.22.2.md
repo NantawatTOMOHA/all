@@ -191,7 +191,7 @@ The Settlers `baseTick` runs on a 30-second interval and its 56 ms maximum may b
 
 ### Remaining source gaps / attribution cautions
 
-- WaterRestoration and TilterWreck are in the 219-mod startup list, but their source folders are absent from `all`. `tools/Collect-PerfModSources.ps1` copies their Lua and mod metadata from Workshop folders into a Desktop folder and opens it; it does not modify Workshop files or saves.
+- WaterRestoration and TilterWreck are in the 219-mod startup list, but their source folders are absent from `all`. `tools/Collect-PerfModSources.ps1` copies their Lua and mod metadata from Workshop folders, also collects Bridge (ID 3800989007), and searches all Workshop items for the likely LifestyleHobbies source candidate. It writes a Desktop bundle and does not modify Workshop files or saves.
 - Bridge (Stay With Me, Workshop ID `3800989007`) is active and has an upstream source repository. The rollback-safe local diagnostic-probe patch is documented under `patches/Bridge`.
 - `A-Qo-Life/PublicMapServer.lua` appears in one profiler attribution but is absent from the 219-mod startup list and repository tree; do not treat it as a confirmed active mod until the capture is reconciled.
 - The `ALifeFx.lua:191` whole-session attribution is not yet correlated with a matching `[ALifeFxPerf]` report from the current DebugLog; do not patch it based on that line alone.
