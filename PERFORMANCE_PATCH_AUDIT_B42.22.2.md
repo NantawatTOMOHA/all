@@ -54,11 +54,13 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 1. Add `g_ActiveChaseLOD` and `setActiveChaseLOD(boolean)` to the Java source.
 2. Implement conservative, opt-in, staggered pathing LOD for a narrow subset of targeted zombies.
 3. Isolate the optional Lua setter so a missing method cannot abort core option application.
-4. Update the README to document the experiment and explicitly mark the current packaged JAR as unvalidated for B42.22.2.
+4. Budget A-Life shell health reconciliation with a round-robin cursor while retaining the original server-side AI-fence cadence.
+5. Update the README to document the experiment and explicitly mark the current packaged JAR as unvalidated for B42.22.2.
 
 ## Validation status
 
 - Static source checks: passed for the expected setter, state guards, cadence, and Lua fallback.
+- Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
 - Java compilation: NOT run (the repository's README states this package does not include a complete build launcher/dependency setup).
 - Packaged JAR rebuilt: no.
 - B42.22.2 launch / save-load / AI regression test: no.
