@@ -2295,8 +2295,9 @@ function M.workJobs(base, hours)
 end
 
 -- ---------------------------------------------------------------- tick
-function M.tick(hours)
-    for _, base in pairs(B().data().bases) do
+function M.tick(hours, onlyBase)
+    local bases = onlyBase ~= nil and { onlyBase } or B().data().bases
+    for _, base in pairs(bases) do
         local site = base.siteId and R.site(base) or nil
         if site then
             M.tickTraining(base, hours)
@@ -2324,11 +2325,38 @@ if Events ~= nil and Events.EveryOneMinute then
     end)
 end
 
-if Events ~= nil and Events.EveryTenMinutes then
-    Events.EveryTenMinutes.Add(function()
+-- Process due bases over successive game minutes instead of running every base's full management
+-- pass in one EveryTenMinutes callback. Each base still receives one pass per ten game minutes.
+M.tickSchedule = M.tickSchedule or { last = {}, cursor = 0 }
+M.tickSchedule.last = M.tickSchedule.last or {}
+if Events ~= nil and Events.EveryOneMinute then
+    Events.EveryOneMinute.Add(function()
         if not J.enabled("residents") or not J.isAuthority() then return end
-        local ok, err = pcall(M.tick, J.worldHours())
-        if not ok then J.log("residents management failed: " .. tostring(err)) end
+        local bases = {}
+        for _, base in pairs(B().data().bases) do
+            if base.siteId ~= nil then bases[#bases + 1] = base end
+        end
+        table.sort(bases, function(a, b) return tostring(a.id) < tostring(b.id) end)
+        local count = #bases
+        if count == 0 then M.tickSchedule.cursor = 0; return end
+        local hours = J.worldHours()
+        local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
+        local budget = math.max(1, math.ceil(count / 10))
+        local start = (M.tickSchedule.cursor % count) + 1
+        local done = 0
+        for offset = 0, count - 1 do
+            local index = (start + offset - 1) % count + 1
+            local base = bases[index]
+            local last = M.tickSchedule.last[base.id]
+            if last == nil or minute - last >= 10 then
+                local ok, err = pcall(M.tick, hours, base)
+                if ok then M.tickSchedule.last[base.id] = minute
+                else J.log("residents management failed at " .. tostring(base.id) .. ": " .. tostring(err)) end
+                M.tickSchedule.cursor = index
+                done = done + 1
+                if done >= budget then break end
+            end
+        end
     end)
 end
 
