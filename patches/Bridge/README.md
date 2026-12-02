@@ -30,9 +30,9 @@ Run PowerShell from the repository root. Pass the **Bridge mod root folder**, no
 ```powershell
 $bridge = "D:\steam\steamapps\workshop\content\108600\3800989007\mods\Bridge"
 
-.`patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Status
-.`patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Apply
-.`patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Status
+.\patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Status
+.\patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Apply
+.\patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Status
 ```
 
 If Steam uses a different library folder, change `$bridge` to the actual Workshop path. The script refuses to modify the file unless both expected source blocks match exactly.
@@ -40,7 +40,7 @@ If Steam uses a different library folder, change `$bridge` to the actual Worksho
 ## Rollback
 
 ```powershell
-.`patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Rollback
+.\patches\Bridge\Apply-BridgeProbePatch.ps1 -ModPath $bridge -Action Rollback
 ```
 
 The original file is saved beside `BridgeMain.lua` as `BridgeMain.lua.pre-stutterpatch.bak`. Rollback restores that exact backup and leaves it in place.
