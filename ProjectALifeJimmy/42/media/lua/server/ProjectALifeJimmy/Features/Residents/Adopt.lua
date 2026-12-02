@@ -18,7 +18,7 @@ local J = ProjectALifeJimmy
 local R = J.Residents
 local Armory = J.ArmoryService
 
-local A = { perTick = 4, retryHours = 6, metrics = { factions = 0, profiles = 0, frozen = 0, adopted = 0, restored = 0, rebuilt = 0, refused = 0,
+local A = { perTick = 4, retryHours = 6, rebuildEveryMinutes = 5, metrics = { factions = 0, profiles = 0, frozen = 0, adopted = 0, restored = 0, rebuilt = 0, refused = 0,
     unweighted = 0 } }
 R.adoption = A
 A.checked = A.checked or {}   -- uid -> true: seen by this session's rebuild pass
@@ -510,18 +510,26 @@ end
 -- Each base's residents are listed once for both; one to adopt is read again first (the rebuild may have noted a
 -- frozen copy on them since, and A-Life's update makes a new record: the listed one's revision is stale).
 function A.tick()
+    local hours = J.worldHours()
+    local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
+    local bases = J.BaseAreas.data().bases
     local lists = {}
-    for _, base in pairs(J.BaseAreas.data().bases) do
+    for _, base in pairs(bases) do
         if base.siteId ~= nil then lists[base.id] = R.residents(base.id) end
     end
-    local okUnweight, errUnweight = pcall(A.unweight, J.worldHours())
+    local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
-    local okRebuild, err = pcall(A.rebuild, J.worldHours(), lists)
-    if not okRebuild then J.log("residents: rebuilding profile copies failed: " .. tostring(err)) end
+    -- Rebuild is a legacy-profile repair pass. It scans every resident, but new adoptions already
+    -- create their profile copy in A.adopt; run the repair scan every five game minutes, not every minute.
+    if A.rebuildAtMinute == nil or minute >= A.rebuildAtMinute then
+        A.rebuildAtMinute = minute + A.rebuildEveryMinutes
+        local okRebuild, err = pcall(A.rebuild, hours, lists)
+        if not okRebuild then J.log("residents: rebuilding profile copies failed: " .. tostring(err)) end
+    end
     if J.opt("Residents_JoinFaction", true) ~= true then return 0 end
     local actors = ProjectALife and ProjectALife.ActorRegistry
     local n = 0
-    for _, base in pairs(J.BaseAreas.data().bases) do
+    for _, base in pairs(bases) do
         if base.siteId ~= nil then
             local factionId = A.factionOf(base)
             for _, listed in ipairs(lists[base.id] or {}) do
