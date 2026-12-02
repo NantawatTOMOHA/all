@@ -2465,7 +2465,14 @@ function Perception.findThreat(actor, shell, mode)
         threat, flat, kind = focus.pick(Perception.findThreatCounted, actor, shell, mode)
     end
     if scope ~= nil then Perception.findKeep(scope, threat, flat, kind, findsBefore) end
-    Perception.noteProfile("threat:find", began ~= nil and getTimestampMs() - began or 0)
+    local elapsed = began ~= nil and getTimestampMs() - began or 0
+    Perception.noteProfile("threat:find", elapsed)
+    if elapsed >= 16 then
+        local runtime = ProjectALife.Runtime
+        if runtime ~= nil and type(runtime.noteDetail) == "function" then
+            runtime.noteDetail("decisions:threatFind", elapsed)
+        end
+    end
     return threat, flat, kind
 end
 
