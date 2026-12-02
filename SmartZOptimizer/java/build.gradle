@@ -1,7 +1,7 @@
 plugins { id 'java' }
 
 def ZVersion = findProperty('ZVersion')
-if (!ZVersion) throw new GradleException("ZVersion must be set: -PZVersion=42.20")
+if (!ZVersion) throw new GradleException("ZVersion must be set: -PZVersion=42")
 
 // Project Zomboid install dir — edit if your Steam library is elsewhere
 def os = System.getProperty("os.name").toLowerCase()
