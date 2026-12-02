@@ -242,3 +242,16 @@ The threat scan already limits retained zombie candidates to 48, but its old cap
 The same hot path now reuses a per-snapshot `cellOrderBuffer` for the spatial-index result array. `findThreat` consumes that array synchronously, so the next NPC scan can clear and refill it rather than allocating another dense index list. The buffer is cleared before fallback returns, and the snapshot object is reused across its 200 ms cache window. This is intended to reduce transient Lua table allocation/GC pressure; it does not reduce the full snapshot build or candidate-distance checks.
 
 Static randomized check: the heap selection logic matched a full sort's nearest-48 result across 900 randomized cases with candidate counts from 0 to 3,000. This validates the selection algorithm in isolation only; it is not a Lua-runtime or in-game benchmark. The next B42.22.2 test must include dense groups, equal-distance candidates, target switching, LOS/cover, and 1,000–3,000 total zombies.
+
+
+## 2026-12-02 follow-up: remaining dense-horde scan cost (not yet patched)
+
+A deeper call-path review confirms an important limit of the current heap change:
+
+- `Perception.snapshotFor(now)` rebuilds its shared Java zombie-list snapshot when the 200 ms cache expires. That pass still calls `getX/getY/getZ` for every loaded zombie.
+- Each actor that calls `Perception.findThreat` still walks the snapshot bodies to identify its nearest candidate set. The max-heap reduces shortlist maintenance from O(N × 48) to O(N log 48), but it does not remove the O(N) candidate-distance pass per actor.
+- The spatial cell index is built lazily after repeated scans within a snapshot window. In a tightly packed horde, the current coverage heuristic can intentionally fall back to the full body list because the query covers more than half the snapshot.
+- Therefore the current source patch is a real algorithmic improvement, but it is not yet evidence that 1,000–3,000 zombies can be handled without movement stutter. The next high-value change must be based on a horde capture that records active actor count, `snapshotBuilds`, `decisions:threatFind` slow details, and frame-correlated stalls. Do not lower snapshot freshness or candidate limits blindly: either can delay threat acquisition or alter target selection.
+- The companion ALifeChatPlus ambient-horde path now reuses the same 200 ms snapshot, avoiding a duplicate full Java zombie-list pass. The registry iterator was also checked: `ActorRegistry.each` stops only when a callback returns `true`; the distance-prefilter callback's `return false` continues iteration and does not truncate the scan.
+
+This is a source-review finding, not a new runtime fix. It is deliberately recorded as an unresolved blocker rather than claiming the horde target is already solved.
