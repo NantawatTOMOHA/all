@@ -110,3 +110,19 @@ The `all` repository root currently contains source folders for ProjectALifeJimm
 
 A separate draft PR was opened in `NantawatTOMOHA/ALifeChatPlus`: https://github.com/NantawatTOMOHA/ALifeChatPlus/pull/3. It samples ALifeHealth timings (exact call counts, one-in-eight timing samples), makes ALifeFx painter profiling opt-in, avoids per-frame glyph/arrow filter-list allocations, and skips idle RTS overlay lookups. This is not part of the `all` PR diff because ALifeChatPlus is maintained in its own repository.
 
+
+
+### LoadGridsquare fan-out: BulkPallets
+
+The matching 24,037–24,038 call counts are consistent with the initial `LoadGridsquare` stream, not 24,000 per-frame zombie updates. The checked-in BulkPallets server source registers directly on `Events.LoadGridsquare`; Railroader's EventGate also registers one `LoadGridsquare` dispatcher. The same startup window logs ZombieBuddy patching `zombie.LoadGridsquarePerformanceWorkaround.LoadGridsquare`.
+
+BulkPallets' per-square callback previously allocated a barrel list on every square, fetched ModData repeatedly through `getState` / `isLegacy`, and called orphan cleanup on every square whenever loose-barrel support was enabled. The branch now:
+- returns immediately for an empty square;
+- reads each object's ModData once where needed;
+- lazily allocates the barrel list only when a loose barrel is found;
+- reuses the open-drum classification;
+- runs orphan cleanup only when a barrel or loose-barrel companion exists;
+- preserves pallet, current-format, and legacy initialization.
+
+This reduces the Lua and allocation cost of world-square streaming. It cannot remove the engine's cost of loading the squares themselves, and the full initial world-load hitch still requires measurement.
+
