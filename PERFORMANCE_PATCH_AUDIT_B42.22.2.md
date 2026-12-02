@@ -228,3 +228,8 @@ A source pass on several other top-ranked profiler rows separated menu/UI stalls
 - PRPGE_PlayerCard render averages about 1.84 ms per call with a 4.8 ms worst in this capture. Its render path includes danger-state lookup, text/layout and multiple draw operations. No throttling was added without sub-operation evidence because that could delay danger alerts or HUD state.
 
 These rows remain in the audit, but are not being misrepresented as proven causes of the movement stutter. The horde benchmark and frame-correlated trace remain the deciding evidence.
+
+
+## Residents server tick — 2026-12-02 follow-up
+
+The 05:29 profiler also recorded ProjectALifeJimmy Residents Server tick at 69.7 ms worst (81 calls, 676.2 ms total). Source review found an O(number of bases × number of pending residents) membership scan: every base walked the full R.pending table just to determine whether that base had a pending resident. The branch now builds a pendingByBase membership set once after applying pending work and uses O(1) lookups in the base loop; it also reuses one base-list snapshot across both phases of R.tick. This is a semantics-preserving lookup reduction under the existing per-tick order, but still requires resident movement, pending assignment, and base-expiry regression tests. The rest of the resident per-record tick remains intact; no per-base cadence was reduced here.
