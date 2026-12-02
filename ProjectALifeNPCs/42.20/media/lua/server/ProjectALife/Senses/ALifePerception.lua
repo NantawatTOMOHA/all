@@ -1819,8 +1819,11 @@ function Perception.findThreat(actor, shell, mode)
                     if not Perception.zombieIgnored(actor.uid, shell, candidate, distance, ignoreNow)
                             and not (kind == "zombie" and Perception.quietRefuses(actor, shell, candidate))
                             and sightChecks < Perception.maximumSightChecks then
+                        -- Count attempted LOS queries, not only successful visibility. If every
+                        -- candidate is behind cover, counting successes leaves the raycast budget open
+                        -- and can test the entire shortlist in one NPC decision.
                         seeable = visible(shell, candidate, Perception.zombieSightReserve)
-                        if seeable then sightChecks = sightChecks + 1 end
+                        sightChecks = sightChecks + 1
                     end
                     if seeable then
                         consider(candidate, kind, distance)
