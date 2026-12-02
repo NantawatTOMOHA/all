@@ -207,3 +207,8 @@ A second pass over the new resident schedulers found two avoidable repeated oper
 - Residents Adopt's A.rebuild walked every deferred A.unmarked entry on each per-base slice. That reconciliation now runs once in A.tick before the scheduled base slices, avoiding repeated full scans of the same deferred-mark table in one minute.
 
 These are source-level redundant-work reductions. They do not change the ten-minute per-base cadence, and still require runtime tests for player-presence/quarters behavior and resident profile persistence.
+
+
+## TIYL character-creation diagnostic overhead — 2026-12-02
+
+The profiler attributes a 492.9 ms worst call to TIYLFullClothingUIFix during Character Creation. Source inspection found temporary Probe2 instrumentation still active by default: multiple update/prerender helpers and the physique-control path read the engine clock and update timing buckets on every relevant UI pass. The branch now makes Probe2 opt-in and bypasses the timing reads/bucket writes when disabled. Clothing/wardrobe logic remains active. This specifically removes diagnostic overhead; the underlying Character Creation layout work still requires a separate profile with Probe2 enabled on demand and UI regression testing.
