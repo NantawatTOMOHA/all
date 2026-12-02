@@ -126,3 +126,17 @@ BulkPallets' per-square callback previously allocated a barrel list on every squ
 
 This reduces the Lua and allocation cost of world-square streaming. It cannot remove the engine's cost of loading the squares themselves, and the full initial world-load hitch still requires measurement.
 
+
+
+### ProjectRPGExpanded PDA render / docking path
+
+The earlier profiler totals recorded `ProjectRPGExpanded/PRPGE_PDA.lua:1565` at 15,679.2 ms over 1,784 calls, with a 104.1 ms worst call. This is a PDA UI path, not zombie AI. Source review found a duplicated `PRPGE_PDAAccess` lookup in `D.Chassis` and a `D.DockTick` routine that rebuilt its active/seen tables, queried UIManager, checked every docked module, and sorted the active list every render tick.
+
+The branch now:
+- resolves the optional PDA access module at most once every five seconds instead of performing the duplicate lookup on every render;
+- refreshes docked-window discovery / UIManager membership at most four times per second;
+- keeps window positioning and transition updates on every frame;
+- forces an immediate dock refresh after the user presses BACK and clears the cached list on undock.
+
+This is a targeted reduction for PDA-open UI overhead. It still needs regression testing with every dockable PDA page, closing pages through their own close buttons, BACK, opening/closing the PDA, and screen resize. It is not evidence of a horde fix.
+
