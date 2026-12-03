@@ -68,6 +68,12 @@ jobs:
       - name: Build SmartZOptimizer JAR against B42 runtime JARs
         working-directory: SmartZOptimizer/java
         run: gradle --no-daemon clean jar -PZVersion=42 -PGameDir=${{ github.workspace }}/java_runtime
+      - name: Verify packaged JAR and print SHA-256
+        working-directory: SmartZOptimizer/java
+        run: |
+          jar tf build/libs/SmartZOptimizer.jar | grep -Fx 'smartzoptimizer/szo/SmartZOptimizer.class'
+          javap -verbose -classpath build/libs/SmartZOptimizer.jar smartzoptimizer.szo.SmartZOptimizer | grep -F 'major version: 69'
+          sha256sum build/libs/SmartZOptimizer.jar
       - name: Upload compiled SmartZOptimizer JAR
         uses: actions/upload-artifact@v4
         with:
