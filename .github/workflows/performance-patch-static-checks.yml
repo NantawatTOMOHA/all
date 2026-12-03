@@ -52,6 +52,10 @@ jobs:
           git checkout origin/main -- java_runtime
           test -s java_runtime/projectzomboid.jar
           test -s java_runtime/ZombieBuddy.jar
+      - name: Verify exact B42.22.2 runtime revision
+        run: |
+          javap -classpath java_runtime/projectzomboid.jar -constants zombie.GitVersion | grep -F '3d39148846'
+          javap -classpath java_runtime/projectzomboid.jar -verbose zombie.GitVersion | grep -F 'major version: 69'
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
