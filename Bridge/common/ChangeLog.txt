@@ -1,0 +1,483 @@
+[ ALERT_CONFIG ]
+link1 = Workshop = https://steamcommunity.com/sharedfiles/filedetails/?id=3800989007,
+
+[ ------ ]
+
+[ v0.3.9.5 ]
+Fighting
+- Tell her how to fight: Cover me, Clear around us or Go after them.
+- She goes around fences and doors to reach a zombie instead of running into them, and gives up on one she can't reach.
+- Weapons that hit several zombies hit several for her too. She finishes off zombies on the ground faster, the spear hits twice, and her hits can crit.
+- Aim through her and she steps out of your line of fire.
+- New lines in a fight.
+- Combat Text shows her hits.
+
+Her window
+- Appearance: body, skin, hair, hair color and make-up.
+- Save her looks and switch between them. They carry over to other worlds and servers.
+- With Spongie's Character Customisation: faces, skin details and muscle tone.
+- A bar shows how close you are.
+
+Following
+- Stay: closer or farther.
+
+Multiplayer
+- Several companions can fight the same zombie.
+
+Compatibility
+- Advanced Trajectory and its B42 fix: your bullets and explosions don't hurt her.
+- Better Containers, Tripping Zombies, Mod Update and Alert System.
+
+Fixes
+- She doesn't trample your crops.
+- She no longer climbs over a railing into a drop.
+
+Spanish translation by Layaya003, Italian by Nycotex.
+[ ------ ]
+
+[ v0.4.0 ]
+Hurricane Lantern.
+
+Him
+- Choose her or him. He has his own lines.
+
+Work
+- Clean up, cut down trees, and clear vines off walls.
+
+Light
+- A flashlight: off, auto, or on while following.
+
+Fighting
+- Back me up, and Stay behind me.
+- Optional stamina bar over their head, off by default.
+
+In the car
+- Talks about the road, the weather, and you.
+
+Skills
+- A Skills tab: melee weapons, maintenance, strength and fitness.
+
+Compatibility
+- Project A-Life no longer takes their weapon or treats them as a zombie.
+- Project Survivors leaves them alone.
+- Arcadia RV Interior doesn't remove them inside the RV.
+- RPG Inventory still sees their bag nearby.
+- Sleeping works with Immersive Tents.
+
+Settings
+- Romance can be turned off. Off by default when you are the same sex.
+
+Fixes
+- Handing something to a crate, a body or a car trunk no longer parks it in your inventory first.
+- Overhead lines stay on your companion, not on another zombie in the same clothes.
+
+[ ------ ]
+
+[ v0.4.1 ]
+New Features:
+- Rin can now sit on chairs/benches. Right click on a chair and choose Sit.
+- Rin can now equip attachments.
+- Added a new Equipment UI for Rin. Right click on her and choose Equipment. You can customize the UI size in settings.
+- Rin can now loot containers by right click > Rin: Loot.
+- New jobs: Loot Area & Clear Plants (removes bushes/grass).
+- New tabs in the home menu: Menu Order (lets you re-order the right click menu), Loot Settings, Bug Report.
+- New settings: show relationship change popups (disabled by default) and sit down when you sit (enabled by default).
+- New kill counter system (only increases when Rin kills zombies).
+- Added a new What's New UI.
+- There is now a separate bar for Relationship/Romance in her info tab.
+- Improved Rin's pathfinding while performing jobs.
+- Added more unique dialogue-line reactions to receiving loot.
+- Rin will now store her weapon on her back instead of in her inventory.
+- Rin will react if you swing a melee weapon at her while out of combat.
+- Rin will now sit when you do.
+
+Compatibility:
+- Mutants: Fixed Mutants turning Rin into a zombie in SP.
+- Dinosaur/Wolves Mods: Rin will now target wolves/dinosaurs if those mods are enabled.
+- TwisTonFire - Proximity Inventory: Rin's loot is now hidden from proximity loot.
+- BetterContainers/RPG Inventory/etc.: Smart loot will no longer deposit into her inventory.
+
+Bug Fixes:
+- Rin will now loot in whole stacks instead of individual items in MP/SP.
+- Increased Rin's inventory storage (from 30000 characters to 60000) to prevent item despawning.
+- Added safeguards to prevent items being removed while getting in and out of vehicles.
+- Rin's stats now persist on dedicated MP servers when relogging.
+- Rin's spawning is now atomic: her body is claimed/marked before everything else is rendered.
+- Fixed LUA errors from Maintenance gains caused by meleeing with a non-melee weapon.
+- Fixed flashlight darkness false-positive calls.
+- Flashlight no longer switches on in a lit interior during the day.
+
+Known Issues:
+- Rin may struggle to loot containers in corners.
+- Rin's pathing may be weird at times when sent to perform jobs.
+
+Bug Reports:
+- The new procedure for reporting issues is to open the Bug Reports menu, turn on Detailed Logging, record the issue, click Generate Report, paste that into pastebin.com, open the workshop page, and then paste that pastebin report link plus your console log (on another pastebin) into it.
+- Do not just post "X is broken" on the workshop page. Please provide the reports so we can debug the issues quickly & efficiently.
+
+[ ------ ]
+
+[ v0.4.3 ]
+New Features:
+- Added new sandbox settings.
+- New home system: you draw a grid and Rin will recognize it as home, then automatically withdraw items from storage into her inventory.
+- New POI call-out system: Rin will recognize and call out when she visits towns and non-residential buildings.
+- Gifts: more gift options have been added. Gifts now show how many points they give in their item descriptions and explicitly state when you have hit the daily limit. Items only count once, and daily limits grow as you get closer to the cap. There is also a new right-click > Give Gift option, which works alongside the inventory system, so you can gift her items already in her inventory.
+- Chat: talking frequency and rewards now scale with your relationship. You get more points and shorter cooldowns when you are relaxed at home, new lines as you grow closer, and no penalties for talking twice in a row, because options grey out when she is not in the mood to chat. More dialogue lines have been added as well.
+- New job: Move Corpses.
+- Rin can now use water sources to fill water containers and wash herself and her inventory. Wash Self and Do Laundry have been removed and replaced by this new system.
+- New menu options for Rin on items and containers: Wear This, Loot This (for individual items), and Loot All (loots the whole container).
+- Rin can now pry open doors with a crowbar (the failure rate decreases with strength).
+- Rin can now take showers with the [B42:SP/MP] Take A Bath And Shower mod enabled.
+- Rin can now exercise once a day, either by right-clicking or through the settings menu. Rin can exercise with you if you enable a setting in the settings menu.
+- Rin's inventory now shows while she is in a car with you. You cannot change her equipment yet.
+- You can talk to Rin in a car using the vehicle radial dial.
+- Rin can now lie on beds by right-clicking, the same as chairs.
+- Added a new setting to adjust Rin's sensitivity to your aim cone with guns. You can also disable it.
+- Improved the settings menu display (done by Albrecht).
+- 50+ new idle and chatter triggers.
+
+Compatibility:
+- Added appearance support for Anthro Survivors Furry mod
+- Rin no longer triggers A-Life NPC companions' fear (needs verification).
+- Rin should not be targeted by Division Gadgets mod.
+- You now get a warning if you try to start the game with zombies disabled, since that prevents the NPC from spawning.
+
+Bug Fixes:
+- Fixed an issue with inventory stacks that caused Rin's inventory to hit the 60,000 character limit and made items despawn.
+- Fixed the flashlight triggering indoors when it is not dark.
+- Fixed food being restored in full on inventory transfers.
+- Fixed an MP server issue where deleting a torch battery caused anti-cheat triggers.
+- Added SP fast-forward support to most jobs, including sitting.
+- Fixed fast forward causing Rin to suffer a tragic chair death.
+
+Known Issues:
+- Rin clips into the top of beds. If I increase her z-height too high, she falls from the sky.
+- Rin can't sit on picnic benches.
+
+[ ------ ]
+
+[ v0.5 ]
+Locked and Loaded
+
+New Features:
+- Rin can now equip and use firearms. Right-click on any firearm and choose Equip primary firearm or equip one in the equipment menu.
+- New Settings: 5 new settings are now under a Gun menu inside the Fight menu:
+  - Gun use (turns guns on/off)
+  - Melee switch (makes her switch to melee weapons when zombies are close)
+  - Reload between fights (she'll swap mags between fights)
+  - Magazine care (she fills magazines while idle)
+  - Ammo reserve (when she chooses to use guns).
+
+- Ammo Breakdown: Rin will automatically break down ammunition from cartons into ammo boxes and loose ammunition to reload her weapons.
+- Home system: enabling auto-use home ammunition will allow her to top off her own magazines while at home. She will only take what she needs and place back ammo boxes from cartons into the container she took it from.
+- New Skills: Added Aiming/Reloading.
+
+- Guns: Tested with vanilla, Guns of 93, Brita, and Marz gun mods.
+
+Bug Fixes:
+- Optimizations: Made 15+ fixes to improve the mod's performance across menus, inventory transfers, jobs, etc. Unified 50 separate zombie scans into 2, which should lead to better performance across the board.
+- Fixed a Lua error while building.
+
+Future Planned Features (not in this patch):
+- Being able to equip a primary/secondary firearm.
+- Adding support for gun attachments (laser sights, silencers, etc).
+- Adding support for target highlighting used in some aiming mods.
+- Adding support for different fire modes (single, burst, full-auto).
+
+Known Issues:
+- Not all gun mods may work or there might still be some incompatibility issues. She may not recognize the ammunition, magazines, etc. Post on the workshop page which mods have incompatibility issues.
+
+[ ------ ]
+
+[ v0.6 ]
+First Contact
+
+New Additions:
+
+Pre-Ingame Menu & How You Meet Them:
+- You can now customize your companion before loading into the game.
+- You can now choose how you meet them: spawn together with you, close by, or in a random town.
+- You can customize the distance they spawn from you or even pick a random town.
+- Current starting scenarios: hold-up (inside a house), vehicle (spawns near a car on the road), and scavenger (find her out in the open). Note: more scenarios are planned for the future.
+
+Radial Menu:
+- Added a quick access radial menu. Hold Mouse 4 (the key can be changed in the Sandbox settings) to open it.
+- Console users use the left stick.
+
+Home Deposit System:
+- Rin can now deposit loot into containers with right click > Deposit Loot, via the work menu, or through a new home system.
+- Mark a grid as home, then right click a container and mark it as storage, then tell her to store loot with right click > Work > Loot > Deposit Loot at Home, or by choosing it from the radial menu.
+- When told to deposit all loot, Rin will smartly deposit into containers that already hold similar items.
+- You can customize the storage settings in the Loot & Storage menu inside her home menu.
+
+Changes:
+- Updated melee combat footwork: she can now backpedal while swinging weapons, prefers to fight on the flanks, and will flee when surrounded.
+- Updated gun combat footwork: she now backpedals and keeps her distance from zombies, can shove when they get close, will run if surrounded, and will flee to reload her magazines when the melee switch is off until she has reloaded, then resume combat.
+- Rebalanced gunplay: reduced her visible aiming cone, added a longer target acquisition timer, and added a brief timer between targets to stop her from snapping.
+- Melee and gun target acquisition now prioritizes Sprinters > Fast Shamblers > Shamblers > Crawlers.
+- Rin can now move backwards and will step out of your way more cleanly when you bump into her.
+- Sheet Rope/Ladders: Rin now teleports to follow you when you move up and down ladders or sheet ropes.
+- Home System: now works on multiple floors (you have to enable it with a check mark).
+- Rin now says goodnight and good morning when you sleep and gives you a stat reduction depending on relationship state.
+- Rin can now eject her own magazines on command; there is a 15 second cooldown before she resumes ammo and magazine care. (Shotgun/revolver ammo ejection will come next).
+- Guns of Marz: all rifles now hit a minimum of 2 targets instead of 1.
+- Added 20 new combat callouts.
+- Rin now makes callouts when the helicopter is out.
+- Added missing /RU/IT/ES/DE translations and Portuguese (new).
+- Updated the Sleep System to be more compatible with other sleep mods (might still not work there's 10+ sleep mods).
+
+Bug Fixes:
+- Fixed Rin forgetting her primary gun on SP when spawning.
+- Fixed Rin not snapping to you when you are on floors above or below her.
+- Guns in holsters now unequip when removed.
+- Fixed a LUA error from the gift tooltip probing non-item tooltips.
+- Fixed a LUA error with Improved Flashlights.
+- Horde detection now requires visible targets only.
+
+Optimizations:
+- Overhauled the ammo system to cache inventory information and reduce inventory scans.
+- Overhauled the melee and gun systems to share target data and reduce zombie scans.
+- Unified the light detection system and added caching to reduce repeated light calls.
+- Item transfer stack sizes are now weight dependent like vanilla (lighter items use more stacks, heavier items use fewer) instead of a fixed 20.
+- Optimized inventory saving for large inventories to improve performance.
+- Fixed excessive paperdoll refreshing on the Info menu tab.
+
+Compatibility:
+- Guns of Tien, B42 Real Firearms, Gunsmith 1993: added full support for ammunition, magazines, and guns.
+- NPC Vision: added compatibility.
+- Spiked Barrels: Rin is now immune to the traps.
+- Auto All: Rin is no longer recognized as a zombie.
+- Girlfriend Mod: Rin no longer beats them up out of jealousy.
+- Buttstroke / Gun Stock Attack: added soft support to replace gun shove.
+
+[ ------ ]
+
+[ v0.6.2 ]
+New Features:
+
+Car Ride:
+- Rin now visibly appears inside the car if you enable a sandbox option (SP only for now).
+- You can adjust her position inside the car by right-clicking and choosing Adjust Car Seat.
+- Positions are remembered per car. Note: she is not fully anchored to the seat and may clip through the car when crashing or flipping.
+
+Changes:
+- Added a cleanup system that automatically removes leftover Rin zombies in single-player and multiplayer.
+- You can adjust the meeting hint marker distance in Sandbox Settings (default 500 tiles).
+- Rin now lies on top of the bed instead of inside it.
+- Updated the "What's New" window.
+- You can now inspect items from Rin's equipment window.
+- Added missing armed idle poses.
+
+Controller Fixes:
+- Rin's radial menu now opens with D-Pad Left by default. Press L1/L2 to select. You can change the buttons in Sandbox Settings.
+- The pre-companion in-game menu now lets you switch between windows, as with the character customization window.
+- You can now move, highlight, and select work-area grids.
+- Note: tested only with an 8BitDo Pro 2 controller (similar to a PS4/PS5 controller).
+
+Bug Fixes:
+- Fixed the Bandit's mod despawning Rin in MP.
+- Fixed being able to give hiking bags as gifts.
+- Fixed a joystick Lua error.
+- Fixed a Lua error caused by Rin shooting windows.
+
+Optimizations:
+- Reduced transmog item encoding size by up to 66% in inventory saves.
+- Reduced zombie scan frequency to once per second, down from 2-4 times per second.
+
+Compatibility:
+- Better Dressed - Transmog: you can now transmog items directly from Rin's inventory/equipment window.
+- This Is Your Life: added support so the pre-game companion creation menu appears.
+- Last Ones Standing - The 1993 Survivors: Rin now targets hostile NPCs.
+- Voidring: added a shim to support it.
+
+[ ------ ]
+
+[ v0.6.5 ]
+
+New Features:
+
+New Animations:
+- Added a hug, a kiss, a shoulder massage, a fist bump, and a handshake. Access them from the Talk menu. New interactions are gated behind relationship progress.
+- Requires the PZ Relationship (Build 42) mod: https://steamcommunity.com/sharedfiles/filedetails/?id=3820590495
+- Note: More animations and interactions will be added in future updates.
+
+Health Care Updates:
+- Added the First Aid skill to Rin.
+- Rin can now treat your wounds while in a vehicle.
+
+New Jobs:
+- Close/Open Door. Works on foot and in cars.
+
+New Sandbox Settings:
+
+General:
+- Companion Update Rate (Sets how often the companion updates, which lowers CPU usage but may negatively impact the companion's capabilities at lower levels). Options are 60 Hz (default), 50, 40, and 30. This applies to non-combat systems only, as capping the Hz on combat makes her move in slow motion at higher fps.
+- Sidebar Icon Offset (Manually moves Rin's home icon on the left side of the screen down in case another mod blocks it). Default is 0.
+- Companion Menu Key (Opens the left-side menu). Default key is F8.
+
+Dialogue:
+- Dialogue Font (Changes the font used for Rin's dialogue).
+- Dialogue Color (Changes the color of Rin's text).
+- Companion Speech (Chooses between speech bubbles, subtitles, or both). Default is speech bubbles.
+- Companion Speech Language (Chooses what language Rin speaks; requires a restart). Default is your game language.
+- Max Speech Lines (Sets how many dialogue lines appear over Rin's head at a time). Default is 5.
+
+Stamina:
+- Stamina Exhaustion Impact (Determines how stamina affects the companion's movement, attack speed, etc.). Options are Default (current behavior, limited impact), Player-like, and Harsh.
+- Breathing Volume (Rin now audibly breathes at low stamina levels). Options are Off, Quiet, Normal (default), and Loud.
+
+Changes:
+- Added more Rin callouts (TV/radio on, TV show playing, and Mechanics).
+- Added 4 more reactions to the player dying, gated by relationship score.
+- Rin can now use keys in her inventory to open doors.
+- Rin can now perform more exercise animations. She will either randomize her routine or copy the player's (squat, push-up, sit-up, and burpee).
+- Synced the IT/FR translations.
+- Rin's stamina bar now changes color based on stamina level.
+- Overhauled the Appearance window.
+- Rewrote the dialogue system to handle queued messages so they are no longer overwritten by the last spoken line.
+- Rin no longer highlights when "Highlight Melee Targets" is enabled.
+- Added sleep-gate detection fallback for NPCCrew, TrueCompanions, TrueSleepEverywhere, justsleep, tsarslib, and a few other mods.
+- Added a watchdog to monitor her movement while she performs jobs to clear detected lock-ups.
+
+Bug Fixes:
+- Fixed Rin not regenerating stamina with a gun in her hand.
+- Rin's stamina bar now progresses with Fast Forward.
+- Fixed Rin running faster than the player with a pistol in hand.
+
+Optimizations:
+- Capped several systems to 15 Hz (beyond the Companion Update Rate).
+- Callouts no longer perform scans while on cooldown.
+- Inventory/ammo system now uses a shared cache.
+- Cached skill tooltips in the Skills window.
+- Reduced hot-path overhead: split body/outfit caches into tick and value tables.
+- Rewrote BridgeZScan for improved performance.
+
+Compatibility:
+- A-Life: Fixed home icon overlap.
+- Horse Mod: Rin can ride pillion on your horse (single-player only). It may get a bit desynced at times.
+- Wound Expansion: Added support for Rin to detect and treat wounds like standard injuries without using the more complex systems.
+
+[ ------ ]
+
+[ v0.6.8 ]
+
+Changelog:
+
+New Jobs:
+- Gardening: Dig Furrows, Tend Crops (watering, fertilizing, and insect care), Plant Seeds, and Harvest Crops.
+- Animal Care: Tend Animals (pet animals, shear sheep, or milk cows), Hutch Care (cleans and collects eggs), and Fill Troughs.
+- Note: All jobs require appropriate tools and items for their tasks (shovel, shearing tool, bucket, cleaning tool, seeds, fertilizer, etc.) Additionally, you can specify how many fertilized eggs Rin keeps from hutches when collecting eggs.
+
+Changes:
+- You can now resize the F8 Main Menu in the Settings tab. Choose between Auto (adjusts based on resolution) and 100-200% scaling.
+- Rin can now unload loose fed weapons (shotguns, revolvers, etc.) when ordered.
+- Rin now scores gun targets blocked by the player lower and will retarget others.
+- Rin will now switch to melee if the player blocks a gun target for too long, provided melee switching is enabled and there are no other targets to select.
+- You can now reorganize the Right Click > Work menu inside the Menu tab.
+- Rin now holds rifles and shotguns with the rifle animation set (walk, run, stride, idle, aim, reload, and sneak aim) instead of the two-handed melee carry.
+- Radial Menu > Work Menu now has sub-menus for various jobs.
+
+Bug Fixes:
+- Fixed pre-ingame window settings not saving properly (how many days to spawn and the various checkbox options).
+- Rin can now occupy the primary seat in a 2-seat car if the player moves around.
+- Fixed Rin not using the same voice selected in preview.
+- Multiplayer now has the new Singleplayer speech line system.
+- Fixed bandages disappearing when removed.
+- Fixed Rin rebandaging you when you are no longer injured.
+- Fixed EFZ weapons becoming invisible.
+- Fixed clothing not rendering properly with the car seat puppet.
+- Fixed numerous Lua errors.
+
+Optimizations:
+- Capped fast forward guard, sitting, mag reloading, and meeting marker to 30 Hz.
+
+Compatibility:
+- Living World: Rin will no longer target friendly NPCs.
+- Size Matters: Added full support to the Appearance / Pre-Ingame window. Body values are stored in presets.
+- STFO 3T: Traps, Turrets, and Towers [beta]: Added compatibility to prevent turrets/traps from targeting Rin.
+- Xanny Arms: Added support for magazines; all other gun features work by default.
+
+[ ------ ]
+
+[ v0.7 ]
+Home Life
+
+Changelog:
+
+Viewpoint Support:
+- Stay With Me is now bundled with a separate, optional Stay With Me - Viewpoint Compatibility/Texture Fix Patch. Enable it through the mod menu.
+- The patch includes a fix for the low-quality VFX and adds support for the character menu, character dialog text, and progress/stamina bar misalignments.
+
+Home Chores:
+- Set your companion to Mind the house and she runs the place. She tends crops, feeds animals, cleans blood and dirt, chops trees, closes windows and curtains, drags corpses to your pile, and stores loot in marked containers.
+- Configure everything under the Home & Chores menu.
+- She scans the home, ranks jobs by priority, and handles the most urgent first. Toggle any chore on or off, force one instantly, or check the status text to see exactly why she is waiting.
+- Chores she can do: tend crops, harvest, care for animals, fill troughs, clean stains/blood/dirt, clear plants, chop trees, close windows, close curtains, turn lights on/off, drag corpses, deposit loot.
+- Downtime: wash, shower, bathe, exercise, sit, read, brush teeth, smoke, roam.
+
+New Jobs:
+- Open/Close Curtains
+- Open/Close Windows
+- Turn Lights On/Off
+- Note: Door, curtain, window, and light jobs are now under a Work > Openings menu.
+
+LLM Integration:
+- Packaged inside the mod folder is a file named AI_AGENTS.md, which explains how to set up LLM integration.
+- Formal ZB or PowerShell script integration will be added in a future update.
+
+New Sandbox Settings:
+- Companion XP Share option. This setting controls how much of the XP the player earns from skills the companion receives. The options are Off, 25%, 50% (default), 75%, and 100%.
+- Expanded the controller radial menu button options to the full set of 15.
+- Shower/Bath cooldown, water usage, and duration settings.
+
+Changes:
+
+New Rin Actions:
+- Climb ladders (she will follow you up or down them)
+- Sit together/lie together (you and Rin sit or lie down at the same time)
+- Pry vehicle doors
+- Read literature
+- Take a bath
+- Eat food (cosmetic)
+- Brush teeth
+- Lie down/sleep on chairs and sofas
+- Smoke cigarettes
+
+General:
+- Rin can now read skill books and gain XP bonuses like a player.
+- Corpse Hauling: Added a button in the home menu to designate a drop-off spot. Increased the amount of time before the job times out, and she no longer shuts doors on herself.
+- Rin's guns now support suppressors.
+- Rin now walks instead of running on tasks.
+- Rin's stamina bar now only shows when it is below 100%, if enabled.
+- You can now generate a bug report from the home icon on the left side of the screen when Rin is not spawned.
+- Generate bug report now copies recent Lua errors.
+- Home menu now colors different floors when you enable all floors.
+- "Treat my Wounds" now only shows in the menus when you are actually injured.
+- More environmental reactions: car/house alarms.
+- Synced IT/ES translations.
+
+Bug Fixes:
+- Fixed 25+ individual navigation bugs.
+- Improved shower mounting and navigation. She now snap-teleports into the shower instead of trying to mount it.
+- Fixed flashlight strobing. Replaced it with a real-time light calculation to avoid the 50 ms on/off light sampling. Note: Not fixed on Viewpoint, because Viewpoint creates visible light coronas with IsoLightSources.
+- Fixed the flashlight not shutting off in rooms lit by light switches.
+- Fixed bed positioning putting her on the edge of the bed instead of at the head.
+- Fixed prying a door failing due to the correct side of the door not being selected.
+- Fixed Rin climbing over interior log walls. She also now declines to climb walls when a roof is directly above the fence.
+- When set to spawn elsewhere from the pre-ingame menu, Rin now only spawns on the ground level and can drift no more than 24 tiles away. Fixed the meeting marker to align properly with her position and added proper hints.
+- Fixed grass clippings remaining after a reload in multiplayer.
+- Car seat puppet has the same protections from gore/VFX mods as Rin.
+- Fixed Marz guns getting improper attachments.
+
+Optimizations:
+- Overhauled the navigation system for following, stair climbing, and jobs. Consolidated all navigation decisions into BridgeRoute.
+
+Compatibility:
+- Muzzle Smoke: Rin's gun has visible muzzle smoke when this mod is enabled.
+- Urla - A dog mod (Beta): Rin no longer attacks the dog.
+- Quest Survivors: Rin no longer attacks the NPCs.
+- Turret Arsenal | 炮塔军械库 [0.1.4 TEST]: Rin is no longer targeted by the turrets.
+- Viewpoint - Visceral: Rin is excluded from Visceral's shot wounds, gore capture, and death effects.
+
+[ ------ ]

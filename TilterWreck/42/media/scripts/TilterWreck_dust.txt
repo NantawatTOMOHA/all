@@ -1,0 +1,23 @@
+module TilterWreck
+{
+    imports { Base }
+
+    item TWD_Dust
+    {
+        DisplayCategory = Hidden,
+        ItemType = base:clothing,
+        ClothingItem = TW_DustFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.01,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWD_Quad,
+        ConditionMax = 1,
+    }
+
+    model TWD_Quad
+    {
+        mesh = WorldItems/TilterWreck/TWD_Quad,
+        scale = 1.0,
+        cullFace = None,
+    }
+}

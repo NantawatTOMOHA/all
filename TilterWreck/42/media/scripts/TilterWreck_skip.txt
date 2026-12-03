@@ -1,0 +1,191 @@
+module Base
+{
+    model TW_RubbleSkip_Model
+    {
+        mesh = vehicles/TW_RubbleSkip,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_SkipLoad1_Model
+    {
+        mesh = vehicles/TW_SkipLoad1,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_SkipLoad2_Model
+    {
+        mesh = vehicles/TW_SkipLoad2,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_SkipLoad3_Model
+    {
+        mesh = vehicles/TW_SkipLoad3,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_SkipLoad4_Model
+    {
+        mesh = vehicles/TW_SkipLoad4,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    vehicle TW_RubbleSkip
+    {
+        neverSpawnKey = true,
+        mechanicType = 1,
+        offRoadEfficiency = 0.8,
+        engineRepairLevel = 4,
+        playerDamageProtection = 0.8,
+        model
+        {
+            file = TW_RubbleSkip_Model,
+            scale = 1.82,
+            offset = 0.0 0.0 0.0,
+        }
+        skin
+        {
+            texture = Vehicles/TW_RubbleSkip,
+        }
+        textureMask = Vehicles/TW_RubbleSkip_Mask,
+        textureLights = Vehicles/TW_RubbleSkip_Lights,
+        textureDamage1Overlay = Vehicles/Veh_Blood_Mask,
+        textureDamage2Overlay = Vehicles/Veh_Blood_Hvy,
+        textureDamage1Shell = Vehicles/Veh_Damage1,
+        textureDamage2Shell = Vehicles/Veh_Damage2,
+        textureRust = Vehicles/Veh_Rust,
+        extents = 1.1538 0.8791 2.4176,
+        mass = 700,
+        physicsChassisShape = 1.1538 0.7143 1.8681,
+        centerOfMassOffset = 0.0 0.1374 0.0,
+        shadowExtents = 1.2088 2.5275,
+        shadowOffset = 0.0 0.0,
+        engineForce = 3600,
+        engineQuality = 60,
+        engineLoudness = 55,
+        maxSpeed = 70.0,
+        brakingForce = 1,
+        stoppingMovementForce = 2.0,
+        rollInfluence = 1.0,
+        steeringIncrement = 0.03,
+        steeringClamp = 0.3,
+        suspensionStiffness = 50.0,
+        suspensionCompression = 2.83,
+        suspensionDamping = 2.88,
+        maxSuspensionTravelCm = 10.0,
+        suspensionRestLength = 0.2,
+        wheelFriction = 4.0,
+        frontEndHealth = 300,
+        rearEndHealth = 300,
+        seats = 0,
+        physics box
+        {
+            offset = 0 0.3846 -0.0659,
+            extents = 1.1538 0.7143 1.8681,
+            rotate = 0.0 0.0 0.0,
+        }
+        physics box
+        {
+            offset = 0 -0.0659 0.1099,
+            extents = 0.6593 0.1099 1.978,
+            rotate = 0.0 0.0 0.0,
+        }
+        physics box
+        {
+            offset = 0 -0.0659 1.1538,
+            extents = 0.3297 0.0879 0.6044,
+            rotate = 0.0 0.0 0.0,
+        }
+        useChassisPhysicsCollision = false,
+        wheel FrontLeft
+        {
+            front = true,
+            offset = 0.4505 -0.1868 -0.1923,
+            radius = 0.15,
+            width = 0.2,
+        }
+        wheel FrontRight
+        {
+            front = true,
+            offset = -0.4505 -0.1868 -0.1923,
+            radius = 0.15,
+            width = 0.2,
+        }
+        area TW_BedArea
+        {
+            xywh = 0 -1.3187 1.0989 0.4945,
+        }
+        area TireFrontLeft
+        {
+            xywh = 0.6868 -0.1923 0.4396 0.4725,
+        }
+        area TireFrontRight
+        {
+            xywh = -0.6868 -0.1923 0.4396 0.4725,
+        }
+        template = Tire/part/TireFrontLeft,
+        template = Tire/part/TireFrontRight,
+        template = Suspension/part/SuspensionFrontLeft,
+        template = Suspension/part/SuspensionFrontRight,
+        part TireFrontLeft
+        {
+            table install
+            {
+                requireInstalled = SuspensionFrontLeft,
+            }
+        }
+        part TireFrontRight
+        {
+            table install
+            {
+                requireInstalled = SuspensionFrontRight,
+            }
+        }
+        part TW_Bed
+        {
+            area = TW_BedArea,
+            category = nodisplay,
+            model Load1
+            {
+                file = TW_SkipLoad1_Model,
+                offset = 0.0 0.0 0.0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load2
+            {
+                file = TW_SkipLoad2_Model,
+                offset = 0.0 0.0 0.0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load3
+            {
+                file = TW_SkipLoad3_Model,
+                offset = 0.0 0.0 0.0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load4
+            {
+                file = TW_SkipLoad4_Model,
+                offset = 0.0 0.0 0.0,
+                rotate = 0.0 0.0 0.0,
+            }
+        }
+        attachment trailer
+        {
+            offset = 0 -0.0879 1.456,
+            rotate = 0.0 0.0 0.0,
+            canAttach = trailer,
+            updateconstraint = false,
+        }
+    }
+}

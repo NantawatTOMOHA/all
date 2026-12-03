@@ -1,0 +1,701 @@
+module Base
+{
+    model TW_DumpTruck_Model
+    {
+        mesh = vehicles/TW_DumpTruck,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_DumpBed_Model
+    {
+        mesh = vehicles/TW_DumpBed,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_DumpLoad1_Model
+    {
+        mesh = vehicles/TW_DumpLoad1,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_DumpLoad2_Model
+    {
+        mesh = vehicles/TW_DumpLoad2,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_DumpLoad3_Model
+    {
+        mesh = vehicles/TW_DumpLoad3,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_DumpLoad4_Model
+    {
+        mesh = vehicles/TW_DumpLoad4,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_DumpLoad5_Model
+    {
+        mesh = vehicles/TW_DumpLoad5,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_DumpLoad6_Model
+    {
+        mesh = vehicles/TW_DumpLoad6,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_TruckWheel
+    {
+        mesh = Vehicles_Wheel,
+        texture = Vehicles/vehicle_wheel,
+        shader = vehiclewheel,
+        scale = 1.832,
+    }
+
+    vehicle TW_DumpTruck
+    {
+        mechanicType = 2,
+        engineRepairLevel = 4,
+        playerDamageProtection = 1.6,
+        model
+        {
+            file = TW_DumpTruck_Model,
+            scale = 1.82,
+            offset = 0.0 0.0 0.0,
+        }
+        skin
+        {
+            texture = Vehicles/TW_DumpTruck,
+        }
+        textureMask = Vehicles/TW_DumpTruck_Mask,
+        textureLights = Vehicles/TW_DumpTruck_Lights,
+        textureDamage1Overlay = Vehicles/Veh_Blood_Mask,
+        textureDamage2Overlay = Vehicles/Veh_Blood_Hvy,
+        textureDamage1Shell = Vehicles/Veh_Damage1,
+        textureDamage2Shell = Vehicles/Veh_Damage2,
+        textureRust = Vehicles/Veh_Rust,
+        sound
+        {
+            backSignal = VehicleBackUpBeeper,
+            engine = VehicleEngineStepVan,
+            engineStart = VehicleEngineStepVan,
+            engineTurnOff = VehicleEngineStepVan,
+            horn = VehicleHornStandard,
+            ignitionFail = VehicleIgnitionFailPickUpVan,
+        }
+        extents = 1.3736 0.8681 4.2857,
+        mass = 1400,
+        physicsChassisShape = 1.3462 0.3 2.7473,
+        centerOfMassOffset = 0.0 -0.0549 0.0,
+        useChassisPhysicsCollision = false,
+        physics box
+        {
+            offset = 0 0.4396 -0.6593,
+            extents = 1.3462 1.1538 2.7473,
+            rotate = 0.0 0.0 0.0,
+        }
+        physics box
+        {
+            offset = 0 0.6044 1.3462,
+            extents = 1.2912 1.4835 1.5934,
+            rotate = 0.0 0.0 0.0,
+        }
+        shadowExtents = 1.4286 4.3956,
+        shadowOffset = 0.0 0.0,
+        engineRPMType = van,
+        engineForce = 5200,
+        engineQuality = 80,
+        engineLoudness = 140,
+        maxSpeed = 30.0,
+        brakingForce = 110,
+        stoppingMovementForce = 3.0,
+        rollInfluence = 0.25,
+        steeringIncrement = 0.04,
+        steeringClamp = 0.38,
+        suspensionStiffness = 55.0,
+        suspensionCompression = 4.83,
+        suspensionDamping = 3.88,
+        maxSuspensionTravelCm = 20.0,
+        suspensionRestLength = 0.1374,
+        wheelFriction = 2.0,
+        frontEndHealth = 700,
+        rearEndHealth = 600,
+        seats = 2,
+        wheel FrontLeft
+        {
+            front = true,
+            offset = 0.5495 -0.2198 1.0989,
+            radius = 0.2747,
+            width = 0.2198,
+        }
+        wheel FrontRight
+        {
+            front = true,
+            offset = -0.5495 -0.2198 1.0989,
+            radius = 0.2747,
+            width = 0.2198,
+        }
+        wheel RearLeft
+        {
+            front = false,
+            offset = 0.5495 -0.2198 -1.511,
+            radius = 0.2747,
+            width = 0.2198,
+        }
+        wheel RearRight
+        {
+            front = false,
+            offset = -0.5495 -0.2198 -1.511,
+            radius = 0.2747,
+            width = 0.2198,
+        }
+        attachment trailer
+        {
+            offset = 0 -0.1923 -2.1703,
+            rotate = 0.0 0.0 0.0,
+            zoffset = -1.0,
+        }
+        template = Seat/part/SeatFrontLeft,
+        template = Seat/part/SeatFrontRight,
+        template = Door/part/DoorFrontLeft,
+        template = Window/part/WindowFrontLeft,
+        template = Door/part/DoorFrontRight,
+        template = Window/part/WindowFrontRight,
+        template = GasTank,
+        template = Battery,
+        template = Heater,
+        template = Headlight,
+        part HeadlightRearLeft
+        {
+            area = Engine,
+        }
+        part HeadlightRearRight
+        {
+            area = Engine,
+        }
+        template = Engine,
+        template = Muffler,
+        template = EngineDoor,
+        template = Brake,
+        template = Suspension,
+        passenger FrontLeft
+        {
+            door = DoorFrontLeft,
+            area = SeatFrontLeft,
+            position inside
+            {
+                offset = 0.3022 0.4121 1.2363,
+                rotate = 0.0 0.0 0.0,
+            }
+            position outside
+            {
+                offset = 0.9615 -0.2198 1.2363,
+                rotate = 0.0 0.0 0.0,
+                area = SeatFrontLeft,
+            }
+        }
+        passenger FrontRight
+        {
+            door = DoorFrontRight,
+            area = SeatFrontRight,
+            position inside
+            {
+                offset = -0.3022 0.4121 1.2363,
+                rotate = 0.0 0.0 0.0,
+            }
+            position outside
+            {
+                offset = -0.9615 -0.2198 1.2363,
+                rotate = 0.0 0.0 0.0,
+                area = SeatFrontRight,
+            }
+        }
+        template! = PassengerCommon,
+        area Engine
+        {
+            xywh = 0 2.3626 0.8791 0.4396,
+        }
+        area SeatFrontLeft
+        {
+            xywh = 0.989 1.2363 0.4396 0.4396,
+        }
+        area SeatFrontRight
+        {
+            xywh = -0.989 1.2363 0.4396 0.4396,
+        }
+        area GasTank
+        {
+            xywh = 0.989 0.467 0.4396 0.4396,
+        }
+        area TW_BedArea
+        {
+            xywh = 0 -2.3626 1.0989 0.4945,
+        }
+        area TireFrontLeft
+        {
+            xywh = 0.989 1.0989 0.4396 0.4396,
+        }
+        area TireFrontRight
+        {
+            xywh = -0.989 1.0989 0.4396 0.4396,
+        }
+        area TireRearLeft
+        {
+            xywh = 0.989 -1.511 0.4396 0.4396,
+        }
+        area TireRearRight
+        {
+            xywh = -0.989 -1.511 0.4396 0.4396,
+        }
+        part GasTank
+        {
+            container
+            {
+                capacity = 150,
+            }
+        }
+        part TireFrontLeft
+        {
+            mechanicArea = Left,
+            area = TireFrontLeft,
+            wheel = FrontLeft,
+            category = tire,
+            itemType = Base.OldTire;Base.NormalTire;Base.ModernTire,
+            durability = 2,
+            container
+            {
+                test = Vehicles.ContainerAccess.Tire,
+                contentType = Air,
+            }
+            table install
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.InstallTest.Default,
+                complete = Vehicles.InstallComplete.Tire,
+                requireInstalled = BrakeFrontLeft;SuspensionFrontLeft,
+            }
+            table uninstall
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.UninstallTest.Default,
+                complete = Vehicles.UninstallComplete.Tire,
+            }
+            lua
+            {
+                create = Vehicles.Create.Tire,
+                init = Vehicles.Init.Tire,
+                checkOperate = Vehicles.CheckOperate.Tire,
+                update = Vehicles.Update.Tire,
+            }
+            model InflatedTirePlusWheel
+            {
+                file = TW_TruckWheel,
+            }
+        }
+        part TireFrontRight
+        {
+            mechanicArea = Right,
+            area = TireFrontRight,
+            wheel = FrontRight,
+            category = tire,
+            itemType = Base.OldTire;Base.NormalTire;Base.ModernTire,
+            durability = 2,
+            container
+            {
+                test = Vehicles.ContainerAccess.Tire,
+                contentType = Air,
+            }
+            table install
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.InstallTest.Default,
+                complete = Vehicles.InstallComplete.Tire,
+                requireInstalled = BrakeFrontRight;SuspensionFrontRight,
+            }
+            table uninstall
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.UninstallTest.Default,
+                complete = Vehicles.UninstallComplete.Tire,
+            }
+            lua
+            {
+                create = Vehicles.Create.Tire,
+                init = Vehicles.Init.Tire,
+                checkOperate = Vehicles.CheckOperate.Tire,
+                update = Vehicles.Update.Tire,
+            }
+            model InflatedTirePlusWheel
+            {
+                file = TW_TruckWheel,
+            }
+        }
+        part TireRearLeft
+        {
+            mechanicArea = Left,
+            area = TireRearLeft,
+            wheel = RearLeft,
+            category = tire,
+            itemType = Base.OldTire;Base.NormalTire;Base.ModernTire,
+            durability = 2,
+            container
+            {
+                test = Vehicles.ContainerAccess.Tire,
+                contentType = Air,
+            }
+            table install
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.InstallTest.Default,
+                complete = Vehicles.InstallComplete.Tire,
+                requireInstalled = BrakeRearLeft;SuspensionRearLeft,
+            }
+            table uninstall
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.UninstallTest.Default,
+                complete = Vehicles.UninstallComplete.Tire,
+            }
+            lua
+            {
+                create = Vehicles.Create.Tire,
+                init = Vehicles.Init.Tire,
+                checkOperate = Vehicles.CheckOperate.Tire,
+                update = Vehicles.Update.Tire,
+            }
+            model InflatedTirePlusWheel
+            {
+                file = TW_TruckWheel,
+            }
+        }
+        part TireRearRight
+        {
+            mechanicArea = Right,
+            area = TireRearRight,
+            wheel = RearRight,
+            category = tire,
+            itemType = Base.OldTire;Base.NormalTire;Base.ModernTire,
+            durability = 2,
+            container
+            {
+                test = Vehicles.ContainerAccess.Tire,
+                contentType = Air,
+            }
+            table install
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.InstallTest.Default,
+                complete = Vehicles.InstallComplete.Tire,
+                requireInstalled = BrakeRearRight;SuspensionRearRight,
+            }
+            table uninstall
+            {
+                items
+                {
+                    1
+                    {
+                        type = Base.Jack,
+                        count = 1,
+                        keep = true,
+                    }
+                    2
+                    {
+                        tags = base:lugwrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:1,
+                test = Vehicles.UninstallTest.Default,
+                complete = Vehicles.UninstallComplete.Tire,
+            }
+            lua
+            {
+                create = Vehicles.Create.Tire,
+                init = Vehicles.Init.Tire,
+                checkOperate = Vehicles.CheckOperate.Tire,
+                update = Vehicles.Update.Tire,
+            }
+            model InflatedTirePlusWheel
+            {
+                file = TW_TruckWheel,
+            }
+        }
+        part TW_Bed
+        {
+            area = TW_BedArea,
+            category = nodisplay,
+            model Bed
+            {
+                file = TW_DumpBed_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load1
+            {
+                file = TW_DumpLoad1_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load2
+            {
+                file = TW_DumpLoad2_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load3
+            {
+                file = TW_DumpLoad3_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load4
+            {
+                file = TW_DumpLoad4_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load5
+            {
+                file = TW_DumpLoad5_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load6
+            {
+                file = TW_DumpLoad6_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Bed_2
+            {
+                file = TW_DumpBed_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load1_2
+            {
+                file = TW_DumpLoad1_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load2_2
+            {
+                file = TW_DumpLoad2_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load3_2
+            {
+                file = TW_DumpLoad3_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load4_2
+            {
+                file = TW_DumpLoad4_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load5_2
+            {
+                file = TW_DumpLoad5_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load6_2
+            {
+                file = TW_DumpLoad6_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Bed_3
+            {
+                file = TW_DumpBed_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load1_3
+            {
+                file = TW_DumpLoad1_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load2_3
+            {
+                file = TW_DumpLoad2_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load3_3
+            {
+                file = TW_DumpLoad3_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load4_3
+            {
+                file = TW_DumpLoad4_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load5_3
+            {
+                file = TW_DumpLoad5_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Load6_3
+            {
+                file = TW_DumpLoad6_Model,
+                offset = 0 0.1923 -1.9505,
+                rotate = 0.0 0.0 0.0,
+            }
+            lua
+            {
+                init = TilterWreckMachines.initBed,
+            }
+        }
+    }
+}

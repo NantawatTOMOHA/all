@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel></m_MaleModel>
+	<m_FemaleModel></m_FemaleModel>
+	<m_GUID>c9e2b7d4-3a18-4f5c-9d61-8b0e4a7f2c93</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_BaseTextures>WorldItems\TilterWreck\C\c0</m_BaseTextures>
+	<m_BaseTextures>WorldItems\TilterWreck\C\c1</m_BaseTextures>
+	<m_BaseTextures>WorldItems\TilterWreck\C\c2</m_BaseTextures>
+	<m_BaseTextures>WorldItems\TilterWreck\C\c3</m_BaseTextures>
+</clothingItem>

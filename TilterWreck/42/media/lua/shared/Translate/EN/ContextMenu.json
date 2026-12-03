@@ -1,0 +1,21 @@
+{
+    "ContextMenu_TW_ClearDebris": "Clear debris",
+    "ContextMenu_TW_JackWall_N": "Break north wall",
+    "ContextMenu_TW_JackWall_W": "Break west wall",
+    "ContextMenu_TW_JackWall_E": "Break east wall",
+    "ContextMenu_TW_JackWall_S": "Break south wall",
+    "ContextMenu_TW_ClearDebrisArea": "Clear debris around",
+    "ContextMenu_TW_Blowtorch": "Cut with blowtorch",
+    "ContextMenu_TW_Crowbar": "Pry apart with crowbar",
+    "ContextMenu_TW_ClearSite": "Clear demolition site",
+    "ContextMenu_TW_LayDetCord": "Lay detonating cord",
+    "ContextMenu_TW_LayFuse": "Lay safety fuse",
+    "ContextMenu_TW_CordWall_N": "Along north wall",
+    "ContextMenu_TW_CordWall_W": "Along west wall",
+    "ContextMenu_TW_CordWall_E": "Along east wall",
+    "ContextMenu_TW_CordWall_S": "Along south wall",
+    "ContextMenu_TW_CordLine": "Line from me to here",
+    "ContextMenu_TW_LightCord": "Light the fuse",
+    "ContextMenu_TW_SkipEmpty": "Empty the rubble skip",
+    "ContextMenu_TW_JackFloor": "Break the floor"
+}

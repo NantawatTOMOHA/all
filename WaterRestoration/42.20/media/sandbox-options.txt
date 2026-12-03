@@ -1,0 +1,620 @@
+VERSION = 1,
+
+
+option WaterRestoration.ElectricityLevel
+{
+    type = integer,
+    default = 7,
+    min = 0,
+    max = 10,
+    page = WaterRestorationSkills,
+    translation = WR_ElectricityLevel,
+}
+
+option WaterRestoration.MechanicsLevel
+{
+    type = integer,
+    default = 7,
+    min = 0,
+    max = 10,
+    page = WaterRestorationSkills,
+    translation = WR_MechanicsLevel,
+}
+
+option WaterRestoration.StrengthLevel
+{
+    type = integer,
+    default = 6,
+    min = 0,
+    max = 10,
+    page = WaterRestorationSkills,
+    translation = WR_StrengthLevel,
+}
+
+option WaterRestoration.WeldingLevel
+{
+    type = integer,
+    default = 4,
+    min = 0,
+    max = 10,
+    page = WaterRestorationSkills,
+    translation = WR_WeldingLevel,
+}
+
+option WaterRestoration.CentralScrap
+{
+    type = integer,
+    default = 10,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationRepairs,
+    translation = WR_CentralScrap,
+}
+
+option WaterRestoration.PanelScrap
+{
+    type = integer,
+    default = 10,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationRepairs,
+    translation = WR_PanelScrap,
+}
+
+option WaterRestoration.StationScrap
+{
+    type = integer,
+    default = 9,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationRepairs,
+    translation = WR_StationScrap,
+}
+
+option WaterRestoration.ValveBars
+{
+    type = integer,
+    default = 2,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationRepairs,
+    translation = WR_ValveBars,
+}
+
+option WaterRestoration.RequireScrewdriver
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationRepairs,
+    translation = WR_RequireScrewdriver,
+}
+
+option WaterRestoration.RequirePipeWrench
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationRepairs,
+    translation = WR_RequirePipeWrench,
+}
+
+option WaterRestoration.RequireTorch
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationRepairs,
+    translation = WR_RequireTorch,
+}
+
+option WaterRestoration.RequireWeldingMask
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationRepairs,
+    translation = WR_RequireWeldingMask,
+}
+
+option WaterRestoration.RequireWrench
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationRepairs,
+    translation = WR_RequireWrench,
+}
+
+option WaterRestoration.TorchUses
+{
+    type = integer,
+    default = 1,
+    min = 0,
+    max = 10,
+    page = WaterRestorationRepairs,
+    translation = WR_TorchUses,
+}
+
+option WaterRestoration.MaintenanceEnabled
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationMaintenance,
+    translation = WR_MaintenanceEnabled,
+}
+
+option WaterRestoration.MaintenanceDays
+{
+    type = integer,
+    default = 21,
+    min = 1,
+    max = 3650,
+    page = WaterRestorationMaintenance,
+    translation = WR_MaintenanceDays,
+}
+
+option WaterRestoration.MaintenanceMultiplier
+{
+    type = double,
+    default = 1.2,
+    min = 0.01,
+    max = 100,
+    page = WaterRestorationMaintenance,
+    translation = WR_MaintenanceMultiplier,
+}
+
+option WaterRestoration.CentralMaintenanceDays
+{
+    type = integer,
+    default = 0,
+    min = 0,
+    max = 3650,
+    page = WaterRestorationMaintenance,
+    translation = WR_CentralMaintenanceDays,
+}
+
+option WaterRestoration.PanelMaintenanceDays
+{
+    type = integer,
+    default = 0,
+    min = 0,
+    max = 3650,
+    page = WaterRestorationMaintenance,
+    translation = WR_PanelMaintenanceDays,
+}
+
+option WaterRestoration.ValveMaintenanceDays
+{
+    type = integer,
+    default = 0,
+    min = 0,
+    max = 3650,
+    page = WaterRestorationMaintenance,
+    translation = WR_ValveMaintenanceDays,
+}
+
+option WaterRestoration.StationMaintenanceDays
+{
+    type = integer,
+    default = 0,
+    min = 0,
+    max = 3650,
+    page = WaterRestorationMaintenance,
+    translation = WR_StationMaintenanceDays,
+}
+
+option WaterRestoration.MaintenanceScrap
+{
+    type = integer,
+    default = 2,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationMaintenance,
+    translation = WR_MaintenanceScrap,
+}
+
+option WaterRestoration.StationMaintenanceScrap
+{
+    type = integer,
+    default = 2,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationMaintenance,
+    translation = WR_StationMaintenanceScrap,
+}
+
+option WaterRestoration.RequireManual
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationManual,
+    translation = WR_RequireManual,
+}
+
+option WaterRestoration.IndividualManual
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationManual,
+    translation = WR_IndividualManual,
+}
+
+option WaterRestoration.ManualReadTime
+{
+    type = integer,
+    default = 800,
+    min = 1,
+    max = 100000,
+    page = WaterRestorationManual,
+    translation = WR_ManualReadTime,
+}
+
+option WaterRestoration.LaptopPlantChance
+{
+    type = integer,
+    default = 40,
+    min = 0,
+    max = 100,
+    page = WaterRestorationLaptop,
+    translation = WR_LaptopPlantChance,
+}
+
+option WaterRestoration.LaptopMilitaryChance
+{
+    type = integer,
+    default = 30,
+    min = 0,
+    max = 100,
+    page = WaterRestorationLaptop,
+    translation = WR_LaptopMilitaryChance,
+}
+
+option WaterRestoration.LaptopSpawnBatteries
+{
+    type = integer,
+    default = 4,
+    min = 0,
+    max = 24,
+    page = WaterRestorationLaptop,
+    translation = WR_LaptopSpawnBatteries,
+}
+
+option WaterRestoration.LaptopBatteryCount
+{
+    type = integer,
+    default = 4,
+    min = 0,
+    max = 24,
+    page = WaterRestorationLaptop,
+    translation = WR_LaptopBatteryCount,
+}
+
+option WaterRestoration.LaptopHours
+{
+    type = integer,
+    default = 168,
+    min = 1,
+    max = 100000,
+    page = WaterRestorationLaptop,
+    translation = WR_LaptopHours,
+}
+
+option WaterRestoration.LaptopConsumption
+{
+    type = double,
+    default = 1.0,
+    min = 0.0,
+    max = 100.0,
+    page = WaterRestorationLaptop,
+    translation = WR_LaptopConsumption,
+}
+
+option WaterRestoration.LaptopReplaceCharged
+{
+    type = boolean,
+    default = false,
+    page = WaterRestorationLaptop,
+    translation = WR_LaptopReplaceCharged,
+}
+
+option WaterRestoration.RequireLaptopPairing
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationLaptop,
+    translation = WR_RequireLaptopPairing,
+}
+
+option WaterRestoration.LaptopChance_military_1424_5376
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_1424_5376,
+}
+
+option WaterRestoration.LaptopChance_military_5510_12413
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_5510_12413,
+}
+
+option WaterRestoration.LaptopChance_military_7218_8289
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_7218_8289,
+}
+
+option WaterRestoration.LaptopChance_military_12425_4179
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_12425_4179,
+}
+
+option WaterRestoration.LaptopChance_military_12664_3933
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_12664_3933,
+}
+
+option WaterRestoration.LaptopChance_military_13392_3935
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_13392_3935,
+}
+
+option WaterRestoration.LaptopChance_military_14499_3958
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_14499_3958,
+}
+
+option WaterRestoration.LaptopChance_military_15269_3725
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_15269_3725,
+}
+
+option WaterRestoration.LaptopChance_military_15529_3834
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_15529_3834,
+}
+
+option WaterRestoration.LaptopChance_military_15568_3576
+{
+    type = integer,
+    default = -1,
+    min = -1,
+    max = 100,
+    page = WaterRestorationLaptopSites,
+    translation = WR_LaptopChance_military_15568_3576,
+}
+
+option WaterRestoration.GeneratorCapacity
+{
+    type = integer,
+    default = 80,
+    min = 1,
+    max = 10000,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorCapacity,
+}
+
+option WaterRestoration.GeneratorMinimum
+{
+    type = integer,
+    default = 20,
+    min = 0,
+    max = 10000,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorMinimum,
+}
+
+option WaterRestoration.GeneratorFuelRate
+{
+    type = double,
+    default = 0.11904761904761904,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorFuelRate,
+}
+
+option WaterRestoration.GeneratorWearDays
+{
+    type = integer,
+    default = 42,
+    min = 1,
+    max = 3650,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorWearDays,
+}
+
+option WaterRestoration.GeneratorWearMultiplier
+{
+    type = double,
+    default = 1.0,
+    min = 0,
+    max = 100,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorWearMultiplier,
+}
+
+option WaterRestoration.GeneratorRepairCondition
+{
+    type = integer,
+    default = 100,
+    min = 1,
+    max = 100,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorRepairCondition,
+}
+
+option WaterRestoration.GeneratorElectricityLevel
+{
+    type = integer,
+    default = 5,
+    min = 0,
+    max = 10,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorElectricityLevel,
+}
+
+option WaterRestoration.GeneratorMechanicsLevel
+{
+    type = integer,
+    default = 5,
+    min = 0,
+    max = 10,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorMechanicsLevel,
+}
+
+option WaterRestoration.GeneratorRepairScrap
+{
+    type = integer,
+    default = 10,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorRepairScrap,
+}
+
+option WaterRestoration.GeneratorServiceScrap
+{
+    type = integer,
+    default = 2,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorServiceScrap,
+}
+
+option WaterRestoration.GeneratorRepairBars
+{
+    type = integer,
+    default = 4,
+    min = 0,
+    max = 1000,
+    page = WaterRestorationGenerator,
+    translation = WR_GeneratorRepairBars,
+}
+
+option WaterRestoration.RequirePower
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationGeneral,
+    translation = WR_RequirePower,
+}
+
+option WaterRestoration.RequireRepairSequence
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationGeneral,
+    translation = WR_RequireRepairSequence,
+}
+
+option WaterRestoration.RepairTimeMultiplier
+{
+    type = double,
+    default = 1.0,
+    min = 0.01,
+    max = 100,
+    page = WaterRestorationGeneral,
+    translation = WR_RepairTimeMultiplier,
+}
+
+option WaterRestoration.MaintenanceTimeMultiplier
+{
+    type = double,
+    default = 1.0,
+    min = 0.01,
+    max = 100,
+    page = WaterRestorationGeneral,
+    translation = WR_MaintenanceTimeMultiplier,
+}
+
+option WaterRestoration.ValveTimeMultiplier
+{
+    type = double,
+    default = 1.0,
+    min = 0.01,
+    max = 100,
+    page = WaterRestorationGeneral,
+    translation = WR_ValveTimeMultiplier,
+}
+
+option WaterRestoration.ActionSounds
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationAudio,
+    translation = WR_ActionSounds,
+}
+
+option WaterRestoration.AmbientSounds
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationAudio,
+    translation = WR_AmbientSounds,
+}
+
+option WaterRestoration.AmbientVolume
+{
+    type = double,
+    default = 1.0,
+    min = 0,
+    max = 2,
+    page = WaterRestorationAudio,
+    translation = WR_AmbientVolume,
+}
+
+option WaterRestoration.ResultMessages
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationAudio,
+    translation = WR_ResultMessages,
+}
+
+option WaterRestoration.MaintenanceWarnings
+{
+    type = boolean,
+    default = true,
+    page = WaterRestorationAudio,
+    translation = WR_MaintenanceWarnings,
+}

@@ -1,0 +1,245 @@
+module Base
+{
+    model TW_MobileCrusher_Model
+    {
+        mesh = vehicles/TW_MobileCrusher,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_CrusherFly_Model
+    {
+        mesh = vehicles/TW_CrusherFly,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_CrusherLoad_Model
+    {
+        mesh = vehicles/TW_CrusherLoad,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_CrusherPile_Model
+    {
+        mesh = vehicles/TW_CrusherPile,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    vehicle TW_MobileCrusher
+    {
+        mechanicType = 2,
+        engineRepairLevel = 4,
+        playerDamageProtection = 1.8,
+        model
+        {
+            file = TW_MobileCrusher_Model,
+            scale = 1.82,
+            offset = 0.0 0.0 0.0,
+        }
+        skin
+        {
+            texture = Vehicles/TW_MobileCrusher,
+        }
+        textureMask = Vehicles/TW_MobileCrusher_Mask,
+        textureLights = Vehicles/TW_MobileCrusher_Lights,
+        textureDamage1Overlay = Vehicles/Veh_Blood_Mask,
+        textureDamage2Overlay = Vehicles/Veh_Blood_Hvy,
+        textureDamage1Shell = Vehicles/Veh_Damage1,
+        textureDamage2Shell = Vehicles/Veh_Damage2,
+        textureRust = Vehicles/Veh_Rust,
+        sound
+        {
+            backSignal = VehicleBackUpBeeper,
+            engine = VehicleEngineStepVan,
+            engineStart = VehicleEngineStepVan,
+            engineTurnOff = VehicleEngineStepVan,
+            horn = VehicleHornStandard,
+            ignitionFail = VehicleIgnitionFailPickUpVan,
+        }
+        extents = 1.4286 0.5934 3.8462,
+        mass = 1800,
+        physicsChassisShape = 1.3736 0.1978 3.4066,
+        centerOfMassOffset = 0.0 -0.2473 0.0,
+        useChassisPhysicsCollision = false,
+        physics box
+        {
+            offset = 0 -0.1813 -0.1099,
+            extents = 1.3736 0.1978 3.4066,
+            rotate = 0.0 0.0 0.0,
+        }
+        physics box
+        {
+            offset = 0 0.4121 -0.3297,
+            extents = 1.3187 0.989 3.2967,
+            rotate = 0.0 0.0 0.0,
+        }
+        shadowExtents = 1.5385 3.956,
+        shadowOffset = 0.0 0.0,
+        engineRPMType = van,
+        engineForce = 4200,
+        engineQuality = 80,
+        engineLoudness = 170,
+        maxSpeed = 3.0,
+        brakingForce = 140,
+        stoppingMovementForce = 6.0,
+        rollInfluence = 0.05,
+        steeringIncrement = 0.03,
+        steeringClamp = 0.45,
+        suspensionStiffness = 90.0,
+        suspensionCompression = 6.0,
+        suspensionDamping = 5.0,
+        maxSuspensionTravelCm = 5.0,
+        suspensionRestLength = 0.0824,
+        wheelFriction = 2.4,
+        frontEndHealth = 900,
+        rearEndHealth = 900,
+        seats = 1,
+        wheel FrontLeft
+        {
+            front = true,
+            offset = 0.5385 -0.3022 0.989,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        wheel FrontRight
+        {
+            front = true,
+            offset = -0.5385 -0.3022 0.989,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        wheel RearLeft
+        {
+            front = false,
+            offset = 0.5385 -0.3022 -0.989,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        wheel RearRight
+        {
+            front = false,
+            offset = -0.5385 -0.3022 -0.989,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        template = Seat/part/SeatFrontLeft,
+        template = Door/part/DoorFrontLeft,
+        template = Window/part/WindowFrontLeft,
+        template = GasTank,
+        template = Battery,
+        template = Heater,
+        template = Headlight,
+        part HeadlightRearLeft
+        {
+            area = Engine,
+        }
+        part HeadlightRearRight
+        {
+            area = Engine,
+        }
+        template = Engine,
+        template = Muffler,
+        template = EngineDoor,
+        template = Tire,
+        template = Brake,
+        template = Suspension,
+        passenger FrontLeft
+        {
+            door = DoorFrontLeft,
+            area = SeatFrontLeft,
+            position inside
+            {
+                offset = 0.3846 0.1923 0.8242,
+                rotate = 0.0 0.0 0.0,
+            }
+            position outside
+            {
+                offset = 1.0989 -0.3297 0.8242,
+                rotate = 0.0 0.0 0.0,
+                area = SeatFrontLeft,
+            }
+        }
+        template! = PassengerCommon,
+        area Engine
+        {
+            xywh = -0.9341 0.7692 0.4396 0.6593,
+        }
+        area SeatFrontLeft
+        {
+            xywh = 1.0989 0.8242 0.4396 0.4396,
+        }
+        area GasTank
+        {
+            xywh = -0.9341 1.4286 0.4396 0.4396,
+        }
+        area TW_Output
+        {
+            xywh = 0 3.6264 0.8791 0.6593,
+        }
+        area TireFrontLeft
+        {
+            xywh = 1.044 0.989 0.4396 0.4396,
+        }
+        area TireFrontRight
+        {
+            xywh = -1.044 0.989 0.4396 0.4396,
+        }
+        area TireRearLeft
+        {
+            xywh = 1.044 -0.989 0.4396 0.4396,
+        }
+        area TireRearRight
+        {
+            xywh = -1.044 -0.989 0.4396 0.4396,
+        }
+        part GasTank
+        {
+            container
+            {
+                capacity = 200,
+            }
+        }
+        part TW_Output
+        {
+            area = TW_Output,
+            category = nodisplay,
+            container
+            {
+                capacity = 160,
+            }
+        }
+        part TW_Crusher
+        {
+            category = nodisplay,
+            model Flywheels
+            {
+                file = TW_CrusherFly_Model,
+                offset = 0 0.522 -0.2473,
+                rotate = 0.0 0.0 0.0,
+            }
+            model HopperLoad
+            {
+                file = TW_CrusherLoad_Model,
+                offset = 0 0.4945 -1.3462,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Pile
+            {
+                file = TW_CrusherPile_Model,
+                offset = 0 -0.5495 3.5165,
+                rotate = 0.0 0.0 0.0,
+            }
+            lua
+            {
+                init = TilterWreckMachines.initCrusher,
+            }
+        }
+    }
+}

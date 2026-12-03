@@ -1,0 +1,14 @@
+{
+    "Tooltip_TW_DemolitionCharge": "Hold it to see a building's load-bearing points.<br>1. In your inventory, right-click it and link it to a detonator. 2. Stand on a marked point and place it. 3. Walk away, right-click the detonator: Trigger.<br>Charge three of every four points and the whole building comes down.",
+    "Tooltip_TW_Detonator": "Sets off linked charges and bombs up to 25 tiles away. Link them while they are still in your inventory, before you place them. Right-click the detonator: Trigger.<br>Holding it also shows the load-bearing points.",
+    "Tooltip_TW_BreachingCharge": "Place it against a wall, or throw it. Eight seconds later it blows a hole through every wall around it - brick and concrete too.",
+    "Tooltip_TW_DetCord": "Right-click near a wall: Lay detonating cord. Light one end, or set off any bomb next to it, and the whole line goes off in a blink.<br>Cuts the wall it lies against (drywall, wood, brick; cracks concrete) and fires every charge or bomb placed on it.",
+    "Tooltip_TW_SafetyFuse": "A slow fuse: about a second and a half per tile. Lay a line from a safe spot to your detonating cord or charges, light it and walk away.",
+    "Tooltip_TW_TinCanBomb": "Cheap and crude, far weaker than a pipe bomb. Throw it: it goes off where it lands, staggers whatever is close and blows out drywall.",
+    "Tooltip_TW_PropaneCharge": "A big remote charge. Link it to a detonator while it is in your inventory, then place it. Counts as a demolition charge on load-bearing points.<br>Can start fires.",
+    "Tooltip_TW_ExcBucket": "Excavator attachment. Scoops rubble up and loads it into a dump truck; knocks down light walls.<br>Fit it in the vehicle mechanics window with a wrench.",
+    "Tooltip_TW_ExcBreaker": "Excavator attachment: a hydraulic hammer. Pounds through brick, concrete slabs and upstairs floors.<br>Fit it in the vehicle mechanics window with a wrench.",
+    "Tooltip_TW_ExcShear": "Excavator attachment: crushing jaws. Cuts steel and wood fast and pulls rebar and sheet metal out of what it breaks.<br>Fit it in the vehicle mechanics window with a wrench.",
+    "Tooltip_TW_ExcGrapple": "Excavator attachment: rotating five-tine grapple. Picks the metal and timber out of rubble piles so the rest can go to the crusher, and pulls timber walls apart.<br>Fit it in the vehicle mechanics window with a wrench.",
+    "Tooltip_TW_ExcCrushBucket": "Excavator attachment: a bucket with crushing jaws. Crushes brick, concrete and plaster rubble where it lies into gravel bags, bricks and rebar, straight into the excavator toolbox. Slower than the mobile crusher.<br>Fit it in the vehicle mechanics window with a wrench."
+}

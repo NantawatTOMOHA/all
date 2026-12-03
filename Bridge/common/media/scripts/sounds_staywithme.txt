@@ -1,0 +1,132 @@
+/*
+sounds_staywithme.txt - Stay With Me
+
+Head-hit sounds for the companion's critical hits. Vanilla FMOD events
+(Zombie/HeadSmash, Zombie/HeadStab, Zombie/HeadSlice) with the vanilla range.
+Played by headSound in BridgeFight.lua.
+*/
+module Base
+{
+    sound NA_HeadSmash
+    {
+        category = Zombie,
+        clip
+        {
+            event = Zombie/HeadSmash,
+            distanceMax = 20,
+            volume = 1.0,
+        }
+    }
+
+    sound NA_HeadStab
+    {
+        category = Zombie,
+        clip
+        {
+            event = Zombie/HeadStab,
+            distanceMax = 20,
+            volume = 1.0,
+        }
+    }
+
+    sound NA_HeadSlice
+    {
+        category = Zombie,
+        clip
+        {
+            event = Zombie/HeadSlice,
+            distanceMax = 20,
+            volume = 1.0,
+        }
+    }
+
+    sound NA_BreathFemale
+    {
+        category = Object,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/na_breath_female.ogg,
+            distanceMin = 1,
+            distanceMax = 4,
+            reverbFactor = 0.1,
+            volume = 0.6,
+        }
+    }
+
+    sound NA_BreathMale
+    {
+        category = Object,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/na_breath_male.ogg,
+            distanceMin = 1,
+            distanceMax = 4,
+            reverbFactor = 0.1,
+            volume = 0.6,
+        }
+    }
+
+    sound NA_BrushTeeth1
+    {
+        category = SFX,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/Brush_Teeth1.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+            reverbFactor = 0,
+            volume = 0.2,
+        }
+    }
+
+    sound NA_BrushTeeth2
+    {
+        category = SFX,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/Brush_Teeth2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+            reverbFactor = 0,
+            volume = 0.2,
+        }
+    }
+
+    sound NA_BrushTeeth3
+    {
+        category = SFX,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/Brush_Teeth3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+            reverbFactor = 0,
+            volume = 0.2,
+        }
+    }
+
+    sound NA_BrushTeeth4
+    {
+        category = SFX,
+        loop = false,
+        is3D = true,
+        clip
+        {
+            file = media/sound/Brush_Teeth4.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+            reverbFactor = 0,
+            volume = 0.2,
+        }
+    }
+}

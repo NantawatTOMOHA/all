@@ -1,0 +1,7 @@
+name=Collapse - Destructible Buildings
+id=TilterWreck
+author=cKc
+description=Walls really break: they shatter into 3D pieces that fly, bounce and settle as rubble. Bring down whole buildings with charges and heavy machines.
+poster=poster.png
+pack=TilterWreck
+tiledef=TilterWreck 2731

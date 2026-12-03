@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fileGuidTable>
+  <files>
+    <path>media/clothing/clothingItems/TW_WallFace.xml</path>
+    <guid>b7c41e2a-5d3f-4a8e-9c61-2f0d7e4b9a13</guid>
+  </files>
+  <files>
+    <path>media/clothing/clothingItems/TW_FloorFace.xml</path>
+    <guid>e3a9d5c7-1b24-4f6e-8a0d-6c5b7f9e2d41</guid>
+  </files>
+  <files>
+    <path>media/clothing/clothingItems/TW_DustFace.xml</path>
+    <guid>a4f1c8e2-7d35-4b9a-b6e0-3c2d9f8a1e57</guid>
+  </files>
+  <files>
+    <path>media/clothing/clothingItems/TW_ChunkFace.xml</path>
+    <guid>c9e2b7d4-3a18-4f5c-9d61-8b0e4a7f2c93</guid>
+  </files>
+</fileGuidTable>

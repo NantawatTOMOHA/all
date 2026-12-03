@@ -1,0 +1,2926 @@
+module TilterWreck
+{
+    imports { Base }
+
+    item TWF_0_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.86,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 7.99,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 10.03,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 6.02,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 8.42,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 9.94,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 7.83,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 9.77,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 15.54,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 13.44,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 13.64,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 10.41,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_12
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 15.63,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_12,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_13
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 17.55,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_13,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_14
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 14.45,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_14,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_15
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 17.60,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_15,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_16
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 29.74,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_16,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_17
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 18.35,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_17,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_18
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 22.47,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_18,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_0_19
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 10.85,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_19,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 3.94,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.50,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.76,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 7.23,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 6.67,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 6.64,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 10.49,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 9.02,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 10.63,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 16.25,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 15.49,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 12.89,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_12
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 14.62,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_12,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_13
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 21.79,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_13,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_14
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 12.90,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_14,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_15
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 16.38,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_15,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_16
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 25.10,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_16,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_17
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 19.07,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_17,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_18
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 17.77,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_18,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_1_19
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 27.39,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_19,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 3.50,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.65,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.58,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 7.80,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 7.90,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 8.05,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.93,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 11.49,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 10.53,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 9.55,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 12.91,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 13.17,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_12
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 10.87,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_12,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_13
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 15.85,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_13,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_14
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 9.91,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_14,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_15
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 23.21,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_15,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_16
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 25.59,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_16,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_17
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 16.16,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_17,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_18
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 29.14,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_18,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_2_19
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 32.78,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_19,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_3_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 19.86,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_3_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 37.64,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_3_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 45.68,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_3_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 41.61,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_3_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 37.00,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_3_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 30.79,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_3_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 51.97,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_4_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 15.28,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_4_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 18.86,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_4_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 12.97,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_4_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 21.31,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_4_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 32.16,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_4_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 68.51,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWF_4_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_WallFace,
+        BodyLocation = base:zeddmg,
+        Weight = 95.45,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.32,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.53,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.67,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.40,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.56,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.66,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.52,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.65,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.04,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.90,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.91,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.69,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_12
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.04,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_12,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_13
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.17,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_13,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_14
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.96,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_14,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_15
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.17,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_15,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_16
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.98,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_16,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_17
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.22,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_17,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_18
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.50,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_18,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_0_19
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.72,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_0_19,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.26,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.30,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.38,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.48,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.44,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.44,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.70,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.60,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.71,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.08,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.03,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.86,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_12
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.97,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_12,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_13
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.45,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_13,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_14
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.86,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_14,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_15
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.09,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_15,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_16
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.67,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_16,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_17
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.27,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_17,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_18
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.18,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_18,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_1_19
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.83,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_1_19,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.23,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.31,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.37,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.52,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.53,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.54,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.40,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.77,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.70,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.64,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.86,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.88,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_12
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.72,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_12,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_13
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.06,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_13,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_14
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.66,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_14,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_15
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.55,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_15,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_16
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.71,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_16,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_17
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.08,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_17,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_18
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.94,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_18,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_2_19
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.19,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_2_19,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_3_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.32,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_3_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.51,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_3_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 3.05,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_3_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.77,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_3_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.47,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_3_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.05,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_3_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 3.46,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_3_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_4_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.02,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_4_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.26,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_4_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 0.86,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_4_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 1.42,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_4_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.14,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_4_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.57,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWC_4_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_ChunkFace,
+        BodyLocation = base:zeddmg,
+        Weight = 6.36,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWF_4_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.91,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.90,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.87,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.49,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.01,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.50,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 3.41,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.03,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.76,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.72,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.89,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_0_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 6.50,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_0_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_0
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 3.59,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_0,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_1
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.15,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_1,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_2
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.88,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_2,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_3
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.06,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_3,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_4
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.68,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_4,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_5
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 5.74,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_5,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_6
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 4.72,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_6,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_7
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 7.01,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_7,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_8
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 3.32,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_8,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_9
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 9.10,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_9,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_10
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 7.12,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_10,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    item TWG_1_11
+    {
+        DisplayCategory = Junk,
+        ItemType = base:clothing,
+        ClothingItem = TW_FloorFace,
+        BodyLocation = base:zeddmg,
+        Weight = 2.63,
+        Icon = TW_Debris,
+        WorldStaticModel = TilterWreck.TWG_1_11,
+        ConditionMax = 1,
+        Tags = tilterwreck:debris,
+    }
+
+    model TWF_0_0
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_0,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_1
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_1,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_2
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_2,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_3
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_3,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_4
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_4,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_5
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_5,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_6
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_6,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_7
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_7,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_8
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_8,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_9
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_9,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_10
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_10,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_11
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_11,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_12
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_12,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_13
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_13,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_14
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_14,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_15
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_15,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_16
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_16,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_17
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_17,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_18
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_18,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_0_19
+    {
+        mesh = WorldItems/TilterWreck/TWF_0_19,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_0
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_0,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_1
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_1,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_2
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_2,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_3
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_3,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_4
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_4,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_5
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_5,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_6
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_6,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_7
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_7,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_8
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_8,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_9
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_9,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_10
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_10,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_11
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_11,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_12
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_12,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_13
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_13,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_14
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_14,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_15
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_15,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_16
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_16,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_17
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_17,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_18
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_18,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_1_19
+    {
+        mesh = WorldItems/TilterWreck/TWF_1_19,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_0
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_0,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_1
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_1,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_2
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_2,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_3
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_3,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_4
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_4,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_5
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_5,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_6
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_6,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_7
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_7,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_8
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_8,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_9
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_9,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_10
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_10,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_11
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_11,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_12
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_12,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_13
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_13,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_14
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_14,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_15
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_15,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_16
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_16,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_17
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_17,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_18
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_18,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_2_19
+    {
+        mesh = WorldItems/TilterWreck/TWF_2_19,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_3_0
+    {
+        mesh = WorldItems/TilterWreck/TWF_3_0,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_3_1
+    {
+        mesh = WorldItems/TilterWreck/TWF_3_1,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_3_2
+    {
+        mesh = WorldItems/TilterWreck/TWF_3_2,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_3_3
+    {
+        mesh = WorldItems/TilterWreck/TWF_3_3,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_3_4
+    {
+        mesh = WorldItems/TilterWreck/TWF_3_4,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_3_5
+    {
+        mesh = WorldItems/TilterWreck/TWF_3_5,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_3_6
+    {
+        mesh = WorldItems/TilterWreck/TWF_3_6,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_4_0
+    {
+        mesh = WorldItems/TilterWreck/TWF_4_0,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_4_1
+    {
+        mesh = WorldItems/TilterWreck/TWF_4_1,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_4_2
+    {
+        mesh = WorldItems/TilterWreck/TWF_4_2,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_4_3
+    {
+        mesh = WorldItems/TilterWreck/TWF_4_3,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_4_4
+    {
+        mesh = WorldItems/TilterWreck/TWF_4_4,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_4_5
+    {
+        mesh = WorldItems/TilterWreck/TWF_4_5,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWF_4_6
+    {
+        mesh = WorldItems/TilterWreck/TWF_4_6,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_0
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_0,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_1
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_1,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_2
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_2,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_3
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_3,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_4
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_4,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_5
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_5,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_6
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_6,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_7
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_7,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_8
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_8,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_9
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_9,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_10
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_10,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_0_11
+    {
+        mesh = WorldItems/TilterWreck/TWG_0_11,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_0
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_0,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_1
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_1,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_2
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_2,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_3
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_3,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_4
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_4,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_5
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_5,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_6
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_6,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_7
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_7,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_8
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_8,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_9
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_9,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_10
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_10,
+        scale = 1.0,
+        cullFace = None,
+    }
+
+    model TWG_1_11
+    {
+        mesh = WorldItems/TilterWreck/TWG_1_11,
+        scale = 1.0,
+        cullFace = None,
+    }
+}

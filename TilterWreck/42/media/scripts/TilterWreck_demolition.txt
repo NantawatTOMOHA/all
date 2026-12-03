@@ -1,0 +1,328 @@
+module TilterWreck
+{
+    imports { Base }
+
+    /* Yikim sarji: vanilla kumandali boru bombasi gibi bir tuzak (yerlestir, kumandaya bagla, tetikle).
+       ExplosionPower = 120 Demolish.lua TW.CHARGE_POWER ile ayni olmali (yedek tanima). */
+    item DemolitionCharge
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:weapon,
+        Weight = 3.0,
+        Icon = TW_DemolitionCharge,
+        CanBePlaced = true,
+        CanBeRemote = true,
+        ExplosionPower = 120,
+        ExplosionRange = 3,
+        ExplosionSound = PipeBombExplode,
+        FireStartingEnergy = 0,
+        FireStartingChance = 0,
+        MaxDamage = 0.0,
+        MaxHitcount = 0,
+        MaxRange = 4.0,
+        MinDamage = 0.0,
+        MinimumSwingtime = 1.5,
+        PhysicsObject = Base.PipeBomb,
+        PlacedSprite = constructedobjects_01_32,
+        SwingAmountBeforeImpact = 0.1,
+        SwingAnim = Throw,
+        SwingSound = PipeBombThrow,
+        Swingtime = 1.5,
+        UseSelf = true,
+        WeaponSprite = PipeBombSensor,
+        WorldStaticModel = PipeBombSensor,
+        ConditionMax = 1,
+        Tooltip = Tooltip_TW_DemolitionCharge,
+    }
+
+    /* Delme sarji (29 Eki): vanilla zamanlayicili boru bombasi gibi (Place / firlat, 8 sn geri sayim). Patlayinca
+       bulundugu karenin dort kenarindaki duvarlari malzemesine bakmadan deler (Causes.lua TW.breach). */
+    item BreachingCharge
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:weapon,
+        Weight = 1.8,
+        Icon = TW_BreachingCharge,
+        CanBePlaced = true,
+        ExplosionPower = 70,
+        ExplosionRange = 2,
+        ExplosionSound = PipeBombExplode,
+        FireStartingEnergy = 0,
+        FireStartingChance = 0,
+        ExplosionTimer = 8,
+        MaxDamage = 0.0,
+        MaxHitcount = 0,
+        MaxRange = 6.0,
+        MinDamage = 0.0,
+        MinimumSwingtime = 1.5,
+        PhysicsObject = Base.PipeBomb,
+        PlacedSprite = constructedobjects_01_32,
+        SwingAmountBeforeImpact = 0.1,
+        SwingAnim = Throw,
+        SwingSound = PipeBombThrow,
+        Swingtime = 1.5,
+        UseSelf = true,
+        WeaponSprite = PipeBombSensor,
+        WorldStaticModel = PipeBombSensor,
+        ConditionMax = 1,
+        Tooltip = Tooltip_TW_BreachingCharge,
+    }
+
+    item Detonator
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RemoteCrafted,
+        MetalValue = 15.0,
+        RemoteController = true,
+        RemoteRange = 25,
+        Tooltip = Tooltip_TW_Detonator,
+        WorldStaticModel = RemoteController,
+    }
+
+    craftRecipe MakeDemolitionCharge
+    {
+        timedAction = MakingElectrical,
+        time = 150,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:4,
+        inputs
+        {
+            item 2 [Base.PipeBomb],
+            item 2 [Base.ElectronicsScrap],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.DemolitionCharge,
+        }
+    }
+
+    craftRecipe MakeBreachingCharge
+    {
+        timedAction = MakingElectrical,
+        time = 120,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.PipeBomb],
+            item 1 [Base.Timer;Base.TimerCrafted],
+            item 1 [Base.SmallSheetMetal],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.BreachingCharge,
+        }
+    }
+
+    /* 6 Kas: boru bombasi tarifi ogrenilmeden de delme sarji (teneke bombalar) */
+    craftRecipe MakeBreachingChargeTin
+    {
+        timedAction = MakingElectrical,
+        time = 120,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 3 [TilterWreck.TinCanBomb],
+            item 1 [Base.Timer;Base.TimerCrafted],
+            item 1 [Base.SmallSheetMetal],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.BreachingCharge,
+        }
+    }
+
+    craftRecipe MakeDetonator
+    {
+        timedAction = MakingElectrical,
+        time = 80,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:4,
+        inputs
+        {
+            item 1 [Base.Remote;Base.CordlessPhone;Base.Pager;Base.RemoteCraftedV1;Base.RemoteCraftedV2;Base.RemoteCraftedV3],
+            item 3 [Base.ElectronicsScrap],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.Detonator,
+        }
+    }
+
+    /* 1 Kas - patlayici cesitleri (Cord.lua, Demolish.lua TW.CHARGE_TYPES). Kolay tarifler, cogu aletsiz. */
+
+    /* Infilakli fitil: yere dizilir (sag tik > Lay det cord), bir ucu yakilinca / patlamayla tutusur; dibindeki duvari keser. */
+    item DetCord
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = TW_DetCord,
+        WorldStaticModel = Twine,
+        Tooltip = Tooltip_TW_DetCord,
+    }
+
+    /* Yavas fitil: parca basina 1.5 sn yanar, hicbir seyi kesmez - infilakli fitile / sarja uzaktan atesleme hatti. */
+    item SafetyFuse
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:normal,
+        Weight = 0.05,
+        Icon = TW_SafetyFuse,
+        WorldStaticModel = Twine,
+        Tooltip = Tooltip_TW_SafetyFuse,
+    }
+
+    /* Teneke bomba: firlatilir, carpinca patlar (zamanlayicisiz). Boru bombasindan (90 / 7) cok zayif: vanilla karakter hasari
+       guc/20 - guc/10 -> 0.75 - 1.5 (yakindaki zombiyi sarsar), duvara en cok ~22 kJ (alci kirilir, ahsap catlar). */
+    item TinCanBomb
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:weapon,
+        Weight = 0.6,
+        Icon = TW_TinCanBomb,
+        ExplosionPower = 15,
+        ExplosionRange = 2,
+        ExplosionSound = PipeBombExplode,
+        FireStartingEnergy = 0,
+        FireStartingChance = 0,
+        MaxDamage = 0.0,
+        MaxHitcount = 0,
+        MaxRange = 12.0,
+        MinDamage = 0.0,
+        MinimumSwingtime = 1.2,
+        PhysicsObject = Base.PipeBomb,
+        SwingAmountBeforeImpact = 0.1,
+        SwingAnim = Throw,
+        SwingSound = PipeBombThrow,
+        Swingtime = 1.2,
+        UseSelf = true,
+        WeaponSprite = TinCanEmpty,
+        WorldStaticModel = TinCanEmpty,
+        ConditionMax = 1,
+        Tooltip = Tooltip_TW_TinCanBomb,
+    }
+
+    /* Propan sarji: kumandali, buyuk patlama; yikim sarji yerine destek noktasini sayar. ExplosionPower Demolish.lua
+       TW.CHARGE_POWER'dan farkli (tanima esya turuyle). */
+    item PropaneCharge
+    {
+        DisplayCategory = Explosives,
+        ItemType = base:weapon,
+        Weight = 10.0,
+        Icon = TW_PropaneCharge,
+        CanBePlaced = true,
+        CanBeRemote = true,
+        ExplosionPower = 160,
+        ExplosionRange = 5,
+        ExplosionSound = PipeBombExplode,
+        FireStartingEnergy = 15,
+        FireStartingChance = 15,
+        MaxDamage = 0.0,
+        MaxHitcount = 0,
+        MaxRange = 2.0,
+        MinDamage = 0.0,
+        MinimumSwingtime = 1.5,
+        PhysicsObject = Base.PipeBomb,
+        PlacedSprite = constructedobjects_01_32,
+        SwingAmountBeforeImpact = 0.1,
+        SwingAnim = Throw,
+        SwingSound = PipeBombThrow,
+        Swingtime = 1.5,
+        UseSelf = true,
+        WeaponSprite = PropaneTank,
+        WorldStaticModel = PropaneTank,
+        ConditionMax = 1,
+        Tooltip = Tooltip_TW_PropaneCharge,
+    }
+
+    craftRecipe MakeDetCord
+    {
+        timedAction = MakingElectrical,
+        time = 60,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:1,
+        inputs
+        {
+            item 1 [Base.Twine;Base.Wire],
+            item 3 [Base.GunPowder],
+            item 1 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 6 TilterWreck.DetCord,
+        }
+    }
+
+    craftRecipe MakeSafetyFuse
+    {
+        timedAction = MakingElectrical,
+        time = 40,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        inputs
+        {
+            item 1 [Base.Twine;Base.Thread;Base.RippedSheets],
+            item 1 [Base.GunPowder],
+        }
+        outputs
+        {
+            item 4 TilterWreck.SafetyFuse,
+        }
+    }
+
+    craftRecipe MakeTinCanBomb
+    {
+        timedAction = MakingElectrical,
+        time = 50,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:1,
+        inputs
+        {
+            item 1 [Base.TinCanEmpty],
+            item 2 [Base.GunPowder],
+            item 1 [Base.DuctTape;Base.Twine;Base.RippedSheets],
+        }
+        outputs
+        {
+            item 1 TilterWreck.TinCanBomb,
+        }
+    }
+
+    craftRecipe MakePropaneCharge
+    {
+        timedAction = MakingElectrical,
+        time = 120,
+        Tags = AnySurfaceCraft,
+        category = Electrical,
+        xpAward = Electricity:3,
+        inputs
+        {
+            item 1 [Base.PropaneTank] flags[ItemCount] mode:destroy,
+            item 2 [Base.ElectronicsScrap],
+            item 1 [Base.DuctTape],
+            item 1 tags[base:screwdriver] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.PropaneCharge,
+        }
+    }
+}

@@ -1,0 +1,179 @@
+VERSION = 1,
+
+/* Collapse - sandbox ayarlari. Okuma: SandboxVars.TilterWreck.<Ad> (Core.lua TW.sandbox). 10 Kas: uc sayfa -
+   TilterWreck (yikim), TilterWreckStrength (malzeme dayanimi), TilterWreckMachines (is makineleri; kapaliysa mod yalniz yikim). */
+
+option TilterWreck.VehicleBreaks = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.VehicleBreaks,
+}
+
+option TilterWreck.MinSpeed = {
+    type = integer, min = 5, max = 80, default = 15,
+    page = TilterWreck, translation = TilterWreck.MinSpeed,
+}
+
+option TilterWreck.TreeBreaks = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.TreeBreaks,
+}
+
+option TilterWreck.ObstacleBreaks = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.ObstacleBreaks,
+}
+
+option TilterWreck.HandTools = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.HandTools,
+}
+
+option TilterWreck.ToolCollapse = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.ToolCollapse,
+}
+
+option TilterWreck.ExplosiveWalls = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.ExplosiveWalls,
+}
+
+option TilterWreck.DemolitionCharges = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.DemolitionCharges,
+}
+
+option TilterWreck.ChargeChain = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.ChargeChain,
+}
+
+option TilterWreck.Cords = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.Cords,
+}
+
+option TilterWreck.StructuralCollapse = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.StructuralCollapse,
+}
+
+option TilterWreck.WholeCollapse = {
+    type = integer, min = 0, max = 90, default = 35,
+    page = TilterWreck, translation = TilterWreck.WholeCollapse,
+}
+
+option TilterWreck.UnstableWalls = {
+    type = integer, min = 0, max = 60, default = 7,
+    page = TilterWreck, translation = TilterWreck.UnstableWalls,
+}
+
+option TilterWreck.UnstableShare = {
+    type = integer, min = 5, max = 90, default = 25,
+    page = TilterWreck, translation = TilterWreck.UnstableShare,
+}
+
+option TilterWreck.UnstableKeyShare = {
+    type = integer, min = 10, max = 100, default = 60,
+    page = TilterWreck, translation = TilterWreck.UnstableKeyShare,
+}
+
+option TilterWreck.UnstableTime = {
+    type = integer, min = 20, max = 600, default = 120,
+    page = TilterWreck, translation = TilterWreck.UnstableTime,
+}
+
+option TilterWreck.UnstableBursts = {
+    type = integer, min = 1, max = 20, default = 5,
+    page = TilterWreck, translation = TilterWreck.UnstableBursts,
+}
+
+option TilterWreck.RazeGround = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.RazeGround,
+}
+
+option TilterWreck.Salvage = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.Salvage,
+}
+
+option TilterWreck.DebrisHurtsPlayers = {
+    type = boolean, default = true,
+    page = TilterWreck, translation = TilterWreck.DebrisHurtsPlayers,
+}
+
+option TilterWreck.RubbleSize = {
+    type = integer, min = 10, max = 300, default = 100,
+    page = TilterWreck, translation = TilterWreck.RubbleSize,
+}
+
+option TilterWreck.MaxPieces = {
+    type = integer, min = 50, max = 2000, default = 400,
+    page = TilterWreck, translation = TilterWreck.MaxPieces,
+}
+
+option TilterWreck.DebrisPerSquare = {
+    type = integer, min = 4, max = 200, default = 24,
+    page = TilterWreck, translation = TilterWreck.DebrisPerSquare,
+}
+
+option TilterWreck.DemolitionLoot = {
+    type = double, min = 0.00, max = 5.00, default = 1.00,
+    page = TilterWreck, translation = TilterWreck.DemolitionLoot,
+}
+
+option TilterWreck.Fragility = {
+    type = double, min = 0.25, max = 4.00, default = 1.00,
+    page = TilterWreckStrength, translation = TilterWreck.Fragility,
+}
+
+option TilterWreck.StrengthDrywall = {
+    type = integer, min = 10, max = 1000, default = 100,
+    page = TilterWreckStrength, translation = TilterWreck.StrengthDrywall,
+}
+
+option TilterWreck.StrengthWood = {
+    type = integer, min = 10, max = 1000, default = 100,
+    page = TilterWreckStrength, translation = TilterWreck.StrengthWood,
+}
+
+option TilterWreck.StrengthBrick = {
+    type = integer, min = 10, max = 1000, default = 100,
+    page = TilterWreckStrength, translation = TilterWreck.StrengthBrick,
+}
+
+option TilterWreck.StrengthConcrete = {
+    type = integer, min = 10, max = 1000, default = 100,
+    page = TilterWreckStrength, translation = TilterWreck.StrengthConcrete,
+}
+
+option TilterWreck.StrengthMetal = {
+    type = integer, min = 10, max = 1000, default = 100,
+    page = TilterWreckStrength, translation = TilterWreck.StrengthMetal,
+}
+
+option TilterWreck.BulldozerSpawn = {
+    type = boolean, default = true,
+    page = TilterWreckMachines, translation = TilterWreck.BulldozerSpawn,
+}
+
+option TilterWreck.TownYards = {
+    type = boolean, default = true,
+    page = TilterWreckMachines, translation = TilterWreck.TownYards,
+}
+
+option TilterWreck.MachineWork = {
+    type = boolean, default = true,
+    page = TilterWreckMachines, translation = TilterWreck.MachineWork,
+}
+
+option TilterWreck.SiteMachines = {
+    type = integer, min = 0, max = 100, default = 60,
+    page = TilterWreckMachines, translation = TilterWreck.SiteMachines,
+}
+
+option TilterWreck.MachineFuel = {
+    type = integer, min = 0, max = 500, default = 100,
+    page = TilterWreckMachines, translation = TilterWreck.MachineFuel,
+}

@@ -1,0 +1,177 @@
+module TilterWreck
+{
+    imports { Base }
+
+    /* Ekskavator uclari (28 Eki, Machines.lua M.TOOLS): aracin TW_Attachment parcasina mekanik penceresinden anahtarla
+       takilir / sokulur (specificItem = false: tur adina arac tipi numarasi eklenmez). Ekskavator kepceyle doger, alet
+       kutusunda cogu zaman kirici, bazen makas bulunur. */
+    item ExcBucket
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 15.0,
+        Icon = TW_ExcBucket,
+        ConditionMax = 100,
+        MechanicsItem = true,
+        MetalValue = 80.0,
+        Tooltip = Tooltip_TW_ExcBucket,
+    }
+
+    item ExcBreaker
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 18.0,
+        Icon = TW_ExcBreaker,
+        ConditionMax = 100,
+        MechanicsItem = true,
+        MetalValue = 90.0,
+        Tooltip = Tooltip_TW_ExcBreaker,
+    }
+
+    item ExcShear
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 18.0,
+        Icon = TW_ExcShear,
+        ConditionMax = 100,
+        MechanicsItem = true,
+        MetalValue = 90.0,
+        Tooltip = Tooltip_TW_ExcShear,
+    }
+
+    item ExcGrapple
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 16.0,
+        Icon = TW_ExcGrapple,
+        ConditionMax = 100,
+        MechanicsItem = true,
+        MetalValue = 80.0,
+        Tooltip = Tooltip_TW_ExcGrapple,
+    }
+
+    item ExcCrushBucket
+    {
+        DisplayCategory = VehicleMaintenance,
+        ItemType = base:normal,
+        Weight = 20.0,
+        Icon = TW_ExcCrushBucket,
+        ConditionMax = 100,
+        MechanicsItem = true,
+        MetalValue = 100.0,
+        Tooltip = Tooltip_TW_ExcCrushBucket,
+    }
+
+    /* 6 Kas: uclar alet kutusunda sansa bagli; kaynakla da yapilir (ogrenme gerekmez, kaynak 3) */
+    craftRecipe MakeExcBucket
+    {
+        timedAction = Welding,
+        time = 600,
+        SkillRequired = MetalWelding:3,
+        Tags = InHandCraft;Welding,
+        category = Metalworking,
+        xpAward = MetalWelding:30,
+        inputs
+        {
+            item 3 [Base.SheetMetal],
+            item 2 [Base.MetalBar],
+            item 3 [Base.BlowTorch],
+            item 1 tags[base:weldingmask] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.ExcBucket,
+        }
+    }
+
+    craftRecipe MakeExcBreaker
+    {
+        timedAction = Welding,
+        time = 600,
+        SkillRequired = MetalWelding:3,
+        Tags = InHandCraft;Welding,
+        category = Metalworking,
+        xpAward = MetalWelding:30,
+        inputs
+        {
+            item 2 [Base.SheetMetal],
+            item 4 [Base.MetalBar],
+            item 5 [Base.EngineParts],
+            item 4 [Base.BlowTorch],
+            item 1 tags[base:weldingmask] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.ExcBreaker,
+        }
+    }
+
+    craftRecipe MakeExcShear
+    {
+        timedAction = Welding,
+        time = 600,
+        SkillRequired = MetalWelding:3,
+        Tags = InHandCraft;Welding,
+        category = Metalworking,
+        xpAward = MetalWelding:30,
+        inputs
+        {
+            item 3 [Base.SheetMetal],
+            item 3 [Base.MetalBar],
+            item 5 [Base.EngineParts],
+            item 4 [Base.BlowTorch],
+            item 1 tags[base:weldingmask] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.ExcShear,
+        }
+    }
+
+    craftRecipe MakeExcGrapple
+    {
+        timedAction = Welding,
+        time = 600,
+        SkillRequired = MetalWelding:3,
+        Tags = InHandCraft;Welding,
+        category = Metalworking,
+        xpAward = MetalWelding:30,
+        inputs
+        {
+            item 2 [Base.SheetMetal],
+            item 5 [Base.MetalBar],
+            item 5 [Base.EngineParts],
+            item 4 [Base.BlowTorch],
+            item 1 tags[base:weldingmask] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.ExcGrapple,
+        }
+    }
+
+    craftRecipe MakeExcCrushBucket
+    {
+        timedAction = Welding,
+        time = 600,
+        SkillRequired = MetalWelding:3,
+        Tags = InHandCraft;Welding,
+        category = Metalworking,
+        xpAward = MetalWelding:30,
+        inputs
+        {
+            item 4 [Base.SheetMetal],
+            item 3 [Base.MetalBar],
+            item 8 [Base.EngineParts],
+            item 5 [Base.BlowTorch],
+            item 1 tags[base:weldingmask] mode:keep,
+        }
+        outputs
+        {
+            item 1 TilterWreck.ExcCrushBucket,
+        }
+    }
+}

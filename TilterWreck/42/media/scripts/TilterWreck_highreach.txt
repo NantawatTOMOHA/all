@@ -1,0 +1,430 @@
+module Base
+{
+    model TW_HighReach_Model
+    {
+        mesh = vehicles/TW_HighReach,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_HRCounter_Model
+    {
+        mesh = vehicles/TW_HRCounter,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_HRBoom_Model
+    {
+        mesh = vehicles/TW_HRBoom,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+    model TW_HRStick_Model
+    {
+        mesh = vehicles/TW_HRStick,
+        shader = vehicle,
+        invertX = false,
+        scale = 1.0,
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    vehicle TW_HighReach
+    {
+        mechanicType = 2,
+        engineRepairLevel = 5,
+        playerDamageProtection = 2.0,
+        model
+        {
+            file = TW_HighReach_Model,
+            scale = 1.82,
+            offset = 0.0 0.0 0.0,
+        }
+        skin
+        {
+            texture = Vehicles/TW_HighReach,
+        }
+        textureMask = Vehicles/TW_HighReach_Mask,
+        textureLights = Vehicles/TW_HighReach_Lights,
+        textureDamage1Overlay = Vehicles/Veh_Blood_Mask,
+        textureDamage2Overlay = Vehicles/Veh_Blood_Hvy,
+        textureDamage1Shell = Vehicles/Veh_Damage1,
+        textureDamage2Shell = Vehicles/Veh_Damage2,
+        textureRust = Vehicles/Veh_Rust,
+        sound
+        {
+            backSignal = VehicleBackUpBeeper,
+            engine = VehicleEngineStepVan,
+            engineStart = VehicleEngineStepVan,
+            engineTurnOff = VehicleEngineStepVan,
+            horn = VehicleHornStandard,
+            ignitionFail = VehicleIgnitionFailPickUpVan,
+        }
+        extents = 1.8681 0.4835 3.1868,
+        mass = 1700,
+        physicsChassisShape = 1.8681 0.1978 2.8571,
+        centerOfMassOffset = 0.0 -0.3022 0.0,
+        useChassisPhysicsCollision = false,
+        physics box
+        {
+            offset = 0 -0.1813 0,
+            extents = 1.8681 0.1978 2.8571,
+            rotate = 0.0 0.0 0.0,
+        }
+        physics box
+        {
+            offset = 0 0.4945 -0.4121,
+            extents = 1.4505 1.1538 2.4176,
+            rotate = 0.0 0.0 0.0,
+        }
+        shadowExtents = 1.6484 2.7473,
+        shadowOffset = 0.0 0.0,
+        engineRPMType = van,
+        engineForce = 6500,
+        engineQuality = 90,
+        engineLoudness = 160,
+        maxSpeed = 4.0,
+        brakingForce = 160,
+        stoppingMovementForce = 6.0,
+        rollInfluence = 0.05,
+        steeringIncrement = 0.035,
+        steeringClamp = 0.5,
+        suspensionStiffness = 90.0,
+        suspensionCompression = 6.0,
+        suspensionDamping = 5.0,
+        maxSuspensionTravelCm = 6.0,
+        suspensionRestLength = 0.0824,
+        wheelFriction = 2.4,
+        frontEndHealth = 900,
+        rearEndHealth = 700,
+        seats = 1,
+        wheel FrontLeft
+        {
+            front = true,
+            offset = 0.7418 -0.3022 1.044,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        wheel FrontRight
+        {
+            front = true,
+            offset = -0.7418 -0.3022 1.044,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        wheel RearLeft
+        {
+            front = false,
+            offset = 0.7418 -0.3022 -1.044,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        wheel RearRight
+        {
+            front = false,
+            offset = -0.7418 -0.3022 -1.044,
+            radius = 0.2473,
+            width = 0.1978,
+        }
+        template = Seat/part/SeatFrontLeft,
+        template = Door/part/DoorFrontLeft,
+        template = Window/part/WindowFrontLeft,
+        template = GasTank,
+        template = Battery,
+        template = Heater,
+        template = Headlight,
+        part HeadlightRearLeft
+        {
+            area = Engine,
+        }
+        part HeadlightRearRight
+        {
+            area = Engine,
+        }
+        template = Engine,
+        template = Muffler,
+        template = EngineDoor,
+        template = Tire,
+        template = Brake,
+        template = Suspension,
+        passenger FrontLeft
+        {
+            door = DoorFrontLeft,
+            area = SeatFrontLeft,
+            position inside
+            {
+                offset = 0 0.2088 0,
+                rotate = 0.0 0.0 0.0,
+            }
+            position outside
+            {
+                offset = 1.2088 -0.3297 0.1099,
+                rotate = 0.0 0.0 0.0,
+                area = SeatFrontLeft,
+            }
+        }
+        template! = PassengerCommon,
+        area Engine
+        {
+            xywh = 0 -1.6484 0.8791 0.4396,
+        }
+        area SeatFrontLeft
+        {
+            xywh = 1.2363 0.1099 0.4396 0.4396,
+        }
+        area GasTank
+        {
+            xywh = 1.0714 -0.4945 0.4396 0.4396,
+        }
+        area TW_Attach
+        {
+            xywh = -1.0714 0.7692 0.4945 0.4945,
+        }
+        area TireFrontLeft
+        {
+            xywh = 1.0714 0.8516 0.4396 0.4396,
+        }
+        area TireFrontRight
+        {
+            xywh = -1.0714 0.8516 0.4396 0.4396,
+        }
+        area TireRearLeft
+        {
+            xywh = 1.0714 -0.8516 0.4396 0.4396,
+        }
+        area TireRearRight
+        {
+            xywh = -1.0714 -0.8516 0.4396 0.4396,
+        }
+        part GasTank
+        {
+            container
+            {
+                capacity = 200,
+            }
+        }
+        part TW_Attachment
+        {
+            area = TW_Attach,
+            category = bodywork,
+            itemType = TilterWreck.ExcBreaker;TilterWreck.ExcShear;TilterWreck.ExcGrapple,
+            mechanicRequireKey = false,
+            specificItem = false,
+            table install
+            {
+                items
+                {
+                    1
+                    {
+                        tags = base:wrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:2,
+                test = Vehicles.InstallTest.Default,
+            }
+            table uninstall
+            {
+                items
+                {
+                    1
+                    {
+                        tags = base:wrench,
+                        count = 1,
+                        keep = true,
+                        equip = primary,
+                    }
+                }
+                time = 400,
+                skills = Mechanics:2,
+                test = Vehicles.UninstallTest.Default,
+            }
+            lua
+            {
+                create = TilterWreckMachines.createHRAttachment,
+            }
+        }
+        part TW_Toolbox
+        {
+            area = TW_Attach,
+            category = nodisplay,
+            container
+            {
+                capacity = 60,
+            }
+            lua
+            {
+                create = TilterWreckMachines.createToolbox,
+            }
+        }
+        part TW_Arm
+        {
+            category = nodisplay,
+            model Upper
+            {
+                file = TW_ExcUpper_Model,
+                offset = 0 -0.0275 0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Counter
+            {
+                file = TW_HRCounter_Model,
+                offset = 0 -0.0275 0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Boom
+            {
+                file = TW_HRBoom_Model,
+                offset = -0.467 0.3022 0.4286,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Stick
+            {
+                file = TW_HRStick_Model,
+                offset = -0.467 0.3022 5.0989,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Breaker
+            {
+                file = TW_ExcBreaker_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Shear
+            {
+                file = TW_ExcShear_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Grapple
+            {
+                file = TW_ExcGrapple_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model GrappleLoad
+            {
+                file = TW_ExcGrappleLoad_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Upper_2
+            {
+                file = TW_ExcUpper_Model,
+                offset = 0 -0.0275 0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Counter_2
+            {
+                file = TW_HRCounter_Model,
+                offset = 0 -0.0275 0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Boom_2
+            {
+                file = TW_HRBoom_Model,
+                offset = -0.467 0.3022 0.4286,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Stick_2
+            {
+                file = TW_HRStick_Model,
+                offset = -0.467 0.3022 5.0989,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Breaker_2
+            {
+                file = TW_ExcBreaker_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Shear_2
+            {
+                file = TW_ExcShear_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Grapple_2
+            {
+                file = TW_ExcGrapple_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model GrappleLoad_2
+            {
+                file = TW_ExcGrappleLoad_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Upper_3
+            {
+                file = TW_ExcUpper_Model,
+                offset = 0 -0.0275 0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Counter_3
+            {
+                file = TW_HRCounter_Model,
+                offset = 0 -0.0275 0,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Boom_3
+            {
+                file = TW_HRBoom_Model,
+                offset = -0.467 0.3022 0.4286,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Stick_3
+            {
+                file = TW_HRStick_Model,
+                offset = -0.467 0.3022 5.0989,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Breaker_3
+            {
+                file = TW_ExcBreaker_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Shear_3
+            {
+                file = TW_ExcShear_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model Grapple_3
+            {
+                file = TW_ExcGrapple_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            model GrappleLoad_3
+            {
+                file = TW_ExcGrappleLoad_Model,
+                offset = -0.467 0.3022 8.1209,
+                rotate = 0.0 0.0 0.0,
+            }
+            lua
+            {
+                init = TilterWreckMachines.initHighReach,
+            }
+        }
+    }
+}

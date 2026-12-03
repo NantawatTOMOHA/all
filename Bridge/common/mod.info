@@ -1,0 +1,10 @@
+name=Stay With Me
+author=Albrecht
+id=Bridge
+description=A companion who walks with you, fights beside you, treats your wounds and waits for you at home. Singleplayer works, multiplayer is playable. In active development.
+modversion=0.7
+pzversion=42
+versionMin=42.21
+poster=poster.png
+icon=icon.png
+incompatible=\KnoxEventExpandedNpc\,\CAColorfulWorld\

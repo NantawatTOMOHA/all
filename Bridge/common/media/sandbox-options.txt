@@ -1,0 +1,311 @@
+VERSION = 1,
+
+option StayWithMe.RelationshipGainMultiplier
+{
+    type = double, min = 0, max = 5, default = 1.0,
+    page = StayWithMe,
+    translation = StayWithMe_RelationshipGainMultiplier,
+}
+
+option StayWithMe.DailyFriendCap
+{
+    type = integer, min = 0, max = 50, default = 10,
+    page = StayWithMe,
+    translation = StayWithMe_DailyFriendCap,
+}
+
+option StayWithMe.DailyRomanceCap
+{
+    type = integer, min = 0, max = 50, default = 6,
+    page = StayWithMe,
+    translation = StayWithMe_DailyRomanceCap,
+}
+
+option StayWithMe.RomanceRequirementFriend
+{
+    type = integer, min = 0, max = 100, default = 30,
+    page = StayWithMe,
+    translation = StayWithMe_RomanceRequirementFriend,
+}
+
+option StayWithMe.RomanceRequirementDays
+{
+    type = integer, min = 0, max = 30, default = 2,
+    page = StayWithMe,
+    translation = StayWithMe_RomanceRequirementDays,
+}
+
+option StayWithMe.GiftAffectionMultiplier
+{
+    type = double, min = 0, max = 5, default = 1.0,
+    page = StayWithMe,
+    translation = StayWithMe_GiftAffectionMultiplier,
+}
+
+option StayWithMe.DailyGiftCapFriend
+{
+    type = integer, min = 0, max = 50, default = 3,
+    page = StayWithMe,
+    translation = StayWithMe_DailyGiftCapFriend,
+}
+
+option StayWithMe.DailyGiftCapRomance
+{
+    type = integer, min = 0, max = 50, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_DailyGiftCapRomance,
+}
+
+option StayWithMe.MoodEffectMultiplier
+{
+    type = double, min = 0, max = 3, default = 1.0,
+    page = StayWithMe,
+    translation = StayWithMe_MoodEffectMultiplier,
+}
+
+option StayWithMe.CarryCapacityBonus
+{
+    type = integer, min = 0, max = 20, default = 0,
+    page = StayWithMe,
+    translation = StayWithMe_CarryCapacityBonus,
+}
+
+option StayWithMe.SkillXpShare
+{
+    type = enum, numValues = 5, default = 3,
+    page = StayWithMe,
+    translation = StayWithMe_SkillXpShare,
+    valueTranslation = StayWithMe_SkillXpShare_Values,
+}
+
+
+option StayWithMe.ForceSpawnNearPlayer
+{
+    type = boolean, default = false,
+    page = StayWithMe,
+    translation = StayWithMe_ForceSpawnNearPlayer,
+}
+
+option StayWithMe.MeetMarkerRange
+{
+    type = enum, numValues = 4, default = 2,
+    page = StayWithMe,
+    translation = StayWithMe_MeetMarkerRange,
+    valueTranslation = StayWithMe_MeetMarkerRange_Values,
+}
+
+option StayWithMe.NightSight
+{
+    type = enum, numValues = 4, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_NightSight,
+    valueTranslation = StayWithMe_NightSight_Values,
+}
+
+option StayWithMe.ExhaustionImpact
+{
+    type = enum, numValues = 3, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_ExhaustionImpact,
+    valueTranslation = StayWithMe_ExhaustionImpact_Values,
+}
+
+option StayWithMe.BreathingVolume
+{
+    type = enum, numValues = 4, default = 3,
+    page = StayWithMe,
+    translation = StayWithMe_BreathingVolume,
+    valueTranslation = StayWithMe_BreathingVolume_Values,
+}
+
+option StayWithMe.CarSeatPuppet
+{
+    type = boolean, default = false,
+    page = StayWithMe,
+    translation = StayWithMe_CarSeatPuppet,
+}
+
+option StayWithMe.SpeechLanguage
+{
+    type = enum, numValues = 9, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_SpeechLanguage,
+    valueTranslation = StayWithMe_SpeechLanguage_Values,
+}
+
+option StayWithMe.SpeechFont
+{
+    type = enum, numValues = 3, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_SpeechFont,
+    valueTranslation = StayWithMe_SpeechFont_Values,
+}
+
+option StayWithMe.SpeechFontType
+{
+    type = enum, numValues = 8, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_SpeechFontType,
+    valueTranslation = StayWithMe_SpeechFontType_Values,
+}
+
+option StayWithMe.SpeechColorR
+{
+    type = integer, min = 0, max = 255, default = 242,
+    page = StayWithMe,
+    translation = StayWithMe_SpeechColorR,
+}
+
+option StayWithMe.SpeechColorG
+{
+    type = integer, min = 0, max = 255, default = 140,
+    page = StayWithMe,
+    translation = StayWithMe_SpeechColorG,
+}
+
+option StayWithMe.SpeechColorB
+{
+    type = integer, min = 0, max = 255, default = 191,
+    page = StayWithMe,
+    translation = StayWithMe_SpeechColorB,
+}
+
+option StayWithMe.SpeechDuration
+{
+    type = enum, numValues = 3, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_SpeechDuration,
+    valueTranslation = StayWithMe_SpeechDuration_Values,
+}
+
+option StayWithMe.MaxSpeechLines
+{
+    type = integer, min = 1, max = 5, default = 5,
+    page = StayWithMe,
+    translation = StayWithMe_MaxSpeechLines,
+}
+
+option StayWithMe.CompanionSpeech
+{
+    type = enum, numValues = 3, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_CompanionSpeech,
+    valueTranslation = StayWithMe_CompanionSpeech_Values,
+}
+
+option StayWithMe.CompanionWheelKey
+{
+    type = enum, numValues = 139, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_CompanionWheelKey,
+    valueTranslation = StayWithMe_CompanionWheelKey_Values,
+}
+
+option StayWithMe.CompanionMenuKey
+{
+    type = enum, numValues = 139, default = 18,
+    page = StayWithMe,
+    translation = StayWithMe_CompanionMenuKey,
+    valueTranslation = StayWithMe_CompanionWheelKey_Values,
+}
+
+option StayWithMe.CompanionWheelController
+{
+    type = boolean, default = true,
+    page = StayWithMe,
+    translation = StayWithMe_CompanionWheelController,
+}
+
+option StayWithMe.CompanionWheelControllerButton
+{
+    type = enum, numValues = 15, default = 3,
+    page = StayWithMe,
+    translation = StayWithMe_CompanionWheelControllerButton,
+    valueTranslation = StayWithMe_CompanionWheelControllerButton_Values,
+}
+
+option StayWithMe.CompanionWheelSelectButton
+{
+    type = enum, numValues = 16, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_CompanionWheelSelectButton,
+    valueTranslation = StayWithMe_CompanionWheelSelectButton_Values,
+}
+
+option StayWithMe.SidebarOffsetSlots
+{
+    type = integer, min = 0, max = 12, default = 0,
+    page = StayWithMe,
+    translation = StayWithMe_SidebarOffsetSlots,
+}
+
+option StayWithMe.CompanionUpdateRate
+{
+    type = enum, numValues = 4, default = 1,
+    page = StayWithMe,
+    translation = StayWithMe_CompanionUpdateRate,
+    valueTranslation = StayWithMe_CompanionUpdateRate_Values,
+}
+
+option StayWithMe.ShowerCooldown
+{
+    type = integer, min = 0, max = 24, default = 24,
+    page = StayWithMe,
+    translation = StayWithMe_ShowerCooldown,
+}
+
+option StayWithMe.ShowerWaterUsage
+{
+    type = integer, min = 0, max = 50, default = 10,
+    page = StayWithMe,
+    translation = StayWithMe_ShowerWaterUsage,
+}
+
+option StayWithMe.ShowerDuration
+{
+    type = integer, min = 15, max = 120, default = 30,
+    page = StayWithMe,
+    translation = StayWithMe_ShowerDuration,
+}
+
+option StayWithMe.BathCooldown
+{
+    type = integer, min = 0, max = 24, default = 24,
+    page = StayWithMe,
+    translation = StayWithMe_BathCooldown,
+}
+
+option StayWithMe.BathWaterUsage
+{
+    type = integer, min = 0, max = 50, default = 10,
+    page = StayWithMe,
+    translation = StayWithMe_BathWaterUsage,
+}
+
+option StayWithMe.BathDuration
+{
+    type = integer, min = 15, max = 120, default = 30,
+    page = StayWithMe,
+    translation = StayWithMe_BathDuration,
+}
+
+option StayWithMe.EatCooldown
+{
+    type = integer, min = 0, max = 24, default = 3,
+    page = StayWithMe,
+    translation = StayWithMe_EatCooldown,
+}
+
+option StayWithMe.HomeMinSize
+{
+    type = integer, min = 2, max = 100, default = 4,
+    page = StayWithMe,
+    translation = StayWithMe_HomeMinSize,
+}
+
+option StayWithMe.HomeMaxSize
+{
+    type = integer, min = 20, max = 100, default = 50,
+    page = StayWithMe,
+    translation = StayWithMe_HomeMaxSize,
+}
