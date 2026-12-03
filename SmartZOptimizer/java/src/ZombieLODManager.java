@@ -2,7 +2,7 @@ package smartzoptimizer.szo;
 
 import zombie.ai.State;
 import zombie.ai.states.PathFindState;
-import zombie.ai.states.WalkTowardState;
+import zombie.ai.states.ZombieIdleState;
 import zombie.characters.IsoZombie;
 
 public class ZombieLODManager implements AutoCloseable {
@@ -11,10 +11,11 @@ public class ZombieLODManager implements AutoCloseable {
     static final ZombieLODManager INSTANCE = new ZombieLODManager();
 
     // ── 案2: instance() をクラスロード時にキャッシュ ───────────────────────
-    private static final State S_PATHFIND    = PathFindState.instance();
-    private static final State S_WALKTORWARD = WalkTowardState.instance();
+    private static final State S_PATHFIND   = PathFindState.instance();
+    private static final State S_ZOMBIEIDLE = ZombieIdleState.instance();
 
     private static final int SKIP_INTERVAL = 5;
+    private static final int METRICS_INTERVAL = 300;
 
     static int frameCounter = 0;
 
@@ -29,8 +30,13 @@ public class ZombieLODManager implements AutoCloseable {
 
     public void tick() {
         frameCounter++;
-        snapActive  = _active;  _active  = 0;
-        snapSkipped = _skipped; _skipped = 0;
+        // Preserve interval totals for the 300-frame metrics report.
+        if (frameCounter % METRICS_INTERVAL == 0) {
+            snapActive = _active;
+            snapSkipped = _skipped;
+            _active = 0;
+            _skipped = 0;
+        }
     }
 
     public static boolean shouldSkip(IsoZombie z) {
@@ -58,12 +64,12 @@ public class ZombieLODManager implements AutoCloseable {
         if (z.running                   ) return notSkipped();
         if (z.lungeTimer          > 0f  ) return notSkipped();
 
-        // ── 案2: キャッシュ済みシングルトンと比較（フィールド参照1命令）────
+        // Be conservative: defer only the verified idle state. Every transition,
+        // traversal, reaction, attack, knockdown, and unknown state stays full-rate.
         State cur = z.getCurrentState();
-        if (cur == S_PATHFIND)    return notSkipped();
-        if (cur == S_WALKTORWARD) return notSkipped();
+        if (cur != S_ZOMBIEIDLE) return notSkipped();
 
-        // ── 非活性: SKIP_INTERVAL フレームに1回のみ更新 ──────────────────
+        // ── Idle-only LOD: update once every SKIP_INTERVAL frames ─────────
         boolean skip = (frameCounter % SKIP_INTERVAL) != 0;
         // 案3-Y: INSTANCE 直接参照（null チェック不要）
         if (skip) INSTANCE._skipped++;
