@@ -15,7 +15,7 @@ This distribution is **installable and runnable out of the box**, and also conta
 
 ## Requirements
 
-- Project Zomboid **B42.20.3 Stable (42 Stable)** is the original packaged-JAR baseline (requires Java 25). The experimental source changes in this repository have NOT been runtime-validated on B42.22.2; do not install the existing JAR or loose engine classes as if they were B42.22.2-compatible.
+- Project Zomboid **B42.20.3 Stable (42 Stable)** is the original packaged-JAR baseline (requires Java 25). The source can be compiled against B42.22.2 in CI, but the in-game save-load, AI regression, and horde benchmark have NOT been completed. Do not install the JAR into the live game until those runtime tests pass.
 - [ZombieBuddy](https://github.com/zed-0xff/ZombieBuddy) **1.7.2 or later** — subscribe on Steam Workshop and complete its one-time setup first
 - For the OpenCL feature: any OpenCL 1.2-capable GPU or CPU runtime (`OpenCLOn12` is intentionally skipped for stability)
 
@@ -62,7 +62,7 @@ SmartZOptimizer/
 ├── java/                                # source reference (not read at runtime)
 │   ├── build.gradle                     # dependency / toolchain reference (not runnable as-is)
 │   ├── resources/clsources/pz_weather_noise.cl   # OpenCL kernel source
-│   └── src/*.java                       # 10 source files, see list below
+│   └── src/*.java                       # 11 source files, see list below
 ├── LICENSE
 └── README.md
 ```
@@ -76,8 +76,9 @@ All classes live in package `smartzoptimizer.szo` (matching `javaPkgName` in `mo
 | File | Role |
 |---|---|
 | `SmartZOptimizer.java` | Top-level entry, `@Exposer.LuaClass` exposed to Lua. Holds option flags, setters, accessors. |
-| `ZombieLODManager.java` | Per-frame zombie activity tracking; toggles `IsoZombie.inactive` with hysteresis. |
-| `Patch_ZombieGroupManager.java` | `@Patch` on `zombie.iso.IsoWorld.update` — drives Zombie LOD each frame + dispatches OpenCL weather precompute. |
+| `ZombieLODManager.java` | Conservative per-zombie skip policy; protects targeted, alerted, sound-attracted, running, pathfinding, and combat zombies. |
+| `Patch_IsoZombieUpdate.java` | `@Patch` on `zombie.characters.IsoZombie.update` — actually invokes the LOD policy and skips only when the policy says safe. |
+| `Patch_ZombieGroupManager.java` | `@Patch` on `zombie.iso.IsoWorld.update` — advances LOD frame counters + dispatches OpenCL weather precompute. |
 | `Patch_WeatherFX.java` | `@Patch` on `zombie.iso.weather.fx.IsoWeatherFX.render` — scales rain/snow/fog/cloud `particlesToRender`. |
 | `WeatherPeriodAccessor.java` | Reflection cache for `zombie.iso.weather.WeatherPeriod.startTime` / `getDuration`. |
 | `OpenCLService.java` | OpenCL lifecycle (init, availability, shutdown). |
