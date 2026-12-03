@@ -255,3 +255,12 @@ A deeper call-path review confirms an important limit of the current heap change
 - The companion ALifeChatPlus ambient-horde path now reuses the same 200 ms snapshot, avoiding a duplicate full Java zombie-list pass. The registry iterator was also checked: `ActorRegistry.each` stops only when a callback returns `true`; the distance-prefilter callback's `return false` continues iteration and does not truncate the scan.
 
 This is a source-review finding, not a new runtime fix. It is deliberately recorded as an unresolved blocker rather than claiming the horde target is already solved.
+
+
+## Follow-up: avoid duplicate dense-horde distance scan (2026-12-03)
+
+- In `Perception.cellOrder`, once the spatial-cell query had already collected every zombie index inside the requested 3D range, the `count * 8 > total` guard discarded that exact list and returned `nil`.
+- `Perception.findThreat` interprets `nil` as a request to iterate the entire zombie snapshot again and repeat distance checks. In dense local-horde cases this could duplicate a substantial portion of the candidate scan.
+- The guard is removed. The already-collected list is sorted by original snapshot index and consumed by the existing nearest-48 heap, preserving candidate membership and deterministic tie ordering while avoiding the second full-snapshot pass.
+- Static reasoning: the list is populated only after the same exact 3D `distance <= range * range` test used by the consumer; this change does not lower sight limits, remove candidates, or change the target scoring rules.
+- Validation still required: Lua runtime parse/load, B42.22.2 launch, save-copy NPC combat regression, and 1,000 / 2,000 / 3,000 zombie profiling. This is a targeted reduction in redundant scan work, not evidence that overall stutter is fixed or that 70% end-to-end confidence has been achieved.
