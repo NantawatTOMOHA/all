@@ -56,6 +56,9 @@ jobs:
         run: |
           javap -classpath java_runtime/projectzomboid.jar -constants zombie.GitVersion | grep -F '3d39148846'
           javap -classpath java_runtime/projectzomboid.jar -verbose zombie.GitVersion | grep -F 'major version: 69'
+      - name: Verify IsoZombie update hook exists in exact runtime
+        run: |
+          javap -classpath java_runtime/projectzomboid.jar -p zombie.characters.IsoZombie | grep -F 'void update();'
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
@@ -72,6 +75,7 @@ jobs:
         working-directory: SmartZOptimizer/java
         run: |
           jar tf build/libs/SmartZOptimizer.jar | grep -Fx 'smartzoptimizer/szo/SmartZOptimizer.class'
+          jar tf build/libs/SmartZOptimizer.jar | grep -Fx 'smartzoptimizer/szo/Patch_IsoZombieUpdate.class'
           javap -verbose -classpath build/libs/SmartZOptimizer.jar smartzoptimizer.szo.SmartZOptimizer | grep -F 'major version: 69'
           sha256sum build/libs/SmartZOptimizer.jar
       - name: Upload compiled SmartZOptimizer JAR
