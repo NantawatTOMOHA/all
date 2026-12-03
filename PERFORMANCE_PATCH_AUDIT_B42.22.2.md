@@ -64,9 +64,11 @@ Important interpretation: these are cumulative Lua profiler totals for a capture
 - Static source checks: passed for the expected setter, state guards, cadence, and Lua fallback.
 - Lua static source checks: passed for the health cursor helper being used by both hoisted and fallback runtime paths, and for the AI-fence loop remaining server-side and full-cadence.
 - Uploaded `projectzomboid(1).jar` was inspected: `zombie.GitVersion.REVISION` is exactly `3d39148846` and the class-file major version is 69 (Java 25). Uploaded `ZombieBuddy.jar` manifest reports implementation version `2.3.4`.
-- Lua 5.1 CI: passed all 12 changed Lua files in GitHub Actions run `47007864363` (corrected matcher; each file was explicitly listed and parsed by `luac5.1 -p`).
-- Java 25 CI: `gradle clean compileJava` passed against the B42.22.2 `projectzomboid.jar` and matching `ZombieBuddy.jar` in run `47007864363`.
-- Packaged JAR: built from the branch source with `gradle clean jar` and uploaded as Actions artifact in run `47008157713`; artifact `SmartZOptimizer-B42.22.2-8152530f0b4e83753063127278c8019830e04d91`, 1,359,931 bytes, SHA-256 `7e420515e4d77fe7b2ea077260f8442746063c0125aae4e7329c821fea8555be`, expires 2026-12-17. The JAR is an uninstalled test artifact, not committed over the packaged Workshop binary.
+- Lua 5.1 CI: passed all 12 changed Lua files in GitHub Actions run `47008728209`; the log explicitly lists each file and runs `luac5.1 -p`.
+- Exact runtime pin: CI verified `zombie.GitVersion.REVISION = 3d39148846` and game class-file major version 69 before compiling.
+- Java 25 build: `gradle clean jar` passed against the B42.22.2 `projectzomboid.jar` and matching `ZombieBuddy.jar` in run `47008728209`. The packaged JAR contains `smartzoptimizer.szo.SmartZOptimizer.class`, and its class-file major version is 69.
+- Packaged JAR SHA-256: `64ec9857a6df4747a132978185472f49ac78da8d1b47131accab9830ac178db1`.
+- Actions artifact: `SmartZOptimizer-B42.22.2-faf815502cf90929eee7e54cac78658aec7a858f` (artifact ID `15673359700`, 1,359,931 bytes), available until 2026-12-17. It is an uninstalled test artifact, not committed over the packaged Workshop binary.
 - B42.22.2 launch / save-load / AI regression test: no.
 - 1,000–3,000 zombie horde benchmark: no.
 - Existing save / Workshop installation modified: no.
