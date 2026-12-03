@@ -795,55 +795,60 @@ Events.OnClientCommand.Add(function(module, command, player, args)
 end)
 
 Events.LoadGridsquare.Add(function(sq)
+    if not sq then return end
     local objects = sq:getObjects()
-    local barrels = {}
+    if not objects then return end
+    local objectCount = objects:size()
+    if objectCount <= 0 then return end
+
+    local needsLoose = Cfg.LooseBarrelsHoldLiquid or Cfg.OpenDrums
+    local barrels = nil -- allocate only on squares that actually contain a loose barrel
     local looseCompanion = nil
 
-    -- Pass 1: inspect each square object once.
-    for i = 0, objects:size() - 1 do
+    -- Pass 1: inspect each square object once. Reuse the one ModData read instead of
+    -- calling Core.getState/Core.isLegacy (which each read ModData again).
+    for i = 0, objectCount - 1 do
         local o = objects:get(i)
+        if o then
+            local pallet = Core.isPalletObject(o)
+            local md = nil
+            if needsLoose or not pallet then
+                md = o.hasModData and o:hasModData() and o:getModData() or nil
+            end
 
-        -- Discover an existing loose-barrel companion.
-        local md = o.hasModData and o:hasModData() and o:getModData() or nil
-        if md and md.BP_looseBarrel then
-            looseCompanion = o
-        end
+            -- Discover an existing loose-barrel companion only when that feature is enabled.
+            if needsLoose and md and md.BP_looseBarrel then
+                looseCompanion = o
+            end
 
-        -- Preserve pallet initialization.
-        if Core.isPalletObject(o) or Core.getState(o) or Core.isLegacy(o) then
-            Core.init()
-            Server.prepare(o)
+            -- Preserve pallet initialization, including legacy and already-initialized objects.
+            if pallet or (md and (md.BP_mat or md.BulkPalletsType ~= nil)) then
+                Core.init()
+                Server.prepare(o)
 
-        elseif Core.isLooseBarrel(o) then
-            barrels[#barrels + 1] = {
-                object = o,
-                open = Core.isOpenDrum(o)
-            }
+            elseif needsLoose then
+                local open = Core.isOpenDrum(o)
+                if open or (Cfg.LooseBarrelsHoldLiquid and Core.isLooseBarrel(o, open)) then
+                    if barrels == nil then barrels = {} end
+                    barrels[#barrels + 1] = { object = o, open = open }
+                end
+            end
         end
     end
 
-    -- Pass 2: process barrels using the discovered companion.
-    local comp = looseCompanion
-
-    for i = 1, #barrels do
-        local entry = barrels[i]
-
-        comp = Fluid.looseBarrel(
-            entry.object,
-            true,
-            entry.open,
-            comp
-        ) or comp
+    local barrelCount = barrels and #barrels or 0
+    if barrelCount > 0 then
+        -- Pass 2: process barrels using the discovered companion.
+        local comp = looseCompanion
+        for i = 1, barrelCount do
+            local entry = barrels[i]
+            comp = Fluid.looseBarrel(entry.object, true, entry.open, comp) or comp
+        end
     end
 
-    -- Reuse the first scan results for orphan cleanup.
-    if Cfg.LooseBarrelsHoldLiquid or Cfg.OpenDrums then
-        Fluid.tidyLoose(
-            sq,
-            #barrels > 0,
-            looseCompanion,
-            true
-        )
+    -- No barrel or companion means there is nothing to tidy on this square.
+    if needsLoose and (barrelCount > 0 or looseCompanion ~= nil) then
+        Fluid.tidyLoose(sq, barrelCount > 0, looseCompanion, true)
     end
 end)
 

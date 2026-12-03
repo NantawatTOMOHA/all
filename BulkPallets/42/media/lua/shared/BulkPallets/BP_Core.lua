@@ -285,8 +285,9 @@ end
 
 -- A barrel tile standing in the world (not on a pallet). Open-top drums
 -- count too: they keep their water on the same kind of companion object.
-function Core.isLooseBarrel(o)
-    if Core.isOpenDrum(o) then return true end
+function Core.isLooseBarrel(o, open)
+    if open == nil then open = Core.isOpenDrum(o) end
+    if open then return true end
     if not Cfg.LooseBarrelsHoldLiquid or not o or not o.getSprite then return false end
     if instanceof(o, "IsoWorldInventoryObject") or instanceof(o, "IsoMovingObject") then return false end
     if Core.isBarrelSlotObject(o) or Core.isPalletObject(o) then return false end

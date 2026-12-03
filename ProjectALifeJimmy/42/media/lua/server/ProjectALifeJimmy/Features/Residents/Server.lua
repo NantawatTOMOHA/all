@@ -3135,6 +3135,7 @@ end
 
 function R.tick(hours)
     local nowMs = J.nowMs()
+    local bases = B().data().bases
     do
         local okOwn, errOwn = pcall(R.repairOwn)
         if not okOwn then J.log("residents: putting own people right failed: " .. tostring(errOwn)) end
@@ -3151,7 +3152,7 @@ function R.tick(hours)
         if not ok then J.log("residents: the mode flip failed: " .. tostring(err)) end
     end
     local okCell, cell = pcall(getCell)
-    for _, base in pairs(B().data().bases) do
+    for _, base in pairs(bases) do
         if base.siteId ~= nil then
             pcall(R.clearSiteFaction, base)
             -- (clock watches first: a watch's call makes its own reassign, which the check must not repeat without the hand-over)
@@ -3198,10 +3199,15 @@ function R.tick(hours)
     end
     for baseId in pairs(R.postsDirty) do R.postsDirty[baseId] = nil R.reassign(baseId) end
     R.applyPending(nowMs)
+    -- Build the pending-base membership once; the previous per-base scan was O(bases * pending residents).
+    local pendingByBase = {}
+    for _, entry in pairs(R.pending) do
+        if type(entry) == "table" and entry.baseId ~= nil then pendingByBase[entry.baseId] = true end
+    end
     local crewDirty = false
     local reg = actors()
     local players = playerPositions()
-    for _, base in pairs(B().data().bases) do
+    for _, base in pairs(bases) do
         if base.siteId ~= nil then
             local site = R.site(base)
             local residents = R.residents(base.id)
@@ -3209,8 +3215,7 @@ function R.tick(hours)
             local okCrew, changedCrew = pcall(R.syncCrew, base, residents)
             if okCrew and changedCrew then crewDirty = true end
             if R.syncHeadcount(base, #residents + away) then crewDirty = true end
-            local pending = false
-            for _, entry in pairs(R.pending) do if entry.baseId == base.id then pending = true end end
+            local pending = pendingByBase[base.id] == true
             if site == nil or (#residents + away == 0 and not pending) then   -- gone, or nobody left (e.g. a raid)
                 if site ~= nil and type(registry().expire) == "function" then
                     pcall(registry().expire, site.id, site.revision, hours, "jimmy_empty")

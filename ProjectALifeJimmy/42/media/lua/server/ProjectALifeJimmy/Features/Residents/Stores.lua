@@ -822,10 +822,13 @@ function S.foodCount(base, hours)
     return out
 end
 
-function S.tick(hours)
+function S.tick(hours, onlyBase, playersSnapshot)
     local data = S.data()
-    local players = playerTiles()
-    for _, base in pairs(J.BaseAreas.data().bases) do
+    -- The scheduler shares one online-player snapshot across all bases due in this minute.
+    -- Preserve the old single-snapshot behavior instead of rescanning players per base.
+    local players = playersSnapshot or playerTiles()
+    local bases = onlyBase ~= nil and { onlyBase } or J.BaseAreas.data().bases
+    for _, base in pairs(bases) do
         local okBeds, bedsNow, bedsWhole = pcall(R.beds, base)   -- every base, lived in or not: menus show this count, and nobody can move in without it
         pcall(R.assignRooms, base)   -- everyone gets a quarters area with a free bed (rooms)
         if R.assignBeds then pcall(R.assignBeds, base, hours) end   -- ... and a place in a bed there (BedAssign.lua)
@@ -951,11 +954,42 @@ function S.summary(baseId)
     return J.t("IGUI_ALJ_Residents_StoresSummary", math.floor(tonumber(data.supplies[baseId]) or 0)) .. (data.recent[baseId] and J.t("IGUI_ALJ_Residents_StoresLast", J.shown(data.recent[baseId])) or "")
 end
 
-if Events ~= nil and Events.EveryTenMinutes then
-    Events.EveryTenMinutes.Add(function()
+-- Spread the ten-minute stores/quarters pass across successive game minutes. Each base remains
+-- on a ten-game-minute cadence; only the timing of the work is staggered.
+S.tickSchedule = S.tickSchedule or { last = {}, cursor = nil }
+S.tickSchedule.last = S.tickSchedule.last or {}
+if Events ~= nil and Events.EveryOneMinute then
+    Events.EveryOneMinute.Add(function()
         if not J.enabled("residents") or not J.isAuthority() or ModData == nil then return end
-        local ok, err = pcall(S.tick, J.worldHours())
-        if not ok then J.log("resident stores tick failed: " .. tostring(err)) end
+        local bases = {}
+        for _, base in pairs(J.BaseAreas.data().bases) do bases[#bases + 1] = base end
+        table.sort(bases, function(a, b) return tostring(a.id) < tostring(b.id) end)
+        local count = #bases
+        if count == 0 then S.tickSchedule.cursor = 0; return end
+        local hours = J.worldHours()
+        local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
+        local playersSnapshot, playersReady = nil, false
+        local budget = math.max(1, math.ceil(count / 10))
+        if S.tickSchedule.cursor == nil then S.tickSchedule.cursor = math.floor(count / 2) end
+        local start = (S.tickSchedule.cursor % count) + 1
+        local done = 0
+        for offset = 0, count - 1 do
+            local index = (start + offset - 1) % count + 1
+            local base = bases[index]
+            local last = S.tickSchedule.last[base.id]
+            if last == nil or minute - last >= 10 then
+                if not playersReady then
+                    playersSnapshot = playerTiles()
+                    playersReady = true
+                end
+                local ok, err = pcall(S.tick, hours, base, playersSnapshot)
+                if ok then S.tickSchedule.last[base.id] = minute
+                else J.log("resident stores tick failed at " .. tostring(base.id) .. ": " .. tostring(err)) end
+                S.tickSchedule.cursor = index
+                done = done + 1
+                if done >= budget then break end
+            end
+        end
     end)
 end
 

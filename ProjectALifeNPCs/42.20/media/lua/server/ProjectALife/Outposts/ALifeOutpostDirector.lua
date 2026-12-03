@@ -559,6 +559,62 @@ function Director.hasHolder(preset, context)
     return ok
 end
 
+-- Warm the per-preset faction-holder cache incrementally. Without this, the first
+-- proposal after each world-hour change can run anyPick for every preset in one tick.
+function Director.warmHolderCache(hours, budget)
+    local hour = math.floor(tonumber(hours) or worldHours())
+    local shouldWarm = Director.rotationOn() and (tonumber(Director.settings.chancePercent) or 0) > 0
+    if not shouldWarm then
+        Director.holderWarmActive = false
+        Director.holderWarmHour = hour
+        Director.holderWarmReadyHour = hour
+        return true
+    end
+    if Director.holderWarmActive ~= true then
+        Director.holderWarmActive = true
+        Director.holderWarmHour = nil
+        Director.holderWarmReadyHour = nil
+    end
+
+    local list = Presets.list or {}
+    local count = #list
+    if Director.holderWarmHour ~= hour or Director.holderWarmList ~= list
+            or Director.holderWarmCount ~= count then
+        Director.holderWarmHour = hour
+        Director.holderWarmList = list
+        Director.holderWarmCount = count
+        Director.holderWarmCursor = 1
+        Director.holderWarmContext = { hour = hour }
+        Director.holderWarmReadyHour = nil
+    end
+    if Director.holderWarmReadyHour == hour then return true end
+
+    local cursor = tonumber(Director.holderWarmCursor) or 1
+    local context = Director.holderWarmContext or { hour = hour }
+    Director.holderWarmContext = context
+    local limit = math.max(1, math.floor(tonumber(budget) or 1))
+    local processed = 0
+    while cursor <= count and processed < limit do
+        local preset = list[cursor]
+        cursor = cursor + 1
+        processed = processed + 1
+        if type(preset) == "table" and preset.id ~= nil then
+            -- Cache misses are spread across ticks; errors are isolated to this warm-up item.
+            local ok = pcall(Director.hasHolder, preset, context)
+            if not ok then
+                cursor = cursor - 1
+                break
+            end
+        end
+    end
+    Director.holderWarmCursor = cursor
+    if cursor > count then
+        Director.holderWarmReadyHour = hour
+        return true
+    end
+    return false
+end
+
 function Director.weightOf(preset, day)
     local weight = (tonumber(preset.weight) or 1) * Director.areaScale(preset)
     local world = ProjectALife.WorldDirector
@@ -4155,6 +4211,9 @@ function Director.tick()
     end
     local now = nowMs()
     local hours = worldHours()
+    -- Precompute holder eligibility over successive ticks so the first proposal of an hour
+    -- cannot synchronously evaluate every faction/preset in one frame.
+    local holderWarmReady = Director.warmHolderCache(hours, 1)
     local list = players()
     local work = 0
     if Builder.streamActive() then Builder.watchPlayers(list, now) end
@@ -4190,25 +4249,28 @@ function Director.tick()
         end
         Director.noteSlow("outposts:propose", proposeStarted)
     elseif dueByWorld or dueByReal then
-        Director.state.lastRollMs = now
-        local pace = ProjectALife.SleepPace
-        if dueByWorld and lastHours ~= nil and pace ~= nil then
-            Director.state.lastRollHours = pace.nextDue(lastHours + interval / 60, hours, interval / 60) - interval / 60
+        if not holderWarmReady then
+            Director.metrics.holderWarmDefers = (Director.metrics.holderWarmDefers or 0) + 1
         else
-            Director.state.lastRollHours = hours
-        end
-        Director.metrics.rolls = Director.metrics.rolls + 1
-        if roll() * 100 < Director.settings.chancePercent * Director.hubChance(hours) then
-
-            local proposeStarted = Director.stamp()
-            local job, why = Director.proposeOpen(hours)
-            if job == nil then
-                work = work + Director.proposalResult(nil, why)
+            Director.state.lastRollMs = now
+            local pace = ProjectALife.SleepPace
+            if dueByWorld and lastHours ~= nil and pace ~= nil then
+                Director.state.lastRollHours = pace.nextDue(lastHours + interval / 60, hours, interval / 60) - interval / 60
             else
-                local done, site, refusal = Director.scanAdvance(job, hours)
-                if done then work = work + Director.proposalResult(site, refusal) end
+                Director.state.lastRollHours = hours
             end
-            Director.noteSlow("outposts:propose", proposeStarted)
+            Director.metrics.rolls = Director.metrics.rolls + 1
+            if roll() * 100 < Director.settings.chancePercent * Director.hubChance(hours) then
+                local proposeStarted = Director.stamp()
+                local job, why = Director.proposeOpen(hours)
+                if job == nil then
+                    work = work + Director.proposalResult(nil, why)
+                else
+                    local done, site, refusal = Director.scanAdvance(job, hours)
+                    if done then work = work + Director.proposalResult(site, refusal) end
+                end
+                Director.noteSlow("outposts:propose", proposeStarted)
+            end
         end
     end
 

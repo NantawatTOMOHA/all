@@ -1534,7 +1534,16 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
     end
     if covered * 2 > total then return nil end
     local worst = range * range
-    local order, count = {}, 0
+    -- This index list is consumed synchronously by findThreat and is not retained by callers.
+    -- Reuse it across NPC decisions instead of allocating a new dense array for every scan.
+    local order = snapshot.cellOrderBuffer
+    if type(order) ~= "table" then
+        order = {}
+        snapshot.cellOrderBuffer = order
+    else
+        for slot = #order, 1, -1 do order[slot] = nil end
+    end
+    local count = 0
     for cx = x1, x2 do
         local base = cx * 2097152
         for cy = y1, y2 do
@@ -1544,7 +1553,10 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
                     local index = list[slot]
                     local sampled = bodies[index]
                     local z = sampled.z
-                    if type(z) ~= "number" then return nil end
+                    if type(z) ~= "number" then
+                        for used = count, 1, -1 do order[used] = nil end
+                        return nil
+                    end
                     local dx = sampled.x - ox
                     local dy = sampled.y - oy
                     local dz = z - oz
@@ -1557,7 +1569,10 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
         end
     end
 
-    if count * 8 > total then return nil end
+    -- Keep the exact in-range index list even when the horde is dense.
+    -- Returning nil here discarded the already-built local list and made findThreat
+    -- rescan every zombie in snapshot.bodies, repeating distance checks for out-of-range
+    -- zombies. The list contains every in-range body, so using it preserves target semantics.
     if count > 1 then table.sort(order) end
     return order
 end
@@ -1753,6 +1768,7 @@ function Perception.findThreat(actor, shell, mode)
         local snapshot = Perception.snapshotFor(ignoreNow)
 
         local shortlist, shortlistCount = {}, 0
+        local candidateLimit = math.max(1, math.floor(tonumber(Perception.maximumZombieCandidates) or 48))
         local worst = range * range
         local recycle = Perception.perf.rows == true
 
@@ -1771,22 +1787,48 @@ function Perception.findThreat(actor, shell, mode)
                         local dz = sampled.z - oz
                         local distance = dx * dx + dy * dy + dz * dz
                         if distance <= worst then
-                            shortlistCount = shortlistCount + 1
-                            if recycle then shortlist[shortlistCount] = Perception.takeRow(candidate, distance)
-                            else shortlist[shortlistCount] = { body = candidate, flat = distance } end
-                            if shortlistCount > Perception.maximumZombieCandidates then
-
-                                local farthest, farthestAt = -1, 1
-                                for slot = 1, shortlistCount do
-                                    if shortlist[slot].flat > farthest then
-                                        farthest, farthestAt = shortlist[slot].flat, slot
-                                    end
+                            if shortlistCount < candidateLimit then
+                                -- Keep the nearest candidates in a bounded max-heap. The former
+                                -- implementation rescanned all 49 rows whenever the cap was exceeded,
+                                -- making dense-horde selection O(candidates * candidateLimit).
+                                shortlistCount = shortlistCount + 1
+                                local row
+                                if recycle then row = Perception.takeRow(candidate, distance)
+                                else row = { body = candidate, flat = distance } end
+                                local child = shortlistCount
+                                while child > 1 do
+                                    local parent = math.floor(child / 2)
+                                    if shortlist[parent].flat >= row.flat then break end
+                                    shortlist[child] = shortlist[parent]
+                                    child = parent
                                 end
-                                if recycle then Perception.giveRow(shortlist[farthestAt]) end
-                                shortlist[farthestAt] = shortlist[shortlistCount]
-                                shortlist[shortlistCount] = nil
-                                shortlistCount = shortlistCount - 1
-                                worst = farthest
+                                shortlist[child] = row
+                                if shortlistCount == candidateLimit then worst = shortlist[1].flat end
+                            elseif distance < shortlist[1].flat then
+                                -- Replace the farthest retained candidate and sift down.
+                                local root = shortlist[1]
+                                local row
+                                if recycle then
+                                    row = Perception.takeRow(candidate, distance)
+                                    Perception.giveRow(root)
+                                else
+                                    row = { body = candidate, flat = distance }
+                                end
+                                local parent = 1
+                                while true do
+                                    local left = parent * 2
+                                    if left > shortlistCount then break end
+                                    local right = left + 1
+                                    local child = left
+                                    if right <= shortlistCount and shortlist[right].flat > shortlist[left].flat then
+                                        child = right
+                                    end
+                                    if shortlist[child].flat <= row.flat then break end
+                                    shortlist[parent] = shortlist[child]
+                                    parent = child
+                                end
+                                shortlist[parent] = row
+                                worst = shortlist[1].flat
                             end
                         end
                     end
@@ -1819,8 +1861,11 @@ function Perception.findThreat(actor, shell, mode)
                     if not Perception.zombieIgnored(actor.uid, shell, candidate, distance, ignoreNow)
                             and not (kind == "zombie" and Perception.quietRefuses(actor, shell, candidate))
                             and sightChecks < Perception.maximumSightChecks then
+                        -- Count attempted LOS queries, not only successful visibility. If every
+                        -- candidate is behind cover, counting successes leaves the raycast budget open
+                        -- and can test the entire shortlist in one NPC decision.
                         seeable = visible(shell, candidate, Perception.zombieSightReserve)
-                        if seeable then sightChecks = sightChecks + 1 end
+                        sightChecks = sightChecks + 1
                     end
                     if seeable then
                         consider(candidate, kind, distance)
@@ -2462,7 +2507,14 @@ function Perception.findThreat(actor, shell, mode)
         threat, flat, kind = focus.pick(Perception.findThreatCounted, actor, shell, mode)
     end
     if scope ~= nil then Perception.findKeep(scope, threat, flat, kind, findsBefore) end
-    Perception.noteProfile("threat:find", began ~= nil and getTimestampMs() - began or 0)
+    local elapsed = began ~= nil and getTimestampMs() - began or 0
+    Perception.noteProfile("threat:find", elapsed)
+    if elapsed >= 16 then
+        local runtime = ProjectALife.Runtime
+        if runtime ~= nil and type(runtime.noteDetail) == "function" then
+            runtime.noteDetail("decisions:threatFind", elapsed)
+        end
+    end
     return threat, flat, kind
 end
 

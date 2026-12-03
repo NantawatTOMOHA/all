@@ -670,9 +670,14 @@ function D.Chassis(ui)
   local tm=getTextManager();local model='SURVIVOR PDA  MK-II';local mw=tm:MeasureStringX(UIFont.Small,model)
   ui:drawText(model,18,-25,.66,.70,.60,1,UIFont.Small)
   local okL,link=pcall(getText,'UI_PRPGE_PlateLink');if not okL or type(link)~='string' or link=='UI_PRPGE_PlateLink' then link='LINKED TO SURVIVOR.NET' end
-  local okA,Acc=pcall(require,'PRPGE_PDAAccess');local nolink=okA and type(Acc)=='table' and not Acc.NetworkOn()
-  if nolink then local okN,n=pcall(getText,'UI_PRPGE_PlateNoLink');link=(okN and type(n)=='string' and n~='UI_PRPGE_PlateNoLink') and n or 'NO LINK TO SURVIVOR.NET' end
-  local okA,Acc=pcall(require,'PRPGE_PDAAccess');local nolink=okA and type(Acc)=='table' and not Acc.NetworkOn()
+  -- Resolve the optional access module at most once every five seconds, not twice per render.
+  local Acc=D._access
+  if Acc==nil and (D._accessTryAt==nil or t-D._accessTryAt>=5) then
+   D._accessTryAt=t
+   local okA,loaded=pcall(require,'PRPGE_PDAAccess')
+   if okA and type(loaded)=='table' then D._access=loaded;Acc=loaded end
+  end
+  local nolink=Acc and type(Acc.NetworkOn)=='function' and not Acc.NetworkOn() or false
   if nolink then local okN,n=pcall(getText,'UI_PRPGE_PlateNoLink');link=(okN and type(n)=='string' and n~='UI_PRPGE_PlateNoLink') and n or 'NO LINK TO SURVIVOR.NET' end
   local lx=18+mw+22
   local room=w-236-lx
@@ -1065,42 +1070,55 @@ local function release(w,info)
  w._pdaDock=nil;w._pdaParked=nil;w.moveWithMouse=info.move;w.keepOnScreen=info.keep
 end
 -- Called every frame while the PDA is open; returns the active pages (newest last).
-function D.DockTick(ui)
- local active={}
- if not ui or not ui._pda or ui._pda.phase~='ready' then return active end
- local list=uiList();local seen={}
- for _,e in ipairs(D.DOCK) do
-  local w=dockInstance(e,ui)
-  -- 1.0.11: a window that was on a page and then left the UI (closed with its own key) is forgotten, so its next open
-  -- makes a new one. Only one docked before: a NEW window joins the game's UI list a frame after addToUIManager
-  -- (forgetting it then dropped the Mystery Box reveal of the bank's OPEN NOW - user report)
-  if w and w~=ui and docked[w] and w.javaObject and not inUI(w,list) then
-   if e.forget then pcall(e.forget,w) elseif e.mod then local okM,Mo=pcall(require,e.mod);if okM and type(Mo)=='table' and Mo.instance==w then Mo.instance=nil end end
-   w=nil
-  end
-  if w and w~=ui and not seen[w] and w.isVisible and w:isVisible() and w.javaObject and inUI(w,list) then
-   seen[w]=true
-   if not docked[w] then
-    serial=serial+1
-    local keep=w.keepOnScreen;if w._pdaKeepOrig~=nil then keep=w._pdaKeepOrig;w._pdaKeepOrig=nil end
-    docked[w]={move=w.moveWithMouse,keep=keep,x=w.x,y=w.y,w=w.width,h=w.height,fill=e.fill,entry=e,order=serial}
-    w.moveWithMouse=false;w.keepOnScreen=false;w._pdaDock=true
+function D.DockTick(ui,force)
+ local a=ui and ui._pda
+ if not ui or not a or a.phase~='ready' then return ui and ui._pdaDocked or {} end
+ local nowAt=now()
+ local active=ui._pdaDocked
+ if type(active)~='table' then active={};ui._pdaDocked=active end
+ -- Discover windows and inspect UIManager only four times per second. Their docking positions
+ -- are still updated every frame below, so PDA movement and transitions remain smooth.
+ local refresh=force==true or a.dockCheckAt==nil or nowAt-a.dockCheckAt>=0.25
+ if refresh then
+  a.dockCheckAt=nowAt
+  local list=uiList()
+  local seen=ui._pdaDockSeen
+  if type(seen)~='table' then seen={};ui._pdaDockSeen=seen end
+  for w in pairs(seen) do seen[w]=nil end
+  for i=#active,1,-1 do active[i]=nil end
+  for _,e in ipairs(D.DOCK) do
+   local w=dockInstance(e,ui)
+   -- A newly opened window may join UIManager one frame after addToUIManager; the next refresh
+   -- discovers it without repeating module/UIManager lookups on every render frame.
+   if w and w~=ui and docked[w] and w.javaObject and not inUI(w,list) then
+    if e.forget then pcall(e.forget,w) elseif e.mod then local okM,Mo=pcall(require,e.mod);if okM and type(Mo)=='table' and Mo.instance==w then Mo.instance=nil end end
+    w=nil
    end
-   active[#active+1]=w
+   if w and w~=ui and not seen[w] and w.isVisible and w:isVisible() and w.javaObject and inUI(w,list) then
+    seen[w]=true
+    if not docked[w] then
+     serial=serial+1
+     local keep=w.keepOnScreen;if w._pdaKeepOrig~=nil then keep=w._pdaKeepOrig;w._pdaKeepOrig=nil end
+     docked[w]={move=w.moveWithMouse,keep=keep,x=w.x,y=w.y,w=w.width,h=w.height,fill=e.fill,entry=e,order=serial}
+     w.moveWithMouse=false;w.keepOnScreen=false;w._pdaDock=true
+    end
+    active[#active+1]=w
+   end
+  end
+  for w,info in pairs(docked) do
+   if not seen[w] then docked[w]=nil;release(w,info) end
+  end
+  table.sort(active,function(a,b) return docked[a].order<docked[b].order end)
+  local top=active[#active]
+  if top~=ui._pdaTop then
+   ui._pdaTop=top
+   local info=top and docked[top]
+   D.Transition(ui,info and L(info.entry.key,info.entry.fallback) or nil)
+   if top and not info.fill then fit(ui,top) end
+   if not top then D.RestoreScreenSize(ui) end
   end
  end
- for w,info in pairs(docked) do
-  if not seen[w] then docked[w]=nil;release(w,info) end
- end
- table.sort(active,function(a,b) return docked[a].order<docked[b].order end)
- local top=active[#active]
- if top~=ui._pdaTop then
-  ui._pdaTop=top
-  local info=top and docked[top]
-  D.Transition(ui,info and L(info.entry.key,info.entry.fallback) or nil)
-  if top and not info.fill then fit(ui,top) end
-  if not top then D.RestoreScreenSize(ui) end
- end
+ local top=ui._pdaTop
  local b=D.DockRect(ui);local ax,ay=ui:getAbsoluteX(),ui:getAbsoluteY()
  local hidden=D.TransitionActive(ui)
  for _,w in ipairs(active) do
@@ -1108,11 +1126,8 @@ function D.DockTick(ui)
   w._pdaWaiting=nil
   w._pdaParked=(w~=top or hidden)
   if w~=top or hidden then
-   -- Waiting page (or the code transition is running): parked off screen,
-   -- its own logic keeps running.
    w:setX(OFF);w:setY(OFF)
   elseif info.fill then
-   -- Its own render resizes and re-centres to the "screen" it is told about.
    w._pdaDockW,w._pdaDockH=b.w,b.h
    w:setX(ax+b.x);w:setY(ay+b.y)
   else
@@ -1120,7 +1135,6 @@ function D.DockTick(ui)
   end
   if w==top and not hidden and w.bringToTop then w:bringToTop() end
  end
- ui._pdaDocked=active
  return active
 end
 function D.ScreenTitle(ui)
@@ -1146,7 +1160,7 @@ function D.Back(ui)
  for _,e in ipairs(D.DOCK) do
   if e.mod then local ok,M=pcall(require,e.mod);if ok and type(M)=='table' and M.instance==w then pcall(function() w:removeFromUIManager() end);M.instance=nil end end
  end
- D.DockTick(ui)
+ D.DockTick(ui,true)
  return true
 end
 -- PDA closing: give every docked window back its own behaviour and size.
@@ -1159,7 +1173,7 @@ function D.Undock(ui)
   else pcall(function() w:setX(info.x);w:setY(info.y) end) end
   docked[w]=nil
  end
- if ui then ui._pdaDocked=nil;ui._pdaTop=nil end
+ if ui then ui._pdaDocked=nil;ui._pdaDockSeen=nil;ui._pdaTop=nil end
 end
 function D.DockActive(ui) return ui and ui._pdaDocked and #ui._pdaDocked>0 end
 -- The page itself: header with BACK and title, phosphor body behind the window.

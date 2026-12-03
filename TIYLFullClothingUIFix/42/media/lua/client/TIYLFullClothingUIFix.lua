@@ -2202,9 +2202,10 @@ end
 local function ensurePhysiqueControls(screen)
     if not screen or not screen.characterPanel then return end
     local panel = screen.characterPanel
-    local epcT0 = getTimestampMs()
+    local profile = TIYL_PROBE2 and TIYL_PROBE2.enabled == true
+    local epcT0 = profile and getTimestampMs() or nil
     local available = physiqueMuscleAvailable(screen)
-    TIYL_PROBE2.buckets["EPC:physiqueMuscleAvailable"] = (TIYL_PROBE2.buckets["EPC:physiqueMuscleAvailable"] or 0) + (getTimestampMs() - epcT0)
+    if profile and epcT0 then TIYL_PROBE2.buckets["EPC:physiqueMuscleAvailable"] = (TIYL_PROBE2.buckets["EPC:physiqueMuscleAvailable"] or 0) + (getTimestampMs() - epcT0) end
 
     if not available then
         for _, widget in ipairs({
@@ -2260,13 +2261,13 @@ local function ensurePhysiqueControls(screen)
     -- being re-found via a full panel scan on every call. Only touching this
     -- call site, not findBox1SectionLabel itself, since its other callers
     -- weren't showing up as expensive in the profiling data.
-    local epcT1 = getTimestampMs()
+    local epcT1 = profile and getTimestampMs() or nil
     local bodyHeader = screen.tiylBox1BodyHeaderCache or findBox1SectionLabel(panel, "body")
     local skinLabel = screen.tiylBox1SkinLabelCache or findBox1SectionLabel(panel, "skincolor") or screen.skinColorLbl
     if not bodyHeader or not skinLabel then return end
     screen.tiylBox1BodyHeaderCache = bodyHeader
     screen.tiylBox1SkinLabelCache = skinLabel
-    TIYL_PROBE2.buckets["EPC:findBox1SectionLabel_x2"] = (TIYL_PROBE2.buckets["EPC:findBox1SectionLabel_x2"] or 0) + (getTimestampMs() - epcT1)
+    if profile and epcT1 then TIYL_PROBE2.buckets["EPC:findBox1SectionLabel_x2"] = (TIYL_PROBE2.buckets["EPC:findBox1SectionLabel_x2"] or 0) + (getTimestampMs() - epcT1) end
 
     local scrollbarW = panel.vscroll and panel.vscroll:getWidth() or 0
     local rightEdge = panel:getWidth() - scrollbarW - 10
@@ -2276,9 +2277,9 @@ local function ensurePhysiqueControls(screen)
     local label = screen.tiylPhysiqueMuscleLabel
     local tick = screen.tiylPhysiqueMuscleTick
 
-    local epcT2 = getTimestampMs()
+    local epcT2 = profile and getTimestampMs() or nil
     local refTick = findBodyHairReferenceCheckbox(screen)
-    TIYL_PROBE2.buckets["EPC:findBodyHairReferenceCheckbox"] = (TIYL_PROBE2.buckets["EPC:findBodyHairReferenceCheckbox"] or 0) + (getTimestampMs() - epcT2)
+    if profile and epcT2 then TIYL_PROBE2.buckets["EPC:findBodyHairReferenceCheckbox"] = (TIYL_PROBE2.buckets["EPC:findBodyHairReferenceCheckbox"] or 0) + (getTimestampMs() - epcT2) end
     local TICK_SCALE = 0.72
     local refW = refTick and refTick:getWidth() or 28
     local refH = refTick and refTick:getHeight() or 28
@@ -2310,11 +2311,11 @@ local function ensurePhysiqueControls(screen)
     tick:setSelected(1, muscleSelected(screen))
     screen.tiylPhysiqueSyncing = false
 
-    local epcT3 = getTimestampMs()
+    local epcT3 = profile and getTimestampMs() or nil
     syncMuscleTextureToSkin(screen, false)
-    TIYL_PROBE2.buckets["EPC:syncMuscleTextureToSkin"] = (TIYL_PROBE2.buckets["EPC:syncMuscleTextureToSkin"] or 0) + (getTimestampMs() - epcT3)
+    if profile and epcT3 then TIYL_PROBE2.buckets["EPC:syncMuscleTextureToSkin"] = (TIYL_PROBE2.buckets["EPC:syncMuscleTextureToSkin"] or 0) + (getTimestampMs() - epcT3) end
 
-    local epcT4 = getTimestampMs()
+    local epcT4 = profile and getTimestampMs() or nil
     local bodyLocation, combo = findMuscleSlot(screen)
     if bodyLocation and combo then
         combo:setVisible(false)
@@ -2331,7 +2332,7 @@ local function ensurePhysiqueControls(screen)
             screen.clothingDecalCombo[bodyLocation]
         if decal then decal:setVisible(false) end
     end
-    TIYL_PROBE2.buckets["EPC:findMuscleSlot+hide"] = (TIYL_PROBE2.buckets["EPC:findMuscleSlot+hide"] or 0) + (getTimestampMs() - epcT4)
+    if profile and epcT4 then TIYL_PROBE2.buckets["EPC:findMuscleSlot+hide"] = (TIYL_PROBE2.buckets["EPC:findMuscleSlot+hide"] or 0) + (getTimestampMs() - epcT4) end
 end
 
 local function styleBox1CheckboxOutlines(screen)
@@ -3258,12 +3259,15 @@ end
 -- TEMPORARY DIAGNOSTIC INSTRUMENTATION - remove this block and the
 -- tiylProbeCall(...) wrappers below once we've isolated the remaining cost.
 TIYL_PROBE2 = TIYL_PROBE2 or { buckets = {}, frames = 0 }
+TIYL_PROBE2.enabled = TIYL_PROBE2.enabled == true -- set true manually only for a diagnostic capture
 local function tiylProbeCall(name, fn)
+    if not TIYL_PROBE2.enabled then return fn() end
     local t0 = getTimestampMs()
     fn()
     TIYL_PROBE2.buckets[name] = (TIYL_PROBE2.buckets[name] or 0) + (getTimestampMs() - t0)
 end
 local function tiylProbeTick()
+    if not TIYL_PROBE2.enabled then return end
     TIYL_PROBE2.frames = TIYL_PROBE2.frames + 1
     if TIYL_PROBE2.frames < 120 then return end
     local parts = {}
@@ -3319,9 +3323,9 @@ function CharacterCreationMain:update(...)
     end
 
     if modeChanged then syncAllClothesUnlocked(true) end
-    local updateT0 = getTimestampMs()
+    local updateT0 = TIYL_PROBE2.enabled and getTimestampMs() or nil
     local result = originalUpdate(self, ...)
-    TIYL_PROBE2.buckets["U:originalUpdate(vanilla)"] = (TIYL_PROBE2.buckets["U:originalUpdate(vanilla)"] or 0) + (getTimestampMs() - updateT0)
+    if updateT0 then TIYL_PROBE2.buckets["U:originalUpdate(vanilla)"] = (TIYL_PROBE2.buckets["U:originalUpdate(vanilla)"] or 0) + (getTimestampMs() - updateT0) end
 
     if modeChanged then
         self.tiylAllClothesApplied = desiredAllClothes

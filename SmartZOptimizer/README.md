@@ -8,14 +8,14 @@ This distribution is **installable and runnable out of the box**, and also conta
 
 | Feature | What it does |
 |---|---|
-| **Zombie LOD** | Skips most per-frame updates on inactive zombies with 60-frame hysteresis. Active zombies (targeting, alerted, moving, lunging, sound-attracted) always tick at full rate. |
+| **Zombie LOD** | Skips most per-frame updates on inactive zombies with 60-frame hysteresis. Active zombies normally tick at full rate. An opt-in experimental Active Chase LOD skips 1 in 4 updates only while a targeted, non-running zombie is in `PathFindState`. `WalkTowardState`, sprinting, sound-attracted, and lunge/combat updates remain full-rate. |
 | **Weather Particle LOD** | Scales down the number of rain / snow / fog / cloud particles rendered per frame via a user-configurable percentage (50–100%). |
 | **OpenCL Weather Noise (optional)** | Pre-computes `WeatherPeriod` Simplex noise on the GPU to offload the CPU on long weather transitions. Auto-selects the best available platform (NVIDIA GPU preferred, CPU fallback). |
 | **Performance Metrics (optional)** | Prints zombie LOD and particle LOD statistics to the console every 300 frames. |
 
 ## Requirements
 
-- Project Zomboid **B42.20.3 Stable (42 Stable)** (requires Java 25, bundled with the game since 42.13.0)
+- Project Zomboid **B42.20.3 Stable (42 Stable)** is the original packaged-JAR baseline (requires Java 25). The experimental source changes in this repository have NOT been runtime-validated on B42.22.2; do not install the existing JAR or loose engine classes as if they were B42.22.2-compatible.
 - [ZombieBuddy](https://github.com/zed-0xff/ZombieBuddy) **1.7.2 or later** — subscribe on Steam Workshop and complete its one-time setup first
 - For the OpenCL feature: any OpenCL 1.2-capable GPU or CPU runtime (`OpenCLOn12` is intentionally skipped for stability)
 
@@ -42,6 +42,7 @@ This distribution is **installable and runnable out of the box**, and also conta
 | Weather Particle Render % | 100 | 50 halves particle count; 100 disables the reduction |
 | Enable OpenCL Weather Acceleration | Off | GPU weather-noise precomputation. Status is reported in chat ~3 s after game start |
 | Enable Performance Metrics | Off | Console output only. Prints `LOD frame=... lod0=... lod1=...` and, when particle LOD was applied this interval, `ParticleLOD frame=... pct=... rain=before->after snow=... fog=... cloud=...` |
+| Enable Active Chase LOD (experimental) | Off | Skips 1 in 4 updates only for non-running targeted zombies in `PathFindState`; `WalkTowardState` and combat remain full-rate. Disable immediately if chase response, pathing, or combat behavior changes. Requires a JAR rebuilt from the matching source. |
 
 ## Multiplayer Notes
 
@@ -98,17 +99,23 @@ Target bytecode: **Java 25** (PZ B42.13+ bundles a JDK 25 runtime).
 
 ## Rebuilding
 
-This package does not include a build launcher. If you want to regenerate `SmartZOptimizer.jar` from the included sources:
+The source distribution includes `java/build.gradle` and a `deploy` task. Rebuilding requires:
 
-1. Install **JDK 25** and **Gradle 9.x**.
-2. Put `projectzomboid.jar` and `ZombieBuddy.jar` alongside `build.gradle` (or edit `build.gradle`'s `compileOnly files(...)` paths to point elsewhere).
-3. From inside the `java/` folder:
-   ```
-   gradle -PZVersion=42.20 clean build
-   ```
-   The resulting JAR ends up in `java/build/libs/SmartZOptimizer.jar`. You will need to add a `deploy` task (not included in this read-only `build.gradle`) or copy it manually into `42/media/java/client/libs/`.
+1. JDK 25.
+2. Gradle 9.x.
+3. The exact target build's `projectzomboid.jar` and the matching `ZombieBuddy.jar` in the Project Zomboid install directory.
 
-For the full build tree with launchers and pre-wired local `lwjgl-*.jar` files, use the separate source distribution.
+From the `SmartZOptimizer/java` directory, build and deploy into this mod's `42/media/java/client/libs/SmartZOptimizer.jar`:
+
+```powershell
+gradle -PZVersion=42 -PGameDir="D:/steam/steamapps/common/ProjectZomboid" clean build
+```
+
+Replace the `GameDir` value if Project Zomboid is installed elsewhere. The build checks for both required JARs and stops with a clear error if either is missing. `ZVersion=42` selects this distribution's B42 mod folder; it does not select the game revision.
+
+**B42.22.2 requirement:** build only against the installed B42.22.2 `projectzomboid.jar` and the ZombieBuddy JAR initialized for that same installation. Verify the game revision is `3d39148846` before building. The packaged JAR currently in this repository has not been rebuilt or runtime-tested against that revision. Do not copy a JAR compiled against another B42 revision into the live mod or game.
+
+The Gradle deploy task writes to the mod source tree under `42/media/java/client/libs`; it does not install files into the Steam game directory. Keep the generated JAR on a test branch until the save-load, chase behavior, and horde regression tests pass.
 
 ## Credits
 

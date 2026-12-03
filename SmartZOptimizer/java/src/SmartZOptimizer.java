@@ -10,6 +10,8 @@ public class SmartZOptimizer {
     // Zombie LOD
     public static boolean g_Enabled       = false;
     public static boolean g_EnableMetrics = false;
+    // Experimental: stagger 1 of every 4 non-running targeted PathFindState updates.
+    public static boolean g_ActiveChaseLOD = false;
 
     // OpenCL / Particle LOD
     public static boolean g_OpenCLEnabled  = false;
@@ -28,6 +30,11 @@ public class SmartZOptimizer {
     }
 
     public static void setEnableMetrics(boolean b) { g_EnableMetrics = b; }
+
+    public static void setActiveChaseLOD(boolean b) {
+        g_ActiveChaseLOD = b;
+        System.out.println("[SmartZOptimizer] Active chase LOD " + (b ? "enabled (experimental)" : "disabled") + ".");
+    }
 
     // OpenCL
     public static void setOpenCLEnabled(boolean b) {
