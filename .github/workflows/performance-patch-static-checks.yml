@@ -61,6 +61,13 @@ jobs:
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '9.1.0'
-      - name: Compile SmartZOptimizer against B42 runtime JARs
+      - name: Build SmartZOptimizer JAR against B42 runtime JARs
         working-directory: SmartZOptimizer/java
-        run: gradle --no-daemon clean compileJava -PZVersion=42 -PGameDir=${{ github.workspace }}/java_runtime
+        run: gradle --no-daemon clean jar -PZVersion=42 -PGameDir=${{ github.workspace }}/java_runtime
+      - name: Upload compiled SmartZOptimizer JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartZOptimizer-B42.22.2-${{ github.sha }}
+          path: SmartZOptimizer/java/build/libs/SmartZOptimizer.jar
+          if-no-files-found: error
+          retention-days: 14
