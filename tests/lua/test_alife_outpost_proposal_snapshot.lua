@@ -276,6 +276,27 @@ do
     getCell, ProjectALife.Road = oldGetCell, oldRoad
 end
 
+-- The incremental camp-town hot path runs once per sampled map coordinate.
+-- Keep helper closures module-scoped; allocating local functions on every step
+-- would turn a bounded map scan into repeated closure/GC work.
+do
+    local directorPath = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua"
+    local file = assert(io.open(directorPath, "r"))
+    local source = file:read("*a")
+    file:close()
+    local first = assert(source:find("function Director.campInTownStep(state)", 1, true),
+        "production campInTownStep missing")
+    local last = assert(source:find("\nend\n\n-- Synchronous compatibility wrapper", first, true),
+        "production campInTownStep terminator missing")
+    local body = source:sub(first, last)
+    assert(not body:find("local function", 1, true),
+        "campInTownStep must not allocate helper closures per map sample")
+    assert(body:find("campTownAt(state", 1, true)
+        and body:find("campBuildingProbe(state", 1, true)
+        and body:find("campTownFinish(state", 1, true),
+        "campInTownStep must use the module-scoped helpers")
+end
+
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
 
 
