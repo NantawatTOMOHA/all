@@ -821,6 +821,12 @@ end
 
 function Director.noteStage(stage, started)
     local spent = Director.stamp() - started
+    -- Surface the expensive scan stage in the normal ALIFE-PERF hitch summary.
+    -- The existing worst-only metric is otherwise invisible in runtime logs.
+    local runtime = ProjectALife.Runtime
+    if spent > 16 and runtime ~= nil and type(runtime.noteDetail) == "function" then
+        runtime.noteDetail("outposts:stage:" .. tostring(stage), spent)
+    end
     local worst = Director.metrics.scanStageWorst
     if type(worst) ~= "table" then
         worst = {}
@@ -1473,10 +1479,11 @@ end
 
 function Director.scanAdvance(job, hours)
     local metrics = Director.metrics
-    -- A scan can span several ticks. Refresh the compact spatial view once per
-    -- tick so ownership/compound checks see newly created sites without doing
-    -- a recursive Registry.list() copy for every candidate attempt.
-    job.proposalSites = Director.proposalSitesSnapshot()
+    -- proposeOpen already captured this tick's snapshot. Reuse it for the first
+    -- scan step; refresh only when a multi-tick scan resumes on a later tick.
+    if job.ticks > 0 or job.proposalSites == nil then
+        job.proposalSites = Director.proposalSitesSnapshot()
+    end
     local started = Director.stamp()
     local budget = tonumber(Director.settings.scanBudgetMs) or 0
     if budget <= 0 then budget = nil end
@@ -4277,7 +4284,9 @@ function Director.tick()
             Director.state.scan = nil
             Director.metrics.scanAbandoned = (Director.metrics.scanAbandoned or 0) + 1
         else
+            local scanStarted = Director.stamp()
             local done, site, why = Director.scanAdvance(scanning, hours)
+            Director.noteSlow("outposts:scanAdvance", scanStarted)
             if done then work = work + Director.proposalResult(site, why) end
         end
         Director.noteSlow("outposts:propose", proposeStarted)
@@ -4295,11 +4304,15 @@ function Director.tick()
             Director.metrics.rolls = Director.metrics.rolls + 1
             if roll() * 100 < Director.settings.chancePercent * Director.hubChance(hours) then
                 local proposeStarted = Director.stamp()
+                local openStarted = Director.stamp()
                 local job, why = Director.proposeOpen(hours)
+                Director.noteSlow("outposts:proposeOpen", openStarted)
                 if job == nil then
                     work = work + Director.proposalResult(nil, why)
                 else
+                    local scanStarted = Director.stamp()
                     local done, site, refusal = Director.scanAdvance(job, hours)
+                    Director.noteSlow("outposts:scanAdvance", scanStarted)
                     if done then work = work + Director.proposalResult(site, refusal) end
                 end
                 Director.noteSlow("outposts:propose", proposeStarted)
