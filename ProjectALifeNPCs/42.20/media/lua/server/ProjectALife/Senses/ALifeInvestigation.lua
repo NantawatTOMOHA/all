@@ -17,6 +17,102 @@ local Investigation = {
 }
 ProjectALife.Investigation = Investigation
 
+-- Live indexes avoid scanning all retained marks for the common note path.
+-- All indexes hold mark references and are updated by the single removal path.
+local coalescibleByX = {}
+local marksByRegion = {}
+
+local function coordinateBucket(x, y, create)
+    local byY = coalescibleByX[x]
+    if byY == nil and create then byY = {}; coalescibleByX[x] = byY end
+    if byY == nil then return nil end
+    local byZ = byY[y]
+    if byZ == nil and create then byZ = {}; byY[y] = byZ end
+    return byZ
+end
+
+local function indexMark(mark)
+    local bucket = marksByRegion[mark.region]
+    if bucket == nil then bucket = {}; marksByRegion[mark.region] = bucket end
+    bucket[#bucket + 1] = mark
+    mark.regionSlot = #bucket
+
+    if mark.kind ~= "contact" and mark.kind ~= "shout" then
+        local byZ = coordinateBucket(mark.x, mark.y, true)
+        byZ[mark.z] = mark
+        mark.coalesceIndexed = true
+    end
+end
+
+local function unindexMark(mark)
+    if mark == nil then return end
+    if mark.coalesceIndexed then
+        local byY = coalescibleByX[mark.x]
+        local byZ = byY ~= nil and byY[mark.y] or nil
+        if byZ ~= nil and byZ[mark.z] == mark then
+            byZ[mark.z] = nil
+            if next(byZ) == nil then byY[mark.y] = nil end
+            if next(byY) == nil then coalescibleByX[mark.x] = nil end
+        end
+        mark.coalesceIndexed = nil
+    end
+
+    local bucket = marksByRegion[mark.region]
+    local slot = mark.regionSlot
+    if bucket ~= nil and slot ~= nil and bucket[slot] == mark then
+        local lastIndex = #bucket
+        local last = bucket[lastIndex]
+        bucket[slot] = last
+        bucket[lastIndex] = nil
+        if last ~= mark then last.regionSlot = slot end
+        if lastIndex == 1 then marksByRegion[mark.region] = nil end
+    end
+    mark.regionSlot = nil
+end
+
+-- Swap removal is O(1). Consumers that select among equal candidates use seq
+-- as the stable insertion-order tie-breaker instead of relying on array order.
+local function removeMarkAt(marks, index)
+    local mark = marks[index]
+    if mark == nil then return nil end
+    unindexMark(mark)
+    local lastIndex = #marks
+    local last = marks[lastIndex]
+    if index ~= lastIndex then
+        marks[index] = last
+        last.arrayIndex = index
+    end
+    marks[lastIndex] = nil
+    mark.arrayIndex = nil
+    return mark
+end
+
+local function removeExpiredInRegion(region, now)
+    local bucket = marksByRegion[region]
+    if bucket == nil then return end
+    local slot = 1
+    while slot <= #bucket do
+        local mark = bucket[slot]
+        if now >= mark.untilMs then
+            removeMarkAt(Investigation.marks, mark.arrayIndex)
+        else
+            slot = slot + 1
+        end
+    end
+end
+
+local function removeExpiredAll(now)
+    local marks = Investigation.marks
+    local index = 1
+    while index <= #marks do
+        if now >= marks[index].untilMs then
+            removeMarkAt(marks, index)
+        else
+            index = index + 1
+        end
+    end
+end
+
 local function nowMs()
     if type(getTimestampMs) == "function" then return getTimestampMs() end
     return math.floor(os.time() * 1000)
@@ -32,6 +128,8 @@ end
 
 function Investigation.reset()
     Investigation.marks = {}
+    coalescibleByX = {}
+    marksByRegion = {}
     Investigation.metrics = { shoutAnswers = 0 }
 end
 
@@ -104,9 +202,21 @@ function Investigation.onWorldSound(x, y, z, radius, volume, source)
     if source ~= nil and type(source.getModData) == "function" then group = source:getModData().ProjectALifeGroupId end
     if source == nil then
         local now = nowMs()
-        for _, mark in ipairs(Investigation.marks) do
-            if mark.kind == "noise" and mark.group ~= nil and mark.x == x and mark.y == y and mark.z == z
-                    and now >= mark.atMs and now - mark.atMs < 500 then return false end
+        local byZ = coordinateBucket(x, y, false)
+        local mark = byZ ~= nil and byZ[z] or nil
+        if mark ~= nil and mark.group ~= nil then
+            if now >= mark.atMs then
+                if now - mark.atMs < 500 then return false end
+            else
+                -- Preserve the legacy behavior if the engine clock moves backwards.
+                local marks = Investigation.marks
+                for index = #marks, 1, -1 do
+                    local old = marks[index]
+                    if old.kind == "noise" and old.group ~= nil
+                            and old.x == x and old.y == y and old.z == z
+                            and now >= old.atMs and now - old.atMs < 500 then return false end
+                end
+            end
         end
     end
     return Investigation.note(x, y, z, radius, 20000, group, "noise", nil, source)
@@ -159,25 +269,42 @@ function Investigation.note(x, y, z, radius, holdMs, sourceGroup, kind, target, 
 
     local marks = Investigation.marks
     local now, region = nowMs(), Investigation.regionKey(x, y)
-    local count = 0
     local inherited
-    for index = #marks, 1, -1 do
-        local old = marks[index]
-        if now >= old.untilMs then table.remove(marks, index)
-        elseif kind ~= "contact" and kind ~= "shout" and old.kind ~= "contact" and old.kind ~= "shout"
-                and old.x == x and old.y == y and old.z == z then
-            inherited = inherited or old
-            table.remove(marks, index)
-        else
-            if old.region == region then count = count + 1 end
+
+    -- Coalesce by exact coordinate in O(1); expired entries are not inherited.
+    if kind ~= "contact" and kind ~= "shout" then
+        local byZ = coordinateBucket(x, y, false)
+        local old = byZ ~= nil and byZ[z] or nil
+        if old ~= nil then
+            if now >= old.untilMs then
+                removeMarkAt(marks, old.arrayIndex)
+            else
+                inherited = old
+                removeMarkAt(marks, old.arrayIndex)
+            end
         end
     end
-    if count >= Investigation.maximumMarks then
-        for index = 1, #marks do
-            if marks[index].region == region then table.remove(marks, index) break end
+
+    -- Only inspect this region when its live-mark limit is reached.
+    local regionBucket = marksByRegion[region]
+    if regionBucket ~= nil and #regionBucket >= Investigation.maximumMarks then
+        removeExpiredInRegion(region, now)
+        regionBucket = marksByRegion[region]
+        if regionBucket ~= nil and #regionBucket >= Investigation.maximumMarks then
+            local oldest
+            for index = 1, #regionBucket do
+                local candidate = regionBucket[index]
+                if oldest == nil or candidate.seq < oldest.seq then oldest = candidate end
+            end
+            if oldest ~= nil then removeMarkAt(marks, oldest.arrayIndex) end
         end
     end
-    if #marks >= 768 then return false end
+
+    -- A full global cleanup is only needed at the hard 768-mark capacity.
+    if #marks >= 768 then
+        removeExpiredAll(now)
+        if #marks >= 768 then return false end
+    end
     if inherited ~= nil and kind ~= "contact" then
         if sourceGroup == nil then sourceGroup = inherited.group end
         if source == nil then source = inherited.source end
@@ -185,14 +312,14 @@ function Investigation.note(x, y, z, radius, holdMs, sourceGroup, kind, target, 
     local firstAtMs = now
     if inherited ~= nil and kind ~= "contact" and tonumber(inherited.firstAtMs) ~= nil then firstAtMs = inherited.firstAtMs end
     Investigation.sequence = (Investigation.sequence or 0) + 1
-    marks[#marks + 1] = { region = region,
+    local mark = { region = region,
         seq = Investigation.sequence,
         kind = kind,
-        atMs = nowMs(),
+        atMs = now,
         firstAtMs = firstAtMs,
         x = tonumber(x) or 0, y = tonumber(y) or 0, z = tonumber(z) or 0,
         radiusSquared = (math.max(0, tonumber(radius) or 12) * (kind == "contact" and 1 or Investigation.number("Hearing_RadiusPercent", 100, 25, 200) / 100)) ^ 2,
-        untilMs = nowMs() + (tonumber(holdMs) or 20000),
+        untilMs = now + (tonumber(holdMs) or 20000),
         group = sourceGroup,
 
         consumed = inherited ~= nil and kind ~= "contact" and inherited.consumed or {},
@@ -202,6 +329,9 @@ function Investigation.note(x, y, z, radius, holdMs, sourceGroup, kind, target, 
 
         source = kind ~= "contact" and source or nil,
     }
+    marks[#marks + 1] = mark
+    mark.arrayIndex = #marks
+    indexMark(mark)
     return true
 end
 
@@ -315,11 +445,11 @@ function Investigation.destinationFor(actor, shell, now)
     for index = #marks, 1, -1 do
         local mark = marks[index]
         if now >= mark.untilMs then
-            table.remove(marks, index)
+            removeMarkAt(marks, index)
         elseif mark.kind == "contact" and mark.target ~= nil
                 and markTargetDead(mark) then
 
-            table.remove(marks, index)
+            removeMarkAt(marks, index)
         elseif quiet ~= nil and quiet.ambient(mark, now) then
             mark.ambient = true
         elseif (mark.kind == "contact" or Investigation.hearingOn()) and addressedTo(mark, actor, ownGroup) then
@@ -328,7 +458,8 @@ function Investigation.destinationFor(actor, shell, now)
 
             if flat <= mark.radiusSquared and (cheapFirst or flat <= Investigation.audible(shell, mark) ^ 2)
                     and flat >= 9
-                    and (bestFlat == nil or flat < bestFlat)
+                    and (bestFlat == nil or flat < bestFlat
+                        or (flat == bestFlat and (best == nil or mark.seq > best.seq)))
                     and (not cheapFirst or flat <= Investigation.audible(shell, mark) ^ 2)
                     and not (glass and Investigation.leadSkipped(actor, mark, now))
                     and (refuses == nil or not refuses(actor, shell, mark, now)) then
@@ -361,16 +492,17 @@ end
 
 function Investigation.facingLean(x, y, now)
     local marks = Investigation.marks
-    local count = #marks
-    if count == 0 then return nil end
+    if #marks == 0 then return nil end
     local best, bestAt, hearing
     local quiet = ProjectALife.CorpseAnimal
-    local kept = 0
-    for index = 1, count do
+    local index = 1
+    local dropped = 0
+    while index <= #marks do
         local mark = marks[index]
-        if now < mark.untilMs then
-            kept = kept + 1
-            if kept < index then marks[kept] = mark end
+        if now >= mark.untilMs then
+            removeMarkAt(marks, index)
+            dropped = dropped + 1
+        else
             local heard = mark.kind == "contact"
             if not heard then
                 if hearing == nil then hearing = Investigation.hearingOn() == true end
@@ -378,15 +510,17 @@ function Investigation.facingLean(x, y, now)
             end
             if heard and not (quiet ~= nil and quiet.ambient(mark, now)) then
                 local dx, dy = mark.x - x, mark.y - y
-                if dx * dx + dy * dy <= mark.radiusSquared and (bestAt == nil or mark.untilMs > bestAt) then
+                if dx * dx + dy * dy <= mark.radiusSquared
+                        and (bestAt == nil or mark.untilMs > bestAt
+                            or (mark.untilMs == bestAt and (best == nil or mark.seq < best.seq))) then
                     best, bestAt = mark, mark.untilMs
                 end
             end
+            index = index + 1
         end
     end
-    for index = kept + 1, count do marks[index] = nil end
-    if kept < count then
-        Investigation.metrics.marksDropped = (Investigation.metrics.marksDropped or 0) + count - kept
+    if dropped > 0 then
+        Investigation.metrics.marksDropped = (Investigation.metrics.marksDropped or 0) + dropped
     end
     return best
 end
@@ -403,7 +537,8 @@ function Investigation.facingFor(x, y, now)
                 and not (quiet ~= nil and quiet.ambient(mark, now)) then
             local dx, dy = mark.x - x, mark.y - y
             if dx * dx + dy * dy <= mark.radiusSquared
-                    and (bestAt == nil or mark.untilMs > bestAt) then
+                    and (bestAt == nil or mark.untilMs > bestAt
+                        or (mark.untilMs == bestAt and (best == nil or mark.seq < best.seq))) then
                 best, bestAt = mark, mark.untilMs
             end
         end

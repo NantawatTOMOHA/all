@@ -266,3 +266,36 @@ This is a source-review finding, not a new runtime fix. It is deliberately recor
 - The guard is removed. The already-collected list is sorted by original snapshot index and consumed by the existing nearest-48 heap, preserving candidate membership and deterministic tie ordering while avoiding the second full-snapshot pass.
 - Static reasoning: the list is populated only after the same exact 3D `distance <= range * range` test used by the consumer; this change does not lower sight limits, remove candidates, or change the target scoring rules.
 - Validation still required: Lua runtime parse/load, B42.22.2 launch, save-copy NPC combat regression, and 1,000 / 2,000 / 3,000 zombie profiling. This is a targeted reduction in redundant scan work, not evidence that overall stutter is fixed or that 70% end-to-end confidence has been achieved.
+
+
+## 2026-12-04 follow-up: indexed source-less world-sound de-duplication
+
+- The latest `sutter_log/log_01/re/hord/totals_latest.txt` attributes 16,130.3 ms to `Investigation.onWorldSound` over 204,494 calls (about 0.079 ms/call); the 19:32 capture attributes 12,247.2 ms over 289,031 calls (about 0.042 ms/call).
+- The source-less sound de-duplication path previously scanned `Investigation.marks` for a matching noise mark on every qualifying sound. A reverse scan bounded the common search by the 500 ms window, but did not remove the full `Investigation.note` scan that follows non-duplicate sounds.
+- Follow-up commit `c5d7cd11e7d404b7181d01b45532d57deff87098` replaces that lookup with a coordinate index (`x -> y -> z -> mark`) for group-attributed noise marks. Mark creation, reset, merge, expiry, region-cap eviction, dead-contact removal, and the `facingLean` compaction path maintain the index. A backward-clock fallback retains the legacy scan.
+- The indexed lookup is O(1) in the normal monotonic-clock path and keeps no historical keys after indexed marks are removed. The 500 ms suppression predicate and subsequent hearing/mark creation behavior are unchanged by the lookup.
+- Important remaining limit: `Investigation.note` still scans the retained mark array to expire marks, coalesce same-coordinate marks, and enforce per-region limits. Therefore this follow-up only removes the dedicated duplicate-detection scan; it does not eliminate all O(number of marks) work from the measured `onWorldSound` call. A separate indexed lifecycle/count optimization would need its own semantic review and runtime validation.
+- This targets one measured hot function; it does not address `Runtime.tick` / outpost spikes, engine/GC stalls, or prove a dense 1,000–3,000 zombie scenario is fixed.
+- Validation required: Lua 5.1 syntax CI, B42.22.2 load, copied-save sound/hearing tests, and before/after captures with the same sound volume, actor count, and retained-mark count. No live Workshop folder or save is modified by this PR.
+
+
+## 2026-12-04 follow-up: remove full retained-mark scan from Investigation.note
+
+The earlier coordinate lookup removed only the duplicate-detection scan. A source review of the remaining `Investigation.note` body showed a second full pass over up to 768 retained marks on every accepted sound/mark event: expiry, same-coordinate coalescing, and per-region counting.
+
+The follow-up commit `a754e0768ddb276e81be17ed9d0fa15305da738b` replaces that common-path full pass with live indexes:
+
+- `coalescibleByX[x][y][z]` resolves the one coalescible mark at an exact coordinate. A new non-contact/non-shout mark only checks and removes that entry; inherited group/source/firstAtMs/consumed fields are preserved as before. Contact and shout marks remain excluded from coalescing.
+- `marksByRegion[region]` tracks live mark references and their region slots. The region is only inspected when its bucket reaches `maximumMarks`; expired marks in that bucket are pruned, then the oldest active mark is evicted when the 12-mark region cap still applies.
+- The 768-mark global capacity invokes a full expiry sweep only when the array is actually full. This is a bounded exceptional path rather than work repeated for every event.
+- Mark removal now uses O(1) swap removal and updates both indexes. `destinationFor` and `facingLean` expiry/dead-contact cleanup use the same removal path. `facingLean` now removes expired entries in-place without rebuilding the full array.
+- Since swap removal changes physical array order, the selection paths explicitly preserve the former insertion-order tie behavior with `seq`: newest wins equal-distance ties in `destinationFor`; oldest wins equal-expiry ties in `facingLean` and `facingFor`.
+- `onWorldSound` uses the same coordinate index for the 500 ms source-less duplicate test, retaining the group-attributed condition and backwards-clock fallback.
+- `Investigation.note` now performs O(1) coordinate and region lookups on the normal path, with bounded region cleanup at the per-region limit and a full scan only at the global 768-mark capacity. The AI/hearing decisions, radius, expiry duration, region cap, global cap, and NPC response cadence are not throttled.
+
+Validation still required before treating this as a successful runtime fix: Lua 5.1 syntax CI; B42.22.2 module load; regression checks for noise coalescing/inheritance, contact/shout coexistence, expiry, region eviction, global capacity, and stable destination tie selection; then identical 1,000 / 2,000 / 3,000 zombie captures with `Investigation.note` and `onWorldSound` call counts/timing plus frame p50/p95/p99 and hitch counts. This source-level complexity reduction is not proof that end-to-end movement stutter is fixed.
+
+
+### Automated regression coverage added
+
+`tests/lua/test_alife_investigation_indexes.lua` now exercises the actual module under Lua 5.1 with game APIs stubbed: coordinate coalescing and inherited metadata, contact/shout coexistence, source-less duplicate suppression, per-region eviction and expiry cleanup, global 768-mark expiry cleanup, and stable destination/facing tie-breaking after swap removal. The PR workflow runs this test after parsing changed Lua files. The tie-order, region-eviction, and global-expiry assertions compare the actual live mark sequence values rather than assuming that reset restarts the global sequence counter. This is a Lua-runtime regression harness, not a substitute for loading the module inside Project Zomboid or profiling the game frame loop.
