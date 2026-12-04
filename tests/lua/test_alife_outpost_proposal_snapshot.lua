@@ -151,4 +151,67 @@ assert(worldCalls == 1 and gridCalls == 1 and cellCalls == 1,
     "campInTown must cache world/grid/cell handles for all probes")
 getWorld, getCell = nil, nil
 
+
+-- Ground predicates are resumable: one expensive predicate per scan iteration.
+-- The candidate coordinates are rolled once and retained while the checks pause.
+local originalHomeFirst = Director.homeFirst
+local originalHomeWhy = Director.homeWhy
+local originalCampInTown = Director.campInTown
+local originalCompoundSpace = Director.compoundSpace
+local originalRoadOk = Director.roadOk
+local originalNoteCheck = Director.noteCheck
+local originalStamp2 = Director.stamp
+local order, townCalls = {}, 0
+Director.homeFirst = function() return false end
+Director.homeWhy = function() order[#order + 1] = "home"; return nil end
+Director.campInTown = function() order[#order + 1] = "campInTown"; return false end
+Director.compoundSpace = function() order[#order + 1] = "compoundSpace"; return true end
+Director.roadOk = function() order[#order + 1] = "roadOk"; return true end
+Director.noteCheck = function(name) order[#order + 1] = name end
+Director.stamp = function() return 100 end
+ProjectALife.TownRegions = { distanceToTown = function()
+    townCalls = townCalls + 1
+    return nil
+end }
+local groundJob = {
+    preset = { ring = { min = 40, max = 40 }, footprint = { w = 10, h = 10 } },
+    picked = { x = 1000, y = 1000 }, w = 10, h = 10, proposalSites = {},
+}
+Director.groundBegin(groundJob)
+local rolledBounds, rolledX, rolledY = groundJob.groundCheck.bounds,
+    groundJob.groundCheck.cx, groundJob.groundCheck.cy
+assert(groundJob.groundCheck.index == 1, "ground check must start at first predicate")
+local stepResult = Director.groundStep(groundJob)
+assert(stepResult == nil and groundJob.groundCheck.index == 2,
+    "first predicate must advance exactly one step and yield")
+assert(groundJob.groundCheck.bounds == rolledBounds and groundJob.groundCheck.cx == rolledX
+    and groundJob.groundCheck.cy == rolledY, "candidate coordinates must persist across yields")
+stepResult = Director.groundStep(groundJob)
+assert(stepResult == nil and groundJob.groundCheck.index == 3,
+    "second predicate must advance exactly one step and yield")
+stepResult = Director.groundStep(groundJob)
+assert(stepResult == nil and groundJob.groundCheck.index == 4,
+    "third predicate must advance exactly one step and yield")
+stepResult = Director.groundStep(groundJob)
+assert(stepResult == nil and groundJob.groundCheck.index == 5,
+    "fourth predicate must advance exactly one step and yield")
+stepResult = Director.groundStep(groundJob)
+assert(stepResult == nil and groundJob.groundCheck.index == 6,
+    "fifth predicate must advance exactly one step and yield")
+stepResult = Director.groundStep(groundJob)
+assert(stepResult == true and groundJob.groundCheck == nil,
+    "final predicate must complete the candidate")
+assert(groundJob.bounds == rolledBounds and groundJob.cx == rolledX and groundJob.cy == rolledY,
+    "accepted candidate must use the original rolled coordinates")
+assert(townCalls == 1, "town predicate must execute once across resumptions")
+local expectedOrder = { "town", "campInTown", "compoundSpace", "ownedGround", "roadOk", "home" }
+assert(#order == #expectedOrder, "each ground predicate must be recorded exactly once")
+for i = 1, #expectedOrder do
+    assert(order[i] == expectedOrder[i], "ground predicate order changed at index " .. tostring(i))
+end
+Director.homeFirst, Director.homeWhy, Director.campInTown = originalHomeFirst, originalHomeWhy, originalCampInTown
+Director.compoundSpace, Director.roadOk, Director.noteCheck = originalCompoundSpace, originalRoadOk, originalNoteCheck
+Director.stamp = originalStamp2
+ProjectALife.TownRegions = nil
+
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
