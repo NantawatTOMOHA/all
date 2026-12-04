@@ -268,11 +268,12 @@ This is a source-review finding, not a new runtime fix. It is deliberately recor
 - Validation still required: Lua runtime parse/load, B42.22.2 launch, save-copy NPC combat regression, and 1,000 / 2,000 / 3,000 zombie profiling. This is a targeted reduction in redundant scan work, not evidence that overall stutter is fixed or that 70% end-to-end confidence has been achieved.
 
 
-## 2026-12-04 follow-up: bound source-less world-sound de-duplication
+## 2026-12-04 follow-up: indexed source-less world-sound de-duplication
 
 - The latest `sutter_log/log_01/re/hord/totals_latest.txt` attributes 16,130.3 ms to `Investigation.onWorldSound` over 204,494 calls (about 0.079 ms/call); the 19:32 capture attributes 12,247.2 ms over 289,031 calls (about 0.042 ms/call).
-- The source-less sound de-duplication path previously scanned `Investigation.marks` from oldest to newest on every qualifying sound, even though it only suppresses matching noise marks from the preceding 500 ms.
-- Marks are appended with the current timestamp and other code only removes/compacts them without sorting. The path now walks newest-first and stops as soon as it reaches a mark at least 500 ms old. Matching conditions and the 500 ms suppression window are unchanged.
-- Complexity is now proportional to recent marks in the common monotonic-clock case, rather than all retained marks (up to the 768-mark cap). The subsequent `Investigation.note` logic and hearing behavior are unchanged.
+- The source-less sound de-duplication path previously scanned `Investigation.marks` for a matching noise mark on every qualifying sound. A reverse scan bounded the common search by the 500 ms window, but did not remove the full `Investigation.note` scan that follows non-duplicate sounds.
+- Follow-up commit `c5d7cd11e7d404b7181d01b45532d57deff87098` replaces that lookup with a coordinate index (`x -> y -> z -> mark`) for group-attributed noise marks. Mark creation, reset, merge, expiry, region-cap eviction, dead-contact removal, and the `facingLean` compaction path maintain the index. A backward-clock fallback retains the legacy scan.
+- The indexed lookup is O(1) in the normal monotonic-clock path and keeps no historical keys after indexed marks are removed. The 500 ms suppression predicate and subsequent hearing/mark creation behavior are unchanged by the lookup.
+- Important remaining limit: `Investigation.note` still scans the retained mark array to expire marks, coalesce same-coordinate marks, and enforce per-region limits. Therefore this follow-up only removes the dedicated duplicate-detection scan; it does not eliminate all O(number of marks) work from the measured `onWorldSound` call. A separate indexed lifecycle/count optimization would need its own semantic review and runtime validation.
 - This targets one measured hot function; it does not address `Runtime.tick` / outpost spikes, engine/GC stalls, or prove a dense 1,000–3,000 zombie scenario is fixed.
 - Validation required: Lua 5.1 syntax CI, B42.22.2 load, copied-save sound/hearing tests, and before/after captures with the same sound volume, actor count, and retained-mark count. No live Workshop folder or save is modified by this PR.
