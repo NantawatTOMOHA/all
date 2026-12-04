@@ -1273,57 +1273,48 @@ function Director.groundBegin(job)
     local cx, cy = math.floor(picked.x + math.cos(angle) * radius), math.floor(picked.y + math.sin(angle) * radius)
     local bounds = { x1 = cx - math.floor(w / 2), y1 = cy - math.floor(h / 2),
         x2 = cx + math.floor(w / 2), y2 = cy + math.floor(h / 2), z = 0 }
-    local homeFirst = Director.homeFirst()
-    local checks = {}
-    if homeFirst then checks[#checks + 1] = { name = "home", run = function()
-        return Director.homeWhy(bounds, job) == nil, "home_buffer"
-    end } end
-    checks[#checks + 1] = { name = "town", run = function()
-        return nearEnoughToTown(cx, cy), "town"
-    end }
-    checks[#checks + 1] = { name = "campInTown", run = function()
-        return not Director.campInTown(bounds), "in_town"
-    end }
-    checks[#checks + 1] = { name = "compoundSpace", run = function()
-        return Director.compoundSpace(preset, cx, cy, job.proposalSites), "compound_spacing"
-    end }
-    checks[#checks + 1] = { name = "ownedGround", run = function()
-        return not ownedGround(bounds, math.floor(math.max(w, h) / 2), job.proposalSites), "owned"
-    end }
-    checks[#checks + 1] = { name = "roadOk", run = function()
-        return Director.roadOk(preset, bounds), "road"
-    end }
-    if not homeFirst then checks[#checks + 1] = { name = "home", run = function()
-        return Director.homeWhy(bounds, job) == nil, "home_buffer"
-    end } end
-    job.groundCheck = { bounds = bounds, cx = cx, cy = cy, checks = checks, index = 1 }
+    job.groundCheck = { bounds = bounds, cx = cx, cy = cy, index = 1, homeFirst = Director.homeFirst() }
 end
 
 function Director.groundStep(job)
     local state = job.groundCheck
     if state == nil then return false end
-    local check = state.checks[state.index]
-    if check == nil then
-        job.bounds, job.cx, job.cy = state.bounds, state.cx, state.cy
+    local index, bounds, cx, cy = state.index, state.bounds, state.cx, state.cy
+    local homeFirst = state.homeFirst
+    local name, allowed, miss
+    if homeFirst and index == 1 then
+        name, allowed, miss = "home", Director.homeWhy(bounds, job) == nil, "home_buffer"
+    elseif index == (homeFirst and 2 or 1) then
+        name, allowed, miss = "town", nearEnoughToTown(cx, cy), "town"
+    elseif index == (homeFirst and 3 or 2) then
+        name, allowed, miss = "campInTown", not Director.campInTown(bounds), "in_town"
+    elseif index == (homeFirst and 4 or 3) then
+        name, allowed, miss = "compoundSpace",
+            Director.compoundSpace(job.preset, cx, cy, job.proposalSites), "compound_spacing"
+    elseif index == (homeFirst and 5 or 4) then
+        name, allowed, miss = "ownedGround",
+            not ownedGround(bounds, math.floor(math.max(job.w, job.h) / 2), job.proposalSites), "owned"
+    elseif index == (homeFirst and 6 or 5) then
+        name, allowed, miss = "roadOk", Director.roadOk(job.preset, bounds), "road"
+    elseif not homeFirst and index == 6 then
+        name, allowed, miss = "home", Director.homeWhy(bounds, job) == nil, "home_buffer"
+    else
+        job.bounds, job.cx, job.cy = bounds, cx, cy
         job.groundCheck = nil
         return true
     end
     local started = Director.stamp()
-    local ok, allowed, miss = pcall(check.run)
-    Director.noteCheck(check.name, started)
-    if not ok then
-        job.groundCheck = nil
-        Director.groundMiss("check_error")
-        return false
-    end
+    -- Keep the original predicate's error behavior; do not silently turn an
+    -- API/runtime failure into an ordinary rejected candidate.
+    Director.noteCheck(name, started)
     if allowed ~= true then
         job.groundCheck = nil
         Director.groundMiss(miss)
         return false
     end
-    state.index = state.index + 1
-    if state.index > #state.checks then
-        job.bounds, job.cx, job.cy = state.bounds, state.cx, state.cy
+    state.index = index + 1
+    if state.index > 6 then
+        job.bounds, job.cx, job.cy = bounds, cx, cy
         job.groundCheck = nil
         return true
     end
