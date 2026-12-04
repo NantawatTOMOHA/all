@@ -515,10 +515,13 @@ function A.tick()
     local hours = J.worldHours()
     local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
     local bases = J.BaseAreas.data().bases
-    local lists = {}
+    local baseIds = {}
     for _, base in pairs(bases) do
-        if base.siteId ~= nil then lists[base.id] = R.residents(base.id) end
+        if base.siteId ~= nil then baseIds[base.id] = true end
     end
+    -- Every base list is needed below, but R.residents(base.id) traverses the entire
+    -- ActorRegistry per base. Build the same snapshot in one registry pass instead.
+    local lists = next(baseIds) ~= nil and R.residentsByBase(baseIds) or {}
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
     -- Reconcile deferred frozen-copy marks once per minute, not once for every base slice.
