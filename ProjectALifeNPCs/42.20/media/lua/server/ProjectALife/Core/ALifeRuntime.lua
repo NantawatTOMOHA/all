@@ -1284,11 +1284,11 @@ function Runtime.tick()
         Runtime.noteOverrun(slowest)
         if now - (Runtime.metrics.lastSlowReportAtMs or -10000) >= 10000 then
             Runtime.metrics.lastSlowReportAtMs = now
-            local breakdown, measuredMs, phaseCount, unattributedMs =
+            local breakdown, measuredMs, phaseCount, unattributedMs, phaseCalls =
                 TickAttribution.collect(Runtime.metrics.subsystems, now, elapsed, 6)
             emit("runtime_slow_tick", { elapsedMs = elapsed, subsystem = slowest, subsystemMs = cost,
                 phases = breakdown, measuredMs = measuredMs, phaseCount = phaseCount,
-                unattributedMs = unattributedMs })
+                phaseCalls = phaseCalls, unattributedMs = unattributedMs })
         end
     end
     Runtime.reportHitches(now)
