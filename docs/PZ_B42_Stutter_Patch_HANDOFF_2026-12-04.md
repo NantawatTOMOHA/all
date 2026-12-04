@@ -111,3 +111,62 @@ Repository: https://github.com/NantawatTOMOHA/ALifeChatPlus
 
 ### Handoff discipline
 The next chat should start by reading this updated document, then inspect the current PR heads and latest log directory before making edits. Continue from these exact commits; do not recreate already-closed PRs or repeat the previous generic promise that a patch will feel faster.
+
+
+---
+
+## Continuation update — 2026-12-05 (post-handoff production-source audit)
+
+### Repository state verified after the previous handoff
+- main HEAD at inspection: d78e89070d364d157f07808789e1e8f1363c4ffc.
+- That HEAD changes only this handoff document; it contains no new production-code optimization.
+- PR #11 remains closed and unmerged. Its legacy Director.propose() path is not the scheduled proposeOpen() path.
+- PR #10 remains open/draft and separate from the current Residents / Runtime investigation.
+- No new PR was created during this audit. Do not describe this source review or the handoff update as a performance patch.
+
+### Residents production paths inspected on main
+
+1. ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Server.lua
+   - R.tick(hours) is registered on Events.EveryOneMinute.
+   - It captures B().data().bases once and reuses the base-list snapshot in both base loops.
+   - It builds pendingByBase once after R.applyPending(nowMs), replacing the former per-base full scan of R.pending.
+   - Complexity of that membership check is now O(B + P), rather than O(B × P), where B is bases and P is pending entries.
+   - This is a valid algorithmic reduction already present on main, but the remaining callback still runs repairs, mode changes, Shifts, DayPlan, Felling, Stations, WorkActs, alarms, layout checks, pending application, resident lifecycle/wake/movement/arrival work and registry synchronization. Do not extrapolate the membership optimization to the entire R.tick cost.
+   - R.tick still traverses bases in multiple phases and performs resident work in the same one-minute callback. No cadence reduction is approved.
+
+2. ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Adopt.lua
+   - A.tick() obtains resident lists for every base each minute.
+   - It sorts the list of eligible bases for the rebuild schedule, processes a bounded number of due rebuild bases (five-game-minute schedule), then scans base resident lists for faction adoption with A.perTick = 4.
+   - The listed actor record is deliberately re-read before adoption because profile rebuild may have changed the record revision. Do not reuse stale actor records to avoid reads.
+   - Candidate cost: repeated all-base/all-resident list acquisition and schedule scans. No safe replacement was proven in this audit; a cursor or cached-list rewrite could change fairness, revision freshness, or adoption order.
+
+3. ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Manage.lua
+   - The ten-minute management pass is already staggered over successive one-minute events with a per-minute base budget and deterministic sorted base order.
+   - A separate one-minute tickFetch callback still scans all bases and checks their sites. Do not assume the ten-minute scheduler bounds this separate callback.
+   - Any further change must preserve weapon-fetch retries, job/training/weapon/top-up ordering, and the ten-game-minute per-base cadence.
+
+4. ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Stores.lua
+   - The ten-minute stores/quarters pass is already staggered over successive game minutes.
+   - It shares one online-player position snapshot across all bases processed in the same minute.
+   - It sorts the base list and checks due state each minute. No evidence yet shows that this scheduling overhead, rather than per-base stores work, dominates the 105.8 ms historical worst call.
+
+### Runtime attribution status
+- The log_02 661.0 ms attribution is to the OnTick wrapper in ALifeServerBootstrap.lua, not proof that the wrapper itself is expensive.
+- The inspected ALifeRuntime.lua tick contains many subsystem and background calls. The next step is to inspect the exact timing/aggregation helpers and emit per-phase evidence for the same slow tick, not to reorder or skip subsystems.
+- The Residents 125.1 / Adopt 113.6 / Manage 105.8 ms maxima came from a capture with only 1–2 zombies in the gameplay window. They are valid worst-call leads, not high-horde causal proof.
+
+### Engineering decision — no speculative Residents PR
+- No additional production code was changed in this audit.
+- No new PR was opened because the source review did not isolate a safe, high-confidence hot operation whose removal can be proven without altering resident lifecycle or scheduling behavior.
+- The existing pending-membership and base-list optimizations are already in main; duplicating them in another PR would be redundant.
+- A production-path Residents regression test was not found at the guessed paths tests/lua/test_residents_server_tick.lua or tests/lua/test_residents_adopt.lua; both paths returned 404. Do not claim these tests exist.
+- Before a new Residents patch: add focused instrumentation around R.tick phases and the separate Adopt / Manage-fetch / Stores callbacks; record calls, total, maximum and base/resident/pending counts. Keep instrumentation disabled or low-overhead by default.
+- Then patch only the phase whose repeated work is confirmed. Add a regression harness that executes the production callback/module path and verifies resident movement, pending assignment, faction adoption, profile rebuild, jobs, fetch retries, stores, base expiry and event ordering.
+- No change to save schema, NPC AI cadence, combat, awareness, movement, pathfinding, ZombieBuddy or Viewpoint is permitted.
+
+### Next-chat starting point
+1. Read this document and verify current main HEAD and PR #10 / #11 state again.
+2. Inspect ALifeRuntime.lua timing helpers and the actual log_02 frame around 00:50:31; map the 661 ms callback into subsystem/phase costs.
+3. Add narrow, opt-in Residents phase attribution before selecting a code optimization.
+4. Do not open PR #12 unless the candidate has a calculated before/after work reduction, production-path regression coverage, and current-head CI.
+5. Keep the existing save untouched. Any in-game A/B run must use a verified copy and the same B42.22.2 scenario.
