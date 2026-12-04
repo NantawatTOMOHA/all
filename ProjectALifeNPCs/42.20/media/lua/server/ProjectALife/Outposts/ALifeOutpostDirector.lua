@@ -1282,6 +1282,7 @@ function Director.groundStep(job)
     local index, bounds, cx, cy = state.index, state.bounds, state.cx, state.cy
     local homeFirst = state.homeFirst
     local name, allowed, miss
+    local started = Director.stamp()
     if homeFirst and index == 1 then
         name, allowed, miss = "home", Director.homeWhy(bounds, job) == nil, "home_buffer"
     elseif index == (homeFirst and 2 or 1) then
@@ -1303,7 +1304,6 @@ function Director.groundStep(job)
         job.groundCheck = nil
         return true
     end
-    local started = Director.stamp()
     -- Keep the original predicate's error behavior; do not silently turn an
     -- API/runtime failure into an ordinary rejected candidate.
     Director.noteCheck(name, started)
