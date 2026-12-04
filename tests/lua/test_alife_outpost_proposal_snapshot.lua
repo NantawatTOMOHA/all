@@ -125,4 +125,35 @@ Director.stamp = originalStamp
 assert(ProjectALife.Runtime.details["outposts:stage:ground"] == 100,
     "scan stage timing must be exported to runtime hitch telemetry")
 
+
+
+-- The legacy public propose() entry point must never bypass scanBudgetMs.
+-- An unfinished scan is handed to the normal tick/resume state machine.
+do
+    local originalOpen, originalRun = Director.proposeOpen, Director.scanRun
+    local originalState, originalBudget = Director.state, Director.settings.scanBudgetMs
+    local originalSliced = Director.metrics.scanSliced
+    local pendingJob = { ticks = 0 }
+    Director.state = { scan = nil }
+    Director.settings.scanBudgetMs = 6
+    Director.proposeOpen = function() return pendingJob end
+    local observedBudget
+    Director.scanRun = function(job, hours, budget)
+        assert(job == pendingJob and hours == 24, "propose must pass its original job and world hour")
+        observedBudget = budget
+        return false
+    end
+    local site, why = Director.propose(24)
+    assert(site == nil and why == "scan_pending", "budget exhaustion must report a resumable pending scan")
+    assert(observedBudget == 6, "legacy propose must pass the configured finite scan budget")
+    assert(Director.state.scan == pendingJob, "budget-exhausted scan must be retained for Director.tick")
+    assert(pendingJob.ticks == 1, "initial bounded scan must count as the first scan tick")
+    local busySite, busyWhy = Director.propose(24)
+    assert(busySite == nil and busyWhy == "scan_busy", "a second proposal must not overwrite a pending scan")
+
+    Director.proposeOpen, Director.scanRun = originalOpen, originalRun
+    Director.state, Director.settings.scanBudgetMs = originalState, originalBudget
+    Director.metrics.scanSliced = originalSliced
+end
+
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
