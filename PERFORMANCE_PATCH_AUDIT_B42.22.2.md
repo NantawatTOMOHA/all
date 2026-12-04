@@ -294,3 +294,8 @@ The follow-up commit `a754e0768ddb276e81be17ed9d0fa15305da738b` replaces that co
 - `Investigation.note` now performs O(1) coordinate and region lookups on the normal path, with bounded region cleanup at the per-region limit and a full scan only at the global 768-mark capacity. The AI/hearing decisions, radius, expiry duration, region cap, global cap, and NPC response cadence are not throttled.
 
 Validation still required before treating this as a successful runtime fix: Lua 5.1 syntax CI; B42.22.2 module load; regression checks for noise coalescing/inheritance, contact/shout coexistence, expiry, region eviction, global capacity, and stable destination tie selection; then identical 1,000 / 2,000 / 3,000 zombie captures with `Investigation.note` and `onWorldSound` call counts/timing plus frame p50/p95/p99 and hitch counts. This source-level complexity reduction is not proof that end-to-end movement stutter is fixed.
+
+
+### Automated regression coverage added
+
+`tests/lua/test_alife_investigation_indexes.lua` now exercises the actual module under Lua 5.1 with game APIs stubbed: coordinate coalescing and inherited metadata, contact/shout coexistence, source-less duplicate suppression, per-region eviction and expiry cleanup, global 768-mark expiry cleanup, and stable destination/facing tie-breaking after swap removal. The PR workflow runs this test after parsing changed Lua files. This is a Lua-runtime regression harness, not a substitute for loading the module inside Project Zomboid or profiling the game frame loop.
