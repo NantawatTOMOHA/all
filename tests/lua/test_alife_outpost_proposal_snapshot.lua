@@ -161,13 +161,13 @@ local originalCompoundSpace = Director.compoundSpace
 local originalRoadOk = Director.roadOk
 local originalNoteCheck = Director.noteCheck
 local originalStamp2 = Director.stamp
-local order, townCalls = {}, 0
+local order, checkOrder, townCalls = {}, {}, 0
 Director.homeFirst = function() return false end
 Director.homeWhy = function() order[#order + 1] = "home"; return nil end
 Director.campInTown = function() order[#order + 1] = "campInTown"; return false end
 Director.compoundSpace = function() order[#order + 1] = "compoundSpace"; return true end
 Director.roadOk = function() order[#order + 1] = "roadOk"; return true end
-Director.noteCheck = function(name) order[#order + 1] = name end
+Director.noteCheck = function(name) checkOrder[#checkOrder + 1] = name end
 Director.stamp = function() return 100 end
 ProjectALife.TownRegions = { distanceToTown = function()
     townCalls = townCalls + 1
@@ -206,9 +206,9 @@ assert(groundJob.bounds == rolledBounds and groundJob.cx == rolledX and groundJo
     "accepted candidate must use the original rolled coordinates")
 assert(townCalls == 1, "town predicate must execute once across resumptions")
 local expectedOrder = { "town", "campInTown", "compoundSpace", "ownedGround", "roadOk", "home" }
-assert(#order == #expectedOrder, "each ground predicate must be recorded exactly once")
+assert(#checkOrder == #expectedOrder, "each ground predicate must be recorded exactly once")
 for i = 1, #expectedOrder do
-    assert(order[i] == expectedOrder[i], "ground predicate order changed at index " .. tostring(i))
+    assert(checkOrder[i] == expectedOrder[i], "ground predicate order changed at index " .. tostring(i))
 end
 Director.homeFirst, Director.homeWhy, Director.campInTown = originalHomeFirst, originalHomeWhy, originalCampInTown
 Director.compoundSpace, Director.roadOk, Director.noteCheck = originalCompoundSpace, originalRoadOk, originalNoteCheck
