@@ -73,9 +73,10 @@ for x = 0, 11 do
     assertEqual(Investigation.note(x, 0, 0, 20, 10000, nil, "noise"), true, "region mark " .. x)
 end
 assertEqual(#Investigation.marks, 12, "region cap before overflow")
+local oldestRegionSeq = Investigation.marks[1].seq
 Investigation.note(12, 0, 0, 20, 10000, nil, "noise")
 assertEqual(#Investigation.marks, 12, "region cap after overflow")
-assertEqual(hasSequence(1), false, "oldest region mark evicted")
+assertEqual(hasSequence(oldestRegionSeq), false, "oldest region mark evicted")
 
 -- At the region threshold, only that region is swept for expired entries.
 Investigation.reset()
@@ -99,9 +100,10 @@ for index = 1, 768 do
     Investigation.note(region * 100 + within, 0, 0, 20, hold, nil, "noise")
 end
 assertEqual(#Investigation.marks, 768, "global capacity reached")
+local expiredGlobalSeq = Investigation.marks[1].seq
 Investigation.note(6400, 0, 0, 20, 10000, nil, "noise")
 assertEqual(#Investigation.marks, 768, "global capacity after expiry sweep")
-assertEqual(hasSequence(1), false, "expired global mark removed")
+assertEqual(hasSequence(expiredGlobalSeq), false, "expired global mark removed")
 
 -- Swap-removal must not change tie-breaking: newest wins destination distance ties;
 -- oldest wins equal-expiry facing ties.
