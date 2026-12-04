@@ -109,7 +109,9 @@ Investigation.reset()
 clock = 6000
 Investigation.note(999, 999, 0, 20, -1, nil, "noise") -- expires at array index 1
 Investigation.note(10, 0, 0, 20, 10000, nil, "noise")
+local olderTieSeq = Investigation.marks[#Investigation.marks].seq
 Investigation.note(-10, 0, 0, 20, 10000, nil, "noise")
+local newerTieSeq = Investigation.marks[#Investigation.marks].seq
 local shell = {
     getX = function() return 0 end,
     getY = function() return 0 end,
@@ -117,11 +119,11 @@ local shell = {
 }
 local actor = { uid = "test-actor", memory = {} }
 local destination = Investigation.destinationFor(actor, shell, clock)
-assertEqual(destination.mark.seq, 3, "newest destination tie winner")
+assertEqual(destination.mark.seq, newerTieSeq, "newest destination tie winner")
 assertEqual(#Investigation.marks, 2, "expired destination mark removed")
 local facing = Investigation.facingFor(0, 0, clock)
-assertEqual(facing.seq, 2, "oldest facing tie winner")
+assertEqual(facing.seq, olderTieSeq, "oldest facing tie winner")
 local facingLean = Investigation.facingLean(0, 0, clock)
-assertEqual(facingLean.seq, 2, "oldest lean-facing tie winner")
+assertEqual(facingLean.seq, olderTieSeq, "oldest lean-facing tie winner")
 
 print("PASS: ALifeInvestigation mark-index regression tests")
