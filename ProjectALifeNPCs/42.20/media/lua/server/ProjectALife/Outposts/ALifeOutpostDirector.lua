@@ -507,9 +507,11 @@ function Director.areaScale(preset)
     return reference / area
 end
 
-function Director.factionCounts()
+function Director.factionCounts(sourceSites)
     local counts = {}
-    for _, site in ipairs(Registry.list()) do
+    -- Proposal callers already hold a compact scalar snapshot. Reuse it instead
+    -- of Registry.list(), which recursively copies every site's nested metadata.
+    for _, site in ipairs(sourceSites or Registry.list()) do
         local id = site.factionId
         if id ~= nil then counts[id] = (counts[id] or 0) + 1 end
     end
@@ -544,7 +546,7 @@ function Director.hasHolder(preset, context)
     if row ~= nil and row.hour == hour then return row.ok end
 
     local cap = tonumber(Director.settings.perFaction) or 0
-    if cap > 0 and context.counts == nil then context.counts = Director.factionCounts() end
+    if cap > 0 and context.counts == nil then context.counts = Director.factionCounts(context.sites) end
     local kind = preset.id == "forest_camp" and "camp" or "outpost"
     local filter = Director.holdsFilter(preset, context.counts)
     local ok
@@ -633,7 +635,7 @@ end
 
 function Director.pickPreset(day, r, accept, sourceSites)
     local eligible, total = {}, 0
-    local holderContext = { hour = math.floor(worldHours()) }
+    local holderContext = { hour = math.floor(worldHours()), sites = sourceSites }
     local compoundAlive
     for _, preset in ipairs(Presets.list) do
         local eligibleByDay = preset.placeholder ~= true and preset.manualOnly ~= true
