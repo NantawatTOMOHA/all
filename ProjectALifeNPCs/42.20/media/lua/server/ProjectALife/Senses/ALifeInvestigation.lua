@@ -202,10 +202,9 @@ function Investigation.onWorldSound(x, y, z, radius, volume, source)
     if source ~= nil and type(source.getModData) == "function" then group = source:getModData().ProjectALifeGroupId end
     if source == nil then
         local now = nowMs()
-        local byY = recentNoiseByX[x]
-        local byZ = byY ~= nil and byY[y] or nil
+        local byZ = coordinateBucket(x, y, false)
         local mark = byZ ~= nil and byZ[z] or nil
-        if mark ~= nil then
+        if mark ~= nil and mark.group ~= nil then
             if now >= mark.atMs then
                 if now - mark.atMs < 500 then return false end
             else
@@ -493,8 +492,7 @@ end
 
 function Investigation.facingLean(x, y, now)
     local marks = Investigation.marks
-    local count = #marks
-    if count == 0 then return nil end
+    if #marks == 0 then return nil end
     local best, bestAt, hearing
     local quiet = ProjectALife.CorpseAnimal
     local index = 1
