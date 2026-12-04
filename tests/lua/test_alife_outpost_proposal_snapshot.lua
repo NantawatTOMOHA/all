@@ -45,6 +45,13 @@ assert(listCalls == 0, "proposal snapshot must avoid deep-copy Registry.list")
 assert(snapshot[1].factionId == "f1" and snapshot[1].x == 10 and snapshot[1].y == 20,
     "compact snapshot must preserve faction and position fields")
 
+-- Faction-cap checks must consume the same proposal snapshot. Registry.list()
+-- deliberately errors above, so this catches a hidden recursive-copy fallback.
+local factionCounts = Director.factionCounts(snapshot)
+assert(factionCounts.f1 == 2 and factionCounts.f2 == 1,
+    "faction counts must preserve existing counts, including expired registry rows")
+assert(listCalls == 0, "faction counts must not fall back to deep-copy Registry.list")
+
 -- All helpers accept and reuse the same compact snapshot. None may re-read the
 -- registry or call Registry.count when the active count is supplied.
 assert(Director.capSites(nil, snapshot) == snapshot, "capSites must reuse the supplied snapshot")
