@@ -707,15 +707,16 @@ function Director.roadOkStep(state)
             end
         end
     end
-    if state.y >= state.y2 then
-        if state.x >= state.x2 then
+    local nextY = state.y + 3
+    if nextY > state.y2 then
+        local nextX = state.x + 3
+        if nextX > state.x2 then
             state.done, state.result = true, not state.seen
             return true, state.result
         end
-        state.x = math.min(state.x2, state.x + 3)
-        state.y = state.y1
+        state.x, state.y = nextX, state.y1
     else
-        state.y = math.min(state.y2, state.y + 3)
+        state.y = nextY
     end
     return false
 end
@@ -1081,12 +1082,12 @@ function Director.campInTownStep(state)
         if square == nil or type(square.getBuilding) ~= "function" then return nil end
         return square:getBuilding()
     end
-    local function finish(blocked)
-        state.done, state.blocked = true, blocked == true
+    local function finish(blocked, why)
+        state.done, state.blocked, state.why = true, blocked == true, why
         return true, state.blocked
     end
     if state.phase == "zones" then
-        if townAt(state.x, state.y) then return finish(true) end
+        if townAt(state.x, state.y) then return finish(true, "zone") end
         if state.y >= state.y2 then
             if state.x >= state.x2 then
                 if state.ring <= 0 then return finish(false) end
@@ -1112,12 +1113,12 @@ function Director.campInTownStep(state)
         return state.found > state.allowed
     end
     if state.phase == "horizontal" then
-        if probe(state.x, state.ry1) then return finish(true) end
         if state.side == 1 then
+            if probe(state.x, state.ry1) then return finish(true, "buildings") end
             state.side = 2
             return false
         end
-        if probe(state.x, state.ry2) then return finish(true) end
+        if probe(state.x, state.ry2) then return finish(true, "buildings") end
         if state.x >= state.rx2 then
             state.phase, state.y, state.side = "vertical", state.ry1, 1
         else
@@ -1127,12 +1128,12 @@ function Director.campInTownStep(state)
         return false
     end
     if state.phase == "vertical" then
-        if probe(state.rx1, state.y) then return finish(true) end
         if state.side == 1 then
+            if probe(state.rx1, state.y) then return finish(true, "buildings") end
             state.side = 2
             return false
         end
-        if probe(state.rx2, state.y) then return finish(true) end
+        if probe(state.rx2, state.y) then return finish(true, "buildings") end
         if state.y >= state.ry2 then return finish(false) end
         state.y = math.min(state.ry2, state.y + state.gap)
         state.side = 1
@@ -1145,7 +1146,7 @@ end
 function Director.campInTown(bounds)
     local state = Director.campInTownBegin(bounds)
     while not state.done do Director.campInTownStep(state) end
-    return state.blocked == true, state.blocked and "zone" or nil
+    return state.blocked == true, state.why
 end
 
 function Director.groundMiss(why)
