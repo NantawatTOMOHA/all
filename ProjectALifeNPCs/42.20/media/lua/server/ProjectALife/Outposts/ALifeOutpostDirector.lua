@@ -1473,6 +1473,10 @@ end
 
 function Director.scanAdvance(job, hours)
     local metrics = Director.metrics
+    -- A scan can span several ticks. Refresh the compact spatial view once per
+    -- tick so ownership/compound checks see newly created sites without doing
+    -- a recursive Registry.list() copy for every candidate attempt.
+    job.proposalSites = Director.proposalSitesSnapshot()
     local started = Director.stamp()
     local budget = tonumber(Director.settings.scanBudgetMs) or 0
     if budget <= 0 then budget = nil end
