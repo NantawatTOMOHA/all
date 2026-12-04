@@ -225,6 +225,11 @@ function Registry.proposalList()
                 factionId = site.factionId,
                 x = site.x,
                 y = site.y,
+                bounds = type(site.bounds) == "table" and {
+                    x1 = site.bounds.x1, y1 = site.bounds.y1,
+                    x2 = site.bounds.x2, y2 = site.bounds.y2,
+                    z = site.bounds.z,
+                } or nil,
             }
         end
     end
