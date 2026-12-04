@@ -128,4 +128,27 @@ assert(ProjectALife.Runtime.details["outposts:stage:ground"] == 100,
 assert(ProjectALife.Runtime.details["outposts:groundCheck:campInTown"] == 100,
     "synchronous ground predicates must expose their individual runtime cost")
 
+-- campInTown must resolve Java world/grid/cell handles once per candidate.
+local worldCalls, gridCalls, cellCalls = 0, 0, 0
+local emptyZones = { size = function() return 0 end }
+local grid = { getZonesAt = function() return emptyZones end }
+local world = { getMetaGrid = function()
+    gridCalls = gridCalls + 1
+    return grid
+end }
+local cell = { getGridSquare = function() return nil end }
+getWorld = function() worldCalls = worldCalls + 1; return world end
+getCell = function() cellCalls = cellCalls + 1; return cell end
+ProjectALife.Experiments.enabled = function(name) return name == "camp_outside_town" end
+Director.settings.campTownMargin = 12
+Director.settings.campZoneStep = 16
+Director.settings.campBuildingRing = 10
+Director.settings.campBuildingStep = 3
+Director.settings.campBuildingMax = 2
+assert(Director.campInTown({ x1 = 100, y1 = 100, x2 = 110, y2 = 110 }) == false,
+    "empty sampled area must remain eligible")
+assert(worldCalls == 1 and gridCalls == 1 and cellCalls == 1,
+    "campInTown must cache world/grid/cell handles for all probes")
+getWorld, getCell = nil, nil
+
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
