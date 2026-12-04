@@ -17,9 +17,10 @@ local startAt = assert(serverSource:find("function R.residentsByBase(baseIds)", 
 local endAt = assert(serverSource:find("\nend\n", startAt, true),
     "production R.residentsByBase function terminator missing")
 local functionSource = serverSource:sub(startAt, endAt + 4)
-local loader, loadErr = loadstring("return function(R, actors)\n" .. functionSource .. "\nend")
+functionSource = functionSource:gsub("^function R%.residentsByBase%((.-)%)", "return function(R, actors, %1)", 1)
+local loader, loadErr = loadstring(functionSource)
 assert(loader, loadErr)
-local buildSnapshot = loader()()
+local buildSnapshot = loader()
 
 local records = {
     { uid = "a2", lifecycle = "active", memory = { jimmyResident = { baseId = "a", index = 2 } } },
