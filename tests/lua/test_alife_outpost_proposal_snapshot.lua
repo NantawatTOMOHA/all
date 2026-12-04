@@ -220,6 +220,51 @@ Director.stamp = originalStamp2
 ProjectALife.TownRegions = nil
 
 
+-- Exercise the real scanRun -> stageGround -> groundStep path with a clocked
+-- map-sample adapter. The configured 6 ms budget must be checked between samples;
+-- one in-flight sample may overrun the budget but must not trigger a second one.
+do
+    local originalStamp, originalNoteStage = Director.stamp, Director.noteStage
+    local originalNoteCheck, originalCampStep = Director.noteCheck, Director.campInTownStep
+    local function runSlice(sampleCost)
+        local clock, samples = 0, 0
+        Director.stamp = function() return clock end
+        Director.noteStage = function() end
+        Director.noteCheck = function() end
+        Director.campInTownStep = function()
+            samples = samples + 1
+            clock = clock + sampleCost
+            return false
+        end
+        local job = {
+            stage = "ground", attempt = 1, attempts = 100,
+            preset = { footprint = { w = 10, h = 10 } },
+            picked = { x = 1000, y = 1000 }, w = 10, h = 10,
+            proposalSites = {},
+            groundCheck = {
+                bounds = { x1 = 995, y1 = 995, x2 = 1005, y2 = 1005, z = 0 },
+                cx = 1000, cy = 1000, index = 2, homeFirst = false,
+                campTown = { phase = "zones" },
+            },
+        }
+        local done = Director.scanRun(job, 24, 6)
+        assert(done == false, "scanRun must yield while the map predicate is incomplete")
+        assert(job.stage == "ground" and job.groundCheck ~= nil
+            and job.groundCheck.campTown ~= nil,
+            "scanRun must retain the exact in-progress candidate between slices")
+        return samples, clock
+    end
+
+    local samples, elapsed = runSlice(2)
+    assert(samples == 3 and elapsed == 6,
+        "6 ms scan budget must process exactly three 2 ms samples before yielding")
+    samples, elapsed = runSlice(8)
+    assert(samples == 1 and elapsed == 8,
+        "one in-flight 8 ms API sample may overrun 6 ms, but no second sample may start")
+    Director.stamp, Director.noteStage = originalStamp, originalNoteStage
+    Director.noteCheck, Director.campInTownStep = originalNoteCheck, originalCampStep
+end
+
 -- Large camp-town searches must yield after one sampled coordinate, not scan the
 -- entire town-zone/building ring inside one ground predicate.
 do
