@@ -12,6 +12,7 @@ require "ProjectALife/World/ALifePopulation"
 require "ProjectALife/World/ALifeDirector"
 require "ProjectALife/Core/ALifeLifecycle"
 require "ProjectALife/Core/ALifeTelemetry"
+require "ProjectALife/Core/ALifeTickAttribution"
 require "ProjectALife/Offline/ALifeSquadLedger"
 require "ProjectALife/Offline/ALifeOfflineDirector"
 require "ProjectALife/Offline/ALifeWorldLife"
@@ -81,6 +82,7 @@ local Population = ProjectALife.Population
 local Director = ProjectALife.Director
 local Lifecycle = ProjectALife.Lifecycle
 local Telemetry = ProjectALife.Telemetry
+local TickAttribution = ProjectALife.TickAttribution
 local SpawnPolicy = ProjectALife.SpawnPolicy
 local Diagnostics = ProjectALife.Diagnostics
 local OrphanGuard = ProjectALife.OrphanGuard
@@ -553,6 +555,14 @@ local function runSubsystem(name, callback, argument)
     timing.calls, timing.totalMs = timing.calls + 1, timing.totalMs + elapsed
     timing.lastMs, timing.maximumMs = elapsed, math.max(timing.maximumMs, elapsed)
     timing.lastAtMs = started
+    local tickStartedAtMs = Runtime.currentTickStartedAtMs
+    if tickStartedAtMs ~= nil then
+        if timing.tickStartedAtMs ~= tickStartedAtMs then
+            timing.tickStartedAtMs, timing.tickTotalMs, timing.tickCalls = tickStartedAtMs, 0, 0
+        end
+        timing.tickTotalMs = timing.tickTotalMs + elapsed
+        timing.tickCalls = timing.tickCalls + 1
+    end
     Runtime.metrics.subsystems[name] = timing
     local slice = ProjectALife.TickSlice
     if slice ~= nil then
@@ -1091,6 +1101,7 @@ function Runtime.tick()
         Runtime.spreadLive = round
     end
     Runtime.tickBusy = true
+    Runtime.currentTickStartedAtMs = now
 
     local hoisted = Runtime.hoistTick(now, delegating, executor, spawnBudget, actionBudget, shellBudget,
         populationBudget, decisionBudget)
@@ -1273,10 +1284,15 @@ function Runtime.tick()
         Runtime.noteOverrun(slowest)
         if now - (Runtime.metrics.lastSlowReportAtMs or -10000) >= 10000 then
             Runtime.metrics.lastSlowReportAtMs = now
-            emit("runtime_slow_tick", { elapsedMs = elapsed, subsystem = slowest, subsystemMs = cost })
+            local breakdown, measuredMs, phaseCount, unattributedMs, phaseCalls =
+                TickAttribution.collect(Runtime.metrics.subsystems, now, elapsed, 6)
+            emit("runtime_slow_tick", { elapsedMs = elapsed, subsystem = slowest, subsystemMs = cost,
+                phases = breakdown, measuredMs = measuredMs, phaseCount = phaseCount,
+                phaseCalls = phaseCalls, unattributedMs = unattributedMs })
         end
     end
     Runtime.reportHitches(now)
+    Runtime.currentTickStartedAtMs = nil
     if (Runtime.metrics.faults or 0) == faultsBefore then Runtime.lastError = nil end
     Runtime.framePump(now)
     return processed
