@@ -673,26 +673,58 @@ function Director.pickPreset(day, r, accept, sourceSites)
     return eligible[#eligible].preset
 end
 
-function Director.roadOk(preset, bounds)
+function Director.roadOkBegin(preset, bounds)
     local siting = preset.siting
-    if type(siting) ~= "table" or siting.road ~= "near" then return true end
+    if type(siting) ~= "table" or siting.road ~= "near" then
+        return { done = true, result = true }
+    end
     local road, cell = ProjectALife.Road, type(getCell) == "function" and getCell() or nil
-    if road == nil or type(road.isRoadSquare) ~= "function" or cell == nil then return true end
+    if road == nil or type(road.isRoadSquare) ~= "function" or cell == nil then
+        return { done = true, result = true }
+    end
     local pad = math.max(2, math.floor(tonumber(siting.padding) or 10))
-    local seen = false
-    for x = bounds.x1 - pad, bounds.x2 + pad, 3 do
-        for y = bounds.y1 - pad, bounds.y2 + pad, 3 do
-            local edge = x < bounds.x1 or x > bounds.x2 or y < bounds.y1 or y > bounds.y2
-            if edge then
-                local square = cell:getGridSquare(x, y, 0)
-                if square ~= nil then
-                    seen = true
-                    if road.isRoadSquare(square) then return true end
-                end
+    return {
+        done = false, result = false, road = road, cell = cell, seen = false,
+        x1 = bounds.x1 - pad, y1 = bounds.y1 - pad,
+        x2 = bounds.x2 + pad, y2 = bounds.y2 + pad,
+        x = bounds.x1 - pad, y = bounds.y1 - pad,
+        bounds = bounds,
+    }
+end
+
+-- One grid-square lookup per call; scanRun enforces the configured per-tick budget.
+function Director.roadOkStep(state)
+    if state == nil or state.done then return true, state ~= nil and state.result == true end
+    local x, y, bounds = state.x, state.y, state.bounds
+    local edge = x < bounds.x1 or x > bounds.x2 or y < bounds.y1 or y > bounds.y2
+    if edge then
+        local square = state.cell:getGridSquare(x, y, 0)
+        if square ~= nil then
+            state.seen = true
+            if state.road.isRoadSquare(square) then
+                state.done, state.result = true, true
+                return true, true
             end
         end
     end
-    return not seen
+    if state.y >= state.y2 then
+        if state.x >= state.x2 then
+            state.done, state.result = true, not state.seen
+            return true, state.result
+        end
+        state.x = math.min(state.x2, state.x + 3)
+        state.y = state.y1
+    else
+        state.y = math.min(state.y2, state.y + 3)
+    end
+    return false
+end
+
+-- Synchronous compatibility wrapper for callers outside the scheduled scan path.
+function Director.roadOk(preset, bounds)
+    local state = Director.roadOkBegin(preset, bounds)
+    while not state.done do Director.roadOkStep(state) end
+    return state.result == true
 end
 
 function Director.candidateAt(preset, point)
@@ -993,26 +1025,40 @@ function Director.buildingAt(x, y)
     return square:getBuilding()
 end
 
-function Director.campInTown(bounds)
-    if not Director.campOutsideOn() then return false end
+function Director.campInTownBegin(bounds)
+    if not Director.campOutsideOn() then return { done = true, blocked = false } end
     local s = Director.settings
     local margin = math.max(0, math.floor(tonumber(s.campTownMargin) or 12))
     local step = math.max(4, math.floor(tonumber(s.campZoneStep) or 16))
-
-    -- Resolve the Java world/grid/cell once per candidate, not once per sampled tile.
-    -- The old helpers repeated getWorld/getMetaGrid/getCell for every probe in these
-    -- nested loops, multiplying Java bridge calls during synchronous proposal ticks.
-    local grid, cell
+    local state = {
+        done = false, phase = "zones", step = step,
+        x1 = bounds.x1 - margin, y1 = bounds.y1 - margin,
+        x2 = bounds.x2 + margin, y2 = bounds.y2 + margin,
+        x = bounds.x1 - margin, y = bounds.y1 - margin,
+        ring = math.max(0, math.floor(tonumber(s.campBuildingRing) or 10)),
+        gap = math.max(1, math.floor(tonumber(s.campBuildingStep) or 3)),
+        allowed = math.max(0, math.floor(tonumber(s.campBuildingMax) or 2)),
+        seen = {}, found = 0, bounds = bounds,
+    }
+    -- Cache Java handles for the entire candidate, including across tick slices.
     if type(Director.adapters.townZoneAt) ~= "function" and type(getWorld) == "function" then
         local world = getWorld()
-        if world ~= nil and type(world.getMetaGrid) == "function" then grid = world:getMetaGrid() end
+        if world ~= nil and type(world.getMetaGrid) == "function" then state.grid = world:getMetaGrid() end
     end
+    return state
+end
+
+-- Process at most one sampled map coordinate per call. The scan runner checks
+-- its millisecond budget between calls, so large town/building rings cannot
+-- monopolize one simulation tick.
+function Director.campInTownStep(state)
+    if state == nil or state.done then return true, state ~= nil and state.blocked == true end
     local compat = ProjectALife.MapCompat
     local function townAt(px, py)
         if type(Director.adapters.townZoneAt) == "function" then
             if Director.adapters.townZoneAt(px, py) == true then return true end
-        elseif grid ~= nil and type(grid.getZonesAt) == "function" then
-            local zones = grid:getZonesAt(math.floor(px), math.floor(py), 0)
+        elseif state.grid ~= nil and type(state.grid.getZonesAt) == "function" then
+            local zones = state.grid:getZonesAt(math.floor(px), math.floor(py), 0)
             local count = zones ~= nil and type(zones.size) == "function" and zones:size() or 0
             for index = 0, count - 1 do
                 local zone = zones:get(index)
@@ -1029,52 +1075,77 @@ function Director.campInTown(bounds)
         if type(Director.adapters.buildingAt) == "function" then
             return Director.adapters.buildingAt(px, py)
         end
-        if cell == nil and type(getCell) == "function" then cell = getCell() end
-        if cell == nil or type(cell.getGridSquare) ~= "function" then return nil end
-        local square = cell:getGridSquare(math.floor(px), math.floor(py), 0)
+        if state.cell == nil and type(getCell) == "function" then state.cell = getCell() end
+        if state.cell == nil or type(state.cell.getGridSquare) ~= "function" then return nil end
+        local square = state.cell:getGridSquare(math.floor(px), math.floor(py), 0)
         if square == nil or type(square.getBuilding) ~= "function" then return nil end
         return square:getBuilding()
     end
-
-    local x1, y1, x2, y2 = bounds.x1 - margin, bounds.y1 - margin, bounds.x2 + margin, bounds.y2 + margin
-    local x = x1
-    while true do
-        local y = y1
-        while true do
-            if townAt(x, y) then return true, "zone" end
-            if y >= y2 then break end
-            y = math.min(y2, y + step)
-        end
-        if x >= x2 then break end
-        x = math.min(x2, x + step)
+    local function finish(blocked)
+        state.done, state.blocked = true, blocked == true
+        return true, state.blocked
     end
-    local ring = math.max(0, math.floor(tonumber(s.campBuildingRing) or 10))
-    local gap = math.max(1, math.floor(tonumber(s.campBuildingStep) or 3))
-    local allowed = math.max(0, math.floor(tonumber(s.campBuildingMax) or 2))
-    if ring <= 0 then return false end
-    local rx1, ry1, rx2, ry2 = bounds.x1 - ring, bounds.y1 - ring, bounds.x2 + ring, bounds.y2 + ring
-    local seen, found = {}, 0
+    if state.phase == "zones" then
+        if townAt(state.x, state.y) then return finish(true) end
+        if state.y >= state.y2 then
+            if state.x >= state.x2 then
+                if state.ring <= 0 then return finish(false) end
+                state.phase = "horizontal"
+                state.rx1, state.ry1 = state.bounds.x1 - state.ring, state.bounds.y1 - state.ring
+                state.rx2, state.ry2 = state.bounds.x2 + state.ring, state.bounds.y2 + state.ring
+                state.x, state.side = state.rx1, 1
+            else
+                state.x = math.min(state.x2, state.x + state.step)
+                state.y = state.y1
+            end
+        else
+            state.y = math.min(state.y2, state.y + state.step)
+        end
+        return false
+    end
     local function probe(px, py)
         local building = buildingAt(px, py)
-        if building ~= nil and not seen[building] then
-            seen[building] = true
-            found = found + 1
+        if building ~= nil and not state.seen[building] then
+            state.seen[building] = true
+            state.found = state.found + 1
         end
-        return found > allowed
+        return state.found > state.allowed
     end
-    local px = rx1
-    while true do
-        if probe(px, ry1) or probe(px, ry2) then return true, "buildings" end
-        if px >= rx2 then break end
-        px = math.min(rx2, px + gap)
+    if state.phase == "horizontal" then
+        if probe(state.x, state.ry1) then return finish(true) end
+        if state.side == 1 then
+            state.side = 2
+            return false
+        end
+        if probe(state.x, state.ry2) then return finish(true) end
+        if state.x >= state.rx2 then
+            state.phase, state.y, state.side = "vertical", state.ry1, 1
+        else
+            state.x = math.min(state.rx2, state.x + state.gap)
+            state.side = 1
+        end
+        return false
     end
-    local py = ry1
-    while true do
-        if probe(rx1, py) or probe(rx2, py) then return true, "buildings" end
-        if py >= ry2 then break end
-        py = math.min(ry2, py + gap)
+    if state.phase == "vertical" then
+        if probe(state.rx1, state.y) then return finish(true) end
+        if state.side == 1 then
+            state.side = 2
+            return false
+        end
+        if probe(state.rx2, state.y) then return finish(true) end
+        if state.y >= state.ry2 then return finish(false) end
+        state.y = math.min(state.ry2, state.y + state.gap)
+        state.side = 1
+        return false
     end
-    return false
+    return finish(false)
+end
+
+-- Synchronous compatibility wrapper for callers outside the scheduled scan path.
+function Director.campInTown(bounds)
+    local state = Director.campInTownBegin(bounds)
+    while not state.done do Director.campInTownStep(state) end
+    return state.blocked == true, state.blocked and "zone" or nil
 end
 
 function Director.groundMiss(why)
@@ -1304,7 +1375,14 @@ function Director.groundStep(job)
     elseif index == (homeFirst and 2 or 1) then
         name, allowed, miss = "town", nearEnoughToTown(cx, cy), "town"
     elseif index == (homeFirst and 3 or 2) then
-        name, allowed, miss = "campInTown", not Director.campInTown(bounds), "in_town"
+        name, miss = "campInTown", "in_town"
+        if state.campTown == nil then state.campTown = Director.campInTownBegin(bounds) end
+        local done, blocked = Director.campInTownStep(state.campTown)
+        if not done then
+            Director.noteCheck(name, started)
+            return nil
+        end
+        allowed, state.campTown = not blocked, nil
     elseif index == (homeFirst and 4 or 3) then
         name, allowed, miss = "compoundSpace",
             Director.compoundSpace(job.preset, cx, cy, job.proposalSites), "compound_spacing"
@@ -1312,7 +1390,14 @@ function Director.groundStep(job)
         name, allowed, miss = "ownedGround",
             not ownedGround(bounds, math.floor(math.max(job.w, job.h) / 2), job.proposalSites), "owned"
     elseif index == (homeFirst and 6 or 5) then
-        name, allowed, miss = "roadOk", Director.roadOk(job.preset, bounds), "road"
+        name, miss = "roadOk", "road"
+        if state.roadScan == nil then state.roadScan = Director.roadOkBegin(job.preset, bounds) end
+        local done, result = Director.roadOkStep(state.roadScan)
+        if not done then
+            Director.noteCheck(name, started)
+            return nil
+        end
+        allowed, state.roadScan = result, nil
     elseif not homeFirst and index == 6 then
         name, allowed, miss = "home", Director.homeWhy(bounds, job) == nil, "home_buffer"
     else
