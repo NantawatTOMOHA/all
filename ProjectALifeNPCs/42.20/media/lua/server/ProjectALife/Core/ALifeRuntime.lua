@@ -555,7 +555,7 @@ local function runSubsystem(name, callback, argument)
     timing.calls, timing.totalMs = timing.calls + 1, timing.totalMs + elapsed
     timing.lastMs, timing.maximumMs = elapsed, math.max(timing.maximumMs, elapsed)
     timing.lastAtMs = started
-    local tickStartedAtMs = Runtime.currentTickStartedAtMs
+    local tickStartedAtMs = Runtime.currentTickCollecting == true and Runtime.currentTickStartedAtMs or nil
     if tickStartedAtMs ~= nil then
         if timing.tickStartedAtMs ~= tickStartedAtMs then
             timing.tickStartedAtMs, timing.tickTotalMs, timing.tickCalls = tickStartedAtMs, 0, 0
@@ -1102,6 +1102,7 @@ function Runtime.tick()
     end
     Runtime.tickBusy = true
     Runtime.currentTickStartedAtMs = now
+    Runtime.currentTickCollecting = true
 
     local hoisted = Runtime.hoistTick(now, delegating, executor, spawnBudget, actionBudget, shellBudget,
         populationBudget, decisionBudget)
@@ -1271,7 +1272,10 @@ function Runtime.tick()
             return Decisions.tick(decisionBudget)
         end)
     Runtime.tickBusy = nil
-    if round ~= nil and Runtime.spreadYield(round) then return processed end
+    if round ~= nil and Runtime.spreadYield(round) then
+        Runtime.currentTickCollecting = false
+        return processed
+    end
     local elapsed = math.max(0, nowMs() - now)
     elapsed = Runtime.spreadDone(round, elapsed)
     Runtime.metrics.ticks = Runtime.metrics.ticks + 1
@@ -1292,6 +1296,7 @@ function Runtime.tick()
         end
     end
     Runtime.reportHitches(now)
+    Runtime.currentTickCollecting = false
     Runtime.currentTickStartedAtMs = nil
     if (Runtime.metrics.faults or 0) == faultsBefore then Runtime.lastError = nil end
     Runtime.framePump(now)
