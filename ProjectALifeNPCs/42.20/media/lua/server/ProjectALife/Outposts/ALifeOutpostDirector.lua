@@ -819,6 +819,16 @@ function Director.stageAt(job, left)
     job.stage = "check"
 end
 
+function Director.noteCheck(name, started)
+    local spent = Director.stamp() - started
+    -- Ground placement is synchronous; expose each predicate separately so a
+    -- single slow map/keepout query cannot hide inside the aggregate "ground" stage.
+    local runtime = ProjectALife.Runtime
+    if spent > 1 and runtime ~= nil and type(runtime.noteDetail) == "function" then
+        runtime.noteDetail("outposts:groundCheck:" .. tostring(name), spent)
+    end
+end
+
 function Director.noteStage(stage, started)
     local spent = Director.stamp() - started
     -- Surface the expensive scan stage in the normal ALIFE-PERF hitch summary.
@@ -1227,20 +1237,48 @@ function Director.groundOpen(job)
         x2 = cx + math.floor(w / 2), y2 = cy + math.floor(h / 2), z = 0 }
     local miss = nil
     local homeFirst = Director.homeFirst()
-    if homeFirst and Director.homeWhy(bounds, job) ~= nil then
-        miss = "home_buffer"
-    elseif not nearEnoughToTown(cx, cy) then
-        miss = "town"
-    elseif Director.campInTown(bounds) then
-        miss = "in_town"
-    elseif not Director.compoundSpace(preset, cx, cy, job.proposalSites) then
-        miss = "compound_spacing"
-    elseif ownedGround(bounds, math.floor(math.max(w, h) / 2), job.proposalSites) then
-        miss = "owned"
-    elseif not Director.roadOk(preset, bounds) then
-        miss = "road"
-    elseif not homeFirst and Director.homeWhy(bounds, job) ~= nil then
-        miss = "home_buffer"
+    local checkStarted
+    if homeFirst then
+        checkStarted = Director.stamp()
+        local blocked = Director.homeWhy(bounds, job) ~= nil
+        Director.noteCheck("home", checkStarted)
+        if blocked then miss = "home_buffer" end
+    end
+    if miss == nil then
+        checkStarted = Director.stamp()
+        local allowed = nearEnoughToTown(cx, cy)
+        Director.noteCheck("town", checkStarted)
+        if not allowed then miss = "town" end
+    end
+    if miss == nil then
+        checkStarted = Director.stamp()
+        local inside = Director.campInTown(bounds)
+        Director.noteCheck("campInTown", checkStarted)
+        if inside then miss = "in_town" end
+    end
+    if miss == nil then
+        checkStarted = Director.stamp()
+        local allowed = Director.compoundSpace(preset, cx, cy, job.proposalSites)
+        Director.noteCheck("compoundSpace", checkStarted)
+        if not allowed then miss = "compound_spacing" end
+    end
+    if miss == nil then
+        checkStarted = Director.stamp()
+        local owned = ownedGround(bounds, math.floor(math.max(w, h) / 2), job.proposalSites)
+        Director.noteCheck("ownedGround", checkStarted)
+        if owned then miss = "owned" end
+    end
+    if miss == nil then
+        checkStarted = Director.stamp()
+        local allowed = Director.roadOk(preset, bounds)
+        Director.noteCheck("roadOk", checkStarted)
+        if not allowed then miss = "road" end
+    end
+    if miss == nil and not homeFirst then
+        checkStarted = Director.stamp()
+        local blocked = Director.homeWhy(bounds, job) ~= nil
+        Director.noteCheck("home", checkStarted)
+        if blocked then miss = "home_buffer" end
     end
     if miss == nil then
         job.bounds, job.cx, job.cy = bounds, cx, cy
