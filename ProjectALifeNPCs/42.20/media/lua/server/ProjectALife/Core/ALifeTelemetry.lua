@@ -90,7 +90,8 @@ function Telemetry.emit(category, fields)
     elseif category == "runtime_slow_tick" then
         pcall(Telemetry.say, category, "[ALIFE-PERF] tick=" .. tostring(event.elapsedMs) .. "ms slowest="
             .. tostring(event.subsystem) .. ":" .. tostring(event.subsystemMs) .. "ms measured="
-            .. tostring(event.measuredMs or 0) .. "ms unaccounted=" .. tostring(event.unattributedMs or 0)
+            .. tostring(event.measuredMs or 0) .. "ms calls=" .. tostring(event.phaseCalls or 0)
+            .. " unaccounted=" .. tostring(event.unattributedMs or 0)
             .. "ms phases=" .. tostring(event.phases or "-"))
     elseif category == "runtime_hitch_summary" then
 
