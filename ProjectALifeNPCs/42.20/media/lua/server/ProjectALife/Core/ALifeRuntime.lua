@@ -1065,6 +1065,8 @@ end
 
 function Runtime.tick()
     if not Runtime.started or not Runtime.enabled then return 0 end
+    -- Clear a stale collection guard if a previous tick aborted before its normal cleanup.
+    Runtime.currentTickCollecting = false
     local now = nowMs()
     local round = Runtime.spreadResume(now)
     if round ~= nil then
