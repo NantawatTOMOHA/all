@@ -1112,7 +1112,9 @@ function Director.clampDay(day)
 end
 
 function Director.proposalSitesSnapshot()
-    local sites = Registry.list()
+    -- proposalList returns only the scalar fields consumed by proposal eligibility
+    -- checks; fall back for older registry implementations.
+    local sites = type(Registry.proposalList) == "function" and Registry.proposalList() or Registry.list()
     local active = 0
     for index = 1, #sites do
         if sites[index].state ~= "expired" then active = active + 1 end
