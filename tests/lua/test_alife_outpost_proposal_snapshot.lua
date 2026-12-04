@@ -181,6 +181,7 @@ Director.groundBegin(groundJob)
 local rolledBounds, rolledX, rolledY = groundJob.groundCheck.bounds,
     groundJob.groundCheck.cx, groundJob.groundCheck.cy
 assert(groundJob.groundCheck.index == 1, "ground check must start at first predicate")
+assert(groundJob.groundCheck.checks == nil, "ground checks must not allocate per-candidate closures")
 local stepResult = Director.groundStep(groundJob)
 assert(stepResult == nil and groundJob.groundCheck.index == 2,
     "first predicate must advance exactly one step and yield")
