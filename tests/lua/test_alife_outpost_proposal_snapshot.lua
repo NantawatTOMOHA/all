@@ -279,7 +279,8 @@ do
         }
         Director.adapters = adapters
         if useIncremental then
-            return Director.campInTown(bounds), trace
+            local result, why = Director.campInTown(bounds)
+            return result, why, trace
         end
 
         -- Exact legacy loop/order from the pre-incremental campInTown implementation.
