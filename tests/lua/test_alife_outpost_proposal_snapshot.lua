@@ -64,4 +64,33 @@ assert(proposalListCalls == 1, "proposal helpers must not re-read Registry.propo
 assert(listCalls == 0, "proposal helpers must not call Registry.list")
 assert(countCalls == 0, "proposal helpers must not call Registry.count when count is supplied")
 
+-- The incremental holder warm-up runs before proposeOpen and must use the same
+-- compact snapshot. Otherwise its first cache miss still deep-copies Registry.list.
+ProjectALife.Experiments = {
+    enabled = function(name) return name == "outposts2_rotation" end,
+}
+ProjectALife.Catalog = { current = {} }
+ProjectALife.FactionSpawnRules = {
+    anyPick = function(_, _, _, _, _, _, filter) return filter({ id = "f3" }) end,
+    holdsGround = function() return true end,
+    seatAllows = function() return true end,
+}
+ProjectALife.OutpostPresets.list = {
+    { id = "preset_a", kit = {} },
+    { id = "preset_b", kit = {} },
+}
+Director.settings.perFaction = 2
+Director.holderCache = nil
+Director.holderWarmActive = nil
+Director.holderWarmHour = nil
+Director.holderWarmReadyHour = nil
+local ready = Director.warmHolderCache(12, 1)
+assert(ready == false, "holder warm-up should process only its configured one-preset budget")
+assert(proposalListCalls == 2, "holder warm-up should take exactly one compact snapshot")
+assert(listCalls == 0, "holder warm-up must not call deep-copy Registry.list")
+ready = Director.warmHolderCache(12, 1)
+assert(ready == true, "holder warm-up should finish after the second preset")
+assert(proposalListCalls == 2, "holder warm-up must reuse its snapshot across ticks")
+assert(listCalls == 0, "holder warm-up must not fall back to deep-copy Registry.list")
+
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
