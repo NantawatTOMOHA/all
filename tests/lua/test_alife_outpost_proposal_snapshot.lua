@@ -44,6 +44,12 @@ ProjectALife = {
     },
     OutpostBuilder = { streamGuard = {} },
     Telemetry = {},
+    Runtime = {
+        details = {},
+        noteDetail = function(name, elapsed)
+            ProjectALife.Runtime.details[name] = elapsed
+        end,
+    },
     Interop = {},
 }
 local ok, Director = pcall(dofile,
@@ -110,5 +116,13 @@ ready = Director.warmHolderCache(12, 1)
 assert(ready == true, "holder warm-up should finish after the second preset")
 assert(proposalListCalls == 2, "holder warm-up must reuse its snapshot across ticks")
 assert(listCalls == 0, "holder warm-up must not fall back to deep-copy Registry.list")
+
+-- Expensive scan stages must be visible in the regular ALIFE-PERF detail output.
+local originalStamp = Director.stamp
+Director.stamp = function() return 100 end
+Director.noteStage("ground", 0)
+Director.stamp = originalStamp
+assert(ProjectALife.Runtime.details["outposts:stage:ground"] == 100,
+    "scan stage timing must be exported to runtime hitch telemetry")
 
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
