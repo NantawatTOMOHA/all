@@ -1002,12 +1002,11 @@ function Director.campInTown(bounds)
     -- Resolve the Java world/grid/cell once per candidate, not once per sampled tile.
     -- The old helpers repeated getWorld/getMetaGrid/getCell for every probe in these
     -- nested loops, multiplying Java bridge calls during synchronous proposal ticks.
-    local world, grid, cell
-    if type(getWorld) == "function" then
-        world = getWorld()
+    local grid, cell
+    if type(Director.adapters.townZoneAt) ~= "function" and type(getWorld) == "function" then
+        local world = getWorld()
         if world ~= nil and type(world.getMetaGrid) == "function" then grid = world:getMetaGrid() end
     end
-    if type(getCell) == "function" then cell = getCell() end
     local compat = ProjectALife.MapCompat
     local function townAt(px, py)
         if type(Director.adapters.townZoneAt) == "function" then
@@ -1030,6 +1029,7 @@ function Director.campInTown(bounds)
         if type(Director.adapters.buildingAt) == "function" then
             return Director.adapters.buildingAt(px, py)
         end
+        if cell == nil and type(getCell) == "function" then cell = getCell() end
         if cell == nil or type(cell.getGridSquare) ~= "function" then return nil end
         local square = cell:getGridSquare(math.floor(px), math.floor(py), 0)
         if square == nil or type(square.getBuilding) ~= "function" then return nil end
