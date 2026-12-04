@@ -1194,28 +1194,41 @@ function Director.proposeOpen(hours, forced)
     -- Registry.list() creates a light copy for every site. Reuse one immutable proposal
     -- snapshot across preset/compound/cap checks instead of copying the whole registry
     -- repeatedly in the same proposal.
+    -- Keep phase timings inside the actual scheduled proposeOpen path. The outer
+    -- tick timer only reports the total; these labels identify which synchronous
+    -- phase owns a spike so the next optimization targets measured work.
+    local snapshotStarted = Director.stamp()
     local proposalSites, proposalActiveCount = Director.proposalSitesSnapshot()
+    Director.noteSlow("outposts:proposeOpen:snapshot", snapshotStarted)
     local day = Director.alifeHours(hours) / 24
     Director.capAt = Director.spreadOn() and picked or nil
+    local presetStarted = Director.stamp()
     local preset = Director.pickPreset(day, roll(), type(forced) == "table" and forced.accept or nil, proposalSites)
     Director.capAt = nil
+    Director.noteSlow("outposts:proposeOpen:pickPreset", presetStarted)
     if preset == nil and ProjectALife.Experiments ~= nil and ProjectALife.Experiments.enabled("cars_day_fix") then
         local clamped, why = Director.clampDay(day)
         if clamped ~= day then
             Director.capAt = Director.spreadOn() and picked or nil
+            local retryStarted = Director.stamp()
             preset = Director.pickPreset(clamped, roll(), type(forced) == "table" and forced.accept or nil, proposalSites)
             Director.capAt = nil
+            Director.noteSlow("outposts:proposeOpen:pickPresetRetry", retryStarted)
         end
         if preset == nil then return nil, why end
     end
     if preset == nil then return nil, "no_preset_for_day" end
-    if Director.siteCapped(picked, proposalSites, proposalActiveCount) then return nil, "site_cap" end
+    local capStarted = Director.stamp()
+    local capped = Director.siteCapped(picked, proposalSites, proposalActiveCount)
+    Director.noteSlow("outposts:proposeOpen:siteCap", capStarted)
+    if capped then return nil, "site_cap" end
     if preset.class ~= "building" then
-
+        local outdoorStarted = Director.stamp()
         local outdoor = Director.countOutdoor(Director.capSites(picked, proposalSites), function(id)
             local p = Presets.get(id)
             return p and p.class or nil
         end)
+        Director.noteSlow("outposts:proposeOpen:outdoorCap", outdoorStarted)
         if outdoor >= Director.settings.maxOutsideCity then return nil, "outside_city_cap" end
     end
     local key = Director.scanKey(preset, picked)
@@ -1240,7 +1253,10 @@ function Director.proposeOpen(hours, forced)
         job.attempts = math.max(1, math.floor(tonumber(Director.settings.siteAttempts) or 1))
         job.attempt = 0
     end
-    if Director.homeLocked(job) then
+    local homeStarted = Director.stamp()
+    local homeLocked = Director.homeLocked(job)
+    Director.noteSlow("outposts:proposeOpen:homeLocked", homeStarted)
+    if homeLocked then
         Director.metrics.homeSkips = (tonumber(Director.metrics.homeSkips) or 0) + 1
         return nil, "home_buffer"
     end
