@@ -891,9 +891,9 @@ local function besidePlayer(bounds, x, y)
     return false
 end
 
-local function ownedGround(bounds, margin)
+local function ownedGround(bounds, margin, sourceSites)
     margin = math.max(6, math.floor(tonumber(margin) or 6))
-    for _, site in ipairs(Registry.list()) do
+    for _, site in ipairs(sourceSites or Registry.list()) do
         if overlaps(bounds, site.bounds, margin) then return true end
     end
     return false
@@ -1173,7 +1173,8 @@ function Director.proposeOpen(hours, forced)
             return nil, row.why
         end
     end
-    local job = { hours = hours, picked = picked, preset = preset, key = key, ticks = 0, startedMs = nowMs() }
+    local job = { hours = hours, picked = picked, preset = preset, key = key, ticks = 0,
+        startedMs = nowMs(), proposalSites = proposalSites }
     if type(forced) == "table" then job.forceFaction, job.onDone, job.forced = forced.factionId, forced.onDone, true end
     if preset.class == "building" then
         job.stage = "building"
@@ -1226,9 +1227,9 @@ function Director.groundOpen(job)
         miss = "town"
     elseif Director.campInTown(bounds) then
         miss = "in_town"
-    elseif not Director.compoundSpace(preset, cx, cy) then
+    elseif not Director.compoundSpace(preset, cx, cy, job.proposalSites) then
         miss = "compound_spacing"
-    elseif ownedGround(bounds, math.floor(math.max(w, h) / 2)) then
+    elseif ownedGround(bounds, math.floor(math.max(w, h) / 2), job.proposalSites) then
         miss = "owned"
     elseif not Director.roadOk(preset, bounds) then
         miss = "road"
@@ -1401,7 +1402,7 @@ function Director.proposeFinish(job, candidate, hours)
         blockedWhy = Director.homeWhy(candidate.bounds, job)
         if blockedWhy ~= nil then return nil, blockedWhy end
     end
-    if ownedGround(candidate.bounds) then return nil, "owned" end
+    if ownedGround(candidate.bounds, nil, job.proposalSites) then return nil, "owned" end
     local refusal = Director.censusRefusal(picked, candidate, hours)
     if refusal ~= nil then return nil, refusal end
 
