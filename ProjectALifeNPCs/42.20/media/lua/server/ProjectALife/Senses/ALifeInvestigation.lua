@@ -104,9 +104,16 @@ function Investigation.onWorldSound(x, y, z, radius, volume, source)
     if source ~= nil and type(source.getModData) == "function" then group = source:getModData().ProjectALifeGroupId end
     if source == nil then
         local now = nowMs()
-        for _, mark in ipairs(Investigation.marks) do
-            if mark.kind == "noise" and mark.group ~= nil and mark.x == x and mark.y == y and mark.z == z
-                    and now >= mark.atMs and now - mark.atMs < 500 then return false end
+        local marks = Investigation.marks
+        -- Marks are appended in timestamp order and compacted without reordering.
+        -- Walk newest-first so old marks outside the 500 ms dedupe window are not scanned.
+        for index = #marks, 1, -1 do
+            local mark = marks[index]
+            if now >= mark.atMs then
+                if now - mark.atMs >= 500 then break end
+                if mark.kind == "noise" and mark.group ~= nil
+                        and mark.x == x and mark.y == y and mark.z == z then return false end
+            end
         end
     end
     return Investigation.note(x, y, z, radius, 20000, group, "noise", nil, source)
