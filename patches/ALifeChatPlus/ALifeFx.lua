@@ -363,6 +363,7 @@ K.setting("toastSlideMs", 220, "Letters: how long the slide takes (ms)", { 120, 
 if Events and Events.OnGameStart and not K._hooked then
     K._hooked = true
     Events.OnGameStart.Add(function()
+        K.invalidateUidCache()
         local n = K.addRows()
         pcall(K.layer)
         print("[ALifeFx] ready " .. K.VERSION .. ": fancy UI kit (" .. #K.rows .. " settings, " .. n .. " new rows)")
