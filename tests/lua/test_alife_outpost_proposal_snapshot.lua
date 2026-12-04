@@ -1,9 +1,12 @@
 -- Regression test: proposal checks use one compact registry snapshot, not deep light copies.
 local listCalls, proposalListCalls, countCalls = 0, 0, 0
 local sites = {
-    { id = "site:1", state = "built", presetId = "camp", factionId = "f1", x = 10, y = 20 },
-    { id = "site:2", state = "expired", presetId = "camp", factionId = "f2", x = 30, y = 40 },
-    { id = "site:3", state = "proposed", presetId = "building", factionId = "f1", x = 50, y = 60 },
+    { id = "site:1", state = "built", presetId = "camp", factionId = "f1", x = 10, y = 20,
+        bounds = { x1 = 1, y1 = 2, x2 = 3, y2 = 4, z = 0 }, props = { { x = 1, y = 2 } } },
+    { id = "site:2", state = "expired", presetId = "camp", factionId = "f2", x = 30, y = 40,
+        bounds = { x1 = 5, y1 = 6, x2 = 7, y2 = 8, z = 0 }, props = { { x = 5, y = 6 } } },
+    { id = "site:3", state = "proposed", presetId = "building", factionId = "f1", x = 50, y = 60,
+        bounds = { x1 = 9, y1 = 10, x2 = 11, y2 = 12, z = 0 }, props = { { x = 9, y = 10 } } },
 }
 
 local originalRequire = require
@@ -44,6 +47,10 @@ assert(proposalListCalls == 1, "proposal snapshot must be read exactly once")
 assert(listCalls == 0, "proposal snapshot must avoid deep-copy Registry.list")
 assert(snapshot[1].factionId == "f1" and snapshot[1].x == 10 and snapshot[1].y == 20,
     "compact snapshot must preserve faction and position fields")
+assert(snapshot[1].bounds.x1 == 1 and snapshot[1].bounds.y2 == 4,
+    "compact snapshot must include only the bounds needed by ground ownership checks")
+assert(snapshot[1].props == nil,
+    "compact snapshot must not copy prop metadata")
 
 -- Faction-cap checks must consume the same proposal snapshot. Registry.list()
 -- deliberately errors above, so this catches a hidden recursive-copy fallback.
