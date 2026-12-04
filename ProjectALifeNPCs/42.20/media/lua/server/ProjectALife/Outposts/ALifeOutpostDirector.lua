@@ -1259,7 +1259,7 @@ function Director.loadedRingMax(picked, ringMin, ringMax)
     return math.max(ringMin + 10, math.min(ringMax, cap))
 end
 
-function Director.groundOpen(job)
+function Director.groundBegin(job)
     local preset, picked, w, h = job.preset, job.picked, job.w, job.h
     local ringMin = (preset.ring and tonumber(preset.ring.min)) or Director.settings.ringMinimum
     local ringMax = (preset.ring and tonumber(preset.ring.max)) or Director.settings.ringMaximum
@@ -1273,57 +1273,61 @@ function Director.groundOpen(job)
     local cx, cy = math.floor(picked.x + math.cos(angle) * radius), math.floor(picked.y + math.sin(angle) * radius)
     local bounds = { x1 = cx - math.floor(w / 2), y1 = cy - math.floor(h / 2),
         x2 = cx + math.floor(w / 2), y2 = cy + math.floor(h / 2), z = 0 }
-    local miss = nil
     local homeFirst = Director.homeFirst()
-    local checkStarted
-    if homeFirst then
-        checkStarted = Director.stamp()
-        local blocked = Director.homeWhy(bounds, job) ~= nil
-        Director.noteCheck("home", checkStarted)
-        if blocked then miss = "home_buffer" end
-    end
-    if miss == nil then
-        checkStarted = Director.stamp()
-        local allowed = nearEnoughToTown(cx, cy)
-        Director.noteCheck("town", checkStarted)
-        if not allowed then miss = "town" end
-    end
-    if miss == nil then
-        checkStarted = Director.stamp()
-        local inside = Director.campInTown(bounds)
-        Director.noteCheck("campInTown", checkStarted)
-        if inside then miss = "in_town" end
-    end
-    if miss == nil then
-        checkStarted = Director.stamp()
-        local allowed = Director.compoundSpace(preset, cx, cy, job.proposalSites)
-        Director.noteCheck("compoundSpace", checkStarted)
-        if not allowed then miss = "compound_spacing" end
-    end
-    if miss == nil then
-        checkStarted = Director.stamp()
-        local owned = ownedGround(bounds, math.floor(math.max(w, h) / 2), job.proposalSites)
-        Director.noteCheck("ownedGround", checkStarted)
-        if owned then miss = "owned" end
-    end
-    if miss == nil then
-        checkStarted = Director.stamp()
-        local allowed = Director.roadOk(preset, bounds)
-        Director.noteCheck("roadOk", checkStarted)
-        if not allowed then miss = "road" end
-    end
-    if miss == nil and not homeFirst then
-        checkStarted = Director.stamp()
-        local blocked = Director.homeWhy(bounds, job) ~= nil
-        Director.noteCheck("home", checkStarted)
-        if blocked then miss = "home_buffer" end
-    end
-    if miss == nil then
-        job.bounds, job.cx, job.cy = bounds, cx, cy
+    local checks = {}
+    if homeFirst then checks[#checks + 1] = { name = "home", run = function()
+        return Director.homeWhy(bounds, job) == nil, "home_buffer"
+    end } end
+    checks[#checks + 1] = { name = "town", run = function()
+        return nearEnoughToTown(cx, cy), "town"
+    end }
+    checks[#checks + 1] = { name = "campInTown", run = function()
+        return not Director.campInTown(bounds), "in_town"
+    end }
+    checks[#checks + 1] = { name = "compoundSpace", run = function()
+        return Director.compoundSpace(preset, cx, cy, job.proposalSites), "compound_spacing"
+    end }
+    checks[#checks + 1] = { name = "ownedGround", run = function()
+        return not ownedGround(bounds, math.floor(math.max(w, h) / 2), job.proposalSites), "owned"
+    end }
+    checks[#checks + 1] = { name = "roadOk", run = function()
+        return Director.roadOk(preset, bounds), "road"
+    end }
+    if not homeFirst then checks[#checks + 1] = { name = "home", run = function()
+        return Director.homeWhy(bounds, job) == nil, "home_buffer"
+    end } end
+    job.groundCheck = { bounds = bounds, cx = cx, cy = cy, checks = checks, index = 1 }
+end
+
+function Director.groundStep(job)
+    local state = job.groundCheck
+    if state == nil then return false end
+    local check = state.checks[state.index]
+    if check == nil then
+        job.bounds, job.cx, job.cy = state.bounds, state.cx, state.cy
+        job.groundCheck = nil
         return true
     end
-    Director.groundMiss(miss)
-    return false
+    local started = Director.stamp()
+    local ok, allowed, miss = pcall(check.run)
+    Director.noteCheck(check.name, started)
+    if not ok then
+        job.groundCheck = nil
+        Director.groundMiss("check_error")
+        return false
+    end
+    if allowed ~= true then
+        job.groundCheck = nil
+        Director.groundMiss(miss)
+        return false
+    end
+    state.index = state.index + 1
+    if state.index > #state.checks then
+        job.bounds, job.cx, job.cy = state.bounds, state.cx, state.cy
+        job.groundCheck = nil
+        return true
+    end
+    return nil
 end
 
 function Director.stageGround(job, left)
@@ -1345,8 +1349,13 @@ function Director.stageGround(job, left)
         Director.scanRefuse(job, "ground")
         return
     end
-    job.attempt = job.attempt + 1
-    if not Director.groundOpen(job) then return end
+    if job.groundCheck == nil then
+        job.attempt = job.attempt + 1
+        Director.groundBegin(job)
+    end
+    local opened = Director.groundStep(job)
+    if opened == nil then return end
+    if not opened then return end
     local bounds, w, h = job.bounds, job.w, job.h
     local sx, sy, sw, sh = Builder.surveyRect(bounds.x1, bounds.y1, w, h, bounds)
     if Builder.naturalSpace ~= Builder.naturalSpaceBase then
