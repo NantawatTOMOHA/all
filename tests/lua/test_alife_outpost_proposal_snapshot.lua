@@ -121,8 +121,11 @@ assert(listCalls == 0, "holder warm-up must not fall back to deep-copy Registry.
 local originalStamp = Director.stamp
 Director.stamp = function() return 100 end
 Director.noteStage("ground", 0)
+Director.noteCheck("campInTown", 0)
 Director.stamp = originalStamp
 assert(ProjectALife.Runtime.details["outposts:stage:ground"] == 100,
     "scan stage timing must be exported to runtime hitch telemetry")
+assert(ProjectALife.Runtime.details["outposts:groundCheck:campInTown"] == 100,
+    "synchronous ground predicates must expose their individual runtime cost")
 
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
