@@ -231,10 +231,70 @@ end
 ----------------------------------------------------------------------------------------------------------------
 -- who one text is about: the uid whose full name is in it (only when exactly one person matches; strangers'
 -- names are already hidden from letters, so a hidden name never gives a face away)
+-- Name indexes change much less often than the UI asks about them. Rebuilding the
+-- full index for every toast/portrait lookup was the measured ALifeFx hot path.
+-- Keep the index and exact-text answers briefly; expire both together so roster
+-- changes become visible without allowing stale identity matches to persist.
+K.nameIndexCacheMs = 1000
+K.uidTextCacheLimit = 64
+K._uidTextCache = K._uidTextCache or {}
+K._uidTextCacheOrder = K._uidTextCacheOrder or {}
+K._uidTextCacheNext = K._uidTextCacheNext or 1
+
+function K.invalidateUidCache()
+    K._nameIndexCache = nil
+    K._uidTextCache = {}
+    K._uidTextCacheOrder = {}
+    K._uidTextCacheNext = 1
+end
+
+local function cachedNameIndex(now)
+    local cached = K._nameIndexCache
+    local ttl = math.max(100, tonumber(K.nameIndexCacheMs) or 1000)
+    if cached ~= nil and type(cached.index) == "table" and type(cached.index.parts) == "table"
+            and now >= cached.at and now - cached.at < ttl then
+        return cached.index
+    end
+    local ok, idx = pcall(M.buildNameIndex)
+    if ok and type(idx) == "table" and type(idx.parts) == "table" then
+        K._nameIndexCache = { index = idx, at = now }
+        return idx
+    end
+    -- A transient index-build failure should not break a portrait lookup if the
+    -- last known-good index is still very recent.
+    if cached ~= nil and type(cached.index) == "table" and now >= cached.at and now - cached.at < ttl * 2 then
+        return cached.index
+    end
+    return nil
+end
+
+local function rememberUidText(text, uid, now)
+    local cache, order = K._uidTextCache, K._uidTextCacheOrder
+    if cache[text] == nil then
+        local limit = math.max(8, math.floor(tonumber(K.uidTextCacheLimit) or 64))
+        if #order >= limit then
+            local at = K._uidTextCacheNext
+            cache[order[at]] = nil
+            order[at] = text
+            K._uidTextCacheNext = at % limit + 1
+        else
+            order[#order + 1] = text
+        end
+    end
+    cache[text] = { uid = uid or false, at = now }
+end
+
 function K.uidIn(text)
     if type(text) ~= "string" or text == "" or type(M) ~= "table" or type(M.buildNameIndex) ~= "function" then return nil end
-    local ok, idx = pcall(M.buildNameIndex)
-    if not ok or type(idx) ~= "table" or type(idx.parts) ~= "table" then return nil end
+    local now = nowMs()
+    local ttl = math.max(100, tonumber(K.nameIndexCacheMs) or 1000)
+    local hit = K._uidTextCache[text]
+    if hit ~= nil and now >= hit.at and now - hit.at < ttl then
+        return hit.uid ~= false and hit.uid or nil
+    end
+
+    local idx = cachedNameIndex(now)
+    if idx == nil then return nil end
     local found, n = nil, 0
     for uid, p in pairs(idx.parts) do
         if type(p) == "table" then
@@ -245,8 +305,9 @@ function K.uidIn(text)
             end
         end
     end
-    if n == 1 then return found end
-    return nil
+    local result = n == 1 and found or nil
+    rememberUidText(text, result, now)
+    return result
 end
 function K.makePortrait(parent, x, y, w, h)
     if type(ISUI3DModel) ~= "table" or parent == nil then return nil end
