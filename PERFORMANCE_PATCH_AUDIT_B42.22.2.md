@@ -277,3 +277,20 @@ This is a source-review finding, not a new runtime fix. It is deliberately recor
 - Important remaining limit: `Investigation.note` still scans the retained mark array to expire marks, coalesce same-coordinate marks, and enforce per-region limits. Therefore this follow-up only removes the dedicated duplicate-detection scan; it does not eliminate all O(number of marks) work from the measured `onWorldSound` call. A separate indexed lifecycle/count optimization would need its own semantic review and runtime validation.
 - This targets one measured hot function; it does not address `Runtime.tick` / outpost spikes, engine/GC stalls, or prove a dense 1,000–3,000 zombie scenario is fixed.
 - Validation required: Lua 5.1 syntax CI, B42.22.2 load, copied-save sound/hearing tests, and before/after captures with the same sound volume, actor count, and retained-mark count. No live Workshop folder or save is modified by this PR.
+
+
+## 2026-12-04 follow-up: remove full retained-mark scan from Investigation.note
+
+The earlier coordinate lookup removed only the duplicate-detection scan. A source review of the remaining `Investigation.note` body showed a second full pass over up to 768 retained marks on every accepted sound/mark event: expiry, same-coordinate coalescing, and per-region counting.
+
+The follow-up commit `a754e0768ddb276e81be17ed9d0fa15305da738b` replaces that common-path full pass with live indexes:
+
+- `coalescibleByX[x][y][z]` resolves the one coalescible mark at an exact coordinate. A new non-contact/non-shout mark only checks and removes that entry; inherited group/source/firstAtMs/consumed fields are preserved as before. Contact and shout marks remain excluded from coalescing.
+- `marksByRegion[region]` tracks live mark references and their region slots. The region is only inspected when its bucket reaches `maximumMarks`; expired marks in that bucket are pruned, then the oldest active mark is evicted when the 12-mark region cap still applies.
+- The 768-mark global capacity invokes a full expiry sweep only when the array is actually full. This is a bounded exceptional path rather than work repeated for every event.
+- Mark removal now uses O(1) swap removal and updates both indexes. `destinationFor` and `facingLean` expiry/dead-contact cleanup use the same removal path. `facingLean` now removes expired entries in-place without rebuilding the full array.
+- Since swap removal changes physical array order, the selection paths explicitly preserve the former insertion-order tie behavior with `seq`: newest wins equal-distance ties in `destinationFor`; oldest wins equal-expiry ties in `facingLean` and `facingFor`.
+- `onWorldSound` uses the same coordinate index for the 500 ms source-less duplicate test, retaining the group-attributed condition and backwards-clock fallback.
+- `Investigation.note` now performs O(1) coordinate and region lookups on the normal path, with bounded region cleanup at the per-region limit and a full scan only at the global 768-mark capacity. The AI/hearing decisions, radius, expiry duration, region cap, global cap, and NPC response cadence are not throttled.
+
+Validation still required before treating this as a successful runtime fix: Lua 5.1 syntax CI; B42.22.2 module load; regression checks for noise coalescing/inheritance, contact/shout coexistence, expiry, region eviction, global capacity, and stable destination tie selection; then identical 1,000 / 2,000 / 3,000 zombie captures with `Investigation.note` and `onWorldSound` call counts/timing plus frame p50/p95/p99 and hitch counts. This source-level complexity reduction is not proof that end-to-end movement stutter is fixed.
