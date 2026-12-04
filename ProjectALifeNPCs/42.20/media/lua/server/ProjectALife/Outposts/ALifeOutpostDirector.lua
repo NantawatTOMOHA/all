@@ -998,12 +998,50 @@ function Director.campInTown(bounds)
     local s = Director.settings
     local margin = math.max(0, math.floor(tonumber(s.campTownMargin) or 12))
     local step = math.max(4, math.floor(tonumber(s.campZoneStep) or 16))
+
+    -- Resolve the Java world/grid/cell once per candidate, not once per sampled tile.
+    -- The old helpers repeated getWorld/getMetaGrid/getCell for every probe in these
+    -- nested loops, multiplying Java bridge calls during synchronous proposal ticks.
+    local world, grid, cell
+    if type(getWorld) == "function" then
+        world = getWorld()
+        if world ~= nil and type(world.getMetaGrid) == "function" then grid = world:getMetaGrid() end
+    end
+    if type(getCell) == "function" then cell = getCell() end
+    local compat = ProjectALife.MapCompat
+    local function townAt(px, py)
+        if type(Director.adapters.townZoneAt) == "function" then
+            if Director.adapters.townZoneAt(px, py) == true then return true end
+        elseif grid ~= nil and type(grid.getZonesAt) == "function" then
+            local zones = grid:getZonesAt(math.floor(px), math.floor(py), 0)
+            local count = zones ~= nil and type(zones.size) == "function" and zones:size() or 0
+            for index = 0, count - 1 do
+                local zone = zones:get(index)
+                if zone ~= nil and type(zone.getType) == "function" then
+                    local kind = tostring(zone:getType())
+                    if kind == "TownZone" or kind == "TrailerPark" then return true end
+                end
+            end
+        end
+        return compat ~= nil and type(compat.buildingTownAt) == "function"
+            and compat.buildingTownAt(px, py) == true
+    end
+    local function buildingAt(px, py)
+        if type(Director.adapters.buildingAt) == "function" then
+            return Director.adapters.buildingAt(px, py)
+        end
+        if cell == nil or type(cell.getGridSquare) ~= "function" then return nil end
+        local square = cell:getGridSquare(math.floor(px), math.floor(py), 0)
+        if square == nil or type(square.getBuilding) ~= "function" then return nil end
+        return square:getBuilding()
+    end
+
     local x1, y1, x2, y2 = bounds.x1 - margin, bounds.y1 - margin, bounds.x2 + margin, bounds.y2 + margin
     local x = x1
     while true do
         local y = y1
         while true do
-            if Director.townPointAt(x, y) then return true, "zone" end
+            if townAt(x, y) then return true, "zone" end
             if y >= y2 then break end
             y = math.min(y2, y + step)
         end
@@ -1017,7 +1055,7 @@ function Director.campInTown(bounds)
     local rx1, ry1, rx2, ry2 = bounds.x1 - ring, bounds.y1 - ring, bounds.x2 + ring, bounds.y2 + ring
     local seen, found = {}, 0
     local function probe(px, py)
-        local building = Director.buildingAt(px, py)
+        local building = buildingAt(px, py)
         if building ~= nil and not seen[building] then
             seen[building] = true
             found = found + 1
