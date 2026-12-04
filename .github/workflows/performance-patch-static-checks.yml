@@ -41,6 +41,8 @@ jobs:
           exit "$failed"
       - name: Run A-Life investigation mark-index regression tests
         run: lua5.1 tests/lua/test_alife_investigation_indexes.lua
+      - name: Run outpost proposal registry snapshot regression tests
+        run: lua5.1 tests/lua/test_alife_outpost_proposal_snapshot.lua
   java-build:
     name: SmartZOptimizer Java 25 compile
     runs-on: ubuntu-latest
