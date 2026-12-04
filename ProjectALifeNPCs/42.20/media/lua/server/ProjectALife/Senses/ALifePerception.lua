@@ -73,6 +73,26 @@ Perception.legacyPicker = false
 
 Perception.pickOnly = {}
 
+-- findThreat is called independently for many actors. Reuse its bounded temporary
+-- containers per actor so repeated scans do not allocate fresh shortlist/dedup tables.
+-- These tables contain only transient candidate references and are released with the actor.
+Perception.scanScratch = Perception.scanScratch or {}
+local function scanScratchFor(actorUid)
+    if type(actorUid) ~= "string" then
+        return { shortlist = {}, scoredCandidates = {} }
+    end
+    local scratch = Perception.scanScratch[actorUid]
+    if scratch == nil then
+        scratch = { shortlist = {}, scoredCandidates = {} }
+        Perception.scanScratch[actorUid] = scratch
+    end
+    local shortlist = scratch.shortlist
+    for index = #shortlist, 1, -1 do shortlist[index] = nil end
+    local scored = scratch.scoredCandidates
+    for candidate in pairs(scored) do scored[candidate] = nil end
+    return scratch
+end
+
 function Perception.markPickOnly(actorUid, target)
     if type(actorUid) ~= "string" or target == nil or not Perception.labOn("shootmore") then return end
     local marks = Perception.pickOnly[actorUid]
@@ -109,6 +129,7 @@ function Perception.forgetActor(actorUid)
     Perception.attackers[actorUid] = nil
     Perception.targetLogAtMs[actorUid] = nil
     Perception.playerRefusals[actorUid] = nil
+    Perception.scanScratch[actorUid] = nil
 end
 
 local function isIgnored(actorUid, candidate, now, asActor)
@@ -1721,9 +1742,10 @@ function Perception.findThreat(actor, shell, mode)
 
     local zombieReach2 = Perception.zombieReach(shell, range) ^ 2
 
+    local scratch = scanScratchFor(actor.uid)
+    local scoredCandidates = scratch.scoredCandidates
     local clientSide = type(isClient) == "function" and isClient() == true
     local bestScore = -math.huge
-    local scoredCandidates = {}
     local function consider(candidate, kind, flat)
         if scoredCandidates[candidate] then return end
         scoredCandidates[candidate] = true
@@ -1767,7 +1789,7 @@ function Perception.findThreat(actor, shell, mode)
     if type(getCell) == "function" then
         local snapshot = Perception.snapshotFor(ignoreNow)
 
-        local shortlist, shortlistCount = {}, 0
+        local shortlist, shortlistCount = scratch.shortlist, 0
         local candidateLimit = math.max(1, math.floor(tonumber(Perception.maximumZombieCandidates) or 48))
         local worst = range * range
         local recycle = Perception.perf.rows == true
@@ -1876,8 +1898,10 @@ function Perception.findThreat(actor, shell, mode)
                 end
             end
         end
-        if recycle then
-            for slot = 1, shortlistCount do Perception.giveRow(shortlist[slot]) end
+        for slot = 1, shortlistCount do
+            local row = shortlist[slot]
+            if recycle then Perception.giveRow(row) end
+            shortlist[slot] = nil
         end
     end
 
@@ -1885,9 +1909,8 @@ function Perception.findThreat(actor, shell, mode)
 
         local hostiles = Perception.nearbyActors(actor, shell, range)
         if hostiles ~= nil then
-            if #hostiles > Perception.maximumActorSightChecks then
-                table.sort(hostiles, Perception.nearerFirst)
-            end
+            -- nearbyActors already sorts the complete result nearest-first.
+            -- Sorting it again here repeats O(n log n) work for every NPC with many hostiles.
             for index = 1, math.min(#hostiles, Perception.maximumActorSightChecks) do
                 local entry = hostiles[index]
                 local refusedBy
@@ -1924,6 +1947,9 @@ function Perception.findThreat(actor, shell, mode)
         end
     end
     Perception.noteRefusal(actor.uid, refusal)
+    -- All candidate sources have now passed through consider(); release transient
+    -- userdata keys before the remainder of threat/engagement resolution.
+    for candidate in pairs(scoredCandidates) do scoredCandidates[candidate] = nil end
     if refusal ~= nil and ProjectALife.NightLight ~= nil and type(ProjectALife.NightLight.afterSight) == "function" then
         ProjectALife.NightLight.afterSight(actor, shell, refusal)
     end
