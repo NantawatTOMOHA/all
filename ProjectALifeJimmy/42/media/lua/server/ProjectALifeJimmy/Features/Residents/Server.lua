@@ -784,6 +784,29 @@ function R.residents(baseId)
     return out
 end
 
+-- Build the same per-base resident lists with one ActorRegistry traversal.
+-- R.residents(baseId) remains available for callers that need one base only.
+function R.residentsByBase(baseIds)
+    local out = {}
+    local reg = actors()
+    if reg == nil or type(reg.each) ~= "function" then return out end
+    pcall(reg.each, function(record)
+        local resident = R.residentOf(record)
+        local baseId = resident and resident.baseId
+        if baseId ~= nil and (baseIds == nil or baseIds[baseId]) and record.lifecycle ~= "dead" then
+            local list = out[baseId]
+            if list == nil then list = {}; out[baseId] = list end
+            list[#list + 1] = record
+        end
+    end)
+    for _, list in pairs(out) do
+        table.sort(list, function(a, b)
+            return (tonumber(R.residentOf(a).index) or 0) < (tonumber(R.residentOf(b).index) or 0)
+        end)
+    end
+    return out
+end
+
 -- The base's crew by uid, kept on the base data every client holds (base.crew), so a talk window can tell one of your
 -- people when its record is missing or stale (Residents/Talk.lua RT.homeOf). Sent only when the crew changes: the caller
 -- sends once after its loop (the first tick of an upgraded world changes every base).
