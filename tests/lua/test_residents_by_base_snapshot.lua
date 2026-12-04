@@ -83,7 +83,7 @@ local aTickStart = assert(adoptSource:find("function A.tick()", 1, true), "produ
 local aTickEnd = assert(adoptSource:find("\nend\n\nif Events", aTickStart, true), "A.tick terminator missing")
 local aTickSource = adoptSource:sub(aTickStart, aTickEnd)
 assert(aTickSource:find("R.residentsByBase(baseIds)", 1, true), "A.tick does not use the batched snapshot")
-local aTickCode = aTickSource:gsub("%-%-[^\\n]*", "")
+local aTickCode = aTickSource:gsub("%-%-[^\n]*", "")
 assert(not aTickCode:find("R.residents(base.id)", 1, true), "A.tick still performs per-base full registry scans")
 assert(aTickSource:find("lists%[base%.id%]", 1), "A.tick no longer feeds its snapshot to rebuild/adopt")
 assert(aTickSource:find("A.rebuild", 1, true), "A.tick rebuild path missing")
