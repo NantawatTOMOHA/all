@@ -156,17 +156,19 @@ getWorld, getCell = nil, nil
 -- The candidate coordinates are rolled once and retained while the checks pause.
 local originalHomeFirst = Director.homeFirst
 local originalHomeWhy = Director.homeWhy
-local originalCampInTown = Director.campInTown
+local originalCampInTownBegin, originalCampInTownStep = Director.campInTownBegin, Director.campInTownStep
 local originalCompoundSpace = Director.compoundSpace
-local originalRoadOk = Director.roadOk
+local originalRoadOkBegin, originalRoadOkStep = Director.roadOkBegin, Director.roadOkStep
 local originalNoteCheck = Director.noteCheck
 local originalStamp2 = Director.stamp
 local order, checkOrder, townCalls = {}, {}, 0
 Director.homeFirst = function() return false end
 Director.homeWhy = function() order[#order + 1] = "home"; return nil end
-Director.campInTown = function() order[#order + 1] = "campInTown"; return false end
+Director.campInTownBegin = function() return {} end
+Director.campInTownStep = function() order[#order + 1] = "campInTown"; return true, false end
 Director.compoundSpace = function() order[#order + 1] = "compoundSpace"; return true end
-Director.roadOk = function() order[#order + 1] = "roadOk"; return true end
+Director.roadOkBegin = function() return {} end
+Director.roadOkStep = function() order[#order + 1] = "roadOk"; return true, true end
 Director.noteCheck = function(name) checkOrder[#checkOrder + 1] = name end
 Director.stamp = function() return 100 end
 ProjectALife.TownRegions = { distanceToTown = function()
@@ -210,10 +212,69 @@ assert(#checkOrder == #expectedOrder, "each ground predicate must be recorded ex
 for i = 1, #expectedOrder do
     assert(checkOrder[i] == expectedOrder[i], "ground predicate order changed at index " .. tostring(i))
 end
-Director.homeFirst, Director.homeWhy, Director.campInTown = originalHomeFirst, originalHomeWhy, originalCampInTown
-Director.compoundSpace, Director.roadOk, Director.noteCheck = originalCompoundSpace, originalRoadOk, originalNoteCheck
+Director.homeFirst, Director.homeWhy = originalHomeFirst, originalHomeWhy
+Director.campInTownBegin, Director.campInTownStep = originalCampInTownBegin, originalCampInTownStep
+Director.compoundSpace = originalCompoundSpace
+Director.roadOkBegin, Director.roadOkStep, Director.noteCheck = originalRoadOkBegin, originalRoadOkStep, originalNoteCheck
 Director.stamp = originalStamp2
 ProjectALife.TownRegions = nil
+
+
+-- Large camp-town searches must yield after one sampled coordinate, not scan the
+-- entire town-zone/building ring inside one ground predicate.
+do
+    local calls = 0
+    local oldTownAdapter, oldBuildingAdapter = Director.adapters.townZoneAt, Director.adapters.buildingAt
+    local oldExperiments = ProjectALife.Experiments
+    Director.adapters.townZoneAt = function() calls = calls + 1; return false end
+    Director.adapters.buildingAt = function() calls = calls + 1; return nil end
+    ProjectALife.Experiments = { enabled = function(name) return name == "camp_outside_town" end }
+    Director.settings.campTownMargin = 12
+    Director.settings.campZoneStep = 4
+    Director.settings.campBuildingRing = 10
+    Director.settings.campBuildingStep = 3
+    Director.settings.campBuildingMax = 2
+    local state = Director.campInTownBegin({ x1 = 100, y1 = 100, x2 = 140, y2 = 140 })
+    local iterations = 0
+    while not state.done do
+        local before = calls
+        Director.campInTownStep(state)
+        assert(calls - before <= 1, "campInTown step must sample at most one coordinate")
+        iterations = iterations + 1
+        assert(iterations < 1000, "campInTown incremental scan failed to terminate")
+    end
+    assert(state.blocked == false, "empty town/building samples must remain eligible")
+    assert(iterations > 1, "large camp-town search must be split across multiple steps")
+    Director.adapters.townZoneAt, Director.adapters.buildingAt = oldTownAdapter, oldBuildingAdapter
+    ProjectALife.Experiments = oldExperiments
+end
+
+-- Road-edge scans must likewise perform no more than one grid-square lookup per
+-- step and preserve the legacy no-loaded-square acceptance result.
+do
+    local calls = 0
+    local oldGetCell, oldRoad = getCell, ProjectALife.Road
+    getCell = function()
+        return { getGridSquare = function()
+            calls = calls + 1
+            return nil
+        end }
+    end
+    ProjectALife.Road = { isRoadSquare = function() return false end }
+    local state = Director.roadOkBegin({ siting = { road = "near", padding = 10 } },
+        { x1 = 10, y1 = 10, x2 = 20, y2 = 20 })
+    local iterations = 0
+    while not state.done do
+        local before = calls
+        Director.roadOkStep(state)
+        assert(calls - before <= 1, "roadOk step must query at most one grid square")
+        iterations = iterations + 1
+        assert(iterations < 1000, "roadOk incremental scan failed to terminate")
+    end
+    assert(state.result == true, "no loaded road squares must preserve legacy roadOk acceptance")
+    assert(iterations > 1, "road-edge search must be split across multiple steps")
+    getCell, ProjectALife.Road = oldGetCell, oldRoad
+end
 
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
 
