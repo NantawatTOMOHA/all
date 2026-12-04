@@ -438,8 +438,8 @@ function Director.capNear(site, at)
     return dx * dx + dy * dy <= radius * radius
 end
 
-function Director.capSites(at)
-    local list = Registry.list()
+function Director.capSites(at, sourceSites)
+    local list = sourceSites or Registry.list()
     if at == nil or not Director.spreadOn() or tonumber(at.x) == nil or tonumber(at.y) == nil then return list end
     local kept = {}
     for _, site in ipairs(list) do
@@ -448,25 +448,28 @@ function Director.capSites(at)
     return kept
 end
 
-function Director.siteCapped(at)
+function Director.siteCapped(at, sourceSites, activeCount)
     local limit = Director.settings.maxSites
-    if Registry.count() >= limit * (Director.spreadOn() and (tonumber(Director.settings.capGlobalFactor) or 3) or 1) then
+    local count = tonumber(activeCount)
+    if count == nil then count = Registry.count() end
+    local spread = Director.spreadOn()
+    if count >= limit * (spread and (tonumber(Director.settings.capGlobalFactor) or 3) or 1) then
         return true
     end
-    if at == nil or not Director.spreadOn() or tonumber(at.x) == nil or tonumber(at.y) == nil then
-        return Registry.count() >= limit
+    if at == nil or not spread or tonumber(at.x) == nil or tonumber(at.y) == nil then
+        return count >= limit
     end
     local near = 0
-    for _, site in ipairs(Director.capSites(at)) do
+    for _, site in ipairs(Director.capSites(at, sourceSites)) do
         if site.state ~= "expired" then near = near + 1 end
     end
     return near >= limit
 end
 
-function Director.compounds(x, y)
+function Director.compounds(x, y, sourceSites)
     local alive, nearest = 0, math.huge
     local at = Director.capAt
-    for _, site in ipairs(Registry.list()) do
+    for _, site in ipairs(sourceSites or Registry.list()) do
         if Director.isCompound(Presets.get(site.presetId)) then
             if site.state ~= "expired" and (at == nil or Director.capNear(site, at)) then alive = alive + 1 end
             if x ~= nil and y ~= nil then
@@ -478,15 +481,15 @@ function Director.compounds(x, y)
     return alive, nearest
 end
 
-function Director.compoundAllowed(preset)
+function Director.compoundAllowed(preset, sourceSites)
     if not Director.isCompound(preset) then return true end
-    local alive = Director.compounds()
+    local alive = Director.compounds(nil, nil, sourceSites)
     return alive < Director.settings.maxCompounds
 end
 
-function Director.compoundSpace(preset, x, y)
+function Director.compoundSpace(preset, x, y, sourceSites)
     if not Director.isCompound(preset) then return true end
-    local _, nearest = Director.compounds(x, y)
+    local _, nearest = Director.compounds(x, y, sourceSites)
     return nearest >= Director.settings.compoundSpacing
 end
 
@@ -628,7 +631,7 @@ function Director.hubChance(hours)
     return world.hubChance(hours)
 end
 
-function Director.pickPreset(day, r, accept)
+function Director.pickPreset(day, r, accept, sourceSites)
     local eligible, total = {}, 0
     local holderContext = { hour = math.floor(worldHours()) }
     local compoundAlive
@@ -640,7 +643,7 @@ function Director.pickPreset(day, r, accept)
             and Presets.rotationOk(preset)
         local compoundOk = true
         if eligibleByDay and Director.isCompound(preset) then
-            if compoundAlive == nil then compoundAlive = Director.compounds() end
+            if compoundAlive == nil then compoundAlive = Director.compounds(nil, nil, sourceSites) end
             compoundOk = compoundAlive < Director.settings.maxCompounds
         end
         if eligibleByDay and compoundOk and Director.hasHolder(preset, holderContext) then
@@ -1108,29 +1111,42 @@ function Director.clampDay(day)
     return day, "no_eligible_preset"
 end
 
+function Director.proposalSitesSnapshot()
+    local sites = Registry.list()
+    local active = 0
+    for index = 1, #sites do
+        if sites[index].state ~= "expired" then active = active + 1 end
+    end
+    return sites, active
+end
+
 function Director.proposeOpen(hours, forced)
     local list = players()
     if #list == 0 then return nil, "no_players" end
     local picked = list[1 + math.floor(roll() * #list) % #list]
     if type(forced) == "table" and forced.player ~= nil then picked = forced.player end
+    -- Registry.list() creates a light copy for every site. Reuse one immutable proposal
+    -- snapshot across preset/compound/cap checks instead of copying the whole registry
+    -- repeatedly in the same proposal.
+    local proposalSites, proposalActiveCount = Director.proposalSitesSnapshot()
     local day = Director.alifeHours(hours) / 24
     Director.capAt = Director.spreadOn() and picked or nil
-    local preset = Director.pickPreset(day, roll(), type(forced) == "table" and forced.accept or nil)
+    local preset = Director.pickPreset(day, roll(), type(forced) == "table" and forced.accept or nil, proposalSites)
     Director.capAt = nil
     if preset == nil and ProjectALife.Experiments ~= nil and ProjectALife.Experiments.enabled("cars_day_fix") then
         local clamped, why = Director.clampDay(day)
         if clamped ~= day then
             Director.capAt = Director.spreadOn() and picked or nil
-            preset = Director.pickPreset(clamped, roll(), type(forced) == "table" and forced.accept or nil)
+            preset = Director.pickPreset(clamped, roll(), type(forced) == "table" and forced.accept or nil, proposalSites)
             Director.capAt = nil
         end
         if preset == nil then return nil, why end
     end
     if preset == nil then return nil, "no_preset_for_day" end
-    if Director.siteCapped(picked) then return nil, "site_cap" end
+    if Director.siteCapped(picked, proposalSites, proposalActiveCount) then return nil, "site_cap" end
     if preset.class ~= "building" then
 
-        local outdoor = Director.countOutdoor(Director.capSites(picked), function(id)
+        local outdoor = Director.countOutdoor(Director.capSites(picked, proposalSites), function(id)
             local p = Presets.get(id)
             return p and p.class or nil
         end)
