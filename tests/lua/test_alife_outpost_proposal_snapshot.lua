@@ -373,8 +373,8 @@ do
         assert(iterations < 1000, "roadOk incremental scan failed to terminate")
     end
     assert(state.result == true, "no loaded road squares must preserve legacy roadOk acceptance")
-    assert(iterations == 112,
-        "road scan must preserve all 112 edge-square samples, one per step")
+    assert(iterations == 121 and calls == 112,
+        "road scan must preserve 121 grid positions and 112 edge-square lookups, one lookup per step")
     getCell, ProjectALife.Road = oldGetCell, oldRoad
 end
 
