@@ -17,6 +17,36 @@ local Investigation = {
 }
 ProjectALife.Investigation = Investigation
 
+-- O(1) lookup for recent, group-attributed noise marks. The index is kept in
+-- sync with every mark removal/compaction below and therefore stays bounded
+-- by the live marks array rather than accumulating historical coordinates.
+local recentNoiseByX = {}
+
+local function indexNoiseMark(mark)
+    if mark == nil or mark.kind ~= "noise" or mark.group == nil then return end
+    local byY = recentNoiseByX[mark.x]
+    if byY == nil then byY = {}; recentNoiseByX[mark.x] = byY end
+    local byZ = byY[mark.y]
+    if byZ == nil then byZ = {}; byY[mark.y] = byZ end
+    byZ[mark.z] = mark
+end
+
+local function unindexNoiseMark(mark)
+    if mark == nil or mark.kind ~= "noise" or mark.group == nil then return end
+    local byY = recentNoiseByX[mark.x]
+    local byZ = byY ~= nil and byY[mark.y] or nil
+    if byZ == nil or byZ[mark.z] ~= mark then return end
+    byZ[mark.z] = nil
+    if next(byZ) == nil then byY[mark.y] = nil end
+    if next(byY) == nil then recentNoiseByX[mark.x] = nil end
+end
+
+local function removeMarkAt(marks, index)
+    local mark = marks[index]
+    if mark ~= nil then unindexNoiseMark(mark) end
+    table.remove(marks, index)
+end
+
 local function nowMs()
     if type(getTimestampMs) == "function" then return getTimestampMs() end
     return math.floor(os.time() * 1000)
@@ -32,6 +62,7 @@ end
 
 function Investigation.reset()
     Investigation.marks = {}
+    recentNoiseByX = {}
     Investigation.metrics = { shoutAnswers = 0 }
 end
 
@@ -104,15 +135,21 @@ function Investigation.onWorldSound(x, y, z, radius, volume, source)
     if source ~= nil and type(source.getModData) == "function" then group = source:getModData().ProjectALifeGroupId end
     if source == nil then
         local now = nowMs()
-        local marks = Investigation.marks
-        -- Marks are appended in timestamp order and compacted without reordering.
-        -- Walk newest-first so old marks outside the 500 ms dedupe window are not scanned.
-        for index = #marks, 1, -1 do
-            local mark = marks[index]
+        local byY = recentNoiseByX[x]
+        local byZ = byY ~= nil and byY[y] or nil
+        local mark = byZ ~= nil and byZ[z] or nil
+        if mark ~= nil then
             if now >= mark.atMs then
-                if now - mark.atMs >= 500 then break end
-                if mark.kind == "noise" and mark.group ~= nil
-                        and mark.x == x and mark.y == y and mark.z == z then return false end
+                if now - mark.atMs < 500 then return false end
+            else
+                -- Preserve the legacy behavior if the engine clock moves backwards.
+                local marks = Investigation.marks
+                for index = #marks, 1, -1 do
+                    local old = marks[index]
+                    if old.kind == "noise" and old.group ~= nil
+                            and old.x == x and old.y == y and old.z == z
+                            and now >= old.atMs and now - old.atMs < 500 then return false end
+                end
             end
         end
     end
@@ -170,18 +207,18 @@ function Investigation.note(x, y, z, radius, holdMs, sourceGroup, kind, target, 
     local inherited
     for index = #marks, 1, -1 do
         local old = marks[index]
-        if now >= old.untilMs then table.remove(marks, index)
+        if now >= old.untilMs then removeMarkAt(marks, index)
         elseif kind ~= "contact" and kind ~= "shout" and old.kind ~= "contact" and old.kind ~= "shout"
                 and old.x == x and old.y == y and old.z == z then
             inherited = inherited or old
-            table.remove(marks, index)
+            removeMarkAt(marks, index)
         else
             if old.region == region then count = count + 1 end
         end
     end
     if count >= Investigation.maximumMarks then
         for index = 1, #marks do
-            if marks[index].region == region then table.remove(marks, index) break end
+            if marks[index].region == region then removeMarkAt(marks, index) break end
         end
     end
     if #marks >= 768 then return false end
@@ -192,7 +229,7 @@ function Investigation.note(x, y, z, radius, holdMs, sourceGroup, kind, target, 
     local firstAtMs = now
     if inherited ~= nil and kind ~= "contact" and tonumber(inherited.firstAtMs) ~= nil then firstAtMs = inherited.firstAtMs end
     Investigation.sequence = (Investigation.sequence or 0) + 1
-    marks[#marks + 1] = { region = region,
+    local mark = { region = region,
         seq = Investigation.sequence,
         kind = kind,
         atMs = nowMs(),
@@ -209,6 +246,8 @@ function Investigation.note(x, y, z, radius, holdMs, sourceGroup, kind, target, 
 
         source = kind ~= "contact" and source or nil,
     }
+    marks[#marks + 1] = mark
+    indexNoiseMark(mark)
     return true
 end
 
@@ -322,11 +361,11 @@ function Investigation.destinationFor(actor, shell, now)
     for index = #marks, 1, -1 do
         local mark = marks[index]
         if now >= mark.untilMs then
-            table.remove(marks, index)
+            removeMarkAt(marks, index)
         elseif mark.kind == "contact" and mark.target ~= nil
                 and markTargetDead(mark) then
 
-            table.remove(marks, index)
+            removeMarkAt(marks, index)
         elseif quiet ~= nil and quiet.ambient(mark, now) then
             mark.ambient = true
         elseif (mark.kind == "contact" or Investigation.hearingOn()) and addressedTo(mark, actor, ownGroup) then
@@ -389,6 +428,8 @@ function Investigation.facingLean(x, y, now)
                     best, bestAt = mark, mark.untilMs
                 end
             end
+        else
+            unindexNoiseMark(mark)
         end
     end
     for index = kept + 1, count do marks[index] = nil end
