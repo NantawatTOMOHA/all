@@ -266,3 +266,13 @@ This is a source-review finding, not a new runtime fix. It is deliberately recor
 - The guard is removed. The already-collected list is sorted by original snapshot index and consumed by the existing nearest-48 heap, preserving candidate membership and deterministic tie ordering while avoiding the second full-snapshot pass.
 - Static reasoning: the list is populated only after the same exact 3D `distance <= range * range` test used by the consumer; this change does not lower sight limits, remove candidates, or change the target scoring rules.
 - Validation still required: Lua runtime parse/load, B42.22.2 launch, save-copy NPC combat regression, and 1,000 / 2,000 / 3,000 zombie profiling. This is a targeted reduction in redundant scan work, not evidence that overall stutter is fixed or that 70% end-to-end confidence has been achieved.
+
+
+## 2026-12-04 follow-up: bound source-less world-sound de-duplication
+
+- The latest `sutter_log/log_01/re/hord/totals_latest.txt` attributes 16,130.3 ms to `Investigation.onWorldSound` over 204,494 calls (about 0.079 ms/call); the 19:32 capture attributes 12,247.2 ms over 289,031 calls (about 0.042 ms/call).
+- The source-less sound de-duplication path previously scanned `Investigation.marks` from oldest to newest on every qualifying sound, even though it only suppresses matching noise marks from the preceding 500 ms.
+- Marks are appended with the current timestamp and other code only removes/compacts them without sorting. The path now walks newest-first and stops as soon as it reaches a mark at least 500 ms old. Matching conditions and the 500 ms suppression window are unchanged.
+- Complexity is now proportional to recent marks in the common monotonic-clock case, rather than all retained marks (up to the 768-mark cap). The subsequent `Investigation.note` logic and hearing behavior are unchanged.
+- This targets one measured hot function; it does not address `Runtime.tick` / outpost spikes, engine/GC stalls, or prove a dense 1,000–3,000 zombie scenario is fixed.
+- Validation required: Lua 5.1 syntax CI, B42.22.2 load, copied-save sound/hearing tests, and before/after captures with the same sound volume, actor count, and retained-mark count. No live Workshop folder or save is modified by this PR.
