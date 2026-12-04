@@ -11,44 +11,47 @@ local function equal(actual, expected, label)
 end
 
 local timings = {
-    residents = { lastAtMs = 1000, lastMs = 125 },
-    adopt = { lastAtMs = 1001, lastMs = 113 },
-    manage = { lastAtMs = 1002, lastMs = 105 },
-    stale = { lastAtMs = 999, lastMs = 900 },
-    zero = { lastAtMs = 1003, lastMs = 0 },
+    residents = { tickStartedAtMs = 1000, tickTotalMs = 125, tickCalls = 1 },
+    adopt = { tickStartedAtMs = 1000, tickTotalMs = 113, tickCalls = 1 },
+    manage = { tickStartedAtMs = 1000, tickTotalMs = 105, tickCalls = 1 },
+    stale = { tickStartedAtMs = 999, tickTotalMs = 900, tickCalls = 1 },
+    zero = { tickStartedAtMs = 1000, tickTotalMs = 0, tickCalls = 1 },
+    multi = { tickStartedAtMs = 1000, tickTotalMs = 10, tickCalls = 4 },
 }
-local text, measured, count, unaccounted = Attribution.collect(timings, 1000, 400, 6)
-equal(text, "residents:125,adopt:113,manage:105,zero:0", "ordered current-tick phases")
-equal(measured, 343, "sum of current-tick measured phases")
-equal(count, 4, "current-tick phase count")
-equal(unaccounted, 57, "unattributed tick cost")
- 
--- Stable tie order and top-N truncation.
+local text, measured, count, unaccounted, calls = Attribution.collect(timings, 1000, 400, 6)
+equal(text, "residents:125msx1,adopt:113msx1,manage:105msx1,multi:10msx4,zero:0msx1", "ordered current-tick phases")
+equal(measured, 353, "sum of current-tick measured phases")
+equal(count, 5, "current-tick phase count")
+equal(unaccounted, 47, "unattributed tick cost")
+equal(calls, 8, "current-tick invocation count")
+
+-- Stable tie order and top-N truncation; aggregate totals still include hidden rows.
 local tied = {
-    zeta = { lastAtMs = 2000, lastMs = 20 },
-    alpha = { lastAtMs = 2000, lastMs = 20 },
-    beta = { lastAtMs = 2000, lastMs = 10 },
+    zeta = { tickStartedAtMs = 2000, tickTotalMs = 20, tickCalls = 2 },
+    alpha = { tickStartedAtMs = 2000, tickTotalMs = 20, tickCalls = 1 },
+    beta = { tickStartedAtMs = 2000, tickTotalMs = 10, tickCalls = 3 },
 }
-local tieText, tieMeasured, tieCount, tieUnattributed = Attribution.collect(tied, 2000, 60, 2)
-equal(tieText, "alpha:20,zeta:20", "deterministic tie order")
+local tieText, tieMeasured, tieCount, tieUnattributed, tieCalls = Attribution.collect(tied, 2000, 60, 2)
+equal(tieText, "alpha:20msx1,zeta:20msx2", "deterministic tie order")
 equal(tieMeasured, 50, "all phases included in measured total")
 equal(tieCount, 3, "count includes phases beyond display limit")
-equal(tieUnattributed, 10, "unattributed cost excludes displayed truncation")
+equal(tieUnattributed, 10, "unattributed cost excludes display truncation")
+equal(tieCalls, 6, "calls include phases beyond display limit")
 
--- A fully accounted tick reports zero unaccounted time; nested/overlapping timings
+-- A fully accounted tick reports zero unaccounted time; overlapping timings
 -- never produce a negative remainder.
 local _, _, _, full = Attribution.collect({
-    one = { lastAtMs = 3000, lastMs = 40 },
+    one = { tickStartedAtMs = 3000, tickTotalMs = 40, tickCalls = 1 },
 }, 3000, 40, 6)
 equal(full, 0, "fully accounted tick")
 local _, _, _, overlap = Attribution.collect({
-    one = { lastAtMs = 4000, lastMs = 80 },
+    one = { tickStartedAtMs = 4000, tickTotalMs = 80, tickCalls = 1 },
 }, 4000, 40, 6)
 equal(overlap, 0, "overlap clamps unaccounted cost")
 
 -- No subsystem from an earlier tick may leak into this tick's breakdown.
 local staleText, staleMeasured, staleCount = Attribution.collect({
-    old = { lastAtMs = 4999, lastMs = 500 },
+    old = { tickStartedAtMs = 4999, tickTotalMs = 500, tickCalls = 1 },
 }, 5000, 10, 6)
 equal(staleText, "", "stale phase omitted")
 equal(staleMeasured, 0, "stale phase not counted")
