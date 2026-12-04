@@ -555,6 +555,14 @@ local function runSubsystem(name, callback, argument)
     timing.calls, timing.totalMs = timing.calls + 1, timing.totalMs + elapsed
     timing.lastMs, timing.maximumMs = elapsed, math.max(timing.maximumMs, elapsed)
     timing.lastAtMs = started
+    local tickStartedAtMs = Runtime.currentTickStartedAtMs
+    if tickStartedAtMs ~= nil then
+        if timing.tickStartedAtMs ~= tickStartedAtMs then
+            timing.tickStartedAtMs, timing.tickTotalMs, timing.tickCalls = tickStartedAtMs, 0, 0
+        end
+        timing.tickTotalMs = timing.tickTotalMs + elapsed
+        timing.tickCalls = timing.tickCalls + 1
+    end
     Runtime.metrics.subsystems[name] = timing
     local slice = ProjectALife.TickSlice
     if slice ~= nil then
@@ -1093,6 +1101,7 @@ function Runtime.tick()
         Runtime.spreadLive = round
     end
     Runtime.tickBusy = true
+    Runtime.currentTickStartedAtMs = now
 
     local hoisted = Runtime.hoistTick(now, delegating, executor, spawnBudget, actionBudget, shellBudget,
         populationBudget, decisionBudget)
@@ -1283,6 +1292,7 @@ function Runtime.tick()
         end
     end
     Runtime.reportHitches(now)
+    Runtime.currentTickStartedAtMs = nil
     if (Runtime.metrics.faults or 0) == faultsBefore then Runtime.lastError = nil end
     Runtime.framePump(now)
     return processed
