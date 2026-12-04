@@ -244,7 +244,8 @@ do
         assert(iterations < 1000, "campInTown incremental scan failed to terminate")
     end
     assert(state.blocked == false, "empty town/building samples must remain eligible")
-    assert(iterations > 1, "large camp-town search must be split across multiple steps")
+    assert(iterations == 373,
+        "camp-town scan must preserve all 289 zone + 84 building-edge samples, one per step")
     Director.adapters.townZoneAt, Director.adapters.buildingAt = oldTownAdapter, oldBuildingAdapter
     ProjectALife.Experiments = oldExperiments
 end
@@ -372,7 +373,8 @@ do
         assert(iterations < 1000, "roadOk incremental scan failed to terminate")
     end
     assert(state.result == true, "no loaded road squares must preserve legacy roadOk acceptance")
-    assert(iterations > 1, "road-edge search must be split across multiple steps")
+    assert(iterations == 112,
+        "road scan must preserve all 112 edge-square samples, one per step")
     getCell, ProjectALife.Road = oldGetCell, oldRoad
 end
 
