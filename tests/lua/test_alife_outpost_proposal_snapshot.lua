@@ -249,6 +249,105 @@ do
     ProjectALife.Experiments = oldExperiments
 end
 
+-- Compare the incremental camp-town state machine with the pre-patch synchronous
+-- algorithm for zone hits, building-count hits, and fully clear candidates.
+do
+    local originalAdapters, originalExperiments = Director.adapters, ProjectALife.Experiments
+    local originalMargin, originalZoneStep = Director.settings.campTownMargin, Director.settings.campZoneStep
+    local originalRing, originalGap = Director.settings.campBuildingRing, Director.settings.campBuildingStep
+    local originalAllowed = Director.settings.campBuildingMax
+    Director.settings.campTownMargin, Director.settings.campZoneStep = 8, 8
+    Director.settings.campBuildingRing, Director.settings.campBuildingStep = 6, 3
+    Director.settings.campBuildingMax = 2
+    ProjectALife.Experiments = { enabled = function(name) return name == "camp_outside_town" end }
+    local bounds = { x1 = 100, y1 = 100, x2 = 112, y2 = 112 }
+
+    local function run(useIncremental, zoneHit, buildingHits)
+        local trace, buildings = {}, {}
+        local adapters = {
+            townZoneAt = function(x, y)
+                trace[#trace + 1] = "z:" .. x .. ":" .. y
+                return zoneHit ~= nil and x == zoneHit.x and y == zoneHit.y
+            end,
+            buildingAt = function(x, y)
+                trace[#trace + 1] = "b:" .. x .. ":" .. y
+                local key = tostring(x) .. ":" .. tostring(y)
+                if buildingHits[key] == nil then return nil end
+                if buildings[key] == nil then buildings[key] = {} end
+                return buildings[key]
+            end,
+        }
+        Director.adapters = adapters
+        if useIncremental then
+            return Director.campInTown(bounds), trace
+        end
+
+        -- Exact legacy loop/order from the pre-incremental campInTown implementation.
+        local margin = math.max(0, math.floor(tonumber(Director.settings.campTownMargin) or 12))
+        local step = math.max(4, math.floor(tonumber(Director.settings.campZoneStep) or 16))
+        local x1, y1 = bounds.x1 - margin, bounds.y1 - margin
+        local x2, y2 = bounds.x2 + margin, bounds.y2 + margin
+        local x = x1
+        while true do
+            local y = y1
+            while true do
+                if Director.townPointAt(x, y) then return true, "zone", trace end
+                if y >= y2 then break end
+                y = math.min(y2, y + step)
+            end
+            if x >= x2 then break end
+            x = math.min(x2, x + step)
+        end
+        local ring = math.max(0, math.floor(tonumber(Director.settings.campBuildingRing) or 10))
+        local gap = math.max(1, math.floor(tonumber(Director.settings.campBuildingStep) or 3))
+        local allowed = math.max(0, math.floor(tonumber(Director.settings.campBuildingMax) or 2))
+        if ring <= 0 then return false, nil, trace end
+        local rx1, ry1, rx2, ry2 = bounds.x1 - ring, bounds.y1 - ring, bounds.x2 + ring, bounds.y2 + ring
+        local seen, found = {}, 0
+        local function probe(px, py)
+            local building = Director.buildingAt(px, py)
+            if building ~= nil and not seen[building] then
+                seen[building] = true
+                found = found + 1
+            end
+            return found > allowed
+        end
+        local px = rx1
+        while true do
+            if probe(px, ry1) or probe(px, ry2) then return true, "buildings", trace end
+            if px >= rx2 then break end
+            px = math.min(rx2, px + gap)
+        end
+        local py = ry1
+        while true do
+            if probe(rx1, py) or probe(rx2, py) then return true, "buildings", trace end
+            if py >= ry2 then break end
+            py = math.min(ry2, py + gap)
+        end
+        return false, nil, trace
+    end
+
+    local cases = {
+        { name = "zone hit", zone = { x = 100, y = 100 }, buildings = {} },
+        { name = "building threshold", zone = nil,
+            buildings = { ["94:94"] = true, ["97:94"] = true, ["100:94"] = true } },
+        { name = "clear", zone = nil, buildings = {} },
+    }
+    for _, case in ipairs(cases) do
+        local expected, expectedWhy, expectedTrace = run(false, case.zone, case.buildings)
+        local actual, actualWhy, actualTrace = run(true, case.zone, case.buildings)
+        assert(actual == expected and actualWhy == expectedWhy,
+            "incremental camp-town result differs from legacy algorithm: " .. case.name)
+        assert(table.concat(actualTrace, "|") == table.concat(expectedTrace, "|"),
+            "incremental camp-town probe order/count differs from legacy algorithm: " .. case.name)
+    end
+
+    Director.adapters, ProjectALife.Experiments = originalAdapters, originalExperiments
+    Director.settings.campTownMargin, Director.settings.campZoneStep = originalMargin, originalZoneStep
+    Director.settings.campBuildingRing, Director.settings.campBuildingStep = originalRing, originalGap
+    Director.settings.campBuildingMax = originalAllowed
+end
+
 -- Road-edge scans must likewise perform no more than one grid-square lookup per
 -- step and preserve the legacy no-loaded-square acceptance result.
 do
