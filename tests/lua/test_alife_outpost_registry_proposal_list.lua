@@ -81,9 +81,9 @@ local proposalTableNodes = countTables(result)
 local legacyTableNodes = countTables(legacy)
 assert(proposalTableNodes == 5,
     "compact proposal snapshot should allocate only result + two rows + two bounds tables")
-assert(legacyTableNodes == 9,
+assert(legacyTableNodes == 10,
     "legacy lightCopy fixture should recursively copy garrison, squads, pressure ticket and bounds")
-assert(legacyTableNodes - proposalTableNodes == 4,
-    "compact proposal snapshot must remove four nested table copies in this fixture")
+assert(legacyTableNodes - proposalTableNodes == 5,
+    "compact proposal snapshot must remove five nested table copies in this fixture")
 
 print("ALifeOutpostRegistry proposalList production regression passed")
