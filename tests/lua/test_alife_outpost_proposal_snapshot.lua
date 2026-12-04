@@ -216,3 +216,56 @@ Director.stamp = originalStamp2
 ProjectALife.TownRegions = nil
 
 print("ALifeOutpost compact proposal snapshot tests passed; proposalList calls=" .. tostring(proposalListCalls))
+
+
+-- Exercise the production scheduled proposal-open entry point, not only helpers.
+-- This proves the real path takes exactly one compact snapshot and never falls
+-- back to Registry.list()/Registry.count() while selecting a preset and applying caps.
+do
+    local originalAdapters = Director.adapters
+    local originalState = Director.state
+    local originalExperiments = ProjectALife.Experiments
+    local originalPresetList = ProjectALife.OutpostPresets.list
+    local originalNoteSlow, originalStamp = Director.noteSlow, Director.stamp
+    local originalMaxSites, originalMaxOutside = Director.settings.maxSites, Director.settings.maxOutsideCity
+    local originalMaxCompounds, originalPerFaction = Director.settings.maxCompounds, Director.settings.perFaction
+    local beforeProposalReads, beforeListReads, beforeCountReads =
+        proposalListCalls, listCalls, countCalls
+
+    ProjectALife.Experiments = { enabled = function() return false end }
+    ProjectALife.OutpostPresets.list = {
+        { id = "fixture_ground", class = "camp", minDay = 0, weight = 1,
+            kit = {}, footprint = { w = 10, h = 10 } },
+    }
+    Director.adapters = {
+        players = function() return { { x = 1000, y = 1000, player = {} } } end,
+        roll = function() return 0.5 end,
+        worldHours = function() return 24 end,
+        nowMs = function() return 1234 end,
+    }
+    Director.state = { scanSkip = {} }
+    Director.settings.maxSites = 6
+    Director.settings.maxOutsideCity = 10
+    Director.settings.maxCompounds = 1
+    Director.settings.perFaction = 0
+    Director.noteSlow = function() end
+    Director.stamp = function() return 100 end
+
+    local job, why = Director.proposeOpen(24)
+    assert(job ~= nil, "scheduled proposeOpen should produce a ground scan job; got " .. tostring(why))
+    assert(job.stage == "ground", "fixture preset must enter the scheduled ground scan path")
+    assert(type(job.proposalSites) == "table", "scheduled job must retain the proposal snapshot for scan steps")
+    assert(proposalListCalls == beforeProposalReads + 1,
+        "production proposeOpen must take exactly one compact proposal snapshot")
+    assert(listCalls == beforeListReads,
+        "production proposeOpen must not call recursive Registry.list")
+    assert(countCalls == beforeCountReads,
+        "production proposeOpen must use the snapshot active count instead of Registry.count")
+
+    Director.adapters, Director.state = originalAdapters, originalState
+    ProjectALife.Experiments = originalExperiments
+    ProjectALife.OutpostPresets.list = originalPresetList
+    Director.noteSlow, Director.stamp = originalNoteSlow, originalStamp
+    Director.settings.maxSites, Director.settings.maxOutsideCity = originalMaxSites, originalMaxOutside
+    Director.settings.maxCompounds, Director.settings.perFaction = originalMaxCompounds, originalPerFaction
+end
