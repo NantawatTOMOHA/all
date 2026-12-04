@@ -12,6 +12,7 @@ require "ProjectALife/World/ALifePopulation"
 require "ProjectALife/World/ALifeDirector"
 require "ProjectALife/Core/ALifeLifecycle"
 require "ProjectALife/Core/ALifeTelemetry"
+require "ProjectALife/Core/ALifeTickAttribution"
 require "ProjectALife/Offline/ALifeSquadLedger"
 require "ProjectALife/Offline/ALifeOfflineDirector"
 require "ProjectALife/Offline/ALifeWorldLife"
@@ -81,6 +82,7 @@ local Population = ProjectALife.Population
 local Director = ProjectALife.Director
 local Lifecycle = ProjectALife.Lifecycle
 local Telemetry = ProjectALife.Telemetry
+local TickAttribution = ProjectALife.TickAttribution
 local SpawnPolicy = ProjectALife.SpawnPolicy
 local Diagnostics = ProjectALife.Diagnostics
 local OrphanGuard = ProjectALife.OrphanGuard
@@ -1273,7 +1275,11 @@ function Runtime.tick()
         Runtime.noteOverrun(slowest)
         if now - (Runtime.metrics.lastSlowReportAtMs or -10000) >= 10000 then
             Runtime.metrics.lastSlowReportAtMs = now
-            emit("runtime_slow_tick", { elapsedMs = elapsed, subsystem = slowest, subsystemMs = cost })
+            local breakdown, measuredMs, phaseCount, unattributedMs =
+                TickAttribution.collect(Runtime.metrics.subsystems, now, elapsed, 6)
+            emit("runtime_slow_tick", { elapsedMs = elapsed, subsystem = slowest, subsystemMs = cost,
+                phases = breakdown, measuredMs = measuredMs, phaseCount = phaseCount,
+                unattributedMs = unattributedMs })
         end
     end
     Runtime.reportHitches(now)
