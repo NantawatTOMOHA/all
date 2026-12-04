@@ -589,7 +589,15 @@ function Director.warmHolderCache(hours, budget)
         Director.holderWarmList = list
         Director.holderWarmCount = count
         Director.holderWarmCursor = 1
-        Director.holderWarmContext = { hour = hour }
+        -- The warm-up path calls hasHolder before proposeOpen. Give every preset
+        -- the same compact registry view and faction counts, otherwise the first
+        -- cache miss silently falls back to recursive Registry.list() copies.
+        local sites = Director.proposalSitesSnapshot()
+        local counts
+        if (tonumber(Director.settings.perFaction) or 0) > 0 then
+            counts = Director.factionCounts(sites)
+        end
+        Director.holderWarmContext = { hour = hour, sites = sites, counts = counts }
         Director.holderWarmReadyHour = nil
     end
     if Director.holderWarmReadyHour == hour then return true end
