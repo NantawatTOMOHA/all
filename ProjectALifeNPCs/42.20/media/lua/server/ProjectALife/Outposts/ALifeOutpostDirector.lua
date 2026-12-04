@@ -1052,45 +1052,57 @@ end
 -- Process at most one sampled map coordinate per call. The scan runner checks
 -- its millisecond budget between calls, so large town/building rings cannot
 -- monopolize one simulation tick.
-function Director.campInTownStep(state)
-    if state == nil or state.done then return true, state ~= nil and state.blocked == true end
-    local compat = ProjectALife.MapCompat
-    local function townAt(px, py)
-        if type(Director.adapters.townZoneAt) == "function" then
-            if Director.adapters.townZoneAt(px, py) == true then return true end
-        elseif state.grid ~= nil and type(state.grid.getZonesAt) == "function" then
-            local zones = state.grid:getZonesAt(math.floor(px), math.floor(py), 0)
-            local count = zones ~= nil and type(zones.size) == "function" and zones:size() or 0
-            for index = 0, count - 1 do
-                local zone = zones:get(index)
-                if zone ~= nil and type(zone.getType) == "function" then
-                    local kind = tostring(zone:getType())
-                    if kind == "TownZone" or kind == "TrailerPark" then return true end
-                end
+local function campTownFinish(state, blocked, why)
+    state.done, state.blocked, state.why = true, blocked == true, why
+    return true, state.blocked
+end
+
+local function campTownAt(state, px, py)
+    if type(Director.adapters.townZoneAt) == "function" then
+        if Director.adapters.townZoneAt(px, py) == true then return true end
+    elseif state.grid ~= nil and type(state.grid.getZonesAt) == "function" then
+        local zones = state.grid:getZonesAt(math.floor(px), math.floor(py), 0)
+        local count = zones ~= nil and type(zones.size) == "function" and zones:size() or 0
+        for index = 0, count - 1 do
+            local zone = zones:get(index)
+            if zone ~= nil and type(zone.getType) == "function" then
+                local kind = tostring(zone:getType())
+                if kind == "TownZone" or kind == "TrailerPark" then return true end
             end
         end
-        return compat ~= nil and type(compat.buildingTownAt) == "function"
-            and compat.buildingTownAt(px, py) == true
     end
-    local function buildingAt(px, py)
-        if type(Director.adapters.buildingAt) == "function" then
-            return Director.adapters.buildingAt(px, py)
-        end
-        if state.cell == nil and type(getCell) == "function" then state.cell = getCell() end
-        if state.cell == nil or type(state.cell.getGridSquare) ~= "function" then return nil end
-        local square = state.cell:getGridSquare(math.floor(px), math.floor(py), 0)
-        if square == nil or type(square.getBuilding) ~= "function" then return nil end
-        return square:getBuilding()
+    local compat = ProjectALife.MapCompat
+    return compat ~= nil and type(compat.buildingTownAt) == "function"
+        and compat.buildingTownAt(px, py) == true
+end
+
+local function campBuildingAt(state, px, py)
+    if type(Director.adapters.buildingAt) == "function" then
+        return Director.adapters.buildingAt(px, py)
     end
-    local function finish(blocked, why)
-        state.done, state.blocked, state.why = true, blocked == true, why
-        return true, state.blocked
+    if state.cell == nil and type(getCell) == "function" then state.cell = getCell() end
+    if state.cell == nil or type(state.cell.getGridSquare) ~= "function" then return nil end
+    local square = state.cell:getGridSquare(math.floor(px), math.floor(py), 0)
+    if square == nil or type(square.getBuilding) ~= "function" then return nil end
+    return square:getBuilding()
+end
+
+local function campBuildingProbe(state, px, py)
+    local building = campBuildingAt(state, px, py)
+    if building ~= nil and not state.seen[building] then
+        state.seen[building] = true
+        state.found = state.found + 1
     end
+    return state.found > state.allowed
+end
+
+function Director.campInTownStep(state)
+    if state == nil or state.done then return true, state ~= nil and state.blocked == true end
     if state.phase == "zones" then
-        if townAt(state.x, state.y) then return finish(true, "zone") end
+        if campTownAt(state, state.x, state.y) then return campTownFinish(state, true, "zone") end
         if state.y >= state.y2 then
             if state.x >= state.x2 then
-                if state.ring <= 0 then return finish(false) end
+                if state.ring <= 0 then return campTownFinish(state, false) end
                 state.phase = "horizontal"
                 state.rx1, state.ry1 = state.bounds.x1 - state.ring, state.bounds.y1 - state.ring
                 state.rx2, state.ry2 = state.bounds.x2 + state.ring, state.bounds.y2 + state.ring
@@ -1104,21 +1116,17 @@ function Director.campInTownStep(state)
         end
         return false
     end
-    local function probe(px, py)
-        local building = buildingAt(px, py)
-        if building ~= nil and not state.seen[building] then
-            state.seen[building] = true
-            state.found = state.found + 1
-        end
-        return state.found > state.allowed
-    end
     if state.phase == "horizontal" then
         if state.side == 1 then
-            if probe(state.x, state.ry1) then return finish(true, "buildings") end
+            if campBuildingProbe(state, state.x, state.ry1) then
+                return campTownFinish(state, true, "buildings")
+            end
             state.side = 2
             return false
         end
-        if probe(state.x, state.ry2) then return finish(true, "buildings") end
+        if campBuildingProbe(state, state.x, state.ry2) then
+            return campTownFinish(state, true, "buildings")
+        end
         if state.x >= state.rx2 then
             state.phase, state.y, state.side = "vertical", state.ry1, 1
         else
@@ -1129,17 +1137,21 @@ function Director.campInTownStep(state)
     end
     if state.phase == "vertical" then
         if state.side == 1 then
-            if probe(state.rx1, state.y) then return finish(true, "buildings") end
+            if campBuildingProbe(state, state.rx1, state.y) then
+                return campTownFinish(state, true, "buildings")
+            end
             state.side = 2
             return false
         end
-        if probe(state.rx2, state.y) then return finish(true, "buildings") end
-        if state.y >= state.ry2 then return finish(false) end
+        if campBuildingProbe(state, state.rx2, state.y) then
+            return campTownFinish(state, true, "buildings")
+        end
+        if state.y >= state.ry2 then return campTownFinish(state, false) end
         state.y = math.min(state.ry2, state.y + state.gap)
         state.side = 1
         return false
     end
-    return finish(false)
+    return campTownFinish(state, false)
 end
 
 -- Synchronous compatibility wrapper for callers outside the scheduled scan path.
