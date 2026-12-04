@@ -1909,9 +1909,8 @@ function Perception.findThreat(actor, shell, mode)
 
         local hostiles = Perception.nearbyActors(actor, shell, range)
         if hostiles ~= nil then
-            if #hostiles > Perception.maximumActorSightChecks then
-                table.sort(hostiles, Perception.nearerFirst)
-            end
+            -- nearbyActors already sorts the complete result nearest-first.
+            -- Sorting it again here repeats O(n log n) work for every NPC with many hostiles.
             for index = 1, math.min(#hostiles, Perception.maximumActorSightChecks) do
                 local entry = hostiles[index]
                 local refusedBy
