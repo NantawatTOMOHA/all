@@ -41,6 +41,8 @@ jobs:
           exit "$failed"
       - name: Run A-Life investigation mark-index regression tests
         run: lua5.1 tests/lua/test_alife_investigation_indexes.lua
+      - name: Run ALifeChatPlus name-index cache regression tests
+        run: lua5.1 tests/lua/test_alife_fx_name_index_cache.lua
   java-build:
     name: SmartZOptimizer Java 25 compile
     runs-on: ubuntu-latest
