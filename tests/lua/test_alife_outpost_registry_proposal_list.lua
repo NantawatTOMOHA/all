@@ -70,4 +70,20 @@ assert(legacy[1].props == nil and legacy[1].propCount == 1,
 assert(legacy[1].bounds ~= fixture.sites["site:1"].bounds,
     "legacy list must continue to return detached bounds")
 
+local function countTables(value)
+    if type(value) ~= "table" then return 0 end
+    local count = 1
+    for _, child in pairs(value) do count = count + countTables(child) end
+    return count
+end
+
+local proposalTableNodes = countTables(result)
+local legacyTableNodes = countTables(legacy)
+assert(proposalTableNodes == 5,
+    "compact proposal snapshot should allocate only result + two rows + two bounds tables")
+assert(legacyTableNodes == 9,
+    "legacy lightCopy fixture should recursively copy garrison, squads, pressure ticket and bounds")
+assert(legacyTableNodes - proposalTableNodes == 4,
+    "compact proposal snapshot must remove four nested table copies in this fixture")
+
 print("ALifeOutpostRegistry proposalList production regression passed")
