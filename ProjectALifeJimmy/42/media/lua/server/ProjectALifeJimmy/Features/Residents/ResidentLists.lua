@@ -90,10 +90,15 @@ function ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
         end
     end)
     if not ok then return nil end
+    -- R.residents sorts by the current resident.index on every call. Re-sort after re-reading
+    -- because an index can change during an earlier management phase.
+    table.sort(out, function(left, right)
+        return (tonumber(residentOf(left).index) or 0) < (tonumber(residentOf(right).index) or 0)
+    end)
     return out
 end
 
--- Match R.atHome(baseId): preserve the supplied arrival order, and apply the current mission
+-- Match R.atHome(baseId): apply the current mission and companion-away checks after current-index sorting.
 -- and companion-away checks to the current record, not the stale table from the first pass.
 function ResidentLists.currentAtHome(baseId, snapshot, registry, residentOf, companionAway)
     if type(companionAway) ~= "function" then return nil end
