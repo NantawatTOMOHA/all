@@ -151,7 +151,14 @@ $plan = @(
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("PZ_RuntimeHitchPatch_" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
-$backupRoot = Join-Path ([Environment]::GetFolderPath("Desktop")) "PZ_RuntimeHitchPatch_Backup_$stamp"
+$backupParent = [Environment]::GetFolderPath("Desktop")
+if ([string]::IsNullOrWhiteSpace($backupParent) -or -not (Test-Path -LiteralPath $backupParent)) {
+    $backupParent = [Environment]::GetFolderPath("UserProfile")
+}
+if ([string]::IsNullOrWhiteSpace($backupParent) -or -not (Test-Path -LiteralPath $backupParent)) {
+    $backupParent = [System.IO.Path]::GetTempPath()
+}
+$backupRoot = Join-Path $backupParent "PZ_RuntimeHitchPatch_Backup_$stamp"
 
 try {
     $staged = @()
