@@ -3,8 +3,8 @@ param(
     [string]$WorkshopRoot = "",
     [switch]$DryRun,
     [switch]$Rollback,
-    [string]$RollbackPath = ""
-    [switch]$SelfTest,
+    [string]$RollbackPath = "",
+    [switch]$SelfTest
 )
 $ErrorActionPreference = "Stop"
 
