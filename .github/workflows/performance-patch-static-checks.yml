@@ -55,6 +55,18 @@ jobs:
         run: lua5.1 tests/lua/test_alife_idle_life_shelter_probe.lua
       - name: Validate PowerShell installer and Git blob SHA
         run: pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -SelfTest
+      - name: Verify installer against an exact Workshop fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/pz-workshop-fixture"
+          base="$root/123/mods/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife"
+          for rel in Behaviours/ALifeModuleIdleLife.lua Loot/ALifeBodyLoot.lua Outposts/ALifeOutpostDirector.lua Outposts/ALifeOutpostRegistry.lua; do
+            target="$base/$rel"
+            mkdir -p "$(dirname "$target")"
+            git show "origin/main:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/$rel" > "$target"
+          done
+          pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -WorkshopRoot "$root" -DryRun
   java-build:
     name: SmartZOptimizer Java 25 compile
     runs-on: ubuntu-latest
