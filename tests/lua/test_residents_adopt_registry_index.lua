@@ -103,14 +103,28 @@ local empty = ResidentLists.byBase({}, { each = function() emptyScans = emptySca
 assert(next(empty) == nil and emptyScans == 0,
     "an empty base set must not scan the ActorRegistry")
 
-local fallbackCalls = {}
-local fallback = ResidentLists.byBase(bases, {
-    each = function() error("simulated registry traversal failure") end,
-}, residentOf, function(baseId)
-    fallbackCalls[#fallbackCalls + 1] = baseId
-    return { { uid = baseId } }
-end)
-assert(#fallback["base-a"] == 1 and #fallbackCalls == 3,
-    "failed shared traversal must fall back to the legacy per-base reader")
+-- Make the shared pass fail once, then let the production legacy reader work.
+-- This verifies the actual fallback path rather than a stubbed fallback function.
+local fallbackPasses = 0
+local fallbackRegistry = {
+    each = function(callback)
+        fallbackPasses = fallbackPasses + 1
+        if fallbackPasses == 1 then error("simulated transient shared traversal failure") end
+        for _, record in ipairs(records) do callback(record) end
+    end,
+}
+ProjectALife.ActorRegistry = fallbackRegistry
+local fallback = ResidentLists.byBase(bases, fallbackRegistry, residentOf, legacyResidents)
+assert(fallbackPasses == 4,
+    "one failed shared traversal must be followed by one production legacy traversal per active base")
+for baseId, oldList in pairs(expected) do
+    local fallbackList = fallback[baseId]
+    assert(type(fallbackList) == "table" and #fallbackList == #oldList,
+        "fallback membership/count must match production R.residents for " .. baseId)
+    for i, oldRecord in ipairs(oldList) do
+        assert(fallbackList[i].uid == oldRecord.uid,
+            "fallback order must match production R.residents for " .. baseId .. " at index " .. i)
+    end
+end
 
 print("Residents single-pass adoption registry differential regression passed")
