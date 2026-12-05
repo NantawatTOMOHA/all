@@ -335,18 +335,18 @@ function Perception.refreshSwitches()
     Perception.perf.contact = lab == nil or type(lab.enabled) ~= "function" or lab.enabled("perf7_horde_think")
 end
 
-function Perception.takeRow(body, flat)
+function Perception.takeRow(body, flat, index)
     local count = Perception.rowPoolCount
-    if count == 0 then return { body = body, flat = flat } end
+    if count == 0 then return { body = body, flat = flat, index = index } end
     local row = Perception.rowPool[count]
     Perception.rowPool[count] = nil
     Perception.rowPoolCount = count - 1
-    row.body, row.flat = body, flat
+    row.body, row.flat, row.index = body, flat, index
     return row
 end
 
 function Perception.giveRow(row)
-    row.body = nil
+    row.body, row.flat, row.index = nil, nil, nil
     local count = Perception.rowPoolCount
     if count >= 64 then return end
     count = count + 1
@@ -1439,7 +1439,10 @@ local function rememberEngagement(actorUid, target, kind, now)
     return entry
 end
 
-function Perception.nearerFirst(a, b) return a.flat < b.flat end
+function Perception.nearerFirst(a, b)
+    if a.flat ~= b.flat then return a.flat < b.flat end
+    return (tonumber(a.index) or math.huge) < (tonumber(b.index) or math.huge)
+end
 
 function Perception.sampleInto(rows, slot, body, x, y, z)
     local sampled = rows[slot]
@@ -1466,7 +1469,12 @@ function Perception.snapshotFor(now)
         snapshot = { cell = cell, bodies = {}, actors = {} }
     end
     snapshot.atMs = now
-    snapshot.cells, snapshot.cellsOff, snapshot.sweeps, snapshot.cellSize = nil, nil, nil, nil
+    local previousCells = snapshot.cells or {}
+    local cells = {}
+    local cellSize = tonumber(Perception.cellSize) or 8
+    local cellLimit = tonumber(Perception.cellLimit) or 10000000
+    local cellsOff = false
+    snapshot.cellsOff, snapshot.sweeps, snapshot.cellSize = nil, 0, cellSize
     local bodies, actors = snapshot.bodies, snapshot.actors
     local bodyCount, actorCount = 0, 0
     local quiet = ProjectALife.CorpseAnimal
@@ -1484,12 +1492,27 @@ function Perception.snapshotFor(now)
                         and not (ProjectALife.ForeignAllies ~= nil and ProjectALife.ForeignAllies.is(body)) then
                     bodyCount = bodyCount + 1
                     Perception.sampleInto(bodies, bodyCount, body, x, y, z)
+                    if type(x) ~= "number" or type(y) ~= "number"
+                            or not (x > -cellLimit and x < cellLimit and y > -cellLimit and y < cellLimit) then
+                        cellsOff = true
+                    elseif not cellsOff then
+                        local key = math.floor(x / cellSize) * 2097152 + math.floor(y / cellSize)
+                        local list = cells[key]
+                        if list == nil then
+                            list = previousCells[key] or {}
+                            for slot = #list, 1, -1 do list[slot] = nil end
+                            cells[key] = list
+                        end
+                        list[#list + 1] = bodyCount
+                    end
                 end
             end
         end
     end)
     Perception.trimRows(bodies, bodyCount)
     Perception.trimRows(actors, actorCount)
+    if cellsOff then snapshot.cells = nil else snapshot.cells = cells end
+    snapshot.cellsOff, snapshot.cellSize = cellsOff, cellSize
     Perception.zombieSnapshot = snapshot
     Perception.countSight("snapshotBuilds")
     if began ~= nil and getTimestampMs() - began > 16 then
@@ -1501,13 +1524,12 @@ function Perception.snapshotFor(now)
     return snapshot
 end
 
-Perception.cellSize = 16
+Perception.cellSize = 8
 Perception.cellLimit = 10000000
-Perception.cellSweeps = 3
+Perception.cellSweeps = 1
 function Perception.buildCells(snapshot)
     local cells, bodies = {}, snapshot.bodies
-    local size, limit, floor = Perception.cellSize, Perception.cellLimit, math.floor
-    snapshot.cellSize = size
+    local size, limit, floor = tonumber(snapshot.cellSize) or Perception.cellSize, Perception.cellLimit, math.floor
     for index = 1, #bodies do
         local sampled = bodies[index]
         local x = sampled ~= nil and sampled.x or nil
@@ -1521,8 +1543,13 @@ function Perception.buildCells(snapshot)
         local list = cells[key]
         if list == nil then cells[key] = { index } else list[#list + 1] = index end
     end
-    snapshot.cells = cells
+    snapshot.cells, snapshot.cellsOff, snapshot.cellSize = cells, false, size
     return cells
+end
+
+local function cellNearerFirst(a, b)
+    if a.lower ~= b.lower then return a.lower < b.lower end
+    return a.key < b.key
 end
 
 function Perception.cellOrder(snapshot, ox, oy, oz, range)
@@ -1535,67 +1562,134 @@ function Perception.cellOrder(snapshot, ox, oy, oz, range)
     local size = snapshot.cellSize or Perception.cellSize
     local x1, x2 = math.floor((ox - reach) / size), math.floor((ox + reach) / size)
     local y1, y2 = math.floor((oy - reach) / size), math.floor((oy + reach) / size)
-    local bodies = snapshot.bodies
-    local total = #bodies
+    local total = #snapshot.bodies
     if (x2 - x1 + 1) * (y2 - y1 + 1) > total then return nil end
     local cells = snapshot.cells
     if cells == nil then
-        snapshot.sweeps = (snapshot.sweeps or 0) + 1
-        if snapshot.sweeps < Perception.cellSweeps then return nil end
         cells = Perception.buildCells(snapshot)
         if cells == nil then return nil end
     end
-    local covered = 0
-    for cx = x1, x2 do
-        local base = cx * 2097152
-        for cy = y1, y2 do
-            local list = cells[base + cy]
-            if list ~= nil then covered = covered + #list end
-        end
-    end
-    if covered * 2 > total then return nil end
-    local worst = range * range
-    -- This index list is consumed synchronously by findThreat and is not retained by callers.
-    -- Reuse it across NPC decisions instead of allocating a new dense array for every scan.
+
     local order = snapshot.cellOrderBuffer
-    if type(order) ~= "table" then
-        order = {}
-        snapshot.cellOrderBuffer = order
-    else
-        for slot = #order, 1, -1 do order[slot] = nil end
-    end
-    local count = 0
+    if type(order) ~= "table" then order = {}; snapshot.cellOrderBuffer = order end
+    local entries = snapshot.cellOrderEntries
+    if type(entries) ~= "table" then entries = {}; snapshot.cellOrderEntries = entries end
+    local count, range2 = 0, range * range
     for cx = x1, x2 do
+        local left, right = cx * size, (cx + 1) * size
+        local dx = ox < left and left - ox or (ox > right and ox - right or 0)
         local base = cx * 2097152
         for cy = y1, y2 do
             local list = cells[base + cy]
-            if list ~= nil then
-                for slot = 1, #list do
-                    local index = list[slot]
-                    local sampled = bodies[index]
-                    local z = sampled.z
-                    if type(z) ~= "number" then
-                        for used = count, 1, -1 do order[used] = nil end
-                        return nil
-                    end
-                    local dx = sampled.x - ox
-                    local dy = sampled.y - oy
-                    local dz = z - oz
-                    if dx * dx + dy * dy + dz * dz <= worst then
-                        count = count + 1
-                        order[count] = index
-                    end
+            if list ~= nil and #list > 0 then
+                local bottom, top = cy * size, (cy + 1) * size
+                local dy = oy < bottom and bottom - oy or (oy > top and oy - top or 0)
+                local lower = dx * dx + dy * dy
+                if lower <= range2 then
+                    count = count + 1
+                    local entry = entries[count]
+                    if entry == nil then entry = {}; entries[count] = entry end
+                    entry.indices, entry.lower, entry.key = list, lower, base + cy
+                    order[count] = entry
                 end
             end
         end
     end
-
-    -- Keep the exact in-range index list even when the horde is dense.
-    -- Returning nil here discarded the already-built local list and made findThreat
-    -- rescan every zombie in snapshot.bodies, repeating distance checks for out-of-range
-    -- zombies. The list contains every in-range body, so using it preserves target semantics.
-    if count > 1 then table.sort(order) end
+    for slot = #order, count + 1, -1 do order[slot] = nil end
+    table.sort(order, cellNearerFirst)
     return order
+end
+
+local function zombieRowWorse(a, b)
+    if a.flat ~= b.flat then return a.flat > b.flat end
+    return (tonumber(a.index) or 0) > (tonumber(b.index) or 0)
+end
+
+local function zombieCandidateBetter(flat, index, row)
+    if flat ~= row.flat then return flat < row.flat end
+    return index < (tonumber(row.index) or math.huge)
+end
+
+function Perception.shortlistZombieRows(snapshot, ox, oy, oz, range, candidateLimit, scratch, excludeBody, recycle, collectStats)
+    local bodies = snapshot and snapshot.bodies or {}
+    local shortlist = scratch and scratch.shortlist or {}
+    for slot = #shortlist, 1, -1 do
+        if recycle then Perception.giveRow(shortlist[slot]) end
+        shortlist[slot] = nil
+    end
+    candidateLimit = math.max(1, math.floor(tonumber(candidateLimit) or 48))
+    local count, worst = 0, range * range
+    local visited, cellsVisited, earlyStop = 0, 0, false
+    local function offer(index)
+        local sampled = bodies[index]
+        if sampled == nil then return end
+        if collectStats then visited = visited + 1 end
+        local candidate = sampled.body
+        if candidate == nil or candidate == excludeBody then return end
+        local dx, dy, dz = sampled.x - ox, sampled.y - oy, sampled.z - oz
+        local distance = dx * dx + dy * dy + dz * dz
+        if distance > worst then return end
+        local row
+        if count < candidateLimit then
+            count = count + 1
+            if recycle then row = Perception.takeRow(candidate, distance, index)
+            else row = { body = candidate, flat = distance, index = index } end
+            local child = count
+            while child > 1 do
+                local parent = math.floor(child / 2)
+                if not zombieRowWorse(shortlist[parent], row) then break end
+                shortlist[child] = shortlist[parent]
+                child = parent
+            end
+            shortlist[child] = row
+            if count == candidateLimit then worst = shortlist[1].flat end
+        elseif zombieCandidateBetter(distance, index, shortlist[1]) then
+            local root = shortlist[1]
+            if recycle then
+                row = Perception.takeRow(candidate, distance, index)
+                Perception.giveRow(root)
+            else
+                row = { body = candidate, flat = distance, index = index }
+            end
+            local parent = 1
+            while true do
+                local left = parent * 2
+                if left > count then break end
+                local right = left + 1
+                local child = left
+                if right <= count and zombieRowWorse(shortlist[right], shortlist[left]) then child = right end
+                if not zombieRowWorse(shortlist[child], row) then break end
+                shortlist[parent] = shortlist[child]
+                parent = child
+            end
+            shortlist[parent] = row
+            worst = shortlist[1].flat
+        end
+    end
+
+    local order = Perception.cellOrder(snapshot, ox, oy, oz, range)
+    if order ~= nil then
+        for cellIndex = 1, #order do
+            local bucket = order[cellIndex]
+            if count >= candidateLimit and bucket.lower > worst then
+                earlyStop = true
+                break
+            end
+            if collectStats then cellsVisited = cellsVisited + 1 end
+            local indices = bucket.indices
+            for slot = 1, #indices do offer(indices[slot]) end
+        end
+    else
+        for index = 1, #bodies do offer(index) end
+    end
+    table.sort(shortlist, Perception.nearerFirst)
+    if collectStats then
+        return shortlist, count, {
+            visited = visited, total = #bodies, cellsVisited = cellsVisited,
+            earlyStop = earlyStop, indexed = order ~= nil,
+        }
+    end
+    return shortlist, count
 end
 
 function Perception.nearbyActors(actor, shell, range, stance)
@@ -1798,67 +1892,10 @@ function Perception.findThreat(actor, shell, mode)
         if originOk then
             pcall(function()
 
-                local bodies = snapshot.bodies
-                local order = Perception.cellOrder(snapshot, ox, oy, oz, range)
-                for step = 1, order ~= nil and #order or #bodies do
-                    local sampled = bodies[order ~= nil and order[step] or step]
-                    local candidate = sampled.body
-                    if candidate ~= nil and candidate ~= shell then
-                        local dx = sampled.x - ox
-                        local dy = sampled.y - oy
-                        local dz = sampled.z - oz
-                        local distance = dx * dx + dy * dy + dz * dz
-                        if distance <= worst then
-                            if shortlistCount < candidateLimit then
-                                -- Keep the nearest candidates in a bounded max-heap. The former
-                                -- implementation rescanned all 49 rows whenever the cap was exceeded,
-                                -- making dense-horde selection O(candidates * candidateLimit).
-                                shortlistCount = shortlistCount + 1
-                                local row
-                                if recycle then row = Perception.takeRow(candidate, distance)
-                                else row = { body = candidate, flat = distance } end
-                                local child = shortlistCount
-                                while child > 1 do
-                                    local parent = math.floor(child / 2)
-                                    if shortlist[parent].flat >= row.flat then break end
-                                    shortlist[child] = shortlist[parent]
-                                    child = parent
-                                end
-                                shortlist[child] = row
-                                if shortlistCount == candidateLimit then worst = shortlist[1].flat end
-                            elseif distance < shortlist[1].flat then
-                                -- Replace the farthest retained candidate and sift down.
-                                local root = shortlist[1]
-                                local row
-                                if recycle then
-                                    row = Perception.takeRow(candidate, distance)
-                                    Perception.giveRow(root)
-                                else
-                                    row = { body = candidate, flat = distance }
-                                end
-                                local parent = 1
-                                while true do
-                                    local left = parent * 2
-                                    if left > shortlistCount then break end
-                                    local right = left + 1
-                                    local child = left
-                                    if right <= shortlistCount and shortlist[right].flat > shortlist[left].flat then
-                                        child = right
-                                    end
-                                    if shortlist[child].flat <= row.flat then break end
-                                    shortlist[parent] = shortlist[child]
-                                    parent = child
-                                end
-                                shortlist[parent] = row
-                                worst = shortlist[1].flat
-                            end
-                        end
-                    end
-                end
+                shortlist, shortlistCount = Perception.shortlistZombieRows(
+                    snapshot, ox, oy, oz, range, candidateLimit, scratch, shell, recycle, false)
             end)
         end
-        table.sort(shortlist, Perception.nearerFirst)
-
         local sightChecks = 0
         for slot = 1, shortlistCount do
             local candidate = shortlist[slot].body
