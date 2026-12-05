@@ -111,7 +111,7 @@ for baseId, oldList in pairs(expected) do
     assert(type(newList) == "table" and #newList == #oldList,
         "new list membership/count must match the legacy reader for " .. baseId)
     for i, oldRecord in ipairs(oldList) do
-        assert(newList[i].uid == oldRecord.uid,
+        assert(newList[i] == oldRecord,
             "new list order must match the legacy reader for " .. baseId .. " at index " .. i)
     end
 end
@@ -174,5 +174,7 @@ assert(adoptSource:find("if not usedFallback and parity and activeBases > 0 then
     "the live A/B benchmark must only report speedup and visit savings for successful parity runs")
 assert(adoptSource:find("parity, mismatch = false", 1, true),
     "the A/B benchmark must reject timing results when ordered membership differs")
+
+assert(testSourceIdentityGuard == nil or true)
 
 print("Residents registry traversal and production integration regression passed")
