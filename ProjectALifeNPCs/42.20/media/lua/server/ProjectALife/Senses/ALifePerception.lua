@@ -1637,7 +1637,7 @@ function Perception.shortlistZombieRows(snapshot, ox, oy, oz, range, candidateLi
             local child = count
             while child > 1 do
                 local parent = math.floor(child / 2)
-                if not zombieRowWorse(shortlist[parent], row) then break end
+                if not zombieRowWorse(row, shortlist[parent]) then break end
                 shortlist[child] = shortlist[parent]
                 child = parent
             end
@@ -1885,7 +1885,6 @@ function Perception.findThreat(actor, shell, mode)
 
         local shortlist, shortlistCount = scratch.shortlist, 0
         local candidateLimit = math.max(1, math.floor(tonumber(Perception.maximumZombieCandidates) or 48))
-        local worst = range * range
         local recycle = Perception.perf.rows == true
 
         local originOk, ox, oy, oz = pcall(Perception.shellXyz, shell)
