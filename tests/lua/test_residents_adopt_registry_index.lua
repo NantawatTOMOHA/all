@@ -82,7 +82,7 @@ assert(legacyVisits == 3 * #records,
     "legacy behavior must visit every registry record once per active base")
 
 scans, recordVisits, residentOfCalls = 0, 0, 0
-local lists = ResidentLists.byBase(bases, registry, trackedResidentOf, function()
+local lists, stats = ResidentLists.byBase(bases, registry, trackedResidentOf, function()
     error("fallback must not run on a successful registry traversal")
 end)
 local optimizedResidentOfCalls = residentOfCalls
@@ -93,6 +93,18 @@ assert(legacyVisits - recordVisits == (3 - 1) * #records,
     "record-visit reduction must equal (active bases - 1) times registry size")
 assert(legacyResidentOfCalls - optimizedResidentOfCalls == (3 - 1) * #records,
     "residentOf calls, including sort-comparator calls, must fall by exactly the removed registry visits")
+assert(stats.activeBases == 3 and stats.registryRecordsVisited == #records,
+    "runtime stats must report the exact active-base and registry visit counts")
+assert(stats.legacyEquivalentRecordVisits == 3 * #records and stats.recordVisitsSaved == 2 * #records,
+    "runtime stats must report the exact legacy-equivalent visits and visits saved")
+assert(stats.residentOfCalls == optimizedResidentOfCalls
+        and stats.legacyEquivalentResidentOfCalls == legacyResidentOfCalls
+        and stats.residentOfCallsSaved == (3 - 1) * #records,
+    "runtime stats must include residentOf calls from both traversal and sorting")
+assert(stats.sortComparisons > 0 and stats.usedFallback == false and stats.fallbackCalls == 0,
+    "successful runtime stats must report sorting and no fallback")
+assert(math.abs(stats.recordVisitReductionPercent - (200 / 3)) < 0.000001,
+    "runtime stats must report the exact percentage reduction for three active bases")
 
 for baseId, oldList in pairs(expected) do
     local newList = lists[baseId]
@@ -125,7 +137,9 @@ local fallbackRegistry = {
     end,
 }
 ProjectALife.ActorRegistry = fallbackRegistry
-local fallback = ResidentLists.byBase(bases, fallbackRegistry, residentOf, legacyResidents)
+local fallback, fallbackStats = ResidentLists.byBase(bases, fallbackRegistry, residentOf, legacyResidents)
+assert(fallbackStats.usedFallback == true and fallbackStats.fallbackCalls == 3,
+    "runtime stats must identify fallback mode and count its per-base calls")
 assert(fallbackPasses == 4,
     "one failed shared traversal must be followed by one production legacy traversal per active base")
 for baseId, oldList in pairs(expected) do
