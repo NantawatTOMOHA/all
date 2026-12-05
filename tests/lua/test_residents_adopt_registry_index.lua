@@ -170,7 +170,7 @@ local replacementA1 = {
     memory = { jimmyResident = { baseId = "base-a", index = 1 }, companion = true },
 }
 local replacementA1Second = {
-    uid = "a-1-second", lifecycle = "dead",
+    uid = "a-1-second", lifecycle = "active",
     memory = { jimmyResident = { baseId = "base-a", index = 1 } },
 }
 currentByUid["a-2"] = replacementA2
@@ -188,13 +188,15 @@ local currentRegistry = {
     end,
 }
 local currentResidents = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
-assert(currentResidents ~= nil and #currentResidents == 2,
-    "current membership must exclude dead records but retain active residents")
-assert(currentResidents[1] == replacementA1 and currentResidents[2] == replacementA2,
+assert(currentResidents ~= nil and #currentResidents == 3,
+    "current membership must include every still-living resident")
+assert(currentResidents[1] == replacementA1 and currentResidents[2] == replacementA1Second
+        and currentResidents[3] == replacementA2,
     "current-list reuse must preserve the legacy resident order when indices are unchanged")
 local currentHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
     function(record) return record.memory.companion == true end)
-assert(currentHome ~= nil and #currentHome == 1 and currentHome[1] == replacementA2,
+assert(currentHome ~= nil and #currentHome == 2
+        and currentHome[1] == replacementA1Second and currentHome[2] == replacementA2,
     "current at-home reuse must exclude companions away with a player")
 assert(eachCalls == 0 and readCalls == #snapshot * 2,
     "reusing the snapshot must use direct UID reads and perform zero full Registry traversals")
@@ -205,7 +207,7 @@ currentByUid["a-2"] = {
 }
 local missionHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
     function(record) return record.memory.companion == true end)
-assert(missionHome ~= nil and #missionHome == 0,
+assert(missionHome ~= nil and #missionHome == 1 and missionHome[1] == replacementA1Second,
     "current at-home reuse must exclude residents currently away on missions")
 currentByUid["a-2"] = replacementA2
 
@@ -213,16 +215,22 @@ currentByUid["a-1-first"] = {
     uid = "a-1-first", lifecycle = "active",
     memory = { jimmyResident = { baseId = "base-b", index = 1 } },
 }
-local afterMove = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
-assert(afterMove ~= nil and #afterMove == 1 and afterMove[1].uid == "a-2",
-    "a resident moved to another base during the pass must be excluded")
+assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
+    "a resident moved to another base must trigger a fresh legacy traversal to preserve sort semantics")
+
+currentByUid["a-1-first"] = {
+    uid = "a-1-first", lifecycle = "dead",
+    memory = { jimmyResident = { baseId = "base-a", index = 1 } },
+}
+assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
+    "a resident who died during the pass must trigger a fresh legacy traversal")
 
 currentByUid["a-1-first"] = {
     uid = "a-1-first", lifecycle = "active",
     memory = { jimmyResident = { baseId = "base-a", index = 4 } },
 }
 assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
-    "an index change must fall back to a fresh legacy traversal because snapshot order is no longer authoritative")
+    "an index change must fall back because snapshot order is no longer authoritative")
 
 assert(ResidentLists.currentByBase("base-a", snapshot, { each = function() end }, residentOf) == nil,
     "unsupported UID reads must request the legacy full-list fallback")
