@@ -113,8 +113,8 @@ assert(repairScans == 1, "R.repairOwn must build all base lists with exactly one
 -- The tick wrapper must clear its temporary index even if a subsystem throws.
 local wrapperSource = extract("function R.tick(hours)", "\n\nJ.on(\"basePostsChanged\"")
 local wrapperChunk, wrapperError = loadstring(
-    "local function tickBody(hours) error('simulated subsystem fault') end\\n"
-        .. wrapperSource .. "\\nreturn R.tick",
+    "local function tickBody(hours) error('simulated subsystem fault') end\n"
+        .. wrapperSource .. "\nreturn R.tick",
     "@production-R.tick")
 assert(wrapperChunk ~= nil, "production R.tick wrapper must compile: " .. tostring(wrapperError))
 R.tickResidentIds, R.tickResidentSeen = { A = {} }, { A = {} }
