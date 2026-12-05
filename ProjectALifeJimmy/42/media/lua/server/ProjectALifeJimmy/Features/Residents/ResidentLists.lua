@@ -7,18 +7,33 @@ ProjectALifeJimmy.ResidentLists = ResidentLists
 
 function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
     local lists = {}
+    local stats = {
+        activeBases = 0,
+        registryRecordsVisited = 0,
+        residentOfCalls = 0,
+        sortComparisons = 0,
+        usedFallback = false,
+        fallbackCalls = 0,
+    }
     for _, base in pairs(type(bases) == "table" and bases or {}) do
         if type(base) == "table" and base.siteId ~= nil then
             lists[base.id] = {}
+            stats.activeBases = stats.activeBases + 1
         end
     end
 
-    if next(lists) == nil then return lists end
+    if next(lists) == nil then return lists, stats end
+
+    local function readResident(record)
+        stats.residentOfCalls = stats.residentOfCalls + 1
+        return residentOf(record)
+    end
 
     if type(registry) == "table" and type(registry.each) == "function"
             and type(residentOf) == "function" then
         local ok = pcall(registry.each, function(record)
-            local resident = residentOf(record)
+            stats.registryRecordsVisited = stats.registryRecordsVisited + 1
+            local resident = readResident(record)
             local list = resident ~= nil and lists[resident.baseId] or nil
             if list ~= nil and record.lifecycle ~= "dead" then
                 list[#list + 1] = record
@@ -28,22 +43,30 @@ function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
             -- Match R.residents(baseId)'s ordering exactly for every base.
             for _, list in pairs(lists) do
                 table.sort(list, function(a, b)
-                    return (tonumber(residentOf(a).index) or 0)
-                        < (tonumber(residentOf(b).index) or 0)
+                    stats.sortComparisons = stats.sortComparisons + 1
+                    return (tonumber(readResident(a).index) or 0)
+                        < (tonumber(readResident(b).index) or 0)
                 end)
             end
-            return lists
+            stats.legacyEquivalentRecordVisits = stats.activeBases * stats.registryRecordsVisited
+            stats.recordVisitsSaved = stats.legacyEquivalentRecordVisits - stats.registryRecordsVisited
+            stats.legacyEquivalentResidentOfCalls = stats.legacyEquivalentRecordVisits + 2 * stats.sortComparisons
+            stats.residentOfCallsSaved = stats.legacyEquivalentResidentOfCalls - stats.residentOfCalls
+            stats.recordVisitReductionPercent = stats.activeBases > 0
+                and (100 * stats.recordVisitsSaved / stats.legacyEquivalentRecordVisits) or 0
+            return lists, stats
         end
     end
 
-    -- Preserve the legacy behavior if the shared registry traversal is unavailable
-    -- or throws: use the existing per-base reader as a compatibility fallback.
+    -- Keep the existing per-base reader as a compatibility fallback.
+    stats.usedFallback = true
     if type(fallbackList) == "function" then
         for baseId in pairs(lists) do
+            stats.fallbackCalls = stats.fallbackCalls + 1
             lists[baseId] = fallbackList(baseId) or {}
         end
     end
-    return lists
+    return lists, stats
 end
 
 return ResidentLists
