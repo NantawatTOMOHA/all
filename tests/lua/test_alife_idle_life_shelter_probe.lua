@@ -131,6 +131,7 @@ local fallbackBuilding = {}
 local fallbackClock
 Builder.probeStep = function(job, budgetMs, clockFn)
     fallbackClock = clockFn
+    job.steps = 3
     return true
 end
 Life.shelterProbeFor(fallbackActor, "fallback-building", fallbackBuilding)
