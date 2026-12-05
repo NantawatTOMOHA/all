@@ -190,14 +190,23 @@ local currentRegistry = {
 local currentResidents = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
 assert(currentResidents ~= nil and #currentResidents == 3,
     "current membership must include every still-living resident")
-assert(currentResidents[1] == replacementA1 and currentResidents[2] == replacementA1Second
-        and currentResidents[3] == replacementA2,
-    "current-list reuse must preserve the legacy resident order when indices are unchanged")
+for i, oldRecord in ipairs(snapshot) do
+    local expected = currentByUid[oldRecord.uid]
+    assert(currentResidents[i] == expected,
+        "current-list reuse must preserve the exact legacy order at index " .. i)
+end
+local expectedHome = {}
+for _, oldRecord in ipairs(snapshot) do
+    local current = currentByUid[oldRecord.uid]
+    if current.memory.companion ~= true then expectedHome[#expectedHome + 1] = current end
+end
 local currentHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
     function(record) return record.memory.companion == true end)
-assert(currentHome ~= nil and #currentHome == 2
-        and currentHome[1] == replacementA1Second and currentHome[2] == replacementA2,
+assert(currentHome ~= nil and #currentHome == #expectedHome,
     "current at-home reuse must exclude companions away with a player")
+for i, expected in ipairs(expectedHome) do
+    assert(currentHome[i] == expected, "current at-home order must match filtered legacy order at index " .. i)
+end
 assert(eachCalls == 0 and readCalls == #snapshot * 2,
     "reusing the snapshot must use direct UID reads and perform zero full Registry traversals")
 
