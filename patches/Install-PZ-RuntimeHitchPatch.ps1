@@ -4,6 +4,7 @@ param(
     [switch]$DryRun,
     [switch]$Rollback,
     [string]$RollbackPath = ""
+    [switch]$SelfTest,
 )
 $ErrorActionPreference = "Stop"
 
@@ -18,7 +19,7 @@ function Get-GitBlobSha1([string]$Path) {
     $bytes = [System.IO.File]::ReadAllBytes($Path)
     $headerText = "blob " + $bytes.Length.ToString([System.Globalization.CultureInfo]::InvariantCulture) + "`0"
     $header = [System.Text.Encoding]::ASCII.GetBytes($headerText)
-    $combined = New-Object byte[] ($header.Length + $bytes.Length)
+    $combined = [System.Array]::CreateInstance([byte], $header.Length + $bytes.Length)
     [Array]::Copy($header, 0, $combined, 0, $header.Length)
     [Array]::Copy($bytes, 0, $combined, $header.Length, $bytes.Length)
     $sha1 = [System.Security.Cryptography.SHA1]::Create()
@@ -52,6 +53,23 @@ function Download-Verified([string]$Url, [string]$Name, [string]$ExpectedSha, [s
         }
     }
     return $dest
+}
+
+if ($SelfTest) {
+    $selfTestPath = Join-Path $env:TEMP ("PZ_GitBlobSelfTest_" + [guid]::NewGuid().ToString("N"))
+    try {
+        $sample = [System.Text.Encoding]::UTF8.GetBytes("hello" + [char]10)
+        [System.IO.File]::WriteAllBytes($selfTestPath, $sample)
+        $actual = Get-GitBlobSha1 $selfTestPath
+        $expected = "ce013625030ba8dba906f756967f9e9ca394464a"
+        if ($actual -ne $expected) { throw "Git blob SHA self-test failed: $actual" }
+        Write-Host "PASS: Git blob SHA-1 matches Git's known hello/LF object." -ForegroundColor Green
+    } finally {
+        if (Test-Path -LiteralPath $selfTestPath) {
+            Remove-Item -LiteralPath $selfTestPath -Force -ErrorAction SilentlyContinue
+        }
+    }
+    exit 0
 }
 
 if ($Rollback) {
@@ -93,15 +111,15 @@ $raw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$patchCommit"
 $plan = @(
     @{
         name = "ALifeModuleIdleLife.lua"
-        suffix = '\\42.20\\media\\lua\\server\\ProjectALife\\Behaviours\\ALifeModuleIdleLife.lua'
+        suffix = '\42.20\media\lua\server\ProjectALife\Behaviours\ALifeModuleIdleLife.lua'
         baselineSha = "edf560e9a00894ea16a19fdffcb45d75d256b8d9"
         patchSha = "cd02f8ee29590d1d1f895d66646a726c8a7c7ae9"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Behaviours/ALifeModuleIdleLife.lua"
-        markers = @("function Life.shelterProbeFor(actor, buildingId, building)", "intent = \"boarding_scan\"")
+        markers = @('function Life.shelterProbeFor(actor, buildingId, building)', 'intent = "boarding_scan"')
     },
     @{
         name = "ALifeBodyLoot.lua"
-        suffix = '\\42.20\\media\\lua\\server\\ProjectALife\\Loot\\ALifeBodyLoot.lua'
+        suffix = '\42.20\media\lua\server\ProjectALife\Loot\ALifeBodyLoot.lua'
         baselineSha = "d7c98a5420a68351260f7c3023d68ffdd637b732"
         patchSha = "a546b365cf96692eb0abd1e70a0b1e855fd96f60"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Loot/ALifeBodyLoot.lua"
@@ -109,7 +127,7 @@ $plan = @(
     },
     @{
         name = "ALifeOutpostDirector.lua"
-        suffix = '\\42.20\\media\\lua\\server\\ProjectALife\\Outposts\\ALifeOutpostDirector.lua'
+        suffix = '\42.20\media\lua\server\ProjectALife\Outposts\ALifeOutpostDirector.lua'
         baselineSha = "736b224cd2a4a65051af31e63dd9cdfc975973c8"
         patchSha = "24cf6a8e5ff3e417e0dd61030877ba0e44e1bd90"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua"
@@ -117,7 +135,7 @@ $plan = @(
     },
     @{
         name = "ALifeOutpostRegistry.lua"
-        suffix = '\\42.20\\media\\lua\\server\\ProjectALife\\Outposts\\ALifeOutpostRegistry.lua'
+        suffix = '\42.20\media\lua\server\ProjectALife\Outposts\ALifeOutpostRegistry.lua'
         baselineSha = "2af2765e8688870e8d58e73f65dba8378f715d40"
         patchSha = "5eac57c7c59bc64feabc9e0e40c70ce83964d953"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostRegistry.lua"
