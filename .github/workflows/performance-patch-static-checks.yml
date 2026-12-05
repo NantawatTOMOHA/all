@@ -51,6 +51,8 @@ jobs:
         run: lua5.1 tests/lua/test_alife_bodyloot_cooldown.lua
       - name: Run IdleLife shelter probe regression tests
         run: lua5.1 tests/lua/test_alife_idle_life_shelter_probe.lua
+      - name: Validate PowerShell installer and Git blob SHA
+        run: pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -SelfTest
   java-build:
     name: SmartZOptimizer Java 25 compile
     runs-on: ubuntu-latest
