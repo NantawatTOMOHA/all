@@ -147,8 +147,7 @@ $plan = @(
         patchSha = "5eac57c7c59bc64feabc9e0e40c70ce83964d953"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostRegistry.lua"
         markers = @("function Registry.proposalList()")
-    }
-,
+    },
     @{
         name = "ALifePartyHUD.lua"
         suffix = '\common\media\lua\client\ALifeNPCOverhaul\ALifePartyHUD.lua'
