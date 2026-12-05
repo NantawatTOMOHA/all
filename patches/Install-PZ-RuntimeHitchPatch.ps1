@@ -112,7 +112,7 @@ if ([string]::IsNullOrWhiteSpace($WorkshopRoot) -or -not (Test-Path -LiteralPath
     throw "Workshop folder not found. Pass -WorkshopRoot '...\steamapps\workshop\content\108600'."
 }
 
-$patchCommit = "3210c2f8382aae5392251379715b142585c29d1e"
+$patchCommit = "f2a91258d71bd87a4b62cbdb5e2ca575b29331cc"
 $partyHudCommit = "0ad2475e1104251df53b853b61dfb382cdcb122a"
 $raw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$patchCommit"
 $plan = @(
@@ -136,7 +136,7 @@ $plan = @(
         name = "ALifeOutpostDirector.lua"
         suffix = '\42.20\media\lua\server\ProjectALife\Outposts\ALifeOutpostDirector.lua'
         baselineSha = "736b224cd2a4a65051af31e63dd9cdfc975973c8"
-        patchSha = "24cf6a8e5ff3e417e0dd61030877ba0e44e1bd90"
+        patchSha = "c50519e0588fd9ee71644bbe5ab5b700984d5778"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua"
         markers = @("function Director.proposeOpen(hours, forced)", "Registry.proposalList()")
     },
