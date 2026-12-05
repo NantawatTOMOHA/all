@@ -52,7 +52,7 @@ function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
             stats.recordVisitsSaved = stats.legacyEquivalentRecordVisits - stats.registryRecordsVisited
             stats.legacyEquivalentResidentOfCalls = stats.legacyEquivalentRecordVisits + 2 * stats.sortComparisons
             stats.residentOfCallsSaved = stats.legacyEquivalentResidentOfCalls - stats.residentOfCalls
-            stats.recordVisitReductionPercent = stats.activeBases > 0
+            stats.recordVisitReductionPercent = stats.legacyEquivalentRecordVisits > 0
                 and (100 * stats.recordVisitsSaved / stats.legacyEquivalentRecordVisits) or 0
             return lists, stats
         end
