@@ -348,38 +348,47 @@ local function boardWindow(window, planks, character, shells)
     return ok
 end
 
-local function sentryOfGroup(actor)
+-- Build one lightweight group snapshot without Registry.list()'s deep copy of every
+-- actor. Idle-life shelter/camp transitions used to call list() twice: once to find
+-- the sentry and again to update the squad. With thousands of records this copied the
+-- entire registry multiple times in one decision. Actors.each exposes read-only records;
+-- copy only the matching group's identity/revision, then update those members separately.
+local function groupSnapshot(actor)
     local groupId = memoryOf(actor).groupId
-    local members = {}
-    for _, record in ipairs(Actors.list()) do
+    local records, members = {}, {}
+    Actors.each(function(record)
         local memory = type(record.memory) == "table" and record.memory or {}
         if record.uid == actor.uid or (groupId ~= nil and memory.groupId == groupId) then
-            members[#members + 1] = { uid = record.uid, groupIndex = memory.groupIndex, dead = record.lifecycle == "dead" }
+            members[#members + 1] = {
+                uid = record.uid,
+                groupIndex = memory.groupIndex,
+                dead = record.lifecycle == "dead",
+            }
+            if record.lifecycle ~= "dead" then
+                records[#records + 1] = { uid = record.uid, revision = record.revision }
+            end
         end
-    end
+    end)
     local awareness = Awareness or ProjectALife.Awareness
-    return awareness ~= nil and awareness.sentryOf(members) or nil
+    local sentry = awareness ~= nil and awareness.sentryOf(members) or nil
+    return records, sentry
 end
 
-local function shelterSquad(actor, anchor, buildingId)
-    local groupId = memoryOf(actor).groupId
-    local sentry = sentryOfGroup(actor)
+local function shelterSquad(actor, anchor, buildingId, records, sentry)
+    if type(records) ~= "table" then records, sentry = groupSnapshot(actor) end
+    local untilHours = memoryOf(actor).shelterUntilHours
     local count = 0
-    for _, record in ipairs(Actors.list()) do
-        local memory = type(record.memory) == "table" and record.memory or {}
-        local same = record.uid == actor.uid
-            or (groupId ~= nil and memory.groupId == groupId)
-        if same and record.lifecycle ~= "dead" then
-            Actors.update(record.uid, record.revision, function(fresh)
-                fresh.memory = fresh.memory or {}
-                fresh.memory.stance = "shelter"
-                fresh.memory.stanceAnchor = { x = anchor.x, y = anchor.y, z = anchor.z or 0 }
-                fresh.memory.stanceSentry = record.uid == sentry
-                fresh.memory.stanceAwareness = shareFor("houseNight", fresh.memory)
-                fresh.memory.shelterBuildingId = buildingId
-                fresh.memory.shelterManagedByLife = true
-                fresh.memory.shelterUntilHours = memoryOf(actor).shelterUntilHours
-            end)
+    for _, record in ipairs(records) do
+        if Actors.update(record.uid, record.revision, function(fresh)
+            fresh.memory = fresh.memory or {}
+            fresh.memory.stance = "shelter"
+            fresh.memory.stanceAnchor = { x = anchor.x, y = anchor.y, z = anchor.z or 0 }
+            fresh.memory.stanceSentry = record.uid == sentry
+            fresh.memory.stanceAwareness = shareFor("houseNight", fresh.memory)
+            fresh.memory.shelterBuildingId = buildingId
+            fresh.memory.shelterManagedByLife = true
+            fresh.memory.shelterUntilHours = untilHours
+        end) ~= nil then
             count = count + 1
         end
     end
@@ -406,48 +415,39 @@ local function campSpot(shell)
     return nil
 end
 
-local function campSquad(actor, anchor, key, camping)
-    local groupId = memoryOf(actor).groupId
-    local sentry = camping and sentryOfGroup(actor) or nil
-    local count = 0
-    for _, record in ipairs(Actors.list()) do
-        local memory = type(record.memory) == "table" and record.memory or {}
-        local same = record.uid == actor.uid
-            or (groupId ~= nil and memory.groupId == groupId)
-        if same and record.lifecycle ~= "dead" then
-            Actors.update(record.uid, record.revision, function(fresh)
-                fresh.memory = fresh.memory or {}
-                if camping then
-                    if fresh.memory.nightCamp ~= true then
-                        fresh.memory.nightCampRestore = { stance = fresh.memory.stance, stanceAnchor = fresh.memory.stanceAnchor,
-                            stanceAwareness = fresh.memory.stanceAwareness, stancePost = fresh.memory.stancePost,
-                            stancePhase = fresh.memory.stancePhase, stanceSentry = fresh.memory.stanceSentry }
-                    end
-                    fresh.memory.stance = "camp"
-                    fresh.memory.stanceAnchor = { x = anchor.x, y = anchor.y, z = anchor.z or 0 }
-                    fresh.memory.stanceSentry = record.uid == sentry
-                    fresh.memory.stanceAwareness = shareFor("asleep", fresh.memory)
-                    fresh.memory.nightCamp = true
-                    fresh.memory.nightCampKey = key
-                    fresh.memory.stancePost = nil
-                    fresh.memory.stancePhase = nil
-                else
-                    local old = fresh.memory.nightCampRestore or {}
-                    fresh.memory.stance = old.stance or ""
-                    fresh.memory.stanceAnchor = old.stanceAnchor
-                    fresh.memory.stanceAwareness = old.stanceAwareness
-                    fresh.memory.stanceSentry = old.stanceSentry
-                    fresh.memory.stancePhase = old.stancePhase
-                    fresh.memory.nightCamp = nil
-                    fresh.memory.nightCampKey = nil
-                    fresh.memory.stancePost = old.stancePost
-                    fresh.memory.nightCampRestore = nil
+local function campSquad(actor, anchor, key, camping, records, sentry)
+    if type(records) ~= "table" then records, sentry = groupSnapshot(actor) end
+    for _, record in ipairs(records) do
+        Actors.update(record.uid, record.revision, function(fresh)
+            fresh.memory = fresh.memory or {}
+            if camping then
+                if fresh.memory.nightCamp ~= true then
+                    fresh.memory.nightCampRestore = { stance = fresh.memory.stance, stanceAnchor = fresh.memory.stanceAnchor,
+                        stanceAwareness = fresh.memory.stanceAwareness, stancePost = fresh.memory.stancePost,
+                        stancePhase = fresh.memory.stancePhase, stanceSentry = fresh.memory.stanceSentry }
                 end
-            end)
-            count = count + 1
-        end
+                fresh.memory.stance = "camp"
+                fresh.memory.stanceAnchor = { x = anchor.x, y = anchor.y, z = anchor.z or 0 }
+                fresh.memory.stanceSentry = record.uid == sentry
+                fresh.memory.stanceAwareness = shareFor("asleep", fresh.memory)
+                fresh.memory.nightCamp = true
+                fresh.memory.nightCampKey = key
+                fresh.memory.stancePost = nil
+                fresh.memory.stancePhase = nil
+            else
+                local old = fresh.memory.nightCampRestore or {}
+                fresh.memory.stance = old.stance or ""
+                fresh.memory.stanceAnchor = old.stanceAnchor
+                fresh.memory.stanceAwareness = old.stanceAwareness
+                fresh.memory.stanceSentry = old.stanceSentry
+                fresh.memory.stancePhase = old.stancePhase
+                fresh.memory.nightCamp = nil
+                fresh.memory.nightCampKey = nil
+                fresh.memory.stancePost = old.stancePost
+                fresh.memory.nightCampRestore = nil
+            end
+        end)
     end
-    return count
 end
 
 function Life.makeCamp(actor, shell, context)
@@ -466,7 +466,8 @@ function Life.makeCamp(actor, shell, context)
         Life.metrics.refused = Life.metrics.refused + 1
         return nil
     end
-    campSquad(actor, spot, key, true)
+    local records, sentry = groupSnapshot(actor)
+    campSquad(actor, spot, key, true, records, sentry)
     Life.metrics.camps = (Life.metrics.camps or 0) + 1
     return { kind = "idle", intent = "make_camp", cooldownUntilMs = (tonumber(context and context.now) or nowMs()) + 200 }
 end
@@ -474,7 +475,8 @@ end
 function Life.breakCamp(actor)
     local memory = memoryOf(actor)
     local key = memory.nightCampKey
-    campSquad(actor, nil, nil, false)
+    local records = groupSnapshot(actor)
+    campSquad(actor, nil, nil, false, records)
     pcall(function()
         local fires = ProjectALife.Campfires
         if fires ~= nil and type(key) == "string" then fires.douse(key, actor) end
@@ -691,7 +693,8 @@ local function shelter(actor, shell, context, now)
         end
 
         pcall(Life.dressWindows, building, shell, memory.shelterFrom)
-        shelterSquad(actor, here, id)
+        local records, sentry = groupSnapshot(actor)
+        shelterSquad(actor, here, id, records, sentry)
         context.persistMemory(actor, "shelterPhase", nil)
         context.persistMemory(actor, "shelterPlan", nil)
         return nil
