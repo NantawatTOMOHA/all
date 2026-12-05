@@ -498,3 +498,14 @@ do
     Director.settings.maxSites, Director.settings.maxOutsideCity = originalMaxSites, originalMaxOutside
     Director.settings.maxCompounds, Director.settings.perFaction = originalMaxCompounds, originalPerFaction
 end
+
+
+-- The outpost scan budget must remain enforceable without getTimestampMs.
+do
+    local savedTimestamp = getTimestampMs
+    getTimestampMs = nil
+    local stamp = Director.stamp()
+    assert(type(stamp) == "number" and stamp > 0,
+        "Director.stamp must use a high-resolution fallback instead of returning zero")
+    getTimestampMs = savedTimestamp
+end
