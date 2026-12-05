@@ -175,6 +175,4 @@ assert(adoptSource:find("if not usedFallback and parity and activeBases > 0 then
 assert(adoptSource:find("parity, mismatch = false", 1, true),
     "the A/B benchmark must reject timing results when ordered membership differs")
 
-assert(testSourceIdentityGuard == nil or true)
-
 print("Residents registry traversal and production integration regression passed")
