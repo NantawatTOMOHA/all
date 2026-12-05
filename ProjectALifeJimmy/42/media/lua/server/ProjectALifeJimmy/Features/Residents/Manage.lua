@@ -56,7 +56,6 @@
 require "ProjectALifeJimmy/Core"
 require "ProjectALifeJimmy/Features/BaseAreas/Store"
 require "ProjectALifeJimmy/Features/Residents/Residents"
-require "ProjectALifeJimmy/Features/Residents/ResidentLists"
 require "ProjectALifeJimmy/Services/Armory"
 require "ProjectALifeJimmy/Services/Gifts"
 require "ProjectALifeJimmy/Services/GiftWorth"
@@ -68,7 +67,6 @@ local J = ProjectALifeJimmy
 local R = J.Residents
 local A, Gifts, K, W = J.ArmoryService, J.GiftsService, J.StoreKinds, J.GiftWorth
 local RR, Ro = J.RosterRules, R.roster
-local ResidentLists = J.ResidentLists
 
 local M = { trainDays = 5, teacherDays = 3, trainCost = 3, roundsPerGun = 15, pileMax = 50,
     jobs = {
@@ -109,16 +107,6 @@ end
 
 local function B() return J.BaseAreas end
 local function actors() return ProjectALife and ProjectALife.ActorRegistry end
-
--- A UID-only snapshot cannot prove that no new Resident joined this base.
--- currentByBase therefore returns nil and callers use the legacy full traversal.
-local function currentResidents(base, snapshot)
-    return ResidentLists and ResidentLists.currentByBase(base.id, snapshot, actors(), R.residentOf) or nil
-end
-
-local function currentAtHome(base, snapshot)
-    return ResidentLists and ResidentLists.currentAtHome(base.id, snapshot, actors(), R.residentOf, R.companionAway) or nil
-end
 
 -- A store tile of kind that holds things of it: not one also marked a kind held alone on its container (a Food store tile
 -- that is the drop box or compost bin takes nothing of its own: Farmer.lua usableStore, the same rule).
@@ -887,10 +875,7 @@ function M.tickWeapons(base, site)
         end
     end
     local reg = actors()
-    -- Keep the ordered resident identities for the immediately following top-up pass.
-    -- Records themselves are deliberately re-read there: Registry.update replaces record tables.
-    local residentSnapshot = R.residents(base.id)
-    for _, r in ipairs(residentSnapshot) do
+    for _, r in ipairs(R.residents(base.id)) do
         local record = reg.read(r.uid)
         -- Off screen only (dormant): A-Life saves an on-screen NPC's weapons as it despawns, and puts back what it saved
         -- while one spawns (Armory.giveWeapon).
@@ -922,7 +907,7 @@ function M.tickWeapons(base, site)
         base.stock, base.stockSig = stock, sig
         B().transmit()
     end
-    return stock, residentSnapshot
+    return stock
 end
 
 -- ---------------------------------------------------------------- fetching weapons
@@ -1156,82 +1141,71 @@ local function inBase(record, base)
 end
 
 -- Every resident at home who's low. Returns how many were topped up.
-function M.tickTopUp(base, site, hours, residentSnapshot)
+function M.tickTopUp(base, site, hours)
     hours = tonumber(hours) or J.worldHours()
     if not hasStore(base, "ammo") and not hasStore(base, "weapons") then return 0 end
     local reg = actors()
     if reg == nil then return 0 end
     local done = 0
     local containers
-    -- The UID snapshot cannot detect newly adopted Residents. Until ActorRegistry has a
-    -- global membership revision, currentAtHome deliberately returns nil and R.atHome
-    -- performs the authoritative full traversal.
-    local residents = type(residentSnapshot) == "table" and currentAtHome(base, residentSnapshot) or nil
-    if residents == nil then residents = R.atHome(base.id) end
-    for _, residentRef in ipairs(residents) do
-        -- Preserve the legacy Registry.read(uid): R.atHome returns traversal records,
-        -- while Registry.update may replace their tables before this management pass.
-        local record = reg.read(residentRef.uid)
-        if record ~= nil then
-            local r = record
-            local m = type(record.memory) == "table" and record.memory or nil
-            local last = M.toppedAt[r.uid]
-            if m and m.jimmyMission == nil and not R.companionAway(record)
-                    and m.jimmyAlert == nil and m.jimmyDisarmed ~= true
-                    and (last == nil or hours - last >= M.topUp.everyHours or hours < last) and inBase(record, base) then
-                local shell, gun, relayed
-                if record.lifecycle == "dormant" then gun = savedGun(record)
-                elseif record.lifecycle == "active" and runsHere(r.uid) then
-                    shell = shellOf(r.uid)
-                    gun = shell and liveGun(record, shell) or nil
-                elseif record.lifecycle == "active" and M.mpServer() then
-                    local copy = shellOf(r.uid)
-                    gun = copy and liveGun(record, copy) or savedGun(record)
-                    relayed = true
+    for _, r in ipairs(R.atHome(base.id)) do
+        local record = reg.read(r.uid)
+        local m = record and type(record.memory) == "table" and record.memory or nil
+        local last = M.toppedAt[r.uid]
+        if m and m.jimmyMission == nil and m.jimmyAlert == nil and m.jimmyDisarmed ~= true
+                and (last == nil or hours - last >= M.topUp.everyHours or hours < last) and inBase(record, base) then
+            local shell, gun, relayed
+            if record.lifecycle == "dormant" then gun = savedGun(record)
+            elseif record.lifecycle == "active" and runsHere(r.uid) then
+                shell = shellOf(r.uid)
+                gun = shell and liveGun(record, shell) or nil
+            elseif record.lifecycle == "active" and M.mpServer() then
+                local copy = shellOf(r.uid)
+                gun = copy and liveGun(record, copy) or savedGun(record)
+                relayed = true
+            end
+            local have = gun and gun.loaded + gun.reserve or nil
+            local fill = gun and M.fillTo(gun.type, gun.item) or 0
+            local low = gun ~= nil and have < fill and have < math.max(M.topUp.below, math.ceil(fill / 2))
+            if low and not gun.inf and W.ammoOf(gun.type) ~= nil and (have == 0 or not fighting(record)) then
+                if containers == nil then
+                    containers = M.kindContainers(base, "weapons", true) or {}
+                    containers.ammo = M.kindContainers(base, "ammo", true)
                 end
-                local have = gun and gun.loaded + gun.reserve or nil
-                local fill = gun and M.fillTo(gun.type, gun.item) or 0
-                local low = gun ~= nil and have < fill and have < math.max(M.topUp.below, math.ceil(fill / 2))
-                if low and not gun.inf and W.ammoOf(gun.type) ~= nil and (have == 0 or not fighting(record)) then
-                    if containers == nil then
-                        containers = M.kindContainers(base, "weapons", true) or {}
-                        containers.ammo = M.kindContainers(base, "ammo", true)
-                    end
-                    M.toppedAt[r.uid] = hours
-                    local want = fill - have
-                    local got = roundsFor(site, containers, want, gun.type)
-                    if got > 0 then
-                        local ok = false
-                        if relayed then
-                            ok = update(record, function(mem) A.pendRounds(mem, gun.slot, got) end)
-                        elseif shell ~= nil then
-                            local weapons = ProjectALife and ProjectALife.Weapons
-                            ok = weapons ~= nil and type(weapons.addReserve) == "function" and pcall(weapons.addReserve, shell, gun.slot, got)
-                            if ok then reselect(shell, gun) end
-                        else
-                            local credited = false
-                            ok = update(record, function(mem)
-                                local state = type(mem.shellState) == "table" and mem.shellState or nil
-                                if gun.ours then
-                                    if type(mem.jimmyWeapon) == "table" and mem.jimmyWeapon.fullType == gun.type then
-                                        mem.jimmyWeapon.rounds = (tonumber(mem.jimmyWeapon.rounds) or 0) + got
-                                        credited = true
-                                    end
-                                elseif state ~= nil then
-                                    state.reserve = type(state.reserve) == "table" and state.reserve or {}
-                                    state.reserve[gun.slot] = (tonumber(state.reserve[gun.slot]) or 0) + got
+                M.toppedAt[r.uid] = hours
+                local want = fill - have
+                local got = roundsFor(site, containers, want, gun.type)
+                if got > 0 then
+                    local ok = false
+                    if relayed then
+                        ok = update(record, function(mem) A.pendRounds(mem, gun.slot, got) end)
+                    elseif shell ~= nil then
+                        local weapons = ProjectALife and ProjectALife.Weapons
+                        ok = weapons ~= nil and type(weapons.addReserve) == "function" and pcall(weapons.addReserve, shell, gun.slot, got)
+                        if ok then reselect(shell, gun) end
+                    else
+                        local credited = false
+                        ok = update(record, function(mem)
+                            local state = type(mem.shellState) == "table" and mem.shellState or nil
+                            if gun.ours then
+                                if type(mem.jimmyWeapon) == "table" and mem.jimmyWeapon.fullType == gun.type then
+                                    mem.jimmyWeapon.rounds = (tonumber(mem.jimmyWeapon.rounds) or 0) + got
                                     credited = true
                                 end
-                            end) and credited
-                        end
-                        if ok then
-                            done = done + 1
-                            M.metrics.toppedUp, M.metrics.toppedRounds = M.metrics.toppedUp + 1, M.metrics.toppedRounds + got
-                            J.log(string.format("residents: %s topped up %d rounds for their %s (had %d) from the stores at %s",
-                                tostring(r.uid), got, tostring(gun.type), have, tostring(base.id)))
-                        else
-                            A.of(site.id).ammo = A.of(site.id).ammo + got   -- (the record moved on: the rounds wait in the armory)
-                        end
+                            elseif state ~= nil then
+                                state.reserve = type(state.reserve) == "table" and state.reserve or {}
+                                state.reserve[gun.slot] = (tonumber(state.reserve[gun.slot]) or 0) + got
+                                credited = true
+                            end
+                        end) and credited
+                    end
+                    if ok then
+                        done = done + 1
+                        M.metrics.toppedUp, M.metrics.toppedRounds = M.metrics.toppedUp + 1, M.metrics.toppedRounds + got
+                        J.log(string.format("residents: %s topped up %d rounds for their %s (had %d) from the stores at %s",
+                            tostring(r.uid), got, tostring(gun.type), have, tostring(base.id)))
+                    else
+                        A.of(site.id).ammo = A.of(site.id).ammo + got   -- (the record moved on: the rounds wait in the armory)
                     end
                 end
             end
@@ -2249,20 +2223,16 @@ end
 -- Work done while at home. Returns how many items were made.
 -- Tools (Tools.lua): queued returns go in, and a tool goes back from whoever isn't working its job now. After the work:
 -- the hours a tick pays are those since the last one, so the shift that just ended is paid with the tool still in hand.
-local function settleTools(base, residentSnapshot)
+local function settleTools(base)
     local T = R.tools
     if T == nil then return end
     T.drain(base)
-    -- No global membership revision is available, so currentResidents returns nil and
-    -- R.residents remains the authoritative membership/order source.
-    local residents = type(residentSnapshot) == "table" and currentResidents(base, residentSnapshot) or nil
-    if residents == nil then residents = R.residents(base.id) end
-    for _, record in ipairs(residents) do M.toolsHome(base, record) end
+    for _, record in ipairs(R.residents(base.id)) do M.toolsHome(base, record) end
 end
 
 function M.tickJobs(base, hours)
-    local made, residentSnapshot = M.workJobs(base, hours)
-    settleTools(base, residentSnapshot)
+    local made = M.workJobs(base, hours)
+    settleTools(base)
     if R.farmer ~= nil then R.farmer.flush(base, nil, hours) end   -- (kept crops into the Food store once it can take them)
     return made
 end
@@ -2273,21 +2243,19 @@ function M.workJobs(base, hours)
     for _, v in pairs(ok) do if v == true then any = true end end
     if not any then
         -- (no job can run here: nothing made, but a woodcutter's panel still says it's the woodlot; written once)
-        local residentSnapshot = R.residents(base.id)
-        for _, record in ipairs(residentSnapshot) do
+        for _, record in ipairs(R.residents(base.id)) do
             local resident = R.residentOf(record)
             local why = resident ~= nil and resident.job ~= nil and ok[resident.job] or nil
             if why ~= nil and why ~= true and not Ro.on(base) and (type(resident.jobWhy) ~= "table" or resident.jobWhy[resident.job] ~= why) then
                 update(record, function(m) m.jimmyResident.jobWhy = { [resident.job] = why } end)
             end
         end
-        return 0, residentSnapshot
+        return 0
     end
     local containers = M.materialContainers(base)
     local pile, made = pileOf(base), 0
     local sched = Ro.on(base)
-    local residentSnapshot = R.residents(base.id)
-    for _, record in ipairs(residentSnapshot) do
+    for _, record in ipairs(R.residents(base.id)) do
         local resident = not R.companionAway(record) and R.residentOf(record) or nil   -- (with a player as A-Life's companion: no work)
         local job = resident and not sched and M.jobs[resident.job] or nil
         if sched and resident ~= nil then
@@ -2323,7 +2291,7 @@ function M.workJobs(base, hours)
         M.metrics.made = M.metrics.made + made
         base.jobNews = J.t("IGUI_ALJ_Jobs_WorkersMade", made)
     end
-    return made, residentSnapshot
+    return made
 end
 
 -- ---------------------------------------------------------------- tick
@@ -2335,9 +2303,9 @@ function M.tick(hours, onlyBase)
             M.tickTraining(base, hours)
             local okJobs, errJobs = pcall(M.tickJobs, base, hours)
             if not okJobs then J.log("residents jobs failed at " .. tostring(base.id) .. ": " .. tostring(errJobs)) end
-            local ok, stock, residentSnapshot = pcall(M.tickWeapons, base, site)
-            if not ok then J.log("residents weapons failed at " .. tostring(base.id) .. ": " .. tostring(stock)) end
-            local okTop, errTop = pcall(M.tickTopUp, base, site, hours, ok and residentSnapshot or nil)
+            local ok, err = pcall(M.tickWeapons, base, site)
+            if not ok then J.log("residents weapons failed at " .. tostring(base.id) .. ": " .. tostring(err)) end
+            local okTop, errTop = pcall(M.tickTopUp, base, site, hours)
             if not okTop then J.log("residents top-up failed at " .. tostring(base.id) .. ": " .. tostring(errTop)) end
         end
     end

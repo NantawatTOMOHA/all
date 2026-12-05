@@ -153,107 +153,14 @@ for baseId, oldList in pairs(expected) do
 end
 
 
+-- Integration guard: A.tick must use the shared one-pass builder and expose its runtime counters.
+local adoptFile = assert(io.open(
+    "ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Adopt.lua", "r"))
+local adoptSource = adoptFile:read("*a")
+adoptFile:close()
+assert(adoptSource:find("ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents)", 1, true),
+    "A.tick must build all base lists through the shared one-pass registry traversal")
+assert(adoptSource:find("A.lastResidentListStats = listStats", 1, true),
+    "A.tick must expose the latest real-runtime traversal counters")
 
--- Management-pass reuse is intentionally disabled until ActorRegistry exposes a
--- global membership revision. A UID-only read cannot detect newly adopted residents.
-ProjectALife.ActorRegistry = registry
-local snapshot = legacyResidents("base-a")
-assert(#snapshot == 3, "the management snapshot should contain the three living base-a residents")
-
-local eachCalls, readCalls = 0, 0
-local currentRegistry = {
-    each = function(callback)
-        eachCalls = eachCalls + 1
-        for _, record in ipairs(records) do callback(record) end
-    end,
-    read = function(uid)
-        readCalls = readCalls + 1
-        for _, record in ipairs(records) do
-            if record.uid == uid then return record end
-        end
-        return nil
-    end,
-}
-assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
-    "UID snapshots must never be reused without a global membership revision")
-assert(ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
-    function(record) return record.memory.companion == true end) == nil,
-    "at-home reuse must also fall back when current membership cannot be proven")
-assert(eachCalls == 0 and readCalls == 0,
-    "the disabled reuse path must not pretend UID reads validate complete membership")
-
-local function assertSameOrderedMembers(actual, expected, message)
-    assert(#actual == #expected, message .. ": count differs")
-    for i, record in ipairs(expected) do
-        assert(actual[i].uid == record.uid, message .. ": order/membership differs at " .. i)
-    end
-end
-
--- Case 1: add a new Resident while every original Resident remains present.
-local added = {
-    uid = "a-new", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 3 } },
-}
-records[#records + 1] = added
-local addedCurrent = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
-assert(addedCurrent == nil,
-    "adding a Resident while all snapshot UIDs remain must invalidate snapshot reuse")
-local addedFallback = legacyResidents("base-a")
-assert(#addedFallback == 4, "the legacy fallback must discover the newly added Resident")
-assert(addedFallback[4].uid == "a-new",
-    "the legacy fallback result must contain the Resident absent from the old snapshot")
-assert(eachCalls == 0 and readCalls == 0,
-    "membership validation must not be simulated with incomplete direct UID reads")
-records[#records] = nil
-
--- Case 2: remove one old Resident and add another, keeping the count unchanged.
--- A length-only check would incorrectly accept this membership replacement.
-local replacementRecords = {}
-for _, record in ipairs(records) do
-    if record.uid ~= "a-2" then replacementRecords[#replacementRecords + 1] = record end
-end
-records = replacementRecords
-records[#records + 1] = {
-    uid = "a-replacement", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 2 } },
-}
-assert(#legacyResidents("base-a") == #snapshot,
-    "the add-one/remove-one fixture must preserve the original resident count")
-assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
-    "equal-count membership replacement must invalidate snapshot reuse")
-local equalCountFallback = legacyResidents("base-a")
-assert(#equalCountFallback == #snapshot,
-    "the legacy fallback must preserve the equal resident count")
-local foundReplacement, foundRemoved = false, false
-for _, record in ipairs(equalCountFallback) do
-    if record.uid == "a-replacement" then foundReplacement = true end
-    if record.uid == "a-2" then foundRemoved = true end
-end
-assert(foundReplacement and not foundRemoved,
-    "the equal-count fallback must include the new UID and exclude the removed UID")
-
--- The production fallback is a fresh full traversal, not a cached or count-based guess.
-local beforeFallbackScans = scans
-ProjectALife.ActorRegistry = registry
-local finalFallback = legacyResidents("base-a")
-assert(scans == beforeFallbackScans + 1,
-    "R.residents fallback must perform a new complete ActorRegistry traversal")
-assertSameOrderedMembers(finalFallback, equalCountFallback,
-    "fresh legacy fallback must match the current registry membership and order")
-
--- Integration guards: both management phases must share the same ordered list.
-local manageFile = assert(io.open(
-    "ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Manage.lua", "r"))
-local manageSource = manageFile:read("*a")
-manageFile:close()
-assert(manageSource:find("local made, residentSnapshot = M.workJobs(base, hours)", 1, true)
-        and manageSource:find("settleTools(base, residentSnapshot)", 1, true),
-    "workJobs and settleTools must share the snapshot returned by workJobs")
-assert(manageSource:find("ResidentLists.currentAtHome(base.id, snapshot", 1, true),
-    "top-up must request current at-home membership before falling back")
-assert(manageSource:find("local record = reg.read(residentRef.uid)", 1, true),
-    "top-up must preserve the legacy Registry.read(uid) after obtaining at-home resident references")
-assert(manageSource:find("if record ~= nil then", 1, true),
-    "top-up must safely skip a resident whose UID no longer resolves")
-
-print("Residents registry traversal and management fallback regression passed")
+print("Residents registry traversal and production integration regression passed")

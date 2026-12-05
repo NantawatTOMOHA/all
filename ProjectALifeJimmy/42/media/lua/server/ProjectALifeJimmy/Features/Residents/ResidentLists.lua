@@ -69,31 +69,4 @@ function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
     return lists, stats
 end
 
--- A UID snapshot cannot prove current base membership: Registry.read(uid) can only
--- find identities already in the snapshot. It cannot discover a newly adopted Resident,
--- including an add-one/remove-one change that leaves the count unchanged.
---
--- The available ActorRegistry API has per-record revisions, but no verified global
--- membership revision. Do not reuse this snapshot until the registry exposes one.
--- Returning nil deliberately routes callers through R.residents(baseId), preserving
--- the legacy full traversal and its current membership/order semantics.
-function ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
-    return nil
-end
-
--- Match R.atHome(baseId): apply current mission and companion-away checks to current records.
-function ResidentLists.currentAtHome(baseId, snapshot, registry, residentOf, companionAway)
-    if type(companionAway) ~= "function" then return nil end
-    local residents = ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
-    if residents == nil then return nil end
-    local home = {}
-    for _, record in ipairs(residents) do
-        local memory = type(record.memory) == "table" and record.memory or nil
-        if memory ~= nil and memory.jimmyMission == nil and not companionAway(record) then
-            home[#home + 1] = record
-        end
-    end
-    return home
-end
-
 return ResidentLists
