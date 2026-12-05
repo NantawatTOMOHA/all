@@ -4171,7 +4171,10 @@ function Director.enforceDisposition(site)
 end
 
 function Director.stamp()
-    return type(getTimestampMs) == "function" and getTimestampMs() or 0
+    if type(getTimestampMs) == "function" then return getTimestampMs() end
+    -- os.time() is only second-resolution; returning zero disables scanRun's
+    -- millisecond budget and can turn a resumable map scan into a frame hitch.
+    return math.floor(os.clock() * 1000)
 end
 
 function Director.noteSlow(key, started, suffix)
