@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - perf/b42-22-2-active-chase-lod-audit-2026-12-02
+      - patch/outpost-proposal-registry-snapshot-2026-12-05
   pull_request:
     branches: [main]
   workflow_dispatch:
