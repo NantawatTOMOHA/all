@@ -112,7 +112,7 @@ if ([string]::IsNullOrWhiteSpace($WorkshopRoot) -or -not (Test-Path -LiteralPath
     throw "Workshop folder not found. Pass -WorkshopRoot '...\steamapps\workshop\content\108600'."
 }
 
-$patchCommit = "f2a91258d71bd87a4b62cbdb5e2ca575b29331cc"
+$patchCommit = "021c89e7f79a36b94b439f7430b72607c693278a"
 $partyHudCommit = "0ad2475e1104251df53b853b61dfb382cdcb122a"
 $raw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$patchCommit"
 $plan = @(
@@ -147,6 +147,14 @@ $plan = @(
         patchSha = "5eac57c7c59bc64feabc9e0e40c70ce83964d953"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostRegistry.lua"
         markers = @("function Registry.proposalList()")
+    },
+    @{
+        name = "ALifePerception.lua"
+        suffix = '\42.20\media\lua\server\ProjectALife\Senses\ALifePerception.lua'
+        baselineSha = "c95bcfaf7dd0df43c3832ec9abccf2ea9877e9dd"
+        patchSha = "5517365ee3a695a9b902acf8acf7ba24d6ae4209"
+        path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua"
+        markers = @("function Perception.shortlistZombieRows(", "local function cellNearerFirst", "Perception.cellSize = 8")
     },
     @{
         name = "ALifePartyHUD.lua"
