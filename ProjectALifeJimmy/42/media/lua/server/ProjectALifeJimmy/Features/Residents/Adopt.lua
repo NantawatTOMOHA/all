@@ -619,49 +619,69 @@ function A.benchmarkResidentListBuild(rounds)
         return ResidentLists.byBase(bases, registry, R.residentOf, R.residents)
     end
 
-    for i = 1, rounds do
-        local legacy, optimized, stats
-        if i % 2 == 1 then
-            local started = J.nowMs()
-            legacy = legacyBuild()
-            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
-
-            started = J.nowMs()
-            optimized, stats = onePassBuild()
-            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
-        else
-            local started = J.nowMs()
-            optimized, stats = onePassBuild()
-            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
-
-            started = J.nowMs()
-            legacy = legacyBuild()
-            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
-        end
-        measuredRounds = measuredRounds + 1
-        usedFallback = usedFallback or stats.usedFallback == true
-        sharedPassVisitsTotal = sharedPassVisitsTotal + (tonumber(stats.registryRecordsVisited) or 0)
-        fallbackCallsTotal = fallbackCallsTotal + (tonumber(stats.fallbackCalls) or 0)
-
+    local function sameLists(legacy, optimized)
         for _, base in pairs(bases) do
             if type(base) == "table" and base.siteId ~= nil then
                 local oldList, newList = legacy[base.id] or {}, optimized[base.id] or {}
                 if #oldList ~= #newList then
-                    parity, mismatch = false, "count differs for base " .. tostring(base.id)
-                    break
+                    return false, "count differs for base " .. tostring(base.id)
                 end
                 for index, oldRecord in ipairs(oldList) do
                     if oldRecord ~= newList[index] then
-                        parity = false
-                        mismatch = "membership/order differs for base " .. tostring(base.id) .. " at index " .. tostring(index)
-                        break
+                        return false, "membership/order differs for base " .. tostring(base.id)
+                            .. " at index " .. tostring(index)
                     end
                 end
-                if not parity then break end
             end
         end
-        if not parity then break end
+        return true, nil
     end
+
+    -- Check exact parity outside the timed section. Timing each individual build with
+    -- getTimestampMs() quantizes short runs to whole milliseconds, so time batches instead.
+    local legacyReference = legacyBuild()
+    local optimizedReference, referenceStats = onePassBuild()
+    parity, mismatch = sameLists(legacyReference, optimizedReference)
+    usedFallback = referenceStats.usedFallback == true
+
+    local completedRounds = 0
+    local batchSize = 25
+    local batchNumber = 0
+    while parity and completedRounds < rounds do
+        local thisBatch = math.min(batchSize, rounds - completedRounds)
+        local function runLegacyBatch()
+            for _ = 1, thisBatch do legacyBuild() end
+        end
+        local function runOnePassBatch()
+            for _ = 1, thisBatch do
+                local _, stats = onePassBuild()
+                usedFallback = usedFallback or stats.usedFallback == true
+                sharedPassVisitsTotal = sharedPassVisitsTotal + (tonumber(stats.registryRecordsVisited) or 0)
+                fallbackCallsTotal = fallbackCallsTotal + (tonumber(stats.fallbackCalls) or 0)
+            end
+        end
+
+        -- Alternate batch order to reduce systematic warm-up/order bias.
+        local started
+        if batchNumber % 2 == 0 then
+            started = J.nowMs()
+            runLegacyBatch()
+            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
+            started = J.nowMs()
+            runOnePassBatch()
+            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
+        else
+            started = J.nowMs()
+            runOnePassBatch()
+            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
+            started = J.nowMs()
+            runLegacyBatch()
+            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
+        end
+        completedRounds = completedRounds + thisBatch
+        batchNumber = batchNumber + 1
+    end
+    measuredRounds = completedRounds
 
     local result = {
         activeBases = activeBases,
