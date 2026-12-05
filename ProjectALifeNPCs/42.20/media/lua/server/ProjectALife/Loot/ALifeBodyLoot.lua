@@ -450,6 +450,10 @@ function Loot.step(actor, shell, context, now)
     if type(actor) ~= "table" or type(actor.uid) ~= "string" or shell == nil or type(context) ~= "table" then return nil end
     if type(context.startMovement) ~= "function" or type(context.setActivity) ~= "function" then return nil end
     local state = Loot.states[actor.uid]
+    -- An idle actor has no body-loot action to interrupt. Respect the existing
+    -- scan cooldown before running the speech/fear checks; these include a local
+    -- zombie-crowd scan. Active looting still checks threats on every decision.
+    if state == nil and now < (Loot.nextAt[actor.uid] or 0) then return nil end
     if context.threat ~= nil or Loot.busy(shell, actor, now) or Loot.hostiles(actor, shell, now) then
         if state ~= nil then
             Loot.metrics.aborted = Loot.metrics.aborted + 1
@@ -458,7 +462,6 @@ function Loot.step(actor, shell, context, now)
         return nil
     end
     if state == nil then
-        if now < (Loot.nextAt[actor.uid] or 0) then return nil end
         local scale = 1
         local evolution = ProjectALife.Evolution
         if evolution ~= nil and type(evolution.scavScale) == "function" then scale = evolution.scavScale(actor) or 1 end

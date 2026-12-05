@@ -209,6 +209,33 @@ function Registry.list()
     return result
 end
 
+-- Proposal checks only need scalar identity, status, faction and position fields.
+-- Avoid recursively cloning each site's nested bounds/garrison/squad metadata.
+function Registry.proposalList()
+    local state = storage()
+    if state == nil then return {} end
+    local result = {}
+    for _, id in ipairs(state.order) do
+        local site = state.sites[id]
+        if site ~= nil then
+            result[#result + 1] = {
+                id = site.id,
+                state = site.state,
+                presetId = site.presetId,
+                factionId = site.factionId,
+                x = site.x,
+                y = site.y,
+                bounds = type(site.bounds) == "table" and {
+                    x1 = site.bounds.x1, y1 = site.bounds.y1,
+                    x2 = site.bounds.x2, y2 = site.bounds.y2,
+                    z = site.bounds.z,
+                } or nil,
+            }
+        end
+    end
+    return result
+end
+
 function Registry.update(id, expectedRevision, mutation)
     local state = storage()
     if state == nil then return nil, "mod_data_unavailable" end

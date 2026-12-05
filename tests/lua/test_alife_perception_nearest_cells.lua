@@ -1,0 +1,109 @@
+local originalRequire = require
+require = function() return true end
+ProjectALife = {}
+
+local ok, Perception = pcall(dofile,
+    "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua")
+require = originalRequire
+if not ok then error(Perception) end
+Perception = ProjectALife.Perception or Perception
+
+assert(type(Perception.cellOrder) == "function", "production cellOrder must load")
+assert(type(Perception.shortlistZombieRows) == "function",
+    "production exact nearest shortlist helper must load")
+
+Perception.cellSize = 8
+Perception.cellLimit = 10000000
+
+-- A dense 3,000-zombie disk: all bodies are inside the NPC awareness radius,
+-- but the nearest 48 occupy only a small fraction of the indexed cells.
+local snapshot = { bodies = {} }
+for index = 1, 3000 do
+    local angle = index * 2.399963229728653
+    local radius = 60 * math.sqrt(index / 3000)
+    snapshot.bodies[index] = {
+        body = { id = index },
+        x = math.cos(angle) * radius,
+        y = math.sin(angle) * radius,
+        z = 0,
+    }
+end
+
+assert(Perception.buildCells(snapshot) ~= nil, "dense snapshot must build its spatial cells")
+local shortlist, count, stats = Perception.shortlistZombieRows(
+    snapshot, 0, 0, 0, 64, 48, { shortlist = {} }, nil, false, true)
+
+-- Brute-force oracle: exact nearest 48, with snapshot order as a stable tie-break.
+local reference = {}
+for index, sampled in ipairs(snapshot.bodies) do
+    local distance = sampled.x * sampled.x + sampled.y * sampled.y + sampled.z * sampled.z
+    if distance <= 64 * 64 then
+        reference[#reference + 1] = { index = index, flat = distance }
+    end
+end
+table.sort(reference, function(a, b)
+    if a.flat ~= b.flat then return a.flat < b.flat end
+    return a.index < b.index
+end)
+
+assert(count == 48 and #reference >= 48, "dense scan must retain exactly 48 nearest candidates")
+for slot = 1, 48 do
+    if shortlist[slot].index ~= reference[slot].index then
+        print("nearest mismatch slot=" .. tostring(slot)
+            .. " got=" .. tostring(shortlist[slot].index)
+            .. " expected=" .. tostring(reference[slot].index)
+            .. " gotDistance=" .. tostring(shortlist[slot].flat)
+            .. " expectedDistance=" .. tostring(reference[slot].flat)
+            .. " visited=" .. tostring(stats.visited)
+            .. " cells=" .. tostring(stats.cellsVisited))
+        for show = 1, 10 do
+            print("candidate " .. tostring(show)
+                .. " got=" .. tostring(shortlist[show].index) .. "/" .. tostring(shortlist[show].flat)
+                .. " expected=" .. tostring(reference[show].index) .. "/" .. tostring(reference[show].flat))
+        end
+    end
+    assert(shortlist[slot].index == reference[slot].index,
+        "cell pruning changed exact nearest-candidate order at slot " .. tostring(slot))
+    assert(shortlist[slot].flat == reference[slot].flat,
+        "cell pruning changed candidate distance at slot " .. tostring(slot))
+end
+assert(stats.indexed == true, "dense horde must use the spatial index")
+assert(stats.earlyStop == true, "nearest-cell scan must stop once remaining cells cannot beat candidate 48")
+assert(stats.visited < 1000,
+    "dense 3,000-zombie query should inspect fewer than 1,000 bodies; visited=" .. tostring(stats.visited))
+local allCells = Perception.cellOrder(snapshot, 0, 0, 0, 64)
+assert(stats.cellsVisited < #allCells,
+    "query must stop before visiting every in-range cell")
+
+-- Invalid spatial coordinates retain the exact full-scan fallback.
+local fallbackSnapshot = { bodies = snapshot.bodies, cellsOff = true }
+local fallback, fallbackCount, fallbackStats = Perception.shortlistZombieRows(
+    fallbackSnapshot, 0, 0, 0, 64, 48, { shortlist = {} }, nil, false, true)
+assert(fallbackCount == 48 and fallbackStats.indexed == false,
+    "invalid cell index must safely fall back to the complete snapshot")
+assert(fallbackStats.visited == 3000,
+    "fallback must account for every body instead of silently dropping threats")
+for slot = 1, 48 do
+    assert(fallback[slot].index == reference[slot].index,
+        "fallback must preserve exact nearest-candidate order")
+end
+
+-- Equal-distance candidates in different cells must use the original snapshot
+-- index as a deterministic tie-break even when the farther cell is visited first.
+local tieSnapshot = { bodies = {} }
+tieSnapshot.bodies[1] = { body = { id = 1 }, x = 1, y = 0, z = 0 }
+tieSnapshot.bodies[2] = { body = { id = 2 }, x = -1, y = 0, z = 0 }
+for index = 3, 402 do
+    tieSnapshot.bodies[index] = {
+        body = { id = index }, x = 1000 + index, y = 1000, z = 0,
+    }
+end
+assert(Perception.buildCells(tieSnapshot) ~= nil, "tie fixture must build cells")
+local tied, tiedCount, tieStats = Perception.shortlistZombieRows(
+    tieSnapshot, 0, 0, 0, 2, 1, { shortlist = {} }, nil, false, true)
+assert(tieStats.indexed == true and tiedCount == 1 and tied[1].index == 1,
+    "equal-distance nearest candidate must preserve the earlier snapshot index")
+
+print("ALifePerception exact nearest-cell regression passed; dense visited="
+    .. tostring(stats.visited) .. "/" .. tostring(stats.total)
+    .. " (" .. tostring(math.floor((1 - stats.visited / stats.total) * 100 + 0.5)) .. "% fewer body visits)")

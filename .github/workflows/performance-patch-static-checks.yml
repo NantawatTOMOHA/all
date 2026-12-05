@@ -1,9 +1,11 @@
 name: Performance Patch Static Checks
+run-name: Performance patch checks (${{ github.ref_name }})
 
 on:
   push:
     branches:
       - perf/b42-22-2-active-chase-lod-audit-2026-12-02
+      - patch/outpost-proposal-registry-snapshot-2026-12-05
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,6 +45,36 @@ jobs:
         run: lua5.1 tests/lua/test_alife_investigation_indexes.lua
       - name: Run Residents single-pass adoption registry regression tests
         run: lua5.1 tests/lua/test_residents_adopt_registry_index.lua
+      - name: Run outpost proposal registry snapshot regression tests
+        run: lua5.1 tests/lua/test_alife_outpost_proposal_snapshot.lua
+      - name: Run production outpost registry proposalList regression tests
+        run: lua5.1 tests/lua/test_alife_outpost_registry_proposal_list.lua
+      - name: Run BodyLoot idle cooldown regression tests
+        run: lua5.1 tests/lua/test_alife_bodyloot_cooldown.lua
+      - name: Run IdleLife shelter probe regression tests
+        run: lua5.1 tests/lua/test_alife_idle_life_shelter_probe.lua
+      - name: Run dense-horde exact nearest-cell pruning regression tests
+        run: lua5.1 tests/lua/test_alife_perception_nearest_cells.lua
+      - name: Validate PowerShell installer and Git blob SHA
+        run: pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -SelfTest
+      - name: Verify installer against an exact Workshop fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
+          root="$RUNNER_TEMP/pz-workshop-fixture"
+          base="$root/123/mods/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife"
+          for rel in Behaviours/ALifeModuleIdleLife.lua Loot/ALifeBodyLoot.lua Outposts/ALifeOutpostDirector.lua Outposts/ALifeOutpostRegistry.lua Senses/ALifePerception.lua; do
+            target="$base/$rel"
+            mkdir -p "$(dirname "$target")"
+            git show "origin/main:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/$rel" > "$target"
+          done
+          chat="$RUNNER_TEMP/alifechatplus-fixture"
+          git clone --depth=1 https://github.com/NantawatTOMOHA/ALifeChatPlus.git "$chat"
+          partyHudTarget="$root/456/mods/ALifeChatPlus/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua"
+          mkdir -p "$(dirname "$partyHudTarget")"
+          cp "$chat/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua" "$partyHudTarget"
+          pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -WorkshopRoot "$root" -DryRun
   java-build:
     name: SmartZOptimizer Java 25 compile
     runs-on: ubuntu-latest
