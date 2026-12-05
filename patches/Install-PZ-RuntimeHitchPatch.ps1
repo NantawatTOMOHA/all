@@ -112,7 +112,7 @@ if ([string]::IsNullOrWhiteSpace($WorkshopRoot) -or -not (Test-Path -LiteralPath
     throw "Workshop folder not found. Pass -WorkshopRoot '...\steamapps\workshop\content\108600'."
 }
 
-$patchCommit = "681583655c60e1887a1042eea982fc0a4c4a1158"
+$patchCommit = "b47b7400632835bb3c0ae865cb7944c69963cf59"
 $partyHudCommit = "0ad2475e1104251df53b853b61dfb382cdcb122a"
 $raw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$patchCommit"
 $plan = @(
@@ -120,7 +120,7 @@ $plan = @(
         name = "ALifeModuleIdleLife.lua"
         suffix = '\42.20\media\lua\server\ProjectALife\Behaviours\ALifeModuleIdleLife.lua'
         baselineSha = "edf560e9a00894ea16a19fdffcb45d75d256b8d9"
-        patchSha = "cd02f8ee29590d1d1f895d66646a726c8a7c7ae9"
+        patchSha = "82a6866275c4c44ecfd9ea724069649431ede54c"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Behaviours/ALifeModuleIdleLife.lua"
         markers = @('function Life.shelterProbeFor(actor, buildingId, building)', 'intent = "boarding_scan"')
     },
@@ -136,7 +136,7 @@ $plan = @(
         name = "ALifeOutpostDirector.lua"
         suffix = '\42.20\media\lua\server\ProjectALife\Outposts\ALifeOutpostDirector.lua'
         baselineSha = "736b224cd2a4a65051af31e63dd9cdfc975973c8"
-        patchSha = "c50519e0588fd9ee71644bbe5ab5b700984d5778"
+        patchSha = "60aaac0b87c360b6741fb369ad9de39801b63c3d"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua"
         markers = @("function Director.proposeOpen(hours, forced)", "Registry.proposalList()")
     },
