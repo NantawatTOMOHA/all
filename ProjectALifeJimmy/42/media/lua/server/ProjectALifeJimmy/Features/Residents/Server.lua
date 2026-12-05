@@ -773,11 +773,29 @@ end
 function R.residents(baseId)
     local out = {}
     local reg = actors()
-    if reg == nil or type(reg.each) ~= "function" then return out end
-    pcall(reg.each, function(record)
-        local resident = R.residentOf(record)
-        if resident and resident.baseId == baseId and record.lifecycle ~= "dead" then out[#out + 1] = record end
-    end)
+    if reg == nil then return out end
+
+    -- During R.tick, use the one-pass UID index and re-read each current record. This
+    -- avoids a full ActorRegistry.each for every caller while preserving fresh revisions
+    -- after another Residents subsystem updates a record earlier in the same tick.
+    local tickIds = R.tickResidentIds and R.tickResidentIds[baseId] or nil
+    if tickIds ~= nil and type(reg.read) == "function" then
+        for _, uid in ipairs(tickIds) do
+            local record = reg.read(uid)
+            local resident = R.residentOf(record)
+            if record ~= nil and record.lifecycle ~= "dead"
+                    and resident ~= nil and resident.baseId == baseId then
+                out[#out + 1] = record
+            end
+        end
+    else
+        if type(reg.each) ~= "function" then return out end
+        pcall(reg.each, function(record)
+            local resident = R.residentOf(record)
+            if resident and resident.baseId == baseId and record.lifecycle ~= "dead" then out[#out + 1] = record end
+        end)
+    end
+
     table.sort(out, function(a, b)
         return (tonumber(R.residentOf(a).index) or 0) < (tonumber(R.residentOf(b).index) or 0)
     end)
@@ -987,7 +1005,27 @@ end
 
 function R.applyPending(nowMs)
     for uid, entry in pairs(R.pending) do
-        if convert(uid, entry) or nowMs > entry.untilMs then R.pending[uid] = nil end
+        local converted = convert(uid, entry)
+        if converted then
+            -- A conversion may create a resident after the tick index was built.
+            -- Add it only after verifying the live record's current base membership.
+            local index, seenByBase = R.tickResidentIds, R.tickResidentSeen
+            local reg = index ~= nil and actors() or nil
+            local record = reg ~= nil and type(reg.read) == "function" and reg.read(uid) or nil
+            local resident = R.residentOf(record)
+            if resident ~= nil and record.lifecycle ~= "dead" and resident.baseId == entry.baseId
+                    and seenByBase ~= nil then
+                local seen = seenByBase[entry.baseId]
+                if seen == nil then seen = {}; seenByBase[entry.baseId] = seen end
+                if not seen[uid] then
+                    local list = index[entry.baseId]
+                    if list == nil then list = {}; index[entry.baseId] = list end
+                    list[#list + 1] = uid
+                    seen[uid] = true
+                end
+            end
+        end
+        if converted or nowMs > entry.untilMs then R.pending[uid] = nil end
     end
 end
 
@@ -3100,14 +3138,28 @@ function R.repairOwn()
     if type(runtime) == "table" and runtime.started ~= true then return nil end
     local reg = actors()
     if reg == nil or type(reg.update) ~= "function" or type(reg.each) ~= "function" then return nil end
-    -- (an empty registry: not restored yet, or nobody yet - an empty pass mustn't mark the save done; look again next minute)
-    local seen = 0
-    pcall(reg.each, function() seen = seen + 1 end)
-    if seen == 0 then return nil end
+    -- One registry traversal builds the live resident lists for every base. The old
+    -- per-base R.residents() calls each scanned the complete registry again.
+    local seen, byBase = 0, {}
+    local scanOk = pcall(reg.each, function(record)
+        seen = seen + 1
+        local resident = R.residentOf(record)
+        if resident ~= nil and resident.baseId ~= nil and record.lifecycle ~= "dead" then
+            local list = byBase[resident.baseId]
+            if list == nil then list = {}; byBase[resident.baseId] = list end
+            list[#list + 1] = record
+        end
+    end)
+    if not scanOk or seen == 0 then return nil end
+    for _, list in pairs(byBase) do
+        table.sort(list, function(a, b)
+            return (tonumber(R.residentOf(a).index) or 0) < (tonumber(R.residentOf(b).index) or 0)
+        end)
+    end
     local people, grudges, opinions, busy = 0, 0, 0, 0
     for _, base in pairs(B().data().bases) do
         if base.siteId ~= nil then
-            for _, record in ipairs(R.residents(base.id)) do
+            for _, record in ipairs(byBase[base.id] or {}) do
                 local fix = R.ownFixes(base, record.memory)
                 if fix ~= nil and reg.update(record.uid, record.revision, function(r)
                     local m = r.memory
@@ -3133,7 +3185,7 @@ function R.repairOwn()
     return people
 end
 
-function R.tick(hours)
+local function tickBody(hours)
     local nowMs = J.nowMs()
     local bases = B().data().bases
     do
@@ -3151,6 +3203,28 @@ function R.tick(hours)
         local ok, err = pcall(R.roster.modeTick, hours or J.worldHours())
         if not ok then J.log("residents: the mode flip failed: " .. tostring(err)) end
     end
+
+    -- Build the per-base membership index once for this whole Residents tick. Callers
+    -- still receive fresh records through ActorRegistry.read(), not stale table snapshots.
+    local regForTick = actors()
+    if regForTick ~= nil and type(regForTick.each) == "function" and type(regForTick.read) == "function" then
+        local byBase, seenByBase = {}, {}
+        local indexOk = pcall(regForTick.each, function(record)
+            local resident = R.residentOf(record)
+            if resident ~= nil and resident.baseId ~= nil and record.lifecycle ~= "dead" and record.uid ~= nil then
+                local list = byBase[resident.baseId]
+                if list == nil then list = {}; byBase[resident.baseId] = list end
+                list[#list + 1] = record.uid
+                local seen = seenByBase[resident.baseId]
+                if seen == nil then seen = {}; seenByBase[resident.baseId] = seen end
+                seen[record.uid] = true
+            end
+        end)
+        if indexOk then
+            R.tickResidentIds, R.tickResidentSeen = byBase, seenByBase
+        end
+    end
+
     local okCell, cell = pcall(getCell)
     for _, base in pairs(bases) do
         if base.siteId ~= nil then
@@ -3291,6 +3365,14 @@ function R.tick(hours)
         end
     end
     if crewDirty then B().transmit() end   -- (the crews that changed, sent once: R.syncCrew)
+end
+
+function R.tick(hours)
+    -- Always clear the temporary index, including when a subsystem throws.
+    R.tickResidentIds, R.tickResidentSeen = nil, nil
+    local ok, err = pcall(tickBody, hours)
+    R.tickResidentIds, R.tickResidentSeen = nil, nil
+    if not ok then error(err, 0) end
 end
 
 J.on("basePostsChanged", function(event)
