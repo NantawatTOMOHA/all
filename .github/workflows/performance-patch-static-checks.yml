@@ -59,6 +59,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin main
           root="$RUNNER_TEMP/pz-workshop-fixture"
           base="$root/123/mods/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife"
           for rel in Behaviours/ALifeModuleIdleLife.lua Loot/ALifeBodyLoot.lua Outposts/ALifeOutpostDirector.lua Outposts/ALifeOutpostRegistry.lua; do
