@@ -56,6 +56,7 @@
 require "ProjectALifeJimmy/Core"
 require "ProjectALifeJimmy/Features/BaseAreas/Store"
 require "ProjectALifeJimmy/Features/Residents/Residents"
+require "ProjectALifeJimmy/Features/Residents/ResidentLists"
 require "ProjectALifeJimmy/Services/Armory"
 require "ProjectALifeJimmy/Services/Gifts"
 require "ProjectALifeJimmy/Services/GiftWorth"
@@ -67,6 +68,7 @@ local J = ProjectALifeJimmy
 local R = J.Residents
 local A, Gifts, K, W = J.ArmoryService, J.GiftsService, J.StoreKinds, J.GiftWorth
 local RR, Ro = J.RosterRules, R.roster
+local ResidentLists = J.ResidentLists
 
 local M = { trainDays = 5, teacherDays = 3, trainCost = 3, roundsPerGun = 15, pileMax = 50,
     jobs = {
@@ -107,6 +109,16 @@ end
 
 local function B() return J.BaseAreas end
 local function actors() return ProjectALife and ProjectALife.ActorRegistry end
+
+-- Re-read an ordered resident snapshot after Registry.update has replaced its record tables.
+-- Only known resident UIDs are visited; this avoids another full ActorRegistry.each traversal.
+local function currentResidents(base, snapshot)
+    return ResidentLists and ResidentLists.currentByBase(base.id, snapshot, actors(), R.residentOf) or nil
+end
+
+local function currentAtHome(base, snapshot)
+    return ResidentLists and ResidentLists.currentAtHome(base.id, snapshot, actors(), R.residentOf, R.companionAway) or nil
+end
 
 -- A store tile of kind that holds things of it: not one also marked a kind held alone on its container (a Food store tile
 -- that is the drop box or compost bin takes nothing of its own: Farmer.lua usableStore, the same rule).
@@ -1151,15 +1163,15 @@ function M.tickTopUp(base, site, hours, residentSnapshot)
     if reg == nil then return 0 end
     local done = 0
     local containers
-    -- M.tickWeapons has already traversed ActorRegistry for this same base. Reuse only
-    -- the ordered UIDs; never reuse its record objects because Registry.update replaces them.
-    local residents = type(residentSnapshot) == "table" and residentSnapshot or R.atHome(base.id)
-    for _, r in ipairs(residents) do
-        local record = reg.read(r.uid)
-        local m = record and type(record.memory) == "table" and record.memory or nil
+    -- M.tickWeapons has already traversed ActorRegistry for this base. Re-read its ordered
+    -- UIDs and apply R.atHome's current membership, mission and companion-away filters.
+    local residents = type(residentSnapshot) == "table" and currentAtHome(base, residentSnapshot) or nil
+    if residents == nil then residents = R.atHome(base.id) end
+    for _, record in ipairs(residents) do
+        local r = record
+        local m = type(record.memory) == "table" and record.memory or nil
         local last = M.toppedAt[r.uid]
-        if m and m.jimmyMission == nil
-                and (residentSnapshot == nil or not R.companionAway(record))
+        if m and m.jimmyMission == nil and not R.companionAway(record)
                 and m.jimmyAlert == nil and m.jimmyDisarmed ~= true
                 and (last == nil or hours - last >= M.topUp.everyHours or hours < last) and inBase(record, base) then
             local shell, gun, relayed
@@ -2231,16 +2243,18 @@ end
 -- Work done while at home. Returns how many items were made.
 -- Tools (Tools.lua): queued returns go in, and a tool goes back from whoever isn't working its job now. After the work:
 -- the hours a tick pays are those since the last one, so the shift that just ended is paid with the tool still in hand.
-local function settleTools(base)
+local function settleTools(base, residentSnapshot)
     local T = R.tools
     if T == nil then return end
     T.drain(base)
-    for _, record in ipairs(R.residents(base.id)) do M.toolsHome(base, record) end
+    local residents = type(residentSnapshot) == "table" and currentResidents(base, residentSnapshot) or nil
+    if residents == nil then residents = R.residents(base.id) end
+    for _, record in ipairs(residents) do M.toolsHome(base, record) end
 end
 
 function M.tickJobs(base, hours)
-    local made = M.workJobs(base, hours)
-    settleTools(base)
+    local made, residentSnapshot = M.workJobs(base, hours)
+    settleTools(base, residentSnapshot)
     if R.farmer ~= nil then R.farmer.flush(base, nil, hours) end   -- (kept crops into the Food store once it can take them)
     return made
 end
@@ -2251,19 +2265,21 @@ function M.workJobs(base, hours)
     for _, v in pairs(ok) do if v == true then any = true end end
     if not any then
         -- (no job can run here: nothing made, but a woodcutter's panel still says it's the woodlot; written once)
-        for _, record in ipairs(R.residents(base.id)) do
+        local residentSnapshot = R.residents(base.id)
+        for _, record in ipairs(residentSnapshot) do
             local resident = R.residentOf(record)
             local why = resident ~= nil and resident.job ~= nil and ok[resident.job] or nil
             if why ~= nil and why ~= true and not Ro.on(base) and (type(resident.jobWhy) ~= "table" or resident.jobWhy[resident.job] ~= why) then
                 update(record, function(m) m.jimmyResident.jobWhy = { [resident.job] = why } end)
             end
         end
-        return 0
+        return 0, residentSnapshot
     end
     local containers = M.materialContainers(base)
     local pile, made = pileOf(base), 0
     local sched = Ro.on(base)
-    for _, record in ipairs(R.residents(base.id)) do
+    local residentSnapshot = R.residents(base.id)
+    for _, record in ipairs(residentSnapshot) do
         local resident = not R.companionAway(record) and R.residentOf(record) or nil   -- (with a player as A-Life's companion: no work)
         local job = resident and not sched and M.jobs[resident.job] or nil
         if sched and resident ~= nil then
@@ -2299,7 +2315,7 @@ function M.workJobs(base, hours)
         M.metrics.made = M.metrics.made + made
         base.jobNews = J.t("IGUI_ALJ_Jobs_WorkersMade", made)
     end
-    return made
+    return made, residentSnapshot
 end
 
 -- ---------------------------------------------------------------- tick
