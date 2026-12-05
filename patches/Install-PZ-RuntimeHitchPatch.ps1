@@ -30,12 +30,13 @@ function Get-GitBlobSha1([string]$Path) {
     }
 }
 
-function Find-OneFile([string]$Root, [string]$Name, [string]$Suffix) {
+function Find-OneFile([string]$Root, [string]$Name, [string]$Suffix, [bool]$Optional = $false) {
     $found = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter $Name -ErrorAction Stop |
         Where-Object {
             $normalized = $_.FullName.Replace('/', '\')
             $normalized.EndsWith($Suffix, [System.StringComparison]::OrdinalIgnoreCase)
         })
+    if ($found.Count -eq 0 -and $Optional) { return $null }
     if ($found.Count -ne 1) {
         throw "Expected exactly one $Name ending in '$Suffix' under '$Root'; found $($found.Count). No files changed."
     }
@@ -112,6 +113,7 @@ if ([string]::IsNullOrWhiteSpace($WorkshopRoot) -or -not (Test-Path -LiteralPath
 }
 
 $patchCommit = "3210c2f8382aae5392251379715b142585c29d1e"
+$partyHudCommit = "0ad2475e1104251df53b853b61dfb382cdcb122a"
 $raw = "https://raw.githubusercontent.com/NantawatTOMOHA/all/$patchCommit"
 $plan = @(
     @{
@@ -146,6 +148,16 @@ $plan = @(
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostRegistry.lua"
         markers = @("function Registry.proposalList()")
     }
+,
+    @{
+        name = "ALifePartyHUD.lua"
+        suffix = '\common\media\lua\client\ALifeNPCOverhaul\ALifePartyHUD.lua'
+        baselineSha = "619006d89557b020de76db326280ef346f5acc1f"
+        patchSha = "f3d8933004cec22005b8645ef032f18171d95dd9"
+        url = "https://raw.githubusercontent.com/NantawatTOMOHA/ALifeChatPlus/$partyHudCommit/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua"
+        optional = $true
+        markers = @("local PREF_CACHE_MS = 250", "local FONT_HEIGHT_CACHE = {}", "local mouseX, mouseY = self:getMouseX(), self:getMouseY()")
+    }
 )
 
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("PZ_RuntimeHitchPatch_" + [guid]::NewGuid().ToString("N"))
@@ -163,12 +175,18 @@ $backupRoot = Join-Path $backupParent "PZ_RuntimeHitchPatch_Backup_$stamp"
 try {
     $staged = @()
     foreach ($item in $plan) {
-        $target = Find-OneFile $WorkshopRoot $item.name $item.suffix
+        $target = Find-OneFile $WorkshopRoot $item.name $item.suffix ([bool]$item.optional)
+        if ($null -eq $target) {
+            Write-Host "SKIPPED optional $($item.name): ALifeChatPlus Party HUD file was not found." -ForegroundColor Yellow
+            continue
+        }
         $baseline = Get-GitBlobSha1 $target
         if ($baseline -ne $item.baselineSha) {
             throw "$($item.name) baseline mismatch: found $baseline, expected $($item.baselineSha). No installed files changed."
         }
-        $download = Download-Verified "$raw/$($item.path)" $item.name $item.patchSha $item.markers $tempRoot
+        $downloadUrl = $item.url
+        if ([string]::IsNullOrWhiteSpace($downloadUrl)) { $downloadUrl = "$raw/$($item.path)" }
+        $download = Download-Verified $downloadUrl $item.name $item.patchSha $item.markers $tempRoot
         $staged += [pscustomobject]@{
             name = $item.name
             target = $target
@@ -179,7 +197,7 @@ try {
     }
 
     if ($DryRun) {
-        Write-Host "DRY RUN PASSED: all four exact B42.20 source files match the expected base and patch hashes. No installed files changed." -ForegroundColor Green
+        Write-Host "DRY RUN PASSED: all $($staged.Count) detected source files match their expected base and patch hashes. No installed files changed." -ForegroundColor Green
         $staged | ForEach-Object { Write-Host "CHECKED $($_.name) -> $($_.target)" }
         exit 0
     }
@@ -202,8 +220,8 @@ try {
     }
     [pscustomobject]@{
         created = (Get-Date).ToString("o")
-        patch = "ProjectALifeNPCs runtime hitch hot-path patch"
-        commit = $patchCommit
+        patch = "ProjectALifeNPCs + optional ALifeChatPlus Party HUD runtime hitch patch"
+        commits = [pscustomobject]@{ ProjectALifeNPCs = $patchCommit; ALifeChatPlus = $partyHudCommit }
         files = $manifestFiles
     } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $backupRoot "manifest.json") -Encoding UTF8
 
@@ -221,7 +239,7 @@ try {
         throw "Patch failed; all originals restored. $($_.Exception.Message)"
     }
 
-    Write-Host "PATCH INSTALLED: four ProjectALifeNPCs Lua files updated. Save files were not touched." -ForegroundColor Green
+    Write-Host "PATCH INSTALLED: $($staged.Count) Lua files updated. Save files were not touched." -ForegroundColor Green
     Write-Host "BACKUP: $backupRoot" -ForegroundColor Cyan
     Write-Host ('.\Install-PZ-RuntimeHitchPatch.ps1 -Rollback -RollbackPath "' + $backupRoot + '"')
 }
