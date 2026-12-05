@@ -8,6 +8,12 @@ require = originalRequire
 
 local residentOf = ProjectALifeJimmy.Residents.residentOf
 assert(type(residentOf) == "function", "the real Residents.residentOf implementation must load")
+-- Count calls through the real production helper, including calls made by each sort comparator.
+local residentOfCalls = 0
+local function trackedResidentOf(record)
+    residentOfCalls = residentOfCalls + 1
+    return residentOf(record)
+end
 
 local ResidentLists = dofile(
     "ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/ResidentLists.lua")
@@ -55,7 +61,7 @@ local functionEnd = assert(serverSource:find("\n\n-- The base's crew", functionS
 local productionFunction = serverSource:sub(functionStart, functionEnd - 1)
 
 ProjectALife = { ActorRegistry = registry }
-R = { residentOf = residentOf }
+R = { residentOf = trackedResidentOf }
 local legacyChunk, legacyLoadError = loadstring(
     "local function actors() return ProjectALife and ProjectALife.ActorRegistry end\n"
         .. productionFunction .. "\nreturn R.residents",
@@ -65,23 +71,28 @@ local legacyResidents = legacyChunk()
 assert(type(legacyResidents) == "function", "production R.residents must load as a function")
 
 local expected = {}
+residentOfCalls = 0
 for _, base in pairs(bases) do
     if base.siteId ~= nil then expected[base.id] = legacyResidents(base.id) end
 end
 local legacyScans, legacyVisits = scans, recordVisits
+local legacyResidentOfCalls = residentOfCalls
 assert(legacyScans == 3, "legacy behavior must traverse the registry once per active base")
 assert(legacyVisits == 3 * #records,
     "legacy behavior must visit every registry record once per active base")
 
-scans, recordVisits = 0, 0
-local lists = ResidentLists.byBase(bases, registry, residentOf, function()
+scans, recordVisits, residentOfCalls = 0, 0, 0
+local lists = ResidentLists.byBase(bases, registry, trackedResidentOf, function()
     error("fallback must not run on a successful registry traversal")
 end)
+local optimizedResidentOfCalls = residentOfCalls
 assert(scans == 1, "all base resident lists must be built from exactly one ActorRegistry traversal")
 assert(recordVisits == #records,
     "optimized behavior must visit each ActorRegistry record exactly once")
 assert(legacyVisits - recordVisits == (3 - 1) * #records,
     "record-visit reduction must equal (active bases - 1) times registry size")
+assert(legacyResidentOfCalls - optimizedResidentOfCalls == (3 - 1) * #records,
+    "residentOf calls, including sort-comparator calls, must fall by exactly the removed registry visits")
 
 for baseId, oldList in pairs(expected) do
     local newList = lists[baseId]
