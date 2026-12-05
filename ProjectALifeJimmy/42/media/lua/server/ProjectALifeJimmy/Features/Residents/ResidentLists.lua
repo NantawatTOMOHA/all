@@ -5,7 +5,7 @@ local ResidentLists = {}
 ProjectALifeJimmy = ProjectALifeJimmy or {}
 ProjectALifeJimmy.ResidentLists = ResidentLists
 
-function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
+function ResidentLists.byBase(bases, registry, residentOf, fallbackList, collectStats)
     local lists = {}
     local stats = {
         activeBases = 0,
@@ -24,36 +24,42 @@ function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
 
     if next(lists) == nil then return lists, stats end
 
-    local function readResident(record)
+    collectStats = collectStats == true
+    local function addRecord(record)
+        local resident = residentOf(record)
+        local list = resident ~= nil and lists[resident.baseId] or nil
+        if list ~= nil and record.lifecycle ~= "dead" then list[#list + 1] = record end
+    end
+    local function addMeasuredRecord(record)
+        stats.registryRecordsVisited = stats.registryRecordsVisited + 1
         stats.residentOfCalls = stats.residentOfCalls + 1
-        return residentOf(record)
+        addRecord(record)
     end
 
     if type(registry) == "table" and type(registry.each) == "function"
             and type(residentOf) == "function" then
-        local ok = pcall(registry.each, function(record)
-            stats.registryRecordsVisited = stats.registryRecordsVisited + 1
-            local resident = readResident(record)
-            local list = resident ~= nil and lists[resident.baseId] or nil
-            if list ~= nil and record.lifecycle ~= "dead" then
-                list[#list + 1] = record
-            end
-        end)
+        local callback = collectStats and addMeasuredRecord or addRecord
+        local ok = pcall(registry.each, callback)
         if ok then
             -- Match R.residents(baseId)'s ordering exactly for every base.
-            for _, list in pairs(lists) do
-                table.sort(list, function(a, b)
-                    stats.sortComparisons = stats.sortComparisons + 1
-                    return (tonumber(readResident(a).index) or 0)
-                        < (tonumber(readResident(b).index) or 0)
-                end)
+            local function less(a, b)
+                return (tonumber(residentOf(a).index) or 0) < (tonumber(residentOf(b).index) or 0)
             end
-            stats.legacyEquivalentRecordVisits = stats.activeBases * stats.registryRecordsVisited
-            stats.recordVisitsSaved = stats.legacyEquivalentRecordVisits - stats.registryRecordsVisited
-            stats.legacyEquivalentResidentOfCalls = stats.legacyEquivalentRecordVisits + 2 * stats.sortComparisons
-            stats.residentOfCallsSaved = stats.legacyEquivalentResidentOfCalls - stats.residentOfCalls
-            stats.recordVisitReductionPercent = stats.legacyEquivalentRecordVisits > 0
-                and (100 * stats.recordVisitsSaved / stats.legacyEquivalentRecordVisits) or 0
+            local function measuredLess(a, b)
+                stats.sortComparisons = stats.sortComparisons + 1
+                stats.residentOfCalls = stats.residentOfCalls + 2
+                return less(a, b)
+            end
+            local comparator = collectStats and measuredLess or less
+            for _, list in pairs(lists) do table.sort(list, comparator) end
+            if collectStats then
+                stats.legacyEquivalentRecordVisits = stats.activeBases * stats.registryRecordsVisited
+                stats.recordVisitsSaved = stats.legacyEquivalentRecordVisits - stats.registryRecordsVisited
+                stats.legacyEquivalentResidentOfCalls = stats.legacyEquivalentRecordVisits + 2 * stats.sortComparisons
+                stats.residentOfCallsSaved = stats.legacyEquivalentResidentOfCalls - stats.residentOfCalls
+                stats.recordVisitReductionPercent = stats.legacyEquivalentRecordVisits > 0
+                    and (100 * stats.recordVisitsSaved / stats.legacyEquivalentRecordVisits) or 0
+            end
             return lists, stats
         end
     end

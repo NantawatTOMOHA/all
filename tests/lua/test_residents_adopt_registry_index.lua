@@ -84,7 +84,7 @@ assert(legacyVisits == 3 * #records,
 scans, recordVisits, residentOfCalls = 0, 0, 0
 local lists, stats = ResidentLists.byBase(bases, registry, trackedResidentOf, function()
     error("fallback must not run on a successful registry traversal")
-end)
+end, true)
 local optimizedResidentOfCalls = residentOfCalls
 assert(scans == 1, "all base resident lists must be built from exactly one ActorRegistry traversal")
 assert(recordVisits == #records,
@@ -137,7 +137,7 @@ local fallbackRegistry = {
     end,
 }
 ProjectALife.ActorRegistry = fallbackRegistry
-local fallback, fallbackStats = ResidentLists.byBase(bases, fallbackRegistry, residentOf, legacyResidents)
+local fallback, fallbackStats = ResidentLists.byBase(bases, fallbackRegistry, residentOf, legacyResidents, true)
 assert(fallbackStats.usedFallback == true and fallbackStats.fallbackCalls == 3,
     "runtime stats must identify fallback mode and count its per-base calls")
 assert(fallbackPasses == 4,
@@ -158,10 +158,13 @@ local adoptFile = assert(io.open(
     "ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Adopt.lua", "r"))
 local adoptSource = adoptFile:read("*a")
 adoptFile:close()
-assert(adoptSource:find("ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents)", 1, true),
+assert(adoptSource:find("ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents, false)", 1, true),
     "A.tick must build all base lists through the shared one-pass registry traversal")
 assert(adoptSource:find("A.lastResidentListStats = listStats", 1, true),
     "A.tick must expose the latest real-runtime traversal counters")
+
+assert(adoptSource:find("ResidentLists.byBase(bases, registry, R.residentOf, R.residents, false)", 1, true),
+    "the timed benchmark must use the uninstrumented production path")
 
 assert(adoptSource:find("function A.benchmarkResidentListBuild(rounds)", 1, true),
     "Adopt.lua must expose an on-demand A/B benchmark for the live registry")

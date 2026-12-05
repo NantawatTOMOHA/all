@@ -522,7 +522,7 @@ function A.tick()
     -- Keep this snapshot at the same point where the old per-base readers ran.
     local registryForLists = ProjectALife and ProjectALife.ActorRegistry
     local listBuildStarted = J.nowMs()
-    local lists, listStats = ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents)
+    local lists, listStats = ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents, false)
     listStats.elapsedMs = math.max(0, J.nowMs() - listBuildStarted)
     listStats.measuredAtMs = J.nowMs()
     -- Read-only diagnostics for a real-save measurement; no per-tick log spam.
@@ -616,7 +616,7 @@ function A.benchmarkResidentListBuild(rounds)
     end
 
     local function onePassBuild()
-        return ResidentLists.byBase(bases, registry, R.residentOf, R.residents)
+        return ResidentLists.byBase(bases, registry, R.residentOf, R.residents, false)
     end
 
     local function sameLists(legacy, optimized)
@@ -656,7 +656,7 @@ function A.benchmarkResidentListBuild(rounds)
             for _ = 1, thisBatch do
                 local _, stats = onePassBuild()
                 usedFallback = usedFallback or stats.usedFallback == true
-                sharedPassVisitsTotal = sharedPassVisitsTotal + (tonumber(stats.registryRecordsVisited) or 0)
+                if not stats.usedFallback then sharedPassVisitsTotal = sharedPassVisitsTotal + registryRecords end
                 fallbackCallsTotal = fallbackCallsTotal + (tonumber(stats.fallbackCalls) or 0)
             end
         end
