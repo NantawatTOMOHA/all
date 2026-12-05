@@ -645,7 +645,7 @@ function A.benchmarkResidentListBuild(rounds)
     usedFallback = referenceStats.usedFallback == true
 
     local completedRounds = 0
-    local batchSize = 25
+    local batchSize = 10
     local batchNumber = 0
     while parity and completedRounds < rounds do
         local thisBatch = math.min(batchSize, rounds - completedRounds)
