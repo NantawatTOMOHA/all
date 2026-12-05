@@ -57,6 +57,7 @@ local Life = {
     seatOf = setmetatable({}, { __mode = "k" }),
     seatRetryAtMs = setmetatable({}, { __mode = "k" }),
     seatClaims = {},
+    shelterProbes = {},
     benchFacing = {
         furniture_seating_outdoor_01_0 = "S", furniture_seating_outdoor_01_1 = "S",
         furniture_seating_outdoor_01_4 = "N", furniture_seating_outdoor_01_5 = "N",
@@ -78,6 +79,64 @@ local RINGS = {
 local function nowMs()
     if type(getTimestampMs) == "function" then return getTimestampMs() end
     return math.floor(os.time() * 1000)
+end
+
+-- House-shelter boarding used to probe every square on every floor synchronously.
+-- Keep one resumable OutpostBuilder probe per actor/building and advance it under a
+-- small per-decision budget. The completed probe is reused for planning, boarding,
+-- and dressing instead of rescanning the same building several times.
+function Life.shelterProbeFor(actor, buildingId, building)
+    if type(actor) ~= "table" or actor.uid == nil or building == nil then return false, nil, true end
+    local uid = tostring(actor.uid)
+    local state = Life.shelterProbes[uid]
+    if state ~= nil and (state.buildingId ~= buildingId or state.building ~= building) then
+        state = nil
+        Life.shelterProbes[uid] = nil
+    end
+    if state == nil then
+        local builder = ProjectALife.OutpostBuilder
+        if builder == nil then
+            state = { buildingId = buildingId, building = building, probe = false, done = true }
+        elseif type(builder.probeBegin) == "function" and type(builder.probeStep) == "function"
+                and type(builder.probeResult) == "function" then
+            local ok, job = pcall(builder.probeBegin, building)
+            if not ok or job == nil then
+                state = { buildingId = buildingId, building = building, probe = false, done = true }
+            else
+                state = { buildingId = buildingId, building = building, job = job }
+            end
+        else
+            local ok, probe, bounds = pcall(builder.probeBuilding, building)
+            state = {
+                buildingId = buildingId, building = building,
+                probe = ok and probe or false, bounds = ok and bounds or nil, done = true,
+            }
+        end
+        Life.shelterProbes[uid] = state
+    end
+
+    if state.probe ~= nil then return state.probe, state.bounds, true end
+    if state.done == true or state.job == nil then return false, nil, true end
+
+    local builder = ProjectALife.OutpostBuilder
+    local ok, done = pcall(builder.probeStep, state.job, 2, nowMs)
+    if not ok then
+        state.job, state.probe, state.done = nil, false, true
+        return false, nil, true
+    end
+    if done ~= true then return nil, nil, false end
+
+    local resultOk, probe, bounds = pcall(builder.probeResult, state.job)
+    state.job, state.done = nil, true
+    state.probe, state.bounds = resultOk and probe or false, resultOk and bounds or nil
+    if state.probe == nil then state.probe = false end
+    return state.probe, state.bounds, true
+end
+
+function Life.clearShelterProbe(actor)
+    if type(actor) == "table" and actor.uid ~= nil then
+        Life.shelterProbes[tostring(actor.uid)] = nil
+    end
 end
 
 local function hourNow()
@@ -265,10 +324,12 @@ local function buildingRefused(building)
 end
 Life.buildingRefused = buildingRefused
 
-function Life.openingsToSecure(building, memory, from)
-    local builder = ProjectALife.OutpostBuilder
-    local probe, bounds
-    pcall(function() probe, bounds = builder.probeBuilding(building) end)
+function Life.openingsToSecure(building, memory, from, probe, bounds)
+    if probe == false then return {} end
+    if probe == nil then
+        local builder = ProjectALife.OutpostBuilder
+        pcall(function() probe, bounds = builder.probeBuilding(building) end)
+    end
     if probe == nil or type(bounds) ~= "table" then return {} end
     local centre = { x = (bounds.x1 + bounds.x2 + 1) / 2, y = (bounds.y1 + bounds.y2 + 1) / 2 }
     local way = type(memory.shelterEntrance) == "table" and memory.shelterEntrance or nil
@@ -299,10 +360,11 @@ function Life.openingsToSecure(building, memory, from)
     return Life.rankOpenings(candidates, centre, Life.facingOf(centre, memory.shelterFrom), from)
 end
 
-local function openingAt(building, spot)
+local function openingAt(building, spot, probe)
+    if probe == false then return nil end
     local found
     pcall(function()
-        local probe = ProjectALife.OutpostBuilder.probeBuilding(building)
+        if probe == nil then probe = ProjectALife.OutpostBuilder.probeBuilding(building) end
         if probe == nil then return end
         local lists = { probe.windows() }
         if type(probe.doors) == "function" then lists[2] = probe.doors() end
@@ -318,6 +380,7 @@ local function openingAt(building, spot)
     end)
     return found
 end
+Life.openingAt = openingAt
 
 local function boardWindow(window, planks, character, shells)
     if type(isClient) == "function" and isClient() == true then
@@ -587,6 +650,7 @@ local function shelter(actor, shell, context, now)
     if not solo and memory.groupRole ~= "leader" then return nil end
 
     local phase = memory.shelterPhase
+    if phase ~= "boarding" then Life.clearShelterProbe(actor) end
     if phase == nil then
         local day = dayNow()
         if directed then
@@ -639,14 +703,19 @@ local function shelter(actor, shell, context, now)
     end
     if phase == "boarding" then
         if not inside or building == nil then
+            Life.clearShelterProbe(actor)
             context.persistMemory(actor, "shelterPhase", nil)
             return nil
         end
-        local shells = Life.squadShells(actor, shell)
 
         local plan = memory.shelterPlan
         if type(plan) ~= "table" then
-            local ranked = Life.openingsToSecure(building, memory, here)
+            local probe, bounds, ready = Life.shelterProbeFor(actor, id, building)
+            if not ready then
+                return { kind = "idle", intent = "boarding_scan", cooldownUntilMs = now + 100 }
+            end
+            local shells = Life.squadShells(actor, shell)
+            local ranked = Life.openingsToSecure(building, memory, here, probe, bounds)
             local members = math.max(#shells, math.floor(tonumber(memory.groupSize) or 1))
             local store = Planks or ProjectALife.Planks
             local planks = store ~= nil and store.plan(math.min(#ranked, members), store.held(shells)) or {}
@@ -665,7 +734,12 @@ local function shelter(actor, shell, context, now)
                 return { kind = "idle", intent = "boarding_window", cooldownUntilMs = now + 600 }
             end
 
-            local window = openingAt(building, at)
+            local probe, bounds, ready = Life.shelterProbeFor(actor, id, building)
+            if not ready then
+                return { kind = "idle", intent = "boarding_scan", cooldownUntilMs = now + 100 }
+            end
+            local shells = Life.squadShells(actor, shell)
+            local window = openingAt(building, at, probe)
             if window ~= nil and boardWindow(window, at.planks, shell, shells) then
                 Life.metrics.windows = Life.metrics.windows + 1
             end
@@ -690,7 +764,12 @@ local function shelter(actor, shell, context, now)
             return { kind = "idle", intent = "boarding_window", cooldownUntilMs = now + 600 }
         end
 
-        pcall(Life.dressWindows, building, shell, memory.shelterFrom)
+        local probe, bounds, ready = Life.shelterProbeFor(actor, id, building)
+        if not ready then
+            return { kind = "idle", intent = "boarding_scan", cooldownUntilMs = now + 100 }
+        end
+        pcall(Life.dressWindows, building, shell, memory.shelterFrom, probe, bounds)
+        Life.clearShelterProbe(actor)
         shelterSquad(actor, here, id)
         context.persistMemory(actor, "shelterPhase", nil)
         context.persistMemory(actor, "shelterPlan", nil)
@@ -728,9 +807,9 @@ function Life.outsideFacts(opening, centre, facing)
     return facts
 end
 
-function Life.dressWindows(building, shell, from)
+function Life.dressWindows(building, shell, from, probe, bounds)
     local dressed = 0
-    if building == nil then return 0 end
+    if building == nil or probe == false then return 0 end
     if type(isClient) == "function" and isClient() == true then
         local fires = ProjectALife.Campfires
         local here = positionOf(shell)
@@ -738,7 +817,7 @@ function Life.dressWindows(building, shell, from)
         return 0
     end
     pcall(function()
-        local probe, bounds = ProjectALife.OutpostBuilder.probeBuilding(building)
+        if probe == nil then probe, bounds = ProjectALife.OutpostBuilder.probeBuilding(building) end
         if probe == nil then return end
         local centre = type(bounds) == "table" and { x = (bounds.x1 + bounds.x2 + 1) / 2, y = (bounds.y1 + bounds.y2 + 1) / 2 } or nil
         local facing = Life.facingOf(centre, from)
