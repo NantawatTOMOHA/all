@@ -33,7 +33,7 @@ function Get-GitBlobSha1([string]$Path) {
 function Find-OneFile([string]$Root, [string]$Name, [string]$Suffix) {
     $found = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter $Name -ErrorAction Stop |
         Where-Object {
-            $normalized = $_.FullName.Replace('/', '\\')
+            $normalized = $_.FullName.Replace('/', '\')
             $normalized.EndsWith($Suffix, [System.StringComparison]::OrdinalIgnoreCase)
         })
     if ($found.Count -ne 1) {
