@@ -154,97 +154,92 @@ end
 
 
 
--- Management-pass reuse: re-read the saved UIDs after Registry.update replaces records.
--- No second ActorRegistry.each is allowed, and moved/dead/away residents must be filtered.
+-- Management-pass reuse is intentionally disabled until ActorRegistry exposes a
+-- global membership revision. A UID-only read cannot detect newly adopted residents.
 ProjectALife.ActorRegistry = registry
 local snapshot = legacyResidents("base-a")
 assert(#snapshot == 3, "the management snapshot should contain the three living base-a residents")
-local currentByUid = {}
-for _, record in ipairs(records) do currentByUid[record.uid] = record end
-local replacementA2 = {
-    uid = "a-2", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 2 } },
-}
-local replacementA1 = {
-    uid = "a-1-first", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 1 }, companion = true },
-}
-local replacementA1Second = {
-    uid = "a-1-second", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 1 } },
-}
-currentByUid["a-2"] = replacementA2
-currentByUid["a-1-first"] = replacementA1
-currentByUid["a-1-second"] = replacementA1Second
+
 local eachCalls, readCalls = 0, 0
 local currentRegistry = {
-    each = function()
+    each = function(callback)
         eachCalls = eachCalls + 1
-        error("current-list reuse must not call ActorRegistry.each")
+        for _, record in ipairs(records) do callback(record) end
     end,
     read = function(uid)
         readCalls = readCalls + 1
-        return currentByUid[uid]
+        for _, record in ipairs(records) do
+            if record.uid == uid then return record end
+        end
+        return nil
     end,
 }
-local currentResidents = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
-assert(currentResidents ~= nil and #currentResidents == 3,
-    "current membership must include every still-living resident")
-for i, oldRecord in ipairs(snapshot) do
-    local expected = currentByUid[oldRecord.uid]
-    assert(currentResidents[i] == expected,
-        "current-list reuse must preserve the exact legacy order at index " .. i)
-end
-local expectedHome = {}
-for _, oldRecord in ipairs(snapshot) do
-    local current = currentByUid[oldRecord.uid]
-    if current.memory.companion ~= true then expectedHome[#expectedHome + 1] = current end
-end
-local currentHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
-    function(record) return record.memory.companion == true end)
-assert(currentHome ~= nil and #currentHome == #expectedHome,
-    "current at-home reuse must exclude companions away with a player")
-for i, expected in ipairs(expectedHome) do
-    assert(currentHome[i] == expected, "current at-home order must match filtered legacy order at index " .. i)
-end
-assert(eachCalls == 0 and readCalls == #snapshot * 2,
-    "reusing the snapshot must use direct UID reads and perform zero full Registry traversals")
-
-currentByUid["a-2"] = {
-    uid = "a-2", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 2 }, jimmyMission = { id = "mission" } },
-}
-local missionHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
-    function(record) return record.memory.companion == true end)
-assert(missionHome ~= nil and #missionHome == 1 and missionHome[1] == replacementA1Second,
-    "current at-home reuse must exclude residents currently away on missions")
-currentByUid["a-2"] = replacementA2
-
-currentByUid["a-1-first"] = {
-    uid = "a-1-first", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-b", index = 1 } },
-}
 assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
-    "a resident moved to another base must trigger a fresh legacy traversal to preserve sort semantics")
+    "UID snapshots must never be reused without a global membership revision")
+assert(ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
+    function(record) return record.memory.companion == true end) == nil,
+    "at-home reuse must also fall back when current membership cannot be proven")
+assert(eachCalls == 0 and readCalls == 0,
+    "the disabled reuse path must not pretend UID reads validate complete membership")
 
-currentByUid["a-1-first"] = {
-    uid = "a-1-first", lifecycle = "dead",
-    memory = { jimmyResident = { baseId = "base-a", index = 1 } },
+local function assertSameOrderedMembers(actual, expected, message)
+    assert(#actual == #expected, message .. ": count differs")
+    for i, record in ipairs(expected) do
+        assert(actual[i].uid == record.uid, message .. ": order/membership differs at " .. i)
+    end
+end
+
+-- Case 1: add a new Resident while every original Resident remains present.
+local added = {
+    uid = "a-new", lifecycle = "active",
+    memory = { jimmyResident = { baseId = "base-a", index = 3 } },
 }
-assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
-    "a resident who died during the pass must trigger a fresh legacy traversal")
+records[#records + 1] = added
+local addedCurrent = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
+assert(addedCurrent == nil,
+    "adding a Resident while all snapshot UIDs remain must invalidate snapshot reuse")
+local addedFallback = legacyResidents("base-a")
+assert(#addedFallback == 4, "the legacy fallback must discover the newly added Resident")
+assert(addedFallback[4].uid == "a-new",
+    "the legacy fallback result must contain the Resident absent from the old snapshot")
+assert(eachCalls == 0 and readCalls == 0,
+    "membership validation must not be simulated with incomplete direct UID reads")
+records[#records] = nil
 
-currentByUid["a-1-first"] = {
-    uid = "a-1-first", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 4 } },
+-- Case 2: remove one old Resident and add another, keeping the count unchanged.
+-- A length-only check would incorrectly accept this membership replacement.
+local replacementRecords = {}
+for _, record in ipairs(records) do
+    if record.uid ~= "a-2" then replacementRecords[#replacementRecords + 1] = record end
+end
+records = replacementRecords
+records[#records + 1] = {
+    uid = "a-replacement", lifecycle = "active",
+    memory = { jimmyResident = { baseId = "base-a", index = 2 } },
 }
+assert(#legacyResidents("base-a") == #snapshot,
+    "the add-one/remove-one fixture must preserve the original resident count")
 assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
-    "an index change must fall back because snapshot order is no longer authoritative")
+    "equal-count membership replacement must invalidate snapshot reuse")
+local equalCountFallback = legacyResidents("base-a")
+assert(#equalCountFallback == #snapshot,
+    "the legacy fallback must preserve the equal resident count")
+local foundReplacement, foundRemoved = false, false
+for _, record in ipairs(equalCountFallback) do
+    if record.uid == "a-replacement" then foundReplacement = true end
+    if record.uid == "a-2" then foundRemoved = true end
+end
+assert(foundReplacement and not foundRemoved,
+    "the equal-count fallback must include the new UID and exclude the removed UID")
 
-assert(ResidentLists.currentByBase("base-a", snapshot, { each = function() end }, residentOf) == nil,
-    "unsupported UID reads must request the legacy full-list fallback")
-assert(ResidentLists.currentByBase("base-a", snapshot, { read = function() error("read failure") end }, residentOf) == nil,
-    "a failed UID read must request the legacy full-list fallback")
+-- The production fallback is a fresh full traversal, not a cached or count-based guess.
+local beforeFallbackScans = scans
+ProjectALife.ActorRegistry = registry
+local finalFallback = legacyResidents("base-a")
+assert(scans == beforeFallbackScans + 1,
+    "R.residents fallback must perform a new complete ActorRegistry traversal")
+assertSameOrderedMembers(finalFallback, equalCountFallback,
+    "fresh legacy fallback must match the current registry membership and order")
 
 -- Integration guards: both management phases must share the same ordered list.
 local manageFile = assert(io.open(
