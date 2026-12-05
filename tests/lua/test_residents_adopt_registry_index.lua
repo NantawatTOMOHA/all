@@ -30,11 +30,14 @@ local records = {
     { uid = "not-a-record", lifecycle = "active" },
 }
 
-local scans = 0
+local scans, recordVisits = 0, 0
 local registry = {
     each = function(callback)
         scans = scans + 1
-        for _, record in ipairs(records) do callback(record) end
+        for _, record in ipairs(records) do
+            recordVisits = recordVisits + 1
+            callback(record)
+        end
     end,
 }
 
@@ -65,14 +68,20 @@ local expected = {}
 for _, base in pairs(bases) do
     if base.siteId ~= nil then expected[base.id] = legacyResidents(base.id) end
 end
-local legacyScans = scans
+local legacyScans, legacyVisits = scans, recordVisits
 assert(legacyScans == 3, "legacy behavior must traverse the registry once per active base")
+assert(legacyVisits == 3 * #records,
+    "legacy behavior must visit every registry record once per active base")
 
-scans = 0
+scans, recordVisits = 0, 0
 local lists = ResidentLists.byBase(bases, registry, residentOf, function()
     error("fallback must not run on a successful registry traversal")
 end)
 assert(scans == 1, "all base resident lists must be built from exactly one ActorRegistry traversal")
+assert(recordVisits == #records,
+    "optimized behavior must visit each ActorRegistry record exactly once")
+assert(legacyVisits - recordVisits == (3 - 1) * #records,
+    "record-visit reduction must equal (active bases - 1) times registry size")
 
 for baseId, oldList in pairs(expected) do
     local newList = lists[baseId]
