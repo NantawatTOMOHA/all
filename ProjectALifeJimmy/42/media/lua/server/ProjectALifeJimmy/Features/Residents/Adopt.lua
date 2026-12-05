@@ -521,7 +521,12 @@ function A.tick()
     -- with one shared traversal instead of repeating that full scan for each base.
     -- Keep this snapshot at the same point where the old per-base readers ran.
     local registryForLists = ProjectALife and ProjectALife.ActorRegistry
-    local lists = ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents)
+    local listBuildStarted = J.nowMs()
+    local lists, listStats = ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents)
+    listStats.elapsedMs = math.max(0, J.nowMs() - listBuildStarted)
+    listStats.measuredAtMs = J.nowMs()
+    -- Read-only diagnostics for a real-save measurement; no per-tick log spam.
+    A.lastResidentListStats = listStats
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
     -- Reconcile deferred frozen-copy marks once per minute, not once for every base slice.
