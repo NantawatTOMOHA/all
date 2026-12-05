@@ -527,6 +527,7 @@ function A.tick()
     listStats.measuredAtMs = J.nowMs()
     -- Read-only diagnostics for a real-save measurement; no per-tick log spam.
     A.lastResidentListStats = listStats
+    ResidentLists.lastStats = listStats
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
     -- Reconcile deferred frozen-copy marks once per minute, not once for every base slice.
