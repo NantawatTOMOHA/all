@@ -517,10 +517,11 @@ function A.tick()
     local hours = J.worldHours()
     local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
     local bases = J.BaseAreas.data().bases
-    local actors = ProjectALife and ProjectALife.ActorRegistry
     -- R.residents(baseId) scans the complete ActorRegistry. Build every base list
     -- with one shared traversal instead of repeating that full scan for each base.
-    local lists = ResidentLists.byBase(bases, actors, R.residentOf, R.residents)
+    -- Keep this snapshot at the same point where the old per-base readers ran.
+    local registryForLists = ProjectALife and ProjectALife.ActorRegistry
+    local lists = ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents)
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
     -- Reconcile deferred frozen-copy marks once per minute, not once for every base slice.
@@ -554,6 +555,9 @@ function A.tick()
         end
     end
     if J.opt("Residents_JoinFaction", true) ~= true then return 0 end
+    -- The old code fetched ActorRegistry here, after unweight/rebuild. Preserve
+    -- that timing in case either operation replaces the registry reference.
+    local actors = ProjectALife and ProjectALife.ActorRegistry
     local n = 0
     for _, base in pairs(bases) do
         if base.siteId ~= nil then
