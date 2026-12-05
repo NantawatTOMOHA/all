@@ -875,7 +875,10 @@ function M.tickWeapons(base, site)
         end
     end
     local reg = actors()
-    for _, r in ipairs(R.residents(base.id)) do
+    -- Keep the ordered resident identities for the immediately following top-up pass.
+    -- Records themselves are deliberately re-read there: Registry.update replaces record tables.
+    local residentSnapshot = R.residents(base.id)
+    for _, r in ipairs(residentSnapshot) do
         local record = reg.read(r.uid)
         -- Off screen only (dormant): A-Life saves an on-screen NPC's weapons as it despawns, and puts back what it saved
         -- while one spawns (Armory.giveWeapon).
@@ -907,7 +910,7 @@ function M.tickWeapons(base, site)
         base.stock, base.stockSig = stock, sig
         B().transmit()
     end
-    return stock
+    return stock, residentSnapshot
 end
 
 -- ---------------------------------------------------------------- fetching weapons
@@ -1141,18 +1144,23 @@ local function inBase(record, base)
 end
 
 -- Every resident at home who's low. Returns how many were topped up.
-function M.tickTopUp(base, site, hours)
+function M.tickTopUp(base, site, hours, residentSnapshot)
     hours = tonumber(hours) or J.worldHours()
     if not hasStore(base, "ammo") and not hasStore(base, "weapons") then return 0 end
     local reg = actors()
     if reg == nil then return 0 end
     local done = 0
     local containers
-    for _, r in ipairs(R.atHome(base.id)) do
+    -- M.tickWeapons has already traversed ActorRegistry for this same base. Reuse only
+    -- the ordered UIDs; never reuse its record objects because Registry.update replaces them.
+    local residents = type(residentSnapshot) == "table" and residentSnapshot or R.atHome(base.id)
+    for _, r in ipairs(residents) do
         local record = reg.read(r.uid)
         local m = record and type(record.memory) == "table" and record.memory or nil
         local last = M.toppedAt[r.uid]
-        if m and m.jimmyMission == nil and m.jimmyAlert == nil and m.jimmyDisarmed ~= true
+        if m and m.jimmyMission == nil
+                and (residentSnapshot == nil or not R.companionAway(record))
+                and m.jimmyAlert == nil and m.jimmyDisarmed ~= true
                 and (last == nil or hours - last >= M.topUp.everyHours or hours < last) and inBase(record, base) then
             local shell, gun, relayed
             if record.lifecycle == "dormant" then gun = savedGun(record)
@@ -2303,9 +2311,9 @@ function M.tick(hours, onlyBase)
             M.tickTraining(base, hours)
             local okJobs, errJobs = pcall(M.tickJobs, base, hours)
             if not okJobs then J.log("residents jobs failed at " .. tostring(base.id) .. ": " .. tostring(errJobs)) end
-            local ok, err = pcall(M.tickWeapons, base, site)
-            if not ok then J.log("residents weapons failed at " .. tostring(base.id) .. ": " .. tostring(err)) end
-            local okTop, errTop = pcall(M.tickTopUp, base, site, hours)
+            local ok, stock, residentSnapshot = pcall(M.tickWeapons, base, site)
+            if not ok then J.log("residents weapons failed at " .. tostring(base.id) .. ": " .. tostring(stock)) end
+            local okTop, errTop = pcall(M.tickTopUp, base, site, hours, ok and residentSnapshot or nil)
             if not okTop then J.log("residents top-up failed at " .. tostring(base.id) .. ": " .. tostring(errTop)) end
         end
     end
