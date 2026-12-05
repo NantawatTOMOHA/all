@@ -1652,10 +1652,21 @@ function Director.proposeFinish(job, candidate, hours)
 end
 
 function Director.propose(hours)
+    -- Keep this legacy entry point on the same bounded, resumable path as tick().
+    -- An incomplete scan is retained and continued by the normal tick/resume state machine.
+    if Director.state.scan ~= nil then return nil, "scan_busy" end
     local job, why = Director.proposeOpen(hours)
     if job == nil then return nil, why end
-    local _, site, refusal = Director.scanRun(job, hours, nil)
-    return site, refusal
+
+    local budget = tonumber(Director.settings.scanBudgetMs)
+    if budget == nil or budget <= 0 then budget = 6 end
+    local done, site, refusal = Director.scanRun(job, hours, budget)
+    job.ticks = (tonumber(job.ticks) or 0) + 1
+    if done then return site, refusal end
+
+    Director.state.scan = job
+    Director.metrics.scanSliced = (tonumber(Director.metrics.scanSliced) or 0) + 1
+    return nil, "scan_pending"
 end
 
 function Director.requestFor(forced)
