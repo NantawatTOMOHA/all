@@ -32,7 +32,10 @@ function Get-GitBlobSha1([string]$Path) {
 
 function Find-OneFile([string]$Root, [string]$Name, [string]$Suffix) {
     $found = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter $Name -ErrorAction Stop |
-        Where-Object { $_.FullName.EndsWith($Suffix, [System.StringComparison]::OrdinalIgnoreCase) })
+        Where-Object {
+            $normalized = $_.FullName.Replace('/', '\\')
+            $normalized.EndsWith($Suffix, [System.StringComparison]::OrdinalIgnoreCase)
+        })
     if ($found.Count -ne 1) {
         throw "Expected exactly one $Name ending in '$Suffix' under '$Root'; found $($found.Count). No files changed."
     }
