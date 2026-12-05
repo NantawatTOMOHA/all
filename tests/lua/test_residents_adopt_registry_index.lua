@@ -172,7 +172,8 @@ assert(adoptSource:find("if oldRecord ~= newList[index] then", 1, true),
     "the live A/B benchmark must compare record identity, not only possibly duplicated UIDs")
 assert(adoptSource:find("if not usedFallback and parity and activeBases > 0 then", 1, true),
     "the live A/B benchmark must only report speedup and visit savings for successful parity runs")
-assert(adoptSource:find("parity, mismatch = false", 1, true),
-    "the A/B benchmark must reject timing results when ordered membership differs")
+assert(adoptSource:find("parity, mismatch = sameLists(legacyReference, optimizedReference)", 1, true)
+        and adoptSource:find("while parity and completedRounds < rounds do", 1, true),
+    "the A/B benchmark must gate timed batches on exact ordered-membership parity")
 
 print("Residents registry traversal and production integration regression passed")
