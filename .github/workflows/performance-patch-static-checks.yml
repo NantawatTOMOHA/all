@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - perf/b42-22-2-active-chase-lod-audit-2026-12-02
+      - perf/residents-tick-registry-index-2026-12-06
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,6 +44,8 @@ jobs:
         run: lua5.1 tests/lua/test_alife_investigation_indexes.lua
       - name: Run Residents single-pass adoption registry regression tests
         run: lua5.1 tests/lua/test_residents_adopt_registry_index.lua
+      - name: Run IdleLife group snapshot regression tests
+        run: lua5.1 tests/lua/test_idle_life_group_snapshot.lua
   java-build:
     name: SmartZOptimizer Java 25 compile
     runs-on: ubuntu-latest
