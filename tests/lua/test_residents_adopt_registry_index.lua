@@ -167,7 +167,7 @@ local replacementA2 = {
 }
 local replacementA1 = {
     uid = "a-1-first", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 1 }, companion = true },
+    memory = { jimmyResident = { baseId = "base-a", index = 3 }, companion = true },
 }
 local replacementA1Second = {
     uid = "a-1-second", lifecycle = "dead",
@@ -190,8 +190,8 @@ local currentRegistry = {
 local currentResidents = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
 assert(currentResidents ~= nil and #currentResidents == 2,
     "current membership must exclude dead records but retain active residents")
-assert(currentResidents[1] == replacementA1 and currentResidents[2] == replacementA2,
-    "current-list reuse must return replacement records in the original resident order")
+assert(currentResidents[1] == replacementA2 and currentResidents[2] == replacementA1,
+    "current-list reuse must sort by the current resident.index, not stale snapshot order")
 local currentHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
     function(record) return record.memory.companion == true end)
 assert(currentHome ~= nil and #currentHome == 1 and currentHome[1] == replacementA2,
