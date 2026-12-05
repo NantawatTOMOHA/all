@@ -578,6 +578,115 @@ function A.tick()
     return n
 end
 
+
+-- Read-only A/B benchmark for the exact list-building work replaced by this patch.
+-- It compares the production legacy R.residents(baseId) loop with the shared builder
+-- against the same live registry, alternating order to reduce warm-up/order bias.
+-- Run manually from the Lua console; it does not adopt, update, or persist any record.
+function A.benchmarkResidentListBuild(rounds)
+    local bases = J.BaseAreas.data().bases
+    local registry = ProjectALife and ProjectALife.ActorRegistry
+    if type(registry) ~= "table" or type(registry.each) ~= "function" then
+        return nil, "ActorRegistry.each unavailable"
+    end
+
+    local activeBases = 0
+    for _, base in pairs(bases) do
+        if type(base) == "table" and base.siteId ~= nil then activeBases = activeBases + 1 end
+    end
+
+    local registryRecords = 0
+    local countOk, countErr = pcall(registry.each, function() registryRecords = registryRecords + 1 end)
+    if not countOk then return nil, "ActorRegistry.each failed: " .. tostring(countErr) end
+
+    rounds = math.max(1, math.min(100, math.floor(tonumber(rounds) or 20)))
+    local legacyTotalMs, onePassTotalMs = 0, 0
+    local measuredRounds, parity, mismatch = 0, true, nil
+    local usedFallback = false
+
+    local function legacyBuild()
+        local lists = {}
+        for _, base in pairs(bases) do
+            if type(base) == "table" and base.siteId ~= nil then
+                lists[base.id] = R.residents(base.id)
+            end
+        end
+        return lists
+    end
+
+    local function onePassBuild()
+        return ResidentLists.byBase(bases, registry, R.residentOf, R.residents)
+    end
+
+    for i = 1, rounds do
+        local legacy, optimized, stats
+        if i % 2 == 1 then
+            local started = J.nowMs()
+            legacy = legacyBuild()
+            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
+
+            started = J.nowMs()
+            optimized, stats = onePassBuild()
+            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
+        else
+            local started = J.nowMs()
+            optimized, stats = onePassBuild()
+            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
+
+            started = J.nowMs()
+            legacy = legacyBuild()
+            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
+        end
+        measuredRounds = measuredRounds + 1
+        usedFallback = usedFallback or stats.usedFallback == true
+
+        for _, base in pairs(bases) do
+            if type(base) == "table" and base.siteId ~= nil then
+                local oldList, newList = legacy[base.id] or {}, optimized[base.id] or {}
+                if #oldList ~= #newList then
+                    parity, mismatch = false, "count differs for base " .. tostring(base.id)
+                    break
+                end
+                for index, oldRecord in ipairs(oldList) do
+                    if oldRecord.uid ~= newList[index].uid then
+                        parity = false
+                        mismatch = "membership/order differs for base " .. tostring(base.id) .. " at index " .. tostring(index)
+                        break
+                    end
+                end
+                if not parity then break end
+            end
+        end
+        if not parity then break end
+    end
+
+    local result = {
+        activeBases = activeBases,
+        registryRecords = registryRecords,
+        roundsRequested = rounds,
+        roundsMeasured = measuredRounds,
+        legacyTotalMs = legacyTotalMs,
+        onePassTotalMs = onePassTotalMs,
+        legacyAverageMs = measuredRounds > 0 and legacyTotalMs / measuredRounds or 0,
+        onePassAverageMs = measuredRounds > 0 and onePassTotalMs / measuredRounds or 0,
+        legacyEquivalentRecordVisits = activeBases * registryRecords,
+        onePassRecordVisits = activeBases > 0 and registryRecords or 0,
+        recordVisitsSaved = math.max(0, activeBases - 1) * registryRecords,
+        recordVisitReductionPercent = activeBases > 0 and (100 * math.max(0, activeBases - 1) / activeBases) or 0,
+        usedFallback = usedFallback,
+        parity = parity,
+        mismatch = mismatch,
+    }
+    if onePassTotalMs > 0 then result.elapsedSpeedup = legacyTotalMs / onePassTotalMs end
+    J.log(string.format(
+        "residents list benchmark: bases=%d records=%d rounds=%d parity=%s fallback=%s legacy=%.3fms onePass=%.3fms visits=%d->%d saved=%d",
+        result.activeBases, result.registryRecords, result.roundsMeasured, tostring(result.parity),
+        tostring(result.usedFallback), result.legacyTotalMs, result.onePassTotalMs,
+        result.legacyEquivalentRecordVisits, result.onePassRecordVisits, result.recordVisitsSaved))
+    if not parity then J.log("residents list benchmark parity failure: " .. tostring(mismatch)) end
+    return result
+end
+
 if Events ~= nil and Events.EveryOneMinute then
     Events.EveryOneMinute.Add(function()
         if not J.enabled("residents") or not J.isAuthority() then return end

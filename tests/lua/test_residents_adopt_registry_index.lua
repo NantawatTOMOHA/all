@@ -163,4 +163,12 @@ assert(adoptSource:find("ResidentLists.byBase(bases, registryForLists, R.residen
 assert(adoptSource:find("A.lastResidentListStats = listStats", 1, true),
     "A.tick must expose the latest real-runtime traversal counters")
 
+assert(adoptSource:find("function A.benchmarkResidentListBuild(rounds)", 1, true),
+    "Adopt.lua must expose an on-demand A/B benchmark for the live registry")
+assert(adoptSource:find("local function legacyBuild()", 1, true)
+        and adoptSource:find("local function onePassBuild()", 1, true),
+    "the A/B benchmark must compare the legacy production reader and shared builder")
+assert(adoptSource:find("parity, mismatch = false", 1, true),
+    "the A/B benchmark must reject timing results when ordered membership differs")
+
 print("Residents registry traversal and production integration regression passed")
