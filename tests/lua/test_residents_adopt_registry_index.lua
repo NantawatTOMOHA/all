@@ -152,4 +152,85 @@ for baseId, oldList in pairs(expected) do
     end
 end
 
-print("Residents single-pass adoption registry differential regression passed")
+
+
+-- Management-pass reuse: re-read the saved UIDs after Registry.update replaces records.
+-- No second ActorRegistry.each is allowed, and moved/dead/away residents must be filtered.
+ProjectALife.ActorRegistry = registry
+local snapshot = legacyResidents("base-a")
+assert(#snapshot == 3, "the management snapshot should contain the three living base-a residents")
+local currentByUid = {}
+for _, record in ipairs(records) do currentByUid[record.uid] = record end
+local replacementA2 = {
+    uid = "a-2", lifecycle = "active",
+    memory = { jimmyResident = { baseId = "base-a", index = 2 } },
+}
+local replacementA1 = {
+    uid = "a-1-first", lifecycle = "active",
+    memory = { jimmyResident = { baseId = "base-a", index = 1 }, companion = true },
+}
+local replacementA1Second = {
+    uid = "a-1-second", lifecycle = "dead",
+    memory = { jimmyResident = { baseId = "base-a", index = 1 } },
+}
+currentByUid["a-2"] = replacementA2
+currentByUid["a-1-first"] = replacementA1
+currentByUid["a-1-second"] = replacementA1Second
+local eachCalls, readCalls = 0, 0
+local currentRegistry = {
+    each = function()
+        eachCalls = eachCalls + 1
+        error("current-list reuse must not call ActorRegistry.each")
+    end,
+    read = function(uid)
+        readCalls = readCalls + 1
+        return currentByUid[uid]
+    end,
+}
+local currentResidents = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
+assert(currentResidents ~= nil and #currentResidents == 2,
+    "current membership must exclude dead records but retain active residents")
+assert(currentResidents[1] == replacementA1 and currentResidents[2] == replacementA2,
+    "current-list reuse must return replacement records in the original resident order")
+local currentHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
+    function(record) return record.memory.companion == true end)
+assert(currentHome ~= nil and #currentHome == 1 and currentHome[1] == replacementA2,
+    "current at-home reuse must exclude companions away with a player")
+assert(eachCalls == 0 and readCalls == #snapshot * 2,
+    "reusing the snapshot must use direct UID reads and perform zero full Registry traversals")
+
+currentByUid["a-2"] = {
+    uid = "a-2", lifecycle = "active",
+    memory = { jimmyResident = { baseId = "base-a", index = 2 }, jimmyMission = { id = "mission" } },
+}
+local missionHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
+    function(record) return record.memory.companion == true end)
+assert(missionHome ~= nil and #missionHome == 0,
+    "current at-home reuse must exclude residents currently away on missions")
+currentByUid["a-2"] = replacementA2
+
+currentByUid["a-1-first"] = {
+    uid = "a-1-first", lifecycle = "active",
+    memory = { jimmyResident = { baseId = "base-b", index = 1 } },
+}
+local afterMove = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
+assert(afterMove ~= nil and #afterMove == 1 and afterMove[1].uid == "a-2",
+    "a resident moved to another base during the pass must be excluded")
+
+assert(ResidentLists.currentByBase("base-a", snapshot, { each = function() end }, residentOf) == nil,
+    "unsupported UID reads must request the legacy full-list fallback")
+assert(ResidentLists.currentByBase("base-a", snapshot, { read = function() error("read failure") end }, residentOf) == nil,
+    "a failed UID read must request the legacy full-list fallback")
+
+-- Integration guards: both management phases must share the same ordered list.
+local manageFile = assert(io.open(
+    "ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Manage.lua", "r"))
+local manageSource = manageFile:read("*a")
+manageFile:close()
+assert(manageSource:find("local made, residentSnapshot = M.workJobs(base, hours)", 1, true)
+        and manageSource:find("settleTools(base, residentSnapshot)", 1, true),
+    "workJobs and settleTools must share the snapshot returned by workJobs")
+assert(manageSource:find("ResidentLists.currentAtHome(base.id, snapshot", 1, true),
+    "top-up must use current at-home records rather than stale snapshot tables")
+
+print("Residents registry traversal and management reuse regression passed")
