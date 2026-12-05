@@ -72,6 +72,37 @@ assert(Life.openingAt(building, { x = 1, y = 2, z = 0, side = "N" }, false) == n
     "failed probe sentinel must not trigger a synchronous rescan")
 assert(syncCalls == 0, "failed probe sentinel must not call probeBuilding")
 
+local windowObject = {}
+local windowProbe = {
+    windows = function()
+        return { { x = 4, y = 5, z = 0, side = "N", object = windowObject } }
+    end,
+    doors = function() return {} end,
+}
+assert(Life.openingAt(building, { x = 4, y = 5, z = 0, side = "N" }, windowProbe) == windowObject,
+    "boarding lookup must use the cached probe's opening objects")
+assert(syncCalls == 0, "opening lookup with a cached probe must not rescan the building")
+
+-- The production shelter state machine must pass the sliced result through all
+-- three building consumers and must not call the synchronous probe itself.
+local sourceFile = assert(io.open(
+    "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Behaviours/ALifeModuleIdleLife.lua", "r"))
+local source = sourceFile:read("*a")
+sourceFile:close()
+local shelterStart = assert(source:find("local function shelter(actor, shell, context, now)", 1, true))
+local shelterEnd = assert(source:find("\nLife.nightActivityPercent", shelterStart, true))
+local shelterBody = source:sub(shelterStart, shelterEnd)
+assert(shelterBody:find("Life.shelterProbeFor(actor, id, building)", 1, true),
+    "shelter must use the incremental probe")
+assert(shelterBody:find("Life.openingsToSecure(building, memory, here, probe, bounds)", 1, true),
+    "shelter planning must reuse the incremental probe")
+assert(shelterBody:find("openingAt(building, at, probe)", 1, true),
+    "window lookup must reuse the incremental probe")
+assert(shelterBody:find("Life.dressWindows, building, shell, memory.shelterFrom, probe, bounds", 1, true),
+    "window dressing must reuse the incremental probe")
+assert(not shelterBody:find("probeBuilding", 1, true),
+    "shelter must not invoke the synchronous whole-building probe")
+
 -- A new building invalidates the old per-actor probe and starts a fresh sliced job.
 local buildingB = {}
 p, b, ready = Life.shelterProbeFor(actor, "building-b", buildingB)
