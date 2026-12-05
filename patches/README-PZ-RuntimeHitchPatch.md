@@ -2,7 +2,7 @@
 
 This patch targets the measured A-Life and Party HUD hitch paths in the supplied profiler logs. It updates **four required ProjectALifeNPCs server Lua files** and, when the ALifeChatPlus Workshop file is present, also patches **one optional Party HUD client Lua file**. It does not touch save data, player data, sandbox settings, or zombie/NPC simulation settings.
 
-The installer is pinned to source commit `3210c2f8382aae5392251379715b142585c29d1e`. It verifies both the original Git blob hashes and the downloaded patch hashes. If the installed Workshop files are not exactly the expected base version, it stops before changing anything.
+The installer is pinned to source commit `f2a91258d71bd87a4b62cbdb5e2ca575b29331cc`. It verifies both the original Git blob hashes and the downloaded patch hashes. If the installed Workshop files are not exactly the expected base version, it stops before changing anything.
 
 ## Install
 
