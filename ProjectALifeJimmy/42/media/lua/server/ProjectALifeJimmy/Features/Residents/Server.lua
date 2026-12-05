@@ -1013,8 +1013,8 @@ function R.applyPending(nowMs)
             local reg = index ~= nil and actors() or nil
             local record = reg ~= nil and type(reg.read) == "function" and reg.read(uid) or nil
             local resident = R.residentOf(record)
-            if resident ~= nil and record.lifecycle ~= "dead" and resident.baseId == entry.baseId
-                    and seenByBase ~= nil then
+            if resident ~= nil and entry.baseId ~= nil and record.lifecycle ~= "dead"
+                    and resident.baseId == entry.baseId and seenByBase ~= nil then
                 local seen = seenByBase[entry.baseId]
                 if seen == nil then seen = {}; seenByBase[entry.baseId] = seen end
                 if not seen[uid] then
