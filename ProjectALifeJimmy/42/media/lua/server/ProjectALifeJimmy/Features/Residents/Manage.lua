@@ -1168,65 +1168,70 @@ function M.tickTopUp(base, site, hours, residentSnapshot)
     -- performs the authoritative full traversal.
     local residents = type(residentSnapshot) == "table" and currentAtHome(base, residentSnapshot) or nil
     if residents == nil then residents = R.atHome(base.id) end
-    for _, record in ipairs(residents) do
-        local r = record
-        local m = type(record.memory) == "table" and record.memory or nil
-        local last = M.toppedAt[r.uid]
-        if m and m.jimmyMission == nil and not R.companionAway(record)
-                and m.jimmyAlert == nil and m.jimmyDisarmed ~= true
-                and (last == nil or hours - last >= M.topUp.everyHours or hours < last) and inBase(record, base) then
-            local shell, gun, relayed
-            if record.lifecycle == "dormant" then gun = savedGun(record)
-            elseif record.lifecycle == "active" and runsHere(r.uid) then
-                shell = shellOf(r.uid)
-                gun = shell and liveGun(record, shell) or nil
-            elseif record.lifecycle == "active" and M.mpServer() then
-                local copy = shellOf(r.uid)
-                gun = copy and liveGun(record, copy) or savedGun(record)
-                relayed = true
-            end
-            local have = gun and gun.loaded + gun.reserve or nil
-            local fill = gun and M.fillTo(gun.type, gun.item) or 0
-            local low = gun ~= nil and have < fill and have < math.max(M.topUp.below, math.ceil(fill / 2))
-            if low and not gun.inf and W.ammoOf(gun.type) ~= nil and (have == 0 or not fighting(record)) then
-                if containers == nil then
-                    containers = M.kindContainers(base, "weapons", true) or {}
-                    containers.ammo = M.kindContainers(base, "ammo", true)
+    for _, residentRef in ipairs(residents) do
+        -- Preserve the legacy Registry.read(uid): R.atHome returns traversal records,
+        -- while Registry.update may replace their tables before this management pass.
+        local record = reg.read(residentRef.uid)
+        if record ~= nil then
+            local r = record
+            local m = type(record.memory) == "table" and record.memory or nil
+            local last = M.toppedAt[r.uid]
+            if m and m.jimmyMission == nil and not R.companionAway(record)
+                    and m.jimmyAlert == nil and m.jimmyDisarmed ~= true
+                    and (last == nil or hours - last >= M.topUp.everyHours or hours < last) and inBase(record, base) then
+                local shell, gun, relayed
+                if record.lifecycle == "dormant" then gun = savedGun(record)
+                elseif record.lifecycle == "active" and runsHere(r.uid) then
+                    shell = shellOf(r.uid)
+                    gun = shell and liveGun(record, shell) or nil
+                elseif record.lifecycle == "active" and M.mpServer() then
+                    local copy = shellOf(r.uid)
+                    gun = copy and liveGun(record, copy) or savedGun(record)
+                    relayed = true
                 end
-                M.toppedAt[r.uid] = hours
-                local want = fill - have
-                local got = roundsFor(site, containers, want, gun.type)
-                if got > 0 then
-                    local ok = false
-                    if relayed then
-                        ok = update(record, function(mem) A.pendRounds(mem, gun.slot, got) end)
-                    elseif shell ~= nil then
-                        local weapons = ProjectALife and ProjectALife.Weapons
-                        ok = weapons ~= nil and type(weapons.addReserve) == "function" and pcall(weapons.addReserve, shell, gun.slot, got)
-                        if ok then reselect(shell, gun) end
-                    else
-                        local credited = false
-                        ok = update(record, function(mem)
-                            local state = type(mem.shellState) == "table" and mem.shellState or nil
-                            if gun.ours then
-                                if type(mem.jimmyWeapon) == "table" and mem.jimmyWeapon.fullType == gun.type then
-                                    mem.jimmyWeapon.rounds = (tonumber(mem.jimmyWeapon.rounds) or 0) + got
+                local have = gun and gun.loaded + gun.reserve or nil
+                local fill = gun and M.fillTo(gun.type, gun.item) or 0
+                local low = gun ~= nil and have < fill and have < math.max(M.topUp.below, math.ceil(fill / 2))
+                if low and not gun.inf and W.ammoOf(gun.type) ~= nil and (have == 0 or not fighting(record)) then
+                    if containers == nil then
+                        containers = M.kindContainers(base, "weapons", true) or {}
+                        containers.ammo = M.kindContainers(base, "ammo", true)
+                    end
+                    M.toppedAt[r.uid] = hours
+                    local want = fill - have
+                    local got = roundsFor(site, containers, want, gun.type)
+                    if got > 0 then
+                        local ok = false
+                        if relayed then
+                            ok = update(record, function(mem) A.pendRounds(mem, gun.slot, got) end)
+                        elseif shell ~= nil then
+                            local weapons = ProjectALife and ProjectALife.Weapons
+                            ok = weapons ~= nil and type(weapons.addReserve) == "function" and pcall(weapons.addReserve, shell, gun.slot, got)
+                            if ok then reselect(shell, gun) end
+                        else
+                            local credited = false
+                            ok = update(record, function(mem)
+                                local state = type(mem.shellState) == "table" and mem.shellState or nil
+                                if gun.ours then
+                                    if type(mem.jimmyWeapon) == "table" and mem.jimmyWeapon.fullType == gun.type then
+                                        mem.jimmyWeapon.rounds = (tonumber(mem.jimmyWeapon.rounds) or 0) + got
+                                        credited = true
+                                    end
+                                elseif state ~= nil then
+                                    state.reserve = type(state.reserve) == "table" and state.reserve or {}
+                                    state.reserve[gun.slot] = (tonumber(state.reserve[gun.slot]) or 0) + got
                                     credited = true
                                 end
-                            elseif state ~= nil then
-                                state.reserve = type(state.reserve) == "table" and state.reserve or {}
-                                state.reserve[gun.slot] = (tonumber(state.reserve[gun.slot]) or 0) + got
-                                credited = true
-                            end
-                        end) and credited
-                    end
-                    if ok then
-                        done = done + 1
-                        M.metrics.toppedUp, M.metrics.toppedRounds = M.metrics.toppedUp + 1, M.metrics.toppedRounds + got
-                        J.log(string.format("residents: %s topped up %d rounds for their %s (had %d) from the stores at %s",
-                            tostring(r.uid), got, tostring(gun.type), have, tostring(base.id)))
-                    else
-                        A.of(site.id).ammo = A.of(site.id).ammo + got   -- (the record moved on: the rounds wait in the armory)
+                            end) and credited
+                        end
+                        if ok then
+                            done = done + 1
+                            M.metrics.toppedUp, M.metrics.toppedRounds = M.metrics.toppedUp + 1, M.metrics.toppedRounds + got
+                            J.log(string.format("residents: %s topped up %d rounds for their %s (had %d) from the stores at %s",
+                                tostring(r.uid), got, tostring(gun.type), have, tostring(base.id)))
+                        else
+                            A.of(site.id).ammo = A.of(site.id).ammo + got   -- (the record moved on: the rounds wait in the armory)
+                        end
                     end
                 end
             end
