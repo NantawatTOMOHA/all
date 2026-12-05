@@ -45,6 +45,8 @@ jobs:
         run: lua5.1 tests/lua/test_alife_outpost_proposal_snapshot.lua
       - name: Run production outpost registry proposalList regression tests
         run: lua5.1 tests/lua/test_alife_outpost_registry_proposal_list.lua
+      - name: Run BodyLoot idle cooldown regression tests
+        run: lua5.1 tests/lua/test_alife_bodyloot_cooldown.lua
   java-build:
     name: SmartZOptimizer Java 25 compile
     runs-on: ubuntu-latest
