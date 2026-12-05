@@ -67,6 +67,11 @@ jobs:
             mkdir -p "$(dirname "$target")"
             git show "origin/main:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/$rel" > "$target"
           done
+          chat="$RUNNER_TEMP/alifechatplus-fixture"
+          git clone --depth=1 https://github.com/NantawatTOMOHA/ALifeChatPlus.git "$chat"
+          partyHudTarget="$root/456/mods/ALifeChatPlus/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua"
+          mkdir -p "$(dirname "$partyHudTarget")"
+          cp "$chat/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua" "$partyHudTarget"
           pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -WorkshopRoot "$root" -DryRun
   java-build:
     name: SmartZOptimizer Java 25 compile
