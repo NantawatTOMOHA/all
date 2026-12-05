@@ -69,4 +69,44 @@ function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
     return lists, stats
 end
 
+-- Re-read a previously ordered resident list after Registry.update replaces its records.
+-- This visits only the base's known resident UIDs; it does not traverse ActorRegistry.each again.
+-- Returns nil when the registry cannot support safe UID reads, so callers can use the legacy reader.
+function ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
+    if type(snapshot) ~= "table" or type(registry) ~= "table"
+            or type(registry.read) ~= "function" or type(residentOf) ~= "function" then return nil end
+    local out = {}
+    local ok = pcall(function()
+        for _, entry in ipairs(snapshot) do
+            local uid = type(entry) == "table" and entry.uid or entry
+            if uid ~= nil then
+                local record = registry.read(uid)
+                local resident = residentOf(record)
+                if type(record) == "table" and resident ~= nil and resident.baseId == baseId
+                        and record.lifecycle ~= "dead" then
+                    out[#out + 1] = record
+                end
+            end
+        end
+    end)
+    if not ok then return nil end
+    return out
+end
+
+-- Match R.atHome(baseId): preserve the supplied arrival order, and apply the current mission
+-- and companion-away checks to the current record, not the stale table from the first pass.
+function ResidentLists.currentAtHome(baseId, snapshot, registry, residentOf, companionAway)
+    if type(companionAway) ~= "function" then return nil end
+    local residents = ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
+    if residents == nil then return nil end
+    local home = {}
+    for _, record in ipairs(residents) do
+        local memory = type(record.memory) == "table" and record.memory or nil
+        if memory ~= nil and memory.jimmyMission == nil and not companionAway(record) then
+            home[#home + 1] = record
+        end
+    end
+    return home
+end
+
 return ResidentLists
