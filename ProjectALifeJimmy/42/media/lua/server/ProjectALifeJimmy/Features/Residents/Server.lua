@@ -3209,6 +3209,13 @@ local function tickBody(hours)
     local regForTick = actors()
     if regForTick ~= nil and type(regForTick.each) == "function" and type(regForTick.read) == "function" then
         local byBase, seenByBase = {}, {}
+        -- An empty list is still an indexed result: callers for a base with no residents
+        -- must not fall back to scanning the complete registry.
+        for _, base in pairs(bases) do
+            if base.id ~= nil then
+                byBase[base.id], seenByBase[base.id] = {}, {}
+            end
+        end
         local indexOk = pcall(regForTick.each, function(record)
             local resident = R.residentOf(record)
             if resident ~= nil and resident.baseId ~= nil and record.lifecycle ~= "dead" and record.uid ~= nil then
