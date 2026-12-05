@@ -1,8 +1,8 @@
 # Project Zomboid B42.22.2 — A-Life Runtime Hitch Patch
 
-This patch targets the measured A-Life and Party HUD hitch paths in the supplied profiler logs. It updates **four required ProjectALifeNPCs server Lua files** and, when the ALifeChatPlus Workshop file is present, also patches **one optional Party HUD client Lua file**. It does not touch save data, player data, sandbox settings, or zombie/NPC simulation settings.
+This patch targets the measured A-Life and Party HUD hitch paths in the supplied profiler logs. It updates **five required ProjectALifeNPCs server Lua files** and, when the ALifeChatPlus Workshop file is present, also patches **one optional Party HUD client Lua file**. It does not touch save data, player data, sandbox settings, or zombie/NPC simulation settings.
 
-The installer is pinned to source commit `f2a91258d71bd87a4b62cbdb5e2ca575b29331cc`. It verifies both the original Git blob hashes and the downloaded patch hashes. If the installed Workshop files are not exactly the expected base version, it stops before changing anything.
+The installer is pinned to source commit `021c89e7f79a36b94b439f7430b72607c693278a`. It verifies both the original Git blob hashes and the downloaded patch hashes. If the installed Workshop files are not exactly the expected base version, it stops before changing anything.
 
 ## Install
 
@@ -40,10 +40,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-PZ-RuntimeHitc
 - **Outpost proposals:** reuse a compact registry proposal snapshot instead of rebuilding/iterating the full registry data repeatedly during one proposal.
 - **IdleLife shelter:** replace the synchronous whole-building scan with the existing resumable `OutpostBuilder.probeBegin / probeStep / probeResult` path, capped at a 2 ms work budget per decision. The completed probe is reused for opening selection, boarding, and window dressing. Group-shell discovery is no longer repeated during every 600 ms hammer wait.
 - **BodyLoot:** idle NPCs with no active loot action honor the existing 7–9.5 second scan cooldown before speech/fear checks. An NPC that is actively looting still checks danger every decision and still aborts immediately when threatened.
+- **Zombie threat selection:** build the 8-tile spatial buckets during the existing zombie snapshot pass, visit cells in increasing lower-bound distance, and stop only when no remaining cell can contain a candidate closer than the current 48th nearest. The shortlist remains exact; this does not cap zombie counts or disable threat detection.
 - **Party HUD (optional):** share one mouse-position sample and one font-height result across all buttons in a render; cache party-cap/player lookup and preferences for 250 ms, and cache static translations for the session. UI drawing is not throttled and button behavior is unchanged.
 
 The shelter probe cache is runtime-only; it is not serialized into the save. No save migration is required. Steam Workshop updates can overwrite these local edits.
 
 ## Verification status
 
-The Lua regression tests cover the BodyLoot cooldown, sliced/cached shelter probe, outpost proposal snapshot, and Party HUD per-frame UI bridge caches. CI also validates the PowerShell Git-blob hash routine and runs the installer in dry-run mode against exact baseline Workshop fixtures. The patch has **not yet been verified in a live game session**, so this is not a claim that every source of Stutter is solved. It targets the measured `outposts:propose` and `module:idleLife` hitch paths without disabling A-Life systems or reducing the zombie population.
+The Lua regression tests cover the BodyLoot cooldown, sliced/cached shelter probe, outpost proposal snapshot, exact nearest-48 dense-horde cell pruning, and Party HUD per-frame UI bridge caches. CI also validates the PowerShell Git-blob hash routine and runs the installer in dry-run mode against exact baseline Workshop fixtures. The patch has **not yet been verified in a live game session**, so this is not a claim that every source of Stutter is solved. It targets the measured `outposts:propose` and `module:idleLife` hitch paths without disabling A-Life systems or reducing the zombie population.
