@@ -56,7 +56,7 @@ function Download-Verified([string]$Url, [string]$Name, [string]$ExpectedSha, [s
 }
 
 if ($SelfTest) {
-    $selfTestPath = Join-Path $env:TEMP ("PZ_GitBlobSelfTest_" + [guid]::NewGuid().ToString("N"))
+    $selfTestPath = Join-Path ([System.IO.Path]::GetTempPath()) ("PZ_GitBlobSelfTest_" + [guid]::NewGuid().ToString("N"))
     try {
         $sample = [System.Text.Encoding]::UTF8.GetBytes("hello" + [char]10)
         [System.IO.File]::WriteAllBytes($selfTestPath, $sample)
@@ -83,6 +83,8 @@ if ($Rollback) {
         if (-not (Test-Path -LiteralPath (Split-Path -Parent $item.target))) { throw "Target folder missing: $($item.target)" }
         $backupSha = Get-GitBlobSha1 $item.backup
         if ($backupSha -ne $item.baselineSha) { throw "Backup hash mismatch for $($item.name); refusing rollback." }
+        $currentSha = Get-GitBlobSha1 $item.target
+        if ($currentSha -ne $item.patchSha) { throw "Target $($item.name) changed after patching; refusing to overwrite newer edits." }
     }
     foreach ($item in $manifest.files) {
         Copy-Item -LiteralPath $item.backup -Destination $item.target -Force
@@ -143,7 +145,7 @@ $plan = @(
     }
 )
 
-$tempRoot = Join-Path $env:TEMP ("PZ_RuntimeHitchPatch_" + [guid]::NewGuid().ToString("N"))
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("PZ_RuntimeHitchPatch_" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $backupRoot = Join-Path ([Environment]::GetFolderPath("Desktop")) "PZ_RuntimeHitchPatch_Backup_$stamp"
@@ -179,6 +181,7 @@ try {
         $i++
         $backup = Join-Path $backupRoot ("{0:D2}_{1}" -f $i, $item.name)
         Copy-Item -LiteralPath $item.target -Destination $backup
+        if ((Get-GitBlobSha1 $backup) -ne $item.baselineSha) { throw "Backup verification failed for $($item.name)." }
         $manifestFiles += [pscustomobject]@{
             name = $item.name
             target = $item.target
