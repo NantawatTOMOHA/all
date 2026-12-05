@@ -7,14 +7,19 @@ ProjectALifeJimmy.ResidentLists = ResidentLists
 
 function ResidentLists.byBase(bases, registry, residentOf, fallbackList, collectStats)
     local lists = {}
+    collectStats = collectStats == true
     local stats = {
         activeBases = 0,
-        registryRecordsVisited = 0,
-        residentOfCalls = 0,
-        sortComparisons = 0,
         usedFallback = false,
         fallbackCalls = 0,
     }
+    -- Per-record counters are opt-in: the production A.tick path must not pay
+    -- instrumentation overhead or publish zeroes as if they were measurements.
+    if collectStats then
+        stats.registryRecordsVisited = 0
+        stats.residentOfCalls = 0
+        stats.sortComparisons = 0
+    end
     for _, base in pairs(type(bases) == "table" and bases or {}) do
         if type(base) == "table" and base.siteId ~= nil then
             lists[base.id] = {}
@@ -24,7 +29,6 @@ function ResidentLists.byBase(bases, registry, residentOf, fallbackList, collect
 
     if next(lists) == nil then return lists, stats end
 
-    collectStats = collectStats == true
     local function addRecord(record)
         local resident = residentOf(record)
         local list = resident ~= nil and lists[resident.baseId] or nil

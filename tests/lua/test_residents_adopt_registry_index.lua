@@ -106,6 +106,15 @@ assert(stats.sortComparisons > 0 and stats.usedFallback == false and stats.fallb
 assert(math.abs(stats.recordVisitReductionPercent - (200 / 3)) < 0.000001,
     "runtime stats must report the exact percentage reduction for three active bases")
 
+-- The uninstrumented production mode must not report zero-valued counters as measurements.
+local _, uninstrumentedStats = ResidentLists.byBase(bases, registry, trackedResidentOf, nil, false)
+assert(uninstrumentedStats.activeBases == 3 and uninstrumentedStats.usedFallback == false,
+    "uninstrumented mode must retain structural and fallback status")
+assert(uninstrumentedStats.registryRecordsVisited == nil
+        and uninstrumentedStats.residentOfCalls == nil
+        and uninstrumentedStats.sortComparisons == nil,
+    "uninstrumented mode must omit counters it deliberately does not collect")
+
 for baseId, oldList in pairs(expected) do
     local newList = lists[baseId]
     assert(type(newList) == "table" and #newList == #oldList,
@@ -160,8 +169,10 @@ local adoptSource = adoptFile:read("*a")
 adoptFile:close()
 assert(adoptSource:find("ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents, false)", 1, true),
     "A.tick must build all base lists through the shared one-pass registry traversal")
-assert(adoptSource:find("A.lastResidentListStats = listStats", 1, true),
-    "A.tick must expose the latest real-runtime traversal counters")
+assert(adoptSource:find("A.lastResidentListStats = listStats", 1, true)
+        and adoptSource:find("listStats.elapsedMs =", 1, true)
+        and adoptSource:find("listStats.measuredAtMs =", 1, true),
+    "A.tick must expose list-build timing and timestamp without enabling per-record counters")
 
 assert(adoptSource:find("ResidentLists.byBase(bases, registry, R.residentOf, R.residents, false)", 1, true),
     "the timed benchmark must use the uninstrumented production path")
