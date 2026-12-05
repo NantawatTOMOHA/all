@@ -2,6 +2,8 @@
 -- R.residents(baseId) is intentionally kept for other callers; A.tick needs every
 -- active base, so calling it once per base would traverse the entire registry B times.
 local ResidentLists = {}
+ProjectALifeJimmy = ProjectALifeJimmy or {}
+ProjectALifeJimmy.ResidentLists = ResidentLists
 
 function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
     local lists, active = {}, {}
