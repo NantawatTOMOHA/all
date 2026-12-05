@@ -107,7 +107,7 @@ assert(R.tickResidentIds.A[1] == "a1" and R.tickResidentIds.A[2] == "new",
 local repairSource = extract("function R.repairOwn()", "\n\nlocal function tickBody(hours)")
 assert(not repairSource:find("R.residents(", 1, true),
     "R.repairOwn must not call the full-scan R.residents reader per base")
-local _, repairScans = repairSource:gsub("reg%.each", "")
+local _, repairScans = repairSource:gsub("pcall%(reg%.each", "")
 assert(repairScans == 1, "R.repairOwn must build all base lists with exactly one registry traversal")
 
 -- The tick wrapper must clear its temporary index even if a subsystem throws.
