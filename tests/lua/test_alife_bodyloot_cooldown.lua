@@ -42,11 +42,13 @@ assert(Loot.nextAt[actor.uid] > 10000, "due check must retain the existing rando
 
 -- An active looting action must continue checking danger even while nextAt is in the future.
 local released = false
+local releasedKeys = {}
 Loot.states[actor.uid] = { key = "corpse:1", phase = "go" }
 Loot.nextAt[actor.uid] = 50000
 Loot.release = function(who, body, state)
-    assert(who == actor and body == shell and state.key == "corpse:1", "release receives active loot state")
+    assert(who == actor and body == shell and type(state) == "table", "release receives active loot state")
     released = true
+    releasedKeys[#releasedKeys + 1] = state.key
     Loot.states[actor.uid] = nil
 end
 fearNearest = 2
@@ -64,5 +66,7 @@ before = fearCalls
 assert(Loot.step(actor, shell, context, 12000) == nil, "talk combat must abort active looting")
 assert(fearCalls == before, "talk combat veto must short-circuit the fear scan")
 assert(released and Loot.metrics.aborted == 2, "talk combat must release the active loot state")
+assert(releasedKeys[1] == "corpse:1" and releasedKeys[2] == "corpse:2",
+    "both active loot states must be released")
 
 print("PASS: BodyLoot cooldown skips idle fear scans and preserves active threat aborts")
