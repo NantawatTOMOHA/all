@@ -81,6 +81,14 @@ local function nowMs()
     return math.floor(os.time() * 1000)
 end
 
+-- OutpostBuilder.probeStep uses this clock only to enforce its 2 ms work slice.
+-- os.time() has one-second resolution and would let a whole building scan run in
+-- one decision when the game's millisecond clock is unavailable.
+local function budgetClockMs()
+    if type(getTimestampMs) == "function" then return getTimestampMs() end
+    return math.floor(os.clock() * 1000)
+end
+
 -- House-shelter boarding used to probe every square on every floor synchronously.
 -- Keep one resumable OutpostBuilder probe per actor/building and advance it under a
 -- small per-decision budget. The completed probe is reused for planning, boarding,
@@ -119,7 +127,7 @@ function Life.shelterProbeFor(actor, buildingId, building)
     if state.done == true or state.job == nil then return false, nil, true end
 
     local builder = ProjectALife.OutpostBuilder
-    local ok, done = pcall(builder.probeStep, state.job, 2, nowMs)
+    local ok, done = pcall(builder.probeStep, state.job, 2, budgetClockMs)
     if not ok then
         state.job, state.probe, state.done = nil, false, true
         return false, nil, true
