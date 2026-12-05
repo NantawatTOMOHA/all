@@ -167,7 +167,7 @@ local replacementA2 = {
 }
 local replacementA1 = {
     uid = "a-1-first", lifecycle = "active",
-    memory = { jimmyResident = { baseId = "base-a", index = 3 }, companion = true },
+    memory = { jimmyResident = { baseId = "base-a", index = 1 }, companion = true },
 }
 local replacementA1Second = {
     uid = "a-1-second", lifecycle = "dead",
@@ -190,8 +190,8 @@ local currentRegistry = {
 local currentResidents = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
 assert(currentResidents ~= nil and #currentResidents == 2,
     "current membership must exclude dead records but retain active residents")
-assert(currentResidents[1] == replacementA2 and currentResidents[2] == replacementA1,
-    "current-list reuse must sort by the current resident.index, not stale snapshot order")
+assert(currentResidents[1] == replacementA1 and currentResidents[2] == replacementA2,
+    "current-list reuse must preserve the legacy resident order when indices are unchanged")
 local currentHome = ResidentLists.currentAtHome("base-a", snapshot, currentRegistry, residentOf,
     function(record) return record.memory.companion == true end)
 assert(currentHome ~= nil and #currentHome == 1 and currentHome[1] == replacementA2,
@@ -216,6 +216,13 @@ currentByUid["a-1-first"] = {
 local afterMove = ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf)
 assert(afterMove ~= nil and #afterMove == 1 and afterMove[1].uid == "a-2",
     "a resident moved to another base during the pass must be excluded")
+
+currentByUid["a-1-first"] = {
+    uid = "a-1-first", lifecycle = "active",
+    memory = { jimmyResident = { baseId = "base-a", index = 4 } },
+}
+assert(ResidentLists.currentByBase("base-a", snapshot, currentRegistry, residentOf) == nil,
+    "an index change must fall back to a fresh legacy traversal because snapshot order is no longer authoritative")
 
 assert(ResidentLists.currentByBase("base-a", snapshot, { each = function() end }, residentOf) == nil,
     "unsupported UID reads must request the legacy full-list fallback")
