@@ -603,6 +603,7 @@ function A.benchmarkResidentListBuild(rounds)
     local legacyTotalMs, onePassTotalMs = 0, 0
     local measuredRounds, parity, mismatch = 0, true, nil
     local usedFallback = false
+    local sharedPassVisitsTotal, fallbackCallsTotal = 0, 0
 
     local function legacyBuild()
         local lists = {}
@@ -639,6 +640,8 @@ function A.benchmarkResidentListBuild(rounds)
         end
         measuredRounds = measuredRounds + 1
         usedFallback = usedFallback or stats.usedFallback == true
+        sharedPassVisitsTotal = sharedPassVisitsTotal + (tonumber(stats.registryRecordsVisited) or 0)
+        fallbackCallsTotal = fallbackCallsTotal + (tonumber(stats.fallbackCalls) or 0)
 
         for _, base in pairs(bases) do
             if type(base) == "table" and base.siteId ~= nil then
@@ -648,7 +651,7 @@ function A.benchmarkResidentListBuild(rounds)
                     break
                 end
                 for index, oldRecord in ipairs(oldList) do
-                    if oldRecord.uid ~= newList[index].uid then
+                    if oldRecord ~= newList[index] then
                         parity = false
                         mismatch = "membership/order differs for base " .. tostring(base.id) .. " at index " .. tostring(index)
                         break
@@ -670,19 +673,26 @@ function A.benchmarkResidentListBuild(rounds)
         legacyAverageMs = measuredRounds > 0 and legacyTotalMs / measuredRounds or 0,
         onePassAverageMs = measuredRounds > 0 and onePassTotalMs / measuredRounds or 0,
         legacyEquivalentRecordVisits = activeBases * registryRecords,
-        onePassRecordVisits = activeBases > 0 and registryRecords or 0,
-        recordVisitsSaved = math.max(0, activeBases - 1) * registryRecords,
-        recordVisitReductionPercent = activeBases > 0 and (100 * math.max(0, activeBases - 1) / activeBases) or 0,
+        onePassSharedPassRecordVisits = measuredRounds > 0 and sharedPassVisitsTotal / measuredRounds or 0,
+        onePassSharedPassRecordVisitsTotal = sharedPassVisitsTotal,
+        fallbackCallsTotal = fallbackCallsTotal,
         usedFallback = usedFallback,
         parity = parity,
         mismatch = mismatch,
     }
-    if onePassTotalMs > 0 then result.elapsedSpeedup = legacyTotalMs / onePassTotalMs end
+    if not usedFallback and parity and activeBases > 0 then
+        result.onePassRecordVisits = result.onePassSharedPassRecordVisits
+        result.recordVisitsSaved = result.legacyEquivalentRecordVisits - result.onePassRecordVisits
+        result.recordVisitReductionPercent = result.legacyEquivalentRecordVisits > 0
+            and (100 * result.recordVisitsSaved / result.legacyEquivalentRecordVisits) or 0
+        if onePassTotalMs > 0 then result.elapsedSpeedup = legacyTotalMs / onePassTotalMs end
+    end
     J.log(string.format(
-        "residents list benchmark: bases=%d records=%d rounds=%d parity=%s fallback=%s legacy=%.3fms onePass=%.3fms visits=%d->%d saved=%d",
+        "residents list benchmark: bases=%d records=%d rounds=%d parity=%s fallback=%s legacy=%.3fms onePass=%.3fms legacyVisits/build=%d sharedPassVisits/build=%.1f saved/build=%s fallbackCalls=%d",
         result.activeBases, result.registryRecords, result.roundsMeasured, tostring(result.parity),
         tostring(result.usedFallback), result.legacyTotalMs, result.onePassTotalMs,
-        result.legacyEquivalentRecordVisits, result.onePassRecordVisits, result.recordVisitsSaved))
+        result.legacyEquivalentRecordVisits, result.onePassSharedPassRecordVisits,
+        tostring(result.recordVisitsSaved), result.fallbackCallsTotal))
     if not parity then J.log("residents list benchmark parity failure: " .. tostring(mismatch)) end
     return result
 end
