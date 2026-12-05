@@ -84,19 +84,21 @@ function ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
                 local resident = residentOf(record)
                 if type(record) == "table" and resident ~= nil and resident.baseId == baseId
                         and record.lifecycle ~= "dead" then
+                    -- R.residents sorts the fresh registry traversal by current index. We only
+                    -- have the old sorted snapshot's order, not raw registry order. If any
+                    -- surviving resident's index changed, that order is no longer a safe oracle:
+                    -- ask the caller to use the legacy full traversal rather than guess tie order.
+                    local previous = residentOf(entry)
+                    if previous == nil or tonumber(previous.index) ~= tonumber(resident.index) then
+                        error("resident index changed during management pass")
+                    end
                     out[#out + 1] = record
                 end
             end
         end
     end)
     if not ok then return nil end
-    -- R.residents sorts by the current resident.index on every call. Re-sort after re-reading
-    -- because an index can change during an earlier management phase.
-    table.sort(out, function(left, right)
-        return (tonumber(residentOf(left).index) or 0) < (tonumber(residentOf(right).index) or 0)
-    end)
-    return out
-end
+    -- With unchanged indices, the old sorted snapshot retains the same resident order.\n    return out\nend
 
 -- Match R.atHome(baseId): apply the current mission and companion-away checks after current-index sorting.
 -- and companion-away checks to the current record, not the stale table from the first pass.
