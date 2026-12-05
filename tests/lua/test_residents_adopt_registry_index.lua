@@ -250,6 +250,10 @@ assert(manageSource:find("local made, residentSnapshot = M.workJobs(base, hours)
         and manageSource:find("settleTools(base, residentSnapshot)", 1, true),
     "workJobs and settleTools must share the snapshot returned by workJobs")
 assert(manageSource:find("ResidentLists.currentAtHome(base.id, snapshot", 1, true),
-    "top-up must use current at-home records rather than stale snapshot tables")
+    "top-up must request current at-home membership before falling back")
+assert(manageSource:find("local record = reg.read(residentRef.uid)", 1, true),
+    "top-up must preserve the legacy Registry.read(uid) after obtaining at-home resident references")
+assert(manageSource:find("if record ~= nil then", 1, true),
+    "top-up must safely skip a resident whose UID no longer resolves")
 
-print("Residents registry traversal and management reuse regression passed")
+print("Residents registry traversal and management fallback regression passed")
