@@ -187,11 +187,14 @@ end
 function Life.squadShells(actor, shell)
     local shells, groupId = { shell }, memoryOf(actor).groupId
     if groupId == nil then return shells end
+    -- peek is a read-only, zero-copy view when the registry's native reader is intact.
+    -- This loop only inspects groupId/lifecycle; copying every active actor here was wasteful.
+    local read = type(Actors.peek) == "function" and Actors.peek or Actors.read
     pcall(function()
         local watchdog = ProjectALife.Watchdog
         for uid, binding in pairs(watchdog and watchdog.bindings or {}) do
             if uid ~= actor.uid and type(binding) == "table" and binding.shell ~= nil and binding.shell ~= shell then
-                local record = Actors.read(uid)
+                local record = read(uid)
                 if record ~= nil and type(record.memory) == "table" and record.memory.groupId == groupId
                         and record.lifecycle ~= "dead" then
                     shells[#shells + 1] = binding.shell
