@@ -38,21 +38,28 @@ local registry = {
     end,
 }
 
--- Oracle: this is the exact filtering and sorting behavior in Server.lua's R.residents(baseId).
-local function legacyResidents(baseId)
-    local out = {}
-    pcall(registry.each, function(record)
-        local resident = residentOf(record)
-        if resident and resident.baseId == baseId and record.lifecycle ~= "dead" then
-            out[#out + 1] = record
-        end
-    end)
-    table.sort(out, function(a, b)
-        return (tonumber(residentOf(a).index) or 0)
-            < (tonumber(residentOf(b).index) or 0)
-    end)
-    return out
-end
+-- Load the actual R.residents(baseId) function body from the production Server.lua.
+-- This avoids a copied test oracle drifting away from the implementation being replaced.
+local serverPath = "ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Server.lua"
+local serverFile = assert(io.open(serverPath, "r"))
+local serverSource = serverFile:read("*a")
+serverFile:close()
+
+local functionStart = assert(serverSource:find("function R.residents(baseId)", 1, true),
+    "production Server.lua must contain R.residents(baseId)")
+local functionEnd = assert(serverSource:find("\n\n-- The base's crew", functionStart, true),
+    "could not locate the end of production R.residents(baseId)")
+local productionFunction = serverSource:sub(functionStart, functionEnd - 1)
+
+ProjectALife = { ActorRegistry = registry }
+R = { residentOf = residentOf }
+local legacyChunk, legacyLoadError = loadstring(
+    "local function actors() return ProjectALife and ProjectALife.ActorRegistry end\n"
+        .. productionFunction .. "\nreturn R.residents",
+    "@production-R.residents")
+assert(legacyChunk ~= nil, "production R.residents must compile: " .. tostring(legacyLoadError))
+local legacyResidents = legacyChunk()
+assert(type(legacyResidents) == "function", "production R.residents must load as a function")
 
 local expected = {}
 for _, base in pairs(bases) do
