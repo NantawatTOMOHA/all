@@ -43,6 +43,8 @@ jobs:
           exit "$failed"
       - name: Run A-Life investigation mark-index regression tests
         run: lua5.1 tests/lua/test_alife_investigation_indexes.lua
+      - name: Run Residents single-pass adoption registry regression tests
+        run: lua5.1 tests/lua/test_residents_adopt_registry_index.lua
       - name: Run outpost proposal registry snapshot regression tests
         run: lua5.1 tests/lua/test_alife_outpost_proposal_snapshot.lua
       - name: Run production outpost registry proposalList regression tests

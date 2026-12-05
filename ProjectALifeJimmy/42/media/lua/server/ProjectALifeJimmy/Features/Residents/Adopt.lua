@@ -14,9 +14,11 @@ require "ProjectALifeJimmy/Core"
 require "ProjectALifeJimmy/Features/BaseAreas/Store"
 require "ProjectALifeJimmy/Features/Residents/Residents"
 require "ProjectALifeJimmy/Services/Armory"
+require "ProjectALifeJimmy/Features/Residents/ResidentLists"
 local J = ProjectALifeJimmy
 local R = J.Residents
 local Armory = J.ArmoryService
+local ResidentLists = J.ResidentLists
 
 local A = { perTick = 4, retryHours = 6, rebuildEveryMinutes = 5, metrics = { factions = 0, profiles = 0, frozen = 0, adopted = 0, restored = 0, rebuilt = 0, refused = 0,
     unweighted = 0 } }
@@ -515,10 +517,17 @@ function A.tick()
     local hours = J.worldHours()
     local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
     local bases = J.BaseAreas.data().bases
-    local lists = {}
-    for _, base in pairs(bases) do
-        if base.siteId ~= nil then lists[base.id] = R.residents(base.id) end
-    end
+    -- R.residents(baseId) scans the complete ActorRegistry. Build every base list
+    -- with one shared traversal instead of repeating that full scan for each base.
+    -- Keep this snapshot at the same point where the old per-base readers ran.
+    local registryForLists = ProjectALife and ProjectALife.ActorRegistry
+    local listBuildStarted = J.nowMs()
+    local lists, listStats = ResidentLists.byBase(bases, registryForLists, R.residentOf, R.residents, false)
+    listStats.elapsedMs = math.max(0, J.nowMs() - listBuildStarted)
+    listStats.measuredAtMs = J.nowMs()
+    -- Read-only diagnostics for a real-save measurement; no per-tick log spam.
+    A.lastResidentListStats = listStats
+    ResidentLists.lastStats = listStats
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
     -- Reconcile deferred frozen-copy marks once per minute, not once for every base slice.
@@ -552,6 +561,8 @@ function A.tick()
         end
     end
     if J.opt("Residents_JoinFaction", true) ~= true then return 0 end
+    -- The old code fetched ActorRegistry here, after unweight/rebuild. Preserve
+    -- that timing in case either operation replaces the registry reference.
     local actors = ProjectALife and ProjectALife.ActorRegistry
     local n = 0
     for _, base in pairs(bases) do
@@ -565,6 +576,145 @@ function A.tick()
         end
     end
     return n
+end
+
+
+-- Read-only A/B benchmark for the exact list-building work replaced by this patch.
+-- It compares the production legacy R.residents(baseId) loop with the shared builder
+-- against the same live registry, alternating order to reduce warm-up/order bias.
+-- Run manually from the Lua console; it does not adopt, update, or persist any record.
+function A.benchmarkResidentListBuild(rounds)
+    local bases = J.BaseAreas.data().bases
+    local registry = ProjectALife and ProjectALife.ActorRegistry
+    if type(registry) ~= "table" or type(registry.each) ~= "function" then
+        return nil, "ActorRegistry.each unavailable"
+    end
+
+    local activeBases = 0
+    for _, base in pairs(bases) do
+        if type(base) == "table" and base.siteId ~= nil then activeBases = activeBases + 1 end
+    end
+
+    local registryRecords = 0
+    local countOk, countErr = pcall(registry.each, function() registryRecords = registryRecords + 1 end)
+    if not countOk then return nil, "ActorRegistry.each failed: " .. tostring(countErr) end
+
+    rounds = math.max(1, math.min(100, math.floor(tonumber(rounds) or 20)))
+    local legacyTotalMs, onePassTotalMs = 0, 0
+    local measuredRounds, parity, mismatch = 0, true, nil
+    local usedFallback = false
+    local sharedPassVisitsTotal, fallbackCallsTotal = 0, 0
+
+    local function legacyBuild()
+        local lists = {}
+        for _, base in pairs(bases) do
+            if type(base) == "table" and base.siteId ~= nil then
+                lists[base.id] = R.residents(base.id)
+            end
+        end
+        return lists
+    end
+
+    local function onePassBuild()
+        return ResidentLists.byBase(bases, registry, R.residentOf, R.residents, false)
+    end
+
+    local function sameLists(legacy, optimized)
+        for _, base in pairs(bases) do
+            if type(base) == "table" and base.siteId ~= nil then
+                local oldList, newList = legacy[base.id] or {}, optimized[base.id] or {}
+                if #oldList ~= #newList then
+                    return false, "count differs for base " .. tostring(base.id)
+                end
+                for index, oldRecord in ipairs(oldList) do
+                    if oldRecord ~= newList[index] then
+                        return false, "membership/order differs for base " .. tostring(base.id)
+                            .. " at index " .. tostring(index)
+                    end
+                end
+            end
+        end
+        return true, nil
+    end
+
+    -- Check exact parity outside the timed section. Timing each individual build with
+    -- getTimestampMs() quantizes short runs to whole milliseconds, so time batches instead.
+    local legacyReference = legacyBuild()
+    local optimizedReference, referenceStats = onePassBuild()
+    parity, mismatch = sameLists(legacyReference, optimizedReference)
+    usedFallback = referenceStats.usedFallback == true
+
+    local completedRounds = 0
+    local batchSize = 10
+    local batchNumber = 0
+    while parity and completedRounds < rounds do
+        local thisBatch = math.min(batchSize, rounds - completedRounds)
+        local function runLegacyBatch()
+            for _ = 1, thisBatch do legacyBuild() end
+        end
+        local function runOnePassBatch()
+            for _ = 1, thisBatch do
+                local _, stats = onePassBuild()
+                usedFallback = usedFallback or stats.usedFallback == true
+                if not stats.usedFallback then sharedPassVisitsTotal = sharedPassVisitsTotal + registryRecords end
+                fallbackCallsTotal = fallbackCallsTotal + (tonumber(stats.fallbackCalls) or 0)
+            end
+        end
+
+        -- Alternate batch order to reduce systematic warm-up/order bias.
+        local started
+        if batchNumber % 2 == 0 then
+            started = J.nowMs()
+            runLegacyBatch()
+            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
+            started = J.nowMs()
+            runOnePassBatch()
+            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
+        else
+            started = J.nowMs()
+            runOnePassBatch()
+            onePassTotalMs = onePassTotalMs + math.max(0, J.nowMs() - started)
+            started = J.nowMs()
+            runLegacyBatch()
+            legacyTotalMs = legacyTotalMs + math.max(0, J.nowMs() - started)
+        end
+        completedRounds = completedRounds + thisBatch
+        batchNumber = batchNumber + 1
+    end
+    measuredRounds = completedRounds
+
+    local result = {
+        activeBases = activeBases,
+        registryRecords = registryRecords,
+        roundsRequested = rounds,
+        roundsMeasured = measuredRounds,
+        legacyTotalMs = legacyTotalMs,
+        onePassTotalMs = onePassTotalMs,
+        legacyAverageMs = measuredRounds > 0 and legacyTotalMs / measuredRounds or 0,
+        onePassAverageMs = measuredRounds > 0 and onePassTotalMs / measuredRounds or 0,
+        legacyEquivalentRecordVisits = activeBases * registryRecords,
+        onePassSharedPassRecordVisits = measuredRounds > 0 and sharedPassVisitsTotal / measuredRounds or 0,
+        onePassSharedPassRecordVisitsTotal = sharedPassVisitsTotal,
+        fallbackCallsTotal = fallbackCallsTotal,
+        usedFallback = usedFallback,
+        parity = parity,
+        mismatch = mismatch,
+    }
+    if not usedFallback and parity and activeBases > 0 then
+        result.onePassRecordVisits = result.onePassSharedPassRecordVisits
+        result.recordVisitsSaved = result.legacyEquivalentRecordVisits - result.onePassRecordVisits
+        result.recordVisitReductionPercent = result.legacyEquivalentRecordVisits > 0
+            and (100 * result.recordVisitsSaved / result.legacyEquivalentRecordVisits) or 0
+        if onePassTotalMs > 0 then result.elapsedSpeedup = legacyTotalMs / onePassTotalMs end
+    end
+    J.log(string.format(
+        "residents list benchmark: bases=%d records=%d rounds=%d parity=%s fallback=%s legacy=%.3fms onePass=%.3fms legacyVisits/build=%d sharedPassVisits/build=%.1f saved/build=%s fallbackCalls=%d",
+        result.activeBases, result.registryRecords, result.roundsMeasured, tostring(result.parity),
+        tostring(result.usedFallback), result.legacyTotalMs, result.onePassTotalMs,
+        result.legacyEquivalentRecordVisits, result.onePassSharedPassRecordVisits,
+        tostring(result.recordVisitsSaved), result.fallbackCallsTotal))
+    if not parity then J.log("residents list benchmark parity failure: " .. tostring(mismatch)) end
+    return result
 end
 
 if Events ~= nil and Events.EveryOneMinute then
