@@ -48,6 +48,20 @@ end)
 
 assert(count == 48 and #reference >= 48, "dense scan must retain exactly 48 nearest candidates")
 for slot = 1, 48 do
+    if shortlist[slot].index ~= reference[slot].index then
+        print("nearest mismatch slot=" .. tostring(slot)
+            .. " got=" .. tostring(shortlist[slot].index)
+            .. " expected=" .. tostring(reference[slot].index)
+            .. " gotDistance=" .. tostring(shortlist[slot].flat)
+            .. " expectedDistance=" .. tostring(reference[slot].flat)
+            .. " visited=" .. tostring(stats.visited)
+            .. " cells=" .. tostring(stats.cellsVisited))
+        for show = 1, 10 do
+            print("candidate " .. tostring(show)
+                .. " got=" .. tostring(shortlist[show].index) .. "/" .. tostring(shortlist[show].flat)
+                .. " expected=" .. tostring(reference[show].index) .. "/" .. tostring(reference[show].flat))
+        end
+    end
     assert(shortlist[slot].index == reference[slot].index,
         "cell pruning changed exact nearest-candidate order at slot " .. tostring(slot))
     assert(shortlist[slot].flat == reference[slot].flat,
