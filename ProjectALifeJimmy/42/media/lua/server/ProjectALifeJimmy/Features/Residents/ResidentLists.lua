@@ -69,40 +69,16 @@ function ResidentLists.byBase(bases, registry, residentOf, fallbackList)
     return lists, stats
 end
 
--- Re-read a previously ordered resident list after Registry.update replaces its records.
--- This visits only the base's known resident UIDs; it does not traverse ActorRegistry.each again.
--- Returns nil when the registry cannot support safe UID reads, so callers can use the legacy reader.
+-- A UID snapshot cannot prove current base membership: Registry.read(uid) can only
+-- find identities already in the snapshot. It cannot discover a newly adopted Resident,
+-- including an add-one/remove-one change that leaves the count unchanged.
+--
+-- The available ActorRegistry API has per-record revisions, but no verified global
+-- membership revision. Do not reuse this snapshot until the registry exposes one.
+-- Returning nil deliberately routes callers through R.residents(baseId), preserving
+-- the legacy full traversal and its current membership/order semantics.
 function ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
-    if type(snapshot) ~= "table" or type(registry) ~= "table"
-            or type(registry.read) ~= "function" or type(residentOf) ~= "function" then return nil end
-    local out = {}
-    local ok = pcall(function()
-        for _, entry in ipairs(snapshot) do
-            local uid = type(entry) == "table" and entry.uid or entry
-            if uid ~= nil then
-                local record = registry.read(uid)
-                local resident = residentOf(record)
-                if type(record) == "table" and resident ~= nil and resident.baseId == baseId
-                        and record.lifecycle ~= "dead" then
-                    -- R.residents sorts the fresh registry traversal by current index. We only
-                    -- have the old sorted snapshot's order, not raw registry order. If any
-                    -- surviving resident's index changed, that order is no longer a safe oracle:
-                    -- ask the caller to use the legacy full traversal rather than guess tie order.
-                    local previous = residentOf(entry)
-                    if previous == nil or tonumber(previous.index) ~= tonumber(resident.index) then
-                        error("resident index changed during management pass")
-                    end
-                    out[#out + 1] = record
-                end
-            end
-        end
-    end)
-    if not ok then return nil end
-    -- If membership changed, Lua table.sort's tie ordering on a fresh registry array cannot
-    -- be reconstructed from this already-sorted snapshot. Fall back rather than guess.
-    if #out ~= #snapshot then return nil end
-    -- With unchanged membership and indices, preserve the original legacy order.
-    return out
+    return nil
 end
 
 -- Match R.atHome(baseId): apply current mission and companion-away checks to current records.
