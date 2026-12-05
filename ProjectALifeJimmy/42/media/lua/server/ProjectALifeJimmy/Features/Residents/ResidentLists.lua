@@ -98,10 +98,14 @@ function ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
         end
     end)
     if not ok then return nil end
-    -- With unchanged indices, the old sorted snapshot retains the same resident order.\n    return out\nend
+    -- If membership changed, Lua table.sort's tie ordering on a fresh registry array cannot
+    -- be reconstructed from this already-sorted snapshot. Fall back rather than guess.
+    if #out ~= #snapshot then return nil end
+    -- With unchanged membership and indices, preserve the original legacy order.
+    return out
+end
 
--- Match R.atHome(baseId): apply the current mission and companion-away checks after current-index sorting.
--- and companion-away checks to the current record, not the stale table from the first pass.
+-- Match R.atHome(baseId): apply current mission and companion-away checks to current records.
 function ResidentLists.currentAtHome(baseId, snapshot, registry, residentOf, companionAway)
     if type(companionAway) ~= "function" then return nil end
     local residents = ResidentLists.currentByBase(baseId, snapshot, registry, residentOf)
