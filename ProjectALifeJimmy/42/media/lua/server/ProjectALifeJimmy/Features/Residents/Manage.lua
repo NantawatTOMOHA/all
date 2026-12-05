@@ -110,8 +110,8 @@ end
 local function B() return J.BaseAreas end
 local function actors() return ProjectALife and ProjectALife.ActorRegistry end
 
--- Re-read an ordered resident snapshot after Registry.update has replaced its record tables.
--- Only known resident UIDs are visited; this avoids another full ActorRegistry.each traversal.
+-- A UID-only snapshot cannot prove that no new Resident joined this base.
+-- currentByBase therefore returns nil and callers use the legacy full traversal.
 local function currentResidents(base, snapshot)
     return ResidentLists and ResidentLists.currentByBase(base.id, snapshot, actors(), R.residentOf) or nil
 end
@@ -1163,8 +1163,9 @@ function M.tickTopUp(base, site, hours, residentSnapshot)
     if reg == nil then return 0 end
     local done = 0
     local containers
-    -- M.tickWeapons has already traversed ActorRegistry for this base. Re-read its ordered
-    -- UIDs and apply R.atHome's current membership, mission and companion-away filters.
+    -- The UID snapshot cannot detect newly adopted Residents. Until ActorRegistry has a
+    -- global membership revision, currentAtHome deliberately returns nil and R.atHome
+    -- performs the authoritative full traversal.
     local residents = type(residentSnapshot) == "table" and currentAtHome(base, residentSnapshot) or nil
     if residents == nil then residents = R.atHome(base.id) end
     for _, record in ipairs(residents) do
@@ -2247,6 +2248,8 @@ local function settleTools(base, residentSnapshot)
     local T = R.tools
     if T == nil then return end
     T.drain(base)
+    -- No global membership revision is available, so currentResidents returns nil and
+    -- R.residents remains the authoritative membership/order source.
     local residents = type(residentSnapshot) == "table" and currentResidents(base, residentSnapshot) or nil
     if residents == nil then residents = R.residents(base.id) end
     for _, record in ipairs(residents) do M.toolsHome(base, record) end
