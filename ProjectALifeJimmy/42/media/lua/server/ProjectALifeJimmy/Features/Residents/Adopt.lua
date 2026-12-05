@@ -14,9 +14,11 @@ require "ProjectALifeJimmy/Core"
 require "ProjectALifeJimmy/Features/BaseAreas/Store"
 require "ProjectALifeJimmy/Features/Residents/Residents"
 require "ProjectALifeJimmy/Services/Armory"
+require "ProjectALifeJimmy/Features/Residents/ResidentLists"
 local J = ProjectALifeJimmy
 local R = J.Residents
 local Armory = J.ArmoryService
+local ResidentLists = J.ResidentLists
 
 local A = { perTick = 4, retryHours = 6, rebuildEveryMinutes = 5, metrics = { factions = 0, profiles = 0, frozen = 0, adopted = 0, restored = 0, rebuilt = 0, refused = 0,
     unweighted = 0 } }
@@ -515,10 +517,10 @@ function A.tick()
     local hours = J.worldHours()
     local minute = math.floor((tonumber(hours) or 0) * 60 + 0.0001)
     local bases = J.BaseAreas.data().bases
-    local lists = {}
-    for _, base in pairs(bases) do
-        if base.siteId ~= nil then lists[base.id] = R.residents(base.id) end
-    end
+    local actors = ProjectALife and ProjectALife.ActorRegistry
+    -- R.residents(baseId) scans the complete ActorRegistry. Build every base list
+    -- with one shared traversal instead of repeating that full scan for each base.
+    local lists = ResidentLists.byBase(bases, actors, R.residentOf, R.residents)
     local okUnweight, errUnweight = pcall(A.unweight, hours)
     if not okUnweight then J.log("residents: taking old copies out of A-Life's spawns failed: " .. tostring(errUnweight)) end
     -- Reconcile deferred frozen-copy marks once per minute, not once for every base slice.
@@ -552,7 +554,6 @@ function A.tick()
         end
     end
     if J.opt("Residents_JoinFaction", true) ~= true then return 0 end
-    local actors = ProjectALife and ProjectALife.ActorRegistry
     local n = 0
     for _, base in pairs(bases) do
         if base.siteId ~= nil then
