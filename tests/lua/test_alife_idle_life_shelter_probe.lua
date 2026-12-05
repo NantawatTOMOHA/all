@@ -122,4 +122,22 @@ p, b, ready = Life.shelterProbeFor(actor, "legacy-building", {})
 assert(p == probe and b == bounds and ready == true and syncCalls == 1,
     "legacy builder must use the compatibility probe once")
 
+-- If the game millisecond API is absent, the probe must still receive a
+-- high-resolution monotonic fallback; os.time() is too coarse for a 2 ms slice.
+local savedTimestamp = getTimestampMs
+getTimestampMs = nil
+local fallbackActor = { uid = "shelter-fallback-clock" }
+local fallbackBuilding = {}
+local fallbackClock
+Builder.probeStep = function(job, budgetMs, clockFn)
+    fallbackClock = clockFn
+    return true
+end
+Life.shelterProbeFor(fallbackActor, "fallback-building", fallbackBuilding)
+assert(type(fallbackClock) == "function", "fallback probe clock must be supplied")
+local fallbackNow = fallbackClock()
+assert(type(fallbackNow) == "number" and fallbackNow > 0,
+    "fallback probe clock must return high-resolution elapsed milliseconds")
+getTimestampMs = savedTimestamp
+
 print("PASS: IdleLife shelter building probes are sliced, cached and reused")
