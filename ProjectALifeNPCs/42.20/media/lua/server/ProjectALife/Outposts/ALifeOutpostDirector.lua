@@ -237,10 +237,13 @@ local function scanActors(actors, callback)
 end
 
 local function actorIndex()
-    local index = Director.state.index
-    if index ~= nil then return index end
-    index = { garrison = {}, squadsAlive = {}, squadsSeen = {}, members = {} }
     local actors = Director.adapters.actors or ProjectALife.ActorRegistry
+    local epoch = type(actors) == "table" and tonumber(actors.outpostEpoch) or nil
+    local index = Director.state.index
+    if index ~= nil and epoch ~= nil and index.outpostEpoch == epoch then return index end
+    -- Older/custom registries without the membership epoch keep the safe full-scan path.
+    if index ~= nil and epoch == nil then index = nil end
+    index = { garrison = {}, squadsAlive = {}, squadsSeen = {}, members = {}, outpostEpoch = epoch }
     if actors ~= nil then
         Director.metrics.scans = (Director.metrics.scans or 0) + 1
         scanActors(actors, function(record)
@@ -4242,7 +4245,6 @@ function Director.cordonTick(list, hours)
         if Director.drainMembers(site) then work = work + 1 end
         return work
     end
-    Director.state.index = nil
     Director.drainLimits()
     work = work + Director.tickSite(site, list, hours, nowMs())
     Director.state.drain = nil
@@ -4466,8 +4468,6 @@ function Director.tick()
 
     local keepout = ProjectALife.OutpostKeepout
     if keepout ~= nil then pcall(keepout.tick, list, hours, now) end
-
-    Director.state.index = nil
 
     local resumed = Director.state.siteSweep
     if resumed ~= nil then return Director.siteStep(resumed, list, hours, now, 0) end
