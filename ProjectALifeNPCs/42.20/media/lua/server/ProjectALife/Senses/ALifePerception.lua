@@ -1462,13 +1462,14 @@ function Perception.snapshotFor(now)
         or math.floor(os.time() * 1000))
     local cell = type(getCell) == "function" and getCell() or nil
     local snapshot = Perception.zombieSnapshot
-    if snapshot ~= nil and snapshot.cell == cell and now >= snapshot.atMs
-            and now - snapshot.atMs < 200 then return snapshot end
+    if snapshot ~= nil and snapshot.complete == true and snapshot.cell == cell
+            and now >= snapshot.atMs and now - snapshot.atMs < 200 then return snapshot end
     local began = type(getTimestampMs) == "function" and getTimestampMs() or nil
     if snapshot == nil or snapshot.cell ~= cell then
         snapshot = { cell = cell, bodies = {}, actors = {} }
     end
     snapshot.atMs = now
+    snapshot.complete = false
     local previousCells = snapshot.cells or {}
     local cells = {}
     local cellSize = tonumber(Perception.cellSize) or 8
@@ -1479,7 +1480,7 @@ function Perception.snapshotFor(now)
     local bodyCount, actorCount = 0, 0
     local quiet = ProjectALife.CorpseAnimal
     if quiet ~= nil and not quiet.corpseRows() then quiet = nil end
-    pcall(function()
+    local scanOk = pcall(function()
         local zombies = cell ~= nil and cell:getZombieList() or nil
         for index = 0, size(zombies) - 1 do
             local body = zombies:get(index)
@@ -1511,7 +1512,15 @@ function Perception.snapshotFor(now)
     end)
     Perception.trimRows(bodies, bodyCount)
     Perception.trimRows(actors, actorCount)
-    if cellsOff then snapshot.cells = nil else snapshot.cells = cells end
+    if scanOk then
+        snapshot.complete = true
+        if cellsOff then snapshot.cells = nil else snapshot.cells = cells end
+    else
+        -- A protected scan can stop part-way through a Java list. Never present its
+        -- partial cells as a complete neighborhood to threat/animal/event consumers.
+        snapshot.complete = false
+        snapshot.cellsOff, snapshot.cells = true, nil
+    end
     snapshot.cellsOff, snapshot.cellSize = cellsOff, cellSize
     Perception.zombieSnapshot = snapshot
     Perception.countSight("snapshotBuilds")
@@ -1553,7 +1562,7 @@ local function cellNearerFirst(a, b)
 end
 
 function Perception.cellOrder(snapshot, ox, oy, oz, range)
-    if snapshot.cellsOff == true then return nil end
+    if type(snapshot) ~= "table" or snapshot.complete == false or snapshot.cellsOff == true then return nil end
     if type(ox) ~= "number" or type(oy) ~= "number" or type(oz) ~= "number"
             or type(range) ~= "number" or not (range >= 0) then return nil end
     local reach = range + 1
