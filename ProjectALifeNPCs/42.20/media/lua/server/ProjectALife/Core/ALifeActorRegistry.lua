@@ -35,8 +35,9 @@ local function outpostMembershipKey(record)
     local squadId = memory.outpostSquadId
     if outpostId == nil and outpostEncounter == nil and squadId == nil then return nil end
     local function token(value) return type(value) .. ":" .. tostring(value) end
-    return token(record.lifecycle) .. "\\31" .. token(outpostId) .. "\\31"
-        .. token(outpostEncounter) .. "\\31" .. token(squadId)
+    local separator = string.char(31)
+    return token(record.lifecycle) .. separator .. token(outpostId) .. separator
+        .. token(outpostEncounter) .. separator .. token(squadId)
 end
 
 local function noteOutpostMembershipChange(before, after)
