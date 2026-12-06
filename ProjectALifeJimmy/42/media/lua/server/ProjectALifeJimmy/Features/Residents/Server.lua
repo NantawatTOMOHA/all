@@ -17,10 +17,12 @@ require "ProjectALifeJimmy/Core"
 require "ProjectALifeJimmy/Services/NpcHits"
 require "ProjectALifeJimmy/Features/BaseAreas/Store"
 require "ProjectALifeJimmy/Features/Residents/Residents"
+require "ProjectALifeJimmy/Features/Residents/ResidentLists"
 require "ProjectALifeJimmy/Features/Residents/Beds"
 require "ProjectALifeJimmy/Features/Residents/CompanionAway"
 local J = ProjectALifeJimmy
 local R = J.Residents
+local ResidentLists = J.ResidentLists
 
 R.allyGroupPoints = 50
 R.arriveClear = 60          -- off-screen arrival: no player this close to the resident or the post
@@ -3207,10 +3209,13 @@ function R.tick(hours)
     local crewDirty = false
     local reg = actors()
     local players = playerPositions()
+    -- Match the old per-base R.residents() snapshot point (after pending conversions),
+    -- but traverse ActorRegistry once for all active bases instead of once per base.
+    local residentsByBase = ResidentLists.byBase(bases, reg, R.residentOf, R.residents, false)
     for _, base in pairs(bases) do
         if base.siteId ~= nil then
             local site = R.site(base)
-            local residents = R.residents(base.id)
+            local residents = residentsByBase[base.id] or {}
             local away = R.missions and R.missions.away(base.id) or 0
             local okCrew, changedCrew = pcall(R.syncCrew, base, residents)
             if okCrew and changedCrew then crewDirty = true end
