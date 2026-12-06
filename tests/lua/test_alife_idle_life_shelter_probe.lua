@@ -128,6 +128,8 @@ local savedTimestamp = getTimestampMs
 getTimestampMs = nil
 local fallbackActor = { uid = "shelter-fallback-clock" }
 local fallbackBuilding = {}
+-- Restore the incremental Builder fixture after the legacy compatibility case.
+ProjectALife.OutpostBuilder = Builder
 local fallbackClock
 Builder.probeStep = function(job, budgetMs, clockFn)
     fallbackClock = clockFn
