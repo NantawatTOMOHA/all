@@ -142,13 +142,44 @@ function CA.nearAny(rows, x, y, z, limit)
     return false
 end
 
-function CA.calmAnimal(animal, actors, bodies, limit, now)
+-- Use ProjectALife's existing exact spatial-cell query to shortlist zombie bodies
+-- near an animal. The final distance and floor checks below are unchanged. Returning
+-- nil means the index is unavailable/unsafe and asks the caller to use the legacy scan.
+function CA.nearAnyIndexed(snapshot, x, y, z, limit, perception)
+    if type(snapshot) ~= "table" or type(snapshot.bodies) ~= "table"
+            or type(perception) ~= "table" or type(perception.cellOrder) ~= "function" then
+        return nil
+    end
+    local maximumDistance = math.sqrt(math.max(0, tonumber(limit) or 0))
+    local ok, order = pcall(perception.cellOrder, snapshot, x, y, z, maximumDistance)
+    if not ok or type(order) ~= "table" then return nil end
+
+    local bodies = snapshot.bodies
+    for cellIndex = 1, #order do
+        local entry = order[cellIndex]
+        local indices = type(entry) == "table" and entry.indices or nil
+        if type(indices) == "table" then
+            for slot = 1, #indices do
+                local row = bodies[indices[slot]]
+                if row ~= nil and row.x ~= nil and math.abs((row.z or 0) - z) <= 1
+                        and (row.x - x) * (row.x - x) + (row.y - y) * (row.y - y) <= limit then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+function CA.calmAnimal(animal, actors, bodies, limit, now, snapshot, perception)
     if CA.call(animal, "isWild") == true or CA.call(animal, "isDead") == true then return false end
     local x, y, z = CA.call(animal, "getX"), CA.call(animal, "getY"), CA.call(animal, "getZ")
     if tonumber(x) == nil or tonumber(y) == nil then return false end
     z = tonumber(z) or 0
     local state = CA.animals[animal]
-    if not CA.nearAny(actors, x, y, z, limit) or CA.nearAny(bodies, x, y, z, limit) then
+    local nearBodies = snapshot ~= nil and CA.nearAnyIndexed(snapshot, x, y, z, limit, perception) or nil
+    if nearBodies == nil then nearBodies = CA.nearAny(bodies, x, y, z, limit) end
+    if not CA.nearAny(actors, x, y, z, limit) or nearBodies then
         if state ~= nil then CA.animals[animal] = nil end
         return false
     end
@@ -192,7 +223,7 @@ function CA.animalTickWhole(now)
     local calmed = 0
     for index = 0, size - 1 do
         local animal = list:get(index)
-        if animal ~= nil and CA.calmAnimal(animal, actors, bodies, limit, now) then calmed = calmed + 1 end
+        if animal ~= nil and CA.calmAnimal(animal, actors, bodies, limit, now, snapshot, perception) then calmed = calmed + 1 end
     end
     return calmed
 end
@@ -241,7 +272,7 @@ function CA.animalTickSliced(now)
     local calmed = 0
     for index = first, last do
         local animal = list:get(index)
-        if animal ~= nil and CA.calmAnimal(animal, actors, bodies, batch.limit, now) then
+        if animal ~= nil and CA.calmAnimal(animal, actors, bodies, batch.limit, now, snapshot, perception) then
             calmed = calmed + 1
         end
     end
