@@ -136,9 +136,20 @@ $plan = @(
         name = "ALifeOutpostDirector.lua"
         suffix = '\42.20\media\lua\server\ProjectALife\Outposts\ALifeOutpostDirector.lua'
         baselineSha = "736b224cd2a4a65051af31e63dd9cdfc975973c8"
-        patchSha = "60aaac0b87c360b6741fb369ad9de39801b63c3d"
+        previousPatchSha = "60aaac0b87c360b6741fb369ad9de39801b63c3d"
+        patchSha = "9a43e54e2c87b65f6ac9d2aad3871bda88375a5d"
         path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua"
-        markers = @("function Director.proposeOpen(hours, forced)", "Registry.proposalList()")
+        url = "https://raw.githubusercontent.com/NantawatTOMOHA/all/59e4ad285f7f3314ea9f444682c8de98e9169f8f/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua"
+        markers = @("local function currentMembers(index, siteId)", "index.memberIds == true")
+    },
+    @{
+        name = "ALifeActorRegistry.lua"
+        suffix = '\42.20\media\lua\server\ProjectALife\Core\ALifeActorRegistry.lua'
+        baselineSha = "6616bca0436c413084862f12e7d136be89f16228"
+        patchSha = "e23edaf855b3982e59747d4a608c047f185b1e0a"
+        path = "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeActorRegistry.lua"
+        url = "https://raw.githubusercontent.com/NantawatTOMOHA/all/59e4ad285f7f3314ea9f444682c8de98e9169f8f/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeActorRegistry.lua"
+        markers = @("local function outpostMembershipKey(record)", "Registry.outpostEpoch")
     },
     @{
         name = "ALifeOutpostRegistry.lua"
@@ -181,6 +192,7 @@ $backupRoot = Join-Path $backupParent "PZ_RuntimeHitchPatch_Backup_$stamp"
 
 try {
     $staged = @()
+    $alreadyPatched = @()
     foreach ($item in $plan) {
         $target = Find-OneFile $WorkshopRoot $item.name $item.suffix ([bool]$item.optional)
         if ($null -eq $target) {
@@ -188,8 +200,17 @@ try {
             continue
         }
         $baseline = Get-GitBlobSha1 $target
-        if ($baseline -ne $item.baselineSha) {
-            throw "$($item.name) baseline mismatch: found $baseline, expected $($item.baselineSha). No installed files changed."
+        if ($baseline -eq $item.patchSha) {
+            # Safe to rerun after a successful install or when the repo already ships this patch.
+            $alreadyPatched += [pscustomobject]@{ name = $item.name; target = $target }
+            continue
+        }
+        $acceptedBaselines = @($item.baselineSha)
+        if (-not [string]::IsNullOrWhiteSpace([string]$item.previousPatchSha)) {
+            $acceptedBaselines += [string]$item.previousPatchSha
+        }
+        if ($baseline -notin $acceptedBaselines) {
+            throw "$($item.name) baseline mismatch: found $baseline, expected one of $($acceptedBaselines -join ', ') or already-patched $($item.patchSha). No installed files changed."
         }
         $downloadUrl = $item.url
         if ([string]::IsNullOrWhiteSpace($downloadUrl)) { $downloadUrl = "$raw/$($item.path)" }
@@ -198,14 +219,21 @@ try {
             name = $item.name
             target = $target
             staged = $download
-            baselineSha = $item.baselineSha
+            baselineSha = $baseline
             patchSha = $item.patchSha
         }
     }
 
     if ($DryRun) {
-        Write-Host "DRY RUN PASSED: all $($staged.Count) detected source files match their expected base and patch hashes. No installed files changed." -ForegroundColor Green
-        $staged | ForEach-Object { Write-Host "CHECKED $($_.name) -> $($_.target)" }
+        $checked = $staged.Count + $alreadyPatched.Count
+        Write-Host "DRY RUN PASSED: $checked detected source files verified ($($staged.Count) ready to patch, $($alreadyPatched.Count) already patched). No installed files changed." -ForegroundColor Green
+        $alreadyPatched | ForEach-Object { Write-Host "ALREADY PATCHED $($_.name) -> $($_.target)" }
+        $staged | ForEach-Object { Write-Host "READY TO PATCH $($_.name) -> $($_.target)" }
+        exit 0
+    }
+
+    if ($staged.Count -eq 0) {
+        Write-Host "PATCH ALREADY PRESENT: all detected source files already match the verified patch hashes. No files changed." -ForegroundColor Green
         exit 0
     }
 
@@ -227,8 +255,8 @@ try {
     }
     [pscustomobject]@{
         created = (Get-Date).ToString("o")
-        patch = "ProjectALifeNPCs + optional ALifeChatPlus Party HUD runtime hitch patch"
-        commits = [pscustomobject]@{ ProjectALifeNPCs = $patchCommit; ALifeChatPlus = $partyHudCommit }
+        patch = "ProjectALifeNPCs runtime hitch + outpost actor-index epoch patch; optional ALifeChatPlus Party HUD"
+        commits = [pscustomobject]@{ ProjectALifeNPCs = $patchCommit; OutpostActorIndex = "59e4ad285f7f3314ea9f444682c8de98e9169f8f"; ALifeChatPlus = $partyHudCommit }
         files = $manifestFiles
     } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $backupRoot "manifest.json") -Encoding UTF8
 
