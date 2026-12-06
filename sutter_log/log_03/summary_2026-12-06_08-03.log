@@ -1,0 +1,1410 @@
+# Rukx Stutter Watch session 2026-12-06_08-03 | stutter = logic frame > 40 ms
+
+=== 08:05:04 | last 10s | frames 523 | avg logic 10.2ms | worst 3866.0ms | stutters 3 | lua 80% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+     2518.3ms total (251.8 ms/s)  calls  164562  worst 2243.2ms  vanilla
+     1017.4ms total (101.7 ms/s)  calls       7  worst 1017.2ms  KnoxInventoryBeta
+      632.3ms total ( 63.2 ms/s)  calls      36  worst 530.4ms  TIYLFullClothingUIFix
+       11.9ms total (  1.2 ms/s)  calls     531  worst   7.1ms  ViewpointDriveByShooting
+       10.7ms total (  1.1 ms/s)  calls     523  worst   5.7ms  errorMagnifier
+        9.9ms total (  1.0 ms/s)  calls      46  worst   5.8ms  EscapeFromZomboidFirearms
+        6.9ms total (  0.7 ms/s)  calls       2  worst   6.9ms  VanillaCameraExpansion
+        5.1ms total (  0.5 ms/s)  calls       2  worst   5.1ms  VisibleVehicleCorpsesCore
+        4.8ms total (  0.5 ms/s)  calls       1  worst   4.8ms  ProjectRPGExpanded
+        3.5ms total (  0.4 ms/s)  calls      20  worst   2.8ms  ProjectALifeNPCs
+        3.5ms total (  0.4 ms/s)  calls       1  worst   3.5ms  RealisticDoorImpacts
+        3.3ms total (  0.3 ms/s)  calls       2  worst   2.6ms  ZombieBuddy
+  game-update Lua by function:
+     2243.2ms total (224.3 ms/s)  calls       1  worst 2243.2ms  vanilla | client/OptionScreens/MainScreen.lua:1667
+     1017.2ms total (101.7 ms/s)  calls       1  worst 1017.2ms  KnoxInventoryBeta | client/Knox/KnoxMenuScene.lua:3278
+      632.3ms total ( 63.2 ms/s)  calls      36  worst 530.4ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+      142.8ms total ( 14.3 ms/s)  calls   13122  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       55.7ms total (  5.6 ms/s)  calls  118923  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       32.0ms total (  3.2 ms/s)  calls   23220  worst   0.0ms  vanilla | client/ISUI/ISButton.lua:299
+       28.1ms total (  2.8 ms/s)  calls     828  worst   0.5ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+        7.1ms total (  0.7 ms/s)  calls       1  worst   7.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:228
+        7.0ms total (  0.7 ms/s)  calls    5940  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        6.9ms total (  0.7 ms/s)  calls       1  worst   6.9ms  VanillaCameraExpansion | client/VCE/PhotoOptions.lua:270
+        5.8ms total (  0.6 ms/s)  calls       1  worst   5.8ms  EscapeFromZomboidFirearms | client/TW_KeyboardLayout.lua:414
+        5.7ms total (  0.6 ms/s)  calls       1  worst   5.7ms  errorMagnifier | client/errorMagnifier_Main.lua:1291
+  UI/render Lua by mod:
+     1238.4ms total (123.8 ms/s)  calls   16686  worst  70.1ms  KnoxInventoryBeta
+      291.1ms total ( 29.1 ms/s)  calls    3130  worst   7.2ms  ProjectALifeNPCs
+      162.5ms total ( 16.3 ms/s)  calls    9900  worst   0.9ms  KnoxMarketCustom
+      119.9ms total ( 12.0 ms/s)  calls   20842  worst   5.6ms  vanilla
+      101.0ms total ( 10.1 ms/s)  calls    1042  worst   1.7ms  chuckleberryModdingAlertSystem
+       74.6ms total (  7.5 ms/s)  calls    2086  worst   1.4ms  ProjectRPGExpanded
+
+=== 08:05:49 | last 45s | frames 661 | avg logic 3.3ms | worst 1086.5ms | stutters 4 | lua 55% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      802.4ms total ( 17.9 ms/s)  calls      48  worst 768.1ms  TIYLFullClothingUIFix
+      368.1ms total (  8.2 ms/s)  calls  215259  worst   2.4ms  vanilla
+        8.1ms total (  0.2 ms/s)  calls     109  worst   2.1ms  KnoxInventoryBeta
+        4.6ms total (  0.1 ms/s)  calls     660  worst   0.1ms  errorMagnifier
+        4.4ms total (  0.1 ms/s)  calls      48  worst   0.2ms  Lifestyle
+        4.4ms total (  0.1 ms/s)  calls     660  worst   0.1ms  ViewpointDriveByShooting
+        2.1ms total (  0.0 ms/s)  calls      90  worst   0.3ms  Bridge
+        1.1ms total (  0.0 ms/s)  calls      24  worst   0.2ms  ProjectALifeNPCs
+        0.8ms total (  0.0 ms/s)  calls      12  worst   0.2ms  CyesPushDoors
+        0.7ms total (  0.0 ms/s)  calls      84  worst   0.0ms  ProjectALifeJimmy
+        0.4ms total (  0.0 ms/s)  calls      20  worst   0.0ms  KnoxMarketCustom
+        0.4ms total (  0.0 ms/s)  calls      42  worst   0.0ms  ALifeChatPlus
+  game-update Lua by function:
+      802.4ms total ( 17.9 ms/s)  calls      48  worst 768.1ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+      186.4ms total (  4.2 ms/s)  calls   14208  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:564
+       78.5ms total (  1.8 ms/s)  calls  158623  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       45.8ms total (  1.0 ms/s)  calls   30961  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       35.8ms total (  0.8 ms/s)  calls    1104  worst   0.3ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+        9.7ms total (  0.2 ms/s)  calls    7922  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        5.6ms total (  0.1 ms/s)  calls       6  worst   2.1ms  KnoxInventoryBeta | client/Knox/KnoxMenuScene.lua:2013
+        4.6ms total (  0.1 ms/s)  calls     660  worst   0.1ms  errorMagnifier | client/errorMagnifier_events.lua:10
+        4.4ms total (  0.1 ms/s)  calls      48  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        4.4ms total (  0.1 ms/s)  calls     660  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        2.4ms total (  0.1 ms/s)  calls       1  worst   2.4ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:303
+        2.1ms total (  0.0 ms/s)  calls      51  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+  UI/render Lua by mod:
+    40140.9ms total (897.4 ms/s)  calls   21262  worst 38658.1ms  KnoxInventoryBeta
+      393.3ms total (  8.8 ms/s)  calls    3964  worst   0.9ms  ProjectALifeNPCs
+      223.1ms total (  5.0 ms/s)  calls   12541  worst   0.2ms  KnoxMarketCustom
+      137.6ms total (  3.1 ms/s)  calls   26690  worst   0.2ms  vanilla
+      134.0ms total (  3.0 ms/s)  calls    1320  worst   0.3ms  chuckleberryModdingAlertSystem
+       78.7ms total (  1.8 ms/s)  calls    1322  worst   0.3ms  CyesPushDoors
+
+=== 08:05:59 | last 10s | frames 191 | avg logic 34.6ms | worst 6549.7ms | stutters 1 | lua 50% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+     1784.4ms total (178.4 ms/s)  calls       2  worst 1784.3ms  A-Qo-Life
+      665.0ms total ( 66.5 ms/s)  calls    5461  worst 539.9ms  vanilla
+      544.3ms total ( 54.4 ms/s)  calls     215  worst 140.7ms  ProjectALifeNPCs
+       79.7ms total (  8.0 ms/s)  calls       2  worst  79.3ms  TIYLFullClothingUIFix
+       59.3ms total (  5.9 ms/s)  calls      43  worst  23.7ms  ProjectRPGExpanded
+       37.4ms total (  3.7 ms/s)  calls      36  worst  17.1ms  Talis New Music
+       34.6ms total (  3.5 ms/s)  calls       8  worst  24.5ms  batman_LiveWireExtended
+       13.2ms total (  1.3 ms/s)  calls      13  worst  11.1ms  PhunInteriors
+        8.2ms total (  0.8 ms/s)  calls       9  worst   7.2ms  BlackoutPredatorsExtended
+        7.4ms total (  0.7 ms/s)  calls       4  worst   7.2ms  FleetwoodBounder86
+        5.1ms total (  0.5 ms/s)  calls      83  worst   0.2ms  ProjectALifeJimmy
+        2.8ms total (  0.3 ms/s)  calls       3  worst   2.5ms  GlassGreenhouse
+  game-update Lua by function:
+     1784.3ms total (178.4 ms/s)  calls       1  worst 1784.3ms  A-Qo-Life | server/AQoLife/PublicMapServer.lua:3
+      539.9ms total ( 54.0 ms/s)  calls       1  worst 539.9ms  vanilla | server/WorldGen/attachments/Priorities.lua:1
+      140.7ms total ( 14.1 ms/s)  calls       1  worst 140.7ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeRuntime.lua:1
+       79.3ms total (  7.9 ms/s)  calls       1  worst  79.3ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       44.6ms total (  4.5 ms/s)  calls       1  worst  44.6ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeLifecycle.lua:1
+       41.9ms total (  4.2 ms/s)  calls       1  worst  41.9ms  ProjectALifeNPCs | server/ProjectALife/Admin/ALifeDebugService.lua:1
+       37.8ms total (  3.8 ms/s)  calls       1  worst  37.8ms  ProjectALifeNPCs | server/ProjectALife/Combat/ALifeCombat.lua:1
+       36.8ms total (  3.7 ms/s)  calls       1  worst  36.8ms  ProjectALifeNPCs | server/ProjectALife/Behaviours/ALifeModuleActivity.lua:1
+       24.5ms total (  2.5 ms/s)  calls       1  worst  24.5ms  batman_LiveWireExtended | server/LiveWireExtended/LWX_HousesServer.lua:1
+       23.7ms total (  2.4 ms/s)  calls       1  worst  23.7ms  ProjectRPGExpanded | server/00_PRPGE_Core_server.lua:3
+       22.2ms total (  2.2 ms/s)  calls       1  worst  22.2ms  ProjectALifeNPCs | server/ProjectALife/Captives/ALifeCaptiveCare.lua:1
+       20.4ms total (  2.0 ms/s)  calls       1  worst  20.4ms  ProjectRPGExpanded | server/PRPGE_CircularServer.lua:1
+  UI/render Lua by mod:
+    (none)
+
+=== 08:06:09 | last 10s | frames 1586 | avg logic 4.3ms | worst 1441.3ms | stutters 26 | lua 0% of logic | gc 1602 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:06:19 | last 10s | frames 3167 | avg logic 2.2ms | worst 1312.4ms | stutters 18 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:06:29 | last 10s | frames 12408 | avg logic 0.1ms | worst 297.2ms | stutters 2 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:06:39 | last 10s | frames 15294 | avg logic 0.1ms | worst 0.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:06:49 | last 10s | frames 14745 | avg logic 0.1ms | worst 0.8ms | stutters 0 | lua 0% of logic | gc 1 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:06:59 | last 10s | frames 14204 | avg logic 0.1ms | worst 0.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:07:09 | last 10s | frames 14733 | avg logic 0.0ms | worst 63.3ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:07:19 | last 10s | frames 16406 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:07:29 | last 10s | frames 17691 | avg logic 0.0ms | worst 0.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:07:39 | last 10s | frames 17414 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 1 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:07:49 | last 10s | frames 18216 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:07:59 | last 10s | frames 17953 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 753 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 08:08:09 | last 10s | frames 10323 | avg logic 0.2ms | worst 443.4ms | stutters 4 | lua 12% of logic | gc 0 ms | 6940,8533 | zombies 0
+  game-update Lua by mod:
+      175.2ms total ( 17.5 ms/s)  calls  142292  worst   0.3ms  vanilla
+       38.5ms total (  3.8 ms/s)  calls      34  worst   2.8ms  TIYLFullClothingUIFix
+        6.5ms total (  0.7 ms/s)  calls      34  worst   1.2ms  Lifestyle
+  game-update Lua by function:
+       74.8ms total (  7.5 ms/s)  calls  113152  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       44.0ms total (  4.4 ms/s)  calls   21964  worst   0.3ms  vanilla | client/ISUI/ISButton.lua:299
+       38.5ms total (  3.8 ms/s)  calls      34  worst   2.8ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       37.2ms total (  3.7 ms/s)  calls     782  worst   0.3ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+        9.0ms total (  0.9 ms/s)  calls     612  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        9.0ms total (  0.9 ms/s)  calls    5678  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        6.5ms total (  0.7 ms/s)  calls      34  worst   1.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.6ms total (  0.1 ms/s)  calls      34  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.5ms total (  0.0 ms/s)  calls      34  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      34  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+        0.1ms total (  0.0 ms/s)  calls       1  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  vanilla | client/ISUI/ISButton.lua:23
+  UI/render Lua by mod:
+        4.1ms total (  0.4 ms/s)  calls      33  worst   3.0ms  Viewpoint
+
+=== 08:08:19 | last 10s | frames 1800 | avg logic 1.1ms | worst 12.7ms | stutters 0 | lua 20% of logic | gc 0 ms | 6940,8533 | zombies 0
+  game-update Lua by mod:
+      326.2ms total ( 32.6 ms/s)  calls  405945  worst   0.2ms  vanilla
+       65.6ms total (  6.6 ms/s)  calls      97  worst   1.5ms  TIYLFullClothingUIFix
+        9.8ms total (  1.0 ms/s)  calls      97  worst   0.6ms  Lifestyle
+  game-update Lua by function:
+      140.6ms total ( 14.1 ms/s)  calls  322816  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       81.0ms total (  8.1 ms/s)  calls   62662  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       67.8ms total (  6.8 ms/s)  calls    2231  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       65.6ms total (  6.6 ms/s)  calls      97  worst   1.5ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       17.8ms total (  1.8 ms/s)  calls   16199  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       16.8ms total (  1.7 ms/s)  calls    1746  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        9.8ms total (  1.0 ms/s)  calls      97  worst   0.6ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        1.1ms total (  0.1 ms/s)  calls      97  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.9ms total (  0.1 ms/s)  calls      97  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.2ms total (  0.0 ms/s)  calls      97  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.6ms total (  0.2 ms/s)  calls      97  worst   0.0ms  Viewpoint
+
+=== 08:08:29 | last 10s | frames 1911 | avg logic 1.2ms | worst 6.9ms | stutters 0 | lua 17% of logic | gc 0 ms | 6940,8533 | zombies 0
+  game-update Lua by mod:
+      306.4ms total ( 30.6 ms/s)  calls  405945  worst   0.2ms  vanilla
+       60.8ms total (  6.1 ms/s)  calls      97  worst   0.9ms  TIYLFullClothingUIFix
+        8.8ms total (  0.9 ms/s)  calls      97  worst   0.2ms  Lifestyle
+  game-update Lua by function:
+      133.7ms total ( 13.4 ms/s)  calls  322816  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       75.9ms total (  7.6 ms/s)  calls   62662  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       61.9ms total (  6.2 ms/s)  calls    2231  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       60.8ms total (  6.1 ms/s)  calls      97  worst   0.9ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       17.0ms total (  1.7 ms/s)  calls   16199  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       16.0ms total (  1.6 ms/s)  calls    1746  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        8.8ms total (  0.9 ms/s)  calls      97  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        1.0ms total (  0.1 ms/s)  calls      97  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.8ms total (  0.1 ms/s)  calls      97  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.2ms total (  0.0 ms/s)  calls      97  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.4ms total (  0.1 ms/s)  calls      97  worst   0.0ms  Viewpoint
+
+=== 08:08:56 | last 27s | frames 540 | avg logic 46.2ms | worst 24248.1ms | stutters 1 | lua 70% of logic | gc 0 ms | 6940,8533 | zombies 0
+  game-update Lua by mod:
+     5577.2ms total (205.6 ms/s)  calls   71524  worst 4153.1ms  ProjectALifeNPCs
+     2410.4ms total ( 88.9 ms/s)  calls      10  worst 2409.1ms  BurdSurvivalJournals
+     1176.6ms total ( 43.4 ms/s)  calls  119043  worst  30.2ms  WaterRestoration
+     1134.1ms total ( 41.8 ms/s)  calls  286058  worst  12.2ms  TrueSewers
+      913.1ms total ( 33.7 ms/s)  calls   47623  worst   0.4ms  BulkPallets
+      708.5ms total ( 26.1 ms/s)  calls   24013  worst 473.6ms  ALifeChatPlus
+      667.1ms total ( 24.6 ms/s)  calls   23854  worst  20.1ms  Railroader
+      591.3ms total ( 21.8 ms/s)  calls   47977  worst   1.0ms  LGExtendedPlumbing
+      455.2ms total ( 16.8 ms/s)  calls      86  worst 398.9ms  ProjectRPGExpanded
+      424.6ms total ( 15.7 ms/s)  calls  117633  worst 237.6ms  vanilla
+      405.5ms total ( 14.9 ms/s)  calls   71426  worst   0.3ms  GlassGreenhouse
+      297.7ms total ( 11.0 ms/s)  calls    1448  worst   0.7ms  batman_LiveWire
+  game-update Lua by function:
+     4153.1ms total (153.1 ms/s)  calls       1  worst 4153.1ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:28
+     2409.1ms total ( 88.8 ms/s)  calls       1  worst 2409.1ms  BurdSurvivalJournals | shared/BurdJournals_Shared.lua:26115
+     1027.8ms total ( 37.9 ms/s)  calls   23808  worst   5.2ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      889.4ms total ( 32.8 ms/s)  calls   23807  worst   0.3ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+      765.8ms total ( 28.2 ms/s)  calls   23807  worst   0.4ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+      643.4ms total ( 23.7 ms/s)  calls   23807  worst   6.4ms  Railroader | shared/Railroader/RR_EventGate.lua:293
+      473.6ms total ( 17.5 ms/s)  calls       1  worst 473.6ms  ALifeChatPlus | shared/ALifeNPCOverhaul/ALifeQuests.lua:1943
+      453.3ms total ( 16.7 ms/s)  calls   23807  worst   1.0ms  LGExtendedPlumbing | server/LGExtendedPlumbing/LGEPPlumbing.lua:660
+      398.9ms total ( 14.7 ms/s)  calls       1  worst 398.9ms  ProjectRPGExpanded | client/PRPGE_PDALang.lua:159
+      355.9ms total ( 13.1 ms/s)  calls   23807  worst   0.3ms  GlassGreenhouse | shared/GlassGreenhouse_Paint.lua:120
+      307.2ms total ( 11.3 ms/s)  calls   23807  worst   7.0ms  TrueSewers | client/TrueSewersProfond.lua:887
+      266.5ms total (  9.8 ms/s)  calls   23807  worst  12.2ms  TrueSewers | client/TrueSewers.lua:2913
+  UI/render Lua by mod:
+        0.6ms total (  0.0 ms/s)  calls      28  worst   0.0ms  Viewpoint
+
+=== 08:09:07 | last 11s | frames 69 | avg logic 66.8ms | worst 2068.7ms | stutters 6 | lua 78% of logic | gc 925 ms | 6940,8533 | zombies 0
+  game-update Lua by mod:
+     2219.1ms total (205.9 ms/s)  calls     523  worst 482.1ms  ProjectALifeJimmy
+      364.5ms total ( 33.8 ms/s)  calls     390  worst  78.6ms  ALifeChatPlus
+      264.0ms total ( 24.5 ms/s)  calls     949  worst  50.5ms  ProjectALifeNPCs
+      195.0ms total ( 18.1 ms/s)  calls  112866  worst  22.8ms  vanilla
+      116.5ms total ( 10.8 ms/s)  calls      38  worst 115.3ms  TilterWreck
+       61.5ms total (  5.7 ms/s)  calls      88  worst   9.9ms  BulkPallets
+       56.3ms total (  5.2 ms/s)  calls     143  worst  29.6ms  KnoxInventoryBeta
+       44.6ms total (  4.1 ms/s)  calls    1399  worst  11.8ms  Lifestyle
+       36.5ms total (  3.4 ms/s)  calls     732  worst  28.3ms  Bridge
+       36.1ms total (  3.4 ms/s)  calls    1311  worst   8.6ms  EscapeFromZomboidFirearms
+       19.7ms total (  1.8 ms/s)  calls      83  worst  18.9ms  VanillaCameraExpansion
+       16.9ms total (  1.6 ms/s)  calls       6  worst   6.3ms  WhoseKeyIsThis
+  game-update Lua by function:
+      741.6ms total ( 68.8 ms/s)  calls       2  worst 482.1ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+      526.0ms total ( 48.8 ms/s)  calls       2  worst 266.8ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Server.lua:3598
+      156.4ms total ( 14.5 ms/s)  calls      73  worst  11.4ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      150.5ms total ( 14.0 ms/s)  calls      37  worst  32.6ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      120.1ms total ( 11.1 ms/s)  calls     162  worst  42.2ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      117.8ms total ( 10.9 ms/s)  calls       2  worst  69.1ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Injuries/Server14.lua:310
+      116.4ms total ( 10.8 ms/s)  calls       2  worst  82.4ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Manage.lua:2329
+      115.3ms total ( 10.7 ms/s)  calls       2  worst 115.3ms  TilterWreck | client/TilterWreck_Client.lua:1593
+      112.3ms total ( 10.4 ms/s)  calls       2  worst 111.5ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Adopt.lua:539
+       92.5ms total (  8.6 ms/s)  calls       2  worst  46.3ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Injuries/Server14.lua:310
+       84.6ms total (  7.8 ms/s)  calls       2  worst  42.9ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Stores.lua:956
+       80.8ms total (  7.5 ms/s)  calls       2  worst  40.6ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Stores.lua:963
+  UI/render Lua by mod:
+     3194.9ms total (296.5 ms/s)  calls     680  worst 161.4ms  ALifeChatPlus
+      227.1ms total ( 21.1 ms/s)  calls    4272  worst  69.8ms  vanilla
+       98.4ms total (  9.1 ms/s)  calls    2370  worst   8.0ms  KnoxMarketCustom
+       93.0ms total (  8.6 ms/s)  calls    2516  worst   1.5ms  Lifestyle
+       77.8ms total (  7.2 ms/s)  calls     204  worst  33.8ms  DayZ Vitals
+       50.6ms total (  4.7 ms/s)  calls     340  worst  20.8ms  Viewpoint
+
+=== 08:09:17 | last 10s | frames 46 | avg logic 119.7ms | worst 782.9ms | stutters 46 | lua 77% of logic | gc 0 ms | 6940,8533 | zombies 0
+  game-update Lua by mod:
+     1569.8ms total (156.1 ms/s)  calls    7220  worst 651.2ms  ProjectALifeNPCs
+      753.7ms total ( 74.9 ms/s)  calls    3934  worst  77.1ms  ALifeChatPlus
+      677.8ms total ( 67.4 ms/s)  calls    2961  worst 344.0ms  ProjectALifeJimmy
+      132.2ms total ( 13.1 ms/s)  calls  133244  worst   0.3ms  vanilla
+      106.3ms total ( 10.6 ms/s)  calls    1518  worst  57.0ms  TrueSewers
+      102.0ms total ( 10.1 ms/s)  calls    4247  worst   9.6ms  BlackoutPredatorsExtended
+       82.9ms total (  8.2 ms/s)  calls     138  worst   9.0ms  WhoseKeyIsThis
+       65.7ms total (  6.5 ms/s)  calls    1775  worst  12.8ms  Lifestyle
+       65.0ms total (  6.5 ms/s)  calls    3979  worst   1.0ms  EscapeFromZomboidFirearms
+       59.0ms total (  5.9 ms/s)  calls    5228  worst   9.9ms  Bridge
+       57.3ms total (  5.7 ms/s)  calls     150  worst   5.0ms  BulkPallets
+       50.9ms total (  5.1 ms/s)  calls     215  worst   2.8ms  Talis New Music
+  game-update Lua by function:
+     1098.5ms total (109.2 ms/s)  calls      46  worst 651.2ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      471.7ms total ( 46.9 ms/s)  calls    1084  worst  77.1ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      344.0ms total ( 34.2 ms/s)  calls       1  worst 344.0ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+      241.8ms total ( 24.0 ms/s)  calls      44  worst  42.6ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      195.8ms total ( 19.5 ms/s)  calls       1  worst 195.8ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Server.lua:3598
+      147.2ms total ( 14.6 ms/s)  calls      93  worst   7.6ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      136.4ms total ( 13.6 ms/s)  calls    1957  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      134.6ms total ( 13.4 ms/s)  calls      46  worst   4.3ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:701
+       73.7ms total (  7.3 ms/s)  calls      46  worst   9.6ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       72.5ms total (  7.2 ms/s)  calls      46  worst   9.0ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       57.1ms total (  5.7 ms/s)  calls      46  worst  57.0ms  TrueSewers | client/TrueSewersCourant.lua:255
+       52.2ms total (  5.2 ms/s)  calls      88  worst   5.0ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+  UI/render Lua by mod:
+     2597.0ms total (258.2 ms/s)  calls     460  worst 137.2ms  ALifeChatPlus
+      380.9ms total ( 37.9 ms/s)  calls       1  worst 380.9ms  GlassGreenhouse
+      112.9ms total ( 11.2 ms/s)  calls     381  worst   4.8ms  ProjectRPGExpanded
+       77.9ms total (  7.8 ms/s)  calls     506  worst  37.6ms  KnoxInventoryBeta
+       57.4ms total (  5.7 ms/s)  calls    1702  worst   0.2ms  Lifestyle
+       34.5ms total (  3.4 ms/s)  calls     322  worst   0.6ms  ProjectALifeNPCs
+
+=== 08:09:27 | last 10s | frames 41 | avg logic 95.9ms | worst 406.2ms | stutters 35 | lua 69% of logic | gc 981 ms | 6940,8531 | zombies 1
+  game-update Lua by mod:
+      769.6ms total ( 75.8 ms/s)  calls    5292  worst  43.9ms  ProjectALifeNPCs
+      389.5ms total ( 38.4 ms/s)  calls    2902  worst  47.1ms  ALifeChatPlus
+      354.7ms total ( 34.9 ms/s)  calls    3947  worst 175.1ms  Bridge
+      227.8ms total ( 22.4 ms/s)  calls  109455  worst  79.4ms  vanilla
+      113.8ms total ( 11.2 ms/s)  calls      69  worst 105.2ms  NMRadioAddon
+       81.3ms total (  8.0 ms/s)  calls    3102  worst  10.4ms  BlackoutPredatorsExtended
+       76.0ms total (  7.5 ms/s)  calls     107  worst   6.0ms  BulkPallets
+       76.0ms total (  7.5 ms/s)  calls     102  worst  15.7ms  WhoseKeyIsThis
+       66.9ms total (  6.6 ms/s)  calls      69  worst  52.4ms  DynamicGearRattling
+       63.9ms total (  6.3 ms/s)  calls    3120  worst   1.0ms  EscapeFromZomboidFirearms
+       45.0ms total (  4.4 ms/s)  calls     114  worst   5.0ms  Talis New Music
+       43.9ms total (  4.3 ms/s)  calls    1442  worst   4.1ms  Lifestyle
+  game-update Lua by function:
+      379.4ms total ( 37.4 ms/s)  calls      34  worst  43.9ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      209.6ms total ( 20.6 ms/s)  calls     797  worst  29.8ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      192.7ms total ( 19.0 ms/s)  calls      34  worst 175.1ms  Bridge | client/BridgeMain.lua:10727
+      143.7ms total ( 14.2 ms/s)  calls      36  worst  47.1ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      130.3ms total ( 12.8 ms/s)  calls      80  worst  13.5ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      109.7ms total ( 10.8 ms/s)  calls       5  worst  81.9ms  Bridge | client/BridgeMain.lua:11537
+      109.6ms total ( 10.8 ms/s)  calls    1425  worst   0.2ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      105.9ms total ( 10.4 ms/s)  calls      34  worst 105.2ms  NMRadioAddon | server/NMRadioAddon_Server.lua:1089
+      105.8ms total ( 10.4 ms/s)  calls      34  worst   4.5ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:701
+       99.3ms total (  9.8 ms/s)  calls       4  worst  79.4ms  vanilla | client/OptionScreens/MainScreen.lua:1710
+       76.0ms total (  7.5 ms/s)  calls      72  worst   6.0ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       66.6ms total (  6.6 ms/s)  calls      34  worst  52.4ms  DynamicGearRattling | client/DynamicGearRattling/ClientNoiseManager.lua:734
+  UI/render Lua by mod:
+     2825.1ms total (278.3 ms/s)  calls       1  worst 2825.1ms  GlassGreenhouse
+     2363.5ms total (232.8 ms/s)  calls     396  worst 175.1ms  ALifeChatPlus
+       96.0ms total (  9.5 ms/s)  calls     287  worst   5.3ms  ProjectRPGExpanded
+       52.8ms total (  5.2 ms/s)  calls    1258  worst   0.2ms  Lifestyle
+       39.4ms total (  3.9 ms/s)  calls     110  worst  14.0ms  DayZ Vitals
+       29.6ms total (  2.9 ms/s)  calls     277  worst   0.7ms  ProjectALifeNPCs
+
+=== 08:09:37 | last 10s | frames 90 | avg logic 54.1ms | worst 468.8ms | stutters 49 | lua 70% of logic | gc 911 ms | 6943,8533 | zombies 1
+  game-update Lua by mod:
+      868.6ms total ( 86.3 ms/s)  calls    7888  worst  55.4ms  ProjectALifeNPCs
+      629.0ms total ( 62.5 ms/s)  calls    4300  worst  65.6ms  ALifeChatPlus
+      403.8ms total ( 40.1 ms/s)  calls    3385  worst 162.7ms  ProjectALifeJimmy
+      385.6ms total ( 38.3 ms/s)  calls   65282  worst  83.8ms  vanilla
+      157.5ms total ( 15.6 ms/s)  calls    6047  worst  29.2ms  Bridge
+      100.3ms total ( 10.0 ms/s)  calls    4514  worst  12.1ms  BlackoutPredatorsExtended
+       88.7ms total (  8.8 ms/s)  calls    5088  worst   1.1ms  EscapeFromZomboidFirearms
+       84.2ms total (  8.4 ms/s)  calls     150  worst  13.6ms  WhoseKeyIsThis
+       82.7ms total (  8.2 ms/s)  calls     159  worst  10.2ms  BulkPallets
+       72.2ms total (  7.2 ms/s)  calls    2128  worst  11.5ms  Lifestyle
+       51.5ms total (  5.1 ms/s)  calls     257  worst  16.3ms  GlassGreenhouse
+       43.7ms total (  4.3 ms/s)  calls     324  worst   3.2ms  ProjectRPGExpanded
+  game-update Lua by function:
+      382.7ms total ( 38.0 ms/s)  calls      50  worst  55.4ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      332.1ms total ( 33.0 ms/s)  calls    1209  worst  54.6ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      301.4ms total ( 29.9 ms/s)  calls       6  worst  83.8ms  vanilla | client/OptionScreens/MainScreen.lua:1710
+      252.4ms total ( 25.1 ms/s)  calls      54  worst  65.6ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      162.7ms total ( 16.2 ms/s)  calls       1  worst 162.7ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+      156.0ms total ( 15.5 ms/s)  calls       1  worst 156.0ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Server.lua:3598
+      146.2ms total ( 14.5 ms/s)  calls      50  worst   4.0ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:701
+      143.2ms total ( 14.2 ms/s)  calls     152  worst   7.3ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      139.9ms total ( 13.9 ms/s)  calls    2074  worst   0.9ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       82.3ms total (  8.2 ms/s)  calls     108  worst  10.2ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       72.5ms total (  7.2 ms/s)  calls      50  worst  12.1ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       71.5ms total (  7.1 ms/s)  calls      50  worst  13.6ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+  UI/render Lua by mod:
+     2579.5ms total (256.2 ms/s)  calls     771  worst 125.6ms  ALifeChatPlus
+      635.5ms total ( 63.1 ms/s)  calls       1  worst 635.5ms  GlassGreenhouse
+      118.5ms total ( 11.8 ms/s)  calls     473  worst   4.0ms  ProjectRPGExpanded
+       65.1ms total (  6.5 ms/s)  calls    1849  worst   0.2ms  Lifestyle
+       42.5ms total (  4.2 ms/s)  calls     544  worst   0.5ms  ProjectALifeNPCs
+       27.6ms total (  2.7 ms/s)  calls    1140  worst   0.6ms  KnoxInventoryBeta
+
+=== 08:09:47 | last 10s | frames 46 | avg logic 146.6ms | worst 3471.0ms | stutters 42 | lua 39% of logic | gc 0 ms | 6959,8534 | zombies 1
+  game-update Lua by mod:
+      780.1ms total ( 77.4 ms/s)  calls    8355  worst  36.5ms  ProjectALifeNPCs
+      376.1ms total ( 37.3 ms/s)  calls    3179  worst 149.6ms  ProjectALifeJimmy
+      354.0ms total ( 35.1 ms/s)  calls    4376  worst  33.2ms  ALifeChatPlus
+       98.0ms total (  9.7 ms/s)  calls     765  worst   4.8ms  BulkPallets
+       97.6ms total (  9.7 ms/s)  calls    5562  worst  22.9ms  Bridge
+       93.9ms total (  9.3 ms/s)  calls    3152  worst  77.4ms  Railroader
+       71.7ms total (  7.1 ms/s)  calls    1518  worst  25.2ms  Lifestyle
+       67.9ms total (  6.7 ms/s)  calls    4415  worst   6.5ms  BlackoutPredatorsExtended
+       67.3ms total (  6.7 ms/s)  calls    5164  worst   0.8ms  EscapeFromZomboidFirearms
+       64.8ms total (  6.4 ms/s)  calls     144  worst   5.5ms  WhoseKeyIsThis
+       38.9ms total (  3.9 ms/s)  calls   19341  worst   0.6ms  vanilla
+       38.5ms total (  3.8 ms/s)  calls     161  worst   3.1ms  Talis New Music
+  game-update Lua by function:
+      332.0ms total ( 32.9 ms/s)  calls      48  worst  36.5ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      183.7ms total ( 18.2 ms/s)  calls    1109  worst  22.3ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      149.6ms total ( 14.8 ms/s)  calls       1  worst 149.6ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+      149.6ms total ( 14.8 ms/s)  calls       1  worst 149.6ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Server.lua:3598
+      138.3ms total ( 13.7 ms/s)  calls      48  worst   4.9ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:701
+      134.4ms total ( 13.3 ms/s)  calls     425  worst   7.0ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      129.6ms total ( 12.9 ms/s)  calls      38  worst  33.2ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      126.0ms total ( 12.5 ms/s)  calls    2035  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       82.1ms total (  8.1 ms/s)  calls      76  worst   4.8ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       79.6ms total (  7.9 ms/s)  calls     320  worst  77.4ms  Railroader | shared/Railroader/RR_EventGate.lua:293
+       52.9ms total (  5.3 ms/s)  calls      48  worst   5.5ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       43.0ms total (  4.3 ms/s)  calls      48  worst   6.5ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+  UI/render Lua by mod:
+     2226.3ms total (220.8 ms/s)  calls     460  worst  93.3ms  ALifeChatPlus
+      351.2ms total ( 34.8 ms/s)  calls       1  worst 351.2ms  GlassGreenhouse
+      106.9ms total ( 10.6 ms/s)  calls     368  worst   3.5ms  ProjectRPGExpanded
+       58.4ms total (  5.8 ms/s)  calls    1702  worst   0.3ms  Lifestyle
+       30.2ms total (  3.0 ms/s)  calls     506  worst  19.6ms  KnoxInventoryBeta
+       26.5ms total (  2.6 ms/s)  calls     322  worst   0.4ms  ProjectALifeNPCs
+
+=== 08:09:57 | last 10s | frames 197 | avg logic 15.2ms | worst 541.0ms | stutters 17 | lua 87% of logic | gc 0 ms | 6964,8535 | zombies 1
+  game-update Lua by mod:
+      992.0ms total ( 99.0 ms/s)  calls    4078  worst  88.3ms  ProjectALifeNPCs
+      434.0ms total ( 43.3 ms/s)  calls  190154  worst 125.3ms  vanilla
+      380.1ms total ( 38.0 ms/s)  calls    1579  worst 160.1ms  ProjectALifeJimmy
+      224.9ms total ( 22.5 ms/s)  calls    1790  worst  38.6ms  ALifeChatPlus
+       75.2ms total (  7.5 ms/s)  calls    4960  worst   0.7ms  EscapeFromZomboidFirearms
+       63.1ms total (  6.3 ms/s)  calls     666  worst   3.2ms  BulkPallets
+       60.4ms total (  6.0 ms/s)  calls    2593  worst  37.1ms  Lifestyle
+       42.7ms total (  4.3 ms/s)  calls    3068  worst  13.9ms  Bridge
+       31.8ms total (  3.2 ms/s)  calls      45  worst   5.6ms  WhoseKeyIsThis
+       26.3ms total (  2.6 ms/s)  calls    1378  worst   6.3ms  BlackoutPredatorsExtended
+       21.6ms total (  2.2 ms/s)  calls    3573  worst   0.6ms  TrueSewers
+       21.1ms total (  2.1 ms/s)  calls     319  worst   0.5ms  KnoxInventoryBeta
+  game-update Lua by function:
+      755.6ms total ( 75.4 ms/s)  calls      14  worst  88.3ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:701
+      193.9ms total ( 19.4 ms/s)  calls      69  worst  38.6ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      160.1ms total ( 16.0 ms/s)  calls       1  worst 160.1ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Server.lua:3598
+      152.5ms total ( 15.2 ms/s)  calls       1  worst 152.5ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+      125.3ms total ( 12.5 ms/s)  calls       1  worst 125.3ms  vanilla | client/OptionScreens/MainScreen.lua:1302
+      116.6ms total ( 11.6 ms/s)  calls      15  worst  25.9ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+       87.0ms total (  8.7 ms/s)  calls       3  worst  86.9ms  vanilla | client/OptionScreens/MainScreen.lua:1710
+       59.1ms total (  5.9 ms/s)  calls  137293  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       57.4ms total (  5.7 ms/s)  calls     470  worst   4.3ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+       52.0ms total (  5.2 ms/s)  calls     138  worst   3.2ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       38.9ms total (  3.9 ms/s)  calls     634  worst   0.2ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       37.1ms total (  3.7 ms/s)  calls       1  worst  37.1ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+  UI/render Lua by mod:
+      946.2ms total ( 94.5 ms/s)  calls   49239  worst   9.9ms  vanilla
+      908.5ms total ( 90.7 ms/s)  calls    1413  worst  91.9ms  ALifeChatPlus
+      101.2ms total ( 10.1 ms/s)  calls    6541  worst   1.0ms  KnoxMarketCustom
+       60.4ms total (  6.0 ms/s)  calls    2313  worst   0.4ms  KnoxInventoryBeta
+       58.4ms total (  5.8 ms/s)  calls    1009  worst   0.3ms  ProjectALifeNPCs
+       41.9ms total (  4.2 ms/s)  calls    1994  worst   1.1ms  EscapeFromZomboidFirearms
+
+=== 08:10:07 | last 10s | frames 306 | avg logic 3.8ms | worst 39.9ms | stutters 0 | lua 80% of logic | gc 0 ms | 6964,8535 | zombies 1
+  game-update Lua by mod:
+      461.2ms total ( 46.0 ms/s)  calls  466034  worst   0.8ms  vanilla
+      226.2ms total ( 22.6 ms/s)  calls     392  worst  31.9ms  ALifeChatPlus
+       76.3ms total (  7.6 ms/s)  calls    4780  worst   0.2ms  EscapeFromZomboidFirearms
+       38.3ms total (  3.8 ms/s)  calls     172  worst   0.6ms  BulkPallets
+       23.6ms total (  2.4 ms/s)  calls     419  worst   0.4ms  KnoxInventoryBeta
+       20.5ms total (  2.0 ms/s)  calls    1530  worst   1.3ms  ProjectALifeNPCs
+       19.9ms total (  2.0 ms/s)  calls     172  worst   0.7ms  DayZ Vitals
+       16.9ms total (  1.7 ms/s)  calls    2507  worst   0.1ms  Railroader
+       16.8ms total (  1.7 ms/s)  calls    2246  worst   0.1ms  Bridge
+       11.1ms total (  1.1 ms/s)  calls    3182  worst   0.1ms  Lifestyle
+        8.4ms total (  0.8 ms/s)  calls     936  worst   0.1ms  ProjectALifeJimmy
+        3.3ms total (  0.3 ms/s)  calls     306  worst   0.1ms  A-Qo-Life
+  game-update Lua by function:
+      218.1ms total ( 21.8 ms/s)  calls      86  worst  31.9ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+       88.8ms total (  8.9 ms/s)  calls   12669  worst   0.2ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:101
+       87.5ms total (  8.7 ms/s)  calls  210356  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       62.5ms total (  6.2 ms/s)  calls   95079  worst   0.2ms  vanilla | client/ISUI/ISLabel.lua:105
+       55.9ms total (  5.6 ms/s)  calls    1978  worst   0.3ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       39.2ms total (  3.9 ms/s)  calls   37324  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       38.3ms total (  3.8 ms/s)  calls     172  worst   0.6ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       34.6ms total (  3.4 ms/s)  calls    3336  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       22.1ms total (  2.2 ms/s)  calls      86  worst   0.4ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+       21.9ms total (  2.2 ms/s)  calls   28238  worst   0.1ms  vanilla | client/ISUI/ISPanel.lua:65
+       21.4ms total (  2.1 ms/s)  calls   23370  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:23
+       21.0ms total (  2.1 ms/s)  calls   29766  worst   0.1ms  vanilla | client/ISUI/ISTickBox.lua:210
+  UI/render Lua by mod:
+     5108.9ms total (509.5 ms/s)  calls  848538  worst   0.7ms  vanilla
+     1462.5ms total (145.9 ms/s)  calls  116586  worst   0.3ms  KnoxMarketCustom
+       83.3ms total (  8.3 ms/s)  calls    3366  worst   0.4ms  KnoxInventoryBeta
+       82.8ms total (  8.3 ms/s)  calls    1530  worst   0.3ms  ProjectALifeNPCs
+       58.9ms total (  5.9 ms/s)  calls    3060  worst   0.2ms  EscapeFromZomboidFirearms
+       51.9ms total (  5.2 ms/s)  calls    2142  worst   1.1ms  ALifeChatPlus
+
+=== 08:10:17 | last 10s | frames 293 | avg logic 3.6ms | worst 51.5ms | stutters 1 | lua 83% of logic | gc 887 ms | 6964,8535 | zombies 1
+  game-update Lua by mod:
+      424.0ms total ( 42.3 ms/s)  calls  397106  worst   0.2ms  vanilla
+      207.6ms total ( 20.7 ms/s)  calls     379  worst  39.9ms  ALifeChatPlus
+       73.6ms total (  7.3 ms/s)  calls    4842  worst   0.2ms  EscapeFromZomboidFirearms
+       40.0ms total (  4.0 ms/s)  calls     172  worst   1.0ms  BulkPallets
+       29.5ms total (  2.9 ms/s)  calls     663  worst   0.5ms  KnoxInventoryBeta
+       21.5ms total (  2.1 ms/s)  calls     172  worst   0.9ms  DayZ Vitals
+       19.9ms total (  2.0 ms/s)  calls    2412  worst   0.1ms  Bridge
+       17.5ms total (  1.7 ms/s)  calls    1465  worst   0.2ms  ProjectALifeNPCs
+       13.5ms total (  1.4 ms/s)  calls    1154  worst   0.1ms  ProjectALifeJimmy
+       12.4ms total (  1.2 ms/s)  calls    3182  worst   0.2ms  Lifestyle
+       12.1ms total (  1.2 ms/s)  calls    2344  worst   0.2ms  Railroader
+        3.0ms total (  0.3 ms/s)  calls     293  worst   0.0ms  A-Qo-Life
+  game-update Lua by function:
+      200.3ms total ( 20.0 ms/s)  calls      86  worst  39.9ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+       92.6ms total (  9.2 ms/s)  calls  210356  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       63.5ms total (  6.3 ms/s)  calls    8240  worst   0.2ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:101
+       58.5ms total (  5.8 ms/s)  calls    1978  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       44.4ms total (  4.4 ms/s)  calls   61840  worst   0.2ms  vanilla | client/ISUI/ISLabel.lua:105
+       41.4ms total (  4.1 ms/s)  calls   37324  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       40.0ms total (  4.0 ms/s)  calls     172  worst   1.0ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       34.7ms total (  3.5 ms/s)  calls    3271  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       23.4ms total (  2.3 ms/s)  calls      86  worst   0.5ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+       18.4ms total (  1.8 ms/s)  calls     293  worst   0.2ms  EscapeFromZomboidFirearms | client/TW_AdsFromThird.lua:451
+       15.9ms total (  1.6 ms/s)  calls      86  worst   0.9ms  DayZ Vitals | client/DayZ_UI.lua:1126
+       15.4ms total (  1.5 ms/s)  calls   18400  worst   0.2ms  vanilla | client/ISUI/ISPanel.lua:65
+  UI/render Lua by mod:
+     5011.7ms total (500.2 ms/s)  calls  812489  worst   0.5ms  vanilla
+     1441.2ms total (143.8 ms/s)  calls  111633  worst   0.7ms  KnoxMarketCustom
+       78.6ms total (  7.8 ms/s)  calls    1465  worst   0.3ms  ProjectALifeNPCs
+       76.7ms total (  7.7 ms/s)  calls    3223  worst   0.4ms  KnoxInventoryBeta
+       54.9ms total (  5.5 ms/s)  calls    2930  worst   0.3ms  EscapeFromZomboidFirearms
+       43.4ms total (  4.3 ms/s)  calls    2051  worst   0.9ms  ALifeChatPlus
+
+=== 08:10:28 | last 10s | frames 300 | avg logic 3.4ms | worst 38.5ms | stutters 0 | lua 82% of logic | gc 0 ms | 6964,8535 | zombies 1
+  game-update Lua by mod:
+      370.8ms total ( 37.0 ms/s)  calls  392104  worst   0.2ms  vanilla
+      229.7ms total ( 22.9 ms/s)  calls     389  worst  33.2ms  ALifeChatPlus
+       71.6ms total (  7.1 ms/s)  calls    4789  worst   0.2ms  EscapeFromZomboidFirearms
+       38.7ms total (  3.9 ms/s)  calls     178  worst   0.5ms  BulkPallets
+       26.0ms total (  2.6 ms/s)  calls     521  worst   0.4ms  KnoxInventoryBeta
+       19.2ms total (  1.9 ms/s)  calls     178  worst   0.5ms  DayZ Vitals
+       18.0ms total (  1.8 ms/s)  calls    1500  worst   0.1ms  ProjectALifeNPCs
+       17.6ms total (  1.8 ms/s)  calls    2300  worst   0.1ms  Bridge
+       16.1ms total (  1.6 ms/s)  calls    2446  worst   0.3ms  Railroader
+       11.2ms total (  1.1 ms/s)  calls    3293  worst   0.1ms  Lifestyle
+       10.0ms total (  1.0 ms/s)  calls    1011  worst   0.1ms  ProjectALifeJimmy
+        3.2ms total (  0.3 ms/s)  calls     300  worst   0.1ms  A-Qo-Life
+  game-update Lua by function:
+      222.0ms total ( 22.1 ms/s)  calls      89  worst  33.2ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+       90.4ms total (  9.0 ms/s)  calls  217694  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       55.6ms total (  5.5 ms/s)  calls    2047  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       48.8ms total (  4.9 ms/s)  calls    7210  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:101
+       39.7ms total (  4.0 ms/s)  calls   38626  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       38.7ms total (  3.9 ms/s)  calls     178  worst   0.5ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       34.4ms total (  3.4 ms/s)  calls   54110  worst   0.1ms  vanilla | client/ISUI/ISLabel.lua:105
+       33.8ms total (  3.4 ms/s)  calls    3369  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       22.5ms total (  2.2 ms/s)  calls      89  worst   0.4ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+       18.1ms total (  1.8 ms/s)  calls     300  worst   0.2ms  EscapeFromZomboidFirearms | client/TW_AdsFromThird.lua:451
+       14.5ms total (  1.4 ms/s)  calls   14418  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       14.2ms total (  1.4 ms/s)  calls      89  worst   0.5ms  DayZ Vitals | client/DayZ_UI.lua:1126
+  UI/render Lua by mod:
+     4862.0ms total (485.0 ms/s)  calls  831900  worst   0.4ms  vanilla
+     1414.9ms total (141.1 ms/s)  calls  114300  worst   0.3ms  KnoxMarketCustom
+       79.0ms total (  7.9 ms/s)  calls    3300  worst   0.4ms  KnoxInventoryBeta
+       77.1ms total (  7.7 ms/s)  calls    1500  worst   0.3ms  ProjectALifeNPCs
+       53.9ms total (  5.4 ms/s)  calls    3000  worst   0.2ms  EscapeFromZomboidFirearms
+       50.3ms total (  5.0 ms/s)  calls    2100  worst   1.1ms  ALifeChatPlus
+
+=== 08:10:38 | last 10s | frames 301 | avg logic 3.3ms | worst 40.1ms | stutters 1 | lua 81% of logic | gc 0 ms | 6964,8535 | zombies 1
+  game-update Lua by mod:
+      370.4ms total ( 37.0 ms/s)  calls  389347  worst   0.2ms  vanilla
+      188.5ms total ( 18.8 ms/s)  calls     388  worst  32.1ms  ALifeChatPlus
+       72.8ms total (  7.3 ms/s)  calls    4865  worst   0.2ms  EscapeFromZomboidFirearms
+       38.2ms total (  3.8 ms/s)  calls     174  worst   0.6ms  BulkPallets
+       30.0ms total (  3.0 ms/s)  calls     784  worst   0.4ms  KnoxInventoryBeta
+       19.3ms total (  1.9 ms/s)  calls     174  worst   0.5ms  DayZ Vitals
+       18.5ms total (  1.8 ms/s)  calls    2370  worst   0.1ms  Bridge
+       18.0ms total (  1.8 ms/s)  calls    1505  worst   0.2ms  ProjectALifeNPCs
+       12.1ms total (  1.2 ms/s)  calls    2408  worst   0.1ms  Railroader
+       11.5ms total (  1.1 ms/s)  calls    1079  worst   0.1ms  ProjectALifeJimmy
+       11.1ms total (  1.1 ms/s)  calls    3219  worst   0.1ms  Lifestyle
+        3.0ms total (  0.3 ms/s)  calls     301  worst   0.1ms  A-Qo-Life
+  game-update Lua by function:
+      181.0ms total ( 18.1 ms/s)  calls      87  worst  32.1ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+       87.2ms total (  8.7 ms/s)  calls  212802  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       54.7ms total (  5.5 ms/s)  calls    2001  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       51.2ms total (  5.1 ms/s)  calls    7519  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:101
+       38.4ms total (  3.8 ms/s)  calls   37758  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       38.2ms total (  3.8 ms/s)  calls     174  worst   0.6ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       36.0ms total (  3.6 ms/s)  calls   56429  worst   0.1ms  vanilla | client/ISUI/ISLabel.lua:105
+       34.2ms total (  3.4 ms/s)  calls    3332  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       22.5ms total (  2.3 ms/s)  calls      87  worst   0.4ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+       18.1ms total (  1.8 ms/s)  calls     301  worst   0.1ms  EscapeFromZomboidFirearms | client/TW_AdsFromThird.lua:451
+       14.7ms total (  1.5 ms/s)  calls      87  worst   0.5ms  DayZ Vitals | client/DayZ_UI.lua:1126
+       14.1ms total (  1.4 ms/s)  calls   14094  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+  UI/render Lua by mod:
+     4916.5ms total (491.1 ms/s)  calls  834673  worst  80.7ms  vanilla
+     1401.3ms total (140.0 ms/s)  calls  114681  worst   0.2ms  KnoxMarketCustom
+       94.5ms total (  9.4 ms/s)  calls    3311  worst   0.4ms  KnoxInventoryBeta
+       77.4ms total (  7.7 ms/s)  calls    1505  worst   0.2ms  ProjectALifeNPCs
+       53.6ms total (  5.4 ms/s)  calls    3010  worst   0.2ms  EscapeFromZomboidFirearms
+       41.7ms total (  4.2 ms/s)  calls    2107  worst   1.0ms  ALifeChatPlus
+
+=== 08:10:48 | last 10s | frames 184 | avg logic 16.3ms | worst 198.5ms | stutters 29 | lua 76% of logic | gc 0 ms | 6965,8535 | zombies 1
+  game-update Lua by mod:
+      632.6ms total ( 62.6 ms/s)  calls    8769  worst  45.1ms  ProjectALifeNPCs
+      377.5ms total ( 37.4 ms/s)  calls    4194  worst  62.6ms  ALifeChatPlus
+      248.0ms total ( 24.5 ms/s)  calls  222448  worst  16.7ms  vanilla
+       90.6ms total (  9.0 ms/s)  calls    7894  worst   0.7ms  EscapeFromZomboidFirearms
+       79.7ms total (  7.9 ms/s)  calls     356  worst  46.5ms  KnoxInventoryBeta
+       73.9ms total (  7.3 ms/s)  calls    1627  worst   2.0ms  BulkPallets
+       63.5ms total (  6.3 ms/s)  calls    5536  worst   8.1ms  Bridge
+       58.0ms total (  5.7 ms/s)  calls    3526  worst   7.5ms  BlackoutPredatorsExtended
+       49.7ms total (  4.9 ms/s)  calls    9946  worst   0.8ms  TrueSewers
+       44.5ms total (  4.4 ms/s)  calls    2831  worst   2.2ms  Lifestyle
+       43.7ms total (  4.3 ms/s)  calls     117  worst   5.8ms  WhoseKeyIsThis
+       40.8ms total (  4.0 ms/s)  calls    3756  worst   0.2ms  WaterRestoration
+  game-update Lua by function:
+      350.8ms total ( 34.7 ms/s)  calls      39  worst  45.1ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      245.2ms total ( 24.3 ms/s)  calls      74  worst  62.6ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      128.6ms total ( 12.7 ms/s)  calls     951  worst   8.5ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      106.5ms total ( 10.5 ms/s)  calls    1623  worst   0.4ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       91.0ms total (  9.0 ms/s)  calls    1052  worst  52.6ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+       65.3ms total (  6.5 ms/s)  calls      74  worst  46.5ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+       50.3ms total (  5.0 ms/s)  calls  118040  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       45.1ms total (  4.5 ms/s)  calls    4635  worst   0.4ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:101
+       43.0ms total (  4.3 ms/s)  calls     148  worst   2.0ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       38.5ms total (  3.8 ms/s)  calls      39  worst   5.8ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       37.3ms total (  3.7 ms/s)  calls      39  worst   7.5ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       34.1ms total (  3.4 ms/s)  calls      39  worst   1.7ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+  UI/render Lua by mod:
+     2396.7ms total (237.1 ms/s)  calls  417650  worst   0.4ms  vanilla
+     1778.0ms total (175.9 ms/s)  calls    1390  worst 112.8ms  ALifeChatPlus
+      703.7ms total ( 69.6 ms/s)  calls   58340  worst   0.2ms  KnoxMarketCustom
+      368.0ms total ( 36.4 ms/s)  calls       1  worst 368.0ms  GlassGreenhouse
+       84.7ms total (  8.4 ms/s)  calls     572  worst   3.5ms  ProjectRPGExpanded
+       57.8ms total (  5.7 ms/s)  calls     988  worst   0.6ms  ProjectALifeNPCs
+
+=== 08:10:58 | last 10s | frames 72 | avg logic 74.2ms | worst 517.7ms | stutters 58 | lua 77% of logic | gc 856 ms | 6989,8528 | zombies 1
+  game-update Lua by mod:
+     1072.5ms total (106.9 ms/s)  calls   18137  worst  39.7ms  ProjectALifeNPCs
+      779.4ms total ( 77.7 ms/s)  calls    5646  worst 158.0ms  ProjectALifeJimmy
+      335.5ms total ( 33.5 ms/s)  calls    8888  worst  34.4ms  ALifeChatPlus
+      155.4ms total ( 15.5 ms/s)  calls    2393  worst  41.1ms  Lifestyle
+      151.9ms total ( 15.1 ms/s)  calls    3763  worst   4.4ms  BulkPallets
+      124.6ms total ( 12.4 ms/s)  calls   24196  worst  13.3ms  TrueSewers
+      117.5ms total ( 11.7 ms/s)  calls    9747  worst   8.7ms  Bridge
+      112.9ms total ( 11.3 ms/s)  calls   12787  worst   0.8ms  EscapeFromZomboidFirearms
+      106.1ms total ( 10.6 ms/s)  calls    7658  worst   6.2ms  BlackoutPredatorsExtended
+       97.9ms total (  9.8 ms/s)  calls     255  worst   6.5ms  WhoseKeyIsThis
+       96.3ms total (  9.6 ms/s)  calls    9245  worst   1.3ms  WaterRestoration
+       65.6ms total (  6.5 ms/s)  calls     438  worst   2.3ms  ProjectRPGExpanded
+  game-update Lua by function:
+      534.0ms total ( 53.3 ms/s)  calls      85  worst  39.7ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      315.6ms total ( 31.5 ms/s)  calls       2  worst 158.0ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+      312.7ms total ( 31.2 ms/s)  calls       2  worst 157.5ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Server.lua:3598
+      241.8ms total ( 24.1 ms/s)  calls    1959  worst   5.3ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      210.3ms total ( 21.0 ms/s)  calls    3526  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      191.0ms total ( 19.0 ms/s)  calls      59  worst  34.4ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+       84.1ms total (  8.4 ms/s)  calls     118  worst   4.4ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       83.5ms total (  8.3 ms/s)  calls      85  worst   6.5ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       77.0ms total (  7.7 ms/s)  calls       2  worst  41.1ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+       73.6ms total (  7.3 ms/s)  calls    1967  worst  22.0ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+       68.9ms total (  6.9 ms/s)  calls    1779  worst   0.3ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       68.8ms total (  6.9 ms/s)  calls      85  worst   1.1ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+  UI/render Lua by mod:
+     3396.1ms total (338.6 ms/s)  calls     720  worst 117.2ms  ALifeChatPlus
+      341.8ms total ( 34.1 ms/s)  calls       1  worst 341.8ms  GlassGreenhouse
+      166.1ms total ( 16.6 ms/s)  calls     576  worst   3.4ms  ProjectRPGExpanded
+       88.7ms total (  8.8 ms/s)  calls    2664  worst   0.1ms  Lifestyle
+       40.2ms total (  4.0 ms/s)  calls     504  worst   0.4ms  ProjectALifeNPCs
+       34.6ms total (  3.5 ms/s)  calls     216  worst   0.5ms  DayZ Vitals
+
+=== 08:11:08 | last 10s | frames 68 | avg logic 74.4ms | worst 347.7ms | stutters 60 | lua 79% of logic | gc 0 ms | 7013,8527 | zombies 1
+  game-update Lua by mod:
+     1195.1ms total (118.2 ms/s)  calls   18784  worst  54.0ms  ProjectALifeNPCs
+      346.7ms total ( 34.3 ms/s)  calls    8808  worst  46.4ms  ALifeChatPlus
+      346.1ms total ( 34.2 ms/s)  calls    5068  worst  81.8ms  ProjectALifeJimmy
+      167.3ms total ( 16.5 ms/s)  calls    1902  worst  48.7ms  Lifestyle
+      152.7ms total ( 15.1 ms/s)  calls   31788  worst   0.7ms  TrueSewers
+      151.4ms total ( 15.0 ms/s)  calls    5040  worst   3.1ms  BulkPallets
+      136.6ms total ( 13.5 ms/s)  calls   12489  worst   1.3ms  WaterRestoration
+      134.2ms total ( 13.3 ms/s)  calls    8736  worst  11.9ms  Bridge
+      114.4ms total ( 11.3 ms/s)  calls     228  worst   8.4ms  WhoseKeyIsThis
+      112.8ms total ( 11.2 ms/s)  calls   13989  worst   1.0ms  EscapeFromZomboidFirearms
+      103.1ms total ( 10.2 ms/s)  calls    6835  worst   5.5ms  BlackoutPredatorsExtended
+       76.9ms total (  7.6 ms/s)  calls    5288  worst   0.3ms  LGExtendedPlumbing
+  game-update Lua by function:
+      642.9ms total ( 63.6 ms/s)  calls      76  worst  54.0ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      267.5ms total ( 26.5 ms/s)  calls    2601  worst   5.4ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      199.3ms total ( 19.7 ms/s)  calls    3143  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      144.8ms total ( 14.3 ms/s)  calls    1764  worst  46.4ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      128.5ms total ( 12.7 ms/s)  calls      46  worst  32.8ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      117.3ms total ( 11.6 ms/s)  calls       2  worst  81.8ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+      101.0ms total ( 10.0 ms/s)  calls    2435  worst   0.3ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       91.7ms total (  9.1 ms/s)  calls      76  worst   8.4ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       89.7ms total (  8.9 ms/s)  calls       2  worst  48.7ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+       75.4ms total (  7.5 ms/s)  calls    2435  worst   0.4ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       74.2ms total (  7.3 ms/s)  calls       2  worst  38.1ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Server.lua:3598
+       66.9ms total (  6.6 ms/s)  calls      76  worst   1.6ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+  UI/render Lua by mod:
+     4033.8ms total (399.0 ms/s)  calls     844  worst 120.3ms  ALifeChatPlus
+      216.9ms total ( 21.5 ms/s)  calls     672  worst   3.4ms  ProjectRPGExpanded
+      107.2ms total ( 10.6 ms/s)  calls    3538  worst   0.2ms  Lifestyle
+       48.1ms total (  4.8 ms/s)  calls     560  worst   0.6ms  ProjectALifeNPCs
+       46.9ms total (  4.6 ms/s)  calls     274  worst   0.9ms  DayZ Vitals
+       37.8ms total (  3.7 ms/s)  calls      82  worst   1.1ms  Neat_Crafting
+
+=== 08:11:19 | last 11s | frames 77 | avg logic 79.0ms | worst 892.0ms | stutters 67 | lua 80% of logic | gc 915 ms | 7031,8510 | zombies 1
+  game-update Lua by mod:
+     1266.3ms total (116.6 ms/s)  calls   21696  worst  55.3ms  ProjectALifeNPCs
+      746.5ms total ( 68.8 ms/s)  calls    5807  worst  60.6ms  ProjectALifeJimmy
+      520.5ms total ( 47.9 ms/s)  calls   10185  worst  72.6ms  ALifeChatPlus
+      213.1ms total ( 19.6 ms/s)  calls    5889  worst   3.5ms  BulkPallets
+      179.6ms total ( 16.5 ms/s)  calls   36930  worst   0.7ms  TrueSewers
+      154.8ms total ( 14.3 ms/s)  calls   14530  worst   1.2ms  WaterRestoration
+      149.5ms total ( 13.8 ms/s)  calls    2617  worst  35.9ms  Lifestyle
+      124.5ms total ( 11.5 ms/s)  calls   16124  worst   2.4ms  EscapeFromZomboidFirearms
+      114.2ms total ( 10.5 ms/s)  calls     261  worst   7.6ms  WhoseKeyIsThis
+      111.7ms total ( 10.3 ms/s)  calls    7934  worst   6.7ms  BlackoutPredatorsExtended
+      108.3ms total ( 10.0 ms/s)  calls   10004  worst   5.8ms  Bridge
+       93.4ms total (  8.6 ms/s)  calls    8940  worst  14.1ms  GlassGreenhouse
+  game-update Lua by function:
+      646.6ms total ( 59.5 ms/s)  calls      87  worst  55.3ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      291.0ms total ( 26.8 ms/s)  calls    3014  worst   7.6ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      232.6ms total ( 21.4 ms/s)  calls    2029  worst  72.6ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      226.6ms total ( 20.9 ms/s)  calls    3657  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      184.9ms total ( 17.0 ms/s)  calls      65  worst  32.2ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      114.3ms total ( 10.5 ms/s)  calls    2834  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       99.0ms total (  9.1 ms/s)  calls    2834  worst   0.3ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       96.3ms total (  8.9 ms/s)  calls      87  worst   7.6ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       94.5ms total (  8.7 ms/s)  calls     130  worst   3.5ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       86.0ms total (  7.9 ms/s)  calls       2  worst  43.7ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Stores.lua:963
+       73.5ms total (  6.8 ms/s)  calls      87  worst   1.9ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+       73.4ms total (  6.8 ms/s)  calls       2  worst  37.7ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Server.lua:3603
+  UI/render Lua by mod:
+     3835.6ms total (353.3 ms/s)  calls     770  worst 194.1ms  ALifeChatPlus
+      191.7ms total ( 17.7 ms/s)  calls     616  worst   3.2ms  ProjectRPGExpanded
+       98.4ms total (  9.1 ms/s)  calls    2849  worst   0.2ms  Lifestyle
+       44.4ms total (  4.1 ms/s)  calls     539  worst   0.6ms  ProjectALifeNPCs
+       37.3ms total (  3.4 ms/s)  calls     231  worst   0.5ms  DayZ Vitals
+       35.2ms total (  3.2 ms/s)  calls      77  worst   0.9ms  Neat_Crafting
+  (7 more stutter lines skipped)
+
+=== 08:11:29 | last 10s | frames 81 | avg logic 65.0ms | worst 271.0ms | stutters 70 | lua 79% of logic | gc 0 ms | 7033,8491 | zombies 3
+  game-update Lua by mod:
+     1247.5ms total (124.6 ms/s)  calls   22282  worst  49.1ms  ProjectALifeNPCs
+      406.9ms total ( 40.6 ms/s)  calls   10460  worst  34.8ms  ALifeChatPlus
+      227.0ms total ( 22.7 ms/s)  calls    5912  worst   4.7ms  BulkPallets
+      217.5ms total ( 21.7 ms/s)  calls    5964  worst  50.7ms  ProjectALifeJimmy
+      173.8ms total ( 17.4 ms/s)  calls   37204  worst   0.6ms  TrueSewers
+      156.5ms total ( 15.6 ms/s)  calls   14589  worst   1.3ms  WaterRestoration
+      143.4ms total ( 14.3 ms/s)  calls   10467  worst  12.5ms  Bridge
+      125.2ms total ( 12.5 ms/s)  calls   16504  worst   0.8ms  EscapeFromZomboidFirearms
+      108.3ms total ( 10.8 ms/s)  calls    8228  worst   5.3ms  BlackoutPredatorsExtended
+      106.5ms total ( 10.6 ms/s)  calls    2659  worst  18.5ms  Lifestyle
+      101.7ms total ( 10.2 ms/s)  calls     273  worst   6.1ms  WhoseKeyIsThis
+      101.1ms total ( 10.1 ms/s)  calls    6185  worst   1.4ms  LGExtendedPlumbing
+  game-update Lua by function:
+      642.8ms total ( 64.2 ms/s)  calls      91  worst  49.1ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      276.5ms total ( 27.6 ms/s)  calls    3043  worst   4.3ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      233.3ms total ( 23.3 ms/s)  calls    3786  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      224.0ms total ( 22.4 ms/s)  calls      66  worst  34.8ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      117.8ms total ( 11.8 ms/s)  calls    2844  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+      105.8ms total ( 10.6 ms/s)  calls    2844  worst   0.7ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+      100.4ms total ( 10.0 ms/s)  calls     132  worst   4.7ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       98.8ms total (  9.9 ms/s)  calls    2102  worst  21.4ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+       88.2ms total (  8.8 ms/s)  calls      91  worst   6.1ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       76.8ms total (  7.7 ms/s)  calls      91  worst   1.4ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+       66.5ms total (  6.6 ms/s)  calls    2844  worst   1.4ms  LGExtendedPlumbing | server/LGExtendedPlumbing/LGEPPlumbing.lua:660
+       64.5ms total (  6.4 ms/s)  calls      91  worst   5.3ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+  UI/render Lua by mod:
+     3733.4ms total (372.9 ms/s)  calls     810  worst  98.9ms  ALifeChatPlus
+      203.1ms total ( 20.3 ms/s)  calls     648  worst   3.0ms  ProjectRPGExpanded
+      100.5ms total ( 10.0 ms/s)  calls    2997  worst   0.3ms  Lifestyle
+       46.7ms total (  4.7 ms/s)  calls     567  worst   0.5ms  ProjectALifeNPCs
+       39.5ms total (  3.9 ms/s)  calls     243  worst   0.5ms  DayZ Vitals
+       35.1ms total (  3.5 ms/s)  calls      81  worst   0.7ms  Neat_Crafting
+  (10 more stutter lines skipped)
+
+=== 08:11:39 | last 10s | frames 73 | avg logic 69.6ms | worst 297.8ms | stutters 61 | lua 79% of logic | gc 880 ms | 7032,8463 | zombies 3
+  game-update Lua by mod:
+     1120.4ms total (110.9 ms/s)  calls   20092  worst  46.1ms  ProjectALifeNPCs
+      369.5ms total ( 36.6 ms/s)  calls    9443  worst  52.4ms  ALifeChatPlus
+      284.6ms total ( 28.2 ms/s)  calls    5454  worst  30.9ms  ProjectALifeJimmy
+      208.1ms total ( 20.6 ms/s)  calls    5308  worst   4.1ms  BulkPallets
+      181.2ms total ( 17.9 ms/s)  calls   33380  worst  10.5ms  TrueSewers
+      149.2ms total ( 14.8 ms/s)  calls    2457  worst  38.8ms  Lifestyle
+      142.1ms total ( 14.1 ms/s)  calls   13093  worst   2.7ms  WaterRestoration
+      132.2ms total ( 13.1 ms/s)  calls    9455  worst  12.1ms  Bridge
+      113.4ms total ( 11.2 ms/s)  calls   14855  worst   0.8ms  EscapeFromZomboidFirearms
+      109.4ms total ( 10.8 ms/s)  calls     246  worst   6.4ms  WhoseKeyIsThis
+      107.8ms total ( 10.7 ms/s)  calls    7438  worst   5.2ms  BlackoutPredatorsExtended
+       99.6ms total (  9.9 ms/s)  calls    5552  worst   1.1ms  LGExtendedPlumbing
+  game-update Lua by function:
+      556.9ms total ( 55.1 ms/s)  calls      82  worst  46.1ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      253.7ms total ( 25.1 ms/s)  calls    2729  worst   7.6ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      217.5ms total ( 21.5 ms/s)  calls    3424  worst   0.6ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      207.8ms total ( 20.6 ms/s)  calls      61  worst  52.4ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      102.8ms total ( 10.2 ms/s)  calls    2551  worst   0.3ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+      102.6ms total ( 10.2 ms/s)  calls    2551  worst   0.2ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       88.8ms total (  8.8 ms/s)  calls      82  worst   6.4ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       85.1ms total (  8.4 ms/s)  calls     122  worst   4.1ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       82.4ms total (  8.2 ms/s)  calls    1900  worst  20.8ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+       70.4ms total (  7.0 ms/s)  calls      82  worst   1.8ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+       67.4ms total (  6.7 ms/s)  calls       2  worst  38.8ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+       67.3ms total (  6.7 ms/s)  calls      82  worst   5.2ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+  UI/render Lua by mod:
+     3640.8ms total (360.3 ms/s)  calls     730  worst 177.0ms  ALifeChatPlus
+      372.4ms total ( 36.9 ms/s)  calls       1  worst 372.4ms  GlassGreenhouse
+      190.8ms total ( 18.9 ms/s)  calls     584  worst   4.9ms  ProjectRPGExpanded
+       92.7ms total (  9.2 ms/s)  calls    2701  worst   0.2ms  Lifestyle
+       42.2ms total (  4.2 ms/s)  calls     511  worst   0.5ms  ProjectALifeNPCs
+       36.8ms total (  3.6 ms/s)  calls     219  worst   0.7ms  DayZ Vitals
+  (1 more stutter lines skipped)
+
+=== 08:11:49 | last 10s | frames 79 | avg logic 68.3ms | worst 240.6ms | stutters 69 | lua 82% of logic | gc 0 ms | 7023,8448 | zombies 3
+  game-update Lua by mod:
+     1287.9ms total (128.5 ms/s)  calls   23543  worst  84.0ms  ProjectALifeNPCs
+      414.6ms total ( 41.4 ms/s)  calls   10999  worst  35.3ms  ALifeChatPlus
+      281.3ms total ( 28.1 ms/s)  calls    6504  worst  64.3ms  BulkPallets
+      211.2ms total ( 21.1 ms/s)  calls    6201  worst  14.9ms  ProjectALifeJimmy
+      190.9ms total ( 19.1 ms/s)  calls   40805  worst   0.7ms  TrueSewers
+      179.5ms total ( 17.9 ms/s)  calls    2749  worst  45.7ms  Lifestyle
+      170.6ms total ( 17.0 ms/s)  calls   16066  worst   1.7ms  WaterRestoration
+      134.3ms total ( 13.4 ms/s)  calls   10751  worst  13.5ms  Bridge
+      126.0ms total ( 12.6 ms/s)  calls   17663  worst   0.7ms  EscapeFromZomboidFirearms
+      109.3ms total ( 10.9 ms/s)  calls    8433  worst   5.0ms  BlackoutPredatorsExtended
+      106.6ms total ( 10.6 ms/s)  calls     282  worst   6.1ms  WhoseKeyIsThis
+      104.8ms total ( 10.5 ms/s)  calls    6793  worst   0.3ms  LGExtendedPlumbing
+  game-update Lua by function:
+      668.0ms total ( 66.7 ms/s)  calls      94  worst  84.0ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      280.3ms total ( 28.0 ms/s)  calls    3337  worst   6.1ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      239.5ms total ( 23.9 ms/s)  calls    3879  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      186.6ms total ( 18.6 ms/s)  calls      68  worst  33.9ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      150.3ms total ( 15.0 ms/s)  calls     136  worst  64.3ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+      138.5ms total ( 13.8 ms/s)  calls    2180  worst  35.3ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      125.8ms total ( 12.6 ms/s)  calls    3136  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+      109.0ms total ( 10.9 ms/s)  calls    3136  worst   0.2ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       91.1ms total (  9.1 ms/s)  calls       2  worst  45.7ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+       89.7ms total (  9.0 ms/s)  calls      94  worst   6.1ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       77.8ms total (  7.8 ms/s)  calls      94  worst   1.3ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+       65.0ms total (  6.5 ms/s)  calls      94  worst   5.0ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+  UI/render Lua by mod:
+     3621.2ms total (361.4 ms/s)  calls     790  worst  93.1ms  ALifeChatPlus
+      197.7ms total ( 19.7 ms/s)  calls     632  worst   3.2ms  ProjectRPGExpanded
+       97.7ms total (  9.7 ms/s)  calls    2923  worst   0.1ms  Lifestyle
+       44.6ms total (  4.4 ms/s)  calls     553  worst   0.4ms  ProjectALifeNPCs
+       38.1ms total (  3.8 ms/s)  calls     237  worst   0.5ms  DayZ Vitals
+       34.4ms total (  3.4 ms/s)  calls      79  worst   0.9ms  Neat_Crafting
+  (9 more stutter lines skipped)
+
+=== 08:11:59 | last 10s | frames 63 | avg logic 78.3ms | worst 256.0ms | stutters 57 | lua 81% of logic | gc 0 ms | 7016,8439 | zombies 4
+  game-update Lua by mod:
+     1375.8ms total (135.6 ms/s)  calls   17212  worst  96.4ms  ProjectALifeNPCs
+      418.1ms total ( 41.2 ms/s)  calls    8003  worst  58.7ms  ALifeChatPlus
+      261.9ms total ( 25.8 ms/s)  calls    4440  worst  23.0ms  ProjectALifeJimmy
+      195.6ms total ( 19.3 ms/s)  calls    4657  worst   9.9ms  BulkPallets
+      172.0ms total ( 16.9 ms/s)  calls    7974  worst  30.8ms  Bridge
+      145.1ms total ( 14.3 ms/s)  calls   29245  worst   0.8ms  TrueSewers
+      122.8ms total ( 12.1 ms/s)  calls   11477  worst   1.2ms  WaterRestoration
+       98.7ms total (  9.7 ms/s)  calls    6280  worst   5.7ms  BlackoutPredatorsExtended
+       97.6ms total (  9.6 ms/s)  calls    2160  worst  24.6ms  Lifestyle
+       97.4ms total (  9.6 ms/s)  calls   12687  worst   1.1ms  EscapeFromZomboidFirearms
+       94.2ms total (  9.3 ms/s)  calls     204  worst   8.8ms  WhoseKeyIsThis
+       74.9ms total (  7.4 ms/s)  calls    4856  worst   0.5ms  LGExtendedPlumbing
+  game-update Lua by function:
+      822.0ms total ( 81.0 ms/s)  calls      68  worst  96.4ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      276.4ms total ( 27.2 ms/s)  calls    2420  worst   9.9ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      214.4ms total ( 21.1 ms/s)  calls      54  worst  58.7ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      182.7ms total ( 18.0 ms/s)  calls    2878  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      130.9ms total ( 12.9 ms/s)  calls    1577  worst  45.2ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      104.0ms total ( 10.2 ms/s)  calls     108  worst   9.9ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       91.8ms total (  9.0 ms/s)  calls    2240  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       76.5ms total (  7.5 ms/s)  calls      68  worst   8.8ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       76.2ms total (  7.5 ms/s)  calls    2240  worst   0.2ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       63.9ms total (  6.3 ms/s)  calls      68  worst   5.7ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       58.1ms total (  5.7 ms/s)  calls      68  worst   2.0ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+       48.8ms total (  4.8 ms/s)  calls    2878  worst   0.1ms  ProjectALifeNPCs | server/ProjectALife/Anim/ALifeLookAnim.lua:82
+  UI/render Lua by mod:
+     3332.0ms total (328.4 ms/s)  calls     630  worst 170.6ms  ALifeChatPlus
+      930.6ms total ( 91.7 ms/s)  calls       2  worst 556.8ms  GlassGreenhouse
+      164.0ms total ( 16.2 ms/s)  calls     504  worst   4.6ms  ProjectRPGExpanded
+       79.1ms total (  7.8 ms/s)  calls    2331  worst   0.2ms  Lifestyle
+       72.3ms total (  7.1 ms/s)  calls     693  worst  32.8ms  KnoxInventoryBeta
+       37.8ms total (  3.7 ms/s)  calls     441  worst   0.6ms  ProjectALifeNPCs
+
+=== 08:12:09 | last 10s | frames 58 | avg logic 93.0ms | worst 547.1ms | stutters 52 | lua 85% of logic | gc 0 ms | 7012,8438 | zombies 4
+  game-update Lua by mod:
+     1905.8ms total (188.1 ms/s)  calls   15159  worst 477.5ms  ProjectALifeNPCs
+      478.2ms total ( 47.2 ms/s)  calls    3873  worst  52.3ms  ProjectALifeJimmy
+      429.0ms total ( 42.4 ms/s)  calls    6935  worst  34.2ms  ALifeChatPlus
+      198.2ms total ( 19.6 ms/s)  calls    4068  worst   7.1ms  BulkPallets
+      117.0ms total ( 11.6 ms/s)  calls   25652  worst   0.7ms  TrueSewers
+      112.6ms total ( 11.1 ms/s)  calls   10007  worst   1.3ms  WaterRestoration
+      108.5ms total ( 10.7 ms/s)  calls    7253  worst  13.2ms  Bridge
+      104.5ms total ( 10.3 ms/s)  calls    2038  worst  26.2ms  Lifestyle
+       92.6ms total (  9.1 ms/s)  calls    5455  worst   5.2ms  BlackoutPredatorsExtended
+       86.8ms total (  8.6 ms/s)  calls   11049  worst   0.9ms  EscapeFromZomboidFirearms
+       85.5ms total (  8.4 ms/s)  calls    6158  worst   9.2ms  GlassGreenhouse
+       82.6ms total (  8.2 ms/s)  calls     174  worst   6.3ms  WhoseKeyIsThis
+  game-update Lua by function:
+     1348.9ms total (133.2 ms/s)  calls      58  worst 477.5ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      316.3ms total ( 31.2 ms/s)  calls    2207  worst   5.8ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      192.8ms total ( 19.0 ms/s)  calls      51  worst  34.2ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      150.1ms total ( 14.8 ms/s)  calls    1358  worst  28.0ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      149.8ms total ( 14.8 ms/s)  calls    2452  worst   0.4ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      114.8ms total ( 11.3 ms/s)  calls     102  worst   7.1ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       82.5ms total (  8.1 ms/s)  calls    1953  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       70.1ms total (  6.9 ms/s)  calls      58  worst   6.3ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       69.4ms total (  6.9 ms/s)  calls    1953  worst   0.2ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       61.5ms total (  6.1 ms/s)  calls      58  worst   5.2ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       55.6ms total (  5.5 ms/s)  calls       2  worst  52.3ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Lost.lua:337
+       55.2ms total (  5.5 ms/s)  calls       2  worst  51.9ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Lost.lua:337
+  UI/render Lua by mod:
+     2901.0ms total (286.4 ms/s)  calls     580  worst  95.3ms  ALifeChatPlus
+     1007.0ms total ( 99.4 ms/s)  calls       2  worst 613.1ms  GlassGreenhouse
+      147.7ms total ( 14.6 ms/s)  calls     464  worst   3.0ms  ProjectRPGExpanded
+       72.0ms total (  7.1 ms/s)  calls    2146  worst   0.4ms  Lifestyle
+       53.1ms total (  5.2 ms/s)  calls     491  worst   1.5ms  ProjectALifeNPCs
+       42.3ms total (  4.2 ms/s)  calls     638  worst  13.0ms  KnoxInventoryBeta
+
+=== 08:12:19 | last 10s | frames 61 | avg logic 85.3ms | worst 412.3ms | stutters 58 | lua 85% of logic | gc 900 ms | 7013,8444 | zombies 3
+  game-update Lua by mod:
+     1602.1ms total (158.4 ms/s)  calls   16345  worst 143.5ms  ProjectALifeNPCs
+      559.3ms total ( 55.3 ms/s)  calls    7514  worst 125.9ms  ALifeChatPlus
+      436.4ms total ( 43.1 ms/s)  calls    4198  worst 135.5ms  ProjectALifeJimmy
+      162.7ms total ( 16.1 ms/s)  calls    4272  worst   9.0ms  BulkPallets
+      146.7ms total ( 14.5 ms/s)  calls    7965  worst  24.4ms  Bridge
+      130.2ms total ( 12.9 ms/s)  calls   27071  worst  12.3ms  TrueSewers
+      116.9ms total ( 11.6 ms/s)  calls   10520  worst   1.2ms  WaterRestoration
+      100.3ms total (  9.9 ms/s)  calls    6069  worst   6.8ms  BlackoutPredatorsExtended
+       93.4ms total (  9.2 ms/s)  calls    6483  worst  18.0ms  GlassGreenhouse
+       90.4ms total (  8.9 ms/s)  calls   11821  worst   0.8ms  EscapeFromZomboidFirearms
+       86.5ms total (  8.5 ms/s)  calls    2081  worst  13.8ms  Lifestyle
+       82.7ms total (  8.2 ms/s)  calls     195  worst   5.9ms  WhoseKeyIsThis
+  game-update Lua by function:
+      984.5ms total ( 97.3 ms/s)  calls      65  worst 143.5ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      353.8ms total ( 35.0 ms/s)  calls    2323  worst   8.8ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      274.9ms total ( 27.2 ms/s)  calls    1469  worst 125.9ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      195.2ms total ( 19.3 ms/s)  calls      52  worst  33.8ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      175.9ms total ( 17.4 ms/s)  calls    2734  worst   0.4ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      135.5ms total ( 13.4 ms/s)  calls       1  worst 135.5ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Stores.lua:963
+       87.8ms total (  8.7 ms/s)  calls    2051  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       75.2ms total (  7.4 ms/s)  calls    2051  worst   0.3ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       72.8ms total (  7.2 ms/s)  calls     104  worst   9.0ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       70.7ms total (  7.0 ms/s)  calls      65  worst   5.9ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       69.9ms total (  6.9 ms/s)  calls       1  worst  69.9ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Manage.lua:2334
+       64.2ms total (  6.3 ms/s)  calls      65  worst   6.8ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+  UI/render Lua by mod:
+     3234.4ms total (319.8 ms/s)  calls     610  worst 122.2ms  ALifeChatPlus
+      810.3ms total ( 80.1 ms/s)  calls       2  worst 427.8ms  GlassGreenhouse
+      157.1ms total ( 15.5 ms/s)  calls     488  worst   3.7ms  ProjectRPGExpanded
+       80.2ms total (  7.9 ms/s)  calls    2257  worst   0.2ms  Lifestyle
+       53.6ms total (  5.3 ms/s)  calls     544  worst   0.8ms  ProjectALifeNPCs
+       30.2ms total (  3.0 ms/s)  calls     183  worst   0.7ms  DayZ Vitals
+
+=== 08:12:29 | last 10s | frames 54 | avg logic 90.6ms | worst 912.7ms | stutters 49 | lua 84% of logic | gc 0 ms | 7013,8443 | zombies 3
+  game-update Lua by mod:
+     1204.0ms total (119.3 ms/s)  calls   14375  worst  85.9ms  ProjectALifeNPCs
+      806.6ms total ( 79.9 ms/s)  calls    3779  worst 137.9ms  ProjectALifeJimmy
+      431.6ms total ( 42.8 ms/s)  calls    6660  worst  33.4ms  ALifeChatPlus
+      156.9ms total ( 15.5 ms/s)  calls    3865  worst   2.9ms  BulkPallets
+      141.8ms total ( 14.1 ms/s)  calls    6741  worst  22.8ms  Bridge
+      103.8ms total ( 10.3 ms/s)  calls    9513  worst   1.2ms  WaterRestoration
+      102.6ms total ( 10.2 ms/s)  calls   24277  worst   0.6ms  TrueSewers
+       83.2ms total (  8.2 ms/s)  calls    5258  worst   6.3ms  BlackoutPredatorsExtended
+       82.9ms total (  8.2 ms/s)  calls    1878  worst  27.8ms  Lifestyle
+       82.2ms total (  8.1 ms/s)  calls     171  worst   5.5ms  WhoseKeyIsThis
+       80.3ms total (  8.0 ms/s)  calls   10591  worst   0.8ms  EscapeFromZomboidFirearms
+       75.7ms total (  7.5 ms/s)  calls    5857  worst   7.6ms  GlassGreenhouse
+  game-update Lua by function:
+      726.2ms total ( 72.0 ms/s)  calls      57  worst  85.9ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      241.2ms total ( 23.9 ms/s)  calls    2018  worst   6.2ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      188.6ms total ( 18.7 ms/s)  calls      47  worst  33.4ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      179.0ms total ( 17.7 ms/s)  calls    1283  worst  22.5ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      152.5ms total ( 15.1 ms/s)  calls    2404  worst   0.4ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      137.9ms total ( 13.7 ms/s)  calls       1  worst 137.9ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Stores.lua:956
+      135.8ms total ( 13.5 ms/s)  calls       1  worst 135.8ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Stores.lua:963
+       77.7ms total (  7.7 ms/s)  calls    1856  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       74.4ms total (  7.4 ms/s)  calls       1  worst  74.4ms  ProjectALifeJimmy | server/ProjectALifeJimmy/Features/Residents/Manage.lua:2329
+       72.8ms total (  7.2 ms/s)  calls      94  worst   2.9ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       70.1ms total (  6.9 ms/s)  calls    1856  worst   0.2ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       65.7ms total (  6.5 ms/s)  calls      57  worst   5.5ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+  UI/render Lua by mod:
+     2598.4ms total (257.5 ms/s)  calls     540  worst  93.6ms  ALifeChatPlus
+     1896.2ms total (187.9 ms/s)  calls       1  worst 1896.2ms  GlassGreenhouse
+      135.0ms total ( 13.4 ms/s)  calls     432  worst   2.7ms  ProjectRPGExpanded
+       66.5ms total (  6.6 ms/s)  calls    1998  worst   0.2ms  Lifestyle
+       37.1ms total (  3.7 ms/s)  calls     434  worst   0.5ms  ProjectALifeNPCs
+       25.5ms total (  2.5 ms/s)  calls     162  worst   0.5ms  DayZ Vitals
+
+=== 08:12:39 | last 10s | frames 89 | avg logic 54.9ms | worst 330.3ms | stutters 58 | lua 85% of logic | gc 0 ms | 7023,8460 | zombies 3
+  game-update Lua by mod:
+     1184.1ms total (118.3 ms/s)  calls   17050  worst  49.3ms  ProjectALifeNPCs
+      447.2ms total ( 44.7 ms/s)  calls    4543  worst 137.0ms  ProjectALifeJimmy
+      416.0ms total ( 41.6 ms/s)  calls    7848  worst  66.6ms  ALifeChatPlus
+      266.7ms total ( 26.6 ms/s)  calls   69204  worst 169.3ms  vanilla
+      181.0ms total ( 18.1 ms/s)  calls    4559  worst   2.8ms  BulkPallets
+      131.1ms total ( 13.1 ms/s)  calls    2461  worst  34.4ms  Lifestyle
+      123.8ms total ( 12.4 ms/s)  calls   11193  worst   1.3ms  WaterRestoration
+      113.0ms total ( 11.3 ms/s)  calls    8003  worst  13.3ms  Bridge
+      113.0ms total ( 11.3 ms/s)  calls   12874  worst   7.3ms  EscapeFromZomboidFirearms
+      112.2ms total ( 11.2 ms/s)  calls   28482  worst   0.4ms  TrueSewers
+       89.0ms total (  8.9 ms/s)  calls    6171  worst   4.8ms  BlackoutPredatorsExtended
+       85.6ms total (  8.6 ms/s)  calls     201  worst   5.7ms  WhoseKeyIsThis
+  game-update Lua by function:
+      643.7ms total ( 64.3 ms/s)  calls      67  worst  49.3ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      263.6ms total ( 26.3 ms/s)  calls    2367  worst   6.6ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      233.0ms total ( 23.3 ms/s)  calls      62  worst  66.6ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      180.4ms total ( 18.0 ms/s)  calls    2838  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      169.4ms total ( 16.9 ms/s)  calls       3  worst 169.3ms  vanilla | client/OptionScreens/MainScreen.lua:1710
+      137.0ms total ( 13.7 ms/s)  calls       2  worst 137.0ms  ProjectALifeJimmy | shared/ProjectALifeJimmy/Features/Residents/Stores.lua:963
+      112.2ms total ( 11.2 ms/s)  calls    1517  worst  21.7ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+       91.0ms total (  9.1 ms/s)  calls    2183  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       86.3ms total (  8.6 ms/s)  calls     124  worst   2.8ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       78.6ms total (  7.8 ms/s)  calls    2183  worst   0.3ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       72.5ms total (  7.2 ms/s)  calls      67  worst   5.7ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       62.4ms total (  6.2 ms/s)  calls       2  worst  34.4ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+  UI/render Lua by mod:
+     3046.1ms total (304.3 ms/s)  calls     812  worst  92.1ms  ALifeChatPlus
+      554.9ms total ( 55.4 ms/s)  calls   75441  worst   0.6ms  vanilla
+      403.2ms total ( 40.3 ms/s)  calls       1  worst 403.2ms  GlassGreenhouse
+      176.0ms total ( 17.6 ms/s)  calls   12215  worst   0.4ms  KnoxMarketCustom
+      158.6ms total ( 15.8 ms/s)  calls     556  worst   3.7ms  ProjectRPGExpanded
+       78.0ms total (  7.8 ms/s)  calls    2331  worst   0.2ms  Lifestyle
+
+=== 08:12:49 | last 10s | frames 146 | avg logic 10.3ms | worst 384.3ms | stutters 9 | lua 87% of logic | gc 0 ms | 7023,8460 | zombies 3
+  game-update Lua by mod:
+      376.6ms total ( 37.6 ms/s)  calls   96543  worst 260.2ms  vanilla
+      239.5ms total ( 23.9 ms/s)  calls    1569  worst  34.8ms  ALifeChatPlus
+      218.7ms total ( 21.9 ms/s)  calls    3500  worst  44.6ms  ProjectALifeNPCs
+       47.6ms total (  4.8 ms/s)  calls    4313  worst   0.7ms  EscapeFromZomboidFirearms
+       46.0ms total (  4.6 ms/s)  calls     913  worst   2.0ms  BulkPallets
+       43.4ms total (  4.3 ms/s)  calls      11  worst  43.4ms  ALifeNpcMap
+       30.9ms total (  3.1 ms/s)  calls    1146  worst   1.3ms  ProjectALifeJimmy
+       29.6ms total (  3.0 ms/s)  calls    2311  worst   8.1ms  Bridge
+       21.0ms total (  2.1 ms/s)  calls    1964  worst   0.2ms  WaterRestoration
+       20.7ms total (  2.1 ms/s)  calls    4985  worst   0.6ms  TrueSewers
+       19.7ms total (  2.0 ms/s)  calls     462  worst   5.5ms  WhoseKeyIsThis
+       19.1ms total (  1.9 ms/s)  calls     993  worst   6.1ms  BlackoutPredatorsExtended
+  game-update Lua by function:
+      260.2ms total ( 26.0 ms/s)  calls       1  worst 260.2ms  vanilla | client/TimedActions/ISReadWorldMap.lua:25
+      188.4ms total ( 18.8 ms/s)  calls      67  worst  34.8ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      120.7ms total ( 12.1 ms/s)  calls      11  worst  44.6ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+       52.4ms total (  5.2 ms/s)  calls     545  worst   5.4ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+       43.4ms total (  4.3 ms/s)  calls      11  worst  43.4ms  ALifeNpcMap | client/ALifeNpcMap/ALifeNpcMapClient.lua:132
+       40.3ms total (  4.0 ms/s)  calls     381  worst  21.7ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+       28.2ms total (  2.8 ms/s)  calls     134  worst   2.0ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       27.3ms total (  2.7 ms/s)  calls     455  worst   0.2ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       18.7ms total (  1.9 ms/s)  calls   45035  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       16.7ms total (  1.7 ms/s)  calls   16038  worst   0.0ms  vanilla | client/ISUI/ISButton.lua:299
+       16.1ms total (  1.6 ms/s)  calls     384  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       15.2ms total (  1.5 ms/s)  calls      67  worst   0.3ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+  UI/render Lua by mod:
+     4249.7ms total (424.7 ms/s)  calls    1334  worst 114.5ms  ALifeChatPlus
+      774.5ms total ( 77.4 ms/s)  calls  123346  worst   4.5ms  vanilla
+      531.8ms total ( 53.1 ms/s)  calls    1106  worst   8.9ms  ProjectALifeNPCs
+      362.1ms total ( 36.2 ms/s)  calls   30412  worst   0.4ms  KnoxMarketCustom
+      358.1ms total ( 35.8 ms/s)  calls       1  worst 358.1ms  GlassGreenhouse
+      280.4ms total ( 28.0 ms/s)  calls      93  worst  10.4ms  A-Qo-Life
+
+=== 08:12:59 | last 10s | frames 125 | avg logic 23.5ms | worst 967.2ms | stutters 9 | lua 58% of logic | gc 1077 ms | 2351,14129 | zombies 21
+  game-update Lua by mod:
+      382.9ms total ( 38.2 ms/s)  calls    2083  worst  95.6ms  ALifeChatPlus
+      239.7ms total ( 23.9 ms/s)  calls    5144  worst  26.2ms  ProjectALifeNPCs
+      239.4ms total ( 23.9 ms/s)  calls   11754  worst  77.2ms  TrueSewers
+      135.0ms total ( 13.5 ms/s)  calls    2389  worst  89.0ms  Bridge
+       72.2ms total (  7.2 ms/s)  calls    2001  worst   4.3ms  BulkPallets
+       61.5ms total (  6.1 ms/s)  calls    5594  worst  10.7ms  EscapeFromZomboidFirearms
+       60.9ms total (  6.1 ms/s)  calls    4734  worst   0.2ms  WaterRestoration
+       54.2ms total (  5.4 ms/s)  calls   38451  worst  16.0ms  vanilla
+       36.1ms total (  3.6 ms/s)  calls      20  worst  29.7ms  ViewpointRoofs
+       32.5ms total (  3.2 ms/s)  calls    1034  worst  12.4ms  BlackoutPredatorsExtended
+       28.6ms total (  2.9 ms/s)  calls     532  worst   9.8ms  WhoseKeyIsThis
+       28.1ms total (  2.8 ms/s)  calls    1940  worst   0.3ms  LGExtendedPlumbing
+  game-update Lua by function:
+      189.3ms total ( 18.9 ms/s)  calls      57  worst  38.6ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      173.2ms total ( 17.3 ms/s)  calls     357  worst  95.6ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      116.2ms total ( 11.6 ms/s)  calls      11  worst  26.2ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      111.2ms total ( 11.1 ms/s)  calls      11  worst  89.0ms  Bridge | client/BridgeMain.lua:10727
+       77.3ms total (  7.7 ms/s)  calls      11  worst  77.2ms  TrueSewers | client/TrueSewersBoyaux.lua:154
+       67.2ms total (  6.7 ms/s)  calls    1138  worst   9.7ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+       52.4ms total (  5.2 ms/s)  calls     938  worst  20.8ms  TrueSewers | client/TrueSewersVie.lua:1003
+       47.5ms total (  4.7 ms/s)  calls     938  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       36.0ms total (  3.6 ms/s)  calls       9  worst  29.7ms  ViewpointRoofs | client/ViewpointRoofs_Backs.lua:669
+       33.2ms total (  3.3 ms/s)  calls     447  worst   0.2ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       33.0ms total (  3.3 ms/s)  calls     938  worst   0.2ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       32.1ms total (  3.2 ms/s)  calls     114  worst   4.3ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+  UI/render Lua by mod:
+     4860.4ms total (484.6 ms/s)  calls    1250  worst 182.8ms  ALifeChatPlus
+      300.4ms total ( 30.0 ms/s)  calls     991  worst   5.3ms  ProjectALifeNPCs
+      280.2ms total ( 27.9 ms/s)  calls    1000  worst   4.6ms  ProjectRPGExpanded
+      192.5ms total ( 19.2 ms/s)  calls   17599  worst   0.2ms  KnoxMarketCustom
+      149.0ms total ( 14.9 ms/s)  calls    4625  worst   0.2ms  Lifestyle
+      125.8ms total ( 12.5 ms/s)  calls     116  worst   2.6ms  A-Qo-Life
+
+=== 08:13:09 | last 10s | frames 50 | avg logic 103.0ms | worst 553.9ms | stutters 46 | lua 78% of logic | gc 3720 ms | 2342,14122 | zombies 35
+  game-update Lua by mod:
+     1182.9ms total (116.4 ms/s)  calls   12554  worst  40.2ms  ProjectALifeNPCs
+      541.8ms total ( 53.3 ms/s)  calls    5403  worst  54.0ms  ALifeChatPlus
+      323.8ms total ( 31.9 ms/s)  calls    9557  worst 127.8ms  Bridge
+      235.3ms total ( 23.2 ms/s)  calls    3605  worst  25.7ms  ProjectALifeJimmy
+      154.0ms total ( 15.2 ms/s)  calls    5796  worst  11.1ms  BlackoutPredatorsExtended
+      150.6ms total ( 14.8 ms/s)  calls    1883  worst   6.4ms  BulkPallets
+      106.8ms total ( 10.5 ms/s)  calls     162  worst  12.1ms  WhoseKeyIsThis
+      102.5ms total ( 10.1 ms/s)  calls    7366  worst   1.5ms  EscapeFromZomboidFirearms
+      101.1ms total (  9.9 ms/s)  calls   13841  worst   2.3ms  TrueSewers
+       93.9ms total (  9.2 ms/s)  calls    1864  worst  21.8ms  Lifestyle
+       81.9ms total (  8.1 ms/s)  calls     175  worst  11.1ms  Talis New Music
+       81.5ms total (  8.0 ms/s)  calls    4159  worst  17.7ms  Blackout Predators
+  game-update Lua by function:
+      557.6ms total ( 54.9 ms/s)  calls      54  worst  40.2ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      331.9ms total ( 32.7 ms/s)  calls    1799  worst  20.2ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      259.0ms total ( 25.5 ms/s)  calls      47  worst  54.0ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      211.0ms total ( 20.8 ms/s)  calls    1197  worst  50.3ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      205.5ms total ( 20.2 ms/s)  calls    2296  worst   0.4ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      184.6ms total ( 18.2 ms/s)  calls     823  worst 127.8ms  Bridge | client/BridgeMain.lua:11537
+      102.6ms total ( 10.1 ms/s)  calls      94  worst   6.4ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       90.8ms total (  8.9 ms/s)  calls      54  worst  11.1ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       85.0ms total (  8.4 ms/s)  calls      54  worst  12.1ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       62.2ms total (  6.1 ms/s)  calls      54  worst   2.0ms  Lifestyle | client/LSEffects/LSPerTick.lua:148
+       58.9ms total (  5.8 ms/s)  calls      12  worst  11.1ms  Talis New Music | client/runtime/NMClientMainRuntime.lua:760
+       55.0ms total (  5.4 ms/s)  calls    2296  worst   0.1ms  ProjectALifeNPCs | server/ProjectALife/Anim/ALifeLookAnim.lua:82
+  UI/render Lua by mod:
+     4049.6ms total (398.5 ms/s)  calls     500  worst 187.8ms  ALifeChatPlus
+      182.9ms total ( 18.0 ms/s)  calls     400  worst   5.3ms  ProjectRPGExpanded
+       99.0ms total (  9.7 ms/s)  calls    1850  worst   0.3ms  Lifestyle
+       39.8ms total (  3.9 ms/s)  calls     350  worst   0.9ms  ProjectALifeNPCs
+       36.5ms total (  3.6 ms/s)  calls     150  worst   0.9ms  DayZ Vitals
+       29.9ms total (  2.9 ms/s)  calls      50  worst   1.3ms  Neat_Crafting
+
+=== 08:13:20 | last 10s | frames 45 | avg logic 125.9ms | worst 514.0ms | stutters 45 | lua 69% of logic | gc 968 ms | 2338,14119 | zombies 68
+  game-update Lua by mod:
+     1016.6ms total (101.1 ms/s)  calls   12667  worst  52.2ms  ProjectALifeNPCs
+      653.2ms total ( 64.9 ms/s)  calls    5108  worst  52.8ms  ALifeChatPlus
+      385.8ms total ( 38.4 ms/s)  calls    7572  worst  34.1ms  EscapeFromZomboidFirearms
+      177.0ms total ( 17.6 ms/s)  calls    9621  worst  19.3ms  Bridge
+      137.5ms total ( 13.7 ms/s)  calls    5240  worst  10.5ms  BlackoutPredatorsExtended
+      125.7ms total ( 12.5 ms/s)  calls    3158  worst  11.3ms  ProjectALifeJimmy
+      112.7ms total ( 11.2 ms/s)  calls   15478  worst   2.9ms  TrueSewers
+      105.5ms total ( 10.5 ms/s)  calls    2126  worst   4.2ms  BulkPallets
+      100.1ms total ( 10.0 ms/s)  calls     135  worst  13.3ms  WhoseKeyIsThis
+       87.4ms total (  8.7 ms/s)  calls     183  worst   8.5ms  Talis New Music
+       70.5ms total (  7.0 ms/s)  calls    1831  worst  17.5ms  Lifestyle
+       66.5ms total (  6.6 ms/s)  calls     299  worst   4.6ms  ProjectRPGExpanded
+  game-update Lua by function:
+      503.0ms total ( 50.0 ms/s)  calls      45  worst  52.2ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      346.7ms total ( 34.5 ms/s)  calls    1069  worst  52.8ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      280.6ms total ( 27.9 ms/s)  calls    2107  worst   7.2ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      248.4ms total ( 24.7 ms/s)  calls      45  worst  51.7ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      154.2ms total ( 15.3 ms/s)  calls    1933  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       87.2ms total (  8.7 ms/s)  calls      45  worst  13.3ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       79.8ms total (  7.9 ms/s)  calls    1021  worst  19.3ms  Bridge | client/BridgeMain.lua:11537
+       77.5ms total (  7.7 ms/s)  calls      45  worst  10.5ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       69.8ms total (  6.9 ms/s)  calls      45  worst   8.5ms  Talis New Music | client/runtime/NMClientMainRuntime.lua:760
+       63.3ms total (  6.3 ms/s)  calls      90  worst   4.2ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       54.1ms total (  5.4 ms/s)  calls      45  worst  34.1ms  EscapeFromZomboidFirearms | client/TW_ShotOwner.lua:470
+       48.8ms total (  4.9 ms/s)  calls      45  worst   4.6ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+  UI/render Lua by mod:
+     3387.6ms total (336.8 ms/s)  calls     450  worst 165.0ms  ALifeChatPlus
+      149.5ms total ( 14.9 ms/s)  calls     360  worst   5.5ms  ProjectRPGExpanded
+       76.9ms total (  7.6 ms/s)  calls    1665  worst   0.2ms  Lifestyle
+       37.6ms total (  3.7 ms/s)  calls     315  worst   0.6ms  ProjectALifeNPCs
+       28.8ms total (  2.9 ms/s)  calls     135  worst   0.9ms  DayZ Vitals
+       26.6ms total (  2.6 ms/s)  calls     495  worst   1.7ms  EscapeFromZomboidFirearms
+
+=== 08:13:30 | last 10s | frames 50 | avg logic 117.5ms | worst 262.2ms | stutters 50 | lua 77% of logic | gc 916 ms | 2347,14124 | zombies 154
+  game-update Lua by mod:
+     1015.1ms total (100.8 ms/s)  calls   16540  worst  38.4ms  ProjectALifeNPCs
+      569.0ms total ( 56.5 ms/s)  calls    5915  worst  51.2ms  ALifeChatPlus
+      507.9ms total ( 50.4 ms/s)  calls    5319  worst  19.5ms  TilterWreck
+      295.7ms total ( 29.4 ms/s)  calls   13848  worst  27.8ms  Bridge
+      295.1ms total ( 29.3 ms/s)  calls    9249  worst  14.6ms  EscapeFromZomboidFirearms
+      195.5ms total ( 19.4 ms/s)  calls   23349  worst  12.0ms  TrueSewers
+      147.6ms total ( 14.7 ms/s)  calls    3117  worst  22.1ms  BulkPallets
+      143.6ms total ( 14.3 ms/s)  calls    6657  worst   9.2ms  BlackoutPredatorsExtended
+      127.8ms total ( 12.7 ms/s)  calls    3614  worst  14.2ms  ProjectALifeJimmy
+       94.5ms total (  9.4 ms/s)  calls     475  worst   7.5ms  ProjectRPGExpanded
+       86.3ms total (  8.6 ms/s)  calls    7630  worst   1.5ms  WaterRestoration
+       84.2ms total (  8.4 ms/s)  calls     150  worst   7.1ms  WhoseKeyIsThis
+  game-update Lua by function:
+      454.1ms total ( 45.1 ms/s)  calls      50  worst  19.5ms  TilterWreck | client/TilterWreck_Client.lua:1593
+      405.1ms total ( 40.2 ms/s)  calls    3516  worst   8.6ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      394.6ms total ( 39.2 ms/s)  calls      50  worst  38.4ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      319.7ms total ( 31.7 ms/s)  calls    1145  worst  51.2ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      203.5ms total ( 20.2 ms/s)  calls    1930  worst  27.8ms  Bridge | client/BridgeMain.lua:11537
+      194.0ms total ( 19.3 ms/s)  calls      48  worst  38.3ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      141.4ms total ( 14.0 ms/s)  calls    2162  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       93.7ms total (  9.3 ms/s)  calls      96  worst  22.1ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       69.4ms total (  6.9 ms/s)  calls      50  worst   7.1ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       68.9ms total (  6.8 ms/s)  calls      50  worst   9.2ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       68.9ms total (  6.8 ms/s)  calls      50  worst   7.5ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       63.5ms total (  6.3 ms/s)  calls    1485  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+  UI/render Lua by mod:
+     2883.1ms total (286.3 ms/s)  calls     515  worst 127.9ms  ALifeChatPlus
+      216.1ms total ( 21.5 ms/s)  calls     604  worst  48.2ms  EscapeFromZomboidFirearms
+      138.1ms total ( 13.7 ms/s)  calls     415  worst   4.3ms  ProjectRPGExpanded
+       65.9ms total (  6.5 ms/s)  calls    1850  worst   0.2ms  Lifestyle
+       32.1ms total (  3.2 ms/s)  calls     365  worst   0.6ms  ProjectALifeNPCs
+       26.2ms total (  2.6 ms/s)  calls     150  worst   0.7ms  DayZ Vitals
+
+=== 08:13:40 | last 10s | frames 47 | avg logic 125.8ms | worst 274.0ms | stutters 47 | lua 77% of logic | gc 946 ms | 2358,14130 | zombies 309
+  game-update Lua by mod:
+     1131.7ms total (111.7 ms/s)  calls   17552  worst  75.5ms  ProjectALifeNPCs
+      560.8ms total ( 55.3 ms/s)  calls    5192  worst  20.1ms  TilterWreck
+      514.5ms total ( 50.8 ms/s)  calls    5430  worst  61.5ms  ALifeChatPlus
+      284.2ms total ( 28.0 ms/s)  calls   17238  worst  28.5ms  Bridge
+      263.6ms total ( 26.0 ms/s)  calls    8570  worst  10.9ms  EscapeFromZomboidFirearms
+      246.3ms total ( 24.3 ms/s)  calls   24889  worst  15.0ms  TrueSewers
+      154.1ms total ( 15.2 ms/s)  calls    7223  worst  10.5ms  BlackoutPredatorsExtended
+      135.3ms total ( 13.3 ms/s)  calls    3072  worst   9.4ms  BulkPallets
+      113.0ms total ( 11.2 ms/s)  calls    3602  worst  11.7ms  ProjectALifeJimmy
+      112.4ms total ( 11.1 ms/s)  calls     649  worst   5.8ms  ProjectRPGExpanded
+       94.3ms total (  9.3 ms/s)  calls    7941  worst   7.2ms  Blackout Predators
+       90.7ms total (  9.0 ms/s)  calls     141  worst   8.3ms  WhoseKeyIsThis
+  game-update Lua by function:
+      544.5ms total ( 53.7 ms/s)  calls      47  worst  20.1ms  TilterWreck | client/TilterWreck_Client.lua:1593
+      510.0ms total ( 50.3 ms/s)  calls    4430  worst  11.5ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      418.5ms total ( 41.3 ms/s)  calls      47  worst  75.5ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      250.4ms total ( 24.7 ms/s)  calls    1041  worst  23.7ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      213.0ms total ( 21.0 ms/s)  calls      47  worst  61.5ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      203.1ms total ( 20.0 ms/s)  calls    2869  worst  28.5ms  Bridge | client/BridgeMain.lua:11537
+      131.6ms total ( 13.0 ms/s)  calls    2002  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       95.7ms total (  9.4 ms/s)  calls      47  worst  15.0ms  TrueSewers | client/TrueSewers.lua:2718
+       85.5ms total (  8.4 ms/s)  calls      94  worst   9.4ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       81.9ms total (  8.1 ms/s)  calls      47  worst   5.8ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       71.7ms total (  7.1 ms/s)  calls      47  worst   8.3ms  WhoseKeyIsThis | client/WKT_Pointer.lua:555
+       67.0ms total (  6.6 ms/s)  calls      47  worst  10.5ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+  UI/render Lua by mod:
+     2716.4ms total (268.0 ms/s)  calls     491  worst 203.3ms  ALifeChatPlus
+      469.9ms total ( 46.4 ms/s)  calls     614  worst  84.6ms  EscapeFromZomboidFirearms
+      127.1ms total ( 12.5 ms/s)  calls     397  worst   4.6ms  ProjectRPGExpanded
+       60.5ms total (  6.0 ms/s)  calls    1739  worst   0.2ms  Lifestyle
+       36.5ms total (  3.6 ms/s)  calls     350  worst   7.7ms  ProjectALifeNPCs
+       23.7ms total (  2.3 ms/s)  calls     141  worst   0.7ms  DayZ Vitals
+
+=== 08:13:50 | last 10s | frames 47 | avg logic 134.7ms | worst 394.4ms | stutters 47 | lua 74% of logic | gc 1 ms | 2368,14129 | zombies 501
+  game-update Lua by mod:
+     1234.4ms total (121.3 ms/s)  calls   19420  worst  38.3ms  ProjectALifeNPCs
+      425.5ms total ( 41.8 ms/s)  calls    5462  worst  32.8ms  ALifeChatPlus
+      385.0ms total ( 37.8 ms/s)  calls   26027  worst  13.5ms  TrueSewers
+      280.4ms total ( 27.6 ms/s)  calls    3743  worst  19.6ms  ProjectALifeJimmy
+      257.1ms total ( 25.3 ms/s)  calls    5021  worst  12.1ms  TilterWreck
+      248.8ms total ( 24.5 ms/s)  calls   21009  worst  32.7ms  Bridge
+      241.4ms total ( 23.7 ms/s)  calls    8469  worst   6.5ms  EscapeFromZomboidFirearms
+      169.1ms total ( 16.6 ms/s)  calls    8187  worst   6.1ms  BlackoutPredatorsExtended
+      145.8ms total ( 14.3 ms/s)  calls     732  worst   5.6ms  ProjectRPGExpanded
+      121.8ms total ( 12.0 ms/s)  calls    9799  worst   3.8ms  Blackout Predators
+      116.5ms total ( 11.5 ms/s)  calls    2957  worst   3.8ms  BulkPallets
+      105.5ms total ( 10.4 ms/s)  calls     169  worst  37.3ms  Talis New Music
+  game-update Lua by function:
+      668.6ms total ( 65.7 ms/s)  calls    5289  worst  23.4ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      358.8ms total ( 35.3 ms/s)  calls      47  worst  38.3ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      242.1ms total ( 23.8 ms/s)  calls      47  worst  12.1ms  TilterWreck | client/TilterWreck_Client.lua:1593
+      216.0ms total ( 21.2 ms/s)  calls      47  worst  13.5ms  TrueSewers | client/TrueSewers.lua:2718
+      189.0ms total ( 18.6 ms/s)  calls    1070  worst  22.7ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      186.8ms total ( 18.4 ms/s)  calls      47  worst  32.8ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      168.8ms total ( 16.6 ms/s)  calls    3786  worst  32.7ms  Bridge | client/BridgeMain.lua:11537
+      127.8ms total ( 12.6 ms/s)  calls    2027  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      111.8ms total ( 11.0 ms/s)  calls      47  worst   5.6ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       90.4ms total (  8.9 ms/s)  calls      25  worst  37.3ms  Talis New Music | client/runtime/NMClientMainRuntime.lua:760
+       86.6ms total (  8.5 ms/s)  calls    3786  worst   0.8ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       77.6ms total (  7.6 ms/s)  calls    3786  worst   0.4ms  Blackout Predators | server/BlackoutPredators_Server.lua:2030
+  UI/render Lua by mod:
+     2694.8ms total (264.9 ms/s)  calls     483  worst 122.7ms  ALifeChatPlus
+      124.1ms total ( 12.2 ms/s)  calls     389  worst   2.8ms  ProjectRPGExpanded
+      109.7ms total ( 10.8 ms/s)  calls     548  worst  31.7ms  EscapeFromZomboidFirearms
+       61.1ms total (  6.0 ms/s)  calls    1739  worst   0.2ms  Lifestyle
+       31.6ms total (  3.1 ms/s)  calls       2  worst  17.0ms  AttackHeliEvent
+       29.2ms total (  2.9 ms/s)  calls     342  worst   0.6ms  ProjectALifeNPCs
+
+=== 08:14:00 | last 10s | frames 93 | avg logic 44.9ms | worst 282.7ms | stutters 29 | lua 76% of logic | gc 900 ms | 2370,14131 | zombies 612
+  game-update Lua by mod:
+      857.8ms total ( 85.7 ms/s)  calls   12484  worst  41.7ms  ProjectALifeNPCs
+      362.4ms total ( 36.2 ms/s)  calls    3453  worst  49.5ms  ALifeChatPlus
+      215.8ms total ( 21.6 ms/s)  calls   16107  worst  22.4ms  TrueSewers
+      192.1ms total ( 19.2 ms/s)  calls    6187  worst  12.2ms  EscapeFromZomboidFirearms
+      179.5ms total ( 17.9 ms/s)  calls    3054  worst  33.4ms  TilterWreck
+      161.8ms total ( 16.2 ms/s)  calls   13840  worst  39.4ms  Bridge
+      108.8ms total ( 10.9 ms/s)  calls    5164  worst   6.6ms  BlackoutPredatorsExtended
+      103.5ms total ( 10.3 ms/s)  calls     491  worst  10.8ms  ProjectRPGExpanded
+       72.7ms total (  7.3 ms/s)  calls    6260  worst   3.8ms  Blackout Predators
+       72.1ms total (  7.2 ms/s)  calls   23626  worst  34.1ms  vanilla
+       67.3ms total (  6.7 ms/s)  calls     113  worst  14.7ms  Talis New Music
+       66.1ms total (  6.6 ms/s)  calls    1847  worst   3.3ms  BulkPallets
+  game-update Lua by function:
+      480.6ms total ( 48.0 ms/s)  calls    3422  worst  17.0ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      248.8ms total ( 24.9 ms/s)  calls      29  worst  41.7ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      236.0ms total ( 23.6 ms/s)  calls      55  worst  49.5ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      130.0ms total ( 13.0 ms/s)  calls      29  worst  10.7ms  TilterWreck | client/TilterWreck_Client.lua:1593
+      108.3ms total ( 10.8 ms/s)  calls      29  worst  22.4ms  TrueSewers | client/TrueSewers.lua:2718
+      101.3ms total ( 10.1 ms/s)  calls    2446  worst  39.4ms  Bridge | client/BridgeMain.lua:11537
+       93.5ms total (  9.3 ms/s)  calls     712  worst  23.7ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+       84.9ms total (  8.5 ms/s)  calls      29  worst  10.8ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       77.7ms total (  7.8 ms/s)  calls    1252  worst   0.2ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+       60.0ms total (  6.0 ms/s)  calls      29  worst  59.9ms  ViewpointAdvancedThrowables | server/VAT/VAT_Server.lua:454
+       57.1ms total (  5.7 ms/s)  calls      29  worst  14.7ms  Talis New Music | client/runtime/NMClientMainRuntime.lua:760
+       55.3ms total (  5.5 ms/s)  calls    2446  worst   0.3ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+  UI/render Lua by mod:
+     3949.8ms total (394.6 ms/s)  calls     959  worst  90.3ms  ALifeChatPlus
+      219.0ms total ( 21.9 ms/s)  calls     773  worst   2.9ms  ProjectRPGExpanded
+      145.7ms total ( 14.6 ms/s)  calls     743  worst   1.7ms  ProjectALifeNPCs
+      113.5ms total ( 11.3 ms/s)  calls    3441  worst   0.2ms  Lifestyle
+      112.5ms total ( 11.2 ms/s)  calls   10437  worst   0.2ms  KnoxMarketCustom
+      108.3ms total ( 10.8 ms/s)  calls    1073  worst  33.8ms  EscapeFromZomboidFirearms
+
+=== 08:14:10 | last 10s | frames 173 | avg logic 2.7ms | worst 31.3ms | stutters 0 | lua 87% of logic | gc 0 ms | 6963,8498 | zombies 612
+  game-update Lua by mod:
+      176.8ms total ( 17.6 ms/s)  calls     365  worst  29.1ms  ALifeChatPlus
+       61.4ms total (  6.1 ms/s)  calls    2765  worst   0.2ms  EscapeFromZomboidFirearms
+       45.4ms total (  4.5 ms/s)  calls   46800  worst   0.8ms  vanilla
+       31.0ms total (  3.1 ms/s)  calls     152  worst   0.7ms  BulkPallets
+       20.3ms total (  2.0 ms/s)  calls     152  worst   1.0ms  DayZ Vitals
+       18.7ms total (  1.9 ms/s)  calls     268  worst   0.5ms  KnoxInventoryBeta
+       11.6ms total (  1.2 ms/s)  calls     865  worst   0.4ms  ProjectALifeNPCs
+        8.9ms total (  0.9 ms/s)  calls    1305  worst   0.1ms  Bridge
+        8.1ms total (  0.8 ms/s)  calls    1407  worst   0.2ms  Railroader
+        5.7ms total (  0.6 ms/s)  calls    2736  worst   0.0ms  Lifestyle
+        3.8ms total (  0.4 ms/s)  calls     537  worst   0.0ms  ProjectALifeJimmy
+        1.8ms total (  0.2 ms/s)  calls     710  worst   0.1ms  WhoseKeyIsThis
+  game-update Lua by function:
+      173.0ms total ( 17.2 ms/s)  calls      76  worst  29.1ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+       31.0ms total (  3.1 ms/s)  calls     152  worst   0.7ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+       20.1ms total (  2.0 ms/s)  calls   17024  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       17.8ms total (  1.8 ms/s)  calls      76  worst   0.5ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+       15.9ms total (  1.6 ms/s)  calls      76  worst   1.0ms  DayZ Vitals | client/DayZ_UI.lua:1126
+       11.4ms total (  1.1 ms/s)  calls     173  worst   0.1ms  EscapeFromZomboidFirearms | client/TW_AdsCamera.lua:75
+       11.2ms total (  1.1 ms/s)  calls     173  worst   0.2ms  EscapeFromZomboidFirearms | client/TW_AdsFromThird.lua:451
+        7.2ms total (  0.7 ms/s)  calls    7777  worst   0.0ms  vanilla | client/ISUI/ISButton.lua:23
+        7.1ms total (  0.7 ms/s)  calls     173  worst   0.1ms  EscapeFromZomboidFirearms | client/TW_Sensitivity.lua:94
+        6.2ms total (  0.6 ms/s)  calls   13680  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1612
+        5.8ms total (  0.6 ms/s)  calls     173  worst   0.1ms  EscapeFromZomboidFirearms | client/TW_ViewpointSensors.lua:108
+        4.8ms total (  0.5 ms/s)  calls     173  worst   0.1ms  EscapeFromZomboidFirearms | client/TW_SeeThrough.lua:108
+  UI/render Lua by mod:
+     6456.9ms total (643.4 ms/s)  calls    1730  worst 141.3ms  ALifeChatPlus
+      566.4ms total ( 56.4 ms/s)  calls    1384  worst   9.4ms  ProjectALifeNPCs
+      384.1ms total ( 38.3 ms/s)  calls    1384  worst   4.0ms  ProjectRPGExpanded
+      352.0ms total ( 35.1 ms/s)  calls     173  worst   4.8ms  A-Qo-Life
+      286.7ms total ( 28.6 ms/s)  calls   25777  worst   0.2ms  KnoxMarketCustom
+      210.2ms total ( 20.9 ms/s)  calls    6401  worst   0.2ms  Lifestyle
+
+=== 08:14:20 | last 10s | frames 132 | avg logic 27.7ms | worst 253.3ms | stutters 38 | lua 84% of logic | gc 0 ms | 6963,8498 | zombies 2
+  game-update Lua by mod:
+      642.2ms total ( 64.1 ms/s)  calls   13094  worst  60.9ms  ProjectALifeNPCs
+      347.5ms total ( 34.7 ms/s)  calls    5953  worst  50.2ms  ALifeChatPlus
+      326.3ms total ( 32.6 ms/s)  calls  165332  worst 105.5ms  vanilla
+      263.7ms total ( 26.3 ms/s)  calls   11010  worst   6.1ms  EscapeFromZomboidFirearms
+      171.9ms total ( 17.2 ms/s)  calls    6270  worst  69.6ms  Bridge
+      167.9ms total ( 16.8 ms/s)  calls    3497  worst  33.3ms  ProjectALifeJimmy
+      106.5ms total ( 10.6 ms/s)  calls    2555  worst  53.4ms  Lifestyle
+      102.6ms total ( 10.2 ms/s)  calls    3673  worst   2.2ms  BulkPallets
+       96.3ms total (  9.6 ms/s)  calls    8930  worst   1.3ms  WaterRestoration
+       95.4ms total (  9.5 ms/s)  calls   22620  worst   0.4ms  TrueSewers
+       71.0ms total (  7.1 ms/s)  calls    4398  worst  11.1ms  BlackoutPredatorsExtended
+       52.9ms total (  5.3 ms/s)  calls     150  worst  12.1ms  WhoseKeyIsThis
+  game-update Lua by function:
+      289.4ms total ( 28.9 ms/s)  calls      50  worst  60.9ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      183.3ms total ( 18.3 ms/s)  calls      66  worst  34.4ms  ALifeChatPlus | client/ALifeNPCOverhaul/ALifePartyHUD.lua:134
+      162.0ms total ( 16.2 ms/s)  calls    1943  worst   7.7ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      131.7ms total ( 13.2 ms/s)  calls    2022  worst   0.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+      128.8ms total ( 12.9 ms/s)  calls      50  worst  69.6ms  Bridge | client/BridgeMain.lua:10727
+      115.4ms total ( 11.5 ms/s)  calls    1202  worst  50.2ms  ALifeChatPlus | shared/ALifeNPCOverhaul/AA_Health.lua:43
+      105.5ms total ( 10.5 ms/s)  calls       1  worst 105.5ms  vanilla | client/OptionScreens/MainScreen.lua:1710
+       72.0ms total (  7.2 ms/s)  calls    1745  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+       61.9ms total (  6.2 ms/s)  calls    5146  worst   0.4ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:101
+       57.6ms total (  5.8 ms/s)  calls    1745  worst   0.3ms  BulkPallets | server/BulkPallets/BP_Server.lua:798
+       53.4ms total (  5.3 ms/s)  calls       1  worst  53.4ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+       50.5ms total (  5.0 ms/s)  calls      50  worst   2.5ms  EscapeFromZomboidFirearms | client/TW/WeaponObstacle.lua:525
+  UI/render Lua by mod:
+     3111.1ms total (310.7 ms/s)  calls    1128  worst 134.9ms  ALifeChatPlus
+     1278.4ms total (127.7 ms/s)  calls  181657  worst   2.1ms  vanilla
+      413.4ms total ( 41.3 ms/s)  calls   30554  worst   0.4ms  KnoxMarketCustom
+      317.7ms total ( 31.7 ms/s)  calls       1  worst 317.7ms  GlassGreenhouse
+      166.8ms total ( 16.7 ms/s)  calls     672  worst   4.4ms  ProjectRPGExpanded
+      102.3ms total ( 10.2 ms/s)  calls     827  worst   1.5ms  ProjectALifeNPCs
