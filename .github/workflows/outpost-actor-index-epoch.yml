@@ -1,0 +1,30 @@
+name: Outpost Actor Index Epoch Regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeActorRegistry.lua"
+      - "ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua"
+      - "tests/lua/test_alife_outpost_actor_index_epoch.lua"
+      - ".github/workflows/outpost-actor-index-epoch.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lua-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse changed Lua files
+        run: |
+          luac5.1 -p ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeActorRegistry.lua
+          luac5.1 -p ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua
+          luac5.1 -p tests/lua/test_alife_outpost_actor_index_epoch.lua
+      - name: Run actor-index epoch regression
+        run: lua5.1 tests/lua/test_alife_outpost_actor_index_epoch.lua
+      - name: Run existing outpost registry regression
+        run: lua5.1 tests/lua/test_alife_outpost_registry_proposal_list.lua
