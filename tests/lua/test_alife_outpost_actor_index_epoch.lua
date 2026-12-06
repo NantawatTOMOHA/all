@@ -113,6 +113,17 @@ local forgetStart = assert(source:find("local function forgetIndex()", actorStar
 local actorBody = source:sub(actorStart, forgetStart - 1)
 assert(actorBody:find("outpostEpoch", 1, true) and actorBody:find("index.outpostEpoch == epoch", 1, true),
     "actorIndex must reuse a cached index only while the membership epoch is unchanged")
+assert(actorBody:find("memberIds", 1, true) and actorBody:find("record.uid", 1, true),
+    "cached member rows must store UIDs rather than replaceable actor record tables")
+local resolverStart = assert(source:find("local function currentMembers(", 1, true),
+    "current member resolver missing")
+local resolverEnd = assert(source:find("local function nearestPlayer", resolverStart, true),
+    "current member resolver boundary missing")
+local resolverBody = source:sub(resolverStart, resolverEnd - 1)
+assert(resolverBody:find("actors.read", 1, true),
+    "cached member UIDs must resolve to current ActorRegistry records")
+assert(select(2, source:gsub("currentMembers%(actorIndex%(%), site.id%)", "")) >= 2,
+    "restaff and disposition paths must resolve current member records")
 local tickStart = assert(source:find("function Director.tick()", 1, true), "Director.tick missing")
 assert(source:find("Director.state.index = nil", tickStart, true) == nil,
     "Director.tick must not invalidate the full actor index unconditionally")
