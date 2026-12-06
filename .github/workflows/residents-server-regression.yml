@@ -1,0 +1,29 @@
+name: Residents Server Shared Registry Regression
+
+on:
+  push:
+    branches:
+      - perf/residents-server-shared-registry-pass
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lua-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse Residents server source and test
+        run: |
+          luac5.1 -p ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Server.lua
+          luac5.1 -p ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/ResidentLists.lua
+          luac5.1 -p tests/lua/test_residents_server_shared_registry.lua
+      - name: Run shared-registry and fallback regression
+        run: lua5.1 tests/lua/test_residents_server_shared_registry.lua
