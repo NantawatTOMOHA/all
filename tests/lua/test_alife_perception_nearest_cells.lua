@@ -103,6 +103,39 @@ for slot = 1, 48 do
         "fallback must preserve exact nearest-candidate order")
 end
 
+-- A partial snapshot must never expose a seemingly-valid but incomplete cell index.
+local incompleteSnapshot = {
+    bodies = snapshot.bodies,
+    cells = snapshot.cells,
+    complete = false,
+}
+assert(Perception.cellOrder(incompleteSnapshot, 0, 0, 0, 64) == nil,
+    "incomplete snapshots must disable spatial-cell queries")
+local incompleteRows, incompleteCount, incompleteStats = Perception.shortlistZombieRows(
+    incompleteSnapshot, 0, 0, 0, 64, 48, { shortlist = {} }, nil, false, true)
+assert(incompleteStats.indexed == false and incompleteStats.visited == 3000 and incompleteCount == 48,
+    "incomplete snapshots must use the complete-snapshot fallback path")
+
+-- Snapshot building is protected against Java list failures. If a body throws during
+-- sampling, the returned snapshot must be marked incomplete and its cells disabled.
+local oldGetCell, oldGetTimestampMs = getCell, getTimestampMs
+local brokenBody = { getX = function() error("synthetic Java body failure") end }
+local brokenList = {
+    size = function() return 1 end,
+    get = function() return brokenBody end,
+}
+local brokenCell = { getZombieList = function() return brokenList end }
+getCell = function() return brokenCell end
+getTimestampMs = function() return 1000 end
+Perception.zombieSnapshot = nil
+local partial = Perception.snapshotFor(1000)
+assert(type(partial) == "table" and partial.complete == false,
+    "a failed protected scan must be marked incomplete")
+assert(Perception.cellOrder(partial, 0, 0, 0, 64) == nil,
+    "a partial scan must not publish its partial spatial cells")
+getCell, getTimestampMs = oldGetCell, oldGetTimestampMs
+Perception.zombieSnapshot = nil
+
 -- Equal-distance candidates in different cells must use the original snapshot
 -- index as a deterministic tie-break even when the farther cell is visited first.
 local tieSnapshot = { bodies = {} }
