@@ -1,0 +1,28 @@
+name: Perception Shortlist Compatibility Regression
+
+on:
+  push:
+    branches:
+      - fix/perception-shortlist-ignored-target-fallback
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lua-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse Perception source and regression test
+        run: |
+          luac5.1 -p ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua
+          luac5.1 -p tests/lua/test_alife_perception_nearest_cells.lua
+      - name: Run nearest-cell and ignored-candidate compatibility tests
+        run: lua5.1 tests/lua/test_alife_perception_nearest_cells.lua
