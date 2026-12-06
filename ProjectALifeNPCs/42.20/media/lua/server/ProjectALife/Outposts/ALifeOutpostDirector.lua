@@ -438,8 +438,8 @@ function Director.capNear(site, at)
     return dx * dx + dy * dy <= radius * radius
 end
 
-function Director.capSites(at)
-    local list = Registry.list()
+function Director.capSites(at, sourceSites)
+    local list = sourceSites or Registry.list()
     if at == nil or not Director.spreadOn() or tonumber(at.x) == nil or tonumber(at.y) == nil then return list end
     local kept = {}
     for _, site in ipairs(list) do
@@ -448,25 +448,28 @@ function Director.capSites(at)
     return kept
 end
 
-function Director.siteCapped(at)
+function Director.siteCapped(at, sourceSites, activeCount)
     local limit = Director.settings.maxSites
-    if Registry.count() >= limit * (Director.spreadOn() and (tonumber(Director.settings.capGlobalFactor) or 3) or 1) then
+    local count = tonumber(activeCount)
+    if count == nil then count = Registry.count() end
+    local spread = Director.spreadOn()
+    if count >= limit * (spread and (tonumber(Director.settings.capGlobalFactor) or 3) or 1) then
         return true
     end
-    if at == nil or not Director.spreadOn() or tonumber(at.x) == nil or tonumber(at.y) == nil then
-        return Registry.count() >= limit
+    if at == nil or not spread or tonumber(at.x) == nil or tonumber(at.y) == nil then
+        return count >= limit
     end
     local near = 0
-    for _, site in ipairs(Director.capSites(at)) do
+    for _, site in ipairs(Director.capSites(at, sourceSites)) do
         if site.state ~= "expired" then near = near + 1 end
     end
     return near >= limit
 end
 
-function Director.compounds(x, y)
+function Director.compounds(x, y, sourceSites)
     local alive, nearest = 0, math.huge
     local at = Director.capAt
-    for _, site in ipairs(Registry.list()) do
+    for _, site in ipairs(sourceSites or Registry.list()) do
         if Director.isCompound(Presets.get(site.presetId)) then
             if site.state ~= "expired" and (at == nil or Director.capNear(site, at)) then alive = alive + 1 end
             if x ~= nil and y ~= nil then
@@ -478,15 +481,15 @@ function Director.compounds(x, y)
     return alive, nearest
 end
 
-function Director.compoundAllowed(preset)
+function Director.compoundAllowed(preset, sourceSites)
     if not Director.isCompound(preset) then return true end
-    local alive = Director.compounds()
+    local alive = Director.compounds(nil, nil, sourceSites)
     return alive < Director.settings.maxCompounds
 end
 
-function Director.compoundSpace(preset, x, y)
+function Director.compoundSpace(preset, x, y, sourceSites)
     if not Director.isCompound(preset) then return true end
-    local _, nearest = Director.compounds(x, y)
+    local _, nearest = Director.compounds(x, y, sourceSites)
     return nearest >= Director.settings.compoundSpacing
 end
 
@@ -504,9 +507,11 @@ function Director.areaScale(preset)
     return reference / area
 end
 
-function Director.factionCounts()
+function Director.factionCounts(sourceSites)
     local counts = {}
-    for _, site in ipairs(Registry.list()) do
+    -- Proposal callers already hold a compact scalar snapshot. Reuse it instead
+    -- of Registry.list(), which recursively copies every site's nested metadata.
+    for _, site in ipairs(sourceSites or Registry.list()) do
         local id = site.factionId
         if id ~= nil then counts[id] = (counts[id] or 0) + 1 end
     end
@@ -541,7 +546,7 @@ function Director.hasHolder(preset, context)
     if row ~= nil and row.hour == hour then return row.ok end
 
     local cap = tonumber(Director.settings.perFaction) or 0
-    if cap > 0 and context.counts == nil then context.counts = Director.factionCounts() end
+    if cap > 0 and context.counts == nil then context.counts = Director.factionCounts(context.sites) end
     local kind = preset.id == "forest_camp" and "camp" or "outpost"
     local filter = Director.holdsFilter(preset, context.counts)
     local ok
@@ -584,7 +589,15 @@ function Director.warmHolderCache(hours, budget)
         Director.holderWarmList = list
         Director.holderWarmCount = count
         Director.holderWarmCursor = 1
-        Director.holderWarmContext = { hour = hour }
+        -- The warm-up path calls hasHolder before proposeOpen. Give every preset
+        -- the same compact registry view and faction counts, otherwise the first
+        -- cache miss silently falls back to recursive Registry.list() copies.
+        local sites = Director.proposalSitesSnapshot()
+        local counts
+        if (tonumber(Director.settings.perFaction) or 0) > 0 then
+            counts = Director.factionCounts(sites)
+        end
+        Director.holderWarmContext = { hour = hour, sites = sites, counts = counts }
         Director.holderWarmReadyHour = nil
     end
     if Director.holderWarmReadyHour == hour then return true end
@@ -628,9 +641,9 @@ function Director.hubChance(hours)
     return world.hubChance(hours)
 end
 
-function Director.pickPreset(day, r, accept)
+function Director.pickPreset(day, r, accept, sourceSites)
     local eligible, total = {}, 0
-    local holderContext = { hour = math.floor(worldHours()) }
+    local holderContext = { hour = math.floor(worldHours()), sites = sourceSites }
     local compoundAlive
     for _, preset in ipairs(Presets.list) do
         local eligibleByDay = preset.placeholder ~= true and preset.manualOnly ~= true
@@ -640,7 +653,7 @@ function Director.pickPreset(day, r, accept)
             and Presets.rotationOk(preset)
         local compoundOk = true
         if eligibleByDay and Director.isCompound(preset) then
-            if compoundAlive == nil then compoundAlive = Director.compounds() end
+            if compoundAlive == nil then compoundAlive = Director.compounds(nil, nil, sourceSites) end
             compoundOk = compoundAlive < Director.settings.maxCompounds
         end
         if eligibleByDay and compoundOk and Director.hasHolder(preset, holderContext) then
@@ -660,26 +673,59 @@ function Director.pickPreset(day, r, accept)
     return eligible[#eligible].preset
 end
 
-function Director.roadOk(preset, bounds)
+function Director.roadOkBegin(preset, bounds)
     local siting = preset.siting
-    if type(siting) ~= "table" or siting.road ~= "near" then return true end
+    if type(siting) ~= "table" or siting.road ~= "near" then
+        return { done = true, result = true }
+    end
     local road, cell = ProjectALife.Road, type(getCell) == "function" and getCell() or nil
-    if road == nil or type(road.isRoadSquare) ~= "function" or cell == nil then return true end
+    if road == nil or type(road.isRoadSquare) ~= "function" or cell == nil then
+        return { done = true, result = true }
+    end
     local pad = math.max(2, math.floor(tonumber(siting.padding) or 10))
-    local seen = false
-    for x = bounds.x1 - pad, bounds.x2 + pad, 3 do
-        for y = bounds.y1 - pad, bounds.y2 + pad, 3 do
-            local edge = x < bounds.x1 or x > bounds.x2 or y < bounds.y1 or y > bounds.y2
-            if edge then
-                local square = cell:getGridSquare(x, y, 0)
-                if square ~= nil then
-                    seen = true
-                    if road.isRoadSquare(square) then return true end
-                end
+    return {
+        done = false, result = false, road = road, cell = cell, seen = false,
+        x1 = bounds.x1 - pad, y1 = bounds.y1 - pad,
+        x2 = bounds.x2 + pad, y2 = bounds.y2 + pad,
+        x = bounds.x1 - pad, y = bounds.y1 - pad,
+        bounds = bounds,
+    }
+end
+
+-- One grid-square lookup per call; scanRun enforces the configured per-tick budget.
+function Director.roadOkStep(state)
+    if state == nil or state.done then return true, state ~= nil and state.result == true end
+    local x, y, bounds = state.x, state.y, state.bounds
+    local edge = x < bounds.x1 or x > bounds.x2 or y < bounds.y1 or y > bounds.y2
+    if edge then
+        local square = state.cell:getGridSquare(x, y, 0)
+        if square ~= nil then
+            state.seen = true
+            if state.road.isRoadSquare(square) then
+                state.done, state.result = true, true
+                return true, true
             end
         end
     end
-    return not seen
+    local nextY = state.y + 3
+    if nextY > state.y2 then
+        local nextX = state.x + 3
+        if nextX > state.x2 then
+            state.done, state.result = true, not state.seen
+            return true, state.result
+        end
+        state.x, state.y = nextX, state.y1
+    else
+        state.y = nextY
+    end
+    return false
+end
+
+-- Synchronous compatibility wrapper for callers outside the scheduled scan path.
+function Director.roadOk(preset, bounds)
+    local state = Director.roadOkBegin(preset, bounds)
+    while not state.done do Director.roadOkStep(state) end
+    return state.result == true
 end
 
 function Director.candidateAt(preset, point)
@@ -806,8 +852,24 @@ function Director.stageAt(job, left)
     job.stage = "check"
 end
 
+function Director.noteCheck(name, started)
+    local spent = Director.stamp() - started
+    -- Ground placement is synchronous; expose each predicate separately so a
+    -- single slow map/keepout query cannot hide inside the aggregate "ground" stage.
+    local runtime = ProjectALife.Runtime
+    if spent > 1 and runtime ~= nil and type(runtime.noteDetail) == "function" then
+        runtime.noteDetail("outposts:groundCheck:" .. tostring(name), spent)
+    end
+end
+
 function Director.noteStage(stage, started)
     local spent = Director.stamp() - started
+    -- Surface the expensive scan stage in the normal ALIFE-PERF hitch summary.
+    -- The existing worst-only metric is otherwise invisible in runtime logs.
+    local runtime = ProjectALife.Runtime
+    if spent > 16 and runtime ~= nil and type(runtime.noteDetail) == "function" then
+        runtime.noteDetail("outposts:stage:" .. tostring(stage), spent)
+    end
     local worst = Director.metrics.scanStageWorst
     if type(worst) ~= "table" then
         worst = {}
@@ -878,9 +940,9 @@ local function besidePlayer(bounds, x, y)
     return false
 end
 
-local function ownedGround(bounds, margin)
+local function ownedGround(bounds, margin, sourceSites)
     margin = math.max(6, math.floor(tonumber(margin) or 6))
-    for _, site in ipairs(Registry.list()) do
+    for _, site in ipairs(sourceSites or Registry.list()) do
         if overlaps(bounds, site.bounds, margin) then return true end
     end
     return false
@@ -964,50 +1026,139 @@ function Director.buildingAt(x, y)
     return square:getBuilding()
 end
 
-function Director.campInTown(bounds)
-    if not Director.campOutsideOn() then return false end
+function Director.campInTownBegin(bounds)
+    if not Director.campOutsideOn() then return { done = true, blocked = false } end
     local s = Director.settings
     local margin = math.max(0, math.floor(tonumber(s.campTownMargin) or 12))
     local step = math.max(4, math.floor(tonumber(s.campZoneStep) or 16))
-    local x1, y1, x2, y2 = bounds.x1 - margin, bounds.y1 - margin, bounds.x2 + margin, bounds.y2 + margin
-    local x = x1
-    while true do
-        local y = y1
-        while true do
-            if Director.townPointAt(x, y) then return true, "zone" end
-            if y >= y2 then break end
-            y = math.min(y2, y + step)
+    local state = {
+        done = false, phase = "zones", step = step,
+        x1 = bounds.x1 - margin, y1 = bounds.y1 - margin,
+        x2 = bounds.x2 + margin, y2 = bounds.y2 + margin,
+        x = bounds.x1 - margin, y = bounds.y1 - margin,
+        ring = math.max(0, math.floor(tonumber(s.campBuildingRing) or 10)),
+        gap = math.max(1, math.floor(tonumber(s.campBuildingStep) or 3)),
+        allowed = math.max(0, math.floor(tonumber(s.campBuildingMax) or 2)),
+        seen = {}, found = 0, bounds = bounds,
+    }
+    -- Cache Java handles for the entire candidate, including across tick slices.
+    if type(Director.adapters.townZoneAt) ~= "function" and type(getWorld) == "function" then
+        local world = getWorld()
+        if world ~= nil and type(world.getMetaGrid) == "function" then state.grid = world:getMetaGrid() end
+    end
+    return state
+end
+
+-- Process at most one sampled map coordinate per call. The scan runner checks
+-- its millisecond budget between calls, so large town/building rings cannot
+-- monopolize one simulation tick.
+local function campTownFinish(state, blocked, why)
+    state.done, state.blocked, state.why = true, blocked == true, why
+    return true, state.blocked
+end
+
+local function campTownAt(state, px, py)
+    if type(Director.adapters.townZoneAt) == "function" then
+        if Director.adapters.townZoneAt(px, py) == true then return true end
+    elseif state.grid ~= nil and type(state.grid.getZonesAt) == "function" then
+        local zones = state.grid:getZonesAt(math.floor(px), math.floor(py), 0)
+        local count = zones ~= nil and type(zones.size) == "function" and zones:size() or 0
+        for index = 0, count - 1 do
+            local zone = zones:get(index)
+            if zone ~= nil and type(zone.getType) == "function" then
+                local kind = tostring(zone:getType())
+                if kind == "TownZone" or kind == "TrailerPark" then return true end
+            end
         end
-        if x >= x2 then break end
-        x = math.min(x2, x + step)
     end
-    local ring = math.max(0, math.floor(tonumber(s.campBuildingRing) or 10))
-    local gap = math.max(1, math.floor(tonumber(s.campBuildingStep) or 3))
-    local allowed = math.max(0, math.floor(tonumber(s.campBuildingMax) or 2))
-    if ring <= 0 then return false end
-    local rx1, ry1, rx2, ry2 = bounds.x1 - ring, bounds.y1 - ring, bounds.x2 + ring, bounds.y2 + ring
-    local seen, found = {}, 0
-    local function probe(px, py)
-        local building = Director.buildingAt(px, py)
-        if building ~= nil and not seen[building] then
-            seen[building] = true
-            found = found + 1
+    local compat = ProjectALife.MapCompat
+    return compat ~= nil and type(compat.buildingTownAt) == "function"
+        and compat.buildingTownAt(px, py) == true
+end
+
+local function campBuildingAt(state, px, py)
+    if type(Director.adapters.buildingAt) == "function" then
+        return Director.adapters.buildingAt(px, py)
+    end
+    if state.cell == nil and type(getCell) == "function" then state.cell = getCell() end
+    if state.cell == nil or type(state.cell.getGridSquare) ~= "function" then return nil end
+    local square = state.cell:getGridSquare(math.floor(px), math.floor(py), 0)
+    if square == nil or type(square.getBuilding) ~= "function" then return nil end
+    return square:getBuilding()
+end
+
+local function campBuildingProbe(state, px, py)
+    local building = campBuildingAt(state, px, py)
+    if building ~= nil and not state.seen[building] then
+        state.seen[building] = true
+        state.found = state.found + 1
+    end
+    return state.found > state.allowed
+end
+
+function Director.campInTownStep(state)
+    if state == nil or state.done then return true, state ~= nil and state.blocked == true end
+    if state.phase == "zones" then
+        if campTownAt(state, state.x, state.y) then return campTownFinish(state, true, "zone") end
+        if state.y >= state.y2 then
+            if state.x >= state.x2 then
+                if state.ring <= 0 then return campTownFinish(state, false) end
+                state.phase = "horizontal"
+                state.rx1, state.ry1 = state.bounds.x1 - state.ring, state.bounds.y1 - state.ring
+                state.rx2, state.ry2 = state.bounds.x2 + state.ring, state.bounds.y2 + state.ring
+                state.x, state.side = state.rx1, 1
+            else
+                state.x = math.min(state.x2, state.x + state.step)
+                state.y = state.y1
+            end
+        else
+            state.y = math.min(state.y2, state.y + state.step)
         end
-        return found > allowed
+        return false
     end
-    local px = rx1
-    while true do
-        if probe(px, ry1) or probe(px, ry2) then return true, "buildings" end
-        if px >= rx2 then break end
-        px = math.min(rx2, px + gap)
+    if state.phase == "horizontal" then
+        if state.side == 1 then
+            if campBuildingProbe(state, state.x, state.ry1) then
+                return campTownFinish(state, true, "buildings")
+            end
+            state.side = 2
+            return false
+        end
+        if campBuildingProbe(state, state.x, state.ry2) then
+            return campTownFinish(state, true, "buildings")
+        end
+        if state.x >= state.rx2 then
+            state.phase, state.y, state.side = "vertical", state.ry1, 1
+        else
+            state.x = math.min(state.rx2, state.x + state.gap)
+            state.side = 1
+        end
+        return false
     end
-    local py = ry1
-    while true do
-        if probe(rx1, py) or probe(rx2, py) then return true, "buildings" end
-        if py >= ry2 then break end
-        py = math.min(ry2, py + gap)
+    if state.phase == "vertical" then
+        if state.side == 1 then
+            if campBuildingProbe(state, state.rx1, state.y) then
+                return campTownFinish(state, true, "buildings")
+            end
+            state.side = 2
+            return false
+        end
+        if campBuildingProbe(state, state.rx2, state.y) then
+            return campTownFinish(state, true, "buildings")
+        end
+        if state.y >= state.ry2 then return campTownFinish(state, false) end
+        state.y = math.min(state.ry2, state.y + state.gap)
+        state.side = 1
+        return false
     end
-    return false
+    return campTownFinish(state, false)
+end
+
+-- Synchronous compatibility wrapper for callers outside the scheduled scan path.
+function Director.campInTown(bounds)
+    local state = Director.campInTownBegin(bounds)
+    while not state.done do Director.campInTownStep(state) end
+    return state.blocked == true, state.why
 end
 
 function Director.groundMiss(why)
@@ -1108,32 +1259,60 @@ function Director.clampDay(day)
     return day, "no_eligible_preset"
 end
 
+function Director.proposalSitesSnapshot()
+    -- proposalList returns only the scalar fields consumed by proposal eligibility
+    -- checks; fall back for older registry implementations.
+    local sites = type(Registry.proposalList) == "function" and Registry.proposalList() or Registry.list()
+    local active = 0
+    for index = 1, #sites do
+        if sites[index].state ~= "expired" then active = active + 1 end
+    end
+    return sites, active
+end
+
 function Director.proposeOpen(hours, forced)
     local list = players()
     if #list == 0 then return nil, "no_players" end
     local picked = list[1 + math.floor(roll() * #list) % #list]
     if type(forced) == "table" and forced.player ~= nil then picked = forced.player end
+    -- Registry.list() creates a light copy for every site. Reuse one immutable proposal
+    -- snapshot across preset/compound/cap checks instead of copying the whole registry
+    -- repeatedly in the same proposal.
+    -- Keep phase timings inside the actual scheduled proposeOpen path. The outer
+    -- tick timer only reports the total; these labels identify which synchronous
+    -- phase owns a spike so the next optimization targets measured work.
+    local snapshotStarted = Director.stamp()
+    local proposalSites, proposalActiveCount = Director.proposalSitesSnapshot()
+    Director.noteSlow("outposts:proposeOpen:snapshot", snapshotStarted)
     local day = Director.alifeHours(hours) / 24
     Director.capAt = Director.spreadOn() and picked or nil
-    local preset = Director.pickPreset(day, roll(), type(forced) == "table" and forced.accept or nil)
+    local presetStarted = Director.stamp()
+    local preset = Director.pickPreset(day, roll(), type(forced) == "table" and forced.accept or nil, proposalSites)
     Director.capAt = nil
+    Director.noteSlow("outposts:proposeOpen:pickPreset", presetStarted)
     if preset == nil and ProjectALife.Experiments ~= nil and ProjectALife.Experiments.enabled("cars_day_fix") then
         local clamped, why = Director.clampDay(day)
         if clamped ~= day then
             Director.capAt = Director.spreadOn() and picked or nil
-            preset = Director.pickPreset(clamped, roll(), type(forced) == "table" and forced.accept or nil)
+            local retryStarted = Director.stamp()
+            preset = Director.pickPreset(clamped, roll(), type(forced) == "table" and forced.accept or nil, proposalSites)
             Director.capAt = nil
+            Director.noteSlow("outposts:proposeOpen:pickPresetRetry", retryStarted)
         end
         if preset == nil then return nil, why end
     end
     if preset == nil then return nil, "no_preset_for_day" end
-    if Director.siteCapped(picked) then return nil, "site_cap" end
+    local capStarted = Director.stamp()
+    local capped = Director.siteCapped(picked, proposalSites, proposalActiveCount)
+    Director.noteSlow("outposts:proposeOpen:siteCap", capStarted)
+    if capped then return nil, "site_cap" end
     if preset.class ~= "building" then
-
-        local outdoor = Director.countOutdoor(Director.capSites(picked), function(id)
+        local outdoorStarted = Director.stamp()
+        local outdoor = Director.countOutdoor(Director.capSites(picked, proposalSites), function(id)
             local p = Presets.get(id)
             return p and p.class or nil
         end)
+        Director.noteSlow("outposts:proposeOpen:outdoorCap", outdoorStarted)
         if outdoor >= Director.settings.maxOutsideCity then return nil, "outside_city_cap" end
     end
     local key = Director.scanKey(preset, picked)
@@ -1145,7 +1324,8 @@ function Director.proposeOpen(hours, forced)
             return nil, row.why
         end
     end
-    local job = { hours = hours, picked = picked, preset = preset, key = key, ticks = 0, startedMs = nowMs() }
+    local job = { hours = hours, picked = picked, preset = preset, key = key, ticks = 0,
+        startedMs = nowMs(), proposalSites = proposalSites }
     if type(forced) == "table" then job.forceFaction, job.onDone, job.forced = forced.factionId, forced.onDone, true end
     if preset.class == "building" then
         job.stage = "building"
@@ -1157,7 +1337,10 @@ function Director.proposeOpen(hours, forced)
         job.attempts = math.max(1, math.floor(tonumber(Director.settings.siteAttempts) or 1))
         job.attempt = 0
     end
-    if Director.homeLocked(job) then
+    local homeStarted = Director.stamp()
+    local homeLocked = Director.homeLocked(job)
+    Director.noteSlow("outposts:proposeOpen:homeLocked", homeStarted)
+    if homeLocked then
         Director.metrics.homeSkips = (tonumber(Director.metrics.homeSkips) or 0) + 1
         return nil, "home_buffer"
     end
@@ -1176,7 +1359,7 @@ function Director.loadedRingMax(picked, ringMin, ringMax)
     return math.max(ringMin + 10, math.min(ringMax, cap))
 end
 
-function Director.groundOpen(job)
+function Director.groundBegin(job)
     local preset, picked, w, h = job.preset, job.picked, job.w, job.h
     local ringMin = (preset.ring and tonumber(preset.ring.min)) or Director.settings.ringMinimum
     local ringMax = (preset.ring and tonumber(preset.ring.max)) or Director.settings.ringMaximum
@@ -1190,29 +1373,66 @@ function Director.groundOpen(job)
     local cx, cy = math.floor(picked.x + math.cos(angle) * radius), math.floor(picked.y + math.sin(angle) * radius)
     local bounds = { x1 = cx - math.floor(w / 2), y1 = cy - math.floor(h / 2),
         x2 = cx + math.floor(w / 2), y2 = cy + math.floor(h / 2), z = 0 }
-    local miss = nil
-    local homeFirst = Director.homeFirst()
-    if homeFirst and Director.homeWhy(bounds, job) ~= nil then
-        miss = "home_buffer"
-    elseif not nearEnoughToTown(cx, cy) then
-        miss = "town"
-    elseif Director.campInTown(bounds) then
-        miss = "in_town"
-    elseif not Director.compoundSpace(preset, cx, cy) then
-        miss = "compound_spacing"
-    elseif ownedGround(bounds, math.floor(math.max(w, h) / 2)) then
-        miss = "owned"
-    elseif not Director.roadOk(preset, bounds) then
-        miss = "road"
-    elseif not homeFirst and Director.homeWhy(bounds, job) ~= nil then
-        miss = "home_buffer"
-    end
-    if miss == nil then
+    job.groundCheck = { bounds = bounds, cx = cx, cy = cy, index = 1, homeFirst = Director.homeFirst() }
+end
+
+function Director.groundStep(job)
+    local state = job.groundCheck
+    if state == nil then return false end
+    local index, bounds, cx, cy = state.index, state.bounds, state.cx, state.cy
+    local homeFirst = state.homeFirst
+    local name, allowed, miss
+    local started = Director.stamp()
+    if homeFirst and index == 1 then
+        name, allowed, miss = "home", Director.homeWhy(bounds, job) == nil, "home_buffer"
+    elseif index == (homeFirst and 2 or 1) then
+        name, allowed, miss = "town", nearEnoughToTown(cx, cy), "town"
+    elseif index == (homeFirst and 3 or 2) then
+        name, miss = "campInTown", "in_town"
+        if state.campTown == nil then state.campTown = Director.campInTownBegin(bounds) end
+        local done, blocked = Director.campInTownStep(state.campTown)
+        if not done then
+            Director.noteCheck(name, started)
+            return nil
+        end
+        allowed, state.campTown = not blocked, nil
+    elseif index == (homeFirst and 4 or 3) then
+        name, allowed, miss = "compoundSpace",
+            Director.compoundSpace(job.preset, cx, cy, job.proposalSites), "compound_spacing"
+    elseif index == (homeFirst and 5 or 4) then
+        name, allowed, miss = "ownedGround",
+            not ownedGround(bounds, math.floor(math.max(job.w, job.h) / 2), job.proposalSites), "owned"
+    elseif index == (homeFirst and 6 or 5) then
+        name, miss = "roadOk", "road"
+        if state.roadScan == nil then state.roadScan = Director.roadOkBegin(job.preset, bounds) end
+        local done, result = Director.roadOkStep(state.roadScan)
+        if not done then
+            Director.noteCheck(name, started)
+            return nil
+        end
+        allowed, state.roadScan = result, nil
+    elseif not homeFirst and index == 6 then
+        name, allowed, miss = "home", Director.homeWhy(bounds, job) == nil, "home_buffer"
+    else
         job.bounds, job.cx, job.cy = bounds, cx, cy
+        job.groundCheck = nil
         return true
     end
-    Director.groundMiss(miss)
-    return false
+    -- Keep the original predicate's error behavior; do not silently turn an
+    -- API/runtime failure into an ordinary rejected candidate.
+    Director.noteCheck(name, started)
+    if allowed ~= true then
+        job.groundCheck = nil
+        Director.groundMiss(miss)
+        return false
+    end
+    state.index = index + 1
+    if state.index > 6 then
+        job.bounds, job.cx, job.cy = bounds, cx, cy
+        job.groundCheck = nil
+        return true
+    end
+    return nil
 end
 
 function Director.stageGround(job, left)
@@ -1234,8 +1454,13 @@ function Director.stageGround(job, left)
         Director.scanRefuse(job, "ground")
         return
     end
-    job.attempt = job.attempt + 1
-    if not Director.groundOpen(job) then return end
+    if job.groundCheck == nil then
+        job.attempt = job.attempt + 1
+        Director.groundBegin(job)
+    end
+    local opened = Director.groundStep(job)
+    if opened == nil then return end
+    if not opened then return end
     local bounds, w, h = job.bounds, job.w, job.h
     local sx, sy, sw, sh = Builder.surveyRect(bounds.x1, bounds.y1, w, h, bounds)
     if Builder.naturalSpace ~= Builder.naturalSpaceBase then
@@ -1373,7 +1598,7 @@ function Director.proposeFinish(job, candidate, hours)
         blockedWhy = Director.homeWhy(candidate.bounds, job)
         if blockedWhy ~= nil then return nil, blockedWhy end
     end
-    if ownedGround(candidate.bounds) then return nil, "owned" end
+    if ownedGround(candidate.bounds, nil, job.proposalSites) then return nil, "owned" end
     local refusal = Director.censusRefusal(picked, candidate, hours)
     if refusal ~= nil then return nil, refusal end
 
@@ -1427,10 +1652,21 @@ function Director.proposeFinish(job, candidate, hours)
 end
 
 function Director.propose(hours)
+    -- Keep this legacy entry point on the same bounded, resumable path as tick().
+    -- An incomplete scan is retained and continued by the normal tick/resume state machine.
+    if Director.state.scan ~= nil then return nil, "scan_busy" end
     local job, why = Director.proposeOpen(hours)
     if job == nil then return nil, why end
-    local _, site, refusal = Director.scanRun(job, hours, nil)
-    return site, refusal
+
+    local budget = tonumber(Director.settings.scanBudgetMs)
+    if budget == nil or budget <= 0 then budget = 6 end
+    local done, site, refusal = Director.scanRun(job, hours, budget)
+    job.ticks = (tonumber(job.ticks) or 0) + 1
+    if done then return site, refusal end
+
+    Director.state.scan = job
+    Director.metrics.scanSliced = (tonumber(Director.metrics.scanSliced) or 0) + 1
+    return nil, "scan_pending"
 end
 
 function Director.requestFor(forced)
@@ -1444,6 +1680,11 @@ end
 
 function Director.scanAdvance(job, hours)
     local metrics = Director.metrics
+    -- proposeOpen already captured this tick's snapshot. Reuse it for the first
+    -- scan step; refresh only when a multi-tick scan resumes on a later tick.
+    if job.ticks > 0 or job.proposalSites == nil then
+        job.proposalSites = Director.proposalSitesSnapshot()
+    end
     local started = Director.stamp()
     local budget = tonumber(Director.settings.scanBudgetMs) or 0
     if budget <= 0 then budget = nil end
@@ -3930,7 +4171,10 @@ function Director.enforceDisposition(site)
 end
 
 function Director.stamp()
-    return type(getTimestampMs) == "function" and getTimestampMs() or 0
+    if type(getTimestampMs) == "function" then return getTimestampMs() end
+    -- os.time() is only second-resolution; returning zero disables scanRun's
+    -- millisecond budget and can turn a resumable map scan into a frame hitch.
+    return math.floor(os.clock() * 1000)
 end
 
 function Director.noteSlow(key, started, suffix)
@@ -4244,7 +4488,9 @@ function Director.tick()
             Director.state.scan = nil
             Director.metrics.scanAbandoned = (Director.metrics.scanAbandoned or 0) + 1
         else
+            local scanStarted = Director.stamp()
             local done, site, why = Director.scanAdvance(scanning, hours)
+            Director.noteSlow("outposts:scanAdvance", scanStarted)
             if done then work = work + Director.proposalResult(site, why) end
         end
         Director.noteSlow("outposts:propose", proposeStarted)
@@ -4262,11 +4508,15 @@ function Director.tick()
             Director.metrics.rolls = Director.metrics.rolls + 1
             if roll() * 100 < Director.settings.chancePercent * Director.hubChance(hours) then
                 local proposeStarted = Director.stamp()
+                local openStarted = Director.stamp()
                 local job, why = Director.proposeOpen(hours)
+                Director.noteSlow("outposts:proposeOpen", openStarted)
                 if job == nil then
                     work = work + Director.proposalResult(nil, why)
                 else
+                    local scanStarted = Director.stamp()
                     local done, site, refusal = Director.scanAdvance(job, hours)
+                    Director.noteSlow("outposts:scanAdvance", scanStarted)
                     if done then work = work + Director.proposalResult(site, refusal) end
                 end
                 Director.noteSlow("outposts:propose", proposeStarted)
