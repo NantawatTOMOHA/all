@@ -98,11 +98,25 @@ function Slice.wants(name)
     return Slice.wanted[name] == true
 end
 
+function Slice.compactForceQueue()
+    local queue = {}
+    for index = Slice.forceCursor, #Slice.forceQueue do
+        local name = Slice.forceQueue[index]
+        if name ~= nil and Slice.forceQueued[name] then
+            queue[#queue + 1] = name
+        end
+    end
+    Slice.forceQueue = queue
+    Slice.forceCursor = 1
+end
+
 function Slice.enqueueDeferred(name)
     if Slice.forceQueued[name] then return end
-    if Slice.forceCursor > #Slice.forceQueue then
-        Slice.forceQueue = {}
-        Slice.forceCursor = 1
+    -- A job can be deferred, then run on a quiet tick before reaching its force slot.
+    -- Compact those stale names periodically so repeated overload/quiet cycles cannot
+    -- grow the FIFO array for the lifetime of a long-running save.
+    if Slice.forceCursor > 1 or #Slice.forceQueue >= 32 then
+        Slice.compactForceQueue()
     end
     Slice.forceQueue[#Slice.forceQueue + 1] = name
     Slice.forceQueued[name] = true
