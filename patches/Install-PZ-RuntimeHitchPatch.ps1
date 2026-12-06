@@ -181,6 +181,7 @@ $backupRoot = Join-Path $backupParent "PZ_RuntimeHitchPatch_Backup_$stamp"
 
 try {
     $staged = @()
+    $alreadyPatched = @()
     foreach ($item in $plan) {
         $target = Find-OneFile $WorkshopRoot $item.name $item.suffix ([bool]$item.optional)
         if ($null -eq $target) {
@@ -188,8 +189,13 @@ try {
             continue
         }
         $baseline = Get-GitBlobSha1 $target
+        if ($baseline -eq $item.patchSha) {
+            # Safe to rerun after a successful install or when the repo already ships this patch.
+            $alreadyPatched += [pscustomobject]@{ name = $item.name; target = $target }
+            continue
+        }
         if ($baseline -ne $item.baselineSha) {
-            throw "$($item.name) baseline mismatch: found $baseline, expected $($item.baselineSha). No installed files changed."
+            throw "$($item.name) baseline mismatch: found $baseline, expected $($item.baselineSha) or already-patched $($item.patchSha). No installed files changed."
         }
         $downloadUrl = $item.url
         if ([string]::IsNullOrWhiteSpace($downloadUrl)) { $downloadUrl = "$raw/$($item.path)" }
@@ -204,8 +210,15 @@ try {
     }
 
     if ($DryRun) {
-        Write-Host "DRY RUN PASSED: all $($staged.Count) detected source files match their expected base and patch hashes. No installed files changed." -ForegroundColor Green
-        $staged | ForEach-Object { Write-Host "CHECKED $($_.name) -> $($_.target)" }
+        $checked = $staged.Count + $alreadyPatched.Count
+        Write-Host "DRY RUN PASSED: $checked detected source files verified ($($staged.Count) ready to patch, $($alreadyPatched.Count) already patched). No installed files changed." -ForegroundColor Green
+        $alreadyPatched | ForEach-Object { Write-Host "ALREADY PATCHED $($_.name) -> $($_.target)" }
+        $staged | ForEach-Object { Write-Host "READY TO PATCH $($_.name) -> $($_.target)" }
+        exit 0
+    }
+
+    if ($staged.Count -eq 0) {
+        Write-Host "PATCH ALREADY PRESENT: all detected source files already match the verified patch hashes. No files changed." -ForegroundColor Green
         exit 0
     }
 
