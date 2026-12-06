@@ -62,4 +62,22 @@ Slice.beginTick(clock)
 clock = 1
 assert(Slice.due("quiet", 0, 10) == true, "quiet-tick work must not be delayed")
 
-print("PASS: TickSlice bounded deferral, FIFO starvation escape, per-tick force cap, and quiet-tick execution")
+-- Repeated defer/quiet-execute cycles must not leave an unbounded trail of stale names.
+Slice.reset()
+local tick = 100
+for _ = 1, 1000 do
+    Slice.more("repeating")
+    clock = 0
+    Slice.beginTick(clock)
+    clock = 8
+    assert(Slice.due("repeating", 0, tick) == false, "overloaded cycle should defer")
+    tick = tick + 1
+    clock = 0
+    Slice.beginTick(clock)
+    clock = 0
+    assert(Slice.due("repeating", 0, tick) == true, "quiet cycle should execute carried work")
+    tick = tick + 1
+end
+assert(#Slice.forceQueue <= 32, "stale FIFO entries must be compacted in long-running saves")
+
+print("PASS: TickSlice bounded deferral, FIFO fairness, per-tick force cap, quiet-tick execution, and queue compaction")
