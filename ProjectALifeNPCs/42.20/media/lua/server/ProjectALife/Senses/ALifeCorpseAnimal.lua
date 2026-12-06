@@ -177,7 +177,8 @@ function CA.calmAnimal(animal, actors, bodies, limit, now, snapshot, perception)
     if tonumber(x) == nil or tonumber(y) == nil then return false end
     z = tonumber(z) or 0
     local state = CA.animals[animal]
-    local nearBodies = snapshot ~= nil and CA.nearAnyIndexed(snapshot, x, y, z, limit, perception) or nil
+    local nearBodies = nil
+    if snapshot ~= nil then nearBodies = CA.nearAnyIndexed(snapshot, x, y, z, limit, perception) end
     if nearBodies == nil then nearBodies = CA.nearAny(bodies, x, y, z, limit) end
     if not CA.nearAny(actors, x, y, z, limit) or nearBodies then
         if state ~= nil then CA.animals[animal] = nil end
