@@ -190,6 +190,7 @@ try {
         }
         $baseline = Get-GitBlobSha1 $target
         if ($baseline -eq $item.patchSha) {
+            # Safe to rerun after a successful install or when the repo already ships this patch.
             $alreadyPatched += [pscustomobject]@{ name = $item.name; target = $target }
             continue
         }
