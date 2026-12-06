@@ -12,6 +12,21 @@ assert(type(Perception.cellOrder) == "function", "production cellOrder must load
 assert(type(Perception.shortlistZombieRows) == "function",
     "production exact nearest shortlist helper must load")
 
+assert(type(Perception.shouldExpandZombieCandidates) == "function",
+    "production ignored-candidate expansion guard must load")
+assert(Perception.shouldExpandZombieCandidates(48, 48, 3000, 0, 12, false) == true,
+    "a fully rejected nearest batch must expand so a valid farther threat is not hidden")
+assert(Perception.shouldExpandZombieCandidates(48, 48, 3000, 11, 12, false) == true,
+    "expand while the LOS budget still has room")
+assert(Perception.shouldExpandZombieCandidates(48, 48, 3000, 12, 12, false) == false,
+    "do not expand after the existing LOS attempt budget is exhausted")
+assert(Perception.shouldExpandZombieCandidates(47, 48, 3000, 0, 12, false) == false,
+    "a short result means the full in-range set was already returned")
+assert(Perception.shouldExpandZombieCandidates(48, 48, 48, 0, 12, false) == false,
+    "do not expand when the shortlist already covers the complete snapshot")
+assert(Perception.shouldExpandZombieCandidates(48, 48, 3000, 0, 12, true) == false,
+    "legacy picker uses the full candidate set up front for danger-ring parity")
+
 Perception.cellSize = 8
 Perception.cellLimit = 10000000
 
