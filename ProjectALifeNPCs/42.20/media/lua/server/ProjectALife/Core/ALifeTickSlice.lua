@@ -8,7 +8,7 @@ local Slice = {
     adapters = {},
     -- Keep optional background jobs deferred across transient overload instead of forcing them
     -- onto every fourth 100 ms runtime tick. A 30-tick ceiling bounds stale work to ~3 seconds.
-    settings = { share = 0.5, floorMs = 1, maxDefer = 30, topRows = 14, topSubs = 10 },
+    settings = { share = 0.5, floorMs = 1, maxDefer = 30, maxForcedPerTick = 1, topRows = 14, topSubs = 10 },
     tickAtMs = nil,
     wanted = {},
     deferred = {},
@@ -18,6 +18,10 @@ local Slice = {
     notBefore = {},
     viaMore = {},
     ticksNow = nil,
+    forceQueue = {},
+    forceQueued = {},
+    forceCursor = 1,
+    forcedThisTick = 0,
 }
 ProjectALife.TickSlice = Slice
 
@@ -94,18 +98,54 @@ function Slice.wants(name)
     return Slice.wanted[name] == true
 end
 
+function Slice.enqueueDeferred(name)
+    if Slice.forceQueued[name] then return end
+    if Slice.forceCursor > #Slice.forceQueue then
+        Slice.forceQueue = {}
+        Slice.forceCursor = 1
+    end
+    Slice.forceQueue[#Slice.forceQueue + 1] = name
+    Slice.forceQueued[name] = true
+end
+
+function Slice.nextForced()
+    local cursor = Slice.forceCursor
+    while cursor <= #Slice.forceQueue and not Slice.forceQueued[Slice.forceQueue[cursor]] do
+        cursor = cursor + 1
+    end
+    Slice.forceCursor = cursor
+    return Slice.forceQueue[cursor]
+end
+
 function Slice.take(name)
     Slice.wanted[name] = nil
     Slice.deferred[name] = nil
     Slice.notBefore[name] = nil
+    Slice.forceQueued[name] = nil
 end
 
 function Slice.shouldDefer(name)
     if not Slice.over() then return false end
     local count = Slice.deferred[name] or 0
-    if count >= Slice.settings.maxDefer then return false end
+    if count >= Slice.settings.maxDefer then
+        Slice.enqueueDeferred(name)
+        local maxForced = math.max(1, math.floor(tonumber(Slice.settings.maxForcedPerTick) or 1))
+        if Slice.forcedThisTick >= maxForced or Slice.nextForced() ~= name then
+            Slice.wanted[name] = true
+            Slice.deferrals = Slice.deferrals + 1
+            local row = Slice.row("defer:" .. name)
+            row.runs = row.runs + 1
+            row.yields = row.yields + 1
+            return true
+        end
+        Slice.forcedThisTick = Slice.forcedThisTick + 1
+        Slice.forceQueued[name] = nil
+        Slice.forceCursor = Slice.forceCursor + 1
+        return false
+    end
     Slice.deferred[name] = count + 1
     Slice.wanted[name] = true
+    Slice.enqueueDeferred(name)
     Slice.deferrals = Slice.deferrals + 1
     local row = Slice.row("defer:" .. name)
     row.runs = row.runs + 1
@@ -114,7 +154,10 @@ function Slice.shouldDefer(name)
 end
 
 function Slice.due(name, slot, ticks)
-    Slice.ticksNow = ticks
+    if Slice.ticksNow ~= ticks then
+        Slice.ticksNow = ticks
+        Slice.forcedThisTick = 0
+    end
     local early = Slice.notBefore[name]
     local carried = Slice.wanted[name] == true and (early == nil or ticks >= early)
     local slotHit = ticks % 10 == slot
@@ -129,6 +172,7 @@ function Slice.reset()
     Slice.tickAtMs = nil
     Slice.wanted, Slice.deferred = {}, {}
     Slice.notBefore, Slice.viaMore, Slice.ticksNow = {}, {}, nil
+    Slice.forceQueue, Slice.forceQueued, Slice.forceCursor, Slice.forcedThisTick = {}, {}, 1, 0
     Slice.stats, Slice.order = {}, {}
     Slice.deferrals = 0
 end
