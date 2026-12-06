@@ -1692,6 +1692,17 @@ function Perception.shortlistZombieRows(snapshot, ox, oy, oz, range, candidateLi
     return shortlist, count
 end
 
+-- If the nearest capped batch contains only candidates rejected before a LOS attempt,
+-- expand once to the complete in-range set. Otherwise an ignored/dead/replica-heavy
+-- near ring could hide a valid threat just beyond the cap. The normal path remains capped.
+function Perception.shouldExpandZombieCandidates(shortlistCount, candidateLimit, totalCount,
+        sightChecks, maximumSightChecks, legacy)
+    return legacy ~= true
+        and shortlistCount >= candidateLimit
+        and candidateLimit < totalCount
+        and sightChecks < maximumSightChecks
+end
+
 function Perception.nearbyActors(actor, shell, range, stance)
     local probe = ProjectALife.Profiler
     local mark = probe ~= nil and probe.on and probe.nowMs() or nil
@@ -1884,7 +1895,12 @@ function Perception.findThreat(actor, shell, mode)
         local snapshot = Perception.snapshotFor(ignoreNow)
 
         local shortlist, shortlistCount = scratch.shortlist, 0
-        local candidateLimit = math.max(1, math.floor(tonumber(Perception.maximumZombieCandidates) or 48))
+        local totalZombieRows = #snapshot.bodies
+        -- The legacy picker needs the complete danger-ring count. The normal picker
+        -- starts capped and expands only if rejected candidates exhaust the first batch
+        -- before the LOS budget is used.
+        local candidateLimit = legacy and totalZombieRows
+            or math.min(totalZombieRows, math.max(1, math.floor(tonumber(Perception.maximumZombieCandidates) or 48)))
         local recycle = Perception.perf.rows == true
 
         local originOk, ox, oy, oz = pcall(Perception.shellXyz, shell)
@@ -1896,45 +1912,68 @@ function Perception.findThreat(actor, shell, mode)
             end)
         end
         local sightChecks = 0
-        for slot = 1, shortlistCount do
-            local candidate = shortlist[slot].body
-            local distance = shortlist[slot].flat
+        local nextSlot = 1
+        local stopScan = false
+        repeat
+            for slot = nextSlot, shortlistCount do
+                nextSlot = slot + 1
+                local candidate = shortlist[slot].body
+                local distance = shortlist[slot].flat
 
-            if distance > zombieReach2 or (sightChecks >= Perception.maximumSightChecks
-                    and (not legacy or distance > Perception.dangerRingSquared)) then
-                break
-            end
-            local shared = nil
-            if Perception.perf.scan == true then shared = Perception.dataOf(candidate) or false end
-            local ownedMark = actorShell(candidate, shared)
-            if not ownedMark and alive(candidate, shared) then
+                if distance > zombieReach2 or (sightChecks >= Perception.maximumSightChecks
+                        and (not legacy or distance > Perception.dangerRingSquared)) then
+                    stopScan = true
+                    break
+                end
+                local shared = nil
+                if Perception.perf.scan == true then shared = Perception.dataOf(candidate) or false end
+                local ownedMark = actorShell(candidate, shared)
+                if not ownedMark and alive(candidate, shared) then
 
-                if not (clientSide and Perception.knownReplica(candidate, ignoreNow)) then
-                    local kind = "zombie"
-                    if distance <= Perception.dangerRingSquared then
-                        ringZombies = ringZombies + 1
-                    end
-                    local seeable = false
+                    if not (clientSide and Perception.knownReplica(candidate, ignoreNow)) then
+                        local kind = "zombie"
+                        if distance <= Perception.dangerRingSquared then
+                            ringZombies = ringZombies + 1
+                        end
+                        local seeable = false
 
-                    if not Perception.zombieIgnored(actor.uid, shell, candidate, distance, ignoreNow)
-                            and not (kind == "zombie" and Perception.quietRefuses(actor, shell, candidate))
-                            and sightChecks < Perception.maximumSightChecks then
-                        -- Count attempted LOS queries, not only successful visibility. If every
-                        -- candidate is behind cover, counting successes leaves the raycast budget open
-                        -- and can test the entire shortlist in one NPC decision.
-                        seeable = visible(shell, candidate, Perception.zombieSightReserve)
-                        sightChecks = sightChecks + 1
-                    end
-                    if seeable then
-                        consider(candidate, kind, distance)
-                        if distance < nearestZombieFlat and distance < 64 then
-                            nearestZombie, nearestZombieFlat = candidate, distance
+                        if not Perception.zombieIgnored(actor.uid, shell, candidate, distance, ignoreNow)
+                                and not (kind == "zombie" and Perception.quietRefuses(actor, shell, candidate))
+                                and sightChecks < Perception.maximumSightChecks then
+                            -- Count attempted LOS queries, not only successful visibility. If every
+                            -- candidate is behind cover, counting successes leaves the raycast budget open
+                            -- and can test the entire shortlist in one NPC decision.
+                            seeable = visible(shell, candidate, Perception.zombieSightReserve)
+                            sightChecks = sightChecks + 1
+                        end
+                        if seeable then
+                            consider(candidate, kind, distance)
+                            if distance < nearestZombieFlat and distance < 64 then
+                                nearestZombie, nearestZombieFlat = candidate, distance
+                            end
                         end
                     end
                 end
             end
-        end
-        for slot = 1, shortlistCount do
+
+            if stopScan or not Perception.shouldExpandZombieCandidates(shortlistCount, candidateLimit,
+                    totalZombieRows, sightChecks, Perception.maximumSightChecks, legacy) then
+                break
+            end
+
+            -- Rebuild the exact sorted prefix at full size. The first batch's rows are
+            -- recycled by shortlistZombieRows when enabled; nextSlot skips already-checked
+            -- candidates because the exact nearest-prefix ordering is stable.
+            candidateLimit = totalZombieRows
+            local expanded, expandedCount = nil, 0
+            local expandedOk
+            expandedOk, expanded, expandedCount = pcall(Perception.shortlistZombieRows,
+                snapshot, ox, oy, oz, range, candidateLimit, scratch, shell, recycle, false)
+            if not expandedOk then break end
+            shortlist, shortlistCount = expanded, expandedCount
+        until nextSlot > shortlistCount
+
+        for slot = #shortlist, 1, -1 do
             local row = shortlist[slot]
             if recycle then Perception.giveRow(row) end
             shortlist[slot] = nil
