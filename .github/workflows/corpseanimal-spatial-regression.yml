@@ -1,0 +1,28 @@
+name: CorpseAnimal Spatial Proximity Regression
+
+on:
+  push:
+    branches:
+      - perf/corpseanimal-nearby-spatial-query
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lua-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse changed CorpseAnimal source and test
+        run: |
+          luac5.1 -p ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifeCorpseAnimal.lua
+          luac5.1 -p tests/lua/test_alife_corpse_animal_spatial.lua
+      - name: Run indexed/full-scan parity and fallback tests
+        run: lua5.1 tests/lua/test_alife_corpse_animal_spatial.lua
