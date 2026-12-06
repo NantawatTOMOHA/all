@@ -6,6 +6,11 @@ on:
     branches:
       - perf/b42-22-2-active-chase-lod-audit-2026-12-02
       - patch/outpost-proposal-registry-snapshot-2026-12-05
+      - fix/alife-overbudget-background-deferral
+      - perf/corpseanimal-nearby-spatial-query
+      - perf/residents-server-shared-registry-pass
+      - fix/perception-shortlist-ignored-target-fallback
+      - fix/outpost-actor-index-epoch-cache
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -14,6 +19,26 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Java source changes
+    runs-on: ubuntu-latest
+    outputs:
+      java: ${{ steps.changed.outputs.java }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if git diff --name-only --diff-filter=ACMRT origin/main...HEAD | grep -Eq '^(SmartZOptimizer/java/|java_runtime/|.*[.]java$|.*[.]gradle([.]kts)?$)'; then
+            echo "java=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "java=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lua-syntax:
     name: Lua 5.1 syntax check (changed PR files)
     runs-on: ubuntu-latest
@@ -41,6 +66,8 @@ jobs:
             if ! luac5.1 -p "$file"; then failed=1; fi
           done
           exit "$failed"
+      - name: Run TickSlice overload deferral regression tests
+        run: lua5.1 tests/lua/test_alife_tick_slice_defer.lua
       - name: Run A-Life investigation mark-index regression tests
         run: lua5.1 tests/lua/test_alife_investigation_indexes.lua
       - name: Run Residents single-pass adoption registry regression tests
@@ -64,7 +91,7 @@ jobs:
           git fetch --no-tags --depth=1 origin main
           root="$RUNNER_TEMP/pz-workshop-fixture"
           base="$root/123/mods/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife"
-          for rel in Behaviours/ALifeModuleIdleLife.lua Loot/ALifeBodyLoot.lua Outposts/ALifeOutpostDirector.lua Outposts/ALifeOutpostRegistry.lua Senses/ALifePerception.lua; do
+          for rel in Behaviours/ALifeModuleIdleLife.lua Core/ALifeActorRegistry.lua Loot/ALifeBodyLoot.lua Outposts/ALifeOutpostDirector.lua Outposts/ALifeOutpostRegistry.lua Senses/ALifePerception.lua; do
             target="$base/$rel"
             mkdir -p "$(dirname "$target")"
             git show "origin/main:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/$rel" > "$target"
@@ -77,6 +104,8 @@ jobs:
           pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -WorkshopRoot "$root" -DryRun
   java-build:
     name: SmartZOptimizer Java 25 compile
+    needs: changes
+    if: needs.changes.outputs.java == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
