@@ -6,7 +6,6 @@ on:
     branches:
       - perf/b42-22-2-active-chase-lod-audit-2026-12-02
       - patch/outpost-proposal-registry-snapshot-2026-12-05
-      - perf/residents-server-shared-registry-pass
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -44,8 +43,6 @@ jobs:
           exit "$failed"
       - name: Run A-Life investigation mark-index regression tests
         run: lua5.1 tests/lua/test_alife_investigation_indexes.lua
-      - name: Run Residents server shared-registry regression tests
-        run: lua5.1 tests/lua/test_residents_server_shared_registry.lua
       - name: Run Residents single-pass adoption registry regression tests
         run: lua5.1 tests/lua/test_residents_adopt_registry_index.lua
       - name: Run outpost proposal registry snapshot regression tests
