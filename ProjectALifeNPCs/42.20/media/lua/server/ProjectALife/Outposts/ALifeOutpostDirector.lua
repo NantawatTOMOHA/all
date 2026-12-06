@@ -239,11 +239,15 @@ end
 local function actorIndex()
     local actors = Director.adapters.actors or ProjectALife.ActorRegistry
     local epoch = type(actors) == "table" and tonumber(actors.outpostEpoch) or nil
+    -- Cached member rows are UIDs, not record references: ActorRegistry.update()
+    -- replaces record tables even when outpost membership itself is unchanged.
+    local cacheable = epoch ~= nil and type(actors) == "table" and type(actors.read) == "function"
     local index = Director.state.index
-    if index ~= nil and epoch ~= nil and index.outpostEpoch == epoch then return index end
-    -- Older/custom registries without the membership epoch keep the safe full-scan path.
-    if index ~= nil and epoch == nil then index = nil end
-    index = { garrison = {}, squadsAlive = {}, squadsSeen = {}, members = {}, outpostEpoch = epoch }
+    if index ~= nil and cacheable and index.memberIds == true and index.outpostEpoch == epoch then return index end
+    -- Older/custom registries without both generation and read support keep the safe full-scan path.
+    if not cacheable then index = nil end
+    index = { garrison = {}, squadsAlive = {}, squadsSeen = {}, members = {},
+        outpostEpoch = epoch, memberIds = cacheable }
     if actors ~= nil then
         Director.metrics.scans = (Director.metrics.scans or 0) + 1
         scanActors(actors, function(record)
@@ -256,7 +260,8 @@ local function actorIndex()
             end
             if home ~= nil and not dead then
                 index.members[home] = index.members[home] or {}
-                index.members[home][#index.members[home] + 1] = record
+                local members = index.members[home]
+                members[#members + 1] = cacheable and record.uid or record
             end
             if type(encounter) == "string" and string.sub(encounter, 1, 8) == "outpost:" then
                 local siteId = string.sub(encounter, 9)
@@ -283,6 +288,21 @@ end
 
 local function forgetIndex()
     Director.state.index = nil
+end
+
+-- Resolve cached member UIDs to current record versions only at the call sites
+-- that need full actor fields/revisions. Legacy registries keep their fresh records.
+local function currentMembers(index, siteId)
+    local members = index ~= nil and index.members[siteId] or nil
+    if type(members) ~= "table" or index.memberIds ~= true then return members or {} end
+    local actors = Director.adapters.actors or ProjectALife.ActorRegistry
+    if actors == nil or type(actors.read) ~= "function" then return {} end
+    local result = {}
+    for _, uid in ipairs(members) do
+        local record = actors.read(uid)
+        if record ~= nil and record.lifecycle ~= "dead" then result[#result + 1] = record end
+    end
+    return result
 end
 
 local function nearestPlayer(x, y, list)
@@ -2377,7 +2397,7 @@ function Director.restaffSlots(site, list, hours)
     if type(site.posts) ~= "table" or #site.posts == 0 then return nil, "no_posts" end
     if nearestPlayer(site.x, site.y, list) < s.restaffPlayerDistance then return nil, "watched" end
     local held, alive = {}, 0
-    for _, record in ipairs(actorIndex().members[site.id] or {}) do
+    for _, record in ipairs(currentMembers(actorIndex(), site.id)) do
         local memory = type(record.memory) == "table" and record.memory or {}
         if memory.outpostSquadId == nil then
             alive = alive + 1
@@ -4162,7 +4182,7 @@ function Director.enforceDisposition(site)
             or site.state == "expired" then return site end
     local actors = Director.adapters.actors or ProjectALife.ActorRegistry
     if actors == nil or type(actors.update) ~= "function" then return site end
-    for _, record in ipairs(actorIndex().members[site.id] or {}) do
+    for _, record in ipairs(currentMembers(actorIndex(), site.id)) do
         if record.memory.hostileOverride ~= true and not actors.update(record.uid, record.revision, function(fresh)
             fresh.memory.hostileOverride = true
         end) then return site end
