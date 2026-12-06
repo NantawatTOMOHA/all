@@ -6,7 +6,9 @@ if ProjectALife.TickSlice ~= nil then return ProjectALife.TickSlice end
 
 local Slice = {
     adapters = {},
-    settings = { share = 0.5, floorMs = 1, maxDefer = 3, topRows = 14, topSubs = 10 },
+    -- Keep optional background jobs deferred across transient overload instead of forcing them
+    -- onto every fourth 100 ms runtime tick. A 30-tick ceiling bounds stale work to ~3 seconds.
+    settings = { share = 0.5, floorMs = 1, maxDefer = 30, topRows = 14, topSubs = 10 },
     tickAtMs = nil,
     wanted = {},
     deferred = {},
