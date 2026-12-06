@@ -1,4 +1,4 @@
--- Regression coverage for ALifeTickSlice overload deferral.
+-- Regression coverage for bounded, fair ALifeTickSlice overload deferral.
 -- Run from repository root: lua5.1 tests/lua/test_alife_tick_slice_defer.lua
 
 local originalRequire = require
@@ -11,26 +11,48 @@ local Slice = dofile("ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/
 require = originalRequire
 
 assert(Slice.settings.maxDefer == 30, "production scheduler must allow 30 deferred attempts")
+assert(Slice.settings.maxForcedPerTick == 1,
+    "only one starvation-forced background job may run per overloaded tick")
 Slice.adapters.nowMs = function() return clock end
 Slice.budgetMs = function() return 8 end
 
--- A job due in an over-budget tick must be carried rather than forced after only 3 attempts.
+-- Queue two background jobs in a stable order and keep every tick over budget.
+-- Both should defer for 30 attempts without being forced after only three.
+Slice.more("backgroundB")
 for attempt = 1, 30 do
+    local tick = 9 + attempt
     clock = 0
     Slice.beginTick(clock)
     clock = 8
-    local ran = Slice.due("background", 0, 10 + attempt - 1)
-    assert(ran == false, "background job must defer on overloaded attempt " .. attempt)
-    assert(Slice.wanted.background == true, "deferred work must remain queued")
+    assert(Slice.due("backgroundA", 0, tick) == false,
+        "background A must defer on overloaded attempt " .. attempt)
+    assert(Slice.due("backgroundB", 1, tick) == false,
+        "background B must defer on overloaded attempt " .. attempt)
+    assert(Slice.wanted.backgroundA == true and Slice.wanted.backgroundB == true,
+        "both deferred jobs must remain queued")
 end
-assert(Slice.deferred.background == 30, "scheduler must record all 30 deferrals")
+assert(Slice.deferred.backgroundA == 30 and Slice.deferred.backgroundB == 30,
+    "scheduler must record 30 deferrals for each job")
 
--- The finite starvation escape hatch must still execute the carried job on attempt 31.
+-- The oldest carried job gets the first forced slot; the second must wait until
+-- the next tick instead of bursting both jobs into one already-overloaded tick.
 clock = 0
 Slice.beginTick(clock)
 clock = 8
-assert(Slice.due("background", 0, 40) == true, "carried work must eventually execute")
-assert(Slice.wanted.background == nil and Slice.deferred.background == nil,
+assert(Slice.due("backgroundA", 0, 40) == true,
+    "oldest carried job must execute after its finite deferral limit")
+assert(Slice.due("backgroundB", 1, 40) == false,
+    "second carried job must not exceed the one-forced-job-per-tick cap")
+assert(Slice.wanted.backgroundB == true and Slice.wanted.backgroundA == nil,
+    "the waiting job must remain carried")
+
+clock = 0
+Slice.beginTick(clock)
+clock = 8
+assert(Slice.due("backgroundA", 0, 41) == false, "completed A must not run again")
+assert(Slice.due("backgroundB", 1, 41) == true,
+    "next queued job must receive the next tick's forced slot")
+assert(Slice.wanted.backgroundB == nil and Slice.deferred.backgroundB == nil,
     "successful execution must clear carry and deferral state")
 
 -- Under budget, due work must still run immediately.
@@ -40,4 +62,4 @@ Slice.beginTick(clock)
 clock = 1
 assert(Slice.due("quiet", 0, 10) == true, "quiet-tick work must not be delayed")
 
-print("PASS: TickSlice overload deferral, finite starvation escape, and quiet-tick execution")
+print("PASS: TickSlice bounded deferral, FIFO starvation escape, per-tick force cap, and quiet-tick execution")
