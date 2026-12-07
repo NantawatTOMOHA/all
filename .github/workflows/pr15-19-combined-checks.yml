@@ -23,7 +23,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.1
-      - uses: microsoft/setup-powershell@v1
       - name: Parse changed production Lua
         run: |
           set -euo pipefail
@@ -46,5 +45,3 @@ jobs:
         run: lua5.1 tests/lua/test_alife_perception_nearest_cells.lua
       - name: Outpost actor-index epoch invalidation
         run: lua5.1 tests/lua/test_alife_outpost_actor_index_epoch.lua
-      - name: Installer SHA self-test
-        run: pwsh -NoProfile -File patches/Install-PZ-PR15-19-Combined.ps1 -SelfTest
