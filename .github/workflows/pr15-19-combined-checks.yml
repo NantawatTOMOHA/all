@@ -22,7 +22,8 @@ jobs:
       - name: Install Lua 5.1 and PowerShell
         run: |
           sudo apt-get update
-          sudo apt-get install -y lua5.1 powershell
+          sudo apt-get install -y lua5.1
+      - uses: microsoft/setup-powershell@v1
       - name: Parse changed production Lua
         run: |
           set -euo pipefail
