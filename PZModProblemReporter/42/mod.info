@@ -1,0 +1,6 @@
+name=PZ Mod Problem Reporter
+id=PZ_ModProblemReporter
+description=Read-only diagnostics companion for Project Zomboid Build 42.22.2. Records active mod IDs; use the included analyzer to attribute console errors to mod names, files and lines. Does not patch gameplay, disable mods, or modify saves.
+author=OpenAI
+version=0.1.0
+modversion=0.1.0
