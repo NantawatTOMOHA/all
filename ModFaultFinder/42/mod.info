@@ -1,0 +1,6 @@
+name=Mod Fault Finder - B42
+id=ModFaultFinder
+description=Read-only diagnostics for identifying the originating Project Zomboid mod from Lua error stacks. Includes a companion PowerShell log analyzer.
+version=0.1.0
+modversion=0.1.0
+author=NantawatTOMOHA
