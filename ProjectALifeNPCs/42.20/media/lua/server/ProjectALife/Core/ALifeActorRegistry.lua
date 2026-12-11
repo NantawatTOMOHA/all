@@ -17,9 +17,34 @@ local Registry = {
     persistMemo = {},
     operationEpoch = 0,
     operationMemo = nil,
+    outpostEpoch = 0,
     metrics = { persistCopies = 0, viewReads = 0, lazyCopies = 0 },
 }
 ProjectALife.ActorRegistry = Registry
+
+-- Monotonic generation for the small subset of actor fields consumed by the
+-- OutpostDirector actor index. Ordinary movement/health/profile updates must not
+-- invalidate that index; membership, garrison, squad, and lifecycle changes must.
+local function outpostMembershipKey(record)
+    if type(record) ~= "table" then return nil end
+    local memory = type(record.memory) == "table" and record.memory or {}
+    local outpostId = memory.outpostId
+    local encounter = memory.encounter
+    local outpostEncounter = type(encounter) == "string" and string.sub(encounter, 1, 8) == "outpost:"
+        and encounter or nil
+    local squadId = memory.outpostSquadId
+    if outpostId == nil and outpostEncounter == nil and squadId == nil then return nil end
+    local function token(value) return type(value) .. ":" .. tostring(value) end
+    local separator = string.char(31)
+    return token(record.lifecycle) .. separator .. token(outpostId) .. separator
+        .. token(outpostEncounter) .. separator .. token(squadId)
+end
+
+local function noteOutpostMembershipChange(before, after)
+    if outpostMembershipKey(before) == outpostMembershipKey(after) then return false end
+    Registry.outpostEpoch = (tonumber(Registry.outpostEpoch) or 0) + 1
+    return true
+end
 
 local LIFECYCLES = {
     dormant = true,
@@ -239,6 +264,7 @@ function Registry.reset()
     Registry.persistMemo = {}
     Registry.operationEpoch = 0
     Registry.operationMemo = nil
+    Registry.outpostEpoch = (tonumber(Registry.outpostEpoch) or 0) + 1
     Registry.metrics = { persistCopies = 0 }
 end
 
@@ -412,6 +438,7 @@ function Registry.restore(saved, validateActor)
     Registry.worldState = type(saved.worldState) == "table" and copy(saved.worldState) or {}
     Registry.zoneSequence = math.max(0, math.floor(tonumber(saved.zoneSequence) or 0))
     Registry.sequence = sequence
+    Registry.outpostEpoch = (tonumber(Registry.outpostEpoch) or 0) + 1
     Registry.nameUnnamed()
     return true, normalized, { unknownActors = unknownActors }
 end
@@ -475,6 +502,11 @@ function Registry.pruneDead(maximumToKeep)
         Registry.operations, Registry.operationOrder = oldOperations, oldOperationOrder
         return false, "dead_prune_persistence_failed"
     end
+    local outpostChanged = false
+    for uid in pairs(removed) do
+        if outpostMembershipKey(oldRecords[uid]) ~= nil then outpostChanged = true; break end
+    end
+    if outpostChanged then Registry.outpostEpoch = (tonumber(Registry.outpostEpoch) or 0) + 1 end
     emit("dead_actors_pruned", { count = removedCount })
     return true, removedCount
 end
@@ -537,6 +569,7 @@ function Registry.create(specification)
         table.remove(Registry.order)
         return nil, "actor_persistence_failed"
     end
+    noteOutpostMembershipChange(nil, record)
     emit("actor_created", { uid = uid, revision = 1, generation = 0 })
     return copy(record), false
 end
@@ -652,6 +685,7 @@ function Registry.update(uid, expectedRevision, mutation)
         Registry.records[uid] = current
         return nil, "actor_persistence_failed"
     end
+    noteOutpostMembershipChange(current, candidate)
     if current.lifecycle ~= "dead" and candidate.lifecycle == "dead" then Registry.noteDeath(candidate) end
     emit("actor_updated", {
         uid = uid,
@@ -673,6 +707,7 @@ function Registry.updateTransient(uid, expectedRevision, mutation, noResult)
     candidate.revision = current.revision + 1
     if not validRecord(candidate) then return nil, "actor_record_invalid" end
     Registry.records[uid] = candidate
+    noteOutpostMembershipChange(current, candidate)
     if current.lifecycle ~= "dead" and candidate.lifecycle == "dead" then Registry.noteDeath(candidate) end
     if noResult == true then return true end
     return copy(candidate)
@@ -691,7 +726,7 @@ function Registry.updateMany(uids, mutation)
     if type(uids) ~= "table" or type(mutation) ~= "function" then
         return nil, "actor_mutation_invalid"
     end
-    local previous, written = {}, {}
+    local previous, written, outpostChanged = {}, {}, false
     for _, uid in ipairs(uids) do
         local current = Registry.records[uid]
         if current ~= nil and previous[uid] == nil then
@@ -700,6 +735,7 @@ function Registry.updateMany(uids, mutation)
             if ok and result ~= false then
                 candidate.revision = current.revision + 1
                 if validRecord(candidate) then
+                    if outpostMembershipKey(current) ~= outpostMembershipKey(candidate) then outpostChanged = true end
                     previous[uid] = current
                     written[#written + 1] = { uid = uid, record = candidate }
                 end
@@ -712,6 +748,7 @@ function Registry.updateMany(uids, mutation)
         for uid, record in pairs(previous) do Registry.records[uid] = record end
         return nil, "actor_persistence_failed"
     end
+    if outpostChanged then Registry.outpostEpoch = (tonumber(Registry.outpostEpoch) or 0) + 1 end
     for _, entry in ipairs(written) do
         if previous[entry.uid].lifecycle ~= "dead" and entry.record.lifecycle == "dead" then
             Registry.noteDeath(entry.record)
@@ -854,6 +891,7 @@ function Registry.remove(uid, expectedRevision, reason)
         end
         return false, "actor_persistence_failed"
     end
+    noteOutpostMembershipChange(current, nil)
     pcall(Registry.noteResident, "removed", current, reason or "removed")
     pcall(Registry.noteRemoval, reason or "removed", current)
     emit("actor_removed", { uid = uid, reason = reason or "removed" })
