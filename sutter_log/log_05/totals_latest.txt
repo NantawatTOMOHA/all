@@ -1,0 +1,106 @@
+Rukx Stutter Watch - whole-session totals (rewritten every 10 s)
+frames 289252 | stutters (>40 ms) 6139
+
+Lua time by mod:
+    513565.3ms total  calls 8276373  worst 29793.4ms  vanilla
+    273051.3ms total  calls  642249  worst 9613.7ms  LetMeDrive
+    129727.3ms total  calls 2479439  worst 569.9ms  KnoxInventoryBeta
+    66978.7ms total  calls 1209248  worst 4298.1ms  ProjectALifeNPCs
+    25575.5ms total  calls  214302  worst 1623.9ms  ProjectRPGExpanded
+    24451.0ms total  calls     639  worst 624.6ms  GlassGreenhouse
+    19903.0ms total  calls 1710092  worst 130.4ms  EscapeFromZomboidFirearms
+    13260.0ms total  calls  611006  worst 102.8ms  Lifestyle
+    13205.8ms total  calls   20198  worst  38.8ms  BulkPallets
+     8867.4ms total  calls 1009487  worst  43.7ms  ProjectALifeJimmy
+     8558.7ms total  calls  184754  worst   7.8ms  CyesPushDoors
+     7579.5ms total  calls  127997  worst  28.7ms  DayZ Vitals
+     6982.3ms total  calls 1166739  worst  25.3ms  Bridge
+     6472.2ms total  calls 1435101  worst   9.7ms  SentinelTurrets
+     5573.3ms total  calls 1070771  worst  22.7ms  GSA_M2FlamethrowerNew
+     5535.4ms total  calls  791829  worst  22.2ms  Bunker
+     4640.9ms total  calls  193932  worst 201.1ms  TDDUPMarriageCompanion
+     4395.2ms total  calls    5713  worst 980.1ms  TIYLFullClothingUIFix
+     3644.8ms total  calls   10701  worst  11.2ms  Neat_Crafting
+     3300.9ms total  calls  981327  worst   7.9ms  Cessna172
+     2569.3ms total  calls  347050  worst   7.5ms  LAV25
+     2020.5ms total  calls  529921  worst  10.0ms  AnruisiTown
+     1697.5ms total  calls  108164  worst   1.7ms  NicksRideableElevators
+     1471.2ms total  calls    3831  worst 1244.5ms  BurdSurvivalJournals
+     1392.0ms total  calls  129674  worst  37.5ms  AttackHeliEvent
+     1362.0ms total  calls   16016  worst   7.2ms  batman_LiveWire
+     1264.5ms total  calls   11554  worst  46.1ms  ThisIsYourLife
+     1223.9ms total  calls  474421  worst  55.6ms  BlackoutPredatorsExtended
+     1191.9ms total  calls  167977  worst   9.9ms  AdvancedLumberjack
+     1182.7ms total  calls  119380  worst  15.5ms  Viewpoint
+     1173.3ms total  calls  135279  worst   7.9ms  Buildable_Roofs_Garage_Doors
+     1094.0ms total  calls  352875  worst  16.2ms  LC76
+     1033.2ms total  calls  351804  worst  33.5ms  CamRecorder
+     1005.9ms total  calls  114435  worst  22.1ms  ALifeAICommander
+      999.2ms total  calls  261333  worst   6.7ms  Explosives
+      949.3ms total  calls  566579  worst   4.9ms  TilterWreck
+      873.3ms total  calls   90225  worst   3.8ms  HorseMod
+      860.4ms total  calls   11476  worst  47.7ms  chuckleberryModdingAlertSystem
+      756.0ms total  calls   24965  worst  10.1ms  LeanAndLie
+      737.4ms total  calls   85385  worst  32.7ms  TchernoLib
+
+Lua time by function:
+    327282.3ms total  calls   39927  worst  27.8ms  vanilla | client/OptionScreens/ModSelector/ModOrderListBox.lua:121
+    256990.6ms total  calls  223009  worst 2598.1ms  LetMeDrive | shared/LetMeDrive/LetMeDrive_9_Gate.lua:1227
+    61439.6ms total  calls   62458  worst 414.9ms  KnoxInventoryBeta | client/Knox/KnoxMenuScene.lua:2013
+    50834.9ms total  calls      62  worst 29793.4ms  vanilla | client/ISUI/ISButton.lua:34
+    47127.2ms total  calls  504394  worst 406.6ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+    46849.2ms total  calls    6438  worst 524.1ms  vanilla | client/OptionScreens/ModSelector/ModListBox.lua:84
+    24104.5ms total  calls      96  worst 624.6ms  GlassGreenhouse | client/GlassGreenhouse_Menu.lua:329
+    19065.8ms total  calls   15891  worst  28.9ms  ProjectRPGExpanded | client/PRPGE_PlayerCard.lua:512
+    13314.3ms total  calls   62458  worst   5.0ms  KnoxInventoryBeta | client/Knox/KnoxMenuScene.lua:3173
+    13156.9ms total  calls   19902  worst  38.8ms  BulkPallets | client/BulkPallets/BP_Client.lua:908
+    11985.1ms total  calls  412919  worst  20.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+    11135.7ms total  calls 1144643  worst   4.4ms  vanilla | client/ISUI/ISUIElement.lua:564
+     9613.7ms total  calls       1  worst 9613.7ms  LetMeDrive | shared/LetMeDrive/LetMeDrive_9_Gate.lua:1270
+     9535.6ms total  calls  777385  worst  34.7ms  vanilla | client/ISUI/ISButton.lua:112
+     9398.2ms total  calls  242782  worst   8.3ms  vanilla | client/ISUI/ISComboBox.lua:259
+     8513.5ms total  calls  776703  worst   9.8ms  KnoxInventoryBeta | client/Knox/KnoxMenuSkin.lua:115
+     7760.9ms total  calls  232120  worst  19.2ms  Lifestyle | client/LSMoodleManager.lua:239
+     7597.4ms total  calls    2415  worst  47.9ms  KnoxInventoryBeta | client/Knox/KnoxDashboard.lua:842
+     6802.1ms total  calls   87888  worst   7.8ms  CyesPushDoors | client/CyesPushDoors_ModOptions.lua:520
+     6769.9ms total  calls   19838  worst  26.1ms  vanilla | client/ISUI/ISToolTip.lua:58
+     6647.5ms total  calls    4035  worst  76.2ms  vanilla | client/ISUI/ISScrollingListBox.lua:476
+     5407.2ms total  calls  766641  worst  22.2ms  Bunker | shared/BunkerCCR/AnnexDoors.lua:6
+     5367.6ms total  calls   62458  worst   2.0ms  KnoxInventoryBeta | client/Knox/KnoxMenuSkin.lua:29
+     5116.7ms total  calls   50656  worst  32.6ms  vanilla | client/ISUI/ISRichTextPanel.lua:577
+     5011.5ms total  calls    8312  worst  16.9ms  LetMeDrive | shared/LetMeDrive/LetMeDrive_9_Gate.lua:1152
+     4395.2ms total  calls    5713  worst 980.1ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+     4298.1ms total  calls       1  worst 4298.1ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:28
+     4189.0ms total  calls   87888  worst   2.5ms  KnoxInventoryBeta | client/Knox/KnoxMenuMusic.lua:1202
+     3964.6ms total  calls 3417697  worst  26.4ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+     3903.8ms total  calls    7672  worst  10.7ms  KnoxInventoryBeta | client/Knox/KnoxCharacter.lua:1070
+     3797.7ms total  calls     155  worst  70.5ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+     3644.8ms total  calls   10699  worst  11.2ms  Neat_Crafting | client/Neat_Crafting/Patches/NC_ISEquippedItem_CraftingBtn_ContextToggle.lua:298
+     3455.1ms total  calls   97642  worst   1.0ms  KnoxInventoryBeta | client/Knox/KnoxMenuSkin.lua:239
+     3068.7ms total  calls  290784  worst   8.2ms  vanilla | client/ISUI/ISLabel.lua:71
+     3060.0ms total  calls  527328  worst   9.7ms  SentinelTurrets | client/SNT/SNT_Client.lua:1419
+     2925.8ms total  calls   88853  worst   1.4ms  ProjectALifeNPCs | shared/ProjectALife/Talk/ALifeTalkUi.lua:319
+     2825.1ms total  calls   64542  worst   2.3ms  ProjectALifeNPCs | client/ProjectALife/World/ALifeHeliRideClient.lua:514
+     2739.0ms total  calls   15890  worst   3.0ms  ProjectRPGExpanded | client/PRPGE_PlayerCard.lua:187
+     2674.7ms total  calls    8638  worst  28.7ms  DayZ Vitals | client/DayZ_UI.lua:1247
+     2504.1ms total  calls     232  worst  13.3ms  KnoxInventoryBeta | client/Knox/KnoxSandbox.lua:596
+     2444.4ms total  calls    3216  worst   2.5ms  vanilla | client/ISUI/ISComboBox.lua:38
+     2393.9ms total  calls    2720  worst 130.4ms  EscapeFromZomboidFirearms | server/TW_LootFill.lua:759
+     2281.7ms total  calls    9951  worst  14.1ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:838
+     2150.9ms total  calls    5737  worst  12.8ms  KnoxInventoryBeta | client/Knox/KnoxMenuNews.lua:1040
+     2103.5ms total  calls    9951  worst   5.9ms  DayZ Vitals | client/DayZ_UI.lua:1126
+     2027.4ms total  calls   19838  worst   4.8ms  KnoxInventoryBeta | client/Knox/KnoxOptionTooltip.lua:218
+     1885.9ms total  calls     819  worst  28.7ms  EscapeFromZomboidFirearms | shared/TW/Launchers.lua:374
+     1885.6ms total  calls    7178  worst  37.7ms  KnoxInventoryBeta | client/Knox/KnoxCrosshair.lua:2366
+     1822.8ms total  calls       1  worst 1822.8ms  vanilla | client/OptionScreens/MainScreen.lua:1667
+     1812.1ms total  calls      16  worst 201.1ms  TDDUPMarriageCompanion | client/WolfBond/ZZZZ_WolfBond_IntegratedFamilyRuntime.lua:7668
+     1747.0ms total  calls   64587  worst   4.9ms  vanilla | client/ISUI/ISTextEntryBox.lua:188
+     1686.3ms total  calls    1533  worst 569.9ms  KnoxInventoryBeta | client/Knox/KnoxGridView.lua:1490
+     1681.1ms total  calls    8312  worst   7.1ms  CyesPushDoors | shared/CyesPushDoors/Hook.lua:1468
+     1635.3ms total  calls   39927  worst   1.0ms  vanilla | client/OptionScreens/ModSelector/ModLoadOrderPanel.lua:83
+     1626.0ms total  calls       3  worst 1623.9ms  ProjectRPGExpanded | server/PRPGE_BankServer.lua:695
+     1604.8ms total  calls   11566  worst  13.1ms  DayZ Vitals | client/DayZ_UI.lua:1514
+     1593.2ms total  calls   15557  worst  23.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeInvestigation.lua:192
+     1576.2ms total  calls    5737  worst   5.0ms  ProjectALifeNPCs | client/ProjectALife/Interface/Creator/ALifeCreatorCore.lua:7447
+     1573.8ms total  calls    6300  worst   7.5ms  LAV25 | client/LAV25_View.lua:1419
+     1427.1ms total  calls   63107  worst   0.7ms  KnoxInventoryBeta | client/Knox/KnoxMenuNews.lua:129
