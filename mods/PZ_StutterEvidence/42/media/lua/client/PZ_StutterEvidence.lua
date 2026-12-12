@@ -113,7 +113,7 @@ local function writeBatch()
         return false
     end
 
-    local okOpen, writer = pcall(getFileWriter, S.fileName, S.fileStarted, true)
+    local okOpen, writer = pcall(getFileWriter, S.fileName, true, S.fileStarted)
     if not okOpen or not writer then
         log("CSV open failed; will retry on next flush.")
         return false
