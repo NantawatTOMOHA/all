@@ -1,0 +1,4 @@
+name=PZ Stutter Evidence
+id=PZ_StutterEvidence
+description=Diagnostic-only hitch recorder for Project Zomboid Build 42. Logs frame/logic hitch timing and lightweight player/world context to CSV.
+poster=
