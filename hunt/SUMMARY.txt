@@ -1,0 +1,18 @@
+﻿VIEWPOINT CRASH INVESTIGATION
+Generated: 12/12/2026 07:21:23
+
+Addon definitions: 6
+Model/animation/texture files: 216883
+Lua references: 6069
+Mod metadata files: 1502
+
+Roots scanned:
+D:\steam\steamapps\workshop\content\108600
+C:\Users\USER\Zomboid\mods
+D:\steam\steamapps\common\ProjectZomboid\mods
+
+Reports:
+viewpoint_addons.csv
+model_assets.csv
+viewpoint_lua_references.csv
+mod_metadata.csv
