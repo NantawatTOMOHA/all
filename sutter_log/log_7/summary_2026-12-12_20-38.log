@@ -1,0 +1,1598 @@
+# Rukx Stutter Watch session 2026-12-12_20-38 | stutter = logic frame > 40 ms
+
+=== 20:39:36 | last 10s | frames 3 | avg logic 1802.3ms | worst 3699.3ms | stutters 3 | lua 86% of logic | gc 470 ms | - | zombies ?
+  game-update Lua by mod:
+     2487.5ms total (243.8 ms/s)  calls   19657  worst 2392.3ms  vanilla
+     1523.4ms total (149.3 ms/s)  calls       2  worst 1408.6ms  TIYLFullClothingUIFix
+      590.9ms total ( 57.9 ms/s)  calls       7  worst 590.7ms  KnoxInventoryBeta
+       23.8ms total (  2.3 ms/s)  calls       1  worst  23.8ms  GSA_M2FlamethrowerNew
+        6.6ms total (  0.7 ms/s)  calls       2  worst   6.6ms  VanillaCameraExpansion
+        5.7ms total (  0.6 ms/s)  calls      11  worst   4.3ms  ViewpointDriveByShooting
+        5.4ms total (  0.5 ms/s)  calls       3  worst   3.9ms  errorMagnifier
+        4.8ms total (  0.5 ms/s)  calls      47  worst   1.4ms  EscapeFromZomboidFirearms
+        4.3ms total (  0.4 ms/s)  calls       2  worst   4.2ms  VisibleVehicleCorpsesCore
+        3.9ms total (  0.4 ms/s)  calls      21  worst   3.2ms  ProjectALifeNPCs
+        3.3ms total (  0.3 ms/s)  calls       1  worst   3.3ms  RealisticDoorImpacts
+        3.2ms total (  0.3 ms/s)  calls       9  worst   3.0ms  TDDUPMarriageCompanion
+  game-update Lua by function:
+     2392.3ms total (234.5 ms/s)  calls       1  worst 2392.3ms  vanilla | client/OptionScreens/MainScreen.lua:1667
+     1523.4ms total (149.3 ms/s)  calls       2  worst 1408.6ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+      590.7ms total ( 57.9 ms/s)  calls       1  worst 590.7ms  KnoxInventoryBeta | client/Knox/KnoxMenuScene.lua:3333
+       81.3ms total (  8.0 ms/s)  calls    8037  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:564
+       23.8ms total (  2.3 ms/s)  calls       1  worst  23.8ms  GSA_M2FlamethrowerNew | client/GSA_ModOptions.lua:66
+        6.6ms total (  0.6 ms/s)  calls       1  worst   6.6ms  VanillaCameraExpansion | client/VCE/PhotoOptions.lua:261
+        4.3ms total (  0.4 ms/s)  calls       1  worst   4.3ms  ViewpointDriveByShooting | client/DriveByOptions.lua:228
+        4.2ms total (  0.4 ms/s)  calls       1  worst   4.2ms  VisibleVehicleCorpsesCore | client/VisibleVehicleCorpsesCore.lua:38
+        3.9ms total (  0.4 ms/s)  calls       1  worst   3.9ms  errorMagnifier | client/errorMagnifier_Main.lua:1291
+        3.9ms total (  0.4 ms/s)  calls    9198  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+        3.6ms total (  0.3 ms/s)  calls      46  worst   0.6ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+        3.3ms total (  0.3 ms/s)  calls       1  worst   3.3ms  RealisticDoorImpacts | client/RealisticDoorImpacts.lua:76
+  UI/render Lua by mod:
+       33.0ms total (  3.2 ms/s)  calls      58  worst  16.6ms  KnoxInventoryBeta
+       14.9ms total (  1.5 ms/s)  calls      50  worst   4.2ms  vanilla
+        7.7ms total (  0.8 ms/s)  calls      10  worst   4.6ms  ProjectALifeNPCs
+        2.7ms total (  0.3 ms/s)  calls       2  worst   2.6ms  chuckleberryModdingAlertSystem
+        0.8ms total (  0.1 ms/s)  calls       6  worst   0.8ms  ProjectRPGExpanded
+        0.6ms total (  0.1 ms/s)  calls      32  worst   0.2ms  SentinelTurrets
+
+=== 20:39:46 | last 10s | frames 834 | avg logic 2.9ms | worst 33.2ms | stutters 0 | lua 41% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      743.9ms total ( 74.3 ms/s)  calls  547429  worst   0.9ms  vanilla
+      131.6ms total ( 13.1 ms/s)  calls    1213  worst  11.7ms  Lugli_FastLoading
+       94.5ms total (  9.4 ms/s)  calls      92  worst   2.2ms  TIYLFullClothingUIFix
+        9.9ms total (  1.0 ms/s)  calls      92  worst   0.8ms  Lifestyle
+        8.9ms total (  0.9 ms/s)  calls     834  worst   0.2ms  ViewpointDriveByShooting
+        6.3ms total (  0.6 ms/s)  calls     834  worst   0.3ms  errorMagnifier
+  game-update Lua by function:
+      229.9ms total ( 23.0 ms/s)  calls   13336  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:564
+      215.4ms total ( 21.5 ms/s)  calls  423181  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+      156.5ms total ( 15.6 ms/s)  calls   86112  worst   0.3ms  vanilla | client/ISUI/ISButton.lua:299
+      122.4ms total ( 12.2 ms/s)  calls     379  worst  11.7ms  Lugli_FastLoading | client/FastLoading_VehicleWarm.lua:29
+       94.5ms total (  9.4 ms/s)  calls      92  worst   2.2ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       90.3ms total (  9.0 ms/s)  calls    2116  worst   0.9ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       25.3ms total (  2.5 ms/s)  calls   17112  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       11.6ms total (  1.2 ms/s)  calls     148  worst   0.9ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        9.9ms total (  1.0 ms/s)  calls      92  worst   0.8ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        9.2ms total (  0.9 ms/s)  calls     834  worst   0.3ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        8.9ms total (  0.9 ms/s)  calls     834  worst   0.2ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        6.3ms total (  0.6 ms/s)  calls     834  worst   0.3ms  errorMagnifier | client/errorMagnifier_events.lua:10
+  UI/render Lua by mod:
+     3093.1ms total (309.1 ms/s)  calls   33458  worst  51.3ms  KnoxInventoryBeta
+      595.5ms total ( 59.5 ms/s)  calls    5004  worst   1.0ms  ProjectALifeNPCs
+      341.8ms total ( 34.2 ms/s)  calls   37748  worst   0.6ms  vanilla
+      210.8ms total ( 21.1 ms/s)  calls    1668  worst   0.5ms  chuckleberryModdingAlertSystem
+      138.7ms total ( 13.9 ms/s)  calls    3336  worst   0.5ms  ProjectRPGExpanded
+      108.4ms total ( 10.8 ms/s)  calls   13344  worst   0.3ms  SentinelTurrets
+
+=== 20:39:56 | last 10s | frames 1238 | avg logic 2.5ms | worst 933.1ms | stutters 2 | lua 64% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+     1609.2ms total (160.7 ms/s)  calls  434699  worst 916.8ms  vanilla
+      310.3ms total ( 31.0 ms/s)  calls      84  worst 248.2ms  TIYLFullClothingUIFix
+       11.4ms total (  1.1 ms/s)  calls    1238  worst   0.1ms  Lugli_FastLoading
+        8.7ms total (  0.9 ms/s)  calls    1238  worst   0.3ms  ViewpointDriveByShooting
+        7.9ms total (  0.8 ms/s)  calls      84  worst   0.4ms  Lifestyle
+        5.7ms total (  0.6 ms/s)  calls    1238  worst   0.0ms  errorMagnifier
+        1.4ms total (  0.1 ms/s)  calls     107  worst   0.2ms  Bridge
+        0.8ms total (  0.1 ms/s)  calls     107  worst   0.0ms  ProjectALifeJimmy
+        0.3ms total (  0.0 ms/s)  calls     107  worst   0.0ms  TacticalUtilityPack
+        0.3ms total (  0.0 ms/s)  calls     107  worst   0.0ms  BetterLockpickingContinued
+        0.3ms total (  0.0 ms/s)  calls     107  worst   0.0ms  AdvancedLumberjack
+        0.2ms total (  0.0 ms/s)  calls     107  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      917.7ms total ( 91.6 ms/s)  calls       2  worst 916.8ms  vanilla | client/ISUI/ISButton.lua:34
+      310.3ms total ( 31.0 ms/s)  calls      84  worst 248.2ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+      252.6ms total ( 25.2 ms/s)  calls   16470  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:564
+      162.6ms total ( 16.2 ms/s)  calls  320680  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       99.8ms total ( 10.0 ms/s)  calls   62622  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       81.6ms total (  8.1 ms/s)  calls    1932  worst   0.3ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       22.0ms total (  2.2 ms/s)  calls   15624  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       17.3ms total (  1.7 ms/s)  calls       1  worst  17.3ms  vanilla | client/OptionScreens/MainScreen.lua:1302
+       15.7ms total (  1.6 ms/s)  calls       1  worst  15.7ms  vanilla | client/OptionScreens/NewGameScreen.lua:102
+       11.4ms total (  1.1 ms/s)  calls    1238  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+       10.7ms total (  1.1 ms/s)  calls     193  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        8.7ms total (  0.9 ms/s)  calls    1238  worst   0.3ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+  UI/render Lua by mod:
+     2004.8ms total (200.2 ms/s)  calls   31342  worst  20.3ms  KnoxInventoryBeta
+     1188.4ms total (118.7 ms/s)  calls   34638  worst  49.7ms  vanilla
+      555.9ms total ( 55.5 ms/s)  calls    2324  worst  48.6ms  ThisIsYourLife
+      221.2ms total ( 22.1 ms/s)  calls    4954  worst   0.5ms  ProjectALifeNPCs
+      147.9ms total ( 14.8 ms/s)  calls   19808  worst   0.2ms  SentinelTurrets
+      147.0ms total ( 14.7 ms/s)  calls    2476  worst   0.4ms  CyesPushDoors
+
+=== 20:40:06 | last 10s | frames 334 | avg logic 3.0ms | worst 43.0ms | stutters 1 | lua 49% of logic | gc 2389 ms | - | zombies ?
+  game-update Lua by mod:
+      430.4ms total ( 42.9 ms/s)  calls  333116  worst  10.4ms  vanilla
+       47.6ms total (  4.7 ms/s)  calls      86  worst   1.3ms  TIYLFullClothingUIFix
+        7.9ms total (  0.8 ms/s)  calls      86  worst   0.3ms  Lifestyle
+        5.4ms total (  0.5 ms/s)  calls     334  worst   0.2ms  ViewpointDriveByShooting
+        3.2ms total (  0.3 ms/s)  calls     334  worst   0.1ms  Lugli_FastLoading
+        1.5ms total (  0.2 ms/s)  calls     334  worst   0.0ms  errorMagnifier
+        0.2ms total (  0.0 ms/s)  calls      19  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      19  worst   0.0ms  ProjectALifeJimmy
+        0.0ms total (  0.0 ms/s)  calls      19  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      20  worst   0.0ms  TilterWreck
+        0.0ms total (  0.0 ms/s)  calls      19  worst   0.0ms  BetterLockpickingContinued
+        0.0ms total (  0.0 ms/s)  calls      19  worst   0.0ms  AdvancedLumberjack
+  game-update Lua by function:
+      136.5ms total ( 13.6 ms/s)  calls  254438  worst   1.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       82.5ms total (  8.2 ms/s)  calls    1978  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       77.2ms total (  7.7 ms/s)  calls    5558  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       68.1ms total (  6.8 ms/s)  calls   45580  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       47.6ms total (  4.7 ms/s)  calls      86  worst   1.3ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       24.2ms total (  2.4 ms/s)  calls   15996  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       20.7ms total (  2.1 ms/s)  calls       2  worst  10.4ms  vanilla | client/ISUI/ISComboBox.lua:134
+        7.9ms total (  0.8 ms/s)  calls      86  worst   0.3ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        5.4ms total (  0.5 ms/s)  calls     334  worst   0.2ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        3.8ms total (  0.4 ms/s)  calls      65  worst   0.2ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        3.2ms total (  0.3 ms/s)  calls     334  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        3.0ms total (  0.3 ms/s)  calls    3526  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+  UI/render Lua by mod:
+     6507.1ms total (649.1 ms/s)  calls   10134  worst  46.0ms  KnoxInventoryBeta
+     1478.7ms total (147.5 ms/s)  calls   16040  worst   8.5ms  vanilla
+       64.3ms total (  6.4 ms/s)  calls    1336  worst   0.8ms  ProjectALifeNPCs
+       47.7ms total (  4.8 ms/s)  calls    5344  worst   2.1ms  SentinelTurrets
+       44.1ms total (  4.4 ms/s)  calls     668  worst   3.2ms  CyesPushDoors
+       12.9ms total (  1.3 ms/s)  calls    2338  worst   0.2ms  Bridge
+
+=== 20:40:16 | last 10s | frames 350 | avg logic 9.8ms | worst 382.0ms | stutters 16 | lua 11% of logic | gc 999 ms | - | zombies ?
+  game-update Lua by mod:
+      307.0ms total ( 30.7 ms/s)  calls  310245  worst   0.8ms  vanilla
+       31.3ms total (  3.1 ms/s)  calls      80  worst   0.9ms  TIYLFullClothingUIFix
+        5.0ms total (  0.5 ms/s)  calls     171  worst   0.1ms  KnoxInventoryBeta
+        4.7ms total (  0.5 ms/s)  calls      80  worst   0.1ms  Lifestyle
+        3.3ms total (  0.3 ms/s)  calls     350  worst   0.1ms  ViewpointDriveByShooting
+        2.5ms total (  0.2 ms/s)  calls     279  worst   0.1ms  Bridge
+        2.1ms total (  0.2 ms/s)  calls     350  worst   0.0ms  Lugli_FastLoading
+        1.5ms total (  0.1 ms/s)  calls     279  worst   0.0ms  ProjectALifeJimmy
+        1.1ms total (  0.1 ms/s)  calls     350  worst   0.0ms  errorMagnifier
+        0.6ms total (  0.1 ms/s)  calls     279  worst   0.0ms  TacticalUtilityPack
+        0.6ms total (  0.1 ms/s)  calls     279  worst   0.0ms  BetterLockpickingContinued
+        0.5ms total (  0.1 ms/s)  calls     279  worst   0.0ms  AdvancedLumberjack
+  game-update Lua by function:
+       91.7ms total (  9.2 ms/s)  calls  237272  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       57.5ms total (  5.7 ms/s)  calls    5660  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       53.8ms total (  5.4 ms/s)  calls    1840  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       46.4ms total (  4.6 ms/s)  calls   42400  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       31.3ms total (  3.1 ms/s)  calls      80  worst   0.9ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       17.0ms total (  1.7 ms/s)  calls   14880  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       15.9ms total (  1.6 ms/s)  calls     200  worst   0.3ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        7.9ms total (  0.8 ms/s)  calls     279  worst   0.3ms  vanilla | client/ISUI/Maps/ISWorldMap.lua:1675
+        7.3ms total (  0.7 ms/s)  calls     200  worst   0.2ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        5.0ms total (  0.5 ms/s)  calls     170  worst   0.1ms  KnoxInventoryBeta | client/Knox/KnoxMenuSkin.lua:295
+        4.7ms total (  0.5 ms/s)  calls      80  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.3ms total (  0.3 ms/s)  calls     350  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+  UI/render Lua by mod:
+     4609.2ms total (460.2 ms/s)  calls   10500  worst  30.8ms  KnoxInventoryBeta
+     1143.1ms total (114.1 ms/s)  calls   22018  worst   6.7ms  vanilla
+       54.9ms total (  5.5 ms/s)  calls    1400  worst   1.0ms  ProjectALifeNPCs
+       33.6ms total (  3.4 ms/s)  calls    5600  worst   0.3ms  SentinelTurrets
+       33.3ms total (  3.3 ms/s)  calls     700  worst   0.6ms  CyesPushDoors
+       10.7ms total (  1.1 ms/s)  calls    2450  worst   0.1ms  Bridge
+
+=== 20:40:26 | last 10s | frames 524 | avg logic 1.3ms | worst 7.8ms | stutters 0 | lua 56% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      323.4ms total ( 32.3 ms/s)  calls  340617  worst   0.2ms  vanilla
+       36.1ms total (  3.6 ms/s)  calls      89  worst   1.5ms  TIYLFullClothingUIFix
+        5.7ms total (  0.6 ms/s)  calls      89  worst   0.2ms  Lifestyle
+        3.7ms total (  0.4 ms/s)  calls     524  worst   0.1ms  ViewpointDriveByShooting
+        3.1ms total (  0.3 ms/s)  calls     524  worst   0.1ms  Lugli_FastLoading
+        1.6ms total (  0.2 ms/s)  calls     524  worst   0.1ms  errorMagnifier
+        1.0ms total (  0.1 ms/s)  calls      29  worst   0.0ms  KnoxInventoryBeta
+        0.7ms total (  0.1 ms/s)  calls      88  worst   0.0ms  Bridge
+        0.5ms total (  0.0 ms/s)  calls      88  worst   0.0ms  ProjectALifeJimmy
+        0.2ms total (  0.0 ms/s)  calls      88  worst   0.0ms  TacticalUtilityPack
+        0.2ms total (  0.0 ms/s)  calls      88  worst   0.0ms  BetterLockpickingContinued
+        0.2ms total (  0.0 ms/s)  calls      88  worst   0.0ms  AdvancedLumberjack
+  game-update Lua by function:
+      101.8ms total ( 10.2 ms/s)  calls  263974  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       82.5ms total (  8.2 ms/s)  calls    7890  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       58.8ms total (  5.9 ms/s)  calls    2047  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       52.0ms total (  5.2 ms/s)  calls   47170  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       36.1ms total (  3.6 ms/s)  calls      89  worst   1.5ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.6ms total (  1.9 ms/s)  calls   16554  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        5.7ms total (  0.6 ms/s)  calls      89  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.7ms total (  0.4 ms/s)  calls     524  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        3.1ms total (  0.3 ms/s)  calls     524  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        2.2ms total (  0.2 ms/s)  calls      31  worst   0.2ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        2.0ms total (  0.2 ms/s)  calls      59  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        1.6ms total (  0.2 ms/s)  calls     524  worst   0.1ms  errorMagnifier | client/errorMagnifier_events.lua:10
+  UI/render Lua by mod:
+     6470.8ms total (645.8 ms/s)  calls   15720  worst  18.8ms  KnoxInventoryBeta
+     1705.7ms total (170.2 ms/s)  calls   33012  worst   5.9ms  vanilla
+       69.2ms total (  6.9 ms/s)  calls    2096  worst   0.5ms  ProjectALifeNPCs
+       43.3ms total (  4.3 ms/s)  calls    1048  worst   0.4ms  CyesPushDoors
+       43.1ms total (  4.3 ms/s)  calls    8384  worst   0.1ms  SentinelTurrets
+       14.6ms total (  1.5 ms/s)  calls    3668  worst   0.1ms  Bridge
+
+=== 20:40:36 | last 10s | frames 525 | avg logic 1.2ms | worst 5.6ms | stutters 0 | lua 55% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      312.0ms total ( 31.2 ms/s)  calls  334188  worst   0.3ms  vanilla
+       34.7ms total (  3.5 ms/s)  calls      88  worst   0.6ms  TIYLFullClothingUIFix
+        5.5ms total (  0.5 ms/s)  calls      88  worst   0.1ms  Lifestyle
+        3.6ms total (  0.4 ms/s)  calls     525  worst   0.1ms  ViewpointDriveByShooting
+        3.1ms total (  0.3 ms/s)  calls     525  worst   0.1ms  Lugli_FastLoading
+        1.6ms total (  0.2 ms/s)  calls     525  worst   0.0ms  errorMagnifier
+  game-update Lua by function:
+      100.3ms total ( 10.0 ms/s)  calls  261008  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       83.0ms total (  8.3 ms/s)  calls    7884  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       58.2ms total (  5.8 ms/s)  calls    2024  worst   0.3ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       50.3ms total (  5.0 ms/s)  calls   46640  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       34.7ms total (  3.5 ms/s)  calls      88  worst   0.6ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.4ms total (  1.8 ms/s)  calls   16368  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        5.5ms total (  0.5 ms/s)  calls      88  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.6ms total (  0.4 ms/s)  calls     525  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        3.1ms total (  0.3 ms/s)  calls     525  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        1.6ms total (  0.2 ms/s)  calls     525  worst   0.0ms  errorMagnifier | client/errorMagnifier_events.lua:10
+        1.0ms total (  0.1 ms/s)  calls      88  worst   0.2ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.7ms total (  0.1 ms/s)  calls      88  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+  UI/render Lua by mod:
+     6485.1ms total (648.3 ms/s)  calls   15750  worst  17.9ms  KnoxInventoryBeta
+     1704.5ms total (170.4 ms/s)  calls   33075  worst   6.8ms  vanilla
+       69.3ms total (  6.9 ms/s)  calls    2100  worst   0.4ms  ProjectALifeNPCs
+       43.9ms total (  4.4 ms/s)  calls    8400  worst   0.2ms  SentinelTurrets
+       43.5ms total (  4.4 ms/s)  calls    1050  worst   0.6ms  CyesPushDoors
+       14.8ms total (  1.5 ms/s)  calls    3675  worst   0.1ms  Bridge
+
+=== 20:40:46 | last 10s | frames 524 | avg logic 1.2ms | worst 5.8ms | stutters 0 | lua 56% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      310.8ms total ( 31.1 ms/s)  calls  334176  worst   0.4ms  vanilla
+       34.9ms total (  3.5 ms/s)  calls      88  worst   0.8ms  TIYLFullClothingUIFix
+        5.4ms total (  0.5 ms/s)  calls      88  worst   0.1ms  Lifestyle
+        3.4ms total (  0.3 ms/s)  calls     524  worst   0.0ms  ViewpointDriveByShooting
+        3.1ms total (  0.3 ms/s)  calls     524  worst   0.0ms  Lugli_FastLoading
+        1.6ms total (  0.2 ms/s)  calls     524  worst   0.0ms  errorMagnifier
+  game-update Lua by function:
+      100.3ms total ( 10.0 ms/s)  calls  261008  worst   0.4ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       82.8ms total (  8.3 ms/s)  calls    7872  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       57.0ms total (  5.7 ms/s)  calls    2024  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       50.8ms total (  5.1 ms/s)  calls   46640  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       34.9ms total (  3.5 ms/s)  calls      88  worst   0.8ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.2ms total (  1.8 ms/s)  calls   16368  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        5.4ms total (  0.5 ms/s)  calls      88  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.4ms total (  0.3 ms/s)  calls     524  worst   0.0ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        3.1ms total (  0.3 ms/s)  calls     524  worst   0.0ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        1.6ms total (  0.2 ms/s)  calls     524  worst   0.0ms  errorMagnifier | client/errorMagnifier_events.lua:10
+        0.9ms total (  0.1 ms/s)  calls      88  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.7ms total (  0.1 ms/s)  calls      88  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+  UI/render Lua by mod:
+     6489.5ms total (648.5 ms/s)  calls   15720  worst  15.1ms  KnoxInventoryBeta
+     1699.9ms total (169.9 ms/s)  calls   33012  worst   3.8ms  vanilla
+       69.9ms total (  7.0 ms/s)  calls    2096  worst   0.4ms  ProjectALifeNPCs
+       44.4ms total (  4.4 ms/s)  calls    1048  worst   0.3ms  CyesPushDoors
+       42.9ms total (  4.3 ms/s)  calls    8384  worst   0.1ms  SentinelTurrets
+       15.1ms total (  1.5 ms/s)  calls    3668  worst   0.1ms  Bridge
+
+=== 20:40:56 | last 10s | frames 521 | avg logic 1.3ms | worst 6.4ms | stutters 0 | lua 56% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      331.8ms total ( 33.2 ms/s)  calls  349056  worst   0.3ms  vanilla
+       34.2ms total (  3.4 ms/s)  calls      89  worst   0.8ms  TIYLFullClothingUIFix
+        5.4ms total (  0.5 ms/s)  calls      89  worst   0.2ms  Lifestyle
+        3.5ms total (  0.4 ms/s)  calls     521  worst   0.1ms  ViewpointDriveByShooting
+        3.2ms total (  0.3 ms/s)  calls     521  worst   0.0ms  Lugli_FastLoading
+        1.6ms total (  0.2 ms/s)  calls     521  worst   0.0ms  errorMagnifier
+        0.1ms total (  0.0 ms/s)  calls      12  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      12  worst   0.0ms  ProjectALifeJimmy
+        0.0ms total (  0.0 ms/s)  calls      12  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      12  worst   0.0ms  BetterLockpickingContinued
+        0.0ms total (  0.0 ms/s)  calls      12  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      12  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      101.7ms total ( 10.2 ms/s)  calls  264096  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       83.2ms total (  8.3 ms/s)  calls    7937  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       59.8ms total (  6.0 ms/s)  calls    2047  worst   0.3ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       50.9ms total (  5.1 ms/s)  calls   47170  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       34.2ms total (  3.4 ms/s)  calls      89  worst   0.8ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.4ms total (  1.8 ms/s)  calls   16554  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        5.4ms total (  0.5 ms/s)  calls      89  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.5ms total (  0.4 ms/s)  calls     521  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        3.4ms total (  0.3 ms/s)  calls      63  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        3.2ms total (  0.3 ms/s)  calls     521  worst   0.0ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        3.0ms total (  0.3 ms/s)  calls      89  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        2.8ms total (  0.3 ms/s)  calls    3547  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+  UI/render Lua by mod:
+     6442.3ms total (643.9 ms/s)  calls   15630  worst  19.4ms  KnoxInventoryBeta
+     1724.9ms total (172.4 ms/s)  calls   35373  worst   6.6ms  vanilla
+       69.2ms total (  6.9 ms/s)  calls    2084  worst   0.3ms  ProjectALifeNPCs
+       43.3ms total (  4.3 ms/s)  calls    8336  worst   0.2ms  SentinelTurrets
+       42.9ms total (  4.3 ms/s)  calls    1042  worst   0.2ms  CyesPushDoors
+       14.7ms total (  1.5 ms/s)  calls    3647  worst   0.1ms  Bridge
+
+=== 20:41:06 | last 10s | frames 544 | avg logic 1.3ms | worst 5.5ms | stutters 0 | lua 57% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      349.9ms total ( 35.0 ms/s)  calls  369975  worst   0.3ms  vanilla
+       34.2ms total (  3.4 ms/s)  calls      91  worst   0.7ms  TIYLFullClothingUIFix
+        4.8ms total (  0.5 ms/s)  calls      91  worst   0.1ms  Lifestyle
+        3.2ms total (  0.3 ms/s)  calls     544  worst   0.0ms  ViewpointDriveByShooting
+        3.0ms total (  0.3 ms/s)  calls     544  worst   0.1ms  Lugli_FastLoading
+        1.6ms total (  0.2 ms/s)  calls     544  worst   0.0ms  errorMagnifier
+        0.2ms total (  0.0 ms/s)  calls      30  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      30  worst   0.0ms  ProjectALifeJimmy
+        0.1ms total (  0.0 ms/s)  calls      30  worst   0.0ms  TacticalUtilityPack
+        0.1ms total (  0.0 ms/s)  calls      30  worst   0.0ms  BetterLockpickingContinued
+        0.1ms total (  0.0 ms/s)  calls      30  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      30  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      100.7ms total ( 10.1 ms/s)  calls  268670  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       82.7ms total (  8.3 ms/s)  calls    8200  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       57.8ms total (  5.8 ms/s)  calls    2093  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       51.2ms total (  5.1 ms/s)  calls   48230  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       34.2ms total (  3.4 ms/s)  calls      91  worst   0.7ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.6ms total (  1.9 ms/s)  calls   16926  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        9.7ms total (  1.0 ms/s)  calls     163  worst   0.3ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        8.2ms total (  0.8 ms/s)  calls   10573  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        5.7ms total (  0.6 ms/s)  calls     163  worst   0.2ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        4.8ms total (  0.5 ms/s)  calls      91  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.2ms total (  0.3 ms/s)  calls     544  worst   0.0ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        3.0ms total (  0.3 ms/s)  calls     544  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+  UI/render Lua by mod:
+     6514.2ms total (651.1 ms/s)  calls   16320  worst  12.5ms  KnoxInventoryBeta
+     1637.3ms total (163.7 ms/s)  calls   21032  worst   3.2ms  vanilla
+       67.5ms total (  6.7 ms/s)  calls    2176  worst   0.2ms  ProjectALifeNPCs
+       43.5ms total (  4.3 ms/s)  calls    1088  worst   0.2ms  CyesPushDoors
+       43.5ms total (  4.3 ms/s)  calls    8704  worst   0.1ms  SentinelTurrets
+       14.6ms total (  1.5 ms/s)  calls    3808  worst   0.1ms  Bridge
+
+=== 20:41:16 | last 10s | frames 541 | avg logic 1.2ms | worst 9.0ms | stutters 0 | lua 58% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      338.7ms total ( 33.8 ms/s)  calls  357059  worst   0.2ms  vanilla
+       35.6ms total (  3.6 ms/s)  calls      92  worst   0.7ms  TIYLFullClothingUIFix
+        5.2ms total (  0.5 ms/s)  calls      92  worst   0.1ms  Lifestyle
+        3.2ms total (  0.3 ms/s)  calls     541  worst   0.0ms  ViewpointDriveByShooting
+        2.9ms total (  0.3 ms/s)  calls     541  worst   0.0ms  Lugli_FastLoading
+        1.5ms total (  0.2 ms/s)  calls     541  worst   0.0ms  errorMagnifier
+        0.1ms total (  0.0 ms/s)  calls      47  worst   0.0ms  TilterWreck
+        0.1ms total (  0.0 ms/s)  calls      11  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      11  worst   0.0ms  ProjectALifeJimmy
+        0.0ms total (  0.0 ms/s)  calls      11  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      11  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      11  worst   0.0ms  BetterLockpickingContinued
+  game-update Lua by function:
+      104.0ms total ( 10.4 ms/s)  calls  271605  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       84.4ms total (  8.4 ms/s)  calls    8154  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       60.5ms total (  6.0 ms/s)  calls    2116  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       52.4ms total (  5.2 ms/s)  calls   48760  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       35.6ms total (  3.6 ms/s)  calls      92  worst   0.7ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       19.0ms total (  1.9 ms/s)  calls   17112  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        5.2ms total (  0.5 ms/s)  calls      92  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        4.2ms total (  0.4 ms/s)  calls      77  worst   0.2ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        3.2ms total (  0.3 ms/s)  calls     541  worst   0.0ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        2.9ms total (  0.3 ms/s)  calls     541  worst   0.0ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        2.7ms total (  0.3 ms/s)  calls    3520  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        2.5ms total (  0.2 ms/s)  calls      77  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+  UI/render Lua by mod:
+     6560.0ms total (655.4 ms/s)  calls   16230  worst  23.3ms  KnoxInventoryBeta
+     1636.2ms total (163.5 ms/s)  calls   19439  worst   5.8ms  vanilla
+       67.4ms total (  6.7 ms/s)  calls    2164  worst   0.2ms  ProjectALifeNPCs
+       43.7ms total (  4.4 ms/s)  calls    1082  worst   0.2ms  CyesPushDoors
+       43.5ms total (  4.3 ms/s)  calls    8656  worst   0.1ms  SentinelTurrets
+       14.3ms total (  1.4 ms/s)  calls    3787  worst   0.1ms  Bridge
+
+=== 20:41:26 | last 10s | frames 553 | avg logic 1.2ms | worst 9.2ms | stutters 0 | lua 58% of logic | gc 831 ms | - | zombies ?
+  game-update Lua by mod:
+      336.9ms total ( 33.7 ms/s)  calls  360230  worst   0.5ms  vanilla
+       35.2ms total (  3.5 ms/s)  calls      93  worst   0.9ms  TIYLFullClothingUIFix
+        5.3ms total (  0.5 ms/s)  calls      93  worst   0.1ms  Lifestyle
+        3.2ms total (  0.3 ms/s)  calls     553  worst   0.0ms  ViewpointDriveByShooting
+        2.8ms total (  0.3 ms/s)  calls     553  worst   0.0ms  Lugli_FastLoading
+        1.5ms total (  0.1 ms/s)  calls     553  worst   0.0ms  errorMagnifier
+        0.2ms total (  0.0 ms/s)  calls      76  worst   0.0ms  TilterWreck
+        0.1ms total (  0.0 ms/s)  calls       9  worst   0.0ms  Bridge
+        0.0ms total (  0.0 ms/s)  calls       9  worst   0.0ms  ProjectALifeJimmy
+        0.0ms total (  0.0 ms/s)  calls       9  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls       9  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls       9  worst   0.0ms  BetterLockpickingContinued
+  game-update Lua by function:
+      104.1ms total ( 10.4 ms/s)  calls  274570  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       85.4ms total (  8.5 ms/s)  calls    8310  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       61.0ms total (  6.1 ms/s)  calls    2139  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       52.7ms total (  5.3 ms/s)  calls   49290  worst   0.5ms  vanilla | client/ISUI/ISButton.lua:299
+       35.2ms total (  3.5 ms/s)  calls      93  worst   0.9ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.9ms total (  1.9 ms/s)  calls   17298  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        5.3ms total (  0.5 ms/s)  calls      93  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.2ms total (  0.3 ms/s)  calls     553  worst   0.0ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        2.8ms total (  0.3 ms/s)  calls      76  worst   0.2ms  vanilla | client/ISUI/ISScrollingListBox.lua:348
+        2.8ms total (  0.3 ms/s)  calls     553  worst   0.0ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        2.7ms total (  0.3 ms/s)  calls    3523  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        2.0ms total (  0.2 ms/s)  calls      40  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+  UI/render Lua by mod:
+     6544.4ms total (653.9 ms/s)  calls   16590  worst  28.5ms  KnoxInventoryBeta
+     1651.9ms total (165.1 ms/s)  calls   20195  worst   6.5ms  vanilla
+       67.1ms total (  6.7 ms/s)  calls    2212  worst   0.3ms  ProjectALifeNPCs
+       44.1ms total (  4.4 ms/s)  calls    1106  worst   0.2ms  CyesPushDoors
+       43.8ms total (  4.4 ms/s)  calls    8848  worst   0.1ms  SentinelTurrets
+       14.3ms total (  1.4 ms/s)  calls    3871  worst   0.1ms  Bridge
+
+=== 20:41:36 | last 10s | frames 557 | avg logic 1.2ms | worst 9.4ms | stutters 0 | lua 59% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      356.0ms total ( 35.5 ms/s)  calls  382127  worst   0.3ms  vanilla
+       34.5ms total (  3.4 ms/s)  calls      93  worst   0.7ms  TIYLFullClothingUIFix
+        5.0ms total (  0.5 ms/s)  calls      93  worst   0.2ms  Lifestyle
+        3.2ms total (  0.3 ms/s)  calls     557  worst   0.1ms  ViewpointDriveByShooting
+        2.8ms total (  0.3 ms/s)  calls     557  worst   0.0ms  Lugli_FastLoading
+        1.5ms total (  0.2 ms/s)  calls     557  worst   0.0ms  errorMagnifier
+        0.2ms total (  0.0 ms/s)  calls      31  worst   0.0ms  Bridge
+        0.2ms total (  0.0 ms/s)  calls      31  worst   0.0ms  ProjectALifeJimmy
+        0.1ms total (  0.0 ms/s)  calls      31  worst   0.0ms  TacticalUtilityPack
+        0.1ms total (  0.0 ms/s)  calls      31  worst   0.0ms  AdvancedLumberjack
+        0.1ms total (  0.0 ms/s)  calls      31  worst   0.0ms  BetterLockpickingContinued
+        0.1ms total (  0.0 ms/s)  calls      31  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      102.3ms total ( 10.2 ms/s)  calls  274853  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       83.9ms total (  8.4 ms/s)  calls    8428  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       58.7ms total (  5.9 ms/s)  calls    2139  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       51.9ms total (  5.2 ms/s)  calls   49290  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       34.5ms total (  3.4 ms/s)  calls      93  worst   0.7ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       19.1ms total (  1.9 ms/s)  calls   17298  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        9.5ms total (  0.9 ms/s)  calls   12347  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        8.0ms total (  0.8 ms/s)  calls     144  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        5.0ms total (  0.5 ms/s)  calls      93  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        4.5ms total (  0.5 ms/s)  calls     144  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        3.2ms total (  0.3 ms/s)  calls     557  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        2.8ms total (  0.3 ms/s)  calls     557  worst   0.0ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+  UI/render Lua by mod:
+     6489.2ms total (648.0 ms/s)  calls   16710  worst  14.0ms  KnoxInventoryBeta
+     1700.7ms total (169.8 ms/s)  calls   26803  worst   3.0ms  vanilla
+       66.7ms total (  6.7 ms/s)  calls    2228  worst   0.2ms  ProjectALifeNPCs
+       44.2ms total (  4.4 ms/s)  calls    1114  worst   0.4ms  CyesPushDoors
+       43.0ms total (  4.3 ms/s)  calls    8912  worst   0.1ms  SentinelTurrets
+       14.3ms total (  1.4 ms/s)  calls    3899  worst   0.1ms  Bridge
+
+=== 20:41:46 | last 10s | frames 552 | avg logic 1.2ms | worst 9.0ms | stutters 0 | lua 59% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      343.0ms total ( 34.3 ms/s)  calls  364265  worst   0.3ms  vanilla
+       34.0ms total (  3.4 ms/s)  calls      92  worst   0.6ms  TIYLFullClothingUIFix
+        5.0ms total (  0.5 ms/s)  calls      92  worst   0.1ms  Lifestyle
+        3.2ms total (  0.3 ms/s)  calls     552  worst   0.0ms  ViewpointDriveByShooting
+        2.7ms total (  0.3 ms/s)  calls     552  worst   0.0ms  Lugli_FastLoading
+        1.5ms total (  0.1 ms/s)  calls     552  worst   0.0ms  errorMagnifier
+        0.1ms total (  0.0 ms/s)  calls      13  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      36  worst   0.0ms  TilterWreck
+        0.1ms total (  0.0 ms/s)  calls      13  worst   0.0ms  ProjectALifeJimmy
+        0.0ms total (  0.0 ms/s)  calls      13  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      13  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      13  worst   0.0ms  BetterLockpickingContinued
+  game-update Lua by function:
+      102.4ms total ( 10.2 ms/s)  calls  272493  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       84.1ms total (  8.4 ms/s)  calls    8324  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       58.8ms total (  5.9 ms/s)  calls    2116  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       51.2ms total (  5.1 ms/s)  calls   48760  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       34.0ms total (  3.4 ms/s)  calls      92  worst   0.6ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.7ms total (  1.9 ms/s)  calls   17112  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        7.5ms total (  0.7 ms/s)  calls     107  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        5.0ms total (  0.5 ms/s)  calls      92  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        4.0ms total (  0.4 ms/s)  calls    5293  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        3.5ms total (  0.3 ms/s)  calls     107  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        3.2ms total (  0.3 ms/s)  calls     552  worst   0.0ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        2.8ms total (  0.3 ms/s)  calls      36  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:348
+  UI/render Lua by mod:
+     6421.4ms total (641.8 ms/s)  calls   16560  worst  12.5ms  KnoxInventoryBeta
+     1798.3ms total (179.7 ms/s)  calls   37320  worst   5.1ms  vanilla
+       66.2ms total (  6.6 ms/s)  calls    2208  worst   0.3ms  ProjectALifeNPCs
+       43.6ms total (  4.4 ms/s)  calls    1104  worst   0.2ms  CyesPushDoors
+       42.4ms total (  4.2 ms/s)  calls    8832  worst   0.2ms  SentinelTurrets
+       14.3ms total (  1.4 ms/s)  calls    3864  worst   0.1ms  Bridge
+
+=== 20:41:56 | last 10s | frames 553 | avg logic 1.2ms | worst 9.0ms | stutters 0 | lua 60% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      357.5ms total ( 35.7 ms/s)  calls  376560  worst   0.3ms  vanilla
+       35.0ms total (  3.5 ms/s)  calls      93  worst   0.7ms  TIYLFullClothingUIFix
+        4.8ms total (  0.5 ms/s)  calls      93  worst   0.1ms  Lifestyle
+        3.1ms total (  0.3 ms/s)  calls     553  worst   0.0ms  ViewpointDriveByShooting
+        2.9ms total (  0.3 ms/s)  calls     553  worst   0.1ms  Lugli_FastLoading
+        1.5ms total (  0.2 ms/s)  calls     553  worst   0.0ms  errorMagnifier
+        0.2ms total (  0.0 ms/s)  calls      21  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      21  worst   0.0ms  ProjectALifeJimmy
+        0.1ms total (  0.0 ms/s)  calls      29  worst   0.0ms  TilterWreck
+        0.0ms total (  0.0 ms/s)  calls      21  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      21  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      21  worst   0.0ms  BetterLockpickingContinued
+  game-update Lua by function:
+      102.7ms total ( 10.3 ms/s)  calls  275510  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       83.6ms total (  8.3 ms/s)  calls    8416  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       58.7ms total (  5.9 ms/s)  calls    2139  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       51.6ms total (  5.1 ms/s)  calls   49290  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       35.0ms total (  3.5 ms/s)  calls      93  worst   0.7ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       19.0ms total (  1.9 ms/s)  calls   17298  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       12.9ms total (  1.3 ms/s)  calls     148  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        6.7ms total (  0.7 ms/s)  calls    8838  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        4.8ms total (  0.5 ms/s)  calls      93  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        4.8ms total (  0.5 ms/s)  calls     148  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        3.1ms total (  0.3 ms/s)  calls     553  worst   0.0ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        3.0ms total (  0.3 ms/s)  calls      29  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:348
+  UI/render Lua by mod:
+     6427.8ms total (642.0 ms/s)  calls   16590  worst  15.1ms  KnoxInventoryBeta
+     1772.3ms total (177.0 ms/s)  calls   34803  worst   3.0ms  vanilla
+       66.4ms total (  6.6 ms/s)  calls    2212  worst   0.3ms  ProjectALifeNPCs
+       43.8ms total (  4.4 ms/s)  calls    1106  worst   0.3ms  CyesPushDoors
+       42.1ms total (  4.2 ms/s)  calls    8848  worst   0.1ms  SentinelTurrets
+       14.2ms total (  1.4 ms/s)  calls    3871  worst   0.1ms  Bridge
+
+=== 20:42:06 | last 10s | frames 552 | avg logic 1.2ms | worst 9.8ms | stutters 0 | lua 59% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      347.8ms total ( 34.8 ms/s)  calls  372469  worst   0.4ms  vanilla
+       33.8ms total (  3.4 ms/s)  calls      92  worst   0.5ms  TIYLFullClothingUIFix
+        4.7ms total (  0.5 ms/s)  calls      92  worst   0.1ms  Lifestyle
+        3.1ms total (  0.3 ms/s)  calls     552  worst   0.1ms  ViewpointDriveByShooting
+        2.8ms total (  0.3 ms/s)  calls     552  worst   0.1ms  Lugli_FastLoading
+        1.5ms total (  0.2 ms/s)  calls     552  worst   0.0ms  errorMagnifier
+        0.3ms total (  0.0 ms/s)  calls      26  worst   0.1ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      26  worst   0.0ms  ProjectALifeJimmy
+        0.1ms total (  0.0 ms/s)  calls      26  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      26  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      26  worst   0.0ms  BetterLockpickingContinued
+        0.0ms total (  0.0 ms/s)  calls      26  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      100.8ms total ( 10.1 ms/s)  calls  272644  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       83.0ms total (  8.3 ms/s)  calls    8402  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       57.4ms total (  5.7 ms/s)  calls    2116  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       50.4ms total (  5.0 ms/s)  calls   48760  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       33.8ms total (  3.4 ms/s)  calls      92  worst   0.5ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.5ms total (  1.9 ms/s)  calls   17112  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       11.2ms total (  1.1 ms/s)  calls     118  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        6.8ms total (  0.7 ms/s)  calls    8846  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        4.7ms total (  0.5 ms/s)  calls      92  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.7ms total (  0.4 ms/s)  calls     118  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        3.1ms total (  0.3 ms/s)  calls     552  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        2.8ms total (  0.3 ms/s)  calls     552  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+  UI/render Lua by mod:
+     6407.4ms total (640.3 ms/s)  calls   16560  worst  12.0ms  KnoxInventoryBeta
+     1789.8ms total (178.8 ms/s)  calls   38100  worst   3.4ms  vanilla
+       66.5ms total (  6.6 ms/s)  calls    2208  worst   0.3ms  ProjectALifeNPCs
+       44.6ms total (  4.5 ms/s)  calls    1104  worst   0.4ms  CyesPushDoors
+       44.1ms total (  4.4 ms/s)  calls    8832  worst   0.3ms  SentinelTurrets
+       14.2ms total (  1.4 ms/s)  calls    3864  worst   0.1ms  Bridge
+
+=== 20:42:16 | last 10s | frames 533 | avg logic 1.3ms | worst 9.5ms | stutters 0 | lua 59% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      355.7ms total ( 35.5 ms/s)  calls  382908  worst   0.4ms  vanilla
+       32.9ms total (  3.3 ms/s)  calls      90  worst   0.4ms  TIYLFullClothingUIFix
+        4.5ms total (  0.5 ms/s)  calls      90  worst   0.1ms  Lifestyle
+        3.1ms total (  0.3 ms/s)  calls     533  worst   0.0ms  ViewpointDriveByShooting
+        2.6ms total (  0.3 ms/s)  calls     533  worst   0.0ms  Lugli_FastLoading
+        1.4ms total (  0.1 ms/s)  calls     533  worst   0.0ms  errorMagnifier
+        0.2ms total (  0.0 ms/s)  calls      27  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      27  worst   0.0ms  ProjectALifeJimmy
+        0.1ms total (  0.0 ms/s)  calls      27  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      27  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      27  worst   0.0ms  BetterLockpickingContinued
+        0.0ms total (  0.0 ms/s)  calls      27  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      100.6ms total ( 10.0 ms/s)  calls  269880  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       81.3ms total (  8.1 ms/s)  calls    8167  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       57.1ms total (  5.7 ms/s)  calls    2070  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       49.7ms total (  5.0 ms/s)  calls   47700  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       32.9ms total (  3.3 ms/s)  calls      90  worst   0.4ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.1ms total (  1.8 ms/s)  calls   16740  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       10.6ms total (  1.1 ms/s)  calls     107  worst   0.2ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        8.1ms total (  0.8 ms/s)  calls     260  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        5.6ms total (  0.6 ms/s)  calls    7345  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        5.4ms total (  0.5 ms/s)  calls   10316  worst   0.0ms  vanilla | client/ISUI/ISLabel.lua:105
+        4.5ms total (  0.5 ms/s)  calls      90  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.6ms total (  0.4 ms/s)  calls    6217  worst   0.0ms  vanilla | client/ISUI/ISTickBox.lua:210
+  UI/render Lua by mod:
+     6212.8ms total (620.4 ms/s)  calls   16049  worst  12.4ms  KnoxInventoryBeta
+     2004.3ms total (200.1 ms/s)  calls   77906  worst   2.9ms  vanilla
+       64.0ms total (  6.4 ms/s)  calls    2132  worst   0.2ms  ProjectALifeNPCs
+       42.3ms total (  4.2 ms/s)  calls    8528  worst   0.1ms  SentinelTurrets
+       42.0ms total (  4.2 ms/s)  calls    1066  worst   0.2ms  CyesPushDoors
+       13.7ms total (  1.4 ms/s)  calls    3731  worst   0.1ms  Bridge
+
+=== 20:42:26 | last 10s | frames 562 | avg logic 1.2ms | worst 8.9ms | stutters 0 | lua 59% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      341.4ms total ( 34.1 ms/s)  calls  363636  worst   0.9ms  vanilla
+       34.7ms total (  3.5 ms/s)  calls      94  worst   0.5ms  TIYLFullClothingUIFix
+        5.1ms total (  0.5 ms/s)  calls      94  worst   0.2ms  Lifestyle
+        3.2ms total (  0.3 ms/s)  calls     562  worst   0.1ms  ViewpointDriveByShooting
+        2.7ms total (  0.3 ms/s)  calls     562  worst   0.0ms  Lugli_FastLoading
+        1.5ms total (  0.1 ms/s)  calls     562  worst   0.0ms  errorMagnifier
+        0.1ms total (  0.0 ms/s)  calls      13  worst   0.0ms  Bridge
+        0.1ms total (  0.0 ms/s)  calls      39  worst   0.0ms  TilterWreck
+        0.1ms total (  0.0 ms/s)  calls      13  worst   0.0ms  ProjectALifeJimmy
+        0.0ms total (  0.0 ms/s)  calls      13  worst   0.0ms  TacticalUtilityPack
+        0.0ms total (  0.0 ms/s)  calls      13  worst   0.0ms  AdvancedLumberjack
+        0.0ms total (  0.0 ms/s)  calls      13  worst   0.0ms  BetterLockpickingContinued
+  game-update Lua by function:
+      102.6ms total ( 10.3 ms/s)  calls  277986  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       84.3ms total (  8.4 ms/s)  calls    8450  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       58.4ms total (  5.8 ms/s)  calls    2162  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       52.1ms total (  5.2 ms/s)  calls   49820  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       34.7ms total (  3.5 ms/s)  calls      94  worst   0.5ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       18.7ms total (  1.9 ms/s)  calls   17484  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        7.8ms total (  0.8 ms/s)  calls      67  worst   0.2ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        5.3ms total (  0.5 ms/s)  calls      39  worst   0.2ms  vanilla | client/ISUI/ISScrollingListBox.lua:348
+        5.1ms total (  0.5 ms/s)  calls      94  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        3.3ms total (  0.3 ms/s)  calls     110  worst   0.0ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        3.2ms total (  0.3 ms/s)  calls     562  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+        2.7ms total (  0.3 ms/s)  calls     562  worst   0.0ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+  UI/render Lua by mod:
+     6476.2ms total (647.0 ms/s)  calls   16915  worst  13.1ms  KnoxInventoryBeta
+     1732.4ms total (173.1 ms/s)  calls   30899  worst   3.2ms  vanilla
+       66.4ms total (  6.6 ms/s)  calls    2248  worst   0.2ms  ProjectALifeNPCs
+       45.0ms total (  4.5 ms/s)  calls    1124  worst   0.2ms  CyesPushDoors
+       44.1ms total (  4.4 ms/s)  calls    8992  worst   0.1ms  SentinelTurrets
+       14.1ms total (  1.4 ms/s)  calls    3934  worst   0.0ms  Bridge
+
+=== 20:42:36 | last 10s | frames 1099 | avg logic 0.8ms | worst 27.2ms | stutters 0 | lua 58% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      437.1ms total ( 43.7 ms/s)  calls  384213  worst  22.2ms  vanilla
+       36.6ms total (  3.7 ms/s)  calls      95  worst   0.7ms  TIYLFullClothingUIFix
+        5.1ms total (  0.5 ms/s)  calls      95  worst   0.1ms  Lifestyle
+        4.5ms total (  0.4 ms/s)  calls    1099  worst   0.0ms  Lugli_FastLoading
+        4.0ms total (  0.4 ms/s)  calls    1099  worst   0.0ms  ViewpointDriveByShooting
+        2.4ms total (  0.2 ms/s)  calls    1099  worst   0.0ms  errorMagnifier
+        1.2ms total (  0.1 ms/s)  calls       1  worst   1.2ms  ThisIsYourLife
+        0.4ms total (  0.0 ms/s)  calls      77  worst   0.0ms  Bridge
+        0.3ms total (  0.0 ms/s)  calls      77  worst   0.0ms  ProjectALifeJimmy
+        0.1ms total (  0.0 ms/s)  calls      77  worst   0.0ms  TacticalUtilityPack
+        0.1ms total (  0.0 ms/s)  calls      77  worst   0.0ms  AdvancedLumberjack
+        0.1ms total (  0.0 ms/s)  calls      77  worst   0.0ms  BetterLockpickingContinued
+  game-update Lua by function:
+      147.9ms total ( 14.8 ms/s)  calls   14985  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+      106.6ms total ( 10.7 ms/s)  calls  280958  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       60.2ms total (  6.0 ms/s)  calls    2185  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       53.3ms total (  5.3 ms/s)  calls   50446  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       36.6ms total (  3.7 ms/s)  calls      95  worst   0.7ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       22.2ms total (  2.2 ms/s)  calls       1  worst  22.2ms  vanilla | client/ISUI/ISButton.lua:34
+       19.5ms total (  2.0 ms/s)  calls   17670  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        6.6ms total (  0.7 ms/s)  calls      68  worst   0.1ms  vanilla | client/ISUI/ISScrollingListBox.lua:117
+        5.4ms total (  0.5 ms/s)  calls    7068  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:1533
+        5.1ms total (  0.5 ms/s)  calls      95  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        4.5ms total (  0.4 ms/s)  calls    1099  worst   0.0ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        4.0ms total (  0.4 ms/s)  calls    1099  worst   0.0ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+  UI/render Lua by mod:
+     5857.2ms total (585.7 ms/s)  calls   28906  worst  23.3ms  KnoxInventoryBeta
+     1488.3ms total (148.8 ms/s)  calls   28819  worst   6.2ms  vanilla
+      107.4ms total ( 10.7 ms/s)  calls    4396  worst   0.4ms  ProjectALifeNPCs
+       81.7ms total (  8.2 ms/s)  calls    2198  worst   0.2ms  CyesPushDoors
+       78.6ms total (  7.9 ms/s)  calls   17584  worst   0.1ms  SentinelTurrets
+       52.7ms total (  5.3 ms/s)  calls    1392  worst   0.4ms  ThisIsYourLife
+
+=== 20:42:46 | last 10s | frames 1505 | avg logic 1.0ms | worst 199.9ms | stutters 3 | lua 68% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      947.4ms total ( 94.7 ms/s)  calls  398211  worst 199.5ms  vanilla
+       45.2ms total (  4.5 ms/s)  calls      96  worst   6.2ms  TIYLFullClothingUIFix
+        6.3ms total (  0.6 ms/s)  calls    1505  worst   0.1ms  Lugli_FastLoading
+        5.0ms total (  0.5 ms/s)  calls      96  worst   0.1ms  Lifestyle
+        4.7ms total (  0.5 ms/s)  calls    1505  worst   0.1ms  ViewpointDriveByShooting
+        3.4ms total (  0.3 ms/s)  calls    1505  worst   0.0ms  errorMagnifier
+        1.0ms total (  0.1 ms/s)  calls     179  worst   0.0ms  Bridge
+        0.6ms total (  0.1 ms/s)  calls     179  worst   0.0ms  ProjectALifeJimmy
+        0.3ms total (  0.0 ms/s)  calls     179  worst   0.0ms  TacticalUtilityPack
+        0.3ms total (  0.0 ms/s)  calls     179  worst   0.0ms  AdvancedLumberjack
+        0.3ms total (  0.0 ms/s)  calls     179  worst   0.0ms  BetterLockpickingContinued
+        0.2ms total (  0.0 ms/s)  calls     179  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      274.8ms total ( 27.5 ms/s)  calls   27844  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+      253.9ms total ( 25.4 ms/s)  calls       2  worst 199.5ms  vanilla | client/ISUI/ISComboBox.lua:134
+      107.4ms total ( 10.7 ms/s)  calls  284150  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       79.0ms total (  7.9 ms/s)  calls    1703  worst   0.6ms  vanilla | client/OptionScreens/CharacterCreationMain.lua:1138
+       65.7ms total (  6.6 ms/s)  calls       2  worst  51.6ms  vanilla | client/ISUI/ISButton.lua:34
+       61.0ms total (  6.1 ms/s)  calls    2208  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       54.4ms total (  5.4 ms/s)  calls   51270  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       45.2ms total (  4.5 ms/s)  calls      96  worst   6.2ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       19.8ms total (  2.0 ms/s)  calls   17856  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        6.3ms total (  0.6 ms/s)  calls    1505  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        5.0ms total (  0.5 ms/s)  calls      96  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        4.7ms total (  0.5 ms/s)  calls    1505  worst   0.1ms  ViewpointDriveByShooting | client/DriveByOptions.lua:221
+  UI/render Lua by mod:
+     4181.5ms total (418.0 ms/s)  calls  144173  worst  15.4ms  vanilla
+     1169.2ms total (116.9 ms/s)  calls   48685  worst   0.9ms  KnoxInventoryBeta
+      899.4ms total ( 89.9 ms/s)  calls    1911  worst   3.2ms  TIYLFullClothingUIFix
+      238.9ms total ( 23.9 ms/s)  calls    2144  worst   1.6ms  ThisIsYourLife
+      149.5ms total ( 14.9 ms/s)  calls    6020  worst   0.4ms  ProjectALifeNPCs
+      115.0ms total ( 11.5 ms/s)  calls    3010  worst   0.3ms  CyesPushDoors
+
+=== 20:42:56 | last 10s | frames 2057 | avg logic 0.7ms | worst 38.9ms | stutters 0 | lua 57% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+      746.0ms total ( 74.6 ms/s)  calls  436075  worst  36.8ms  vanilla
+       35.0ms total (  3.5 ms/s)  calls      98  worst   0.6ms  TIYLFullClothingUIFix
+       16.8ms total (  1.7 ms/s)  calls    8406  worst   0.1ms  Bridge
+        8.0ms total (  0.8 ms/s)  calls    2057  worst   0.1ms  Lugli_FastLoading
+        5.4ms total (  0.5 ms/s)  calls    2057  worst   0.0ms  ViewpointDriveByShooting
+        4.7ms total (  0.5 ms/s)  calls      98  worst   0.1ms  Lifestyle
+        4.4ms total (  0.4 ms/s)  calls    2057  worst   0.1ms  errorMagnifier
+        2.1ms total (  0.2 ms/s)  calls     574  worst   0.0ms  ProjectALifeJimmy
+        1.0ms total (  0.1 ms/s)  calls     574  worst   0.0ms  TacticalUtilityPack
+        0.9ms total (  0.1 ms/s)  calls     574  worst   0.1ms  BetterLockpickingContinued
+        0.9ms total (  0.1 ms/s)  calls     574  worst   0.0ms  AdvancedLumberjack
+        0.7ms total (  0.1 ms/s)  calls     574  worst   0.0ms  ALifeSurvivorStudio
+  game-update Lua by function:
+      341.3ms total ( 34.1 ms/s)  calls   34580  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:564
+      110.9ms total ( 11.1 ms/s)  calls  292547  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       62.1ms total (  6.2 ms/s)  calls    2254  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       56.6ms total (  5.7 ms/s)  calls   53154  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       53.6ms total (  5.4 ms/s)  calls    1638  worst   0.2ms  vanilla | client/OptionScreens/CharacterCreationMain.lua:1138
+       36.8ms total (  3.7 ms/s)  calls       1  worst  36.8ms  vanilla | client/ISUI/ISButton.lua:34
+       35.0ms total (  3.5 ms/s)  calls      98  worst   0.6ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       20.1ms total (  2.0 ms/s)  calls   18228  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       12.1ms total (  1.2 ms/s)  calls     464  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        8.3ms total (  0.8 ms/s)  calls       1  worst   8.3ms  vanilla | client/ISUI/ISComboBox.lua:134
+        8.0ms total (  0.8 ms/s)  calls    2057  worst   0.1ms  Lugli_FastLoading | client/FastLoading_MenuGate.lua:13
+        7.4ms total (  0.7 ms/s)  calls    6753  worst   0.0ms  vanilla | client/ISUI/ISButton.lua:23
+  UI/render Lua by mod:
+     3400.4ms total (340.0 ms/s)  calls  300023  worst   0.3ms  vanilla
+     1523.2ms total (152.3 ms/s)  calls   74359  worst   1.6ms  KnoxInventoryBeta
+      923.1ms total ( 92.3 ms/s)  calls    2007  worst   1.9ms  TIYLFullClothingUIFix
+      301.7ms total ( 30.2 ms/s)  calls   21339  worst   2.5ms  Bridge
+      195.9ms total ( 19.6 ms/s)  calls    8228  worst   0.4ms  ProjectALifeNPCs
+      156.3ms total ( 15.6 ms/s)  calls    4114  worst   0.3ms  CyesPushDoors
+
+=== 20:43:08 | last 12s | frames 1742 | avg logic 3.4ms | worst 4606.6ms | stutters 2 | lua 36% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+     1143.9ms total ( 95.1 ms/s)  calls  313698  worst 576.8ms  vanilla
+      509.7ms total ( 42.4 ms/s)  calls     266  worst 133.7ms  ProjectALifeNPCs
+       43.0ms total (  3.6 ms/s)  calls      51  worst  19.2ms  ProjectRPGExpanded
+       40.4ms total (  3.4 ms/s)  calls      35  worst  14.6ms  ALifeAICommander
+       39.8ms total (  3.3 ms/s)  calls      23  worst  13.5ms  ALifeCleaner
+       33.0ms total (  2.7 ms/s)  calls      36  worst  15.4ms  Talis New Music
+       27.4ms total (  2.3 ms/s)  calls      72  worst   1.9ms  TIYLFullClothingUIFix
+       21.4ms total (  1.8 ms/s)  calls     728  worst   8.0ms  SentinelTurrets
+       18.9ms total (  1.6 ms/s)  calls       3  worst  18.1ms  Frockin Splendor! Vol.6
+       15.6ms total (  1.3 ms/s)  calls    7252  worst   0.1ms  Bridge
+       13.6ms total (  1.1 ms/s)  calls      13  worst  13.0ms  PhunInteriors
+       12.2ms total (  1.0 ms/s)  calls       2  worst  12.2ms  A-Qo-Life
+  game-update Lua by function:
+      576.8ms total ( 48.0 ms/s)  calls       1  worst 576.8ms  vanilla | server/WorldGen/attachments/Priorities.lua:1
+      218.0ms total ( 18.1 ms/s)  calls   22193  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+      133.7ms total ( 11.1 ms/s)  calls       1  worst 133.7ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeRuntime.lua:1
+       80.9ms total (  6.7 ms/s)  calls  213923  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       44.8ms total (  3.7 ms/s)  calls    1633  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       42.9ms total (  3.6 ms/s)  calls       1  worst  42.9ms  ProjectALifeNPCs | server/ProjectALife/Admin/ALifeDebugService.lua:1
+       41.6ms total (  3.5 ms/s)  calls   39237  worst   0.2ms  vanilla | client/ISUI/ISButton.lua:299
+       40.8ms total (  3.4 ms/s)  calls       1  worst  40.8ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeLifecycle.lua:1
+       37.9ms total (  3.1 ms/s)  calls       1  worst  37.9ms  ProjectALifeNPCs | server/ProjectALife/Behaviours/ALifeModuleActivity.lua:1
+       31.9ms total (  2.7 ms/s)  calls       1  worst  31.9ms  ProjectALifeNPCs | server/ProjectALife/Combat/ALifeCombat.lua:1
+       27.2ms total (  2.3 ms/s)  calls      71  worst   1.9ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       23.7ms total (  2.0 ms/s)  calls       1  worst  23.7ms  vanilla | server/Animal/ISPickDungCursor.lua:1
+  UI/render Lua by mod:
+     2755.6ms total (229.1 ms/s)  calls  222848  worst   0.3ms  vanilla
+     1225.7ms total (101.9 ms/s)  calls   62676  worst   1.0ms  KnoxInventoryBeta
+      354.3ms total ( 29.5 ms/s)  calls   20892  worst   0.3ms  Bridge
+      155.5ms total ( 12.9 ms/s)  calls    6964  worst   0.3ms  ProjectALifeNPCs
+      130.5ms total ( 10.9 ms/s)  calls    3482  worst   0.3ms  CyesPushDoors
+      121.5ms total ( 10.1 ms/s)  calls   27856  worst   0.1ms  SentinelTurrets
+
+=== 20:43:18 | last 10s | frames 2014 | avg logic 0.3ms | worst 49.6ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:43:28 | last 10s | frames 4854 | avg logic 0.0ms | worst 1.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:43:38 | last 10s | frames 864 | avg logic 0.1ms | worst 1.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:43:48 | last 10s | frames 8031 | avg logic 0.0ms | worst 0.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:43:58 | last 10s | frames 7495 | avg logic 0.0ms | worst 0.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:44:08 | last 10s | frames 5272 | avg logic 0.1ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:44:18 | last 10s | frames 8072 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 1 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:44:28 | last 10s | frames 8147 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:44:38 | last 10s | frames 7539 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:44:48 | last 10s | frames 8083 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:44:58 | last 10s | frames 8041 | avg logic 0.0ms | worst 1.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 20:45:08 | last 10s | frames 3229 | avg logic 0.1ms | worst 26.0ms | stutters 0 | lua 15% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+       43.5ms total (  4.3 ms/s)  calls   44400  worst   0.4ms  vanilla
+        7.8ms total (  0.8 ms/s)  calls      12  worst   1.0ms  TIYLFullClothingUIFix
+        2.8ms total (  0.3 ms/s)  calls      12  worst   0.7ms  Lifestyle
+  game-update Lua by function:
+       16.7ms total (  1.6 ms/s)  calls   35316  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       11.4ms total (  1.1 ms/s)  calls     276  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+        8.3ms total (  0.8 ms/s)  calls    6324  worst   0.0ms  vanilla | client/ISUI/ISButton.lua:299
+        7.8ms total (  0.8 ms/s)  calls      12  worst   1.0ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+        3.5ms total (  0.3 ms/s)  calls    2232  worst   0.4ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        3.4ms total (  0.3 ms/s)  calls     216  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        2.8ms total (  0.3 ms/s)  calls      12  worst   0.7ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.1ms total (  0.0 ms/s)  calls      12  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.1ms total (  0.0 ms/s)  calls      12  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.0ms total (  0.0 ms/s)  calls      12  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        3.6ms total (  0.4 ms/s)  calls      11  worst   3.4ms  Viewpoint
+
+=== 20:45:18 | last 10s | frames 54 | avg logic 6.1ms | worst 13.5ms | stutters 0 | lua 64% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      174.8ms total ( 17.4 ms/s)  calls  199800  worst   0.8ms  vanilla
+       29.1ms total (  2.9 ms/s)  calls      54  worst   1.0ms  TIYLFullClothingUIFix
+        6.0ms total (  0.6 ms/s)  calls      54  worst   0.2ms  Lifestyle
+  game-update Lua by function:
+       68.7ms total (  6.8 ms/s)  calls  158922  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       44.6ms total (  4.4 ms/s)  calls    1242  worst   0.8ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       34.6ms total (  3.4 ms/s)  calls   28458  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       29.1ms total (  2.9 ms/s)  calls      54  worst   1.0ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       12.9ms total (  1.3 ms/s)  calls   10044  worst   0.2ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       12.9ms total (  1.3 ms/s)  calls     972  worst   0.4ms  vanilla | client/ISUI/ISUIElement.lua:564
+        6.0ms total (  0.6 ms/s)  calls      54  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.6ms total (  0.1 ms/s)  calls      54  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.5ms total (  0.0 ms/s)  calls      54  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      54  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.4ms total (  0.1 ms/s)  calls      54  worst   0.1ms  Viewpoint
+
+=== 20:45:29 | last 10s | frames 43 | avg logic 6.6ms | worst 11.9ms | stutters 0 | lua 70% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      165.6ms total ( 16.3 ms/s)  calls  155406  worst   0.5ms  vanilla
+       26.7ms total (  2.6 ms/s)  calls      42  worst   1.5ms  TIYLFullClothingUIFix
+        5.5ms total (  0.5 ms/s)  calls      42  worst   0.3ms  Lifestyle
+  game-update Lua by function:
+       66.7ms total (  6.6 ms/s)  calls  123606  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       41.8ms total (  4.1 ms/s)  calls     966  worst   0.5ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       32.6ms total (  3.2 ms/s)  calls   22134  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       26.7ms total (  2.6 ms/s)  calls      42  worst   1.5ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       11.5ms total (  1.1 ms/s)  calls    7812  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       11.4ms total (  1.1 ms/s)  calls     756  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        5.5ms total (  0.5 ms/s)  calls      42  worst   0.3ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.6ms total (  0.1 ms/s)  calls      42  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.4ms total (  0.0 ms/s)  calls      42  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.3ms total (  0.0 ms/s)  calls       3  worst   0.1ms  vanilla | client/OptionScreens/MainScreen.lua:895
+        0.2ms total (  0.0 ms/s)  calls       3  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:23
+        0.1ms total (  0.0 ms/s)  calls      42  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.2ms total (  0.1 ms/s)  calls      42  worst   0.1ms  Viewpoint
+
+=== 20:45:39 | last 10s | frames 67 | avg logic 4.6ms | worst 11.0ms | stutters 0 | lua 68% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      175.3ms total ( 17.5 ms/s)  calls  151700  worst   0.2ms  vanilla
+       26.1ms total (  2.6 ms/s)  calls      41  worst   1.0ms  TIYLFullClothingUIFix
+        5.4ms total (  0.5 ms/s)  calls      41  worst   0.2ms  Lifestyle
+  game-update Lua by function:
+       73.2ms total (  7.3 ms/s)  calls  120663  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       42.3ms total (  4.2 ms/s)  calls     943  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       34.3ms total (  3.4 ms/s)  calls   21607  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       26.1ms total (  2.6 ms/s)  calls      41  worst   1.0ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       12.4ms total (  1.2 ms/s)  calls    7626  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       12.0ms total (  1.2 ms/s)  calls     738  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        5.4ms total (  0.5 ms/s)  calls      41  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.5ms total (  0.1 ms/s)  calls      41  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.4ms total (  0.0 ms/s)  calls      41  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      41  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.2ms total (  0.1 ms/s)  calls      41  worst   0.1ms  Viewpoint
+
+=== 20:45:49 | last 10s | frames 806 | avg logic 1.3ms | worst 7.9ms | stutters 0 | lua 30% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      262.8ms total ( 26.3 ms/s)  calls  340400  worst   0.3ms  vanilla
+       39.6ms total (  4.0 ms/s)  calls      92  worst   0.8ms  TIYLFullClothingUIFix
+        8.8ms total (  0.9 ms/s)  calls      92  worst   0.3ms  Lifestyle
+  game-update Lua by function:
+      106.7ms total ( 10.7 ms/s)  calls  270756  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       63.6ms total (  6.4 ms/s)  calls    2116  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       53.3ms total (  5.3 ms/s)  calls   48484  worst   0.3ms  vanilla | client/ISUI/ISButton.lua:299
+       39.6ms total (  4.0 ms/s)  calls      92  worst   0.8ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       19.6ms total (  2.0 ms/s)  calls   17112  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       17.7ms total (  1.8 ms/s)  calls    1656  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        8.8ms total (  0.9 ms/s)  calls      92  worst   0.3ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        1.0ms total (  0.1 ms/s)  calls      92  worst   0.1ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.7ms total (  0.1 ms/s)  calls      92  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      92  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.3ms total (  0.1 ms/s)  calls      92  worst   0.0ms  Viewpoint
+
+=== 20:45:59 | last 10s | frames 886 | avg logic 1.3ms | worst 10.4ms | stutters 0 | lua 28% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      282.0ms total ( 28.2 ms/s)  calls  347800  worst   0.2ms  vanilla
+       42.4ms total (  4.2 ms/s)  calls      94  worst   1.0ms  TIYLFullClothingUIFix
+        9.5ms total (  1.0 ms/s)  calls      94  worst   0.4ms  Lifestyle
+  game-update Lua by function:
+      114.8ms total ( 11.5 ms/s)  calls  276642  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       68.3ms total (  6.8 ms/s)  calls    2162  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       57.0ms total (  5.7 ms/s)  calls   49538  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       42.4ms total (  4.2 ms/s)  calls      94  worst   1.0ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       20.8ms total (  2.1 ms/s)  calls   17484  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       19.2ms total (  1.9 ms/s)  calls    1692  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+        9.5ms total (  1.0 ms/s)  calls      94  worst   0.4ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.9ms total (  0.1 ms/s)  calls      94  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.8ms total (  0.1 ms/s)  calls      94  worst   0.1ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      94  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.5ms total (  0.1 ms/s)  calls      93  worst   0.0ms  Viewpoint
+
+=== 20:46:09 | last 10s | frames 921 | avg logic 1.2ms | worst 7.0ms | stutters 0 | lua 28% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      260.4ms total ( 26.0 ms/s)  calls  344100  worst   0.2ms  vanilla
+       39.4ms total (  3.9 ms/s)  calls      93  worst   0.6ms  TIYLFullClothingUIFix
+        8.5ms total (  0.8 ms/s)  calls      93  worst   0.2ms  Lifestyle
+  game-update Lua by function:
+      106.9ms total ( 10.7 ms/s)  calls  273699  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       62.1ms total (  6.2 ms/s)  calls    2139  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       52.6ms total (  5.3 ms/s)  calls   49011  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       39.4ms total (  3.9 ms/s)  calls      93  worst   0.6ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       19.5ms total (  2.0 ms/s)  calls   17298  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       17.4ms total (  1.7 ms/s)  calls    1674  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        8.5ms total (  0.8 ms/s)  calls      93  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.9ms total (  0.1 ms/s)  calls      93  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.7ms total (  0.1 ms/s)  calls      93  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      93  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.4ms total (  0.1 ms/s)  calls      94  worst   0.1ms  Viewpoint
+
+=== 20:46:19 | last 10s | frames 890 | avg logic 1.3ms | worst 7.9ms | stutters 0 | lua 28% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      269.0ms total ( 26.9 ms/s)  calls  347800  worst   0.2ms  vanilla
+       40.8ms total (  4.1 ms/s)  calls      94  worst   0.7ms  TIYLFullClothingUIFix
+        8.7ms total (  0.9 ms/s)  calls      94  worst   0.2ms  Lifestyle
+  game-update Lua by function:
+      109.8ms total ( 11.0 ms/s)  calls  276642  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       64.8ms total (  6.5 ms/s)  calls    2162  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       53.9ms total (  5.4 ms/s)  calls   49538  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       40.8ms total (  4.1 ms/s)  calls      94  worst   0.7ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       20.5ms total (  2.1 ms/s)  calls   17484  worst   0.2ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       18.1ms total (  1.8 ms/s)  calls    1692  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        8.7ms total (  0.9 ms/s)  calls      94  worst   0.2ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.9ms total (  0.1 ms/s)  calls      94  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.7ms total (  0.1 ms/s)  calls      94  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      94  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.8ms total (  0.2 ms/s)  calls      93  worst   0.0ms  Viewpoint
+
+=== 20:46:29 | last 10s | frames 914 | avg logic 1.2ms | worst 5.9ms | stutters 0 | lua 28% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      262.1ms total ( 26.2 ms/s)  calls  347800  worst   0.1ms  vanilla
+       39.7ms total (  4.0 ms/s)  calls      94  worst   0.6ms  TIYLFullClothingUIFix
+        8.4ms total (  0.8 ms/s)  calls      94  worst   0.1ms  Lifestyle
+  game-update Lua by function:
+      108.0ms total ( 10.8 ms/s)  calls  276642  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       62.3ms total (  6.2 ms/s)  calls    2162  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       53.1ms total (  5.3 ms/s)  calls   49538  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       39.7ms total (  4.0 ms/s)  calls      94  worst   0.6ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       19.6ms total (  2.0 ms/s)  calls   17484  worst   0.0ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       17.3ms total (  1.7 ms/s)  calls    1692  worst   0.0ms  vanilla | client/ISUI/ISUIElement.lua:564
+        8.4ms total (  0.8 ms/s)  calls      94  worst   0.1ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        0.9ms total (  0.1 ms/s)  calls      94  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.8ms total (  0.1 ms/s)  calls      94  worst   0.1ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      94  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.3ms total (  0.1 ms/s)  calls      94  worst   0.0ms  Viewpoint
+
+=== 20:46:39 | last 10s | frames 890 | avg logic 1.3ms | worst 9.8ms | stutters 0 | lua 29% of logic | gc 0 ms | 7208,8288 | zombies 0
+  game-update Lua by mod:
+      278.9ms total ( 27.9 ms/s)  calls  347800  worst   0.2ms  vanilla
+       42.6ms total (  4.3 ms/s)  calls      94  worst   1.2ms  TIYLFullClothingUIFix
+        8.9ms total (  0.9 ms/s)  calls      94  worst   0.3ms  Lifestyle
+  game-update Lua by function:
+      114.1ms total ( 11.4 ms/s)  calls  276642  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       67.2ms total (  6.7 ms/s)  calls    2162  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       55.9ms total (  5.6 ms/s)  calls   49538  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       42.6ms total (  4.3 ms/s)  calls      94  worst   1.2ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       20.9ms total (  2.1 ms/s)  calls   17484  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       18.8ms total (  1.9 ms/s)  calls    1692  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+        8.9ms total (  0.9 ms/s)  calls      94  worst   0.3ms  Lifestyle | client/OptionScreens/MainScreenHook.lua:429
+        1.0ms total (  0.1 ms/s)  calls      94  worst   0.0ms  vanilla | client/OptionScreens/CharacterCreationProfession.lua:720
+        0.8ms total (  0.1 ms/s)  calls      94  worst   0.0ms  vanilla | client/OptionScreens/NewGameScreen.lua:319
+        0.1ms total (  0.0 ms/s)  calls      94  worst   0.0ms  vanilla | client/ISUI/ISMPButton.lua:255
+  UI/render Lua by mod:
+        1.4ms total (  0.1 ms/s)  calls      94  worst   0.0ms  Viewpoint
+
+=== 20:47:19 | last 41s | frames 155 | avg logic 253.2ms | worst 39062.4ms | stutters 1 | lua 79% of logic | gc 3938 ms | 7208,8288 | zombies 120
+  game-update Lua by mod:
+     7697.3ms total (188.8 ms/s)  calls   90177  worst 4851.7ms  ProjectALifeNPCs
+     3352.1ms total ( 82.2 ms/s)  calls  736683  worst  26.4ms  Bunker
+     2387.3ms total ( 58.6 ms/s)  calls    1225  worst 2380.3ms  BurdSurvivalJournals
+     2185.5ms total ( 53.6 ms/s)  calls    1676  worst 1798.2ms  ProjectRPGExpanded
+     1632.5ms total ( 40.0 ms/s)  calls  147343  worst  42.1ms  WaterRestoration
+     1618.7ms total ( 39.7 ms/s)  calls  353978  worst  14.0ms  TrueSewers
+     1432.4ms total ( 35.1 ms/s)  calls   90806  worst  59.3ms  EscapeFromZomboidFirearms
+      908.7ms total ( 22.3 ms/s)  calls  176819  worst  47.5ms  CamRecorder
+      794.0ms total ( 19.5 ms/s)  calls   67858  worst 325.4ms  vanilla
+      792.6ms total ( 19.4 ms/s)  calls   29953  worst 710.4ms  AliveJeemDynamicWorld
+      729.2ms total ( 17.9 ms/s)  calls  150365  worst   0.5ms  SentinelTurrets
+      494.5ms total ( 12.1 ms/s)  calls   88406  worst   0.6ms  GlassGreenhouse
+  game-update Lua by function:
+     4851.7ms total (119.0 ms/s)  calls       1  worst 4851.7ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:28
+     2380.3ms total ( 58.4 ms/s)  calls       1  worst 2380.3ms  BurdSurvivalJournals | shared/BurdJournals_Shared.lua:26115
+     1798.2ms total ( 44.1 ms/s)  calls       1  worst 1798.2ms  ProjectRPGExpanded | server/PRPGE_BankServer.lua:695
+     1555.3ms total ( 38.1 ms/s)  calls   29468  worst  16.5ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+     1231.1ms total ( 30.2 ms/s)  calls   29467  worst   1.0ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+      912.4ms total ( 22.4 ms/s)  calls   29467  worst   0.6ms  Bunker | server/BunkerCCR/Plumbing.lua:140
+      743.7ms total ( 18.2 ms/s)  calls     827  worst  59.3ms  EscapeFromZomboidFirearms | server/TW_LootFill.lua:790
+      710.4ms total ( 17.4 ms/s)  calls       1  worst 710.4ms  AliveJeemDynamicWorld | server/ADW/Runtime.lua:278
+      645.8ms total ( 15.8 ms/s)  calls   88401  worst   0.3ms  Bunker | shared/BunkerCCR/AnnexDoors.lua:6
+      546.1ms total ( 13.4 ms/s)  calls       1  worst 546.1ms  ProjectALifeNPCs | shared/ProjectALife/Compat/ALifeModCompat.lua:460
+      497.6ms total ( 12.2 ms/s)  calls       1  worst 497.6ms  ProjectALifeNPCs | server/ProjectALife/Talk/ALifeTreeServer.lua:1814
+      447.4ms total ( 11.0 ms/s)  calls     299  worst   2.6ms  EscapeFromZomboidFirearms | shared/TW/Launchers.lua:374
+  UI/render Lua by mod:
+        0.2ms total (  0.0 ms/s)  calls      16  worst   0.0ms  Viewpoint
+
+=== 20:47:29 | last 10s | frames 94 | avg logic 9.2ms | worst 194.3ms | stutters 1 | lua 71% of logic | gc 1098 ms | 7208,8288 | zombies 120
+  game-update Lua by mod:
+      260.4ms total ( 26.0 ms/s)  calls  143560  worst   2.8ms  vanilla
+       95.7ms total (  9.6 ms/s)  calls    2578  worst   2.5ms  ProjectALifeNPCs
+       86.0ms total (  8.6 ms/s)  calls     226  worst  11.6ms  AutotsarMotorClub
+       39.5ms total (  3.9 ms/s)  calls    1976  worst   2.4ms  EscapeFromZomboidFirearms
+       26.9ms total (  2.7 ms/s)  calls     142  worst   2.5ms  damnlib
+       25.6ms total (  2.6 ms/s)  calls      84  worst   1.8ms  DayZ Vitals
+       16.3ms total (  1.6 ms/s)  calls     286  worst   1.3ms  KnoxInventoryBeta
+        9.8ms total (  1.0 ms/s)  calls     702  worst   0.4ms  Bridge
+        6.4ms total (  0.6 ms/s)  calls    1602  worst   0.1ms  Lifestyle
+        4.3ms total (  0.4 ms/s)  calls     332  worst   0.4ms  ProjectALifeJimmy
+        3.6ms total (  0.4 ms/s)  calls      48  worst   0.5ms  Talis New Music
+        3.5ms total (  0.3 ms/s)  calls     842  worst   0.6ms  AnruisiTown
+  game-update Lua by function:
+       85.7ms total (  8.6 ms/s)  calls      84  worst  11.6ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       79.1ms total (  7.9 ms/s)  calls    4336  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       70.9ms total (  7.1 ms/s)  calls      94  worst   2.5ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+       68.2ms total (  6.8 ms/s)  calls  108696  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       45.8ms total (  4.6 ms/s)  calls     966  worst   0.3ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       45.5ms total (  4.6 ms/s)  calls   21336  worst   0.4ms  vanilla | client/ISUI/ISButton.lua:299
+       26.6ms total (  2.7 ms/s)  calls      48  worst   2.5ms  damnlib | server/DAMN_Server.lua:15
+       21.0ms total (  2.1 ms/s)  calls      42  worst   1.8ms  DayZ Vitals | client/DayZ_UI.lua:1126
+       19.5ms total (  1.9 ms/s)  calls    1728  worst   0.6ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeSafeCall.lua:83
+       15.1ms total (  1.5 ms/s)  calls      42  worst   1.3ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:834
+       14.1ms total (  1.4 ms/s)  calls    7602  worst   0.3ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+        6.3ms total (  0.6 ms/s)  calls      94  worst   0.5ms  EscapeFromZomboidFirearms | client/TW_ScopePipOptions.lua:201
+  UI/render Lua by mod:
+     1125.3ms total (112.4 ms/s)  calls    1314  worst 114.7ms  EscapeFromZomboidFirearms
+      567.1ms total ( 56.7 ms/s)  calls    8434  worst 103.9ms  vanilla
+      238.0ms total ( 23.8 ms/s)  calls    3441  worst   0.8ms  Lifestyle
+      233.3ms total ( 23.3 ms/s)  calls    3070  worst  10.7ms  KnoxInventoryBeta
+      130.4ms total ( 13.0 ms/s)  calls     279  worst  40.1ms  DayZ Vitals
+      121.2ms total ( 12.1 ms/s)  calls     466  worst  11.3ms  Viewpoint
+
+=== 20:47:40 | last 10s | frames 101 | avg logic 64.2ms | worst 2132.4ms | stutters 22 | lua 78% of logic | gc 1421 ms | 7208,8288 | zombies 125
+  game-update Lua by mod:
+     1037.3ms total (102.9 ms/s)  calls       1  worst 1037.3ms  DGVWindows3D
+      894.2ms total ( 88.7 ms/s)  calls    2244  worst 383.2ms  ProjectALifeNPCs
+      616.7ms total ( 61.2 ms/s)  calls     434  worst 533.3ms  BlackoutPredatorsExtended
+      555.1ms total ( 55.0 ms/s)  calls    1157  worst  77.5ms  TrueSewers
+      217.6ms total ( 21.6 ms/s)  calls  159434  worst   2.9ms  vanilla
+      176.9ms total ( 17.5 ms/s)  calls     362  worst 160.7ms  TilterWreck
+      159.8ms total ( 15.8 ms/s)  calls      57  worst  38.7ms  ViewpointProperRoofs
+      143.5ms total ( 14.2 ms/s)  calls     560  worst 122.4ms  TDDUPMarriageCompanion
+      118.3ms total ( 11.7 ms/s)  calls       1  worst 118.3ms  DGVCurtains
+       87.9ms total (  8.7 ms/s)  calls    3234  worst  11.8ms  EscapeFromZomboidFirearms
+       76.8ms total (  7.6 ms/s)  calls     271  worst   6.5ms  AutotsarMotorClub
+       67.8ms total (  6.7 ms/s)  calls     536  worst  25.7ms  Blackout Predators
+  game-update Lua by function:
+     1037.3ms total (102.9 ms/s)  calls       1  worst 1037.3ms  DGVWindows3D | client/DGVWindows3D_Client.lua:34
+      606.2ms total ( 60.1 ms/s)  calls      22  worst 533.3ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+      600.2ms total ( 59.5 ms/s)  calls     339  worst 383.2ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      228.6ms total ( 22.7 ms/s)  calls      22  worst  45.9ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      220.9ms total ( 21.9 ms/s)  calls      22  worst  11.0ms  TrueSewers | client/TrueSewersProfond.lua:1207
+      219.3ms total ( 21.7 ms/s)  calls      22  worst  11.1ms  TrueSewers | client/TrueSewers.lua:2718
+      172.1ms total ( 17.1 ms/s)  calls      22  worst 160.7ms  TilterWreck | client/TilterWreck_Client.lua:1593
+      159.5ms total ( 15.8 ms/s)  calls      22  worst  38.7ms  ViewpointProperRoofs | server/ProperRoofs.lua:979
+      122.4ms total ( 12.1 ms/s)  calls       1  worst 122.4ms  TDDUPMarriageCompanion | client/WolfBond/ZZZZ_WolfBond_IntegratedFamilyRuntime.lua:7668
+      118.3ms total ( 11.7 ms/s)  calls       1  worst 118.3ms  DGVCurtains | client/DGVCurtains_Client.lua:12
+       77.5ms total (  7.7 ms/s)  calls      22  worst  77.5ms  TrueSewers | client/TrueSewersCourant.lua:255
+       76.3ms total (  7.6 ms/s)  calls      94  worst   6.5ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+  UI/render Lua by mod:
+      355.9ms total ( 35.3 ms/s)  calls    8468  worst  10.3ms  vanilla
+      275.4ms total ( 27.3 ms/s)  calls    1353  worst  78.5ms  EscapeFromZomboidFirearms
+      256.8ms total ( 25.5 ms/s)  calls    3737  worst   5.8ms  Lifestyle
+      137.0ms total ( 13.6 ms/s)  calls    3035  worst  14.1ms  KnoxInventoryBeta
+      104.1ms total ( 10.3 ms/s)  calls     484  worst   2.6ms  Viewpoint
+       73.1ms total (  7.3 ms/s)  calls     875  worst   2.6ms  ProjectALifeNPCs
+
+=== 20:47:50 | last 10s | frames 76 | avg logic 104.2ms | worst 941.8ms | stutters 76 | lua 74% of logic | gc 1095 ms | 7208,8288 | zombies 135
+  game-update Lua by mod:
+     1526.3ms total (151.9 ms/s)  calls    4316  worst 110.7ms  ProjectALifeNPCs
+      907.8ms total ( 90.4 ms/s)  calls     912  worst 830.7ms  NicksRideableElevators
+      582.0ms total ( 57.9 ms/s)  calls    4010  worst  11.3ms  TrueSewers
+      452.3ms total ( 45.0 ms/s)  calls    1289  worst  62.2ms  AliveJeemDynamicWorld
+      315.9ms total ( 31.5 ms/s)  calls     154  worst  28.1ms  ViewpointProperRoofs
+      185.0ms total ( 18.4 ms/s)  calls  188368  worst   0.2ms  vanilla
+      163.1ms total ( 16.2 ms/s)  calls    8546  worst  15.6ms  Bridge
+      160.0ms total ( 15.9 ms/s)  calls    1291  worst  16.7ms  BlackoutPredatorsExtended
+      120.6ms total ( 12.0 ms/s)  calls    6496  worst   1.2ms  EscapeFromZomboidFirearms
+       99.5ms total (  9.9 ms/s)  calls    1835  worst  26.7ms  Blackout Predators
+       65.5ms total (  6.5 ms/s)  calls     304  worst   3.1ms  Visible Vehicle Coupling
+       64.5ms total (  6.4 ms/s)  calls     492  worst   2.4ms  ProjectRPGExpanded
+  game-update Lua by function:
+     1036.0ms total (103.1 ms/s)  calls     905  worst  75.7ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      847.7ms total ( 84.4 ms/s)  calls      76  worst 830.7ms  NicksRideableElevators | server/NicksRideableElevators/NRE_Server.lua:1333
+      441.4ms total ( 43.9 ms/s)  calls      76  worst  62.2ms  AliveJeemDynamicWorld | server/ADW/Runtime.lua:198
+      374.6ms total ( 37.3 ms/s)  calls      76  worst 110.7ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      362.7ms total ( 36.1 ms/s)  calls      76  worst  11.3ms  TrueSewers | client/TrueSewersProfond.lua:1207
+      315.8ms total ( 31.4 ms/s)  calls      76  worst  28.1ms  ViewpointProperRoofs | server/ProperRoofs.lua:979
+      183.4ms total ( 18.3 ms/s)  calls      76  worst  11.2ms  TrueSewers | client/TrueSewers.lua:2718
+      120.0ms total ( 11.9 ms/s)  calls      76  worst  16.7ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       78.7ms total (  7.8 ms/s)  calls     751  worst  10.7ms  Bridge | client/BridgeMain.lua:11561
+       63.9ms total (  6.4 ms/s)  calls  146142  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       60.1ms total (  6.0 ms/s)  calls     112  worst   1.2ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       55.5ms total (  5.5 ms/s)  calls      76  worst   3.1ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+  UI/render Lua by mod:
+      643.9ms total ( 64.1 ms/s)  calls    1261  worst  52.4ms  EscapeFromZomboidFirearms
+      113.8ms total ( 11.3 ms/s)  calls     768  worst   4.0ms  ProjectRPGExpanded
+       97.9ms total (  9.7 ms/s)  calls    2914  worst   0.2ms  Lifestyle
+       45.3ms total (  4.5 ms/s)  calls      76  worst   1.5ms  Neat_Crafting
+       43.0ms total (  4.3 ms/s)  calls     616  worst   1.3ms  LAV25
+       34.5ms total (  3.4 ms/s)  calls    5710  worst  11.3ms  vanilla
+  (16 more stutter lines skipped)
+
+=== 20:48:00 | last 10s | frames 224 | avg logic 22.8ms | worst 2687.5ms | stutters 23 | lua 87% of logic | gc 2060 ms | 7208,8288 | zombies 135
+  game-update Lua by mod:
+     2934.5ms total (293.2 ms/s)  calls      45  worst 2645.6ms  TIYLFullClothingUIFix
+      346.5ms total ( 34.6 ms/s)  calls    2767  worst  38.3ms  ProjectALifeNPCs
+      305.1ms total ( 30.5 ms/s)  calls  308758  worst   1.4ms  vanilla
+      114.0ms total ( 11.4 ms/s)  calls     275  worst  96.0ms  NicksRideableElevators
+       91.7ms total (  9.2 ms/s)  calls    4064  worst  21.5ms  Bridge
+       80.7ms total (  8.1 ms/s)  calls     403  worst   6.7ms  AliveJeemDynamicWorld
+       64.0ms total (  6.4 ms/s)  calls    5034  worst   0.7ms  EscapeFromZomboidFirearms
+       57.9ms total (  5.8 ms/s)  calls     406  worst   4.7ms  AutotsarMotorClub
+       47.7ms total (  4.8 ms/s)  calls     529  worst  40.6ms  TDDUPMarriageCompanion
+       35.4ms total (  3.5 ms/s)  calls     411  worst   9.0ms  BlackoutPredatorsExtended
+       19.9ms total (  2.0 ms/s)  calls     136  worst   1.1ms  DayZ Vitals
+       18.3ms total (  1.8 ms/s)  calls      88  worst   1.3ms  Visible Vehicle Coupling
+  game-update Lua by function:
+     2934.5ms total (293.2 ms/s)  calls      45  worst 2645.6ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+      260.8ms total ( 26.1 ms/s)  calls     491  worst  38.3ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+       96.0ms total (  9.6 ms/s)  calls      22  worst  96.0ms  NicksRideableElevators | server/NicksRideableElevators/NRE_Server.lua:1333
+       95.4ms total (  9.5 ms/s)  calls  235845  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       76.8ms total (  7.7 ms/s)  calls      22  worst   6.7ms  AliveJeemDynamicWorld | server/ADW/Runtime.lua:198
+       74.1ms total (  7.4 ms/s)  calls    5969  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       70.9ms total (  7.1 ms/s)  calls   49423  worst   0.3ms  vanilla | client/ISUI/ISButton.lua:299
+       57.4ms total (  5.7 ms/s)  calls     114  worst   4.7ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       45.6ms total (  4.6 ms/s)  calls      22  worst  11.5ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+       40.7ms total (  4.1 ms/s)  calls      22  worst  40.6ms  TDDUPMarriageCompanion | client/TDDUPMoodArc/TDDUP_MoodArc_Runtime.lua:1526
+       39.9ms total (  4.0 ms/s)  calls    1311  worst   0.1ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       39.0ms total (  3.9 ms/s)  calls     245  worst   3.0ms  Bridge | client/BridgeMain.lua:11561
+  UI/render Lua by mod:
+      972.5ms total ( 97.2 ms/s)  calls    3654  worst  41.3ms  EscapeFromZomboidFirearms
+      314.1ms total ( 31.4 ms/s)  calls    2298  worst   2.8ms  ProjectRPGExpanded
+      280.6ms total ( 28.0 ms/s)  calls    8697  worst   0.4ms  Lifestyle
+      128.6ms total ( 12.8 ms/s)  calls     223  worst   2.0ms  Neat_Crafting
+      125.6ms total ( 12.5 ms/s)  calls     710  worst  30.7ms  ThisIsYourLife
+      124.8ms total ( 12.5 ms/s)  calls    1855  worst   1.8ms  LAV25
+
+=== 20:48:10 | last 10s | frames 686 | avg logic 2.2ms | worst 28.5ms | stutters 0 | lua 60% of logic | gc 0 ms | 7208,8288 | zombies 135
+  game-update Lua by mod:
+      450.0ms total ( 45.0 ms/s)  calls  553212  worst  27.3ms  vanilla
+       93.5ms total (  9.3 ms/s)  calls   10510  worst   0.1ms  EscapeFromZomboidFirearms
+       85.0ms total (  8.5 ms/s)  calls     872  worst   0.9ms  AutotsarMotorClub
+       68.0ms total (  6.8 ms/s)  calls      93  worst   1.3ms  TIYLFullClothingUIFix
+       44.0ms total (  4.4 ms/s)  calls    4802  worst   0.2ms  ProjectALifeNPCs
+       32.4ms total (  3.2 ms/s)  calls    4929  worst   0.1ms  Bridge
+       24.9ms total (  2.5 ms/s)  calls     186  worst   0.9ms  DayZ Vitals
+       23.5ms total (  2.3 ms/s)  calls     847  worst   0.4ms  KnoxInventoryBeta
+       16.2ms total (  1.6 ms/s)  calls    2092  worst   0.2ms  ProjectALifeJimmy
+       11.3ms total (  1.1 ms/s)  calls    3430  worst   0.1ms  GSA_M2FlamethrowerNew
+        9.6ms total (  1.0 ms/s)  calls    3534  worst   0.1ms  Lifestyle
+        7.7ms total (  0.8 ms/s)  calls     686  worst   0.1ms  A-Qo-Life
+  game-update Lua by function:
+      169.3ms total ( 16.9 ms/s)  calls  423135  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+      125.7ms total ( 12.6 ms/s)  calls   89466  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       84.1ms total (  8.4 ms/s)  calls     186  worst   0.9ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       68.0ms total (  6.8 ms/s)  calls      93  worst   1.3ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+       65.4ms total (  6.5 ms/s)  calls    2139  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       27.3ms total (  2.7 ms/s)  calls       1  worst  27.3ms  vanilla | client/ISUI/ISButton.lua:34
+       22.9ms total (  2.3 ms/s)  calls    2080  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:564
+       20.3ms total (  2.0 ms/s)  calls   16926  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+       20.0ms total (  2.0 ms/s)  calls      93  worst   0.4ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:834
+       18.0ms total (  1.8 ms/s)  calls     686  worst   0.1ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+       18.0ms total (  1.8 ms/s)  calls      93  worst   0.9ms  DayZ Vitals | client/DayZ_UI.lua:1126
+       16.7ms total (  1.7 ms/s)  calls     686  worst   0.1ms  EscapeFromZomboidFirearms | client/TW_ScopePipOptions.lua:201
+  UI/render Lua by mod:
+      914.4ms total ( 91.4 ms/s)  calls   41060  worst  10.3ms  vanilla
+      885.6ms total ( 88.6 ms/s)  calls    8141  worst  48.4ms  EscapeFromZomboidFirearms
+      662.2ms total ( 66.2 ms/s)  calls    4365  worst   3.5ms  ProjectRPGExpanded
+      620.2ms total ( 62.0 ms/s)  calls   19149  worst   0.2ms  Lifestyle
+      270.4ms total ( 27.0 ms/s)  calls     491  worst   1.3ms  Neat_Crafting
+      266.6ms total ( 26.7 ms/s)  calls    3968  worst   1.1ms  LAV25
+
+=== 20:48:20 | last 10s | frames 319 | avg logic 8.1ms | worst 477.5ms | stutters 5 | lua 85% of logic | gc 1015 ms | 7208,8288 | zombies 135
+  game-update Lua by mod:
+     1626.4ms total (162.5 ms/s)  calls  513283  worst 453.3ms  vanilla
+      304.9ms total ( 30.5 ms/s)  calls      80  worst 112.9ms  TIYLFullClothingUIFix
+       73.0ms total (  7.3 ms/s)  calls     479  worst   1.1ms  AutotsarMotorClub
+       47.7ms total (  4.8 ms/s)  calls    4961  worst   0.3ms  EscapeFromZomboidFirearms
+       23.4ms total (  2.3 ms/s)  calls     160  worst   1.2ms  DayZ Vitals
+       21.3ms total (  2.1 ms/s)  calls    2233  worst   0.1ms  ProjectALifeNPCs
+       19.2ms total (  1.9 ms/s)  calls     447  worst   0.5ms  KnoxInventoryBeta
+       16.8ms total (  1.7 ms/s)  calls    2329  worst   0.1ms  Bridge
+        8.2ms total (  0.8 ms/s)  calls     973  worst   0.1ms  ProjectALifeJimmy
+        8.2ms total (  0.8 ms/s)  calls    3040  worst   0.0ms  Lifestyle
+        5.6ms total (  0.6 ms/s)  calls    1595  worst   0.1ms  GSA_M2FlamethrowerNew
+        4.0ms total (  0.4 ms/s)  calls    2632  worst   0.0ms  AnruisiTown
+  game-update Lua by function:
+      470.7ms total ( 47.0 ms/s)  calls       2  worst 241.2ms  vanilla | client/ISUI/ISComboBox.lua:134
+      453.3ms total ( 45.3 ms/s)  calls       1  worst 453.3ms  vanilla | client/ISUI/ISButton.lua:34
+      304.9ms total ( 30.5 ms/s)  calls      80  worst 112.9ms  TIYLFullClothingUIFix | client/TIYLFullClothingUIFix.lua:3288
+      277.5ms total ( 27.7 ms/s)  calls   14617  worst   0.4ms  vanilla | client/OptionScreens/CharacterCreationMain.lua:945
+      144.1ms total ( 14.4 ms/s)  calls  363648  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+      101.6ms total ( 10.2 ms/s)  calls   76588  worst   0.1ms  vanilla | client/ISUI/ISButton.lua:299
+       74.7ms total (  7.5 ms/s)  calls    6851  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:564
+       72.6ms total (  7.3 ms/s)  calls     160  worst   1.1ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       56.6ms total (  5.7 ms/s)  calls    1840  worst   0.2ms  vanilla | client/ISUI/Gamepad/ISControllerBindingsEditorPanel.lua:113
+       17.6ms total (  1.8 ms/s)  calls      80  worst   1.2ms  DayZ Vitals | client/DayZ_UI.lua:1126
+       17.5ms total (  1.7 ms/s)  calls      80  worst   0.5ms  KnoxInventoryBeta | client/Knox/KnoxHotbar.lua:834
+       17.3ms total (  1.7 ms/s)  calls   14560  worst   0.1ms  vanilla | client/RadioCom/ISUIRadio/ISSliderPanel.lua:121
+  UI/render Lua by mod:
+     3031.4ms total (303.0 ms/s)  calls  211930  worst   4.9ms  vanilla
+      724.5ms total ( 72.4 ms/s)  calls     684  worst   6.7ms  TIYLFullClothingUIFix
+      419.8ms total ( 42.0 ms/s)  calls    2552  worst   3.5ms  ProjectRPGExpanded
+      395.3ms total ( 39.5 ms/s)  calls   12441  worst   0.3ms  Lifestyle
+      176.0ms total ( 17.6 ms/s)  calls   13273  worst   0.3ms  KnoxInventoryBeta
+      172.0ms total ( 17.2 ms/s)  calls     319  worst   1.3ms  Neat_Crafting
+
+=== 20:48:30 | last 10s | frames 168 | avg logic 42.9ms | worst 315.2ms | stutters 110 | lua 63% of logic | gc 0 ms | 7208,8288 | zombies 142
+  game-update Lua by mod:
+      990.8ms total ( 98.3 ms/s)  calls    7457  worst  24.9ms  ProjectALifeNPCs
+      339.4ms total ( 33.7 ms/s)  calls   15514  worst   6.4ms  Bridge
+      313.4ms total ( 31.1 ms/s)  calls  283029  worst  62.2ms  vanilla
+      212.7ms total ( 21.1 ms/s)  calls   14660  worst   1.2ms  EscapeFromZomboidFirearms
+      191.5ms total ( 19.0 ms/s)  calls    1326  worst  96.6ms  NicksRideableElevators
+      187.9ms total ( 18.7 ms/s)  calls    3073  worst  10.4ms  BlackoutPredatorsExtended
+      144.6ms total ( 14.4 ms/s)  calls    1540  worst   0.9ms  Military Tool Kit
+      120.5ms total ( 12.0 ms/s)  calls    2835  worst   9.4ms  TDDUPMarriageCompanion
+      114.0ms total ( 11.3 ms/s)  calls    3277  worst  19.8ms  Blackout Predators
+      102.0ms total ( 10.1 ms/s)  calls     220  worst  84.5ms  NMRadioAddon
+       91.7ms total (  9.1 ms/s)  calls     440  worst   1.4ms  Visible Vehicle Coupling
+       84.9ms total (  8.4 ms/s)  calls     905  worst   4.5ms  ProjectRPGExpanded
+  game-update Lua by function:
+      645.2ms total ( 64.0 ms/s)  calls    1689  worst  24.9ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      221.7ms total ( 22.0 ms/s)  calls    1409  worst   6.4ms  Bridge | client/BridgeMain.lua:11561
+      197.3ms total ( 19.6 ms/s)  calls     110  worst  16.2ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      125.1ms total ( 12.4 ms/s)  calls     330  worst   0.9ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+      110.4ms total ( 11.0 ms/s)  calls     110  worst  96.6ms  NicksRideableElevators | server/NicksRideableElevators/NRE_Server.lua:1333
+      102.3ms total ( 10.2 ms/s)  calls     110  worst  10.4ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       86.3ms total (  8.6 ms/s)  calls     110  worst  84.5ms  NMRadioAddon | server/NMRadioAddon_Server.lua:1089
+       83.1ms total (  8.2 ms/s)  calls  215713  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       77.7ms total (  7.7 ms/s)  calls    1409  worst   2.4ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       76.8ms total (  7.6 ms/s)  calls     110  worst   1.3ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+       70.0ms total (  6.9 ms/s)  calls     110  worst   3.4ms  NicksRideableElevators | client/NicksRideableElevators/NRE_Scan.lua:187
+       63.9ms total (  6.3 ms/s)  calls       3  worst  62.2ms  vanilla | client/ISUI/ISButton.lua:34
+  UI/render Lua by mod:
+      605.1ms total ( 60.1 ms/s)  calls   63034  worst   0.4ms  vanilla
+      212.7ms total ( 21.1 ms/s)  calls    1344  worst   1.5ms  ProjectRPGExpanded
+      195.2ms total ( 19.4 ms/s)  calls    6304  worst   0.2ms  Lifestyle
+      176.6ms total ( 17.5 ms/s)  calls     177  worst   3.9ms  TIYLFullClothingUIFix
+       90.4ms total (  9.0 ms/s)  calls     168  worst   0.9ms  Neat_Crafting
+       85.6ms total (  8.5 ms/s)  calls    1008  worst   1.0ms  LAV25
+  (50 more stutter lines skipped)
+
+=== 20:48:40 | last 10s | frames 66 | avg logic 88.6ms | worst 445.8ms | stutters 66 | lua 60% of logic | gc 2576 ms | 7208,8288 | zombies 142
+  game-update Lua by mod:
+      876.1ms total ( 87.0 ms/s)  calls    4331  worst  39.4ms  ProjectALifeNPCs
+      307.0ms total ( 30.5 ms/s)  calls    9195  worst   9.2ms  Bridge
+      208.5ms total ( 20.7 ms/s)  calls  152363  worst  13.7ms  vanilla
+      197.2ms total ( 19.6 ms/s)  calls    1892  worst  26.7ms  BlackoutPredatorsExtended
+      166.1ms total ( 16.5 ms/s)  calls    8282  worst   2.5ms  EscapeFromZomboidFirearms
+      115.7ms total ( 11.5 ms/s)  calls     924  worst   1.0ms  Military Tool Kit
+       84.0ms total (  8.3 ms/s)  calls     793  worst   7.7ms  NicksRideableElevators
+       82.2ms total (  8.2 ms/s)  calls    1658  worst  11.2ms  TDDUPMarriageCompanion
+       80.0ms total (  7.9 ms/s)  calls     480  worst   5.7ms  ProjectRPGExpanded
+       76.0ms total (  7.6 ms/s)  calls     264  worst   4.2ms  Visible Vehicle Coupling
+       67.5ms total (  6.7 ms/s)  calls    2081  worst   8.6ms  Blackout Predators
+       57.3ms total (  5.7 ms/s)  calls     487  worst   1.3ms  AutotsarMotorClub
+  game-update Lua by function:
+      520.7ms total ( 51.7 ms/s)  calls    1028  worst  28.9ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      231.8ms total ( 23.0 ms/s)  calls      66  worst  39.4ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      214.2ms total ( 21.3 ms/s)  calls     895  worst   9.2ms  Bridge | client/BridgeMain.lua:11561
+      118.0ms total ( 11.7 ms/s)  calls      66  worst  26.7ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       95.0ms total (  9.4 ms/s)  calls     198  worst   1.0ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+       72.3ms total (  7.2 ms/s)  calls     895  worst   5.7ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       64.9ms total (  6.5 ms/s)  calls  118237  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       61.8ms total (  6.1 ms/s)  calls      66  worst   5.7ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       61.5ms total (  6.1 ms/s)  calls      66  worst   3.3ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+       59.1ms total (  5.9 ms/s)  calls      66  worst   2.4ms  NicksRideableElevators | client/NicksRideableElevators/NRE_Scan.lua:187
+       56.1ms total (  5.6 ms/s)  calls      90  worst   1.3ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       49.3ms total (  4.9 ms/s)  calls      66  worst   2.2ms  EscapeFromZomboidFirearms | server/TW_LootWorld.lua:372
+  UI/render Lua by mod:
+     1030.9ms total (102.4 ms/s)  calls       1  worst 1030.9ms  GlassGreenhouse
+      134.2ms total ( 13.3 ms/s)  calls    1780  worst  55.6ms  KnoxInventoryBeta
+      109.8ms total ( 10.9 ms/s)  calls     528  worst   6.0ms  ProjectRPGExpanded
+       99.2ms total (  9.9 ms/s)  calls    2442  worst   0.2ms  Lifestyle
+       46.0ms total (  4.6 ms/s)  calls      66  worst   1.7ms  Neat_Crafting
+       42.7ms total (  4.2 ms/s)  calls     396  worst   1.3ms  LAV25
+  (6 more stutter lines skipped)
+
+=== 20:48:50 | last 10s | frames 66 | avg logic 86.7ms | worst 392.3ms | stutters 66 | lua 65% of logic | gc 1242 ms | 7208,8288 | zombies 142
+  game-update Lua by mod:
+      881.0ms total ( 87.5 ms/s)  calls    4074  worst  36.6ms  ProjectALifeNPCs
+      266.2ms total ( 26.5 ms/s)  calls    8762  worst   7.9ms  Bridge
+      209.4ms total ( 20.8 ms/s)  calls    1789  worst  23.4ms  BlackoutPredatorsExtended
+      199.6ms total ( 19.8 ms/s)  calls     792  worst 138.8ms  NicksRideableElevators
+      181.6ms total ( 18.0 ms/s)  calls  157658  worst   0.3ms  vanilla
+      146.1ms total ( 14.5 ms/s)  calls    8276  worst   1.0ms  EscapeFromZomboidFirearms
+      114.3ms total ( 11.4 ms/s)  calls     924  worst   0.9ms  Military Tool Kit
+      109.7ms total ( 10.9 ms/s)  calls    1664  worst  22.6ms  TDDUPMarriageCompanion
+       85.3ms total (  8.5 ms/s)  calls     594  worst  19.7ms  Buildable_Roofs_Garage_Doors
+       74.8ms total (  7.4 ms/s)  calls     426  worst   2.5ms  ProjectRPGExpanded
+       73.0ms total (  7.3 ms/s)  calls     488  worst   5.4ms  AutotsarMotorClub
+       71.2ms total (  7.1 ms/s)  calls      66  worst  71.1ms  VisibleVehicleCorpsesMZ
+  game-update Lua by function:
+      496.1ms total ( 49.3 ms/s)  calls     921  worst  18.2ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      226.4ms total ( 22.5 ms/s)  calls      66  worst  23.0ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      144.3ms total ( 14.3 ms/s)  calls     787  worst   6.9ms  Bridge | client/BridgeMain.lua:11561
+      138.9ms total ( 13.8 ms/s)  calls      66  worst 138.8ms  NicksRideableElevators | server/NicksRideableElevators/NRE_Server.lua:1333
+      135.3ms total ( 13.4 ms/s)  calls      66  worst  23.4ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       90.7ms total (  9.0 ms/s)  calls     198  worst   0.9ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+       71.9ms total (  7.1 ms/s)  calls      92  worst   5.4ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       71.2ms total (  7.1 ms/s)  calls      66  worst  71.1ms  VisibleVehicleCorpsesMZ | client/VisibleVehicleCorpsesMZ.lua:30
+       67.6ms total (  6.7 ms/s)  calls     787  worst   4.3ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       62.0ms total (  6.2 ms/s)  calls  122572  worst   0.3ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       56.3ms total (  5.6 ms/s)  calls      66  worst   1.9ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+       55.2ms total (  5.5 ms/s)  calls      66  worst   2.5ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+  UI/render Lua by mod:
+     2286.9ms total (227.2 ms/s)  calls       5  worst 494.7ms  GlassGreenhouse
+      215.8ms total ( 21.4 ms/s)  calls    2021  worst  40.4ms  KnoxInventoryBeta
+      113.7ms total ( 11.3 ms/s)  calls     528  worst   2.8ms  ProjectRPGExpanded
+       97.0ms total (  9.6 ms/s)  calls    2442  worst   2.1ms  Lifestyle
+       67.9ms total (  6.7 ms/s)  calls    5352  worst  11.3ms  vanilla
+       45.9ms total (  4.6 ms/s)  calls      66  worst   1.6ms  Neat_Crafting
+  (6 more stutter lines skipped)
+
+=== 20:49:07 | last 17s | frames 84 | avg logic 153.0ms | worst 7480.3ms | stutters 84 | lua 27% of logic | gc 1071 ms | 7210,8289 | zombies 142
+  game-update Lua by mod:
+      793.0ms total ( 46.9 ms/s)  calls    5321  worst  25.6ms  ProjectALifeNPCs
+      288.2ms total ( 17.1 ms/s)  calls   11336  worst   7.2ms  Bridge
+      185.7ms total ( 11.0 ms/s)  calls    2333  worst  14.1ms  BlackoutPredatorsExtended
+      152.5ms total (  9.0 ms/s)  calls   10579  worst   1.2ms  EscapeFromZomboidFirearms
+      140.4ms total (  8.3 ms/s)  calls  138373  worst   1.3ms  vanilla
+      121.5ms total (  7.2 ms/s)  calls    1179  worst   0.9ms  Military Tool Kit
+      106.6ms total (  6.3 ms/s)  calls    2128  worst  16.7ms  TDDUPMarriageCompanion
+       76.4ms total (  4.5 ms/s)  calls     414  worst   4.4ms  ProjectRPGExpanded
+       75.8ms total (  4.5 ms/s)  calls    2456  worst   7.8ms  Blackout Predators
+       73.9ms total (  4.4 ms/s)  calls     336  worst   1.9ms  Visible Vehicle Coupling
+       72.7ms total (  4.3 ms/s)  calls     756  worst  10.3ms  Buildable_Roofs_Garage_Doors
+       67.7ms total (  4.0 ms/s)  calls    1008  worst   2.2ms  NicksRideableElevators
+  game-update Lua by function:
+      470.8ms total ( 27.9 ms/s)  calls    1210  worst  15.0ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      190.7ms total ( 11.3 ms/s)  calls      84  worst  25.6ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      168.6ms total ( 10.0 ms/s)  calls    1040  worst   6.2ms  Bridge | client/BridgeMain.lua:11561
+      106.3ms total (  6.3 ms/s)  calls      84  worst  14.1ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       99.9ms total (  5.9 ms/s)  calls     252  worst   0.9ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+       72.2ms total (  4.3 ms/s)  calls    1040  worst   4.7ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       62.6ms total (  3.7 ms/s)  calls      84  worst   1.9ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+       59.5ms total (  3.5 ms/s)  calls      80  worst   4.1ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       59.0ms total (  3.5 ms/s)  calls      84  worst   2.2ms  NicksRideableElevators | client/NicksRideableElevators/NRE_Scan.lua:187
+       57.1ms total (  3.4 ms/s)  calls      84  worst   4.4ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       51.2ms total (  3.0 ms/s)  calls      84  worst   1.1ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:734
+       44.2ms total (  2.6 ms/s)  calls      84  worst   6.3ms  ProjectALifeNPCs | server/ProjectALife/Senses/ALifeCorpseAnimal.lua:200
+  UI/render Lua by mod:
+     1987.7ms total (117.6 ms/s)  calls       4  worst 731.5ms  GlassGreenhouse
+      157.4ms total (  9.3 ms/s)  calls    2721  worst  44.8ms  KnoxInventoryBeta
+      143.0ms total (  8.5 ms/s)  calls     790  worst   3.0ms  ProjectRPGExpanded
+      122.3ms total (  7.2 ms/s)  calls    3811  worst   0.2ms  Lifestyle
+       58.8ms total (  3.5 ms/s)  calls      97  worst   1.1ms  Neat_Crafting
+       53.8ms total (  3.2 ms/s)  calls     530  worst   1.2ms  LAV25
+  (24 more stutter lines skipped)
+
+=== 20:49:17 | last 10s | frames 81 | avg logic 78.3ms | worst 233.2ms | stutters 81 | lua 64% of logic | gc 0 ms | 7216,8286 | zombies 122
+  game-update Lua by mod:
+      851.5ms total ( 84.0 ms/s)  calls    6134  worst  23.7ms  ProjectALifeNPCs
+      340.4ms total ( 33.6 ms/s)  calls   10953  worst  13.5ms  Bridge
+      211.2ms total ( 20.8 ms/s)  calls  191907  worst   2.6ms  vanilla
+      200.4ms total ( 19.8 ms/s)  calls    2278  worst  17.2ms  BlackoutPredatorsExtended
+      183.1ms total ( 18.1 ms/s)  calls    2065  worst  90.3ms  TDDUPMarriageCompanion
+      135.1ms total ( 13.3 ms/s)  calls   11182  worst   0.6ms  EscapeFromZomboidFirearms
+      125.6ms total ( 12.4 ms/s)  calls     602  worst   7.7ms  AutotsarMotorClub
+      120.8ms total ( 11.9 ms/s)  calls    1152  worst   0.8ms  Military Tool Kit
+       86.8ms total (  8.6 ms/s)  calls    2353  worst   6.3ms  Blackout Predators
+       77.4ms total (  7.6 ms/s)  calls     441  worst   3.0ms  ProjectRPGExpanded
+       73.8ms total (  7.3 ms/s)  calls     324  worst   1.5ms  Visible Vehicle Coupling
+       71.1ms total (  7.0 ms/s)  calls    1033  worst   9.2ms  Buildable_Roofs_Garage_Doors
+  game-update Lua by function:
+      474.1ms total ( 46.8 ms/s)  calls    1445  worst  11.8ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      240.6ms total ( 23.7 ms/s)  calls      81  worst  23.7ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      190.2ms total ( 18.8 ms/s)  calls     989  worst  11.1ms  Bridge | client/BridgeMain.lua:11561
+      124.3ms total ( 12.3 ms/s)  calls     110  worst   7.7ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+      120.3ms total ( 11.9 ms/s)  calls      81  worst  17.2ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       98.4ms total (  9.7 ms/s)  calls     243  worst   0.8ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+       90.3ms total (  8.9 ms/s)  calls       1  worst  90.3ms  TDDUPMarriageCompanion | client/WolfBond/ZZZZ_WolfBond_IntegratedFamilyRuntime.lua:7668
+       72.0ms total (  7.1 ms/s)  calls     989  worst   4.2ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       65.2ms total (  6.4 ms/s)  calls  149058  worst   0.4ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       62.0ms total (  6.1 ms/s)  calls      81  worst   1.5ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+       58.1ms total (  5.7 ms/s)  calls      81  worst   3.0ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       57.3ms total (  5.7 ms/s)  calls      81  worst   2.1ms  NicksRideableElevators | client/NicksRideableElevators/NRE_Scan.lua:187
+  UI/render Lua by mod:
+     1704.6ms total (168.1 ms/s)  calls       7  worst 329.0ms  GlassGreenhouse
+      124.5ms total ( 12.3 ms/s)  calls     655  worst   2.8ms  ProjectRPGExpanded
+      111.7ms total ( 11.0 ms/s)  calls    2106  worst  10.5ms  KnoxInventoryBeta
+      109.8ms total ( 10.8 ms/s)  calls    2997  worst   0.3ms  Lifestyle
+       53.1ms total (  5.2 ms/s)  calls      81  worst   1.4ms  Neat_Crafting
+       46.0ms total (  4.5 ms/s)  calls     243  worst   8.2ms  DayZ Vitals
+  (21 more stutter lines skipped)
+
+=== 20:49:27 | last 10s | frames 93 | avg logic 72.2ms | worst 254.5ms | stutters 93 | lua 66% of logic | gc 1089 ms | 7216,8290 | zombies 121
+  game-update Lua by mod:
+      857.3ms total ( 85.2 ms/s)  calls    8345  worst  25.0ms  ProjectALifeNPCs
+      322.5ms total ( 32.0 ms/s)  calls   11721  worst   8.6ms  Bridge
+      216.0ms total ( 21.5 ms/s)  calls  190334  worst   1.9ms  vanilla
+      193.9ms total ( 19.3 ms/s)  calls   14641  worst   7.6ms  EscapeFromZomboidFirearms
+      193.7ms total ( 19.2 ms/s)  calls    2439  worst  21.4ms  BlackoutPredatorsExtended
+      131.6ms total ( 13.1 ms/s)  calls    1423  worst   0.9ms  Military Tool Kit
+      121.1ms total ( 12.0 ms/s)  calls   17534  worst  13.0ms  TrueSewers
+      113.6ms total ( 11.3 ms/s)  calls   25611  worst   0.2ms  Bunker
+      108.4ms total ( 10.8 ms/s)  calls    1775  worst  17.5ms  Buildable_Roofs_Garage_Doors
+       90.1ms total (  9.0 ms/s)  calls    2047  worst   2.3ms  NicksRideableElevators
+       84.8ms total (  8.4 ms/s)  calls     372  worst   3.3ms  Visible Vehicle Coupling
+       83.1ms total (  8.3 ms/s)  calls     472  worst   2.4ms  ProjectRPGExpanded
+  game-update Lua by function:
+      473.8ms total ( 47.1 ms/s)  calls    2051  worst  11.3ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      247.8ms total ( 24.6 ms/s)  calls      93  worst  25.0ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      194.1ms total ( 19.3 ms/s)  calls     939  worst   8.6ms  Bridge | client/BridgeMain.lua:11561
+      118.5ms total ( 11.8 ms/s)  calls      93  worst  21.4ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+      107.3ms total ( 10.7 ms/s)  calls     279  worst   0.9ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+       75.8ms total (  7.5 ms/s)  calls     110  worst   5.5ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       71.1ms total (  7.1 ms/s)  calls      93  worst   3.0ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+       69.3ms total (  6.9 ms/s)  calls  147963  worst   1.9ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       68.8ms total (  6.8 ms/s)  calls      93  worst   2.3ms  NicksRideableElevators | client/NicksRideableElevators/NRE_Scan.lua:187
+       66.6ms total (  6.6 ms/s)  calls     939  worst   4.2ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       59.6ms total (  5.9 ms/s)  calls      93  worst   2.4ms  ProjectRPGExpanded | shared/PRPGE_Tick.lua:29
+       55.2ms total (  5.5 ms/s)  calls      93  worst   1.5ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:734
+  UI/render Lua by mod:
+     1221.5ms total (121.4 ms/s)  calls       4  worst 418.4ms  GlassGreenhouse
+      141.2ms total ( 14.0 ms/s)  calls     758  worst   2.7ms  ProjectRPGExpanded
+      121.7ms total ( 12.1 ms/s)  calls    3441  worst   0.2ms  Lifestyle
+       99.4ms total (  9.9 ms/s)  calls    2418  worst  20.5ms  KnoxInventoryBeta
+       59.4ms total (  5.9 ms/s)  calls      93  worst   1.4ms  Neat_Crafting
+       56.1ms total (  5.6 ms/s)  calls    1044  worst  25.2ms  EscapeFromZomboidFirearms
+  (33 more stutter lines skipped)
+
+=== 20:49:37 | last 10s | frames 71 | avg logic 105.8ms | worst 378.3ms | stutters 71 | lua 73% of logic | gc 1121 ms | 7210,8295 | zombies 132
+  game-update Lua by mod:
+      864.4ms total ( 85.8 ms/s)  calls   16319  worst  30.9ms  ProjectALifeNPCs
+      419.1ms total ( 41.6 ms/s)  calls   97181  worst   0.2ms  Bunker
+      272.1ms total ( 27.0 ms/s)  calls    9326  worst  12.3ms  Bridge
+      249.8ms total ( 24.8 ms/s)  calls   50862  worst   9.5ms  TrueSewers
+      210.6ms total ( 20.9 ms/s)  calls  178449  worst   1.3ms  vanilla
+      207.7ms total ( 20.6 ms/s)  calls   20783  worst   8.6ms  EscapeFromZomboidFirearms
+      204.8ms total ( 20.3 ms/s)  calls    2133  worst  26.2ms  BlackoutPredatorsExtended
+      203.3ms total ( 20.2 ms/s)  calls   19353  worst   2.5ms  WaterRestoration
+      146.3ms total ( 14.5 ms/s)  calls   23655  worst   0.3ms  CamRecorder
+      120.8ms total ( 12.0 ms/s)  calls   11794  worst   9.8ms  GlassGreenhouse
+      109.8ms total ( 10.9 ms/s)  calls    1479  worst   0.9ms  Military Tool Kit
+      104.0ms total ( 10.3 ms/s)  calls   19381  worst   0.4ms  SentinelTurrets
+  game-update Lua by function:
+      489.8ms total ( 48.6 ms/s)  calls    4759  worst  15.7ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      232.3ms total ( 23.0 ms/s)  calls      71  worst  30.9ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      180.1ms total ( 17.9 ms/s)  calls     806  worst  12.3ms  Bridge | client/BridgeMain.lua:11561
+      151.0ms total ( 15.0 ms/s)  calls    3810  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+      142.6ms total ( 14.1 ms/s)  calls      71  worst  26.2ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+      113.6ms total ( 11.3 ms/s)  calls    3810  worst   0.1ms  Bunker | server/BunkerCCR/Plumbing.lua:140
+       87.2ms total (  8.7 ms/s)  calls     213  worst   0.9ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+       80.8ms total (  8.0 ms/s)  calls   11430  worst   0.2ms  Bunker | shared/BunkerCCR/AnnexDoors.lua:6
+       76.5ms total (  7.6 ms/s)  calls    3810  worst   0.1ms  AliveJeemDynamicWorld | shared/ADW/BaseZombieSafety.lua:228
+       67.5ms total (  6.7 ms/s)  calls       1  worst  67.5ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+       66.5ms total (  6.6 ms/s)  calls     102  worst   4.8ms  AutotsarMotorClub | client/Animations/AMC_TickControl.lua:63
+       66.4ms total (  6.6 ms/s)  calls  138207  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+  UI/render Lua by mod:
+      212.4ms total ( 21.1 ms/s)  calls       1  worst 212.4ms  GlassGreenhouse
+      112.1ms total ( 11.1 ms/s)  calls     578  worst   2.9ms  ProjectRPGExpanded
+       98.0ms total (  9.7 ms/s)  calls    2627  worst   0.2ms  Lifestyle
+       92.1ms total (  9.1 ms/s)  calls     845  worst  33.2ms  EscapeFromZomboidFirearms
+       46.5ms total (  4.6 ms/s)  calls      71  worst   1.2ms  Neat_Crafting
+       43.7ms total (  4.3 ms/s)  calls    1846  worst   7.8ms  KnoxInventoryBeta
+  (11 more stutter lines skipped)
+
+=== 20:49:47 | last 10s | frames 131 | avg logic 63.8ms | worst 332.4ms | stutters 130 | lua 65% of logic | gc 1138 ms | 7210,8294 | zombies 141
+  game-update Lua by mod:
+     1082.6ms total (107.8 ms/s)  calls   13060  worst  24.9ms  ProjectALifeNPCs
+      344.8ms total ( 34.3 ms/s)  calls   17072  worst   4.7ms  Bridge
+      232.7ms total ( 23.2 ms/s)  calls  254173  worst   0.2ms  vanilla
+      202.8ms total ( 20.2 ms/s)  calls    3505  worst  11.5ms  BlackoutPredatorsExtended
+      183.0ms total ( 18.2 ms/s)  calls   45437  worst   0.3ms  Bunker
+      178.3ms total ( 17.8 ms/s)  calls   21467  worst   0.5ms  EscapeFromZomboidFirearms
+      175.7ms total ( 17.5 ms/s)  calls    3948  worst   0.9ms  Military Tool Kit
+      149.4ms total ( 14.9 ms/s)  calls    3080  worst  53.1ms  Lifestyle
+      147.0ms total ( 14.6 ms/s)  calls    3600  worst   7.9ms  Blackout Predators
+      146.9ms total ( 14.6 ms/s)  calls   29576  worst   3.5ms  TrueSewers
+      125.8ms total ( 12.5 ms/s)  calls    2855  worst  14.3ms  Buildable_Roofs_Garage_Doors
+      117.3ms total ( 11.7 ms/s)  calls    3072  worst  16.0ms  TDDUPMarriageCompanion
+  game-update Lua by function:
+      628.2ms total ( 62.6 ms/s)  calls    3455  worst  13.0ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      275.9ms total ( 27.5 ms/s)  calls     131  worst  24.9ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      215.7ms total ( 21.5 ms/s)  calls    1514  worst   4.7ms  Bridge | client/BridgeMain.lua:11561
+      150.2ms total ( 15.0 ms/s)  calls     393  worst   0.9ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+      115.2ms total ( 11.5 ms/s)  calls       3  worst  53.1ms  Lifestyle | client/LSEffects/LSPerMinute.lua:712
+      110.8ms total ( 11.0 ms/s)  calls     131  worst  11.5ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+       94.3ms total (  9.4 ms/s)  calls     131  worst   1.9ms  Visible Vehicle Coupling | client/VVC_Main.lua:1507
+       82.8ms total (  8.3 ms/s)  calls    1514  worst   2.5ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:51
+       82.7ms total (  8.2 ms/s)  calls    1514  worst   7.9ms  Blackout Predators | server/BlackoutPredators_Server.lua:2044
+       82.3ms total (  8.2 ms/s)  calls     131  worst   2.4ms  ProjectALifeNPCs | shared/ProjectALife/ModLoot/ALifeModLoot.lua:734
+       79.9ms total (  8.0 ms/s)  calls  195120  worst   0.1ms  vanilla | client/ISUI/ISUIElement.lua:1612
+       77.4ms total (  7.7 ms/s)  calls     131  worst   3.5ms  TDDUPCompanionCombatCore | client/TDDUPCompanionCore_99_TickMenu.lua:315
+  UI/render Lua by mod:
+      180.1ms total ( 17.9 ms/s)  calls    1048  worst   2.3ms  ProjectRPGExpanded
+      158.2ms total ( 15.8 ms/s)  calls    4847  worst   0.2ms  Lifestyle
+       73.4ms total (  7.3 ms/s)  calls     131  worst   1.1ms  Neat_Crafting
+       69.7ms total (  6.9 ms/s)  calls     786  worst   1.1ms  LAV25
+       51.6ms total (  5.1 ms/s)  calls     393  worst   0.5ms  DayZ Vitals
+       46.5ms total (  4.6 ms/s)  calls    1179  worst   0.4ms  ProjectALifeJimmy
+  (70 more stutter lines skipped)
+
+=== 20:49:57 | last 10s | frames 151 | avg logic 50.5ms | worst 310.8ms | stutters 85 | lua 73% of logic | gc 1075 ms | 7203,8295 | zombies 137
+  game-update Lua by mod:
+      839.8ms total ( 83.9 ms/s)  calls   18234  worst  25.4ms  ProjectALifeNPCs
+      479.5ms total ( 47.9 ms/s)  calls  106247  worst   0.2ms  Bunker
+      328.5ms total ( 32.8 ms/s)  calls  226247  worst 104.1ms  vanilla
+      259.7ms total ( 26.0 ms/s)  calls   55997  worst  10.8ms  TrueSewers
+      233.6ms total ( 23.3 ms/s)  calls   11512  worst   4.5ms  Bridge
+      228.7ms total ( 22.9 ms/s)  calls   21137  worst   1.3ms  WaterRestoration
+      176.4ms total ( 17.6 ms/s)  calls   24302  worst   7.2ms  EscapeFromZomboidFirearms
+      167.1ms total ( 16.7 ms/s)  calls    2277  worst  14.9ms  BlackoutPredatorsExtended
+      162.4ms total ( 16.2 ms/s)  calls   25885  worst   0.3ms  CamRecorder
+      123.5ms total ( 12.3 ms/s)  calls   12905  worst   8.7ms  GlassGreenhouse
+      113.9ms total ( 11.4 ms/s)  calls   21305  worst   0.3ms  SentinelTurrets
+      112.9ms total ( 11.3 ms/s)  calls     812  worst   1.6ms  batman_LiveWire
+  game-update Lua by function:
+      485.6ms total ( 48.5 ms/s)  calls    5339  worst  11.5ms  ProjectALifeNPCs | shared/ProjectALife/Core/ALifeHandlers.lua:283
+      205.0ms total ( 20.5 ms/s)  calls      85  worst  25.4ms  ProjectALifeNPCs | server/ProjectALife/Core/ALifeServerBootstrap.lua:53
+      173.2ms total ( 17.3 ms/s)  calls    4158  worst   0.2ms  WaterRestoration | server/WaterRestoration/WR_LaptopServer.lua:87
+      149.6ms total ( 15.0 ms/s)  calls     944  worst   4.5ms  Bridge | client/BridgeMain.lua:11561
+      133.0ms total ( 13.3 ms/s)  calls    4158  worst   0.2ms  Bunker | server/BunkerCCR/Plumbing.lua:140
+      105.3ms total ( 10.5 ms/s)  calls      85  worst  14.9ms  BlackoutPredatorsExtended | shared/BPE/Core.lua:68
+      104.2ms total ( 10.4 ms/s)  calls       4  worst 104.1ms  vanilla | client/OptionScreens/MainScreen.lua:1710
+       93.6ms total (  9.4 ms/s)  calls   12474  worst   0.2ms  Bunker | shared/BunkerCCR/AnnexDoors.lua:6
+       88.4ms total (  8.8 ms/s)  calls    4158  worst   0.2ms  AliveJeemDynamicWorld | shared/ADW/BaseZombieSafety.lua:228
+       87.1ms total (  8.7 ms/s)  calls     255  worst   0.7ms  Military Tool Kit | Client/Vehicles/Papa_Chad_Tank_Track.lua:110
+       75.5ms total (  7.5 ms/s)  calls      85  worst  37.0ms  TDDUPCompanionCombatCore | client/TDDUPCompanionCore_99_TickMenu.lua:315
+       70.4ms total (  7.0 ms/s)  calls  173440  worst   0.2ms  vanilla | client/ISUI/ISUIElement.lua:1612
+  UI/render Lua by mod:
+      332.2ms total ( 33.2 ms/s)  calls    1833  worst  38.0ms  EscapeFromZomboidFirearms
+      119.7ms total ( 12.0 ms/s)  calls     860  worst   2.3ms  ProjectRPGExpanded
+      104.9ms total ( 10.5 ms/s)  calls    3182  worst   0.2ms  Lifestyle
+       50.1ms total (  5.0 ms/s)  calls    3118  worst   0.6ms  KnoxInventoryBeta
+       48.1ms total (  4.8 ms/s)  calls      86  worst   1.1ms  Neat_Crafting
+       43.5ms total (  4.3 ms/s)  calls     839  worst   0.9ms  LAV25
+  (25 more stutter lines skipped)
