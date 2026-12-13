@@ -291,6 +291,14 @@ end
 -- The layout: the cards of a page, their rows, made once a scale (the words wrapped) ------------------------------------
 local LAY = {}
 --- (the window opened anew, the screen or the language changed)
+--- (the window closed mid-way: the skin put on at once)
+function S.settle()
+    D.quiet()
+    if FADE.on then
+        FADE.on = false
+        T.applySkin()
+    end
+end
 function S.reset()
     S.settle()
     LAY = {}
@@ -536,14 +544,6 @@ function S.updateSkin(t)
         end
     end
     T.listEpoch = (T.listEpoch or 0) + 1   -- (the ready lists drawn with the colours of a moment ago: anew)
-end
---- (the window closed mid-way: the skin put on at once)
-function S.settle()
-    D.quiet()
-    if FADE.on then
-        FADE.on = false
-        T.applySkin()
-    end
 end
 
 --- What changing a setting does at once besides (the grids laid out anew, the loot list, the skin).
