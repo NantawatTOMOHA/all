@@ -2250,7 +2250,7 @@ ANIM_PICS["anim.vp"] = function(ui, st, x, y, w, h, z, now)
     guest.previewFrame = ui.frameMs
 end
 
-function D.previewItem(win, fullType)
+local function previewItem(win, fullType)
     if not instanceItem then return nil end
     win.previewItems = win.previewItems or {}
     local cache = win.previewItems
@@ -2260,7 +2260,7 @@ function D.previewItem(win, fullType)
     end
     return cache[fullType] or nil
 end
-D.previewItem = D.previewItem
+D.previewItem = previewItem
 
 function D.placeGuest(win, panel, view, x, y)
     if not panel then return false end
@@ -2280,12 +2280,12 @@ function D.inspectGuest(win, maxH)
         win:removeChild(panel)
         win.previewGuests.inspect = nil
     end
-    panel = D.guestOf(win, "inspect", KnoxInspectWindow.newPreview, win, D.previewItem(win, "Base.Pistol"), maxH)
+    panel = D.guestOf(win, "inspect", KnoxInspectWindow.newPreview, win, previewItem(win, "Base.Pistol"), maxH)
     if panel then panel.previewCell = T.cell end
     return panel
 end
 
-function D.reloadFixture(win, magazinesOnly)
+local function reloadFixture(win, magazinesOnly)
     local key = magazinesOnly and "previewMagazines" or "previewReload"
     if win[key] then return win[key] end
     if not (instanceItem and ItemContainer) then return end
@@ -2312,14 +2312,14 @@ function D.reloadFixture(win, magazinesOnly)
     win[key] = player
     return player
 end
-D.reloadFixture = D.reloadFixture
+D.reloadFixture = reloadFixture
 
 ANIM_PICS["anim.rmenu"] = function(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     local t = now - st.at
     local openAt, closeAt = 0.32, 4.65
     if t < openAt or t >= closeAt + 0.13 or not (KnoxRMenu and KnoxRMenu.preview) then return end
-    local player = D.reloadFixture(ui, true)
+    local player = reloadFixture(ui, true)
     if not player then return end
     if st.reloadCycle ~= st.at then
         st.reloadCycle, st.rmenu = st.at, nil
@@ -2330,7 +2330,7 @@ ANIM_PICS["anim.rmenu"] = function(ui, st, x, y, w, h, z, now)
 end
 
 function D.newPicker(win, item)
-    return KnoxSlotPicker.newLoadPreview(win, item, D.previewItem(win, "Base.Bullets9mm"))
+    return KnoxSlotPicker.newLoadPreview(win, item, previewItem(win, "Base.Bullets9mm"))
 end
 
 function D.newQuickTip(win, item)
@@ -2394,7 +2394,7 @@ end
 
 function D.menuGuest(win)
     if not (KnoxContextMenu and KnoxContextMenu.newPreview) then return end
-    return D.guestOf(win, "kitMenu", KnoxContextMenu.newPreview, win, D.previewItem(win, "Base.FirstAidKit"), false)
+    return D.guestOf(win, "kitMenu", KnoxContextMenu.newPreview, win, previewItem(win, "Base.FirstAidKit"), false)
 end
 
 local TIP_WAY = {{0, 144, 138}, {0.48, 96, 48}, {1.86, 96, 48}, {2.3, 144, 138}, {3.2, 144, 138}}
@@ -2418,7 +2418,7 @@ function D.itemScene(ui, st, x, y, w, h, z, now, key)
     local ty = 27
     K.cells(0, ty, 3, 2 * CS, true, 3)
     if isTip then K.tile(0, ty, A_BEANS) end
-    local item = D.previewItem(ui, "Base.Jacket_Padded")
+    local item = previewItem(ui, "Base.Jacket_Padded")
     if item then
         local left, top = K.sx(CS + 1), K.sy(ty + 1)
         local pw, ph = K.sx(3 * CS) - left, K.sy(ty + 2 * CS) - top
@@ -2612,7 +2612,7 @@ controlsOverlay = function(ui, st, id, t, now, x, y, w, h, z)
         local view = D.guestView(st, ui, x, y, w, h)
         D.placeGuest(ui, panel, view, x + math.floor((w - panel:getWidth()) / 2), y + h - math.floor(6 * z) - panel:getHeight())
     elseif id == "quickItems" and t >= 0.8 then
-        local mag = D.previewItem(ui, "Base.9mmClip")
+        local mag = previewItem(ui, "Base.9mmClip")
         if not mag then return end
         local cx, cy = K.sx(CT_LX + 72), K.sy(100)
         local view = D.guestView(st, ui, x, y, w, h)
