@@ -39,6 +39,8 @@ $changed=@()
 foreach($t in $targets){
  $path=$paths[$t.Key];$bytes=[IO.File]::ReadAllBytes($path);$bom=$bytes.Length -ge 3 -and $bytes[0] -eq 239 -and $bytes[1] -eq 187 -and $bytes[2] -eq 191
  $content=[IO.File]::ReadAllText($path,[Text.Encoding]::UTF8)
+ $hadCRLF=$content.Contains(([char]13)+([char]10))
+ $content=$content.Replace(([char]13)+([char]10),([char]10))
  switch($t.Key){
   "BGD" {
    $old=@'
@@ -73,6 +75,7 @@ foreach($t in $targets){
    $content=Replace-Exact $content "setGodMod(false, true)" "setGodMod(false)" 2 "setGodMod(false) signature"
   }
  }
+ if($hadCRLF){$content=$content.Replace(([char]10),(([char]13)+([char]10)))}
  $changed += [pscustomobject]@{key=$t.Key;target=$path;content=$content;bom=$bom}
 }
 $stamp=Get-Date -Format "yyyyMMdd_HHmmss";$BackupPath=Join-Path $env:USERPROFILE "Zomboid\B42_23_Compatibility_Backups\$stamp"
