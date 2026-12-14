@@ -1,0 +1,86 @@
+--- a/BuildableGarageDoors/media/lua/client/BGD_Main.lua
++++ b/BuildableGarageDoors/media/lua/client/BGD_Main.lua
+@@ -19,11 +19,13 @@
+     getText("UI_BuildableGarageDoors_DecreaseSizeKey"),
+     Keyboard.KEY_DOWN
+   )
+ 
+-  Events.OnDoTileBuilding2.Add(function(cursor, bRender, x, y, z, square)
+-    if not bRender or not BGDHelpers.IsGarageDoorCursor(cursor) then return end
++  if Events.OnDoTileBuilding2 then
++    Events.OnDoTileBuilding2.Add(function(cursor, bRender, x, y, z, square)
++      if not bRender or not BGDHelpers.IsGarageDoorCursor(cursor) then return end
+ 
+-    if not cursor then return end
+-    cursor:setGarageSize(BuildableGarageDoor.size)
+-  end)
++      if not cursor then return end
++      cursor:setGarageSize(BuildableGarageDoor.size)
++    end)
++  end
+ 
+   Events.OnKeyPressed.Add(function(key)
+     local player = getPlayer()
+--- a/Viewpoint/media/lua/client/Viewpoint_Build.lua
++++ b/Viewpoint/media/lua/client/Viewpoint_Build.lua
+@@ -240,11 +240,11 @@
+     wrap("screenToIsoY", function(f) return function(...) if point then return point.y end return f(...) end end)
+-    if DoTileBuilding then
++    if DoTileBuilding and Events.OnDoTileBuilding2 then
+         Events.OnDoTileBuilding2.Remove(DoTileBuilding)
+         Events.OnDoTileBuilding2.Remove(driveOnly)
+         Events.OnDoTileBuilding2.Add(driveOnly)
+     end
+     print("[Viewpoint] building in the view: the game's cursors driven by the crosshair"
+         .. (held and "" or "; their isometric previews could not be held off"))
+ end
+--- a/ProjectViewpointVisibleConstruction/media/lua/client/VC_Construction.lua
++++ b/ProjectViewpointVisibleConstruction/media/lua/client/VC_Construction.lua
+@@ -503,10 +503,10 @@
+ local function install()
+-    if original or not DoTileBuilding then return end
++    if original or not DoTileBuilding or not Events.OnDoTileBuilding2 then return end
+     original = DoTileBuilding
+     Events.OnDoTileBuilding2.Remove(original)
+     Events.OnDoTileBuilding2.Add(gameDoTileBuilding)
+ end
+--- a/StayWithMe/media/lua/client/BridgeMain.lua
++++ b/StayWithMe/media/lua/client/BridgeMain.lua
+@@ -902,7 +902,7 @@
+ function Bridge.hideBody(z, hide)
+     if z == nil then return end
+     Bridge.invalidateBodyCaches(z)
+-    pcall(function() z:setInvisible(hide == true, true) end)
++    pcall(function() z:setInvisible(hide == true) end)
+@@ -994,7 +994,7 @@
+     pcall(function() body:setShootable(false) end)
+     pcall(function() body:setInvulnerable(true) end)
+-    pcall(function() body:setGodMod(true, true) end)
++    pcall(function() body:setGodMod(true) end)
+     pcall(function() body:setHealth(healthBuffer()) end)
+@@ -1045,7 +1045,7 @@
+     pcall(function() z:setShootable(true) end)
+     pcall(function() z:setInvulnerable(false) end)
+-    pcall(function() z:setGodMod(false, true) end)
++    pcall(function() z:setGodMod(false) end)
+     Bridge.hideBody(z, false)
+@@ -1117,7 +1117,7 @@
+     pcall(function() z:setShootable(true) end)
+     pcall(function() z:setInvulnerable(false) end)
+-    pcall(function() z:setGodMod(false, true) end)
++    pcall(function() z:setGodMod(false) end)
+     Bridge.hideBody(z, false)
+@@ -2348,7 +2348,7 @@
+                 body:setTarget(nil)
+                 body:clearAggroList()
+                 body:setInvulnerable(true)
+-                body:setGodMod(true, true)
++                body:setGodMod(true)
+             end)
+         end
+@@ -6780,7 +6780,7 @@
+     pcall(z.setShootable, z, false)
+     pcall(z.setInvulnerable, z, true)
+-    pcall(function() if not z:isGodMod() then z:setGodMod(true, true) end end)
++    pcall(function() if not z:isGodMod() then z:setGodMod(true) end end)
+     pcall(function() if z:getHealth() < healthBuffer() then z:setHealth(healthBuffer()) end end)
