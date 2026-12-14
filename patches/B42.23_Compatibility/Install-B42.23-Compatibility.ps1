@@ -15,6 +15,8 @@ $targets = @(
 )
 
 function Replace-ExactOnce([string]$Text, [string]$Old, [string]$New, [string]$Label) {
+    $Old = $Old -replace "`r`n", "`n"
+    $New = $New -replace "`r`n", "`n"
     $count = ([regex]::Matches($Text, [regex]::Escape($Old))).Count
     if ($count -ne 1) { throw "$Label: expected one source match, found $count. No file was changed." }
     return $Text.Replace($Old, $New)
