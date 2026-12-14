@@ -62,8 +62,9 @@ foreach($t in $targets){
    $content=Replace-Exact $content $old $new 1 "BGD event guard"
   }
   "Viewpoint" {
-   $nl=[Environment]::NewLine;$old="    if DoTileBuilding then"+$nl;$new="    if DoTileBuilding and Events.OnDoTileBuilding2 then"+$nl
-   $content=Replace-Exact $content $old $new 1 "Viewpoint event guard"
+   $old="    if DoTileBuilding then"+([char]13)+([char]10);$new="    if DoTileBuilding and Events.OnDoTileBuilding2 then"+([char]13)+([char]10)
+   if($content.Contains($old)){$content=Replace-Exact $content $old $new 1 "Viewpoint event guard"}
+   else{$old="    if DoTileBuilding then"+([char]10);$new="    if DoTileBuilding and Events.OnDoTileBuilding2 then"+([char]10);$content=Replace-Exact $content $old $new 1 "Viewpoint event guard"}
   }
   "VisibleConstruction" {$content=Replace-Exact $content "    if original or not DoTileBuilding then return end" "    if original or not DoTileBuilding or not Events.OnDoTileBuilding2 then return end" 1 "Visible Construction event guard"}
   "StayWithMe" {
