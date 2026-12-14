@@ -25,3 +25,18 @@ The report is written to BoneCompatibility_Audit.json. The script is audit-only 
 design; `--patch` currently records candidates but will not write modified assets.
 Do not treat this as a completed fix. It is a repeatable validation tool while the
 actual runtime asset-to-error mapping is established.
+
+
+## Runtime log correlation (log_00)
+
+A strict quoted-name parse of `sutter_log/log_00/consolenew.txt` yields:
+- `Body`: 86
+- `Bip01_Prop2_end`, `Bip01_Prop1_end`, `Bip01_Root`: 62 each
+- Clothing Nub names including `Bip01_HeadNub`, `Bip01_BackPackNub`, dress, toe and finger Nub names: 54 each
+- `HLPR=RemapSpace`, `HLPR-ChestTransform`: 8 each
+- Several one-off names (CleaningLiquid001, Sponge, RemoteCraftedV1, Chainsaw, Violin, Geometry, Materials, Mesh, ObjectCapture): 1 each
+
+The 54-count Nub family is consistent with the 54 GLBs in Workshop 2684285534,
+but consistency is correlation, not a proven file-to-log mapping. The 62-count
+Prop/Root family and 86 Body events remain unresolved. Do not remove these bones
+or rename nodes based only on the log count.
