@@ -216,19 +216,19 @@ function D.frontX() return math.floor((SAT.w0 - SAT.w1) / 2) end
 -- Размер сумок и карманов: the pockets (hands 4 + jeans 4 cells, each times the slider, rounded; 4 wide, the last row
 -- only as far as the cells go - KnoxGrid.pockets) and under them the satchel, its main room grown or shrunk by whole
 -- rows (KnoxBagShapes.scaled: round(24 x (scale - 1) / 6) rows) ----------------------------------------------------
-local POCKET_IN = {{D.I("Item_Lighter", "misc", 1, 1), 0, 0}, {D.I("Item_Pills", "med", 1, 1), 1, 0}}
-local SIZE_IN = {{D.I("Item_Bandage", "med", 1, 1, 4), 0, 0}, {D.I("Item_Beans", "food", 1, 1), 1, 0}, {D.I("Item_Cheese", "food", 1, 1), 2, 0},
+D.POCKET_IN = {{D.I("Item_Lighter", "misc", 1, 1), 0, 0}, {D.I("Item_Pills", "med", 1, 1), 1, 0}}
+D.SIZE_IN = {{D.I("Item_Bandage", "med", 1, 1, 4), 0, 0}, {D.I("Item_Beans", "food", 1, 1), 1, 0}, {D.I("Item_Cheese", "food", 1, 1), 2, 0},
     {D.I("Item_Matches", "misc", 1, 1), 3, 0}}
-local SIZE_FRONT = {{D.I("Item_PistolAmmo", "ammo", 1, 1, 38), 0, 0}, {D.I("Item_Battery", "tool", 1, 1, 6), 1, 0}}
-local SZ = {}
+D.SIZE_FRONT = {{D.I("Item_PistolAmmo", "ammo", 1, 1, 38), 0, 0}, {D.I("Item_Battery", "tool", 1, 1, 6), 1, 0}}
+D.SZ = {}
 function D.sizeScene(sc)
     local pc = math.max(1, math.floor(4 * sc + 0.5)) * 2
-    SZ.pc, SZ.prow = pc, math.ceil(pc / 4)
-    SZ.mainH = math.max(1, 3 + math.floor(24 * (sc - 1) / 6 + 0.5))
-    SZ.y2 = SHI + GT + SZ.prow * CS + 1 + 12
-    SZ.sw = 8 * CS + 1
-    SZ.sh = SZ.y2 + SHI + GT + D.satchelH(SZ.mainH) + 1
-    return SZ
+    D.SZ.pc, D.SZ.prow = pc, math.ceil(pc / 4)
+    D.SZ.mainH = math.max(1, 3 + math.floor(24 * (sc - 1) / 6 + 0.5))
+    D.SZ.y2 = SHI + GT + D.SZ.prow * CS + 1 + 12
+    D.SZ.sw = 8 * CS + 1
+    D.SZ.sh = D.SZ.y2 + SHI + GT + D.satchelH(D.SZ.mainH) + 1
+    return D.SZ
 end
 --- The size of bags and pockets now: the server's in a game with others (KnoxNet), else the slider's.
 function D.gridScale()
@@ -265,19 +265,19 @@ function D.size(ui, st, x, y, w, h, z, now)
         T.rect(ui, notch, step + 3, 3, bottom - step - 3, edge)
         T.rect(ui, left - 2, bottom, notch - left + 5, 3, edge)
     end
-    for _, e in ipairs(POCKET_IN) do K.tile(e[2] * CS, py + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.POCKET_IN) do K.tile(e[2] * CS, py + e[3] * CS, e[1]) end
     local cellsN = 6 * s.mainH + 6
     D.sectionHead(0, s.y2, HW, W.satchel, nil, 2.3, 12, 6, cellsN)
     local bx, by = math.floor((HW - SAT.w0) / 2), s.y2 + SHI + GT
     local fx, fy = bx + D.frontX(), by + s.mainH * CS + SAT.gap
     K.cells(bx, by, 6, s.mainH * CS, true, 3)
     K.cells(fx, fy, 3, 2 * CS, true, 3)
-    for _, e in ipairs(SIZE_IN) do K.tile(bx + e[2] * CS, by + e[3] * CS, e[1]) end
-    for _, e in ipairs(SIZE_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.SIZE_IN) do K.tile(bx + e[2] * CS, by + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.SIZE_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
 end
 
 -- Беспорядок: a crate opened (its things just found) - at random places, or in rows; opened anew each loop -----------
-local CRATE = {D.I("Item_Plank", "mat", 5, 1), D.I("Item_Hammer", "tool", 1, 2), D.I("Item_Wrench", "tool", 1, 2), D.I("Item_Nails", "mat", 1, 1, 40),
+D.CRATE = {D.I("Item_Plank", "mat", 5, 1), D.I("Item_Hammer", "tool", 1, 2), D.I("Item_Wrench", "tool", 1, 2), D.I("Item_Nails", "mat", 1, 1, 40),
     D.I("Item_DuctTape", "mat", 1, 1), D.I("Item_Screwdriver", "tool", 1, 1), D.I("Item_Pliers", "tool", 1, 2), D.I("Item_Battery", "tool", 1, 1, 3)}
 function D.scatter(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
@@ -291,7 +291,7 @@ function D.scatter(ui, st, x, y, w, h, z, now)
     local t = s - loop * TT
     if st.loop ~= loop or st.on ~= on then
         st.loop, st.on = loop, on
-        st.laid = K.lay(CRATE, cols, vis, on, 3 + loop * 29)
+        st.laid = K.lay(D.CRATE, cols, vis, on, 3 + loop * 29)
     end
     K.lootHeader(0, 0, gw, W.crate, D.sizeText(cols, vis), nil, nil, nil, 3)
     K.cells(0, LP.headH, cols, vis * CS, true, 3)
@@ -303,15 +303,15 @@ end
 -- taken out to be eaten flies to the plate at the right ("the hero eats", a bar filling as it goes), then comes back
 -- half eaten. On: its cell waits for it under a grey silhouette (KnoxGridView drawHeld) and it comes back to it. Off:
 -- nothing keeps its cell - it comes back to the main room's bottom right cell ------------------------------------------
-local HOME_IN = {{D.I("Item_WaterBottle", "food", 1, 2), 1, 0}, {D.I("Item_FirstAid", "med", 2, 2), 2, 0}, {D.I("Item_Flashlight", "tool", 1, 2), 4, 0},
+D.HOME_IN = {{D.I("Item_WaterBottle", "food", 1, 2), 1, 0}, {D.I("Item_FirstAid", "med", 2, 2), 2, 0}, {D.I("Item_Flashlight", "tool", 1, 2), 4, 0},
     {D.I("Item_Pills", "med", 1, 1), 5, 0}, {D.I("Item_Lighter", "misc", 1, 1), 0, 2}, {D.I("Item_Matches", "misc", 1, 1), 1, 2},
     {D.I("Item_Cheese", "food", 1, 1), 2, 2}, {D.I("Item_Bandage", "med", 1, 1, 4), 3, 2}}
-local HOME_FRONT = {{D.I("Item_PistolAmmo", "ammo", 1, 1, 38), 0, 0}, {D.I("Item_Battery", "tool", 1, 1, 6), 1, 0}, {D.I("Item_DuctTape", "mat", 1, 1), 2, 1}}
-local BEANS = D.I("Item_Beans", "food", 1, 1)
-local HM = {out = 1.0, fly = 0.35, eaten = 4.6, back = 4.8, T = 8.6}
-local EAT_W, EAT_GAP = 132, 18
-local HELD_BG = {r = 42 / 255, g = 45 / 255, b = 44 / 255}
-local HELD_LINE = {r = 110 / 255, g = 115 / 255, b = 112 / 255}
+D.HOME_FRONT = {{D.I("Item_PistolAmmo", "ammo", 1, 1, 38), 0, 0}, {D.I("Item_Battery", "tool", 1, 1, 6), 1, 0}, {D.I("Item_DuctTape", "mat", 1, 1), 2, 1}}
+D.BEANS = D.I("Item_Beans", "food", 1, 1)
+D.HM = {out = 1.0, fly = 0.35, eaten = 4.6, back = 4.8, T = 8.6}
+local D.EAT_W, EAT_GAP = 132, 18
+D.HELD_BG = {r = 42 / 255, g = 45 / 255, b = 44 / 255}
+D.HELD_LINE = {r = 110 / 255, g = 115 / 255, b = 112 / 255}
 
 --- KnoxGridView:drawHeld - a grey plate, the thing's own picture faded, a grey veil, a 2 px dashed frame (4 on, 3 off).
 function D.heldSide(at, fixed, len, hor)
@@ -324,14 +324,14 @@ function D.heldSide(at, fixed, len, hor)
     local p = at
     for i = 0, n - 1 do
         local d = base + ((i >= from and i < from + extra) and 1 or 0)
-        if hor then K.box(p, fixed, d, th, HELD_LINE, 0.9) else K.box(fixed, p, th, d, HELD_LINE, 0.9) end
+        if hor then K.box(p, fixed, d, th, D.HELD_LINE, 0.9) else K.box(fixed, p, th, d, D.HELD_LINE, 0.9) end
         p = p + d + gap
     end
 end
 function D.heldPlace(x, y, pw, ph, t)
-    K.box(x, y, pw, ph, HELD_BG, 0.2)
+    K.box(x, y, pw, ph, D.HELD_BG, 0.2)
     K.icon(t.icon, x, y, pw, ph, 0.85, 0, 0.5)
-    K.box(x, y, pw, ph, HELD_BG, 0.45)
+    K.box(x, y, pw, ph, D.HELD_BG, 0.45)
     D.heldSide(x, y, pw, true)
     D.heldSide(x, y + ph - 2, pw, true)
     D.heldSide(y, x, ph, false)
@@ -340,10 +340,10 @@ end
 --- The mockup's plate "the hero eats": the can's bar filling up to its middle mark (half of it is eaten).
 function D.eatPlate(x, y, h, prog, a)
     local c = T.color
-    K.box(x, y, EAT_W, h, c.header, a)
-    K.frame(x, y, EAT_W, h, c.tileEdge, 1, a)
-    K.txt(W.eats, x + EAT_W / 2, y + 16, 14, 600, c.dim, "centre", a, 1.2)
-    local bw, by = EAT_W - 28, y + h - 20
+    K.box(x, y, D.EAT_W, h, c.header, a)
+    K.frame(x, y, D.EAT_W, h, c.tileEdge, 1, a)
+    K.txt(W.eats, x + D.EAT_W / 2, y + 16, 14, 600, c.dim, "centre", a, 1.2)
+    local bw, by = D.EAT_W - 28, y + h - 20
     local half = math.floor(bw / 2)
     K.box(x + 14, by, bw, 6, c.cell, a)
     K.box(x + 14, by, math.floor(half * D.clamp01(prog) + 0.5), 6, c.accent, a)
@@ -357,37 +357,37 @@ function D.home(ui, st, x, y, w, h, z, now)
     local mainH = 3
     local bx = math.floor((HW - SAT.w0) / 2)
     local gy = SHI + GT
-    local sh, sw = gy + D.satchelH(mainH) + 1, HW + EAT_GAP + EAT_W
+    local sh, sw = gy + D.satchelH(mainH) + 1, HW + D.EAT_GAP + D.EAT_W
     D.placeAt(ui, x, y, w, h, z, sw, sh, 1)
     local on = T.switch("home")
-    local t = D.clock(st, on, now) % HM.T
-    local away = t >= HM.out and t < HM.back + HM.fly
+    local t = D.clock(st, on, now) % D.HM.T
+    local away = t >= D.HM.out and t < D.HM.back + D.HM.fly
     local inBag = not away
     local used = 13 + 3 + (inBag and 1 or 0)
-    local kg = 5.2 + (inBag and (t >= HM.eaten and 0.2 or 0.4) or 0)
+    local kg = 5.2 + (inBag and (t >= D.HM.eaten and 0.2 or 0.4) or 0)
     D.sectionHead(0, 0, HW, W.satchel, nil, kg, 12, used, 24)
     local fx, fy = bx + D.frontX(), gy + mainH * CS + SAT.gap
     K.cells(bx, gy, 6, mainH * CS, true, 3)
     K.cells(fx, fy, 3, 2 * CS, true, 3)
-    for _, e in ipairs(HOME_IN) do K.tile(bx + e[2] * CS, gy + e[3] * CS, e[1]) end
-    for _, e in ipairs(HOME_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
-    if away and on then D.heldPlace(bx + 1, gy + 1, CS - 1, CS - 1, BEANS) end
+    for _, e in ipairs(D.HOME_IN) do K.tile(bx + e[2] * CS, gy + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.HOME_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
+    if away and on then D.heldPlace(bx + 1, gy + 1, CS - 1, CS - 1, D.BEANS) end
     -- the plate at the right, in the middle of the main room's height; the can flying to it and back
-    local px, ph = HW + EAT_GAP, 112
+    local px, ph = HW + D.EAT_GAP, 112
     local py = gy + math.floor((3 * CS + 1 - ph) / 2)
-    local tx, ty = px + math.floor((EAT_W - CS) / 2) - 1, py + 30
-    local plateA = D.clamp01((t - HM.out) / 0.2) * (1 - D.clamp01((t - HM.back - HM.fly) / 0.25))
-    if plateA > 0 then D.eatPlate(px, py, ph, (t - HM.out - HM.fly) / (HM.eaten - HM.out - HM.fly), plateA) end
-    if t < HM.out then K.tile(bx, gy, BEANS)
-    elseif t < HM.back then
-        local k = (t - HM.out) / HM.fly
-        K.tile(D.lerp(bx, tx, k), D.lerp(gy, ty, k), BEANS)
+    local tx, ty = px + math.floor((D.EAT_W - CS) / 2) - 1, py + 30
+    local plateA = D.clamp01((t - D.HM.out) / 0.2) * (1 - D.clamp01((t - D.HM.back - D.HM.fly) / 0.25))
+    if plateA > 0 then D.eatPlate(px, py, ph, (t - D.HM.out - D.HM.fly) / (D.HM.eaten - D.HM.out - D.HM.fly), plateA) end
+    if t < D.HM.out then K.tile(bx, gy, D.BEANS)
+    elseif t < D.HM.back then
+        local k = (t - D.HM.out) / D.HM.fly
+        K.tile(D.lerp(bx, tx, k), D.lerp(gy, ty, k), D.BEANS)
     else
-        local k = (t - HM.back) / HM.fly
+        local k = (t - D.HM.back) / D.HM.fly
         local dx, dy = bx + (on and 0 or 5) * CS, gy + (on and 0 or 2) * CS
-        K.tile(D.lerp(tx, dx, k), D.lerp(ty, dy, k), BEANS)
+        K.tile(D.lerp(tx, dx, k), D.lerp(ty, dy, k), D.BEANS)
     end
-    D.loopFade(ui, x, y, w, h, z, t, HM.T)
+    D.loopFade(ui, x, y, w, h, z, t, D.HM.T)
 end
 
 -- Окружение: the column as the game lists a kitchen (all around: the fridge, its freezer, the cupboard, the stove, the
@@ -401,11 +401,11 @@ D.ROOM = {
     {id = "microwave", icon = "media/ui/Container_Microwave.png", seen = true, count = 0},
     {id = "floor", icon = "media/ui/Container_Floor.png", seen = true, count = 2, only = true},
 }
-local FRIDGE = {D.I("Item_Milk", "food", 1, 1), D.I("Item_Ham", "food", 1, 2), D.I("Item_Butter", "food", 1, 1), D.I("Item_Cheese", "food", 1, 1),
+D.FRIDGE = {D.I("Item_Milk", "food", 1, 1), D.I("Item_Ham", "food", 1, 2), D.I("Item_Butter", "food", 1, 1), D.I("Item_Cheese", "food", 1, 1),
     D.I("Item_Egg", "food", 1, 1), D.I("Item_Egg", "food", 1, 1), D.I("Item_Lettuce", "food", 1, 1), D.I("Item_Steak", "food", 2, 2),
     D.I("Item_Bacon", "food", 1, 1), D.I("Item_Ketchup", "food", 1, 2)}
-local FRIDGE_AT = {{0, 0}, {5, 0}, {2, 0}, {4, 1}, {0, 2}, {1, 3}, {5, 3}, {2, 2}, {4, 3}, {1, 0}}
-local NOTE_H = 26
+D.FRIDGE_AT = {{0, 0}, {5, 0}, {2, 0}, {4, 1}, {0, 2}, {1, 3}, {5, 3}, {2, 2}, {4, 3}, {1, 0}}
+D.NOTE_H = 26
 
 function D.loot(ui, st, x, y, w, h, z, now, dt)
     backdrop(ui, x, y, w, h, z)
@@ -413,7 +413,7 @@ function D.loot(ui, st, x, y, w, h, z, now, dt)
     local gw = cols * CS + 1
     local sw, sh = LP.gridX + gw, #D.ROOM * (LP.rowH + LP.gap) - LP.gap
     local val = T.choice("loot.scope")
-    D.placeAt(ui, x, y, w, h - (val == "auto" and NOTE_H * z or 0), z, sw, sh, 1)
+    D.placeAt(ui, x, y, w, h - (val == "auto" and D.NOTE_H * z or 0), z, sw, sh, 1)
     -- auto: Viewpoint's own camera and the ordinary one by turns (the mockup's; in the game - as the camera is)
     local animate = T.animOn()
     local vpCam = val == "opened" or (val == "auto" and animate and math.floor(now / 3.2) % 2 == 0)
@@ -438,7 +438,7 @@ function D.loot(ui, st, x, y, w, h, z, now, dt)
     end
     K.lootHeader(LP.gridX, 0, gw, W.fridgeCaps, D.sizeText(cols, vis), nil, nil, nil, 3)
     K.cells(LP.gridX, LP.headH, cols, vis * CS, true, 3)
-    for i, t in ipairs(FRIDGE) do K.tile(LP.gridX + FRIDGE_AT[i][1] * CS, LP.headH + FRIDGE_AT[i][2] * CS, t) end
+    for i, t in ipairs(D.FRIDGE) do K.tile(LP.gridX + D.FRIDGE_AT[i][1] * CS, LP.headH + D.FRIDGE_AT[i][2] * CS, t) end
     if val == "auto" then
         K.at(ui, x, y, z)
         K.txt(vpCam and W.nowVp or W.nowCam, w / z / 2, h / z - 16, 14, 500, T.color.dim, "centre", 0.75)
@@ -459,7 +459,7 @@ function D.skin(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     P.skin(ui, st, x, y, w, h, z, now, T.skinChosen(), true)
 end
-local CUSTOM, SAVED = {}, {}
+local D.CUSTOM, SAVED = {}, {}
 function D.wear(pal, keep)
     for k, c in pairs(T.color) do
         local v = pal[k]
@@ -480,12 +480,12 @@ end
 function D.custom(ui, st, x, y, w, h, z, now)
     -- (its things settled from the start: the mockup's picture stands still)
     if not st.id then st.id, st.t0 = "custom", now - 9 end
-    T.paletteOf("custom", CUSTOM)
-    D.wear(CUSTOM, SAVED)
+    T.paletteOf("custom", D.CUSTOM)
+    D.wear(D.CUSTOM, D.SAVED)
     -- Keep the backdrop grid visible even when the custom accent is dark (2026-12-10).
     backdrop(ui, x, y, w, h, z, T.color.bright)
     P.skin(ui, st, x, y, w, h, z, now, "custom", true)
-    D.unwear(SAVED)
+    D.unwear(D.SAVED)
 end
 
 function D.part(key) return T.look("look.all") * T.look(key) / 10000 end
@@ -507,17 +507,17 @@ end
 -- satchel under its header, each on its column's plate, in the middle of the picture, the menu round them
 -- (KnoxEquipmentPanel at 1080p: the slot 84, 8 apart; KnoxEquipSlot drawSlotBody)
 local EQ_S, EQ_G = 84, 8
-local AL_PAD, AL_GAP, AL_ROWS = 12, 40, 3
-local AL_EQH = AL_ROWS * EQ_S + (AL_ROWS - 1) * EQ_G
-local AL_EQW = EQ_S * 2 + 12 * 2 + 252
-local AL_BAGW = 8 * CS + 1
-local AL_BAGH = SHI + GT + D.satchelH(3) + 1
-local AL_H = math.max(AL_EQH, AL_BAGH)
-local EQ_LEFT = {"head", "face", "torso"}
-local EQ_RIGHT = {{"back", "Item_Hiking_Green"}, {"rig", "Item_ChestRig"}, {"belt", "Item_FannyPack"}}
-local SATCHEL_IN = {}
-for _, e in ipairs(HOME_IN) do table.insert(SATCHEL_IN, e) end
-table.insert(SATCHEL_IN, {BEANS, 0, 0})
+local D.AL_PAD, D.AL_GAP, AL_ROWS = 12, 40, 3
+D.AL_EQH = D.AL_ROWS * EQ_S + (D.AL_ROWS - 1) * EQ_G
+D.AL_EQW = EQ_S * 2 + 12 * 2 + 252
+D.AL_BAGW = 8 * CS + 1
+D.AL_BAGH = SHI + GT + D.satchelH(3) + 1
+D.AL_H = math.max(D.AL_EQH, D.AL_BAGH)
+D.EQ_LEFT = {"head", "face", "torso"}
+D.EQ_RIGHT = {{"back", "Item_Hiking_Green"}, {"rig", "Item_ChestRig"}, {"belt", "Item_FannyPack"}}
+D.SATCHEL_IN = {}
+for _, e in ipairs(D.HOME_IN) do table.insert(D.SATCHEL_IN, e) end
+table.insert(D.SATCHEL_IN, {D.BEANS, 0, 0})
 
 --- A slot: its cell at the slots' opacity; worn - the category's colour, the picture (0.8 of the room under the name);
 --- the name small and dim at the top left; a 2 px frame round a worn one, 1 px tileEdge round an empty one.
@@ -542,32 +542,32 @@ function D.alpha(ui, st, x, y, w, h, z, now)
     local bg = D.part("look.bg")
     local slotA, modelA = D.part("look.slot"), D.part("look.model")
     local c = T.color
-    local pad = AL_PAD
-    local Wd = AL_EQW + 2 * pad + AL_GAP + AL_BAGW + 2 * pad
-    local x0, y0 = math.floor((w / z - Wd) / 2 + 0.5), math.floor((h / z - AL_H - 2 * pad) / 2 + 0.5)
+    local pad = D.AL_PAD
+    local Wd = D.AL_EQW + 2 * pad + D.AL_GAP + D.AL_BAGW + 2 * pad
+    local x0, y0 = math.floor((w / z - Wd) / 2 + 0.5), math.floor((h / z - D.AL_H - 2 * pad) / 2 + 0.5)
     K.at(ui, x, y, z)
     -- the equipment's plate and its three rows
-    D.column(x0, y0, AL_EQW + 2 * pad, AL_H + 2 * pad, bg)
-    local ex, ey = x0 + pad, y0 + pad + math.floor((AL_H - AL_EQH) / 2)
-    local mxx, mw = ex + EQ_S + 12, AL_EQW - 2 * EQ_S - 24
-    K.box(mxx, ey, mw, AL_EQH, c.cell, modelA)
-    K.frame(mxx, ey, mw, AL_EQH, c.border, 1)
-    for i = 1, AL_ROWS do
+    D.column(x0, y0, D.AL_EQW + 2 * pad, D.AL_H + 2 * pad, bg)
+    local ex, ey = x0 + pad, y0 + pad + math.floor((D.AL_H - D.AL_EQH) / 2)
+    local mxx, mw = ex + EQ_S + 12, D.AL_EQW - 2 * EQ_S - 24
+    K.box(mxx, ey, mw, D.AL_EQH, c.cell, modelA)
+    K.frame(mxx, ey, mw, D.AL_EQH, c.border, 1)
+    for i = 1, D.AL_ROWS do
         local sy_ = ey + (i - 1) * (EQ_S + EQ_G)
-        D.eqSlot(ui, ex, sy_, EQ_S, EQ_S, W.slot[EQ_LEFT[i]], nil, slotA)
-        D.eqSlot(ui, ex + AL_EQW - EQ_S, sy_, EQ_S, EQ_S, W.slot[EQ_RIGHT[i][1]], EQ_RIGHT[i][2], slotA)
+        D.eqSlot(ui, ex, sy_, EQ_S, EQ_S, W.slot[D.EQ_LEFT[i]], nil, slotA)
+        D.eqSlot(ui, ex + D.AL_EQW - EQ_S, sy_, EQ_S, EQ_S, W.slot[D.EQ_RIGHT[i][1]], D.EQ_RIGHT[i][2], slotA)
     end
     -- the satchel's plate: its header, its compartments
-    local px = x0 + AL_EQW + 2 * pad + AL_GAP
-    D.column(px, y0, AL_BAGW + 2 * pad, AL_H + 2 * pad, bg)
-    local hx, hy = px + pad, y0 + pad + math.floor((AL_H - AL_BAGH) / 2)
-    D.sectionHead(hx, hy, AL_BAGW, W.satchel, nil, 5.6, 12, 17, 24, bg)
-    local bx, by = hx + math.floor((AL_BAGW - SAT.w0) / 2), hy + SHI + GT
+    local px = x0 + D.AL_EQW + 2 * pad + D.AL_GAP
+    D.column(px, y0, D.AL_BAGW + 2 * pad, D.AL_H + 2 * pad, bg)
+    local hx, hy = px + pad, y0 + pad + math.floor((D.AL_H - D.AL_BAGH) / 2)
+    D.sectionHead(hx, hy, D.AL_BAGW, W.satchel, nil, 5.6, 12, 17, 24, bg)
+    local bx, by = hx + math.floor((D.AL_BAGW - SAT.w0) / 2), hy + SHI + GT
     local fx, fy = bx + D.frontX(), by + 3 * CS + SAT.gap
     D.cellsLook(bx, by, 6, 3)
     D.cellsLook(fx, fy, 3, 2)
-    for _, e in ipairs(SATCHEL_IN) do K.tile(bx + e[2] * CS, by + e[3] * CS, e[1]) end
-    for _, e in ipairs(HOME_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.SATCHEL_IN) do K.tile(bx + e[2] * CS, by + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.HOME_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
 end
 
 -- Хотбар: the bar with the inventory shut (KnoxHotbar at 1080p: the slot 56, 8 apart, the margin 6; the hands at the
@@ -576,24 +576,24 @@ end
 -- as long as the setting says, then down under the screen's edge (0.32 s); something taken in hand calls it up (0.18 s)
 -- - again and again; off, it stays
 local HB_S, HB_G, HB_M = 56, 8, 6
-local HB_HANDS = HB_S * 2 + HB_G + HB_G * 3
-local HB_SLOTS = {{"Item_HuntingRifle", "wpn"}, {"Item_KnifeChopping", "wpn"}, {"Item_Flashlight", "tool"}, {nil}}
-local HB_W = HB_HANDS + HB_M * 2 + 2 + #HB_SLOTS * (HB_S + HB_G) - HB_G
-local HB_H = HB_S + HB_M * 2 + 2
-local BLACK = {r = 0, g = 0, b = 0}
+D.HB_HANDS = HB_S * 2 + HB_G + HB_G * 3
+D.HB_SLOTS = {{"Item_HuntingRifle", "wpn"}, {"Item_KnifeChopping", "wpn"}, {"Item_Flashlight", "tool"}, {nil}}
+D.HB_W = D.HB_HANDS + HB_M * 2 + 2 + #D.HB_SLOTS * (HB_S + HB_G) - HB_G
+D.HB_H = HB_S + HB_M * 2 + 2
+D.BLACK = {r = 0, g = 0, b = 0}
 local palms = {}
 function D.outlined(s, x, cy, c, a)
-    K.txt(s, x - 1, cy, 12, 600, BLACK, "left", 0.85 * a)
-    K.txt(s, x + 1, cy, 12, 600, BLACK, "left", 0.85 * a)
-    K.txt(s, x, cy - 1, 12, 600, BLACK, "left", 0.85 * a)
-    K.txt(s, x, cy + 1, 12, 600, BLACK, "left", 0.85 * a)
+    K.txt(s, x - 1, cy, 12, 600, D.BLACK, "left", 0.85 * a)
+    K.txt(s, x + 1, cy, 12, 600, D.BLACK, "left", 0.85 * a)
+    K.txt(s, x, cy - 1, 12, 600, D.BLACK, "left", 0.85 * a)
+    K.txt(s, x, cy + 1, 12, 600, D.BLACK, "left", 0.85 * a)
     K.txt(s, x, cy, 12, 600, c, "left", a)
 end
-local CT_RIFLE = D.I("Item_HuntingRifle", "wpn", 1, 1)
+D.CT_RIFLE = D.I("Item_HuntingRifle", "wpn", 1, 1)
 function D.hotbar(ui, x, y, a, omit, swap, order, selected, settle)
     local c = T.color
-    K.box(x, y, HB_W, HB_H, c.header, 0.85 * a)
-    K.frame(x, y, HB_W, HB_H, c.border, 1, a)
+    K.box(x, y, D.HB_W, D.HB_H, c.header, 0.85 * a)
+    K.frame(x, y, D.HB_W, D.HB_H, c.border, 1, a)
     local sz, ty = HB_S, y + HB_M + 1
     local x1 = x + HB_M + 1
     local x2 = x1 + sz + HB_G
@@ -612,7 +612,7 @@ function D.hotbar(ui, x, y, a, omit, swap, order, selected, settle)
     end
     local hand, category = "Item_HandGun", "wpn"
     if order then
-        local slot=HB_SLOTS[selected]
+        local slot=D.HB_SLOTS[selected]
         hand,category=slot and slot[1],slot and slot[2]
     end
     local hx,hw=both and x1 or x2,both and 2*sz+HB_G or sz
@@ -633,9 +633,9 @@ function D.hotbar(ui, x, y, a, omit, swap, order, selected, settle)
         end
         K.frame(hx,ty,hw,sz,c.tileEdge,1,a)
     end
-    local sx_ = x + HB_HANDS + HB_M + 1
-    for i, slot in ipairs(HB_SLOTS) do
-        local e = order and HB_SLOTS[order[i]] or (swap and (i == 1 or i == 3)) and HB_SLOTS[4 - i] or slot
+    local sx_ = x + D.HB_HANDS + HB_M + 1
+    for i, slot in ipairs(D.HB_SLOTS) do
+        local e = order and D.HB_SLOTS[order[i]] or (swap and (i == 1 or i == 3)) and D.HB_SLOTS[4 - i] or slot
         local filled = i ~= omit and e[1]
         K.box(sx_, ty, sz, sz, c.cell, a)
         if filled then
@@ -651,7 +651,7 @@ function D.hotbar(ui, x, y, a, omit, swap, order, selected, settle)
 end
 D.moduleHotbar = D.hotbar
 function D.moduleHotbarDrag(ui, index, x, y, target)
-    local c, slot = T.color, HB_SLOTS[index]
+    local c, slot = T.color, D.HB_SLOTS[index]
     if target then K.frame(target - 2, 63, HB_S + 4, HB_S + 4, c.accent, 2) end
     K.box(x, y, HB_S, HB_S, c.cell, .9)
     if slot[1] then
@@ -676,9 +676,9 @@ function D.hhide(ui, st, x, y, w, h, z, now)
         elseif t > TT - 0.18 then p = (TT - t) / 0.18 end
     end
     K.at(ui, x, y, z)
-    local bx = math.floor((w / z - HB_W) / 2 + 0.5)
-    local off = math.floor((HB_H + 2) * p * p * (3 - 2 * p) + 0.5)
-    if p < 1 then D.hotbar(ui, bx, h / z - HB_H - 2 + off, T.look("hotbar.alpha") / 100) end
+    local bx = math.floor((w / z - D.HB_W) / 2 + 0.5)
+    local off = math.floor((D.HB_H + 2) * p * p * (3 - 2 * p) + 0.5)
+    if p < 1 then D.hotbar(ui, bx, h / z - D.HB_H - 2 + off, T.look("hotbar.alpha") / 100) end
 end
 
 -- Анимации (the author 16.11: "анимации влияют не только на появление вещей... отобрази часть из них"): the loot screen
@@ -686,10 +686,10 @@ end
 -- ms, a dark veil 0.22 fading), the chosen row's sand frame slides to it from the one chosen before (140 ms, eased
 -- out), the grid goes from the last one's size to this one's as an empty one (150 ms), then the real grid comes and its
 -- things settle row after row (KnoxGridView, 160 ms each). Off - all of it at once
-local MICRO = {{D.I("Item_MeatPattyCooked", "food", 1, 1), 0, 0}, {D.I("Item_Bowl", "misc", 1, 1), 1, 0}, {D.I("Item_Plate", "misc", 1, 1), 2, 0}}
-local ANIM_C = {
+D.MICRO = {{D.I("Item_MeatPattyCooked", "food", 1, 1), 0, 0}, {D.I("Item_Bowl", "misc", 1, 1), 1, 0}, {D.I("Item_Plate", "misc", 1, 1), 2, 0}}
+D.ANIM_C = {
     {id = "counter", icon = "media/ui/Container_Counter.png", rows = 4, size = "6x4"},
-    {id = "microwave", icon = "media/ui/Container_Microwave.png", rows = 2, size = "6x2", things = MICRO},
+    {id = "microwave", icon = "media/ui/Container_Microwave.png", rows = 2, size = "6x2", things = D.MICRO},
 }
 --- An empty grid w x h (the morph's: the cells, their lines every cell).
 local function emptyGrid(x, y, w, h)
@@ -722,7 +722,7 @@ local function animSwitch(ui, st, x, y, w, h, z, now)
     local step = LP.rowH + LP.gap
     st.rolls = st.rolls or {{}, {}}
     local sliding = k140 < 1
-    for i, e in ipairs(ANIM_C) do
+    for i, e in ipairs(D.ANIM_C) do
         local ry = (i - 1) * step
         local n = e.things and #e.things or K.KITCHEN_N
         K.lootRow(0, ry, W.room[e.id], e.icon, i == cur, true, n, 0, 1, st.rolls[i], 3)
@@ -730,7 +730,7 @@ local function animSwitch(ui, st, x, y, w, h, z, now)
             local top = K.sy(ry)
             T.tileFrame(ui, K.sx(0), top, K.sx(LP.listW) - K.sx(0), K.sy(ry + LP.rowH) - top, c.border, 1, 3)
         end
-        if i == cur and k130 < 1 then K.box(2, ry + 2, LP.listW - 4, LP.rowH - 4, BLACK, 0.22 * (1 - k130)) end
+        if i == cur and k130 < 1 then K.box(2, ry + 2, LP.listW - 4, LP.rowH - 4, D.BLACK, 0.22 * (1 - k130)) end
     end
     if sliding then
         local e = outQ(k140)
@@ -738,7 +738,7 @@ local function animSwitch(ui, st, x, y, w, h, z, now)
         local top = K.sy(ry)
         T.tileFrame(ui, K.sx(0), top, K.sx(LP.listW) - K.sx(0), K.sy(ry + LP.rowH) - top, c.accent, 1, 3)
     end
-    local cc, pc = ANIM_C[cur], ANIM_C[prev]
+    local cc, pc = D.ANIM_C[cur], D.ANIM_C[prev]
     local gx, gy = LP.gridX, LP.headH
     K.lootHeader(gx, 0, gw, cur == 1 and W.counterCaps or W.microCaps, cc.size, nil, nil, nil, 3)
     if k150 < 1 then
@@ -757,10 +757,10 @@ end
 -- The page «Звук» --------------------------------------------------------------------------------------------------------
 -- Rings going out of where a sound is (the author 16.11 chose them): wider and brighter the louder; none at 0. Drawn of
 -- short quads of the white picture (the window's pixels), 1.5 px of the picture's thick.
-local WHITE
+local D.WHITE
 local function white()
-    if WHITE == nil then WHITE = (Texture and Texture.getWhite and Texture.getWhite()) or false end
-    return WHITE or nil
+    if D.WHITE == nil then D.WHITE = (Texture and Texture.getWhite and Texture.getWhite()) or false end
+    return D.WHITE or nil
 end
 --- An arc round cx, cy (screen) of radius r, from angle a0 to a1 (radians), th thick.
 local function arc(ui, cx, cy, r, a0, a1, th, c, a)
@@ -814,16 +814,16 @@ end
 
 -- Play the mockup's recordings as files: the game's FMOD events can be silent in the main menu (author, 08.12).
 if D.quiet then D.quiet() end
-local LOOPS = {{}, {}}
-local LEVEL = {tin = 1.928, glass = 1, ceramic = 0.841, metal = 1.135, cardboard = 0.832, plastic = 0.684, rotate = 1.318}
+D.LOOPS = {{}, {}}
+D.LEVEL = {tin = 1.928, glass = 1, ceramic = 0.841, metal = 1.135, cardboard = 0.832, plastic = 0.684, rotate = 1.318}
 local function sample(material, volume)
     if not knoxSettingsSample or volume <= 0 then return end
     local take = material .. (ZombRand(material == "rotate" and 4 or 3) + 1) .. ".ogg"
-    knoxSettingsSample(take, volume * LEVEL[material])
+    knoxSettingsSample(take, volume * D.LEVEL[material])
 end
 local function soundLoop(slot, volume, muffled)
     if not knoxSettingsLoop or volume <= 0 then return end
-    local l = LOOPS[slot]
+    local l = D.LOOPS[slot]
     l.asked = true
     if l.volume == volume and l.muffled == muffled then return end
     knoxSettingsLoop(slot - 1, volume, muffled)
@@ -836,7 +836,7 @@ function D.tick(win)
             if guest.previewFrame ~= win.frameMs then guest:setVisible(false) end
         end
     end
-    for slot, l in ipairs(LOOPS) do
+    for slot, l in ipairs(D.LOOPS) do
         if not l.asked and l.volume then
             knoxSettingsLoop(slot - 1, 0, false)
             l.volume = nil
@@ -846,7 +846,7 @@ function D.tick(win)
 end
 --- (the window closed: all quiet)
 function D.quiet()
-    for slot, l in ipairs(LOOPS) do
+    for slot, l in ipairs(D.LOOPS) do
         if l.volume then knoxSettingsLoop(slot - 1, 0, false) end
         l.volume, l.asked = nil, false
     end
@@ -865,19 +865,19 @@ end
 -- cans tin, the jars and glasses glass, the plates and the bowl ceramic, the cutlery metal, the milk a carton; the
 -- hands' rummage under it), then in the satchel a torch lifted, turned and put down (KnoxUISound: pick, the game's
 -- rotate, place)
-local MAT = {Item_Milk = "cardboard", Item_Pop = "tin", Item_Ketchup = "glass", Item_Mayonnaise = "glass", Item_Plate = "ceramic",
+D.MAT = {Item_Milk = "cardboard", Item_Pop = "tin", Item_Ketchup = "glass", Item_Mayonnaise = "glass", Item_Plate = "ceramic",
     Item_Bowl = "ceramic", Item_Beans = "tin", Item_Peas = "tin", Item_Fork = "metal", Item_DrinkingGlass = "glass"}
-local TORCH = D.I("Item_Flashlight", "tool", 1, 2)
-local TORCH_LAID = D.I("Item_Flashlight", "tool", 2, 1)
-local SAT_REST = {}
-for _, e in ipairs(SATCHEL_IN) do if e[1].icon ~= "Item_Flashlight" then table.insert(SAT_REST, e) end end
+D.TORCH = D.I("Item_Flashlight", "tool", 1, 2)
+D.TORCH_LAID = D.I("Item_Flashlight", "tool", 2, 1)
+D.SAT_REST = {}
+for _, e in ipairs(D.SATCHEL_IN) do if e[1].icon ~= "Item_Flashlight" then table.insert(D.SAT_REST, e) end end
 local function foundText(n)
     W.found = W.found or {}
     local s = W.found[n]
     if not s then s = getText("IGUI_Knox_Searching", n, K.KITCHEN_N) W.found[n] = s end
     return s
 end
-local SND_PLAN
+local D.SND_PLAN
 function D.sounds(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     local sv, uv = T.look("search.sound") / 100, T.look("ui.sound") / 100
@@ -893,8 +893,8 @@ function D.sounds(ui, st, x, y, w, h, z, now)
     local lx, ly = bx + HW + gap, by
     local s = D.clock(st, 0, now)
     local laid = K.CUP
-    if not SND_PLAN then SND_PLAN = K.searchPlan(laid, 1, 0.35) end
-    local plan = SND_PLAN
+    if not D.SND_PLAN then D.SND_PLAN = K.searchPlan(laid, 1, 0.35) end
+    local plan = D.SND_PLAN
     local U0 = plan["end"] + 0.7
     local TT = U0 + 2.6
     local loop = math.floor(s / TT)
@@ -933,7 +933,7 @@ function D.sounds(ui, st, x, y, w, h, z, now)
         rings(ui, cx, cy, t - at, sv)
         if hear and crossed(at) and now - (st.lastFound or 0) > 0.14 then
             st.lastFound = now
-            sample(MAT[e.t.icon] or "cardboard", 0.6 * sv)
+            sample(D.MAT[e.t.icon] or "cardboard", 0.6 * sv)
         end
     end
     if busy and cur >= 0 and sv > 0 then
@@ -947,11 +947,11 @@ function D.sounds(ui, st, x, y, w, h, z, now)
     local fx, fy = sx_ + D.frontX(), sy_ + 3 * CS + SAT.gap
     K.cells(sx_, sy_, 6, 3 * CS, true, 3)
     K.cells(fx, fy, 3, 2 * CS, true, 3)
-    for _, e in ipairs(SAT_REST) do K.tile(sx_ + e[2] * CS, sy_ + e[3] * CS, e[1]) end
-    for _, e in ipairs(HOME_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.SAT_REST) do K.tile(sx_ + e[2] * CS, sy_ + e[3] * CS, e[1]) end
+    for _, e in ipairs(D.HOME_FRONT) do K.tile(fx + e[2] * CS, fy + e[3] * CS, e[1]) end
     local P0, TURN, PUT = U0, U0 + 0.75, U0 + 1.45
     local ax, ay, bx2, by2 = sx_ + 4 * CS, sy_, sx_ + 4 * CS, sy_ + 2 * CS
-    if t < P0 then K.tile(ax, ay, TORCH)
+    if t < P0 then K.tile(ax, ay, D.TORCH)
     elseif t < PUT then
         -- in the hand: lifted where it stood, carried down; turned half way (KnoxGridView's swing, 150 ms)
         local k = D.clamp01((t - P0 - 0.15) / (PUT - P0 - 0.25))
@@ -960,8 +960,8 @@ function D.sounds(ui, st, x, y, w, h, z, now)
         local sk = 1 - (1 - sw) * (1 - sw)
         local pw = math.floor((CS - 1) + CS * sk + 0.5)
         local ph = math.floor((2 * CS - 1) - CS * sk + 0.5)
-        K.heldTile(math.floor(ax + (bx2 - ax) * e + 0.5), math.floor(ay + 6 + (by2 - ay - 6) * e + 0.5) - 6 * (1 - e), pw, ph, TORCH)
-    else K.settled(bx2, by2, TORCH_LAID, t - PUT) end
+        K.heldTile(math.floor(ax + (bx2 - ax) * e + 0.5), math.floor(ay + 6 + (by2 - ay - 6) * e + 0.5) - 6 * (1 - e), pw, ph, D.TORCH)
+    else K.settled(bx2, by2, D.TORCH_LAID, t - PUT) end
     rings(ui, ax + CS / 2, ay + CS, t - P0, uv)
     rings(ui, bx2 + CS, by2 + CS / 2, t - TURN, uv)
     rings(ui, bx2 + CS, by2 + CS / 2, t - PUT, uv)
@@ -1038,8 +1038,8 @@ end
 -- Новости: the news' corner (KnoxMenuNews: two cards a page, 7.6 cells wide, 40 px off the right, 125 off the bottom)
 -- over the bar's scene made smaller to fit and moved left (the author 16.11: the scene clear of the cards); the cards at
 -- their real size, the corner's own posts; turned off - the cards fade away
-local NW, NH, NGAP = math.floor(48 * 7.6 + 0.5), 12 + 15 + 4 + 6 + 24 + 2 + 15 + 12 + 6, 9
-local INK80 = 0.8
+local D.NW, D.NH, NGAP = math.floor(48 * 7.6 + 0.5), 12 + 15 + 4 + 6 + 24 + 2 + 15 + 12 + 6, 9
+D.INK80 = 0.8
 --- A line too long for the card slides to its end and back (T.marquee: 30 px a second, 1.5 s at each end), clipped to
 --- its width - and the picture's clip put back.
 local function marquee(ui, s, x, cy, w, px, weight, c, a, t, pic)
@@ -1098,13 +1098,13 @@ local function newsCard(ui, post, x, y, w, h, t, pic, reference)
     cx = x + pad + 4
     cy = cy + 15 + 4 + pad / 2
     local tw = w - pad * 2 - 4
-    marquee(ui, post.title or "", cx + 1, cy + 13, tw, 20, 700, c.ink, INK80, t, pic)
+    marquee(ui, post.title or "", cx + 1, cy + 13, tw, 20, 700, c.ink, D.INK80, t, pic)
     marquee(ui, post.title or "", cx, cy + 12, tw, 20, 700, c.bright, 1, t, pic)
     cy = cy + 24 + 2
     marquee(ui, post.lead or "", cx, cy + 8, tw, 12, 600, fc, 1, t, pic)
 end
 -- Detached game items let the settings run the same packing rules without touching the player's bag.
-local ORDER_TYPES = {"Base.TinnedBeans", "Base.Wrench", "Base.Bandage", "Base.Hammer",
+D.ORDER_TYPES = {"Base.TinnedBeans", "Base.Wrench", "Base.Bandage", "Base.Hammer",
     "Base.Screwdriver", "Base.RippedSheets", "Base.Pop", "Base.Book", "Base.Bullets9mmBox",
     "Base.Pliers", "Base.Saw", "Base.Pills"}
 -- One actual item per category, so every row in the category order has a tile in the picture.
@@ -1124,7 +1124,7 @@ local function prepareOrder(st, mode, now, categoryOrder)
     local first, last
     if mode == "auto" then first, last = KnoxOrder.auto(), T.settings["order.cats"]
     else first, last = mode == "cats" and "zones" or KnoxOrder.rule(), T.settings["order.cats"] end
-    local types = mode == "cats" and D.orderCategoryTypes or ORDER_TYPES
+    local types = mode == "cats" and D.orderCategoryTypes or D.ORDER_TYPES
     if st.layout and st.rule == first and st.cats == last and st.catPreview == categoryOrder and st.types == types then return end
     st.rule, st.cats, st.catPreview = first, last, categoryOrder
     st.bag = st.bag or instanceItem("Base.Bag_Schoolbag")
@@ -1272,26 +1272,26 @@ local function step(t, at, dur, on)
     return D.easeIO((t - at) / dur)
 end
 
-local A_BEANS, A_POP, A_MILK = D.I("Item_Beans", "food", 1, 1), D.I("Item_Pop", "food", 1, 1), D.I("Item_Milk", "food", 1, 1)
-local A_TORCH = D.I("Item_Flashlight", "tool", 1, 2)
-local A_KETCHUP = D.I("Item_Ketchup", "food", 1, 2)
-local A_SETTLE = {
-    {A_BEANS, 0, 0}, {A_KETCHUP, 1, 0}, {CRATE[2], 2, 1},
-    {A_MILK, 3, 0}, {A_POP, 4, 0}, {CRATE[4], 5, 2}, {CRATE[5], 3, 2},
+local D.A_BEANS, D.A_POP, A_MILK = D.I("Item_Beans", "food", 1, 1), D.I("Item_Pop", "food", 1, 1), D.I("Item_Milk", "food", 1, 1)
+D.A_TORCH = D.I("Item_Flashlight", "tool", 1, 2)
+D.A_KETCHUP = D.I("Item_Ketchup", "food", 1, 2)
+D.A_SETTLE = {
+    {D.A_BEANS, 0, 0}, {D.A_KETCHUP, 1, 0}, {D.CRATE[2], 2, 1},
+    {D.A_MILK, 3, 0}, {D.A_POP, 4, 0}, {D.CRATE[4], 5, 2}, {D.CRATE[5], 3, 2},
 }
-local A_SORT = {{CRATE[2], 4, 1, 0}, {A_BEANS, 1, 2, 3}, {CRATE[3], 0, 0, 1},
-    {A_POP, 3, 0, 4}, {A_MILK, 5, 2, 5}, {CRATE[4], 2, 0, 2}}
+D.A_SORT = {{D.CRATE[2], 4, 1, 0}, {D.A_BEANS, 1, 2, 3}, {D.CRATE[3], 0, 0, 1},
+    {D.A_POP, 3, 0, 4}, {D.A_MILK, 5, 2, 5}, {D.CRATE[4], 2, 0, 2}}
 local ANIM_PICS = {["anim.switch"] = animSwitch}
-local ANIM_LEN = {["anim.switch"] = 4.8, ["anim.needles"] = 5.4, ["anim.start"] = 3.6,
+D.ANIM_LEN = {["anim.switch"] = 4.8, ["anim.needles"] = 5.4, ["anim.start"] = 3.6,
     ["anim.radio"] = 3.6, ["anim.blink"] = 3.2, ["anim.rmenu"] = 5.2, ["anim.vp"] = 5.6}
-local ANIM_LOOP = {
+D.ANIM_LOOP = {
     ["anim.fold"] = true, ["anim.sway"] = true, ["anim.switch"] = true, ["anim.sort"] = true,
     ["anim.roll"] = true, ["anim.bars"] = true, ["anim.hotbar"] = true,
     ["anim.start"] = true, ["anim.radio"] = true, ["anim.blink"] = true,
     ["anim.tips"] = true, ["anim.rmb"] = true, ["anim.rmenu"] = true, ["anim.news"] = true, ["anim.newgame"] = true,
 }
 
-local ROLL_WAY = {{0, -22, 96}, {0.55, 0, 0}, {0.7, 0, 0}, {1.25, 30, 102},
+D.ROLL_WAY = {{0, -22, 96}, {0.55, 0, 0}, {0.7, 0, 0}, {1.25, 30, 102},
     {1.9, 30, 102}, {2.45, 0, 0}, {2.6, 0, 0}, {3.2, -22, 96}}
 
 ANIM_PICS["anim.roll"] = function(ui, st, x, y, w, h, z, now)
@@ -1301,13 +1301,13 @@ ANIM_PICS["anim.roll"] = function(ui, st, x, y, w, h, z, now)
     local t = now - st.at
     local held = t >= 0.7 and t < 2.45
     st.roll = st.roll or {}
-    K.lootRow(0, 0, W.room.microwave, ANIM_C[2].icon, true, true, #MICRO - (held and 1 or 0), 0, 1, st.roll, 3)
+    K.lootRow(0, 0, W.room.microwave, D.ANIM_C[2].icon, true, true, #D.MICRO - (held and 1 or 0), 0, 1, st.roll, 3)
     K.cells(gx, 0, 6, 2 * CS, true, 3)
-    for i, e in ipairs(MICRO) do
-        if not held or i ~= #MICRO then K.tile(gx + e[2] * CS, e[3] * CS, e[1]) end
+    for i, e in ipairs(D.MICRO) do
+        if not held or i ~= #D.MICRO then K.tile(gx + e[2] * CS, e[3] * CS, e[1]) end
     end
-    local move = MICRO[#MICRO]
-    local dx, dy = wayAt(t, ROLL_WAY)
+    local move = D.MICRO[#D.MICRO]
+    local dx, dy = wayAt(t, D.ROLL_WAY)
     local mx, my = gx + (move[2] + 0.5) * CS + dx, (move[3] + 0.5) * CS + dy
     if held then K.heldTile(mx - CS / 2, my - CS / 2, CS - 1, CS - 1, move[1]) end
     D.drawCursor(ui, K.sx(mx), K.sy(my))
@@ -1330,22 +1330,22 @@ local function animItems(ui, st, x, y, w, h, z, now, key)
             local left, top = K.sx(0) - 2, K.sy(dy + gy) - 2
             T.clip(ui, left, top, K.sx(gw - 1) + 3 - left, K.sy(dy + gy + gh * amount) + 3 - top)
             K.cells(0, dy + gy, 6, gh, true, 3)
-            K.tile(0, dy + gy, A_TORCH)
-            K.tile(CS, dy + gy, A_BEANS)
-            K.tile(2 * CS, dy + gy, CRATE[3])
+            K.tile(0, dy + gy, D.A_TORCH)
+            K.tile(CS, dy + gy, D.A_BEANS)
+            K.tile(2 * CS, dy + gy, D.CRATE[3])
             T.clip(ui, x, y, w, h)
         end
         return
     end
     K.cells(0, 0, 6, gh, true, 3)
     if key == "anim.settle" then
-        for i, e in ipairs(A_SETTLE) do
+        for i, e in ipairs(D.A_SETTLE) do
             local since = t - 0.3 - (i - 1) * 0.22
             if since >= 0 then K.settled(e[2] * CS, e[3] * CS, e[1], on and since or 9) end
         end
     elseif key == "anim.sort" then
         local k = step(t, 0.9, 0.45, on) * (1 - step(t, 2.5, 0.45, on))
-        for _, e in ipairs(A_SORT) do K.tile((e[2] + (e[4] - e[2]) * k) * CS, e[3] * (1 - k) * CS, e[1]) end
+        for _, e in ipairs(D.A_SORT) do K.tile((e[2] + (e[4] - e[2]) * k) * CS, e[3] * (1 - k) * CS, e[1]) end
         K.hbutton(gw - 23, -26, 20, "sort", t >= 0.7 and t < 1.35 and c.accent or c.text, c.tileEdge)
     end
 end
@@ -1374,7 +1374,7 @@ ANIM_PICS["anim.sway"] = function(ui, st, x, y, w, h, z, now)
     local angle = st.on and math.rad(11 * math.sin(phase) + 2 * math.cos(2 * phase)) or 0
     local white, glow = K.tex("media/white.png"), K.tex("media/ui/knox_tile_glow.png")
     if not st.on or not white then
-        K.heldTile(mx - CS / 2, my - CS, CS - 1, 2 * CS - 1, CRATE[2])
+        K.heldTile(mx - CS / 2, my - CS, CS - 1, 2 * CS - 1, D.CRATE[2])
     else
         local cx, cy = K.sx(mx), K.sy(my)
         local ca, sa = math.cos(angle) * z, math.sin(angle) * z
@@ -1384,7 +1384,7 @@ ANIM_PICS["anim.sway"] = function(ui, st, x, y, w, h, z, now)
         turnQuad(ui, white, cx, cy, lx + 1, ly + 1, tw - 2, th - 2, ca, sa, cat.lo or cat, 1)
         if glow and cat.hi then turnQuad(ui, glow, cx, cy, lx + 1, ly + 1, tw - 2, th - 2, ca, sa, cat.hi, 0.85) end
         local icon = st.hammer
-        if icon == nil then icon = getTexture(CRATE[2].icon) or false st.hammer = icon end
+        if icon == nil then icon = getTexture(D.CRATE[2].icon) or false st.hammer = icon end
         if icon then
             local scale = tw * 0.72 / math.max(icon:getWidth(), icon:getHeight(), 1)
             local iw, ih = icon:getWidth() * scale, icon:getHeight() * scale
@@ -1400,14 +1400,14 @@ ANIM_PICS["anim.hotbar"] = function(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     D.placeAt(ui, x, y, w, h, z, 600, 150, 1)
     T.clip(ui, x, y, w, K.sy(150) - y)
-    D.hotbar(ui, (600 - HB_W) / 2, 120 - HB_H / 2 + (HB_H + 40) * p * p * (3 - 2 * p), 1)
+    D.hotbar(ui, (600 - D.HB_W) / 2, 120 - D.HB_H / 2 + (D.HB_H + 40) * p * p * (3 - 2 * p), 1)
     T.clip(ui, x, y, w, h)
     K.box(0, 150, 600, 1, T.color.border)
 end
 
 -- The load shown in the header follows the rifle entering and leaving the backpack.
-local BAR_RIFLE = D.I("Item_RifleHunting", "wpn", 2, 4)
-local BAR_WAY = {{0, 167, 10}, {0.25, 167, 10}, {1, 8, 10}, {2.05, 8, 10}, {2.75, 167, 10}, {3.2, 167, 10}}
+D.BAR_RIFLE = D.I("Item_RifleHunting", "wpn", 2, 4)
+D.BAR_WAY = {{0, 167, 10}, {0.25, 167, 10}, {1, 8, 10}, {2.05, 8, 10}, {2.75, 167, 10}, {3.2, 167, 10}}
 ANIM_PICS["anim.bars"] = function(ui, st, x, y, w, h, z, now)
     local t = now - st.at
     backdrop(ui, x, y, w, h, z)
@@ -1418,13 +1418,13 @@ ANIM_PICS["anim.bars"] = function(ui, st, x, y, w, h, z, now)
     D.sectionHead(0, 0, gw + 1, W.moduleBag, nil, loaded and 7.2 or 4.2, 12, loaded and 12 or 4, 32,
         nil, nil, nil, (4.2 + 3 * k) / 12, (4 + 8 * k) / 32)
     K.cells(0, gy, 8, 4 * CS, true, 3)
-    K.tile(0, gy, A_KETCHUP)
-    K.tile(CS, gy, A_BEANS)
-    K.tile(2 * CS, gy, A_MILK)
-    local dx, dy = wayAt(t, BAR_WAY)
+    K.tile(0, gy, D.A_KETCHUP)
+    K.tile(CS, gy, D.A_BEANS)
+    K.tile(2 * CS, gy, D.A_MILK)
+    local dx, dy = wayAt(t, D.BAR_WAY)
     local mx, my = 5 * CS + dx, gy + dy
     if loaded then
-        K.tile(5 * CS, gy, BAR_RIFLE)
+        K.tile(5 * CS, gy, D.BAR_RIFLE)
     else
         local col, row = math.floor(mx / CS), math.floor(dy / CS)
         if col >= 0 and col < 8 and row >= 0 and row < 4 then
@@ -1435,21 +1435,21 @@ ANIM_PICS["anim.bars"] = function(ui, st, x, y, w, h, z, now)
             T.rect(ui, left, top, pw, ph, tint, 0.22)
             T.tileFrame(ui, left, top, pw, ph, tint, 1, 1)
         end
-        K.heldTile(mx - 8, my - 10, 2 * CS - 1, 4 * CS - 1, BAR_RIFLE)
+        K.heldTile(mx - 8, my - 10, 2 * CS - 1, 4 * CS - 1, D.BAR_RIFLE)
     end
     D.drawCursor(ui, K.sx(mx), K.sy(my))
 end
 
-local ANIM_IDS, ANIM_POSITION = {}, {}
+local D.ANIM_IDS, ANIM_POSITION = {}, {}
 for _, group in ipairs(T.ANIM_GROUPS) do
     for _, key in ipairs(group.keys) do
-        ANIM_IDS[#ANIM_IDS + 1] = key
-        ANIM_POSITION[key] = #ANIM_IDS
+        D.ANIM_IDS[#D.ANIM_IDS + 1] = key
+        D.ANIM_POSITION[key] = #D.ANIM_IDS
     end
 end
 
 local function nextAnimation(index)
-    repeat index = index % #ANIM_IDS + 1 until ANIM_PICS[ANIM_IDS[index]]
+    repeat index = index % #D.ANIM_IDS + 1 until ANIM_PICS[D.ANIM_IDS[index]]
     return index
 end
 
@@ -1459,19 +1459,19 @@ function D.anim(ui, st, x, y, w, h, z, now)
         st.draw, st.index, st.playing, st.scene = D.anim, nil, nil, nil
     end
     if not st.index then st.index = nextAnimation(0) end
-    if not ANIM_PICS[st.focus] and st.playing == ANIM_IDS[st.index] and now - st.scene.at >= (st.duration or 3.2) then
+    if not ANIM_PICS[st.focus] and st.playing == D.ANIM_IDS[st.index] and now - st.scene.at >= (st.duration or 3.2) then
         st.index = nextAnimation(st.index)
     end
-    local key = ANIM_PICS[st.focus] and st.focus or ANIM_IDS[st.index]
+    local key = ANIM_PICS[st.focus] and st.focus or D.ANIM_IDS[st.index]
     local on = T.animOn(key)
-    local duration = ANIM_LEN[key] or 3.2
+    local duration = D.ANIM_LEN[key] or 3.2
     if key == "anim.place" then duration = on and 17.1 or 15 end
     if st.playing ~= key or st.scene.on ~= on or st.scene.art then
         st.playing, st.duration, st.scene = key, duration, {at = now, on = on}
         st.previous = nil
         if key == "anim.place" then P.restartVideo(on and "transition_on" or "transition_off") end
     elseif now - st.scene.at >= duration then
-        if ANIM_LOOP[key] then
+        if D.ANIM_LOOP[key] then
             st.scene.at = st.scene.at + math.floor((now - st.scene.at) / duration) * duration
         else
             st.scene = {at = now, on = on}
@@ -1490,7 +1490,7 @@ function D.anim(ui, st, x, y, w, h, z, now)
     T.clipBound(ui, left, top, math.max(0, right - left), math.max(0, bottom - top))
     if right > left and bottom > top then
         ANIM_PICS[key](ui, st.scene, x, y, w, h - footer, z, now, key)
-        if T.animOn() and not ANIM_LOOP[key] then
+        if T.animOn() and not D.ANIM_LOOP[key] then
             D.recordCycleFade(ui, left, top, right - left, bottom - top, now - st.scene.at, duration)
         end
     end
@@ -1499,7 +1499,7 @@ function D.anim(ui, st, x, y, w, h, z, now)
     if st.labelKey ~= key then
         st.labelKey = key
         st.label = T.upper(getText("IGUI_KnoxSC_AnimPart_" .. string.sub(key, 6)))
-        st.number = ANIM_POSITION[key] .. " / " .. #ANIM_IDS
+        st.number = D.ANIM_POSITION[key] .. " / " .. #D.ANIM_IDS
     end
     if st.onText == nil then
         st.onText = T.upper(getText("IGUI_KnoxSC_On"))
@@ -1514,27 +1514,27 @@ function D.anim(ui, st, x, y, w, h, z, now)
 end
 
 -- Inventory controls, 2026-11-23: CT_LOOT, CT_BAG and CTL_PLAY from settings_v2.
-local CT_BAG = {
+D.CT_BAG = {
     {D.I("Item_HandGun", "wpn", 1, 2), 0, 0}, {D.I("Item_FirstAid", "med", 2, 2), 1, 0},
-    {D.I("Item_WaterBottle", "food", 1, 2), 3, 0}, {A_TORCH, 4, 0},
+    {D.I("Item_WaterBottle", "food", 1, 2), 3, 0}, {D.A_TORCH, 4, 0},
     {D.I("Item_Pills", "med", 1, 1), 5, 0}, {D.I("Item_Lighter", "misc", 1, 1), 5, 1},
-    {D.I("Item_Cheese", "food", 1, 1), 0, 2}, {CRATE[6], 3, 2},
+    {D.I("Item_Cheese", "food", 1, 1), 0, 2}, {D.CRATE[6], 3, 2},
 }
-local CT_LOOT = {
-    {A_BEANS, 0, 0}, {A_POP, 1, 0}, {D.I("Item_Bandage", "med", 1, 1, 4), 2, 0}, {CRATE[2], 3, 0},
+D.CT_LOOT = {
+    {D.A_BEANS, 0, 0}, {D.A_POP, 1, 0}, {D.I("Item_Bandage", "med", 1, 1, 4), 2, 0}, {D.CRATE[2], 3, 0},
     {D.I("Item_PistolAmmo", "ammo", 1, 1, 38), 0, 1}, {D.I("Item_BerettaClip", "ammo", 1, 1), 1, 1},
-    {CRATE[4], 0, 2}, {D.I("Item_Scope4x", "ammo", 1, 1), 2, 2},
+    {D.CRATE[4], 0, 2}, {D.I("Item_Scope4x", "ammo", 1, 1), 2, 2},
 }
-local CT_TORCH = D.I("Item_Flashlight", "tool", 2, 1)
-local CT_SORT = {{0, 0}, {2, 0}, {4, 0}, {5, 0}, {1, 0}, {1, 1}, {1, 2}, {2, 2}}
-local CT_LX, CT_GY = 6 * CS + 57, 28
-local CT_GAP = math.floor(CS * 0.2 + 0.5)
-local CT_SW, CT_SH = CT_LX + 4 * CS + 1, CT_GY + 3 * CS + 47
-local CT_SPLIT_H = 212
-local CT_AID_BOTTOM = CT_GY + CS / 2 + 28 + 3 * CS + CT_GAP + 25
-local CT_HINT_Y = {open = CT_AID_BOTTOM + 8, alt = CT_SPLIT_H + 10}
-local CT_MOVES = {
-    quickMove = {4.6, {1, 2.7}, {{0, 150, 150}, {0.8, CT_LX + 24, 52}, {1.3, CT_LX + 24, 52}, {2.5, 264, 52}}},
+D.CT_TORCH = D.I("Item_Flashlight", "tool", 2, 1)
+D.CT_SORT = {{0, 0}, {2, 0}, {4, 0}, {5, 0}, {1, 0}, {1, 1}, {1, 2}, {2, 2}}
+local D.CT_LX, CT_GY = 6 * CS + 57, 28
+D.CT_GAP = math.floor(CS * 0.2 + 0.5)
+local D.CT_SW, CT_SH = D.CT_LX + 4 * CS + 1, D.CT_GY + 3 * CS + 47
+D.CT_SPLIT_H = 212
+D.CT_AID_BOTTOM = D.CT_GY + CS / 2 + 28 + 3 * CS + D.CT_GAP + 25
+D.CT_HINT_Y = {open = D.CT_AID_BOTTOM + 8, alt = D.CT_SPLIT_H + 10}
+D.CT_MOVES = {
+    quickMove = {4.6, {1, 2.7}, {{0, 150, 150}, {0.8, D.CT_LX + 24, 52}, {1.3, D.CT_LX + 24, 52}, {2.5, 264, 52}}},
     select = {4.6, {0.9, 1.7, 2.5}, {{0, 300, 150}, {0.8, 24, 148}, {1, 24, 148}, {1.6, 168, 148}, {1.8, 168, 148}, {2.4, 264, 52}}},
     rotate = {4.8, {1.7}, {{0, 330, 150}, {0.7, 216, 76}, {0.9, 216, 76}, {1.5, 96, 129}, {1.9, 96, 129}, {2.5, 96, 148}}},
     lock = {4.4, {1, 2.8}, {{0, 300, 160}, {0.8, 96, 76}}},
@@ -1542,22 +1542,22 @@ local CT_MOVES = {
     toggle = {4.4, {0.9, 2.9}},
     hotbarMove = {4.6, {0.8}},
     open = {3.6, {1, 1.18}, {{0, 300, 150}, {0.8, 96, 76}}},
-    alt = {7.6, {1}, {{0, 150, 150}, {0.8, CT_LX + 24, 100}, {1.5, CT_LX + 24, 100}, {2.8, 300, 186}}},
+    alt = {7.6, {1}, {{0, 150, 150}, {0.8, D.CT_LX + 24, 100}, {1.5, D.CT_LX + 24, 100}, {2.8, 300, 186}}},
     menu = {3.6, {1}, {{0, 300, 150}, {0.8, 96, 76}, {1.3, 96, 76}, {2.1, 334, 82}}},
     inspect = {3.6, {1}, {{0, 300, 150}, {0.8, 24, 76}}},
-    quickItems = {4.8, {1.5, 3.4}, {{0, 150, 150}, {0.8, CT_LX + 72, 100}}},
+    quickItems = {4.8, {1.5, 3.4}, {{0, 150, 150}, {0.8, D.CT_LX + 72, 100}}},
 }
-local CT_ORDER = {"quickMove", "select", "alt", "open", "menu", "inspect", "rotate", "lock", "sort", "hotbarMove", "quickItems", "toggle"}
+D.CT_ORDER = {"quickMove", "select", "alt", "open", "menu", "inspect", "rotate", "lock", "sort", "hotbarMove", "quickItems", "toggle"}
 local controlsOverlay
 
 local function controlTile(e, ox, k, dest)
-    local gx, gy = ox + e[2] * CS, CT_GY + e[3] * CS
-    if dest then gx, gy = D.lerp(gx, ox + dest[1] * CS, k), D.lerp(gy, CT_GY + dest[2] * CS, k) end
+    local gx, gy = ox + e[2] * CS, D.CT_GY + e[3] * CS
+    if dest then gx, gy = D.lerp(gx, ox + dest[1] * CS, k), D.lerp(gy, D.CT_GY + dest[2] * CS, k) end
     K.tile(gx, gy, e[1])
 end
 
 local function controlTransfer(e, fromX, toX, toY, t, at, done, now, seed)
-    local gx, gy = fromX + e[2] * CS, CT_GY + e[3] * CS
+    local gx, gy = fromX + e[2] * CS, D.CT_GY + e[3] * CS
     if t >= done then
         K.settled(toX, toY, e[1], t - done)
         return
@@ -1579,12 +1579,12 @@ local function controlTransfer(e, fromX, toX, toY, t, at, done, now, seed)
     K.txt("1", toX + 12, toY + 12, 14, 600, c.ink, "centre")
 end
 
-local CT_AID = {
-    {CT_LOOT[3][1], 0, 0}, {D.I("Item_AlcoholWipes", "med", 1, 1, 3), 1, 0},
+D.CT_AID = {
+    {D.CT_LOOT[3][1], 0, 0}, {D.I("Item_AlcoholWipes", "med", 1, 1, 3), 1, 0},
     {D.I("Item_SutureNeedle", "med", 1, 1), 2, 0}, {D.I("Item_PillsPainkiller", "med", 1, 1), 3, 0},
     {D.I("Item_Splint", "med", 1, 1), 0, 1}, {D.I("Item_Bandage", "med", 1, 1, 2), 2, 1},
 }
-local CT_HALF = D.I("Item_PistolAmmo", "ammo", 1, 1, 19)
+D.CT_HALF = D.I("Item_PistolAmmo", "ammo", 1, 1, 19)
 local function controlWindow(ui, x, y, w, h, k, ox, oy, ow, oh)
     local c = T.color
     if k < 1 then
@@ -1596,7 +1596,7 @@ local function controlWindow(ui, x, y, w, h, k, ox, oy, ow, oh)
         K.frame(sx, sy, sw, sh, c.accent, 1, a)
         return false
     end
-    K.box(x + 4, y + 6, w, h, BLACK, 0.45)
+    K.box(x + 4, y + 6, w, h, D.BLACK, 0.45)
     K.box(x, y, w, h, c.window)
     K.box(x, y, w, 28, c.header)
     K.box(x, y + 28, w, 1, c.border)
@@ -1610,10 +1610,10 @@ end
 local function controlAid(ui, st, t)
     if t < 1.18 then return end
     local c = T.color
-    local gap, x, y = CT_GAP, 3 * CS, CT_GY + CS / 2
+    local gap, x, y = D.CT_GAP, 3 * CS, D.CT_GY + CS / 2
     local w, h = 4 * CS + 3 * gap + 25, 28 + 3 * CS + gap + 25
     local k = T.animOn() and outQ(D.clamp01((t - 1.18) / 0.17)) or 1
-    if not controlWindow(ui, x, y, w, h, k, CS, CT_GY, 2 * CS, 2 * CS) then return end
+    if not controlWindow(ui, x, y, w, h, k, CS, D.CT_GY, 2 * CS, 2 * CS) then return end
     local info, infoRight = "4x2  2.2/4.0", x + w - 32
     K.txt(info, infoRight, y + 14, 15, 500, c.dim, "right")
     local left, top = K.sx(x + 8), K.sy(y)
@@ -1629,7 +1629,7 @@ local function controlAid(ui, st, t)
     local gx, gy = x + 12, y + 40
     for i = 0, 3 do K.cells(gx + i * (CS + gap), gy, 1, CS, true) end
     K.cells(gx + math.floor(3 * gap / 2), gy + CS + gap, 4, 2 * CS, true)
-    for _, e in ipairs(CT_AID) do
+    for _, e in ipairs(D.CT_AID) do
         local dx = e[3] == 0 and e[2] * (CS + gap) or math.floor(3 * gap / 2) + e[2] * CS
         K.tile(gx + dx, gy + e[3] * (CS + gap), e[1])
     end
@@ -1644,7 +1644,7 @@ end
 
 local function controlSplit(ui, t)
     if t < 1 or t >= 3.13 then return end
-    local c, w, h = T.color, 336, CT_SPLIT_H
+    local c, w, h = T.color, 336, D.CT_SPLIT_H
     local k = outQ(D.clamp01((t - 1) / 0.17)) * (1 - D.clamp01((t - 3) / 0.13)) ^ 2
     if not controlWindow(ui, 0, 0, w, h, k, w * 0.35, h * 0.35, w * 0.3, h * 0.3) then return end
     K.txt(W.split, 12, 14, 14, 600, c.bright, nil, 1, 1.2)
@@ -1672,52 +1672,52 @@ local function drawControlGrids(ui, st, id, t, play, now)
     st.bagTitle = st.bagTitle or {}
     D.sectionHead(0, 2, 6 * CS + 1, W.school, nil, 4.6 + (move and t >= 1 and 0.4 or 0), 15, 14 + used, 18,
         nil, ui, st.bagTitle)
-    K.cells(0, CT_GY, 6, 3 * CS, true, 3)
-    K.lootHeader(CT_LX, 2, 4 * CS + 1, W.crate, "4x3", 0, SHI)
-    K.cells(CT_LX, CT_GY, 4, 3 * CS, true, 3)
-    for i, e in ipairs(CT_LOOT) do
+    K.cells(0, D.CT_GY, 6, 3 * CS, true, 3)
+    K.lootHeader(D.CT_LX, 2, 4 * CS + 1, W.crate, "4x3", 0, SHI)
+    K.cells(D.CT_LX, D.CT_GY, 4, 3 * CS, true, 3)
+    for i, e in ipairs(D.CT_LOOT) do
         if id == "alt" and i == 5 and t >= 1 then
-            local gy = CT_GY + CS
-            K.tile(CT_LX, gy, t >= 3 and CT_HALF or e[1])
-            if t < 3 then K.frame(CT_LX + 1, gy + 1, CS - 1, CS - 1, c.accent, 2)
+            local gy = D.CT_GY + CS
+            K.tile(D.CT_LX, gy, t >= 3 and D.CT_HALF or e[1])
+            if t < 3 then K.frame(D.CT_LX + 1, gy + 1, CS - 1, CS - 1, c.accent, 2)
             else
-                local gx = CT_LX + 2 * CS
-                K.settled(gx, gy, CT_HALF, t - 3)
+                local gx = D.CT_LX + 2 * CS
+                K.settled(gx, gy, D.CT_HALF, t - 3)
                 local pulse = (0.55 + 0.45 * math.sin(t * math.pi * 3)) * math.min(1, 8 - t)
                 K.frame(gx + 1, gy + 1, CS - 1, CS - 1, c.accent, 2, pulse)
             end
-        elseif not (move and t >= 1 and i == 1) then controlTile(e, CT_LX) end
+        elseif not (move and t >= 1 and i == 1) then controlTile(e, D.CT_LX) end
         if id == "quickItems" and i == 6 and t >= 0.75 then
-            K.box(CT_LX + CS + 1, CT_GY + CS + 1, CS - 1, CS - 1, T.color.bright, 0.06)
+            K.box(D.CT_LX + CS + 1, D.CT_GY + CS + 1, CS - 1, CS - 1, T.color.bright, 0.06)
         end
     end
     local sorting = id == "sort" and D.clamp01((t - 1) / 0.42) or 0
-    for i, e in ipairs(CT_BAG) do
+    for i, e in ipairs(D.CT_BAG) do
         if id == "rotate" and i == 4 and t >= 0.9 then
             if t < 2.5 then
-                K.tile(4 * CS, CT_GY, e[1], 0.35)
-                K.frame(4 * CS + 1, CT_GY + 1, CS - 1, 2 * CS - 1, c.accent, 2)
-            else K.tile(CS, CT_GY + 2 * CS, CT_TORCH) end
+                K.tile(4 * CS, D.CT_GY, e[1], 0.35)
+                K.frame(4 * CS + 1, D.CT_GY + 1, CS - 1, 2 * CS - 1, c.accent, 2)
+            else K.tile(CS, D.CT_GY + 2 * CS, D.CT_TORCH) end
         elseif not (move and t >= 2.7 and i == 5) then
-            controlTile(e, 0, sorting, CT_SORT[i])
+            controlTile(e, 0, sorting, D.CT_SORT[i])
         end
         if id == "menu" and i == 2 and t >= 1 then
-            K.box(CS + 1, CT_GY + 1, 2 * CS - 1, 2 * CS - 1, c.accent, 0.14)
-            K.frame(CS + 1, CT_GY + 1, 2 * CS - 1, 2 * CS - 1, c.accent, 2)
+            K.box(CS + 1, D.CT_GY + 1, 2 * CS - 1, 2 * CS - 1, c.accent, 0.14)
+            K.frame(CS + 1, D.CT_GY + 1, 2 * CS - 1, 2 * CS - 1, c.accent, 2)
         end
         if id == "inspect" and i == 1 and t >= 1 then
-            K.frame(1, CT_GY + 1, CS - 1, 2 * CS - 1, c.accent, 1)
-            K.frame(2, CT_GY + 2, CS - 3, 2 * CS - 3, c.tileFrame, 1)
+            K.frame(1, D.CT_GY + 1, CS - 1, 2 * CS - 1, c.accent, 1)
+            K.frame(2, D.CT_GY + 2, CS - 3, 2 * CS - 3, c.tileFrame, 1)
         end
         if id == "select" and t < 3.9 and ((i == 7 and t >= 0.9) or (i == 8 and t >= 1.7) or (i == 5 and t >= 2.5)) then
-            K.frame(e[2] * CS + 1, CT_GY + e[3] * CS + 1, CS - 1, CS - 1, c.accent, 2)
+            K.frame(e[2] * CS + 1, D.CT_GY + e[3] * CS + 1, CS - 1, CS - 1, c.accent, 2)
         end
     end
     if move then
-        if t >= 1 then controlTransfer(CT_LOOT[1], CT_LX, CS, CT_GY + 2 * CS, t, 1, 1.65, now, 6.3) end
-        if t >= 2.7 then controlTransfer(CT_BAG[5], 0, CT_LX, CT_GY, t, 2.7, 3.35, now, 0) end
+        if t >= 1 then controlTransfer(D.CT_LOOT[1], D.CT_LX, CS, D.CT_GY + 2 * CS, t, 1, 1.65, now, 6.3) end
+        if t >= 2.7 then controlTransfer(D.CT_BAG[5], 0, D.CT_LX, D.CT_GY, t, 2.7, 3.35, now, 0) end
     elseif id == "lock" and t >= 1 and t < 2.8 then
-        local x, y = CS + 5, CT_GY + 5
+        local x, y = CS + 5, D.CT_GY + 5
         K.box(x + 2, y, 6, 2, c.accent)
         K.box(x + 2, y + 2, 2, 2, c.accent)
         K.box(x + 6, y + 2, 2, 2, c.accent)
@@ -1730,7 +1730,7 @@ local function drawControlGrids(ui, st, id, t, play, now)
         if id == "rotate" and t >= 0.9 and t < 2.5 then
             local k = outQ(D.clamp01((t - 1.7) / 0.13))
             local pw, ph = D.lerp(CS - 1, 2 * CS - 1, k), D.lerp(2 * CS - 1, CS - 1, k)
-            K.heldTile(mx - pw / 2, my - ph / 2, pw, ph, k >= 1 and CT_TORCH or A_TORCH)
+            K.heldTile(mx - pw / 2, my - ph / 2, pw, ph, k >= 1 and D.CT_TORCH or D.A_TORCH)
         end
         controlCursor(ui, mx, my, open)
     end
@@ -1738,15 +1738,15 @@ local function drawControlGrids(ui, st, id, t, play, now)
 end
 
 local function controlHotbar(ui, t)
-    local hx, hy = (CT_SW - HB_W) / 2, (CT_GY + 3 * CS + 1 - HB_H) / 2
-    local sx0, ty = hx + HB_HANDS + HB_M + 1, hy + HB_M + 1
+    local hx, hy = (D.CT_SW - D.HB_W) / 2, (D.CT_GY + 3 * CS + 1 - D.HB_H) / 2
+    local sx0, ty = hx + D.HB_HANDS + HB_M + 1, hy + HB_M + 1
     local stride = HB_S + HB_G
     local x = D.lerp(sx0 + 2.5 * stride, sx0 + HB_S / 2, D.clamp01(t / 0.7))
     local y = D.lerp(hy - 30, ty + HB_S / 2, D.clamp01(t / 0.7))
     if t >= 1.2 then x = D.lerp(sx0 + HB_S / 2, sx0 + 2 * stride + HB_S / 2, D.clamp01(t - 1.2)) end
     local held, done = t >= 1.2 and t < 2.6, t >= 2.6
     D.hotbar(ui, hx, hy, 1, held and 1 or nil, done)
-    if held then K.heldTile(x - HB_S / 2, y - HB_S / 2, HB_S - 1, HB_S - 1, CT_RIFLE) end
+    if held then K.heldTile(x - HB_S / 2, y - HB_S / 2, HB_S - 1, HB_S - 1, D.CT_RIFLE) end
     controlCursor(ui, x, y)
 end
 
@@ -1760,24 +1760,24 @@ function D.inspectActive(ui)
 end
 
 function D.controls(ui, st, x, y, w, h, z, now, focus)
-    if not CT_MOVES[focus] then focus = nil end
+    if not D.CT_MOVES[focus] then focus = nil end
     local id = st.id
     if focus then
         id = focus
-    elseif not st.auto or not id or now - st.at >= CT_MOVES[id][1] then
-        st.index = st.auto and st.index % #CT_ORDER + 1 or 1
-        id = CT_ORDER[st.index]
+    elseif not st.auto or not id or now - st.at >= D.CT_MOVES[id][1] then
+        st.index = st.auto and st.index % #D.CT_ORDER + 1 or 1
+        id = D.CT_ORDER[st.index]
     end
     if id == "inspect" and st.id == id and D.inspectActive(ui) then
         st.at = now - 1.8
     elseif id ~= st.id or st.auto ~= (not focus) then st.id, st.at = id, now end
     st.auto = not focus
-    local play = CT_MOVES[id]
+    local play = D.CT_MOVES[id]
     local t = (now - st.at) % play[1]
     backdrop(ui, x, y, w, h, z)
-    local sceneH = CT_HINT_Y[id] or CT_SH - 20
+    local sceneH = D.CT_HINT_Y[id] or D.CT_SH - 20
     local bodyH = math.max(1, h - math.floor(48 * z + 0.5))
-    D.placeAt(ui, x, y, w, bodyH, z, CT_SW, sceneH, math.min(1, w / (z * CT_SW), bodyH / (z * sceneH)))
+    D.placeAt(ui, x, y, w, bodyH, z, D.CT_SW, sceneH, math.min(1, w / (z * D.CT_SW), bodyH / (z * sceneH)))
     if id == "hotbarMove" then controlHotbar(ui, t) else drawControlGrids(ui, st, id, t, play, now) end
     controlsOverlay(ui, st, id, t, now, x, y, w, bodyH, z)
     local controls = KnoxControls
@@ -1888,7 +1888,7 @@ function D.parts(ui, st, x, y, w, h, z, now, dt)
     a = previewExtra(st, "menu.version", Wc / 2 - 170, Hc - 26, 340, 20, mx, my, dt)
     st.version = st.version or (MainScreen and MainScreen.instance and MainScreen.instance.versionBtn and MainScreen.instance.versionBtn.title) or "42"
     if a > 0 then K.txt(st.version, Wc / 2, Hc - 16, 14, 500, c.text, "centre", a) end
-    local newsH = 2 * NH + NGAP
+    local newsH = 2 * D.NH + D.NGAP
     local offset
     if T.choice("menu.terms") == "hide" then
         offset = bugHidden and 109 or 69
@@ -1905,15 +1905,15 @@ function D.parts(ui, st, x, y, w, h, z, now, dt)
         local k = math.min(1, (now - st.newsAt) / 0.26)
         st.newsOffset = D.lerp(st.newsFrom, offset, k * k * (3 - 2 * k))
     end
-    local cx, cy = Wc - NW - 40, Hc - newsH - 125 + st.newsOffset
-    a = previewExtra(st, "menu.knews", cx, cy, NW, newsH, mx, my, dt)
+    local cx, cy = Wc - D.NW - 40, Hc - newsH - 125 + st.newsOffset
+    a = previewExtra(st, "menu.knews", cx, cy, D.NW, newsH, mx, my, dt)
     if a <= 0 or not (KnoxMenuNewsCards and KnoxMenuNewsCards.picturePosts) then return end
     local list, per = KnoxMenuNewsCards.picturePosts()
     if not list then return end
     st.pic = st.pic or {}
     st.pic[1], st.pic[2], st.pic[3], st.pic[4] = x, y, w, h
     T.uiPartAlpha(a)
-    for i = 1, math.min(per or 2, #list) do newsCard(ui, list[i], cx, cy + (i - 1) * (NH + NGAP), NW, NH, now, st.pic) end
+    for i = 1, math.min(per or 2, #list) do newsCard(ui, list[i], cx, cy + (i - 1) * (D.NH + D.NGAP), D.NW, D.NH, now, st.pic) end
     T.uiPartAlpha(1)
 end
 
@@ -1987,12 +1987,12 @@ do
         if not (st.pinned and st.tech) then return end
         local t = now - st.at
         local k = step(t, 0.48, 0.7, st.on) - step(t, 1.94, 0.7, st.on)
-        local hop = ANIM_NEWS_H + NGAP
-        local fit = math.min(1.35, (w / z - 16) / NW, (h / z - 16) / ANIM_NEWS_H)
+        local hop = ANIM_NEWS_H + D.NGAP
+        local fit = math.min(1.35, (w / z - 16) / D.NW, (h / z - 16) / ANIM_NEWS_H)
         if fit <= 0 then return end
-        D.placeAt(ui, x, y, w, h, z, NW, ANIM_NEWS_H, fit)
+        D.placeAt(ui, x, y, w, h, z, D.NW, ANIM_NEWS_H, fit)
         local px, py = K.sx(0), K.sy(0)
-        local right, bottom = K.sx(NW), K.sy(ANIM_NEWS_H)
+        local right, bottom = K.sx(D.NW), K.sy(ANIM_NEWS_H)
         local bound = ui.knoxClipBound
         local bx, by, bw, bh
         if bound then
@@ -2006,10 +2006,10 @@ do
         st.pic[1], st.pic[2], st.pic[3], st.pic[4] = px, py, right - px, bottom - py
         local off = math.floor(k * hop + 0.5)
         if off < ANIM_NEWS_H then
-            newsCard(ui, st.pinned, 0, -off, NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_PIN)
+            newsCard(ui, st.pinned, 0, -off, D.NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_PIN)
         end
-        if off > NGAP then
-            newsCard(ui, st.tech, 0, hop - off, NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_TECH)
+        if off > D.NGAP then
+            newsCard(ui, st.tech, 0, hop - off, D.NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_TECH)
         end
         T.clipBound(ui, bx, by, bw, bh)
     end
@@ -2174,7 +2174,7 @@ do
         for i, path in ipairs(KEY_PARTS) do
             local texture = P.tex(path)
             if texture then
-                local tint = i == 1 and BLACK or i == 3 and c.accent or i == 5 and c.bright or KEY_METAL
+                local tint = i == 1 and D.BLACK or i == 3 and c.accent or i == 5 and c.bright or KEY_METAL
                 local alpha = i == 1 and 0.5 or i == 5 and 0.65 or 1
                 turnQuad(ui, texture, cx, cy, -44 * k, -44 * k, 88 * k, 88 * k, ca, sa, tint, alpha)
             end
@@ -2417,7 +2417,7 @@ local function itemScene(ui, st, x, y, w, h, z, now, key)
     D.placeAt(ui, x, y, w, h, z, 500, 198, math.min(1, w / (516 * z)))
     local ty = 27
     K.cells(0, ty, 3, 2 * CS, true, 3)
-    if isTip then K.tile(0, ty, A_BEANS) end
+    if isTip then K.tile(0, ty, D.A_BEANS) end
     local item = previewItem(ui, "Base.Jacket_Padded")
     if item then
         local left, top = K.sx(CS + 1), K.sy(ty + 1)
@@ -2614,7 +2614,7 @@ controlsOverlay = function(ui, st, id, t, now, x, y, w, h, z)
     elseif id == "quickItems" and t >= 0.8 then
         local mag = previewItem(ui, "Base.9mmClip")
         if not mag then return end
-        local cx, cy = K.sx(CT_LX + 72), K.sy(100)
+        local cx, cy = K.sx(D.CT_LX + 72), K.sy(100)
         local view = guestView(st, ui, x, y, w, h)
         if t >= 1.5 and t < 3.4 then
             if not (KnoxSlotPicker and KnoxSlotPicker.newLoadPreview) then return end
