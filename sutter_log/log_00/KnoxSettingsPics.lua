@@ -692,7 +692,7 @@ local ANIM_C = {
     {id = "microwave", icon = "media/ui/Container_Microwave.png", rows = 2, size = "6x2", things = MICRO},
 }
 --- An empty grid w x h (the morph's: the cells, their lines every cell).
-local function emptyGrid(x, y, w, h)
+function D.emptyGrid(x, y, w, h)
     local c = T.color
     K.box(x, y, w, h, c.cell)
     local i = 0
@@ -701,8 +701,8 @@ local function emptyGrid(x, y, w, h)
     while j * CS <= h do K.box(x, y + j * CS, w, 1, c.line) j = j + 1 end
     K.gridFrame(x, y, w - 1, h - 1, 3)
 end
-local function outQ(v) return 1 - (1 - v) * (1 - v) end
-local function animSwitch(ui, st, x, y, w, h, z, now)
+function D.outQ(v) return 1 - (1 - v) * (1 - v) end
+function D.animSwitch(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     local c = T.color
     local gw = 6 * CS + 1
@@ -733,7 +733,7 @@ local function animSwitch(ui, st, x, y, w, h, z, now)
         if i == cur and k130 < 1 then K.box(2, ry + 2, LP.listW - 4, LP.rowH - 4, BLACK, 0.22 * (1 - k130)) end
     end
     if sliding then
-        local e = outQ(k140)
+        local e = D.outQ(k140)
         local ry = (prev - 1) * step + (cur - prev) * step * e
         local top = K.sy(ry)
         T.tileFrame(ui, K.sx(0), top, K.sx(LP.listW) - K.sx(0), K.sy(ry + LP.rowH) - top, c.accent, 1, 3)
@@ -742,8 +742,8 @@ local function animSwitch(ui, st, x, y, w, h, z, now)
     local gx, gy = LP.gridX, LP.headH
     K.lootHeader(gx, 0, gw, cur == 1 and W.counterCaps or W.microCaps, cc.size, nil, nil, nil, 3)
     if k150 < 1 then
-        local e = outQ(k150)
-        emptyGrid(gx, gy, 6 * CS + 1, math.floor(pc.rows * CS + (cc.rows - pc.rows) * CS * e + 0.5) + 1)
+        local e = D.outQ(k150)
+        D.emptyGrid(gx, gy, 6 * CS + 1, math.floor(pc.rows * CS + (cc.rows - pc.rows) * CS * e + 0.5) + 1)
     else
         K.cells(gx, gy, 6, cc.rows * CS, true, 3)
         if cc.things then
@@ -763,7 +763,7 @@ local function white()
     return WHITE or nil
 end
 --- An arc round cx, cy (screen) of radius r, from angle a0 to a1 (radians), th thick.
-local function arc(ui, cx, cy, r, a0, a1, th, c, a)
+function D.arc(ui, cx, cy, r, a0, a1, th, c, a)
     local w = white()
     if not w or a <= 0.003 or r <= 0 then return end
     local n = math.max(2, math.ceil(r * (a1 - a0) / 3))
@@ -777,7 +777,7 @@ local function arc(ui, cx, cy, r, a0, a1, th, c, a)
     end
 end
 --- Rings out of x, y (the picture's pixels), `age` seconds after the sound, at loudness vol.
-local function rings(ui, x, y, age, vol)
+function D.rings(ui, x, y, age, vol)
     if vol <= 0 then return end
     local ox, oy, k = K.origin()
     for i = 0, 1 do
@@ -785,12 +785,12 @@ local function rings(ui, x, y, age, vol)
         if a_ >= 0 and a_ < 0.7 then
             local f = a_ / 0.7
             local r = 8 + (1 - (1 - f) * (1 - f)) * (12 + 26 * vol)
-            arc(ui, ox + x * k, oy + y * k, r * k, 0, 2 * math.pi, 1.5 * k, T.color.accent, (1 - f) * math.min(1, 0.25 + 0.45 * vol))
+            D.arc(ui, ox + x * k, oy + y * k, r * k, 0, 2 * math.pi, 1.5 * k, T.color.accent, (1 - f) * math.min(1, 0.25 + 0.45 * vol))
         end
     end
 end
 --- A ring round a set: the set's own box grown out, its corners rounded (6 + grown), fading as it goes (screen).
-local function ringWide(ui, cx, cy, w, h, age, vol, k)
+function D.ringWide(ui, cx, cy, w, h, age, vol, k)
     if vol <= 0 then return end
     local f = age / 1.8
     local grow = (1 - (1 - f) * (1 - f)) * (18 + 40 * vol) * k
@@ -806,10 +806,10 @@ local function ringWide(ui, cx, cy, w, h, age, vol, k)
     T.quad(ui, wt, x0 + r, y1 - hw, x1 - r, y1 - hw, x1 - r, y1 + hw, x0 + r, y1 + hw, c, a)
     T.quad(ui, wt, x0 - hw, y0 + r, x0 + hw, y0 + r, x0 + hw, y1 - r, x0 - hw, y1 - r, c, a)
     T.quad(ui, wt, x1 - hw, y0 + r, x1 + hw, y0 + r, x1 + hw, y1 - r, x1 - hw, y1 - r, c, a)
-    arc(ui, x0 + r, y0 + r, r, math.pi, 1.5 * math.pi, th, c, a)
-    arc(ui, x1 - r, y0 + r, r, 1.5 * math.pi, 2 * math.pi, th, c, a)
-    arc(ui, x1 - r, y1 - r, r, 0, 0.5 * math.pi, th, c, a)
-    arc(ui, x0 + r, y1 - r, r, 0.5 * math.pi, math.pi, th, c, a)
+    D.arc(ui, x0 + r, y0 + r, r, math.pi, 1.5 * math.pi, th, c, a)
+    D.arc(ui, x1 - r, y0 + r, r, 1.5 * math.pi, 2 * math.pi, th, c, a)
+    D.arc(ui, x1 - r, y1 - r, r, 0, 0.5 * math.pi, th, c, a)
+    D.arc(ui, x0 + r, y1 - r, r, 0.5 * math.pi, math.pi, th, c, a)
 end
 
 -- Play the mockup's recordings as files: the game's FMOD events can be silent in the main menu (author, 08.12).
@@ -821,7 +821,7 @@ local function sample(material, volume)
     local take = material .. (ZombRand(material == "rotate" and 4 or 3) + 1) .. ".ogg"
     knoxSettingsSample(take, volume * LEVEL[material])
 end
-local function soundLoop(slot, volume, muffled)
+function D.soundLoop(slot, volume, muffled)
     if not knoxSettingsLoop or volume <= 0 then return end
     local l = LOOPS[slot]
     l.asked = true
@@ -871,7 +871,7 @@ local TORCH = D.I("Item_Flashlight", "tool", 1, 2)
 local TORCH_LAID = D.I("Item_Flashlight", "tool", 2, 1)
 local SAT_REST = {}
 for _, e in ipairs(SATCHEL_IN) do if e[1].icon ~= "Item_Flashlight" then table.insert(SAT_REST, e) end end
-local function foundText(n)
+function D.foundText(n)
     W.found = W.found or {}
     local s = W.found[n]
     if not s then s = getText("IGUI_Knox_Searching", n, K.KITCHEN_N) W.found[n] = s end
@@ -919,7 +919,7 @@ function D.sounds(ui, st, x, y, w, h, z, now)
     K.lootRow(lx, ly + step, W.room.fridge, "media/ui/Container_Fridge.png", false, false, nil, 0, 0, st.rolls[2], 3)
     K.lootRow(lx, ly + 2 * step, W.room.floor, "media/ui/Container_Floor.png", false, true, 0, 0, 1, st.rolls[3], 3)
     local gx, gy = lx + LP.gridX, ly + SHI + GT
-    K.lootHeader(gx, ly, gw, W.counterCaps, busy and foundText(found) or D.sizeText(cols, vis), nil, SHI)
+    K.lootHeader(gx, ly, gw, W.counterCaps, busy and D.foundText(found) or D.sizeText(cols, vis), nil, SHI)
     K.cells(gx, gy, cols, vis * CS, true, 3)
     for i, e in ipairs(laid) do
         local ex, ey = gx + e.x * CS, gy + e.y * CS
@@ -930,7 +930,7 @@ function D.sounds(ui, st, x, y, w, h, z, now)
     for i, e in ipairs(laid) do
         local at = plan.at[i] + plan.dur[i]
         local cx, cy = gx + (e.x + e.t.w / 2) * CS, gy + (e.y + e.t.h / 2) * CS
-        rings(ui, cx, cy, t - at, sv)
+        D.rings(ui, cx, cy, t - at, sv)
         if hear and crossed(at) and now - (st.lastFound or 0) > 0.14 then
             st.lastFound = now
             sample(MAT[e.t.icon] or "cardboard", 0.6 * sv)
@@ -938,9 +938,9 @@ function D.sounds(ui, st, x, y, w, h, z, now)
     end
     if busy and cur >= 0 and sv > 0 then
         local e = laid[cur]
-        rings(ui, gx + (e.x + e.t.w / 2) * CS, gy + (e.y + e.t.h / 2) * CS, t % 0.45, sv * 0.4)
+        D.rings(ui, gx + (e.x + e.t.w / 2) * CS, gy + (e.y + e.t.h / 2) * CS, t % 0.45, sv * 0.4)
     end
-    if hear and busy and t > 0.35 then soundLoop(1, 1.8 * sv, false) end
+    if hear and busy and t > 0.35 then D.soundLoop(1, 1.8 * sv, false) end
     -- the satchel: its header, the grids, the things; the torch at (4, 0) standing, then lying at (4, 2)
     D.sectionHead(bx, by, HW, W.satchel, nil, 5.6, 12, 17, 24)
     local sx_, sy_ = bx + math.floor((HW - SAT.w0) / 2), by + SHI + GT
@@ -962,9 +962,9 @@ function D.sounds(ui, st, x, y, w, h, z, now)
         local ph = math.floor((2 * CS - 1) - CS * sk + 0.5)
         K.heldTile(math.floor(ax + (bx2 - ax) * e + 0.5), math.floor(ay + 6 + (by2 - ay - 6) * e + 0.5) - 6 * (1 - e), pw, ph, TORCH)
     else K.settled(bx2, by2, TORCH_LAID, t - PUT) end
-    rings(ui, ax + CS / 2, ay + CS, t - P0, uv)
-    rings(ui, bx2 + CS, by2 + CS / 2, t - TURN, uv)
-    rings(ui, bx2 + CS, by2 + CS / 2, t - PUT, uv)
+    D.rings(ui, ax + CS / 2, ay + CS, t - P0, uv)
+    D.rings(ui, bx2 + CS, by2 + CS / 2, t - TURN, uv)
+    D.rings(ui, bx2 + CS, by2 + CS / 2, t - PUT, uv)
     if hear then
         if crossed(P0) then sample("plastic", 0.55 * uv) end
         if crossed(TURN) then sample("rotate", 0.5 * uv) end
@@ -990,12 +990,12 @@ function D.music(ui, st, x, y, w, h, z, now)
         local mx, my = ui:getMouseX(), ui:getMouseY()
         local own = mx >= x and mx < x + w / 2 and my >= y and my < y + h
         local volume = own and 0.9 or (hearOn and 0.9 * ov or 0)
-        soundLoop(2, volume, not own)
+        D.soundLoop(2, volume, not own)
     end
     for i = 0, 2 do
         local age = (now + i * 0.6) % 1.8
-        if share then ringWide(ui, K.sx(ax), K.sy(ay), RW * z, RH * z, age, 1, z) end
-        if hearOn then ringWide(ui, K.sx(bx), K.sy(ay), RW * z, RH * z, age, ov, z) end
+        if share then D.ringWide(ui, K.sx(ax), K.sy(ay), RW * z, RH * z, age, 1, z) end
+        if hearOn then D.ringWide(ui, K.sx(bx), K.sy(ay), RW * z, RH * z, age, ov, z) end
     end
     if KnoxDashboard and KnoxDashboard.radioPicture then
         if not st.r1 then st.r1, st.r2 = KnoxDashboard.radioPicture(30, 3), KnoxDashboard.radioPicture(10, 7) end
@@ -1018,7 +1018,7 @@ end
 -- The page «Главное меню» ------------------------------------------------------------------------------------------------
 --- A picture over the box x, y, w, h (screen) as the mockup's coverBg: cut where it is longer, `left` (screen) moved
 --- that far to the left and as much wider (no edge shows); tw x th its own size.
-local function cover(ui, t, tw, th, x, y, w, h, left, a)
+function D.cover(ui, t, tw, th, x, y, w, h, left, a)
     if not t then return end
     local k = math.max((w + left) / tw, h / th)
     local dw, dh = math.floor(tw * k + 0.5), math.floor(th * k + 0.5)
@@ -1026,10 +1026,10 @@ local function cover(ui, t, tw, th, x, y, w, h, left, a)
 end
 function D.moduleMenuVideo(ui, x, y, w, h, animated)
     local tex = animated and P.videoTex("modules_settings") or P.tex("media/ui/firstrun/menu_camp.png")
-    cover(ui, tex, 1920, 1080, x, y, w, h, 0, 1)
+    D.cover(ui, tex, 1920, 1080, x, y, w, h, 0, 1)
 end
 
-local function toward(v, on, dt, dur)
+function D.toward(v, on, dt, dur)
     if v == nil or not T.animOn() then return on and 1 or 0 end
     if on then return math.min(1, v + dt / dur) end
     return math.max(0, v - dt / dur)
@@ -1057,7 +1057,7 @@ local function marquee(ui, s, x, cy, w, px, weight, c, a, t, pic)
     K.txt(s, x - dx, cy, px, weight, c, "left", a)
     T.clip(ui, pic[1], pic[2], pic[3], pic[4])
 end
-local function newsTag(x, y, s, c, pin, ui)
+function D.newsTag(x, y, s, c, pin, ui)
     local h, ps = 19, 9
     local w = math.floor(5 + (pin and ps + 4 or 0) + K.measure(s, 12, 600) + 5 + 0.5)
     K.box(x, y, w, h, c)
@@ -1068,7 +1068,7 @@ local function newsTag(x, y, s, c, pin, ui)
     K.txt(s, x + 5 + (pin and ps + 4 or 0), y + h / 2, 12, 600, T.color.ink)
     return w
 end
-local function newsCard(ui, post, x, y, w, h, t, pic, reference)
+function D.newsCard(ui, post, x, y, w, h, t, pic, reference)
     local C_ = KnoxMenuNewsCards
     local c = T.color
     local pad = 12
@@ -1088,12 +1088,12 @@ local function newsCard(ui, post, x, y, w, h, t, pic, reference)
     local fc = reference and reference.frame or post.frameColor or tagC or c.accent
     K.frame(x, y, w, h, fc, 4)
     local cx, cy = x + pad + 4, y + pad
-    if post.knoxScTag ~= "" then cx = cx + newsTag(cx, cy, post.knoxScTag, fc, post.pinned, ui) + 6 end
+    if post.knoxScTag ~= "" then cx = cx + D.newsTag(cx, cy, post.knoxScTag, fc, post.pinned, ui) + 6 end
     local isNew
     if reference then isNew = reference.new else isNew = KnoxNews and KnoxNews.isSeen and not KnoxNews.isSeen(post) end
     if isNew then
         W.newsNew = W.newsNew or T.upper(getText("IGUI_Knox_NewsNew"))
-        newsTag(cx, cy, W.newsNew, reference and reference.new or c.ok, false, ui)
+        D.newsTag(cx, cy, W.newsNew, reference and reference.new or c.ok, false, ui)
     end
     cx = x + pad + 4
     cy = cy + 15 + 4 + pad / 2
@@ -1110,7 +1110,7 @@ local ORDER_TYPES = {"Base.TinnedBeans", "Base.Wrench", "Base.Bandage", "Base.Ha
 -- One actual item per category, so every row in the category order has a tile in the picture.
 D.orderCategoryTypes = {"Base.Pistol", "Base.Bullets9mmBox", "Base.Bandage", "Base.TinnedBeans", "Base.HandTorch",
     "Base.Hat_BaseballCap", "Base.Book", "Base.Nails", "Base.Dice"}
-local function insertPreviewItem(L, item, automatic)
+function D.insertPreviewItem(L, item, automatic)
     local w, h = KnoxFootprint.get(item)
     local e = {item = item, items = {item}, w = w, h = h}
     local x, y, r
@@ -1119,7 +1119,7 @@ local function insertPreviewItem(L, item, automatic)
     if x then L:occupy(e, x, y, r) end
 end
 
-local function prepareOrder(st, mode, now, categoryOrder)
+function D.prepareOrder(st, mode, now, categoryOrder)
     if not (instanceItem and KnoxGrid and KnoxGrid.emptyLike and KnoxFootprint and KnoxActions) then return end
     local first, last
     if mode == "auto" then first, last = KnoxOrder.auto(), T.settings["order.cats"]
@@ -1141,7 +1141,7 @@ local function prepareOrder(st, mode, now, categoryOrder)
     end
     local L = KnoxGrid.emptyLike{container = st.bag:getInventory(), key = "settings.preview", cols = 8, rows = 4}
     for i, item in ipairs(st.items) do
-        if mode ~= "auto" or i < #st.items then insertPreviewItem(L, item, false) end
+        if mode ~= "auto" or i < #st.items then D.insertPreviewItem(L, item, false) end
     end
     if mode == "auto" then
         local arriving = st.items[#st.items]
@@ -1152,7 +1152,7 @@ local function prepareOrder(st, mode, now, categoryOrder)
             }}}
             local result = KnoxGrid.emptyLike(L)
             for _, e in ipairs(L.placed) do result:occupy(e, e.x, e.y, e.r) end
-            insertPreviewItem(result, arriving, true)
+            D.insertPreviewItem(result, arriving, true)
             st.result = result
         end
     else
@@ -1163,10 +1163,10 @@ local function prepareOrder(st, mode, now, categoryOrder)
     for _, e in ipairs(L.placed) do st.before[e.item] = e end
 end
 
-local function orderPicture(ui, st, x, y, w, h, z, now, mode)
+function D.orderPicture(ui, st, x, y, w, h, z, now, mode)
     backdrop(ui, x, y, w, h, z)
     local categoryOrder = mode == "cats" and ui.categoryDragOrder and ui:categoryDragOrder(ui:getMouseY()) or nil
-    prepareOrder(st, mode, now, categoryOrder)
+    D.prepareOrder(st, mode, now, categoryOrder)
     if not st.layout then return end
     local L = st.layout
     local cycle, actionAt, sortDuration = 4, 1.3, 0.25
@@ -1225,12 +1225,12 @@ local function orderPicture(ui, st, x, y, w, h, z, now, mode)
     if animate and st.result then D.loopFade(ui, x, y, w, h, z, t, cycle) end
 end
 
-function D.sort(ui, st, x, y, w, h, z, now) orderPicture(ui, st, x, y, w, h, z, now, "sort") end
-function D.auto(ui, st, x, y, w, h, z, now) orderPicture(ui, st, x, y, w, h, z, now, "auto") end
-function D.cats(ui, st, x, y, w, h, z, now) orderPicture(ui, st, x, y, w, h, z, now, "cats") end
+function D.sort(ui, st, x, y, w, h, z, now) D.orderPicture(ui, st, x, y, w, h, z, now, "sort") end
+function D.auto(ui, st, x, y, w, h, z, now) D.orderPicture(ui, st, x, y, w, h, z, now, "auto") end
+function D.cats(ui, st, x, y, w, h, z, now) D.orderPicture(ui, st, x, y, w, h, z, now, "cats") end
 
 -- Settings preview, 2026-11-23: the inventory scenes follow ASCENE in the approved canvas.
-local function controlCursor(ui, x, y, alpha)
+function D.controlCursor(ui, x, y, alpha)
     local p = ui.controlCursor or {}
     ui.controlCursor, ui.previewCursor = p, p
     p.ox, p.oy, p.z = K.origin()
@@ -1259,7 +1259,7 @@ function D.drawPreviewCursor(ui)
     if p.clipped then T.unclip(ui) end
 end
 
-local function wayAt(t, points)
+function D.wayAt(t, points)
     for i = 2, #points do
         local a, b = points[i - 1], points[i]
         if t < b[1] then return D.lerp(a[2], b[2], (t - a[1]) / (b[1] - a[1])), D.lerp(a[3], b[3], (t - a[1]) / (b[1] - a[1])) end
@@ -1281,7 +1281,7 @@ local A_SETTLE = {
 }
 local A_SORT = {{CRATE[2], 4, 1, 0}, {A_BEANS, 1, 2, 3}, {CRATE[3], 0, 0, 1},
     {A_POP, 3, 0, 4}, {A_MILK, 5, 2, 5}, {CRATE[4], 2, 0, 2}}
-local ANIM_PICS = {["anim.switch"] = animSwitch}
+local ANIM_PICS = {["anim.switch"] = D.animSwitch}
 local ANIM_LEN = {["anim.switch"] = 4.8, ["anim.needles"] = 5.4, ["anim.start"] = 3.6,
     ["anim.radio"] = 3.6, ["anim.blink"] = 3.2, ["anim.rmenu"] = 5.2, ["anim.vp"] = 5.6}
 local ANIM_LOOP = {
@@ -1307,13 +1307,13 @@ ANIM_PICS["anim.roll"] = function(ui, st, x, y, w, h, z, now)
         if not held or i ~= #MICRO then K.tile(gx + e[2] * CS, e[3] * CS, e[1]) end
     end
     local move = MICRO[#MICRO]
-    local dx, dy = wayAt(t, ROLL_WAY)
+    local dx, dy = D.wayAt(t, ROLL_WAY)
     local mx, my = gx + (move[2] + 0.5) * CS + dx, (move[3] + 0.5) * CS + dy
     if held then K.heldTile(mx - CS / 2, my - CS / 2, CS - 1, CS - 1, move[1]) end
     D.drawCursor(ui, K.sx(mx), K.sy(my))
 end
 
-local function animItems(ui, st, x, y, w, h, z, now, key)
+function D.animItems(ui, st, x, y, w, h, z, now, key)
     local t, on = now - st.at, st.on
     local c = T.color
     backdrop(ui, x, y, w, h, z)
@@ -1350,12 +1350,12 @@ local function animItems(ui, st, x, y, w, h, z, now, key)
     end
 end
 
-ANIM_PICS["anim.settle"], ANIM_PICS["anim.fold"] = animItems, animItems
-ANIM_PICS["anim.sort"] = animItems
+ANIM_PICS["anim.settle"], ANIM_PICS["anim.fold"] = D.animItems, D.animItems
+ANIM_PICS["anim.sort"] = D.animItems
 
 -- A closed path with matching position and velocity at both ends of the loop.
 
-local function turnQuad(ui, tex, cx, cy, x, y, w, h, ca, sa, color, alpha)
+function D.turnQuad(ui, tex, cx, cy, x, y, w, h, ca, sa, color, alpha)
     T.quad(ui, tex,
         cx + x * ca - y * sa, cy + x * sa + y * ca,
         cx + (x + w) * ca - y * sa, cy + (x + w) * sa + y * ca,
@@ -1380,15 +1380,15 @@ ANIM_PICS["anim.sway"] = function(ui, st, x, y, w, h, z, now)
         local ca, sa = math.cos(angle) * z, math.sin(angle) * z
         local c, cat = T.color, T.glowOf(T.category.tool)
         local lx, ly, tw, th = 1 - CS / 2, 1 - CS, CS - 1, 2 * CS - 1
-        turnQuad(ui, white, cx, cy, lx, ly, tw, th, ca, sa, c.accent, 1)
-        turnQuad(ui, white, cx, cy, lx + 1, ly + 1, tw - 2, th - 2, ca, sa, cat.lo or cat, 1)
-        if glow and cat.hi then turnQuad(ui, glow, cx, cy, lx + 1, ly + 1, tw - 2, th - 2, ca, sa, cat.hi, 0.85) end
+        D.turnQuad(ui, white, cx, cy, lx, ly, tw, th, ca, sa, c.accent, 1)
+        D.turnQuad(ui, white, cx, cy, lx + 1, ly + 1, tw - 2, th - 2, ca, sa, cat.lo or cat, 1)
+        if glow and cat.hi then D.turnQuad(ui, glow, cx, cy, lx + 1, ly + 1, tw - 2, th - 2, ca, sa, cat.hi, 0.85) end
         local icon = st.hammer
         if icon == nil then icon = getTexture(CRATE[2].icon) or false st.hammer = icon end
         if icon then
             local scale = tw * 0.72 / math.max(icon:getWidth(), icon:getHeight(), 1)
             local iw, ih = icon:getWidth() * scale, icon:getHeight() * scale
-            turnQuad(ui, icon, cx, cy, -iw / 2, -ih / 2, iw, ih, ca, sa, c.bright, 0.9)
+            D.turnQuad(ui, icon, cx, cy, -iw / 2, -ih / 2, iw, ih, ca, sa, c.bright, 0.9)
         end
     end
     D.drawCursor(ui, K.sx(mx), K.sy(my))
@@ -1421,7 +1421,7 @@ ANIM_PICS["anim.bars"] = function(ui, st, x, y, w, h, z, now)
     K.tile(0, gy, A_KETCHUP)
     K.tile(CS, gy, A_BEANS)
     K.tile(2 * CS, gy, A_MILK)
-    local dx, dy = wayAt(t, BAR_WAY)
+    local dx, dy = D.wayAt(t, BAR_WAY)
     local mx, my = 5 * CS + dx, gy + dy
     if loaded then
         K.tile(5 * CS, gy, BAR_RIFLE)
@@ -1448,7 +1448,7 @@ for _, group in ipairs(T.ANIM_GROUPS) do
     end
 end
 
-local function nextAnimation(index)
+function D.nextAnimation(index)
     repeat index = index % #ANIM_IDS + 1 until ANIM_PICS[ANIM_IDS[index]]
     return index
 end
@@ -1458,9 +1458,9 @@ function D.anim(ui, st, x, y, w, h, z, now)
     if st.draw ~= D.anim then
         st.draw, st.index, st.playing, st.scene = D.anim, nil, nil, nil
     end
-    if not st.index then st.index = nextAnimation(0) end
+    if not st.index then st.index = D.nextAnimation(0) end
     if not ANIM_PICS[st.focus] and st.playing == ANIM_IDS[st.index] and now - st.scene.at >= (st.duration or 3.2) then
-        st.index = nextAnimation(st.index)
+        st.index = D.nextAnimation(st.index)
     end
     local key = ANIM_PICS[st.focus] and st.focus or ANIM_IDS[st.index]
     local on = T.animOn(key)
@@ -1550,13 +1550,13 @@ local CT_MOVES = {
 local CT_ORDER = {"quickMove", "select", "alt", "open", "menu", "inspect", "rotate", "lock", "sort", "hotbarMove", "quickItems", "toggle"}
 local controlsOverlay
 
-local function controlTile(e, ox, k, dest)
+function D.controlTile(e, ox, k, dest)
     local gx, gy = ox + e[2] * CS, CT_GY + e[3] * CS
     if dest then gx, gy = D.lerp(gx, ox + dest[1] * CS, k), D.lerp(gy, CT_GY + dest[2] * CS, k) end
     K.tile(gx, gy, e[1])
 end
 
-local function controlTransfer(e, fromX, toX, toY, t, at, done, now, seed)
+function D.controlTransfer(e, fromX, toX, toY, t, at, done, now, seed)
     local gx, gy = fromX + e[2] * CS, CT_GY + e[3] * CS
     if t >= done then
         K.settled(toX, toY, e[1], t - done)
@@ -1585,7 +1585,7 @@ local CT_AID = {
     {D.I("Item_Splint", "med", 1, 1), 0, 1}, {D.I("Item_Bandage", "med", 1, 1, 2), 2, 1},
 }
 local CT_HALF = D.I("Item_PistolAmmo", "ammo", 1, 1, 19)
-local function controlWindow(ui, x, y, w, h, k, ox, oy, ow, oh)
+function D.controlWindow(ui, x, y, w, h, k, ox, oy, ow, oh)
     local c = T.color
     if k < 1 then
         local sx, sy = math.floor(ox + (x - ox) * k), math.floor(oy + (y - oy) * k)
@@ -1607,13 +1607,13 @@ local function controlWindow(ui, x, y, w, h, k, ox, oy, ow, oh)
     return true
 end
 
-local function controlAid(ui, st, t)
+function D.controlAid(ui, st, t)
     if t < 1.18 then return end
     local c = T.color
     local gap, x, y = CT_GAP, 3 * CS, CT_GY + CS / 2
     local w, h = 4 * CS + 3 * gap + 25, 28 + 3 * CS + gap + 25
-    local k = T.animOn() and outQ(D.clamp01((t - 1.18) / 0.17)) or 1
-    if not controlWindow(ui, x, y, w, h, k, CS, CT_GY, 2 * CS, 2 * CS) then return end
+    local k = T.animOn() and D.outQ(D.clamp01((t - 1.18) / 0.17)) or 1
+    if not D.controlWindow(ui, x, y, w, h, k, CS, CT_GY, 2 * CS, 2 * CS) then return end
     local info, infoRight = "4x2  2.2/4.0", x + w - 32
     K.txt(info, infoRight, y + 14, 15, 500, c.dim, "right")
     local left, top = K.sx(x + 8), K.sy(y)
@@ -1635,34 +1635,34 @@ local function controlAid(ui, st, t)
     end
 end
 
-local function controlButton(x, y, w, h, text, size, primary)
+function D.controlButton(x, y, w, h, text, size, primary)
     local c = T.color
     K.box(x, y, w, h, primary and c.accent or c.buttonBg)
     K.frame(x, y, w, h, primary and c.accent or c.tileEdge, 1)
     K.txt(text, x + w / 2, y + h / 2, size, 600, primary and c.ink or c.text, "centre")
 end
 
-local function controlSplit(ui, t)
+function D.controlSplit(ui, t)
     if t < 1 or t >= 3.13 then return end
     local c, w, h = T.color, 336, CT_SPLIT_H
-    local k = outQ(D.clamp01((t - 1) / 0.17)) * (1 - D.clamp01((t - 3) / 0.13)) ^ 2
-    if not controlWindow(ui, 0, 0, w, h, k, w * 0.35, h * 0.35, w * 0.3, h * 0.3) then return end
+    local k = D.outQ(D.clamp01((t - 1) / 0.17)) * (1 - D.clamp01((t - 3) / 0.13)) ^ 2
+    if not D.controlWindow(ui, 0, 0, w, h, k, w * 0.35, h * 0.35, w * 0.3, h * 0.3) then return end
     K.txt(W.split, 12, 14, 14, 600, c.bright, nil, 1, 1.2)
     K.txt("38", w - 32, 14, 15, 500, c.dim, "right")
     K.txt(W.ammo, 12, 47, 15, 500, c.text)
-    controlButton(12, 67, 36, 36, "-", 20)
-    controlButton(w - 48, 67, 36, 36, "+", 20)
+    D.controlButton(12, 67, 36, 36, "-", 20)
+    D.controlButton(w - 48, 67, 36, 36, "+", 20)
     K.txt("19 / 38", w / 2, 85, 20, 600, c.bright, "centre")
     K.box(12, 126, w - 24, 3, c.line)
     K.box(12, 126, (w - 24) / 2, 3, c.accent)
     K.box(w / 2 - 8, 119, 16, 16, c.accent)
     K.txt("1", 12, 145, 14, 600, c.dim)
     K.txt("37", w - 12, 145, 14, 600, c.dim, "right")
-    controlButton(176, 173, 78, 27, W.cancel, 14)
-    controlButton(266, 173, 58, 27, W.confirm, 14, true)
+    D.controlButton(176, 173, 78, 27, W.cancel, 14)
+    D.controlButton(266, 173, 58, 27, W.confirm, 14, true)
 end
 
-local function drawControlGrids(ui, st, id, t, play, now)
+function D.drawControlGrids(ui, st, id, t, play, now)
     local c = T.color
     local open = id == "toggle" and D.clamp01((t - 0.9) / 0.14) * (1 - D.clamp01((t - 2.9) / 0.14)) or 1
     if open <= 0 then return end
@@ -1686,7 +1686,7 @@ local function drawControlGrids(ui, st, id, t, play, now)
                 local pulse = (0.55 + 0.45 * math.sin(t * math.pi * 3)) * math.min(1, 8 - t)
                 K.frame(gx + 1, gy + 1, CS - 1, CS - 1, c.accent, 2, pulse)
             end
-        elseif not (move and t >= 1 and i == 1) then controlTile(e, CT_LX) end
+        elseif not (move and t >= 1 and i == 1) then D.controlTile(e, CT_LX) end
         if id == "quickItems" and i == 6 and t >= 0.75 then
             K.box(CT_LX + CS + 1, CT_GY + CS + 1, CS - 1, CS - 1, T.color.bright, 0.06)
         end
@@ -1699,7 +1699,7 @@ local function drawControlGrids(ui, st, id, t, play, now)
                 K.frame(4 * CS + 1, CT_GY + 1, CS - 1, 2 * CS - 1, c.accent, 2)
             else K.tile(CS, CT_GY + 2 * CS, CT_TORCH) end
         elseif not (move and t >= 2.7 and i == 5) then
-            controlTile(e, 0, sorting, CT_SORT[i])
+            D.controlTile(e, 0, sorting, CT_SORT[i])
         end
         if id == "menu" and i == 2 and t >= 1 then
             K.box(CS + 1, CT_GY + 1, 2 * CS - 1, 2 * CS - 1, c.accent, 0.14)
@@ -1714,8 +1714,8 @@ local function drawControlGrids(ui, st, id, t, play, now)
         end
     end
     if move then
-        if t >= 1 then controlTransfer(CT_LOOT[1], CT_LX, CS, CT_GY + 2 * CS, t, 1, 1.65, now, 6.3) end
-        if t >= 2.7 then controlTransfer(CT_BAG[5], 0, CT_LX, CT_GY, t, 2.7, 3.35, now, 0) end
+        if t >= 1 then D.controlTransfer(CT_LOOT[1], CT_LX, CS, CT_GY + 2 * CS, t, 1, 1.65, now, 6.3) end
+        if t >= 2.7 then D.controlTransfer(CT_BAG[5], 0, CT_LX, CT_GY, t, 2.7, 3.35, now, 0) end
     elseif id == "lock" and t >= 1 and t < 2.8 then
         local x, y = CS + 5, CT_GY + 5
         K.box(x + 2, y, 6, 2, c.accent)
@@ -1723,21 +1723,21 @@ local function drawControlGrids(ui, st, id, t, play, now)
         K.box(x + 6, y + 2, 2, 2, c.accent)
         K.box(x, y + 4, 10, 6, c.accent)
     end
-    if id == "open" then controlAid(ui, st, t)
-    elseif id == "alt" then controlSplit(ui, t) end
+    if id == "open" then D.controlAid(ui, st, t)
+    elseif id == "alt" then D.controlSplit(ui, t) end
     if play[3] then
-        local mx, my = wayAt(t, play[3])
+        local mx, my = D.wayAt(t, play[3])
         if id == "rotate" and t >= 0.9 and t < 2.5 then
-            local k = outQ(D.clamp01((t - 1.7) / 0.13))
+            local k = D.outQ(D.clamp01((t - 1.7) / 0.13))
             local pw, ph = D.lerp(CS - 1, 2 * CS - 1, k), D.lerp(2 * CS - 1, CS - 1, k)
             K.heldTile(mx - pw / 2, my - ph / 2, pw, ph, k >= 1 and CT_TORCH or A_TORCH)
         end
-        controlCursor(ui, mx, my, open)
+        D.controlCursor(ui, mx, my, open)
     end
     if open < 1 then T.uiPartAlpha(1) end
 end
 
-local function controlHotbar(ui, t)
+function D.controlHotbar(ui, t)
     local hx, hy = (CT_SW - HB_W) / 2, (CT_GY + 3 * CS + 1 - HB_H) / 2
     local sx0, ty = hx + HB_HANDS + HB_M + 1, hy + HB_M + 1
     local stride = HB_S + HB_G
@@ -1747,7 +1747,7 @@ local function controlHotbar(ui, t)
     local held, done = t >= 1.2 and t < 2.6, t >= 2.6
     D.hotbar(ui, hx, hy, 1, held and 1 or nil, done)
     if held then K.heldTile(x - HB_S / 2, y - HB_S / 2, HB_S - 1, HB_S - 1, CT_RIFLE) end
-    controlCursor(ui, x, y)
+    D.controlCursor(ui, x, y)
 end
 
 function D.inspectActive(ui)
@@ -1778,7 +1778,7 @@ function D.controls(ui, st, x, y, w, h, z, now, focus)
     local sceneH = CT_HINT_Y[id] or CT_SH - 20
     local bodyH = math.max(1, h - math.floor(48 * z + 0.5))
     D.placeAt(ui, x, y, w, bodyH, z, CT_SW, sceneH, math.min(1, w / (z * CT_SW), bodyH / (z * sceneH)))
-    if id == "hotbarMove" then controlHotbar(ui, t) else drawControlGrids(ui, st, id, t, play, now) end
+    if id == "hotbarMove" then D.controlHotbar(ui, t) else D.drawControlGrids(ui, st, id, t, play, now) end
     controlsOverlay(ui, st, id, t, now, x, y, w, bodyH, z)
     local controls = KnoxControls
     local binding = controls.get(id)
@@ -1825,18 +1825,18 @@ function D.controls(ui, st, x, y, w, h, z, now, focus)
     D.recordCycleFade(ui, x, y, w, h, t, play[1])
 end
 
-local function previewExtra(st, key, x, y, w, h, mx, my, dt)
+function D.previewExtra(st, key, x, y, w, h, mx, my, dt)
     local mode = T.choice(key)
     local p = st[key]
     if not p then p = {} st[key] = p end
     local over = mx >= x - 30 and mx <= x + w + 30 and my >= y - 30 and my <= y + h + 30
     p.hold = over and 0.5 or math.max(0, (p.hold or 0) - dt)
     local on = mode == "show" or (mode == "hover" and p.hold > 0)
-    p.a = toward(p.a, on, dt, on and 0.2 or 0.4)
+    p.a = D.toward(p.a, on, dt, on and 0.2 or 0.4)
     return p.a
 end
 
-local function menuButton(x, y, w, h, title, alpha)
+function D.menuButton(x, y, w, h, title, alpha)
     if alpha <= 0 then return end
     local c = T.color
     K.box(x, y, w, h, c.buttonBg, alpha * 0.88)
@@ -1852,7 +1852,7 @@ function D.parts(ui, st, x, y, w, h, z, now, dt)
         st.place = KnoxMenuPlace and KnoxMenuPlace.current and KnoxMenuPlace.current() or "camp"
     end
     local recording = st.place == "bar" and "bar_camera" or "camp_settings"
-    cover(ui, P.videoTex(recording), 1920, 1080, x, y, w, h, 0, 1)
+    D.cover(ui, P.videoTex(recording), 1920, 1080, x, y, w, h, 0, 1)
     local Wc, Hc = w / z, h / z
     local c = T.color
     local mx, my = (ui:getMouseX() - x) / z, (ui:getMouseY() - y) / z
@@ -1863,7 +1863,7 @@ function D.parts(ui, st, x, y, w, h, z, now, dt)
         local scale = Wc / 1920
         local lx, ly = 50 * scale, 50 * scale
         local lw, lh = logo:getWidth() * scale, logo:getHeight() * scale
-        local alpha = previewExtra(st, "menu.logo", lx, ly, lw, lh, mx, my, dt)
+        local alpha = D.previewExtra(st, "menu.logo", lx, ly, lw, lh, mx, my, dt)
         if alpha > 0 then
             local px, py = K.sx(lx), K.sy(ly)
             ui:drawTextureScaled(logo, px, py, K.sx(lx + lw) - px, K.sy(ly + lh) - py, alpha, 1, 1, 1)
@@ -1875,17 +1875,17 @@ function D.parts(ui, st, x, y, w, h, z, now, dt)
     termsY = termsY + termsShift
     st.bug = st.bug or T.upper(getText("UI_ReportBug"))
     st.terms = st.terms or T.upper(getText("UI_TermsOfService_MainMenu"))
-    menuButton(buttonX, bugY, 345, 32, st.bug, previewExtra(st, "menu.bug", buttonX, bugY, 345, 32, mx, my, dt))
-    menuButton(buttonX, termsY, 345, 32, st.terms, previewExtra(st, "menu.terms", buttonX, termsY, 345, 32, mx, my, dt))
-    local mods = previewExtra(st, "menu.mods", 16, Hc - 80, 200, 64, mx, my, dt)
-    menuButton(16, Hc - 80, 200, 28, "Mod 1", mods)
-    menuButton(16, Hc - 44, 200, 28, "Mod 2", mods)
-    local a = previewExtra(st, "menu.zb", 10, 8, 240, 40, mx, my, dt)
+    D.menuButton(buttonX, bugY, 345, 32, st.bug, D.previewExtra(st, "menu.bug", buttonX, bugY, 345, 32, mx, my, dt))
+    D.menuButton(buttonX, termsY, 345, 32, st.terms, D.previewExtra(st, "menu.terms", buttonX, termsY, 345, 32, mx, my, dt))
+    local mods = D.previewExtra(st, "menu.mods", 16, Hc - 80, 200, 64, mx, my, dt)
+    D.menuButton(16, Hc - 80, 200, 28, "Mod 1", mods)
+    D.menuButton(16, Hc - 44, 200, 28, "Mod 2", mods)
+    local a = D.previewExtra(st, "menu.zb", 10, 8, 240, 40, mx, my, dt)
     if a > 0 then
         K.txt("ZombieBuddy", 10, 17, 14, 500, c.ok, nil, a)
         K.txt("Java: Knox Inventory", 10, 36, 14, 500, c.accent, nil, a)
     end
-    a = previewExtra(st, "menu.version", Wc / 2 - 170, Hc - 26, 340, 20, mx, my, dt)
+    a = D.previewExtra(st, "menu.version", Wc / 2 - 170, Hc - 26, 340, 20, mx, my, dt)
     st.version = st.version or (MainScreen and MainScreen.instance and MainScreen.instance.versionBtn and MainScreen.instance.versionBtn.title) or "42"
     if a > 0 then K.txt(st.version, Wc / 2, Hc - 16, 14, 500, c.text, "centre", a) end
     local newsH = 2 * NH + NGAP
@@ -1906,14 +1906,14 @@ function D.parts(ui, st, x, y, w, h, z, now, dt)
         st.newsOffset = D.lerp(st.newsFrom, offset, k * k * (3 - 2 * k))
     end
     local cx, cy = Wc - NW - 40, Hc - newsH - 125 + st.newsOffset
-    a = previewExtra(st, "menu.knews", cx, cy, NW, newsH, mx, my, dt)
+    a = D.previewExtra(st, "menu.knews", cx, cy, NW, newsH, mx, my, dt)
     if a <= 0 or not (KnoxMenuNewsCards and KnoxMenuNewsCards.picturePosts) then return end
     local list, per = KnoxMenuNewsCards.picturePosts()
     if not list then return end
     st.pic = st.pic or {}
     st.pic[1], st.pic[2], st.pic[3], st.pic[4] = x, y, w, h
     T.uiPartAlpha(a)
-    for i = 1, math.min(per or 2, #list) do newsCard(ui, list[i], cx, cy + (i - 1) * (NH + NGAP), NW, NH, now, st.pic) end
+    for i = 1, math.min(per or 2, #list) do D.newsCard(ui, list[i], cx, cy + (i - 1) * (NH + NGAP), NW, NH, now, st.pic) end
     T.uiPartAlpha(1)
 end
 
@@ -1921,16 +1921,16 @@ end
 -- что ты налепил поверх видоса")
 function D.camp(ui, st, x, y, w, h, z, now)
     ui:drawRect(x, y, w, h, 1, 0, 0, 0)
-    cover(ui, P.videoTex("camp_settings"), 1920, 1080, x, y, w, h, 0, 1)
+    D.cover(ui, P.videoTex("camp_settings"), 1920, 1080, x, y, w, h, 0, 1)
 end
 
 -- Зимний бар: two frames of Knox's bar drawn by its own code (tools/barframe, no heroes) - with the high quality and
 -- without; the switch crosses one into the other (0.4 s)
 function D.bar(ui, st, x, y, w, h, z, now, dt)
     ui:drawRect(x, y, w, h, 1, 0, 0, 0)
-    st.k = toward(st.k, T.switch("barHigh"), dt or 0, 0.4)
-    cover(ui, P.tex("media/ui/firstrun/bar_low.png"), 1200, 400, x, y, w, h, 0, 1)
-    if st.k > 0 then cover(ui, P.tex("media/ui/firstrun/bar_high.png"), 1200, 400, x, y, w, h, 0, st.k) end
+    st.k = D.toward(st.k, T.switch("barHigh"), dt or 0, 0.4)
+    D.cover(ui, P.tex("media/ui/firstrun/bar_low.png"), 1200, 400, x, y, w, h, 0, 1)
+    if st.k > 0 then D.cover(ui, P.tex("media/ui/firstrun/bar_high.png"), 1200, 400, x, y, w, h, 0, st.k) end
 end
 
 ANIM_PICS["anim.radio"] = function(ui, st, x, y, w, h, z, now)
@@ -1954,13 +1954,13 @@ ANIM_PICS["anim.place"] = function(ui, st, x, y, w, h)
     ui:drawRect(x, y, w, h, 1, 0, 0, 0)
     local name = st.on and "transition_on" or "transition_off"
     -- Fill the card the same way as the main-menu preview (the author, 2026-12-11).
-    cover(ui, P.videoTex(name), 1920, 1080, x, y, w, h, 0, 1)
+    D.cover(ui, P.videoTex(name), 1920, 1080, x, y, w, h, 0, 1)
 end
 
 ANIM_PICS["anim.bar"] = function(ui, st, x, y, w, h, z, now)
     ui:drawRect(x, y, w, h, 1, 0, 0, 0)
     local dx = st.on and math.sin((now - st.at) * math.pi * 2 / 3.2) * 40 or 0
-    cover(ui, P.videoTex("bar_camera"), 1920, 1080, x + (dx - 50) * z, y, w + 100 * z, h, 0, 1)
+    D.cover(ui, P.videoTex("bar_camera"), 1920, 1080, x + (dx - 50) * z, y, w + 100 * z, h, 0, 1)
 end
 
 do
@@ -2006,10 +2006,10 @@ do
         st.pic[1], st.pic[2], st.pic[3], st.pic[4] = px, py, right - px, bottom - py
         local off = math.floor(k * hop + 0.5)
         if off < ANIM_NEWS_H then
-            newsCard(ui, st.pinned, 0, -off, NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_PIN)
+            D.newsCard(ui, st.pinned, 0, -off, NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_PIN)
         end
         if off > NGAP then
-            newsCard(ui, st.tech, 0, hop - off, NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_TECH)
+            D.newsCard(ui, st.tech, 0, hop - off, NW, ANIM_NEWS_H, k * 2.4, st.pic, ANIM_NEWS_TECH)
         end
         T.clipBound(ui, bx, by, bw, bh)
     end
@@ -2018,23 +2018,23 @@ end
 -- Settings scenes, 2026-11-23: actual dashboard and crosshair components over
 -- their existing isolated demo worlds. The guests display only; the settings
 -- window handles its own input and puts each guest away when its scene leaves.
-local function passive() return false end
-local function guestOf(win, id, create, a, b, c)
+function D.passive() return false end
+function D.guestOf(win, id, create, a, b, c)
     win.previewGuests = win.previewGuests or {}
     local guest = win.previewGuests[id]
     if not guest then
         guest = create(a, b, c)
         if not guest then return end
-        guest.onMouseDown, guest.onMouseUp, guest.onMouseUpOutside = passive, passive, passive
-        guest.onRightMouseDown, guest.onRightMouseUp = passive, passive
-        guest.onMouseWheel, guest.isMouseOver = passive, passive
+        guest.onMouseDown, guest.onMouseUp, guest.onMouseUpOutside = D.passive, D.passive, D.passive
+        guest.onRightMouseDown, guest.onRightMouseUp = D.passive, D.passive
+        guest.onMouseWheel, guest.isMouseOver = D.passive, D.passive
         win.previewGuests[id] = guest
         if guest.setWantMouseEvents then guest:setWantMouseEvents(false) end
     end
     return guest
 end
 
-local function guestView(st, win, x, y, w, h)
+function D.guestView(st, win, x, y, w, h)
     local view = st.view or {}
     st.view = view
     local b = win.knoxClipBound
@@ -2044,15 +2044,15 @@ local function guestView(st, win, x, y, w, h)
     return view
 end
 
-local function springPreview(t, at, amount, on)
+function D.springPreview(t, at, amount, on)
     local elapsed = t - at
     if elapsed < 0 then return 0 end
     if not on then return amount end
     return amount * (1 - math.exp(-elapsed * 6) * math.cos(elapsed * 13))
 end
 
-local function showDash(win, st, id, kind, hot, x, y, w, h, z, t, cropX, cropY, cropW, cropH, zoom)
-    local guest = guestOf(win, id, KnoxDashboard.makeDemo, kind, hot)
+function D.showDash(win, st, id, kind, hot, x, y, w, h, z, t, cropX, cropY, cropW, cropH, zoom)
+    local guest = D.guestOf(win, id, KnoxDashboard.makeDemo, kind, hot)
     if not guest then return end
     local body = guest.body
     if guest.previewAt ~= st.at then
@@ -2066,7 +2066,7 @@ local function showDash(win, st, id, kind, hot, x, y, w, h, z, t, cropX, cropY, 
     local pw, ph = math.floor(cropW * dw / body.W + 0.5), math.floor(cropH * dh / body.H + 0.5)
     local left, top = x + math.floor((w - pw) / 2), y + math.floor((h - ph) / 2)
     local px, py = math.floor(cropX * dw / body.W), math.floor(cropY * dh / body.H)
-    local view = guestView(st, win, left, top, pw, ph)
+    local view = D.guestView(st, win, left, top, pw, ph)
     guest:hostAt(win, left - px, top - py, view)
     if id == "anim.needles" then
         local r = guest.previewOutline or {}
@@ -2082,14 +2082,14 @@ ANIM_PICS["anim.needles"] = function(ui, st, x, y, w, h, z, now, key)
     backdrop(ui, x, y, w, h, z)
     if not (KnoxDashboard and KnoxDashboard.makeDemo) then return end
     local t = now - st.at
-    local guest = showDash(ui, st, key, "sedan", false, x, y, w, h, z, t, 104, 8, 342, 142, 1.55)
+    local guest = D.showDash(ui, st, key, "sedan", false, x, y, w, h, z, t, 104, 8, 342, 142, 1.55)
     if not guest then return end
     local u, on = t * (3.2 / 4.8), st.on
-    guest.previewTach = D.clamp01(0.12 + springPreview(u, 0.54, 0.72, on) + springPreview(u, 1.16, -0.63, on)
-        + springPreview(u, 1.69, 0.41, on) + springPreview(u, 2.46, -0.5, on))
-    guest.previewSpeed = D.clamp01(springPreview(u, 0.54, 0.91, on) + springPreview(u, 1.16, -0.91, on)
-        + springPreview(u, 1.69, 0.53, on) + springPreview(u, 2.46, -0.53, on))
-    guest.previewFuel = D.clamp01(0.43 + springPreview(u, 0.54, 0.52, on) + springPreview(u, 1.16, -0.52, on))
+    guest.previewTach = D.clamp01(0.12 + D.springPreview(u, 0.54, 0.72, on) + D.springPreview(u, 1.16, -0.63, on)
+        + D.springPreview(u, 1.69, 0.41, on) + D.springPreview(u, 2.46, -0.5, on))
+    guest.previewSpeed = D.clamp01(D.springPreview(u, 0.54, 0.91, on) + D.springPreview(u, 1.16, -0.91, on)
+        + D.springPreview(u, 1.69, 0.53, on) + D.springPreview(u, 2.46, -0.53, on))
+    guest.previewFuel = D.clamp01(0.43 + D.springPreview(u, 0.54, 0.52, on) + D.springPreview(u, 1.16, -0.52, on))
 end
 
 do
@@ -2176,7 +2176,7 @@ do
             if texture then
                 local tint = i == 1 and BLACK or i == 3 and c.accent or i == 5 and c.bright or KEY_METAL
                 local alpha = i == 1 and 0.5 or i == 5 and 0.65 or 1
-                turnQuad(ui, texture, cx, cy, -44 * k, -44 * k, 88 * k, 88 * k, ca, sa, tint, alpha)
+                D.turnQuad(ui, texture, cx, cy, -44 * k, -44 * k, 88 * k, 88 * k, ca, sa, tint, alpha)
             end
         end
         local joined = step(t, 1.55, 0.18, st.on) * (1 - step(t, 2.66, 0.13, st.on))
@@ -2218,7 +2218,7 @@ do
     end
 end
 
-local function newCrosshairGuest(win)
+function D.newCrosshairGuest(win)
     return KnoxCrosshair.newsDemo(win, "settings-vp", "cupboard")
 end
 
@@ -2226,7 +2226,7 @@ local VP_STEPS = {{0.13, "back"}, {1.55, 1}, {2.55, 1}, {5.04, "away"}}
 ANIM_PICS["anim.vp"] = function(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     if not (KnoxCrosshair and KnoxCrosshair.newsDemo) then return end
-    local guest = guestOf(ui, "anim.vp", newCrosshairGuest, ui)
+    local guest = D.guestOf(ui, "anim.vp", D.newCrosshairGuest, ui)
     if not guest then return end
     local dw, dh = guest:demoSize(math.max(1, w - 20 * z), math.max(1, h - 12 * z), 1.45)
     local t = now - st.at
@@ -2246,11 +2246,11 @@ ANIM_PICS["anim.vp"] = function(ui, st, x, y, w, h, z, now)
         i = i + 1
     end
     guest.previewStep = i
-    guest:hostAt(ui, x + math.floor((w - dw) / 2), y + math.floor((h - dh) / 2), guestView(st, ui, x, y, w, h))
+    guest:hostAt(ui, x + math.floor((w - dw) / 2), y + math.floor((h - dh) / 2), D.guestView(st, ui, x, y, w, h))
     guest.previewFrame = ui.frameMs
 end
 
-local function previewItem(win, fullType)
+function D.previewItem(win, fullType)
     if not instanceItem then return nil end
     win.previewItems = win.previewItems or {}
     local cache = win.previewItems
@@ -2260,9 +2260,9 @@ local function previewItem(win, fullType)
     end
     return cache[fullType] or nil
 end
-D.previewItem = previewItem
+D.previewItem = D.previewItem
 
-local function placeGuest(win, panel, view, x, y)
+function D.placeGuest(win, panel, view, x, y)
     if not panel then return false end
     local pw, ph = panel:getWidth(), panel:getHeight()
     if pw + 4 > view[3] or ph + 6 > view[4] then return false end
@@ -2273,19 +2273,19 @@ local function placeGuest(win, panel, view, x, y)
     return true
 end
 
-local function inspectGuest(win, maxH)
+function D.inspectGuest(win, maxH)
     if not KnoxInspectWindow or not KnoxInspectWindow.newPreview then return end
     local panel = win.previewGuests and win.previewGuests.inspect
     if panel and (panel.previewH ~= maxH or panel.previewCell ~= T.cell) then
         win:removeChild(panel)
         win.previewGuests.inspect = nil
     end
-    panel = guestOf(win, "inspect", KnoxInspectWindow.newPreview, win, previewItem(win, "Base.Pistol"), maxH)
+    panel = D.guestOf(win, "inspect", KnoxInspectWindow.newPreview, win, D.previewItem(win, "Base.Pistol"), maxH)
     if panel then panel.previewCell = T.cell end
     return panel
 end
 
-local function reloadFixture(win, magazinesOnly)
+function D.reloadFixture(win, magazinesOnly)
     local key = magazinesOnly and "previewMagazines" or "previewReload"
     if win[key] then return win[key] end
     if not (instanceItem and ItemContainer) then return end
@@ -2312,14 +2312,14 @@ local function reloadFixture(win, magazinesOnly)
     win[key] = player
     return player
 end
-D.reloadFixture = reloadFixture
+D.reloadFixture = D.reloadFixture
 
 ANIM_PICS["anim.rmenu"] = function(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     local t = now - st.at
     local openAt, closeAt = 0.32, 4.65
     if t < openAt or t >= closeAt + 0.13 or not (KnoxRMenu and KnoxRMenu.preview) then return end
-    local player = reloadFixture(ui, true)
+    local player = D.reloadFixture(ui, true)
     if not player then return end
     if st.reloadCycle ~= st.at then
         st.reloadCycle, st.rmenu = st.at, nil
@@ -2329,15 +2329,15 @@ ANIM_PICS["anim.rmenu"] = function(ui, st, x, y, w, h, z, now)
     KnoxRMenu.preview(ui, st, player, x, y, w, h, now * 1000, t)
 end
 
-local function newPicker(win, item)
-    return KnoxSlotPicker.newLoadPreview(win, item, previewItem(win, "Base.Bullets9mm"))
+function D.newPicker(win, item)
+    return KnoxSlotPicker.newLoadPreview(win, item, D.previewItem(win, "Base.Bullets9mm"))
 end
 
-local function newQuickTip(win, item)
+function D.newQuickTip(win, item)
     return KnoxTooltip.newPreview(win, item, true)
 end
 
-local function pointTip(win, tip, view, x, y, now, scene)
+function D.pointTip(win, tip, view, x, y, now, scene)
     if not tip then return end
     local b = tip.knoxPreview
     b[1], b[2], b[3], b[4], b[5], b[6] = view[1], view[2], view[3], view[4], x, y
@@ -2361,11 +2361,11 @@ function D.moduleTip(win, state, sample, view, x, y, now)
             tip:setItem(item)
             tip.knoxQuickFor, tip.knoxQuick = item, false
         else
-            tip = guestOf(win, id, KnoxTooltip.newPreview, win, item, false)
+            tip = D.guestOf(win, id, KnoxTooltip.newPreview, win, item, false)
         end
         if tip then tip.knoxModuleSample = sample end
     end
-    pointTip(win, tip, view, x, y, now, state.tipAt)
+    D.pointTip(win, tip, view, x, y, now, state.tipAt)
 end
 
 function D.moduleContext(win, id, fullType, profile, view, x, y, mx, my, opacity)
@@ -2383,34 +2383,34 @@ function D.moduleContext(win, id, fullType, profile, view, x, y, mx, my, opacity
             item:setCurrentAmmoCount(9)
         end
         panel = KnoxContextMenu.newPreview(win, item, profile == "jacket", profile)
-        guestOf(win, id, function() return panel end)
+        D.guestOf(win, id, function() return panel end)
     end
     if not panel or not KnoxContextMenu.fitPreview(panel, view[4]) then return end
-    if not placeGuest(win, panel, view, x, y) then return end
+    if not D.placeGuest(win, panel, view, x, y) then return end
     panel.previewAlpha = opacity
     panel.mouseOver = panel:getIndexAt(mx - panel:getX(), my - panel:getY())
     return panel
 end
 
-local function menuGuest(win)
+function D.menuGuest(win)
     if not (KnoxContextMenu and KnoxContextMenu.newPreview) then return end
-    return guestOf(win, "kitMenu", KnoxContextMenu.newPreview, win, previewItem(win, "Base.FirstAidKit"), false)
+    return D.guestOf(win, "kitMenu", KnoxContextMenu.newPreview, win, D.previewItem(win, "Base.FirstAidKit"), false)
 end
 
 local TIP_WAY = {{0, 144, 138}, {0.48, 96, 48}, {1.86, 96, 48}, {2.3, 144, 138}, {3.2, 144, 138}}
 local CONTEXT_WAY = {{0, 142, 142}, {0.55, 96, 48}, {0.74, 96, 48}, {1.1, 187, 21},
     {1.37, 187, 21}, {1.65, 187, 53}, {2.15, 187, 53}, {2.48, 142, 142}, {3.2, 142, 142}}
 
-local function overlayCursor(ui, mx, my)
+function D.overlayCursor(ui, mx, my)
     K.at(ui, 0, 0, 1)
-    controlCursor(ui, mx, my)
+    D.controlCursor(ui, mx, my)
 end
 
-local function newHoverTip(win, item)
+function D.newHoverTip(win, item)
     return KnoxTooltip.newPreview(win, item, false)
 end
 
-local function itemScene(ui, st, x, y, w, h, z, now, key)
+function D.itemScene(ui, st, x, y, w, h, z, now, key)
     backdrop(ui, x, y, w, h, z)
     local isTip = key == "anim.tips"
     local t = now - st.at
@@ -2418,7 +2418,7 @@ local function itemScene(ui, st, x, y, w, h, z, now, key)
     local ty = 27
     K.cells(0, ty, 3, 2 * CS, true, 3)
     if isTip then K.tile(0, ty, A_BEANS) end
-    local item = previewItem(ui, "Base.Jacket_Padded")
+    local item = D.previewItem(ui, "Base.Jacket_Padded")
     if item then
         local left, top = K.sx(CS + 1), K.sy(ty + 1)
         local pw, ph = K.sx(3 * CS) - left, K.sy(ty + 2 * CS) - top
@@ -2427,16 +2427,16 @@ local function itemScene(ui, st, x, y, w, h, z, now, key)
         T.itemIcon(ui, item, left + math.floor((pw - side) / 2), top + math.floor((ph - side) / 2), side, 1)
         T.tileFrame(ui, left, top, pw, ph, T.color.tileFrame, 1)
     end
-    local mx, my = wayAt(t, isTip and TIP_WAY or CONTEXT_WAY)
+    local mx, my = D.wayAt(t, isTip and TIP_WAY or CONTEXT_WAY)
     local px, py = K.sx(mx), K.sy(my + ty)
-    local view = guestView(st, ui, x, y, w, h)
+    local view = D.guestView(st, ui, x, y, w, h)
     local anchorX, anchorY = K.sx(160), K.sy(isTip and -22 or -41)
     if isTip then
         local k = step(t, 0.55, 0.15, st.on) * (1 - step(t, 1.96, 0.15, st.on))
         if k > 0 and item and KnoxTooltip and KnoxTooltip.newPreview then
-            local tip = guestOf(ui, "animPaddedTip", newHoverTip, ui, item)
+            local tip = D.guestOf(ui, "animPaddedTip", D.newHoverTip, ui, item)
             if tip then tip.knoxPreviewAlpha = k end
-            pointTip(ui, tip, view, anchorX, anchorY, now, st.at)
+            D.pointTip(ui, tip, view, anchorX, anchorY, now, st.at)
         end
     else
         local k = step(t, 0.64, 0.16, st.on) * (1 - step(t, 2.43, 0.13, st.on))
@@ -2444,12 +2444,12 @@ local function itemScene(ui, st, x, y, w, h, z, now, key)
             D.moduleContext(ui, "animPaddedMenu", "Base.Jacket_Padded", "jacket", view, anchorX, anchorY, px, py, k)
         end
     end
-    overlayCursor(ui, px, py)
+    D.overlayCursor(ui, px, py)
 end
 
-ANIM_PICS["anim.tips"], ANIM_PICS["anim.rmb"] = itemScene, itemScene
+ANIM_PICS["anim.tips"], ANIM_PICS["anim.rmb"] = D.itemScene, D.itemScene
 
-local function newFoundGuest(ui)
+function D.newFoundGuest(ui)
     if not (ItemContainer and instanceItem) then return end
     local a, b = ItemContainer.new(), ItemContainer.new()
     local bandage = instanceItem("Base.Bandage")
@@ -2466,7 +2466,7 @@ end
 ANIM_PICS["anim.found"] = function(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     if not (KnoxFoundWindow and KnoxFoundWindow.newPreview and KnoxScreen and KnoxScreen.drawSearchPreview) then return end
-    local panel = guestOf(ui, "found", newFoundGuest, ui)
+    local panel = D.guestOf(ui, "found", D.newFoundGuest, ui)
     if not panel then return end
     local t = now - st.at
     local term = panel.previewQuery
@@ -2501,7 +2501,7 @@ ANIM_PICS["anim.found"] = function(ui, st, x, y, w, h, z, now)
     if t >= 2.1 then mx = D.lerp(buttonX + 73 * z, startX + searchW - 15 * z, step(t, 2.1, 0.37, true)) end
     if t >= 2.59 then mx = D.lerp(mx, startX + 34 * z, step(t, 2.59, 0.61, true)) end
     local my = py + (44 - 28 * (step(t, 0, 0.24, true) - step(t, 2.59, 0.61, true))) * z
-    overlayCursor(ui, math.floor(mx + 0.5), math.floor(my + 0.5))
+    D.overlayCursor(ui, math.floor(mx + 0.5), math.floor(my + 0.5))
     if t < 0.94 or t >= 2.72 then return end
     local top = py + math.ceil(T.cell * 0.62) + math.floor(8 * z)
     panel.previewAnchor = t < 2.59 and st.anchor or nil
@@ -2514,7 +2514,7 @@ ANIM_PICS["anim.found"] = function(ui, st, x, y, w, h, z, now)
     panel.openedMs = (st.at + 0.94) * 1000
     panel.foldMs = t >= 2.59 and (st.at + 2.59) * 1000 or nil
     panel:animate()
-    placeGuest(ui, panel, guestView(st, ui, x, py, w, y + h - py), sideBySide and buttonX or startX, top)
+    D.placeGuest(ui, panel, D.guestView(st, ui, x, py, w, y + h - py), sideBySide and buttonX or startX, top)
 end
 
 ANIM_PICS["anim.settings"] = function(ui, st, x, y, w, h, z, now)
@@ -2528,7 +2528,7 @@ ANIM_PICS["anim.settings"] = function(ui, st, x, y, w, h, z, now)
         ui:removeChild(panel)
         ui.previewGuests.settings = nil
     end
-    panel = guestOf(ui, "settings", KnoxSettings.newPreview, ui, scale)
+    panel = D.guestOf(ui, "settings", KnoxSettings.newPreview, ui, scale)
     if not panel then return end
     if panel.previewAt ~= st.at then
         panel.previewAt = st.at
@@ -2538,8 +2538,8 @@ ANIM_PICS["anim.settings"] = function(ui, st, x, y, w, h, z, now)
     panel.target = (148 * (step(t, 0.63, 0.16, st.on) - step(t, 2.29, 0.2, st.on))
         + 112 * (step(t, 0.94, 0.16, st.on) - step(t, 2.08, 0.16, st.on))) * scale
     local left, top = x + math.floor((w - panel:getWidth()) / 2), y + math.floor((h - panel:getHeight()) / 2)
-    placeGuest(ui, panel, guestView(st, ui, x, y, w, h), left, top)
-    overlayCursor(ui, left + panel:getWidth() - math.floor(31 * z), y + math.floor(h / 2 + 5 * z))
+    D.placeGuest(ui, panel, D.guestView(st, ui, x, y, w, h), left, top)
+    D.overlayCursor(ui, left + panel:getWidth() - math.floor(31 * z), y + math.floor(h / 2 + 5 * z))
 end
 
 ANIM_PICS["anim.health"] = function(ui, st, x, y, w, h, z, now)
@@ -2550,12 +2550,12 @@ ANIM_PICS["anim.health"] = function(ui, st, x, y, w, h, z, now)
         ui:removeChild(panel)
         ui.previewGuests.health = nil
     end
-    panel = guestOf(ui, "health", KnoxHealthPanel.newStatePreview, ui)
+    panel = D.guestOf(ui, "health", KnoxHealthPanel.newStatePreview, ui)
     if not panel then return end
     panel.previewCell = T.cell
     if panel.previewAt ~= st.at then panel.previewAt, panel.anim = st.at, {} end
     panel.previewTime, panel.previewAnimated = now - st.at, st.on
-    placeGuest(ui, panel, guestView(st, ui, x, y, w, h), x + math.floor((w - panel:getWidth()) / 2),
+    D.placeGuest(ui, panel, D.guestView(st, ui, x, y, w, h), x + math.floor((w - panel:getWidth()) / 2),
         y + math.floor((h - panel:getHeight()) / 2))
 end
 
@@ -2570,7 +2570,7 @@ ANIM_PICS["anim.newgame"] = function(ui, st, x, y, w, h, z, now)
         ui:removeChild(panel)
         ui.previewGuests.newgame = nil
     end
-    panel = guestOf(ui, "newgame", NewGameScreen.newKnoxPreview, ui, pw, ph)
+    panel = D.guestOf(ui, "newgame", NewGameScreen.newKnoxPreview, ui, pw, ph)
     if not panel then return end
     local t = now - st.at
     local index, at = 1, 0
@@ -2579,22 +2579,22 @@ ANIM_PICS["anim.newgame"] = function(ui, st, x, y, w, h, z, now)
     elseif t >= 0.63 then index, at = 2, 0.63 end
     NewGameScreen.knoxPreviewChoose(panel, index, (st.at + at) * 1000)
     local left, top = x + math.floor((w - pw) / 2), y + math.floor((h - ph) / 2)
-    placeGuest(ui, panel, guestView(st, ui, x, y, w, h), left, top)
+    D.placeGuest(ui, panel, D.guestView(st, ui, x, y, w, h), left, top)
     local row, first = panel.panels[index], panel.panels[1]
     if row and first then
         local slide = step(t, 0.38, 0.25, true) + step(t, 1.38, 0.25, true) - 2 * step(t, 2.31, 0.35, true)
         local gap = panel.panels[2] and panel.panels[2].y or row.height
-        overlayCursor(ui, left + pw - math.floor(32 * scale), top + math.floor(first.height / 2 + slide * gap + 0.5))
+        D.overlayCursor(ui, left + pw - math.floor(32 * scale), top + math.floor(first.height / 2 + slide * gap + 0.5))
     end
 end
 
 controlsOverlay = function(ui, st, id, t, now, x, y, w, h, z)
     if id == "menu" and t >= 1.05 then
-        local panel = menuGuest(ui)
-        local view = guestView(st, ui, x, y, w, h)
+        local panel = D.menuGuest(ui)
+        local view = D.guestView(st, ui, x, y, w, h)
         if not panel or not KnoxContextMenu.fitPreview(panel, view[4] - 6) then return end
         panel.previewAlpha = T.animOn() and D.clamp01((t - 1.05) / 0.11) or 1
-        if not placeGuest(ui, panel, view, K.sx(96), K.sy(0)) then return end
+        if not D.placeGuest(ui, panel, view, K.sx(96), K.sy(0)) then return end
         local cursor = ui.previewCursor
         if cursor then
             -- Use the same hotspot as drawPreviewCursor after the menu has been placed.
@@ -2605,26 +2605,26 @@ controlsOverlay = function(ui, st, id, t, now, x, y, w, h, z)
             panel.mouseOver = -1
         end
     elseif id == "inspect" and t >= 1 then
-        local panel = inspectGuest(ui, math.floor(h - 12 * z))
+        local panel = D.inspectGuest(ui, math.floor(h - 12 * z))
         if not panel then return end
         panel.previewAlpha = T.animOn() and D.clamp01((t - 1) / 0.14) or 1
         if panel.previewAlpha <= 0 then return end
-        local view = guestView(st, ui, x, y, w, h)
-        placeGuest(ui, panel, view, x + math.floor((w - panel:getWidth()) / 2), y + h - math.floor(6 * z) - panel:getHeight())
+        local view = D.guestView(st, ui, x, y, w, h)
+        D.placeGuest(ui, panel, view, x + math.floor((w - panel:getWidth()) / 2), y + h - math.floor(6 * z) - panel:getHeight())
     elseif id == "quickItems" and t >= 0.8 then
-        local mag = previewItem(ui, "Base.9mmClip")
+        local mag = D.previewItem(ui, "Base.9mmClip")
         if not mag then return end
         local cx, cy = K.sx(CT_LX + 72), K.sy(100)
-        local view = guestView(st, ui, x, y, w, h)
+        local view = D.guestView(st, ui, x, y, w, h)
         if t >= 1.5 and t < 3.4 then
             if not (KnoxSlotPicker and KnoxSlotPicker.newLoadPreview) then return end
-            local panel = guestOf(ui, "quickPicker", newPicker, ui, mag)
-            if panel and placeGuest(ui, panel, view, cx + math.floor(30 * z), cy + math.floor(24 * z)) then
+            local panel = D.guestOf(ui, "quickPicker", D.newPicker, ui, mag)
+            if panel and D.placeGuest(ui, panel, view, cx + math.floor(30 * z), cy + math.floor(24 * z)) then
                 panel.openMs, panel.closeMs = (now - t + 1.5) * 1000, nil
             end
         elseif KnoxTooltip and KnoxTooltip.newPreview then
-            local tip = guestOf(ui, "quickTooltip", newQuickTip, ui, mag)
-            pointTip(ui, tip, view, cx + math.floor(24 * z), cy + math.floor(24 * z), now, st.at)
+            local tip = D.guestOf(ui, "quickTooltip", D.newQuickTip, ui, mag)
+            D.pointTip(ui, tip, view, cx + math.floor(24 * z), cy + math.floor(24 * z), now, st.at)
         end
     end
 end
