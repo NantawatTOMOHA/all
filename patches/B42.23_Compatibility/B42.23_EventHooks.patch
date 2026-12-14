@@ -1,8 +1,9 @@
+diff --git a/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua b/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua
 --- a/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua
 +++ b/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua
-@@ -1,4 +1,21 @@
+@@ -1,5 +1,22 @@
  local BGDHelpers = require "BGD_Helpers"
-+
+ 
 +-- B42.23 compatibility: make sure the vanilla build event exists before use.
 +local function getDoTileBuildingEvent()
 +  if Events and Events.OnDoTileBuilding2 then
@@ -19,7 +20,14 @@
 +  end
 +  return nil
 +end
-@@ -19,12 +36,16 @@
++
+ Events.OnInitGlobalModData.Add(function()
+   local BuildableGarageDoor = {}
+ 
+@@ -19,12 +36,16 @@ Events.OnInitGlobalModData.Add(function()
+     Keyboard.KEY_DOWN
+   )
+ 
 -  Events.OnDoTileBuilding2.Add(function(cursor, bRender, x, y, z, square)
 -    if not bRender or not BGDHelpers.IsGarageDoorCursor(cursor) then return end
 -
@@ -36,10 +44,16 @@
 +  else
 +    print("[Buildable Garage Doors] ERROR: OnDoTileBuilding2 event unavailable; build-size hook not registered")
 +  end
-
+ 
+   Events.OnKeyPressed.Add(function(key)
+     local player = getPlayer()
+diff --git a/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua b/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua
 --- a/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua
 +++ b/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua
-@@ -219,6 +219,22 @@
+@@ -219,6 +219,22 @@ end
+ 
+ 
+ 
 +local function getDoTileBuildingEvent()
 +    if Events and Events.OnDoTileBuilding2 then
 +        return Events.OnDoTileBuilding2
@@ -57,7 +71,10 @@
 +end
 +
  local function driveOnly(cursor, isRender, x, y, z, square)
-@@ -238,9 +254,14 @@
+@@ -238,9 +254,14 @@ local function start()
+     wrap("screenToIsoX", function(f) return function(...) if point then return point.x end return f(...) end end)
+     wrap("screenToIsoY", function(f) return function(...) if point then return point.y end return f(...) end end)
+     if DoTileBuilding then
 -        Events.OnDoTileBuilding2.Remove(DoTileBuilding)
 -        Events.OnDoTileBuilding2.Remove(driveOnly)
 -        Events.OnDoTileBuilding2.Add(driveOnly)
@@ -69,10 +86,16 @@
 +        else
 +            print("[Viewpoint] ERROR: OnDoTileBuilding2 event unavailable; build cursor hook not installed")
 +        end
-
+     end
+     print("[Viewpoint] building in the view: the game's cursors driven by the crosshair"
+         .. (held and "" or "; their isometric previews could not be held off"))
+diff --git a/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua b/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua
 --- a/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua
 +++ b/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua
-@@ -501,11 +501,32 @@
+@@ -501,11 +501,32 @@ end
+ 
+ --- O DoTileBuilding do jogo fica em media/lua/server, que carrega DEPOIS dos
+ --- arquivos de cliente: a troca e feita no inicio do jogo.
 +local function getDoTileBuildingEvent()
 +    if Events and Events.OnDoTileBuilding2 then
 +        return Events.OnDoTileBuilding2
@@ -102,3 +125,5 @@
 +    buildEvent.Remove(original)
 +    buildEvent.Add(gameDoTileBuilding)
  end
+ 
+ install()
