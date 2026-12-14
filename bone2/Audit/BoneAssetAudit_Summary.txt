@@ -1,0 +1,33 @@
+﻿PROJECT ZOMBOID BONE ASSET AUDIT
+Date: 2026-12-14 21:38:06
+BoneScan rows: 14468
+Unique files: 4762
+Parsed/audited files: 4762
+Read/parse errors: 0
+
+BY WORKSHOP ID
+3824755284 | files=3599 | extensions=.x:3598, .java:1
+3803984183 | files=833 | extensions=.x:721, .glb:112
+3812702301 | files=95 | extensions=.x:90, .pyc:1, .py:3, .java:1
+3807510799 | files=59 | extensions=.fbx:59
+2684285534 | files=54 | extensions=.glb:54
+2812326159 | files=45 | extensions=.glb:45
+3171167894 | files=34 | extensions=.x:30, .fbx:4
+3728357493 | files=22 | extensions=.fbx:22
+2705406713 | files=6 | extensions=.fbx:6
+3659676359 | files=4 | extensions=.fbx:4
+3431734923 | files=3 | extensions=.fbx:3
+3685155134 | files=3 | extensions=.x:3
+3806944055 | files=3 | extensions=.x:3
+3429790870 | files=2 | extensions=.fbx:2
+
+GLB STRUCTURAL FLAGS
+GLB files with invalid skin/channel indices: 0
+
+IMPORTANT
+A string hit is not proof of a broken skeleton. GLB index checks are structural only.
+X/FBX string scans do not establish runtime compatibility; they identify exact assets for the next comparison.
+No Workshop files, game files, settings, or saves were changed.
+
+Detail CSV: C:\Users\USER\Desktop\PZ_BoneAssetAudit\BoneAssetAudit_Detail.csv
+Errors CSV: C:\Users\USER\Desktop\PZ_BoneAssetAudit\BoneAssetAudit_Errors.csv
