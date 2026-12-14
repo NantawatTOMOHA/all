@@ -1,4 +1,3 @@
-diff --git a/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua b/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua
 --- a/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua
 +++ b/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_Main.lua
 @@ -1,5 +1,22 @@
@@ -47,10 +46,9 @@ diff --git a/3727753275/mods/buildable-garage-doors/common/media/lua/client/BGD_
  
    Events.OnKeyPressed.Add(function(key)
      local player = getPlayer()
-diff --git a/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua b/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua
 --- a/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua
 +++ b/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua
-@@ -219,6 +219,22 @@ end
+@@ -219,6 +219,22 @@
  
  
  
@@ -89,10 +87,9 @@ diff --git a/3809306528/mods/Viewpoint/42/media/lua/client/Viewpoint_Build.lua b
      end
      print("[Viewpoint] building in the view: the game's cursors driven by the crosshair"
          .. (held and "" or "; their isometric previews could not be held off"))
-diff --git a/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua b/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua
 --- a/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua
 +++ b/3815631078/mods/ViewpointConstruction/42/media/lua/client/VC_Construction.lua
-@@ -501,11 +501,32 @@ end
+@@ -501,11 +501,32 @@
  
  --- O DoTileBuilding do jogo fica em media/lua/server, que carrega DEPOIS dos
  --- arquivos de cliente: a troca e feita no inicio do jogo.
