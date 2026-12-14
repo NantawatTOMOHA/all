@@ -309,7 +309,7 @@ D.HOME_IN = {{D.I("Item_WaterBottle", "food", 1, 2), 1, 0}, {D.I("Item_FirstAid"
 D.HOME_FRONT = {{D.I("Item_PistolAmmo", "ammo", 1, 1, 38), 0, 0}, {D.I("Item_Battery", "tool", 1, 1, 6), 1, 0}, {D.I("Item_DuctTape", "mat", 1, 1), 2, 1}}
 D.BEANS = D.I("Item_Beans", "food", 1, 1)
 D.HM = {out = 1.0, fly = 0.35, eaten = 4.6, back = 4.8, T = 8.6}
-local D.EAT_W, EAT_GAP = 132, 18
+ D.EAT_W, EAT_GAP = 132, 18
 D.HELD_BG = {r = 42 / 255, g = 45 / 255, b = 44 / 255}
 D.HELD_LINE = {r = 110 / 255, g = 115 / 255, b = 112 / 255}
 
@@ -459,7 +459,7 @@ function D.skin(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     P.skin(ui, st, x, y, w, h, z, now, T.skinChosen(), true)
 end
-local D.CUSTOM, SAVED = {}, {}
+ D.CUSTOM, SAVED = {}, {}
 function D.wear(pal, keep)
     for k, c in pairs(T.color) do
         local v = pal[k]
@@ -507,7 +507,7 @@ end
 -- satchel under its header, each on its column's plate, in the middle of the picture, the menu round them
 -- (KnoxEquipmentPanel at 1080p: the slot 84, 8 apart; KnoxEquipSlot drawSlotBody)
 local EQ_S, EQ_G = 84, 8
-local D.AL_PAD, D.AL_GAP, AL_ROWS = 12, 40, 3
+ D.AL_PAD, D.AL_GAP, AL_ROWS = 12, 40, 3
 D.AL_EQH = D.AL_ROWS * EQ_S + (D.AL_ROWS - 1) * EQ_G
 D.AL_EQW = EQ_S * 2 + 12 * 2 + 252
 D.AL_BAGW = 8 * CS + 1
@@ -757,7 +757,7 @@ end
 -- The page «Звук» --------------------------------------------------------------------------------------------------------
 -- Rings going out of where a sound is (the author 16.11 chose them): wider and brighter the louder; none at 0. Drawn of
 -- short quads of the white picture (the window's pixels), 1.5 px of the picture's thick.
-local D.WHITE
+ D.WHITE
 local function white()
     if D.WHITE == nil then D.WHITE = (Texture and Texture.getWhite and Texture.getWhite()) or false end
     return D.WHITE or nil
@@ -877,7 +877,7 @@ local function foundText(n)
     if not s then s = getText("IGUI_Knox_Searching", n, K.KITCHEN_N) W.found[n] = s end
     return s
 end
-local D.SND_PLAN
+ D.SND_PLAN
 function D.sounds(ui, st, x, y, w, h, z, now)
     backdrop(ui, x, y, w, h, z)
     local sv, uv = T.look("search.sound") / 100, T.look("ui.sound") / 100
@@ -1038,7 +1038,7 @@ end
 -- Новости: the news' corner (KnoxMenuNews: two cards a page, 7.6 cells wide, 40 px off the right, 125 off the bottom)
 -- over the bar's scene made smaller to fit and moved left (the author 16.11: the scene clear of the cards); the cards at
 -- their real size, the corner's own posts; turned off - the cards fade away
-local D.NW, D.NH, NGAP = math.floor(48 * 7.6 + 0.5), 12 + 15 + 4 + 6 + 24 + 2 + 15 + 12 + 6, 9
+ D.NW, D.NH, NGAP = math.floor(48 * 7.6 + 0.5), 12 + 15 + 4 + 6 + 24 + 2 + 15 + 12 + 6, 9
 D.INK80 = 0.8
 --- A line too long for the card slides to its end and back (T.marquee: 30 px a second, 1.5 s at each end), clipped to
 --- its width - and the picture's clip put back.
@@ -1272,7 +1272,7 @@ local function step(t, at, dur, on)
     return D.easeIO((t - at) / dur)
 end
 
-local D.A_BEANS, D.A_POP, A_MILK = D.I("Item_Beans", "food", 1, 1), D.I("Item_Pop", "food", 1, 1), D.I("Item_Milk", "food", 1, 1)
+ D.A_BEANS, D.A_POP, A_MILK = D.I("Item_Beans", "food", 1, 1), D.I("Item_Pop", "food", 1, 1), D.I("Item_Milk", "food", 1, 1)
 D.A_TORCH = D.I("Item_Flashlight", "tool", 1, 2)
 D.A_KETCHUP = D.I("Item_Ketchup", "food", 1, 2)
 D.A_SETTLE = {
@@ -1440,7 +1440,7 @@ ANIM_PICS["anim.bars"] = function(ui, st, x, y, w, h, z, now)
     D.drawCursor(ui, K.sx(mx), K.sy(my))
 end
 
-local D.ANIM_IDS, ANIM_POSITION = {}, {}
+ D.ANIM_IDS, ANIM_POSITION = {}, {}
 for _, group in ipairs(T.ANIM_GROUPS) do
     for _, key in ipairs(group.keys) do
         D.ANIM_IDS[#D.ANIM_IDS + 1] = key
@@ -1527,9 +1527,9 @@ D.CT_LOOT = {
 }
 D.CT_TORCH = D.I("Item_Flashlight", "tool", 2, 1)
 D.CT_SORT = {{0, 0}, {2, 0}, {4, 0}, {5, 0}, {1, 0}, {1, 1}, {1, 2}, {2, 2}}
-local D.CT_LX, CT_GY = 6 * CS + 57, 28
+ D.CT_LX, CT_GY = 6 * CS + 57, 28
 D.CT_GAP = math.floor(CS * 0.2 + 0.5)
-local D.CT_SW, CT_SH = D.CT_LX + 4 * CS + 1, D.CT_GY + 3 * CS + 47
+ D.CT_SW, CT_SH = D.CT_LX + 4 * CS + 1, D.CT_GY + 3 * CS + 47
 D.CT_SPLIT_H = 212
 D.CT_AID_BOTTOM = D.CT_GY + CS / 2 + 28 + 3 * CS + D.CT_GAP + 25
 D.CT_HINT_Y = {open = D.CT_AID_BOTTOM + 8, alt = D.CT_SPLIT_H + 10}
