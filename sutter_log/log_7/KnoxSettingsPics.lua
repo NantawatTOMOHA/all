@@ -246,13 +246,13 @@ function D.size(ui, st, x, y, w, h, z, now)
     D.sectionHead(0, 0, HW, W.pockets, D.sizeText(4, s.prow))
     local py = SHI + GT
     local full, partCount = math.floor(s.pc / 4), s.pc % 4
-    if D.part == 0 then
+    if partCount == 0 then
         K.cells(0, py, 4, full * CS, true, 3)
     elseif full == 0 then
-        K.cells(0, py, D.part, CS, true, 3)
+        K.cells(0, py, partCount, CS, true, 3)
     else
         K.cells(0, py, 4, full * CS, false)
-        K.cells(0, py + full * CS, D.part, CS, false)
+        K.cells(0, py + full * CS, partCount, CS, false)
         -- One stepped rim around the pockets, with no extra border across the joined rows.
         local left, top = K.sx(0), K.sy(py)
         local right, step = K.sx(4 * CS), K.sy(py + full * CS)
