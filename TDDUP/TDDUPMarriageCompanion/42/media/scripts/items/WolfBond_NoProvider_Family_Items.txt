@@ -1,0 +1,125 @@
+/* WolfBond v1.8 no-provider family item polish.
+   These are WolfBond-owned replacement IDs for the old provider baby/family item path.
+   They intentionally use normal item classes; no alarm-clock inheritance. */
+
+module WolfBond
+{
+    item BabyWrapped
+    {
+        DisplayCategory = Babies,
+        ItemType = base:normal,
+        DisplayName = Wrapped Baby,
+        Icon = baby,
+        Weight = 2.0,
+        StaticModel = Baby_01_leftarm,
+        secondaryAnimMask = babyleft,
+        primaryAnimMask = babyright,
+        WorldStaticModel = Baby_01,
+        Tooltip = A newborn wrapped snugly against the cold. They depend on you both for warmth feeding clean diapers comfort and sleep. Hold them close and check on them often.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby;wolfbond_family;wolfbond_baby_care,
+    }
+
+    item BottleMilk
+    {
+        DisplayCategory = Babies,
+        ItemType = base:food,
+        DisplayName = Baby Bottle with Milk,
+        Icon = biberon,
+        Weight = 0.3,
+        HungerChange = -5,
+        ThirstChange = -5,
+        StaticModel = Biberon,
+        WorldStaticModel = Biberon,
+        Tooltip = A filled baby bottle ready for feeding a newborn.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby_supply;wolfbond_baby_food;wolfbond_family,
+    }
+
+    item BottleEmpty
+    {
+        DisplayCategory = Babies,
+        ItemType = base:normal,
+        DisplayName = Empty Baby Bottle,
+        Icon = biberonEmpty,
+        Weight = 0.2,
+        StaticModel = BiberonEmpty,
+        WorldStaticModel = BiberonEmpty,
+        Tooltip = Empty bottle for preparing formula.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby_supply;wolfbond_family,
+    }
+
+    item Formula
+    {
+        DisplayCategory = Babies,
+        ItemType = base:normal,
+        DisplayName = Baby Formula,
+        Icon = babyFormula,
+        Weight = 0.4,
+        StaticModel = Baby_formula,
+        WorldStaticModel = Baby_formula,
+        Tooltip = Powdered formula for preparing baby bottles.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby_supply;wolfbond_baby_food;wolfbond_family,
+    }
+
+    item Diaper
+    {
+        DisplayCategory = Babies,
+        ItemType = base:normal,
+        DisplayName = Diaper,
+        Icon = diaper,
+        Weight = 0.1,
+        StaticModel = Diaper,
+        WorldStaticModel = Diaper,
+        Tooltip = A clean disposable diaper for newborn care.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby_supply;wolfbond_family,
+    }
+
+    item DiaperPack
+    {
+        DisplayCategory = Babies,
+        ItemType = base:normal,
+        DisplayName = Diaper Pack,
+        Icon = diaper,
+        Weight = 1.0,
+        StaticModel = Diaper,
+        WorldStaticModel = Diaper,
+        Tooltip = A pack of clean diapers for the baby.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby_supply;wolfbond_family,
+    }
+
+
+    item BabyWipesPack
+    {
+        DisplayCategory = Babies,
+        ItemType = base:normal,
+        DisplayName = Baby Wipes (120),
+        Icon = Tissue,
+        Weight = 0.5,
+        StaticModel = TissueBox,
+        WorldStaticModel = TissueBox,
+        Tooltip = A pack of baby wipes for cleaning up after feeds and changes.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby_supply;wolfbond_baby_cleaning;wolfbond_family,
+    }
+
+    item BabyFoodJar
+    {
+        DisplayCategory = Babies,
+        ItemType = base:food,
+        DisplayName = Baby Food Jar,
+        Icon = FoodJar,
+        Weight = 0.2,
+        HungerChange = -8,
+        ThirstChange = 0,
+        StaticModel = Baby_foodJar,
+        WorldStaticModel = Baby_foodJar,
+        Tooltip = Soft jarred food for a growing baby.
+        AlwaysWelcomeGift = true,
+        Tags = wolfbond_baby_supply;wolfbond_baby_food;wolfbond_family,
+    }
+}

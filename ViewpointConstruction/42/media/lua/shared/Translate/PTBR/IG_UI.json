@@ -1,0 +1,4 @@
+{
+    "IGUI_VC_OptRotate": "Tecla de girar a peça",
+    "IGUI_VC_OptRotateTip": "Tecla que gira a construção/móvel. Colocando móvel, Shift + esta tecla troca pro próximo móvel (o que o R faz no jogo). Se for diferente da tecla 'Girar construção' do jogo, aquela deixa de girar peças (ela também é usada no inventário)."
+}

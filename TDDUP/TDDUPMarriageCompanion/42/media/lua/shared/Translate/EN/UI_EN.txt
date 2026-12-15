@@ -1,0 +1,41 @@
+Moodles_EN {
+    Moodles_WolfBondChildhood_Good_lvl1 = "Child Comfort",
+    Moodles_WolfBondChildhood_Good_desc_lvl1 = "Your child feels reassured.",
+    Moodles_WolfBondChildhood_Good_lvl2 = "Child Comforted",
+    Moodles_WolfBondChildhood_Good_desc_lvl2 = "Your child feels close and comforted.",
+    Moodles_WolfBondChildhood_Good_lvl3 = "Child Secure",
+    Moodles_WolfBondChildhood_Good_desc_lvl3 = "Your child feels secure with family nearby.",
+    Moodles_WolfBondChildhood_Good_lvl4 = "Child Bonded",
+    Moodles_WolfBondChildhood_Good_desc_lvl4 = "Your child feels deeply safe and bonded.",
+    Moodles_WolfBondChildhood_Bad_lvl1 = "Child Uneasy",
+    Moodles_WolfBondChildhood_Bad_desc_lvl1 = "Your child may need attention soon.",
+    Moodles_WolfBondChildhood_Bad_lvl2 = "Child Needs Care",
+    Moodles_WolfBondChildhood_Bad_desc_lvl2 = "Your child has a rising care need.",
+    Moodles_WolfBondChildhood_Bad_lvl3 = "Child Distressed",
+    Moodles_WolfBondChildhood_Bad_desc_lvl3 = "Your child needs family attention.",
+    Moodles_WolfBondChildhood_Bad_lvl4 = "Child Critical Need",
+    Moodles_WolfBondChildhood_Bad_desc_lvl4 = "Your child has an urgent need.",
+}
+
+
+UI_EN {
+    UI_WolfBond_P34C_PromptedCare = "Child care prompts",
+    UI_WolfBond_P34C_VehicleSeatGate = "Family seat check",
+    UI_WolfBond_P34C_ToyMoodBuff = "Offer toy",
+    UI_WolfBond_P34C_LeaderFollowPreview = "Assign follow leader",
+    UI_WolfBond_P34D_ChildMenu = "Child",
+    UI_WolfBond_P34D_CheckStatus = "Check child status",
+    UI_WolfBond_P34D_Comfort = "Comfort child",
+    UI_WolfBond_P34D_FeedPrompt = "Prompt feed child",
+    UI_WolfBond_P34D_WaterPrompt = "Prompt offer water",
+    UI_WolfBond_P34D_ToyBuff = "Offer toy mood buff",
+    UI_WolfBond_P34D_VehiclePrompt = "Family get-in vehicle check",
+    UI_WolfBond_P34D_AssignLeader = "Assign follow leader preview",
+    UI_WolfBondMoodlesInLuaPatch_Name = "Moodles In Lua Patch",
+}
+
+
+UI_WolfBond_P34F_FamilyVehicle=Family Vehicle
+UI_WolfBond_P34F_CheckSeats=Check seats for whole family
+
+IGUI_WolfBondChildP35E2 = "Child-lane MMZ bodyguard allowlist",

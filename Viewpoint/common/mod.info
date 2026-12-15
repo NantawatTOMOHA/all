@@ -1,11 +1,11 @@
 name=Viewpoint
 id=Viewpoint
 description=True first-person view for Build 42, rendered in-engine.
-modversion=0.1.7
+modversion=0.1.7.1
 poster=poster.png
 url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528
 versionMin=42.22
-versionMax=42.22
+versionMax=42.23
 
 require=\ZombieBuddy
 ZBVersionMin=2.3.0

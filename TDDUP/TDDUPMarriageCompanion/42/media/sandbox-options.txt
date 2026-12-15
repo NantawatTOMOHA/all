@@ -1,0 +1,408 @@
+VERSION = 1,
+
+
+option TDDUP.DialogueDisplayMode
+{
+    type = enum,
+    numValues = 3,
+    default = 2,
+    page = MarriageCompanion,
+    translation = MarriageDialogueStyle,
+    valueTranslation = MarriageDialogueStyle,
+}
+
+option TDDUP.DialoguePortraitImages
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = DialoguePortraitImages,
+}
+
+
+option TDDUP.EnableBringMeAlong
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = BringSpouseToMe,
+}
+
+
+option TDDUP.SpouseCommandUIMode
+{
+    type = enum,
+    numValues = 3,
+    default = 1,
+    page = MarriageCompanion,
+    translation = CommandControls,
+    valueTranslation = CommandControls,
+}
+
+option TDDUP.ShowCompatibilityContextMenu
+{
+    type = boolean,
+    default = false,
+    page = MarriageCompanion,
+    translation = ExtraCompatibilityMenu,
+}
+
+option TDDUP.MuteFollowSurvivalNeedChatter
+{
+    type = boolean,
+    default = false,
+    page = MarriageCompanion,
+    translation = QuietMinorNeedComments,
+}
+option TDDUP.DoorCloseBehind
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = DoorCloseBehind,
+}
+option TDDUP.ConsoleNoiseSuppression
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = ConsoleNoiseSuppression,
+}
+
+
+option TDDUP.PlayerToSpousePetName1
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameYouCallSpouse1,
+}
+
+
+option TDDUP.PlayerToSpousePetName2
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameYouCallSpouse2,
+}
+
+
+option TDDUP.PlayerToSpousePetName3
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameYouCallSpouse3,
+}
+
+
+option TDDUP.PlayerToSpousePetName4
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameYouCallSpouse4,
+}
+
+
+option TDDUP.PlayerToSpousePetName5
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameYouCallSpouse5,
+}
+
+
+option TDDUP.SpouseToPlayerPetName1
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameSpouseCallsYou1,
+}
+
+
+option TDDUP.SpouseToPlayerPetName2
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameSpouseCallsYou2,
+}
+
+
+option TDDUP.SpouseToPlayerPetName3
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameSpouseCallsYou3,
+}
+
+
+option TDDUP.SpouseToPlayerPetName4
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameSpouseCallsYou4,
+}
+
+
+option TDDUP.SpouseToPlayerPetName5
+{
+    type = string,
+    default = "",
+    page = MarriageCompanion,
+    translation = NameSpouseCallsYou5,
+}
+
+
+option TDDUP.DialogueTextDuration
+{
+    type = enum,
+    numValues = 5,
+    default = 3,
+    page = MarriageCompanion,
+    translation = TextDuration,
+    valueTranslation = TextDuration,
+}
+
+
+option TDDUP.DialogueConversationPace
+{
+    type = enum,
+    numValues = 5,
+    default = 3,
+    page = MarriageCompanion,
+    translation = ConversationPace,
+    valueTranslation = ConversationPace,
+}
+
+
+option TDDUP.DialogueMaxVisibleLines
+{
+    type = enum,
+    numValues = 5,
+    default = 3,
+    page = MarriageCompanion,
+    translation = SubtitleLinesShown,
+    valueTranslation = SubtitleLinesShown,
+}
+
+
+option TDDUP.DialogueTextScale
+{
+    type = enum,
+    numValues = 5,
+    default = 1,
+    page = MarriageCompanion,
+    translation = SubtitleTextSize,
+    valueTranslation = SubtitleTextSize,
+}
+
+
+option TDDUP.DialogueAlertProtection
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = ProtectConversations,
+}
+
+option TDDUP.RelationshipStartMode
+{
+    type = enum,
+    numValues = 8,
+    default = 8,
+    page = MarriageCompanion,
+    translation = RelationshipStartMode,
+    valueTranslation = RelationshipStartMode,
+}
+
+option TDDUP.RadioRelationshipMode
+{
+    type = enum,
+    numValues = 8,
+    default = 2,
+    page = MarriageCompanion,
+    translation = RadioRelationshipMode,
+    valueTranslation = RadioRelationshipMode,
+}
+
+option TDDUP.RelationshipStartDialogueEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = RelationshipStartDialogueEnabled,
+}
+
+option TDDUP.RelationshipRadioEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = RelationshipRadioEnabled,
+}
+
+option TDDUP.RelationshipRequireRadioItem
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = RelationshipRequireRadioItem,
+}
+
+option TDDUP.PetNamesUnlockStage
+{
+    type = enum,
+    numValues = 2,
+    default = 1,
+    page = MarriageCompanion,
+    translation = PetNamesUnlockStage,
+    valueTranslation = PetNamesUnlockStage,
+}
+
+option TDDUP.AdultContentEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyAdultContent,
+}
+
+option TDDUP.IntimacyPresentationMode
+{
+    type = enum,
+    numValues = 2,
+    default = 1,
+    page = MarriageCompanion,
+    translation = IntimacyPresentationMode,
+    valueTranslation = IntimacyPresentationMode,
+}
+
+option TDDUP.MatureDialogueEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyAdultSceneDialogue,
+}
+
+option TDDUP.IntimacySoundsEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyIntimacySounds,
+}
+
+option TDDUP.IntimacyDialogueMode
+{
+    type = enum,
+    numValues = 4,
+    default = 1,
+    page = MarriageCompanion,
+    translation = IntimacyDialogueMode,
+    valueTranslation = IntimacyDialogueMode,
+}
+
+option TDDUP.PregnancyEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyPregnancy,
+}
+
+option TDDUP.InseminationEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyConceptionInsemination,
+}
+
+option TDDUP.LactationEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyLactation,
+}
+
+option TDDUP.InfantsEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyInfantsNewborns,
+}
+
+option TDDUP.ChildrenEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyChildrenGrowth,
+}
+
+option TDDUP.FamilyMoodEffectsEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyMoodEffects,
+}
+
+option TDDUP.DesireAttractionSignalsEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyAttractionDesire,
+}
+
+option TDDUP.PrivateHygieneEffectsEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyPrivateHygieneEffects,
+}
+
+option TDDUP.SceneClothingGrimeEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = SceneClothingGrime,
+}
+
+option TDDUP.FamilyRelatedItemsEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyRelationshipItems,
+}
+
+option TDDUP.FamilyImmersionEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = FamilyImmersionEnabled,
+}
+
+option TDDUP.TraitRecognitionDialogueEnabled
+{
+    type = boolean,
+    default = true,
+    page = MarriageCompanion,
+    translation = TraitRecognitionDialogueEnabled,
+}
+

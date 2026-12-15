@@ -1,0 +1,15 @@
+{
+    "Base.WolfBondPregnancyTest": "Pregnancy Test",
+    "Base.WolfBondPregnancyTestPositive": "Pregnancy Test (Positive)",
+    "Base.WolfBondPregnancyTestNegative": "Pregnancy Test (Negative)",
+    "Base.WolfBondPregnancyTestInconclusive": "Pregnancy Test (Inconclusive)",
+    "Base.WolfBondPrenatalVitamins": "Prenatal Vitamins",
+    "Base.WolfBondPregnancySnackPack": "Pregnancy Snack Pack",
+    "Base.WolfBondElectrolyteDrink": "Electrolyte Drink",
+    "Base.WolfBondPregnancySupportPillow": "Pregnancy Support Pillow",
+    "Base.WolfBondBirthKit": "Birth Kit",
+    "Base.WolfBondCleanTowels": "Clean Towels",
+    "Base.WolfBondReceivingBlanket": "Receiving Blanket",
+    "Base.WolfBondPostpartumRecoveryPack": "Postpartum Recovery Pack",
+    "Base.WolfBondNewbornCareRecord": "Newborn Care Record"
+}

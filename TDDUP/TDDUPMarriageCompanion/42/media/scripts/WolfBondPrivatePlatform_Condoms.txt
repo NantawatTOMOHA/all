@@ -1,0 +1,23 @@
+module WolfBondPrivatePlatform
+{
+    item Condom
+    {
+        DisplayName = Condom,
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.01,
+        Icon = Gloves_Surgical,
+        Tooltip = Single-use protection. Automatically used by condom-eligible WolfBond scenes when carried by either adult partner.,
+        Tags = base:fitswallet;base:medical,
+    }
+
+    item CondomUsed
+    {
+        DisplayName = Used Condom,
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 0.01,
+        Icon = Gloves_Surgical,
+        Tooltip = Used single-use protection.,
+    }
+}

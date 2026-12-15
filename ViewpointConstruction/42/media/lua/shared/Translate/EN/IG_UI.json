@@ -1,0 +1,4 @@
+{
+    "IGUI_VC_OptRotate": "Rotate piece key",
+    "IGUI_VC_OptRotateTip": "Key that rotates the building/furniture piece. With furniture being placed, Shift + this key switches to the next furniture item (what R does in the game). If different from the game's 'Rotate building' key, that key stops rotating pieces (it is also used by the inventory)."
+}

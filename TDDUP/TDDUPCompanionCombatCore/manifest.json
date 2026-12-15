@@ -1,0 +1,24 @@
+{
+  "id": "TDDUPCompanionCombatCore",
+  "name": "Till Death Do Us Part - Core",
+  "version": "1.1.49-B42.22.2-HF94",
+  "purpose": "HF94 public release: building-aware melee targeting, obstacle-aware local follow and guarded manual vehicle recovery; existing Java bridge retained.",
+  "runtime": {
+    "projectZomboidBuild": "42.22.2",
+    "follow": "Reciprocal spouse Follow with obstacle-aware local routing, coalesced door-only segments up to six tiles, progress watchdog, gap-aware running, guarded passive handoff and stale timed-action queue protection. Open-ground Java Follow retained.",
+    "combat": "Bounded close-protection melee with same-building and direct structural checks, restricted support-only target acquisition, Java melee execution and blocked fence-separated attacks (including spears).",
+    "firearms": "Maintenance-only inventory handling: load, unload, carry safety and return requests. Spouse firearm firing authority is not enabled in this release.",
+    "vehicle": "Guarded spouse passenger traversal, Exit Vehicle, Switch Seats, Board Vehicle and Shift+F10 fallback; manual exit boarding hold and preventive boarding restriction. Both control directions supported.",
+    "identity": "Single-player spouse identity guards reject invalid/offline online-ID collisions and preserve the bonded spouse across control handoffs.",
+    "render": "Targeted Java model morph and height hooks retained from HF83; runtime internal APIs are not officially supported.",
+    "relax": "Needs-driven household Relax ownership remains separate from Follow/Stay/Guard command ownership.",
+    "installBehavior": "Normal Steam Play with functioning ZombieBuddy host plus TDDUPZBFullBridge is recommended. Alternative: separately installed HF84.2 No-JSON BAT standalone Java bridge, without ZombieBuddy TDDUP host. Never load both TDDUP hosts.",
+    "singleWorkshopPackage": true,
+    "javaHost": "dual-host: ZombieBuddy normal Steam Play (recommended when configured) or external HF84.2 No-JSON BAT standalone Java bridge",
+    "bridgeModId": "TDDUPStandaloneBridge (marker) or TDDUPZBFullBridge (hosted module)",
+    "zombieBuddyDependency": "ZombieBuddy (Steam Workshop 3619862853), official one-time installer required",
+    "ladder": "No companion auto-climbing, auto-path or cross-floor ladder teleport. Switch to spouse and climb manually."
+  },
+  "quietConsole": "release",
+  "routineDiagnostics": "self-running performance benchmark removed"
+}

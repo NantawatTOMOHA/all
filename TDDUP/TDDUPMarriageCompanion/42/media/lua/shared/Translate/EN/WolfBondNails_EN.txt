@@ -1,0 +1,31 @@
+ContextMenu_EN = {
+    ContextMenu_WBNails_NailCare = "Nail Care",
+    ContextMenu_WBNails_Inspect = "Inspect Nails",
+    ContextMenu_WBNails_ClipFingernails = "Clip Fingernails",
+    ContextMenu_WBNails_ClipToenails = "Clip Toenails",
+}
+
+Tooltip_EN = {
+    Tooltip_WBNails_FingernailsAlreadyTrimmed = "Your fingernails are already trimmed.",
+    Tooltip_WBNails_ToenailsAlreadyTrimmed = "Your toenails are already trimmed.",
+}
+
+IG_UI_EN = {
+    IGUI_WBNails_GlovesBlocked = "My fingernails are too long for gloves.",
+}
+
+ItemName_EN = {
+    ItemName_WolfBondNails.NailClippers = "Nail Clippers",
+}
+
+Moodles_EN = {
+    Moodles_WolfBondOvergrownNails_Bad_lvl1 = "Long Fingernails",
+    Moodles_WolfBondOvergrownNails_Bad_lvl2 = "Overgrown Fingernails",
+    Moodles_WolfBondOvergrownNails_Bad_lvl3 = "Painful Fingernails",
+    Moodles_WolfBondOvergrownNails_Bad_lvl4 = "Severe Fingernails",
+
+    Moodles_WolfBondOvergrownNails_Bad_desc1 = "Your fingernails are getting uncomfortable.",
+    Moodles_WolfBondOvergrownNails_Bad_desc2 = "Your fingernails are too long for gloves.",
+    Moodles_WolfBondOvergrownNails_Bad_desc3 = "Manual work may hurt your hands.",
+    Moodles_WolfBondOvergrownNails_Bad_desc4 = "You need clippers or scissors before wearing gloves.",
+}

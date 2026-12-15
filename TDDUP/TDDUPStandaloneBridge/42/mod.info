@@ -1,0 +1,7 @@
+name=Till Death Do Us Part - Standalone Bridge (optional)
+id=TDDUPStandaloneBridge
+description=Optional standalone marker for players without ZombieBuddy. Requires separately installed external HF84.2 No-JSON BAT Java bridge; never enable alongside the ZombieBuddy TDDUP host.
+version=1.1.49-B42.22.2-HF94
+versionMin=42.22
+versionMax=42.23
+modversion=1.1.49-B42.22.2-HF94

@@ -1,0 +1,35 @@
+module WolfBondPrivatePlatform
+{
+    item BreastPump
+    {
+        DisplayName = Breast Pump,
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.6,
+        Icon = FirstAid,
+        Tooltip = Reusable pump used by WolfBond lactation actions.,
+        Tags = base:medical,
+    }
+
+    item LactationAid
+    {
+        DisplayName = Lactation Support Aid,
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = PillsVitamins,
+        Tooltip = Support item for WolfBond lactation mechanics.,
+        Tags = base:medical,
+    }
+
+    item ExpressedMilkBottle
+    {
+        DisplayName = Expressed Milk Bottle,
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = PopBottle,
+        Tooltip = Bottle of expressed milk for WolfBond baby care.,
+        Tags = base:food,
+    }
+}

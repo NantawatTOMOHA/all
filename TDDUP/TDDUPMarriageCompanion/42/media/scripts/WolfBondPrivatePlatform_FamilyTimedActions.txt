@@ -1,0 +1,35 @@
+module WolfBondPrivatePlatform
+{
+    import
+    {
+        Base
+    }
+
+    timedAction PumpMilk
+    {
+        metabolics = LightDomestic,
+        actionAnim = WolfBondPrivatePlatform.PumpMilk,
+    }
+
+    timedAction CleanSelf
+    {
+        metabolics = LightDomestic,
+        actionAnim = WolfBondPrivatePlatform.CleanSelf,
+    }
+
+    timedAction Birth
+    {
+        metabolics = HeavyWork,
+        actionAnim = WolfBondPrivatePlatform.Birth,
+        muscleStrainFactor = 1,
+        muscleStrainSkill = Strength,
+        muscleStrainParts = Groin,
+    }
+
+    timedAction FeedBaby
+    {
+        metabolics = LightDomestic,
+        actionAnim = WolfBondPrivatePlatform.FeedBaby,
+        prop1 = WolfBond.BabyWrapped,
+    }
+}

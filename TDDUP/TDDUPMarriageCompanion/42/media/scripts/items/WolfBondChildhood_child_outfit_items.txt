@@ -1,0 +1,25 @@
+module WolfBond
+{
+    item Child_Onsie_MechanicCoveralls
+    {
+        DisplayCategory = Clothing,
+        ItemType = base:clothing,
+        DisplayName = WolfBond Child Onsie,
+        Icon = BoilerSuitWhite,
+        BloodLocation = Trousers;Jumper,
+        BodyLocation = base:boilersuit,
+        ClothingItem = Boilersuit,
+        ColorRed = 92,
+        ColorGreen = 125,
+        ColorBlue = 148,
+        FabricType = Cotton,
+        Insulation = 0.65,
+        RunSpeedModifier = 1.0,
+        ScratchDefense = 0,
+        BiteDefense = 0,
+        WindResistance = 0.45,
+        WorldStaticModel = BoilerSuit_Ground,
+        Tooltip = A soft coverall-style onesie sized for a young child.
+        Tags = base:norope,
+    }
+}
