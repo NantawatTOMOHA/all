@@ -411,9 +411,9 @@ function WolfCompanion.spawnRecruitDescriptor(descriptor, x, y, z, source)
 
     local data = WolfCompanion.getRosterData()
 
-    -- Write the full IsoPlayer payload before committing its roster record.
-    -- If disk persistence fails, keep the live actor but do not create a dangling
-    -- roster entry that would later restore as a blank character.
+    -- Write the full IsoPlayer payload before registering the actor or committing
+    -- its roster record. On failure, remove the unpersisted shell so no companion
+    -- or family hooks can adopt a character that cannot survive a reload.
     local savePath = WolfCompanion.getMemberSavePath(id)
     if not savePath then
         WolfCompanion.log("ERROR - new companion was not persisted; invalid generated id: " .. tostring(id))
