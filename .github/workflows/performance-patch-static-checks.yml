@@ -100,6 +100,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+
+      - name: Verify B42.23 IsoPlayer file persistence API
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s pz42.23/projectzomboid.jar
+          jar tf pz42.23/projectzomboid.jar | grep -Fx 'zombie/characters/IsoPlayer.class'
+          javap -classpath pz42.23/projectzomboid.jar -p zombie.characters.IsoPlayer > "$RUNNER_TEMP/IsoPlayer-B42.23.txt"
+          grep -F 'void save(java.lang.String)' "$RUNNER_TEMP/IsoPlayer-B42.23.txt"
+          grep -F 'void load(java.lang.String)' "$RUNNER_TEMP/IsoPlayer-B42.23.txt"
       - name: Set up Gradle 9.1
         uses: gradle/gradle-build-action@v3
         with:
