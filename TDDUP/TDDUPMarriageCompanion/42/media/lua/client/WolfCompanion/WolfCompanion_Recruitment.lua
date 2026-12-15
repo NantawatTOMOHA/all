@@ -20,6 +20,7 @@ function WolfCompanion.getSaveDir()
 end
 
 function WolfCompanion.getMemberSavePath(id)
+    if id == nil or tostring(id) == "" then return nil end
     return WolfCompanion.getSaveDir() .. tostring(id)
 end
 
@@ -98,6 +99,10 @@ function WolfCompanion.saveMemberToDisk(character)
     -- when the save path is unavailable). Never publish new roster coordinates
     -- unless the character payload was written successfully.
     local savePath = WolfCompanion.getMemberSavePath(md.wolfCompanionId)
+    if not savePath then
+        WolfCompanion.log("ERROR - member save skipped; invalid companion id")
+        return false
+    end
     local ok, err = pcall(function()
         character:save(savePath)
     end)
@@ -179,6 +184,12 @@ function WolfCompanion.restoreMemberFromRecord(record)
     -- doing so would replace a valid roster entry with empty inventory/health/
     -- traits/appearance on the next save.
     local savePath = WolfCompanion.getMemberSavePath(record.id)
+    if not savePath then
+        WolfCompanion.log("ERROR - member restore aborted; invalid companion id")
+        pcall(function() member:removeFromWorld() end)
+        pcall(function() member:removeFromSquare() end)
+        return nil
+    end
     local loaded, loadErr = pcall(function()
         member:load(savePath)
     end)
@@ -389,8 +400,6 @@ function WolfCompanion.spawnRecruitDescriptor(descriptor, x, y, z, source)
         member:setBlockMovement(true)
     end
 
-    WolfCompanion.registerMember(member)
-
     local desc = member:getDescriptor()
     local forename = "Wolf"
     local surname = "Companion"
@@ -406,14 +415,26 @@ function WolfCompanion.spawnRecruitDescriptor(descriptor, x, y, z, source)
     -- If disk persistence fails, keep the live actor but do not create a dangling
     -- roster entry that would later restore as a blank character.
     local savePath = WolfCompanion.getMemberSavePath(id)
+    if not savePath then
+        WolfCompanion.log("ERROR - new companion was not persisted; invalid generated id: " .. tostring(id))
+        pcall(function() member:removeFromWorld() end)
+        pcall(function() member:removeFromSquare() end)
+        return nil
+    end
     local saved, saveErr = pcall(function()
         member:save(savePath)
     end)
     if not saved then
-        WolfCompanion.log("ERROR - new companion remains live but was not persisted: "
+        WolfCompanion.log("ERROR - new companion creation rolled back; save failed for "
             .. tostring(id) .. " at " .. tostring(savePath) .. ": " .. tostring(saveErr))
-        return member
+        pcall(function() member:removeFromWorld() end)
+        pcall(function() member:removeFromSquare() end)
+        return nil
     end
+
+    -- Register only after the full character payload has been persisted. This
+    -- prevents an unsaved shell from becoming visible to companion/family hooks.
+    WolfCompanion.registerMember(member)
 
     table.insert(data.members, {
         id = id,
