@@ -56,12 +56,12 @@ jobs:
         run: |
           set -euo pipefail
           cd TDDUP
-          zip -qr "$RUNNER_TEMP/TDDUP-Companion-B42.23-PR24.zip" TDDUPMarriageCompanion
+          zip -qr "$GITHUB_WORKSPACE/TDDUP-Companion-B42.23-PR24.zip" TDDUPMarriageCompanion
       - name: Upload testable TDDUP mod package
         uses: actions/upload-artifact@v4
         with:
           name: TDDUP-Companion-B42.23-PR24
-          path: ${{ github.workspace }}/../_temp/TDDUP-Companion-B42.23-PR24.zip
+          path: ${{ github.workspace }}/TDDUP-Companion-B42.23-PR24.zip
           if-no-files-found: error
           retention-days: 30
       - name: Report B42.23 serialization API documentation
