@@ -26,9 +26,9 @@ jobs:
         with:
           sparse-checkout: |
             pz42.23/projectzomboid.jar
-            ZombieBuddy/42/mod.info
-            ZombieBuddy/java/VERSION
-            ZombieBuddy/libs/ZombieBuddy.jar
+            ZombieBuddy/42
+            ZombieBuddy/java
+            ZombieBuddy/libs
             Till/TDDUP_CompatSuite/42
           sparse-checkout-cone-mode: true
 
