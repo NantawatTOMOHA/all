@@ -64,11 +64,3 @@ jobs:
           path: ${{ github.workspace }}/TDDUP-Companion-B42.23-PR24.zip
           if-no-files-found: error
           retention-days: 30
-      - name: Report B42.23 serialization API documentation
-        shell: bash
-        run: |
-          set -euo pipefail
-          page="$RUNNER_TEMP/IsoPlayer.html"
-          curl -fsSL 'https://projectzomboid.com/modding/zombie/characters/IsoPlayer.html' -o "$page"
-          grep -E 'save\(String|load\(String' "$page" >/dev/null
-          echo 'B42.23 modding reference documents IsoPlayer save(String) and load(String).' 
