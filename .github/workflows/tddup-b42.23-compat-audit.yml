@@ -125,10 +125,10 @@ jobs:
           javap -classpath "$zbjar" -public net.bytebuddy.jar.asm.ClassReader | grep -q 'ClassReader'
 
       - name: Commit verified ASM-relocated bridge to the PR branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'compat/tddup-b42.23-hardening-2026-12-16')
         shell: bash
         env:
-          BRANCH: ${{ github.event.pull_request.head.ref }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
