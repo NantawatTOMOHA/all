@@ -94,7 +94,16 @@ def main() -> None:
                 zout.writestr(info, payload)
 
         if total == 0:
-            raise SystemExit("No org.objectweb.asm references found; refusing to emit an unchanged patch.")
+            with zipfile.ZipFile(source, "r") as existing:
+                already_relocated = any(
+                    name.endswith(".class")
+                    and (NEW_INTERNAL in existing.read(name) or NEW_BINARY in existing.read(name))
+                    for name in existing.namelist()
+                )
+            if already_relocated:
+                print("ASM_ALREADY_RELOCATED=1")
+                return
+            raise SystemExit("No ASM references found; refusing to emit an unverified JAR.")
         with zipfile.ZipFile(temp_path, "r") as check:
             bad = []
             for name in check.namelist():
