@@ -1,8 +1,0 @@
-name=Project Viewpoint: Visible Construction
-id=ViewpointConstruction
-description=Addon for Viewpoint: in first person the building cursor follows where you are looking and the piece you are about to build is visible.
-poster=poster.png
-modversion=1.0.5
-versionMin=42.21
-tiledef=viewpointconstruction 7327
-pack=ViewpointConstruction

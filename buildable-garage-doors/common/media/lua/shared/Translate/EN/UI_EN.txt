@@ -1,4 +1,0 @@
-UI_EN = {
-  UI_BuildableGarageDoors_IncreaseSizeKey = "Increase door size during build preview",
-  UI_BuildableGarageDoors_DecreaseSizeKey = "Decrease door size during build preview",
-}

@@ -1,9 +1,0 @@
-name=Till Death Do Us Part - Household + Farm Commands
-id=TDDUPRelaxation
-description=B42.22.2 HF94: household, Relax, curtain, door, farm and ranch commands.
-poster=poster.png
-version=1.1.49-B42.22.2-HF94
-require=TDDUPMarriageCompanion
-versionMin=42.22
-versionMax=42.23
-modversion=1.1.49-B42.22.2-HF94

@@ -1,2 +1,0 @@
--- Retired in v0.5.0. Logic moved to media/lua/{shared,client,server}/BulkPallets/.
--- This placeholder only exists to overwrite the old 0.4.x script; safe to delete.
