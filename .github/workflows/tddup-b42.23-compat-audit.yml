@@ -113,7 +113,11 @@ jobs:
             echo "-- $jarfile"
             jar tf "$jarfile" | grep -E '^(org/objectweb/asm|net/bytebuddy/jar/asm)/' | head -n 20 || true
           done
-          grep -E ' -> (org\.objectweb\.asm|net\.bytebuddy)\.' jdeps-report.txt || true
+          if grep -E ' -> (org\\.objectweb\\.asm|net\\.bytebuddy\\.jar\\.asm)\\..* not found' jdeps-report.txt; then
+            echo "Unresolved ASM dependency remains after relocation."
+            exit 1
+          fi
+          javap -classpath "$zbjar" -public net.bytebuddy.jar.asm.ClassReader | grep -q 'ClassReader'
 
       - name: Upload compatibility audit reports
         if: always()
