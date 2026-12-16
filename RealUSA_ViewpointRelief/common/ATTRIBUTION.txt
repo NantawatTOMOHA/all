@@ -1,0 +1,6 @@
+Real USA: Viewpoint relief
+
+media/relief/rusa_relief.bin: heights of the lower 48 United States in the Real USA frame, made by
+tools/usa/relief.py (Real USA's own code) from the AWS Terrain Tiles (terrarium, zoom 10),
+https://registry.opendata.aws/terrain-tiles/ , which are made from USGS 3DEP (public domain) and other
+public sources; shaped to the built map (towns, lakes, rivers, roads). Not the work of USGS or AWS.
