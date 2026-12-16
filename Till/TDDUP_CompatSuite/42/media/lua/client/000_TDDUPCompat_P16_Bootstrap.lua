@@ -36,7 +36,7 @@ local function verify()
             and TDDUPCompat.__P7LoadedModules["90_Menu"] == true)
         .. " wheel=" .. tostring(wheel and type(wheel.openFarm) == "function"
             and type(wheel.openHousehold) == "function")
-        .. " modStorageAPI=" .. tostring(type(getModStorage) == "function")
+        .. " modDataAPI=" .. tostring(type(ModData) == "table" and type(ModData.getOrCreate) == "function")
         .. " javaContactAPI=" .. tostring(type(TDDUPContactBegin) == "function"
             and type(TDDUPContactInclude) == "function"
             and type(TDDUPContactCommit) == "function"
