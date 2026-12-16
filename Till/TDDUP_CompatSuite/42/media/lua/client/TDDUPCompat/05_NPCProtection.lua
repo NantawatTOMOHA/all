@@ -101,7 +101,7 @@ local function installCharge(p)
     if not p or type(p.supportIsZombie) ~= "function" then return end
     wrap(p, "updateChargeZombieImpact", function(original)
         return function(npc, brain, player)
-            if not active() then return original(npc, brain, player) end
+            -- Keep the protected-body filter active even when the optional provider bridge is absent.
             local classifier = p.supportIsZombie
             if type(classifier) ~= "function" then return false, "compat-charge-no-classifier" end
             p.supportIsZombie = function(z)
@@ -170,7 +170,7 @@ local function install()
     -- false so Java cannot acquire a second target outside the filtered Lua scan.
     wrap(p, "javaCompanionAuthorityTick", function(original)
         return function(npc, brain, player, override)
-            if not active() then return original(npc, brain, player, override) end
+            -- Filter Java-side target acquisition even when no optional provider bridge is active.
             local state = TDDUPCompanionCore.state
             if not state.supportCombatEnabled and state.protect and override ~= false then
                 local z, distance = p.findNearestZombie(npc)
