@@ -30,6 +30,7 @@ jobs:
             ZombieBuddy/java
             ZombieBuddy/libs
             Till/TDDUP_CompatSuite/42
+            tools/patch_tddup_asm_relocation.py
           sparse-checkout-cone-mode: true
 
       - name: Install Lua 5.1 syntax checker
@@ -49,6 +50,13 @@ jobs:
           done < <(find Till/TDDUP_CompatSuite/42/media/lua -type f -name '*.lua' -print0)
           test "$count" -gt 0
           echo "Validated $count Lua files."
+
+      - name: Relocate ASM references to ZombieBuddy's bundled ASM
+        shell: bash
+        run: |
+          set -euo pipefail
+          modjar="Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar"
+          python3 tools/patch_tddup_asm_relocation.py "$modjar"
 
       - name: Audit exact B42.23 and repository ZombieBuddy APIs
         shell: bash
@@ -107,4 +115,5 @@ jobs:
             zombiebuddy-api.txt
             zombiebuddy-exposer-api.txt
             b42-moddata-api.txt
+            Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar
           if-no-files-found: ignore
