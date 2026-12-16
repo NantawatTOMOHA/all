@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - 'Till/TDDUP_CompatSuite/42/**'
+      - 'tools/patch_tddup_asm_relocation.py'
       - 'ZombieBuddy/42/**'
       - 'ZombieBuddy/java/VERSION'
       - 'ZombieBuddy/libs/ZombieBuddy.jar'
