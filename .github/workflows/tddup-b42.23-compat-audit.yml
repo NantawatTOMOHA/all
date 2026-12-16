@@ -63,17 +63,16 @@ jobs:
           test -s "$modjar"
           test "$zbversion" = "2.3.4"
           echo "Repository ZombieBuddy version: $zbversion"
-          echo "B42.23 reference SHA256:"
-          sha256sum "$gamejar"
-          echo "ZombieBuddy JAR SHA256:"
-          sha256sum "$zbjar"
-          echo "TDDUP bridge SHA256:"
-          sha256sum "$modjar"
+          sha256sum "$gamejar" "$zbjar" "$modjar"
 
-          echo "ZombieBuddy runtime API exposed to Lua:"
+          echo "ZombieBuddy 2.3.4 Lua runtime API:"
           javap -classpath "$zbjar" -public me.zed_0xff.zombie_buddy.ZombieBuddy | tee zombiebuddy-api.txt
           grep -q 'getVersion' zombiebuddy-api.txt
-          grep -q 'getJavaModStatus' zombiebuddy-api.txt
+          grep -q 'getActiveJavaMods' zombiebuddy-api.txt
+          if grep -q 'getJavaModStatus' zombiebuddy-api.txt; then
+            echo "Unexpected API drift: getJavaModStatus is present; review bootstrap."
+            exit 1
+          fi
           javap -classpath "$zbjar" -public me.zed_0xff.zombie_buddy.Exposer | tee zombiebuddy-exposer-api.txt
           grep -q 'exposeClass' zombiebuddy-exposer-api.txt
 
@@ -86,7 +85,6 @@ jobs:
 
           echo "Bridge dependency resolution against BOTH runtime JARs:"
           jdeps --multi-release base --ignore-missing-deps -verbose:class -filter:none -cp "$gamejar:$zbjar" "$modjar" | tee jdeps-report.txt
-
           if grep -E 'tddup\.protectedcontact\.[^ ]+ -> (zombie|me\.zed_0xff\.zombie_buddy)\.[^ ]+ not found' jdeps-report.txt; then
             echo "Unresolved Project Zomboid or ZombieBuddy runtime dependency detected."
             exit 1
@@ -97,7 +95,6 @@ jobs:
             echo "-- $jarfile"
             jar tf "$jarfile" | grep -E '^(org/objectweb/asm|net/bytebuddy/jar/asm)/' | head -n 20 || true
           done
-          echo "Unresolved third-party symbols (review report; not assumed to be provided by PZ):"
           grep -E ' -> (org\.objectweb\.asm|net\.bytebuddy)\.' jdeps-report.txt || true
 
       - name: Upload compatibility audit reports
