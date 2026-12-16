@@ -34,6 +34,15 @@ jobs:
             tools/patch_tddup_asm_relocation.py
           sparse-checkout-cone-mode: true
 
+      - name: Checkout pinned ZombieBuddy reference from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin adc17a567ec3f560e3b4c57d27aa62a7ed474264
+          git checkout FETCH_HEAD -- ZombieBuddy/42/mod.info ZombieBuddy/java/VERSION ZombieBuddy/libs/ZombieBuddy.jar
+          test -s ZombieBuddy/java/VERSION
+          test -s ZombieBuddy/libs/ZombieBuddy.jar
+
       - name: Install Lua 5.1 syntax checker
         run: |
           sudo apt-get update
