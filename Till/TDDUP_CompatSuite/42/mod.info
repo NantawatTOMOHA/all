@@ -1,6 +1,6 @@
 name=TDDUP - Compatibility Suite (B42.23 Compatibility Test)
 id=TDDUP_CompatSuite
-modversion=0.16.21
+modversion=0.16.22
 versionMin=42.21
 versionMax=42.23
 require=TDDUPMarriageCompanion,\\ZombieBuddy
