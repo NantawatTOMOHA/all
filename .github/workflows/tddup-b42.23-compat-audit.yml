@@ -1,0 +1,75 @@
+name: TDDUP B42.23 Compatibility Audit
+
+on:
+  push:
+    branches:
+      - compat/tddup-b42.23-hardening-2026-12-16
+  pull_request:
+    paths:
+      - 'Till/TDDUP_CompatSuite/42/**'
+      - 'pz42.23/projectzomboid.jar'
+      - '.github/workflows/tddup-b42.23-compat-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lua-and-java-api-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout only B42.23 reference and compatibility suite
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            pz42.23/projectzomboid.jar
+            Till/TDDUP_CompatSuite/42
+          sparse-checkout-cone-mode: true
+
+      - name: Install Lua 5.1 syntax checker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+
+      - name: Validate every compatibility Lua file
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            luac5.1 -p "$file"
+            echo "LUA OK: $file"
+            count=$((count + 1))
+          done < <(find Till/TDDUP_CompatSuite/42/media/lua -type f -name '*.lua' -print0)
+          test "$count" -gt 0
+          echo "Validated $count Lua files."
+
+      - name: Verify B42.23 API reference and Java bridge linkage
+        shell: bash
+        run: |
+          set -euo pipefail
+          gamejar="pz42.23/projectzomboid.jar"
+          modjar="Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar"
+          test -s "$gamejar"
+          test -s "$modjar"
+          echo "B42.23 reference SHA256:"
+          sha256sum "$gamejar"
+          echo "Mod bridge SHA256:"
+          sha256sum "$modjar"
+          echo "Java class versions:"
+          javap -verbose -classpath "$modjar" tddup.protectedcontact.Main | grep -E 'major version|minor version'
+          echo "Dependency resolution against the exact B42.23 JAR:"
+          jdeps --multi-release base --ignore-missing-deps -verbose:class -filter:none -cp "$gamejar" "$modjar" | tee jdeps-report.txt
+          if grep -E 'tddup\.protectedcontact\.[^ ]+ -> (zombie|se\.krka|org\.joml)\.[^ ]+ not found' jdeps-report.txt; then
+            echo "Unresolved game/runtime dependency detected."
+            exit 1
+          fi
+
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tddup-b42.23-compat-audit
+          path: |
+            jdeps-report.txt
+          if-no-files-found: ignore
