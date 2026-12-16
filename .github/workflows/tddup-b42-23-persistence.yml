@@ -1,0 +1,58 @@
+name: TDDUP B42.23 persistence checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'TDDUP/TDDUPMarriageCompanion/**'
+      - '.github/workflows/tddup-b42-23-persistence.yml'
+  push:
+    branches:
+      - patch/tddup-companion-persistence-b42-23
+    paths:
+      - 'TDDUP/TDDUPMarriageCompanion/**'
+      - '.github/workflows/tddup-b42-23-persistence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tddup-lua-and-persistence-guards:
+    name: TDDUP Lua 5.1 and persistence guard checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse TDDUP B42.23 Lua sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          find TDDUP/TDDUPMarriageCompanion/42 -type f -name '*.lua' -print0 |
+            while IFS= read -r -d '' file; do
+              echo "Checking $file"
+              luac5.1 -p "$file"
+            done
+      - name: Assert companion persistence failure guards
+        shell: bash
+        run: |
+          set -euo pipefail
+          file='TDDUP/TDDUPMarriageCompanion/42/media/lua/client/WolfCompanion/WolfCompanion_Recruitment.lua'
+          grep -F 'pcall(function()' "$file"
+          grep -F 'member:load(savePath)' "$file"
+          grep -F 'member:save(savePath)' "$file"
+          grep -F 'WolfCompanion.registerMember(member)' "$file"
+          grep -F 'WolfCompanion.getMemberSavePath(id)' "$file"
+          grep -F 'return false' "$file"
+          grep -F 'return nil' "$file"
+          test "$(grep -c 'initVisual(member)' "$file")" -eq 1
+      - name: Report B42.23 serialization API documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          page="$RUNNER_TEMP/IsoPlayer.html"
+          curl -fsSL 'https://projectzomboid.com/modding/zombie/characters/IsoPlayer.html' -o "$page"
+          grep -E 'save\(String|load\(String' "$page" >/dev/null
+          echo 'B42.23 modding reference documents IsoPlayer save(String) and load(String).' 
