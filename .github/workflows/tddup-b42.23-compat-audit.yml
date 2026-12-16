@@ -1,0 +1,167 @@
+name: TDDUP B42.23 + ZombieBuddy Compatibility Audit
+
+on:
+  push:
+    branches:
+      - compat/tddup-b42.23-hardening-2026-12-16
+  pull_request:
+    paths:
+      - 'Till/TDDUP_CompatSuite/42/**'
+      - 'tools/patch_tddup_asm_relocation.py'
+      - 'ZombieBuddy/42/**'
+      - 'ZombieBuddy/java/VERSION'
+      - 'ZombieBuddy/libs/ZombieBuddy.jar'
+      - 'pz42.23/projectzomboid.jar'
+      - '.github/workflows/tddup-b42.23-compat-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tddup-b42.23-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lua-and-java-api-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact B42.23 and ZombieBuddy references
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+          sparse-checkout: |
+            pz42.23/projectzomboid.jar
+            ZombieBuddy/42
+            ZombieBuddy/java
+            ZombieBuddy/libs
+            Till/TDDUP_CompatSuite/42
+            tools/patch_tddup_asm_relocation.py
+          sparse-checkout-cone-mode: true
+
+      - name: Checkout pinned ZombieBuddy reference from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin adc17a567ec3f560e3b4c57d27aa62a7ed474264
+          git checkout FETCH_HEAD -- ZombieBuddy/42/mod.info ZombieBuddy/java/VERSION ZombieBuddy/libs/ZombieBuddy.jar
+          test -s ZombieBuddy/java/VERSION
+          test -s ZombieBuddy/libs/ZombieBuddy.jar
+
+      - name: Validate mod metadata and declared dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          info="Till/TDDUP_CompatSuite/42/mod.info"
+          grep -Fx 'modversion=0.16.22' "$info"
+          grep -Fx 'versionMin=42.21' "$info"
+          grep -Fx 'versionMax=42.23' "$info"
+          grep -Fx 'require=TDDUPMarriageCompanion,\ZombieBuddy' "$info"
+          grep -Fx 'ZBVersionMin=2.3.4' "$info"
+          grep -Fx 'ZBVersionMax=2.3.4' "$info"
+
+      - name: Install Lua 5.1 syntax checker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+
+      - name: Validate every compatibility Lua file
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            luac5.1 -p "$file"
+            echo "LUA OK: $file"
+            count=$((count + 1))
+          done < <(find Till/TDDUP_CompatSuite/42/media/lua -type f -name '*.lua' -print0)
+          test "$count" -gt 0
+          echo "Validated $count Lua files."
+
+      - name: Relocate ASM references to ZombieBuddy's bundled ASM
+        shell: bash
+        run: |
+          set -euo pipefail
+          modjar="Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar"
+          python3 tools/patch_tddup_asm_relocation.py "$modjar"
+
+      - name: Audit exact B42.23 and repository ZombieBuddy APIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          gamejar="pz42.23/projectzomboid.jar"
+          zbjar="ZombieBuddy/libs/ZombieBuddy.jar"
+          modjar="Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar"
+          zbversion="$(tr -d '\r\n' < ZombieBuddy/java/VERSION)"
+          test -s "$gamejar"
+          test -s "$zbjar"
+          test -s "$modjar"
+          test "$zbversion" = "2.3.4"
+          echo "Repository ZombieBuddy version: $zbversion"
+          sha256sum "$gamejar" "$zbjar" "$modjar"
+
+          echo "ZombieBuddy 2.3.4 Lua runtime API:"
+          javap -classpath "$zbjar" -public me.zed_0xff.zombie_buddy.ZombieBuddy | tee zombiebuddy-api.txt
+          grep -q 'getVersion' zombiebuddy-api.txt
+          grep -q 'getActiveJavaMods' zombiebuddy-api.txt
+          if grep -q 'getJavaModStatus' zombiebuddy-api.txt; then
+            echo "Unexpected API drift: getJavaModStatus is present; review bootstrap."
+            exit 1
+          fi
+          javap -classpath "$zbjar" -public me.zed_0xff.zombie_buddy.Exposer | tee zombiebuddy-exposer-api.txt
+          grep -q 'exposeClass' zombiebuddy-exposer-api.txt
+
+          echo "TDDUP bridge class version (major 65 = Java 21):"
+          javap -verbose -classpath "$modjar" tddup.protectedcontact.Main | grep -E 'major version|minor version'
+
+          echo "B42.23 ModData API:"
+          javap -classpath "$gamejar" -public zombie.world.moddata.ModData | tee b42-moddata-api.txt
+          grep -q 'getOrCreate(java.lang.String)' b42-moddata-api.txt
+
+          echo "Bridge dependency resolution against BOTH runtime JARs:"
+          jdeps --multi-release base --ignore-missing-deps -verbose:class -filter:none -cp "$gamejar:$zbjar" "$modjar" | tee jdeps-report.txt
+          if grep -E 'tddup\.protectedcontact\.[^ ]+ -> (zombie|me\.zed_0xff\.zombie_buddy)\.[^ ]+ not found' jdeps-report.txt; then
+            echo "Unresolved Project Zomboid or ZombieBuddy runtime dependency detected."
+            exit 1
+          fi
+
+          echo "ASM package presence in runtime JARs:"
+          for jarfile in "$gamejar" "$zbjar" "$modjar"; do
+            echo "-- $jarfile"
+            jar tf "$jarfile" | grep -E '^(org/objectweb/asm|net/bytebuddy/jar/asm)/' | head -n 20 || true
+          done
+          if grep -E ' -> (org\\.objectweb\\.asm|net\\.bytebuddy\\.jar\\.asm)\\..* not found' jdeps-report.txt; then
+            echo "Unresolved ASM dependency remains after relocation."
+            exit 1
+          fi
+          javap -classpath "$zbjar" -public net.bytebuddy.jar.asm.ClassReader | grep -q 'ClassReader'
+
+      - name: Commit verified ASM-relocated bridge to the PR branch
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'compat/tddup-b42.23-hardening-2026-12-16')
+        shell: bash
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar
+          if git diff --cached --quiet; then
+            echo "Verified bridge already matches the patched artifact."
+            exit 0
+          fi
+          git commit -m "Fix TDDUP ASM dependency for ZombieBuddy 2.3.4"
+          git push origin "HEAD:$BRANCH"
+
+      - name: Upload compatibility audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tddup-b42.23-zombiebuddy-compat-audit
+          path: |
+            jdeps-report.txt
+            zombiebuddy-api.txt
+            zombiebuddy-exposer-api.txt
+            b42-moddata-api.txt
+            Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar
+          if-no-files-found: ignore
