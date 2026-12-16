@@ -1,15 +1,15 @@
-name=TDDUP - Compatibility Suite (B42.21 Beta)
+name=TDDUP - Compatibility Suite (B42.23 Compatibility Test)
 id=TDDUP_CompatSuite
-modversion=0.16.19
+modversion=0.16.22
 versionMin=42.21
 versionMax=42.23
-require=TDDUPMarriageCompanion
+require=TDDUPMarriageCompanion,\ZombieBuddy
 category=features
 poster=poster.png
 icon=icon.png
-description=Optional singleplayer companion integration for Till Death Do Us Part. Spouse combat and contact protection for Theodore, Before the Fall, Project A-Life and Stay With Me. Relationship wheel gestures, stationary handholding, Lifestyle hobbies, CoolSit resting, Nature's Call personal care, TABAS light bathing, and Red Days safety when the corresponding external mods are installed. PROJECT RV Interior 3.0 bonded-spouse entry and exit bridge. Optional Living World dialogue adapter requires matching TDDUP dialogue interface. Beta: test on backed-up saves.
+description=Optional singleplayer companion integration for Till Death Do Us Part. Spouse combat and contact protection for Theodore, Before the Fall, Project A-Life and Stay With Me. Relationship wheel gestures, stationary handholding, Lifestyle hobbies, CoolSit resting, Nature's Call personal care, TABAS light bathing, and Red Days safety when the corresponding external mods are installed. PROJECT RV Interior 3.0 bonded-spouse entry and exit bridge. Optional Living World dialogue adapter requires matching TDDUP dialogue interface. B42.23 compatibility test build: requires TDDUPMarriageCompanion and ZombieBuddy; test on backed-up saves.
 
 javaJarFile=media/java/client/TDDUPProtectedContact.jar
 javaPkgName=tddup.protectedcontact
 ZBVersionMin=2.3.4
-ZBVersionMax=2.9.9
+ZBVersionMax=2.3.4
