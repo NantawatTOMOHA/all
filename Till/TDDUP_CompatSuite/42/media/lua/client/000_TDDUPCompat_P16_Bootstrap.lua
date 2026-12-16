@@ -1,7 +1,7 @@
 -- B42.23 compatibility test bootstrap.
 -- Each integration is isolated so a missing optional provider cannot abort startup.
 local report = (TDDUP and TDDUP.Console and TDDUP.Console.originalPrint) or print
-local VERSION = "0.16.21"
+local VERSION = "0.16.22"
 report("[CompatSuite " .. VERSION .. "] BOOTSTRAP START")
 
 local function loadModule(name, required)
@@ -16,11 +16,8 @@ local function loadModule(name, required)
     return true
 end
 
--- Core protection and menu are required. Provider-specific modules remain isolated.
 loadModule("TDDUPCompat/05_NPCProtection", true)
 loadModule("TDDUPCompat/90_Menu", true)
-
--- Optional bridges must never prevent the core suite from loading.
 loadModule("TDDUPCompat/85_RVInterior", false)
 loadModule("TDDUPCompat/86_LivingWorldDialogue", false)
 loadModule("TDDUPCompat/87_CivilianLife", false)
@@ -36,18 +33,22 @@ local function verify()
         local ok, value = pcall(zb.getVersion)
         if ok then zbVersion = tostring(value) else zbVersion = "error:" .. tostring(value) end
     end
-    if zb and type(zb.getJavaModStatus) == "function" then
-        local ok, value = pcall(zb.getJavaModStatus, "TDDUP_CompatSuite")
-        if ok and type(value) == "table" then
-            zbStatus = "loaded=" .. tostring(value.loaded)
-                .. ",reason=" .. tostring(value.reason)
-            if value.loaded ~= true then
-                report("[CompatSuite " .. VERSION .. "] WARNING: Java bridge was not loaded by ZombieBuddy")
+    -- ZombieBuddy 2.3.4 source exposes getActiveJavaMods(), not the newer
+    -- getJavaModStatus() name found in some API documentation.
+    if zb and type(zb.getActiveJavaMods) == "function" then
+        local ok, active = pcall(zb.getActiveJavaMods)
+        if ok and active then
+            local entry = active["TDDUP_CompatSuite"]
+            if entry then
+                zbStatus = "loaded=true,jar=" .. tostring(entry.jarPath)
+            else
+                zbStatus = "loaded=false"
+                report("[CompatSuite " .. VERSION .. "] WARNING: TDDUP Java bridge is not in ZombieBuddy active mods")
             end
         elseif ok then
-            zbStatus = "not-seen"
+            zbStatus = "active-list-unavailable"
         else
-            zbStatus = "error:" .. tostring(value)
+            zbStatus = "error:" .. tostring(active)
         end
     end
 
