@@ -48,6 +48,18 @@ jobs:
           grep -F 'return false' "$file"
           grep -F 'return nil' "$file"
           test "$(grep -c 'initVisual(member)' "$file")" -eq 1
+      - name: Package TDDUP Companion mod for manual testing
+        run: |
+          set -euo pipefail
+          cd TDDUP
+          zip -qr "$RUNNER_TEMP/TDDUP-Companion-B42.23-PR24.zip" TDDUPMarriageCompanion
+      - name: Upload testable TDDUP mod package
+        uses: actions/upload-artifact@v4
+        with:
+          name: TDDUP-Companion-B42.23-PR24
+          path: ${{ github.workspace }}/../_temp/TDDUP-Companion-B42.23-PR24.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Report B42.23 serialization API documentation
         shell: bash
         run: |
