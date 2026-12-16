@@ -56,7 +56,7 @@ jobs:
           grep -Fx 'modversion=0.16.22' "$info"
           grep -Fx 'versionMin=42.21' "$info"
           grep -Fx 'versionMax=42.23' "$info"
-          grep -Fx 'require=TDDUPMarriageCompanion,\\ZombieBuddy' "$info"
+          grep -Fx 'require=TDDUPMarriageCompanion,\ZombieBuddy' "$info"
           grep -Fx 'ZBVersionMin=2.3.4' "$info"
           grep -Fx 'ZBVersionMax=2.3.4' "$info"
 
