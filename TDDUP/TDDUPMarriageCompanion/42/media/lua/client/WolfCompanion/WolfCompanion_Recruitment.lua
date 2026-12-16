@@ -20,6 +20,7 @@ function WolfCompanion.getSaveDir()
 end
 
 function WolfCompanion.getMemberSavePath(id)
+    if id == nil or tostring(id) == "" then return nil end
     return WolfCompanion.getSaveDir() .. tostring(id)
 end
 
@@ -94,6 +95,23 @@ function WolfCompanion.saveMemberToDisk(character)
         return
     end
 
+    -- IsoPlayer:save(String) is a real B42 API, but it can throw (for example
+    -- when the save path is unavailable). Never publish new roster coordinates
+    -- unless the character payload was written successfully.
+    local savePath = WolfCompanion.getMemberSavePath(md.wolfCompanionId)
+    if not savePath then
+        WolfCompanion.log("ERROR - member save skipped; invalid companion id")
+        return false
+    end
+    local ok, err = pcall(function()
+        character:save(savePath)
+    end)
+    if not ok then
+        WolfCompanion.log("ERROR - member save failed for " .. tostring(md.wolfCompanionId)
+            .. " at " .. tostring(savePath) .. ": " .. tostring(err))
+        return false
+    end
+
     record.x = character:getX()
     record.y = character:getY()
     record.z = character:getZ()
@@ -104,8 +122,8 @@ function WolfCompanion.saveMemberToDisk(character)
         if desc.getSurname then record.surname = desc:getSurname() end
     end
 
-    character:save(WolfCompanion.getMemberSavePath(md.wolfCompanionId))
     WolfCompanion.log("saved member: " .. tostring(md.wolfCompanionId))
+    return true
 end
 
 function WolfCompanion.saveRoster()
@@ -161,17 +179,34 @@ function WolfCompanion.restoreMemberFromRecord(record)
         return nil
     end
 
-    member:load(WolfCompanion.getMemberSavePath(record.id))
+    -- Load the complete IsoPlayer payload before exposing the actor to any
+    -- companion/framework hooks. A failed load must not register a blank shell:
+    -- doing so would replace a valid roster entry with empty inventory/health/
+    -- traits/appearance on the next save.
+    local savePath = WolfCompanion.getMemberSavePath(record.id)
+    if not savePath then
+        WolfCompanion.log("ERROR - member restore aborted; invalid companion id")
+        pcall(function() member:removeFromWorld() end)
+        pcall(function() member:removeFromSquare() end)
+        return nil
+    end
+    local loaded, loadErr = pcall(function()
+        member:load(savePath)
+    end)
+    if not loaded then
+        WolfCompanion.log("ERROR - member load failed; restore aborted for "
+            .. tostring(record.id) .. " at " .. tostring(savePath) .. ": " .. tostring(loadErr))
+        pcall(function() member:removeFromWorld() end)
+        pcall(function() member:removeFromSquare() end)
+        return nil
+    end
 
-    -- Framework-ready build: the shell is constructed at the saved square above.
-    -- Do not correct/restage it with setX/setY/setZ after load.
-    member:setDir(IsoDirections.SE)
-
+    -- The saved payload owns appearance and character state. Do not call
+    -- initVisual() after load: it can overwrite the restored visual descriptor.
+    -- Keep the saved position; the constructor was seeded from the roster.
     local md = member:getModData()
     md.wolfCompanionId = record.id
     md.wolfCompanionOriginalPlayer = false
-
-    WolfCompanion.initVisual(member)
 
     if member.setBlockMovement then
         member:setBlockMovement(true)
@@ -365,8 +400,6 @@ function WolfCompanion.spawnRecruitDescriptor(descriptor, x, y, z, source)
         member:setBlockMovement(true)
     end
 
-    WolfCompanion.registerMember(member)
-
     local desc = member:getDescriptor()
     local forename = "Wolf"
     local surname = "Companion"
@@ -378,6 +411,31 @@ function WolfCompanion.spawnRecruitDescriptor(descriptor, x, y, z, source)
 
     local data = WolfCompanion.getRosterData()
 
+    -- Write the full IsoPlayer payload before registering the actor or committing
+    -- its roster record. On failure, remove the unpersisted shell so no companion
+    -- or family hooks can adopt a character that cannot survive a reload.
+    local savePath = WolfCompanion.getMemberSavePath(id)
+    if not savePath then
+        WolfCompanion.log("ERROR - new companion was not persisted; invalid generated id: " .. tostring(id))
+        pcall(function() member:removeFromWorld() end)
+        pcall(function() member:removeFromSquare() end)
+        return nil
+    end
+    local saved, saveErr = pcall(function()
+        member:save(savePath)
+    end)
+    if not saved then
+        WolfCompanion.log("ERROR - new companion creation rolled back; save failed for "
+            .. tostring(id) .. " at " .. tostring(savePath) .. ": " .. tostring(saveErr))
+        pcall(function() member:removeFromWorld() end)
+        pcall(function() member:removeFromSquare() end)
+        return nil
+    end
+
+    -- Register only after the full character payload has been persisted. This
+    -- prevents an unsaved shell from becoming visible to companion/family hooks.
+    WolfCompanion.registerMember(member)
+
     table.insert(data.members, {
         id = id,
         x = x,
@@ -386,8 +444,6 @@ function WolfCompanion.spawnRecruitDescriptor(descriptor, x, y, z, source)
         forename = forename,
         surname = surname
     })
-
-    member:save(WolfCompanion.getMemberSavePath(id))
     ModData.transmit(WolfCompanion.ROSTER_KEY)
 
     WolfCompanion.log("created and saved companion: " .. tostring(id))
