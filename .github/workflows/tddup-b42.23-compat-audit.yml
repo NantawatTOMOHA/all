@@ -72,4 +72,5 @@ jobs:
           name: tddup-b42.23-compat-audit
           path: |
             jdeps-report.txt
+            b42-moddata-classes.txt
           if-no-files-found: ignore
