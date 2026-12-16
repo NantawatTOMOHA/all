@@ -48,6 +48,18 @@ jobs:
           test -s ZombieBuddy/java/VERSION
           test -s ZombieBuddy/libs/ZombieBuddy.jar
 
+      - name: Validate mod metadata and declared dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          info="Till/TDDUP_CompatSuite/42/mod.info"
+          grep -Fx 'modversion=0.16.22' "$info"
+          grep -Fx 'versionMin=42.21' "$info"
+          grep -Fx 'versionMax=42.23' "$info"
+          grep -Fx 'require=TDDUPMarriageCompanion,\\ZombieBuddy' "$info"
+          grep -Fx 'ZBVersionMin=2.3.4' "$info"
+          grep -Fx 'ZBVersionMax=2.3.4' "$info"
+
       - name: Install Lua 5.1 syntax checker
         run: |
           sudo apt-get update
