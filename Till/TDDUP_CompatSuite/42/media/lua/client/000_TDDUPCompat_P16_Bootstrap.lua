@@ -1,22 +1,22 @@
--- B42.23-safe bootstrap for the optional compatibility suite.
--- Keep each integration isolated: one missing external API must not prevent
--- unrelated adapters from loading.
+-- B42.23 compatibility test bootstrap.
+-- Each integration is isolated so a missing optional provider cannot abort startup.
 local report = (TDDUP and TDDUP.Console and TDDUP.Console.originalPrint) or print
-local VERSION = "0.16.20"
+local VERSION = "0.16.21"
 report("[CompatSuite " .. VERSION .. "] BOOTSTRAP START")
 
 local function loadModule(name, required)
-    local ok, result = pcall(require, name)
+    local ok, err = pcall(require, name)
     if not ok then
-        report("[CompatSuite " .. VERSION .. "] MODULE FAILED: " .. name .. ": " .. tostring(result))
+        report("[CompatSuite " .. VERSION .. "] MODULE FAILED: " .. name
+            .. " required=" .. tostring(required == true) .. ": " .. tostring(err))
         return false
     end
-    report("[CompatSuite " .. VERSION .. "] MODULE READY: " .. name)
+    report("[CompatSuite " .. VERSION .. "] MODULE READY: " .. name
+        .. " required=" .. tostring(required == true))
     return true
 end
 
--- Core protection and the interaction menu are the only required entry points.
--- NPC protection is isolated so its provider-specific hooks cannot abort startup.
+-- Core protection and menu are required. Provider-specific modules remain isolated.
 loadModule("TDDUPCompat/05_NPCProtection", true)
 loadModule("TDDUPCompat/90_Menu", true)
 
@@ -29,6 +29,28 @@ loadModule("TDDUPCompat/89_LivingWorldContinuity", false)
 
 local function verify()
     local wheel = WolfCompanion and WolfCompanion.CommandWheel or nil
+    local zb = rawget(_G, "ZombieBuddy")
+    local zbVersion = "missing"
+    local zbStatus = "unavailable"
+    if zb and type(zb.getVersion) == "function" then
+        local ok, value = pcall(zb.getVersion)
+        if ok then zbVersion = tostring(value) else zbVersion = "error:" .. tostring(value) end
+    end
+    if zb and type(zb.getJavaModStatus) == "function" then
+        local ok, value = pcall(zb.getJavaModStatus, "TDDUP_CompatSuite")
+        if ok and type(value) == "table" then
+            zbStatus = "loaded=" .. tostring(value.loaded)
+                .. ",reason=" .. tostring(value.reason)
+            if value.loaded ~= true then
+                report("[CompatSuite " .. VERSION .. "] WARNING: Java bridge was not loaded by ZombieBuddy")
+            end
+        elseif ok then
+            zbStatus = "not-seen"
+        else
+            zbStatus = "error:" .. tostring(value)
+        end
+    end
+
     report("[CompatSuite " .. VERSION .. "] VERIFY"
         .. " core=" .. tostring(TDDUPCompat ~= nil)
         .. " protection=" .. tostring(TDDUPCompat and TDDUPCompat.NPCProtection ~= nil)
@@ -41,6 +63,9 @@ local function verify()
             and type(TDDUPContactInclude) == "function"
             and type(TDDUPContactCommit) == "function"
             and type(TDDUPContactClear) == "function"))
+    report("[CompatSuite " .. VERSION .. "] ZOMBIEBUDDY version=" .. zbVersion
+        .. " javaStatus=" .. zbStatus)
+
     local e = WolfBond and WolfBond.DialogueExtension
     report("[CompatSuite " .. VERSION .. "] PROVIDERS"
         .. " livingWorld=" .. tostring(e and e.livingWorldInstalled == true)
