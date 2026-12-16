@@ -1,4 +1,4 @@
-name: TDDUP B42.23 Compatibility Audit
+name: TDDUP B42.23 + ZombieBuddy Compatibility Audit
 
 on:
   push:
@@ -7,6 +7,9 @@ on:
   pull_request:
     paths:
       - 'Till/TDDUP_CompatSuite/42/**'
+      - 'ZombieBuddy/42/**'
+      - 'ZombieBuddy/java/VERSION'
+      - 'ZombieBuddy/libs/ZombieBuddy.jar'
       - 'pz42.23/projectzomboid.jar'
       - '.github/workflows/tddup-b42.23-compat-audit.yml'
   workflow_dispatch:
@@ -18,11 +21,14 @@ jobs:
   lua-and-java-api-audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout B42.23 reference and compatibility suite
+      - name: Checkout exact B42.23 and ZombieBuddy references
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
             pz42.23/projectzomboid.jar
+            ZombieBuddy/42/mod.info
+            ZombieBuddy/java/VERSION
+            ZombieBuddy/libs/ZombieBuddy.jar
             Till/TDDUP_CompatSuite/42
           sparse-checkout-cone-mode: true
 
@@ -44,43 +50,64 @@ jobs:
           test "$count" -gt 0
           echo "Validated $count Lua files."
 
-      - name: Inspect exact B42.23 runtime and Java bridge
+      - name: Audit exact B42.23 and repository ZombieBuddy APIs
         shell: bash
         run: |
           set -euo pipefail
           gamejar="pz42.23/projectzomboid.jar"
+          zbjar="ZombieBuddy/libs/ZombieBuddy.jar"
           modjar="Till/TDDUP_CompatSuite/42/media/java/client/TDDUPProtectedContact.jar"
+          zbversion="$(tr -d '\r\n' < ZombieBuddy/java/VERSION)"
           test -s "$gamejar"
+          test -s "$zbjar"
           test -s "$modjar"
+          test "$zbversion" = "2.3.4"
+          echo "Repository ZombieBuddy version: $zbversion"
           echo "B42.23 reference SHA256:"
           sha256sum "$gamejar"
-          echo "Mod bridge SHA256:"
+          echo "ZombieBuddy JAR SHA256:"
+          sha256sum "$zbjar"
+          echo "TDDUP bridge SHA256:"
           sha256sum "$modjar"
-          echo "Java class version (major 65 = Java 21):"
+
+          echo "ZombieBuddy runtime API exposed to Lua:"
+          javap -classpath "$zbjar" -public me.zed_0xff.zombie_buddy.ZombieBuddy | tee zombiebuddy-api.txt
+          grep -q 'getVersion' zombiebuddy-api.txt
+          grep -q 'getJavaModStatus' zombiebuddy-api.txt
+          javap -classpath "$zbjar" -public me.zed_0xff.zombie_buddy.Exposer | tee zombiebuddy-exposer-api.txt
+          grep -q 'exposeClass' zombiebuddy-exposer-api.txt
+
+          echo "TDDUP bridge class version (major 65 = Java 21):"
           javap -verbose -classpath "$modjar" tddup.protectedcontact.Main | grep -E 'major version|minor version'
-          echo "B42.23 Lua/character/mod-data class names:"
-          jar tf "$gamejar" | grep -Ei '(LuaManager|GlobalModData|ModData|ModStorage|IsoGameCharacter|IsoZombie|IsoCell).*\.class$' | head -n 160 | tee b42-runtime-classes.txt || true
-          for cls in zombie.Lua.LuaManager zombie.characters.IsoGameCharacter zombie.characters.IsoZombie zombie.iso.IsoCell zombie.world.moddata.GlobalModData zombie.world.moddata.ModData; do
-            if jar tf "$gamejar" | grep -Fqx "$(echo "$cls" | tr . /).class"; then
-              echo "===== B42.23 API: $cls ====="
-              javap -classpath "$gamejar" -public "$cls" || true
-            fi
-          done
-          echo "Java bridge dependency resolution against B42.23:"
-          jdeps --multi-release base --ignore-missing-deps -verbose:class -filter:none -cp "$gamejar" "$modjar" | tee jdeps-report.txt
-          if grep -E 'tddup\.protectedcontact\.[^ ]+ -> zombie\.[^ ]+ not found' jdeps-report.txt; then
-            echo "Unresolved Project Zomboid runtime dependency detected."
+
+          echo "B42.23 ModData API:"
+          javap -classpath "$gamejar" -public zombie.world.moddata.ModData | tee b42-moddata-api.txt
+          grep -q 'getOrCreate(java.lang.String)' b42-moddata-api.txt
+
+          echo "Bridge dependency resolution against BOTH runtime JARs:"
+          jdeps --multi-release base --ignore-missing-deps -verbose:class -filter:none -cp "$gamejar:$zbjar" "$modjar" | tee jdeps-report.txt
+
+          if grep -E 'tddup\.protectedcontact\.[^ ]+ -> (zombie|me\.zed_0xff\.zombie_buddy)\.[^ ]+ not found' jdeps-report.txt; then
+            echo "Unresolved Project Zomboid or ZombieBuddy runtime dependency detected."
             exit 1
           fi
-          echo "External ZombieBuddy/ASM symbols expected from the installed ZombieBuddy runtime:"
-          grep -E -- '-> (me\.zed_0xff\.zombie_buddy|org\.objectweb\.asm)\.' jdeps-report.txt || true
 
-      - name: Upload audit reports
+          echo "ASM package presence in runtime JARs:"
+          for jarfile in "$gamejar" "$zbjar" "$modjar"; do
+            echo "-- $jarfile"
+            jar tf "$jarfile" | grep -E '^(org/objectweb/asm|net/bytebuddy/jar/asm)/' | head -n 20 || true
+          done
+          echo "Unresolved third-party symbols (review report; not assumed to be provided by PZ):"
+          grep -E ' -> (org\.objectweb\.asm|net\.bytebuddy)\.' jdeps-report.txt || true
+
+      - name: Upload compatibility audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tddup-b42.23-compat-audit
+          name: tddup-b42.23-zombiebuddy-compat-audit
           path: |
             jdeps-report.txt
-            b42-runtime-classes.txt
+            zombiebuddy-api.txt
+            zombiebuddy-exposer-api.txt
+            b42-moddata-api.txt
           if-no-files-found: ignore
