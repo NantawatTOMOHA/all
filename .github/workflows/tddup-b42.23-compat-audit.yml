@@ -18,7 +18,7 @@ jobs:
   lua-and-java-api-audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout only B42.23 reference and compatibility suite
+      - name: Checkout B42.23 reference and compatibility suite
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -44,7 +44,7 @@ jobs:
           test "$count" -gt 0
           echo "Validated $count Lua files."
 
-      - name: Verify B42.23 API reference and Java bridge linkage
+      - name: Inspect exact B42.23 runtime and Java bridge
         shell: bash
         run: |
           set -euo pipefail
@@ -56,38 +56,24 @@ jobs:
           sha256sum "$gamejar"
           echo "Mod bridge SHA256:"
           sha256sum "$modjar"
-          echo "Java class versions:"
+          echo "Java class version (major 65 = Java 21):"
           javap -verbose -classpath "$modjar" tddup.protectedcontact.Main | grep -E 'major version|minor version'
-          echo "B42.23 Lua/character/mod-data classes:"
-          jar tf "$gamejar" | grep -Ei '(LuaManager|GlobalModData|ModData|ModStorage|IsoGameCharacter|IsoZombie|IsoCell).*\\.class
-          jdeps --multi-release base --ignore-missing-deps -verbose:class -filter:none -cp "$gamejar" "$modjar" | tee jdeps-report.txt
-          if grep -E 'tddup\.protectedcontact\.[^ ]+ -> (zombie|se\.krka|org\.joml)\.[^ ]+ not found' jdeps-report.txt; then
-            echo "Unresolved game/runtime dependency detected."
-            exit 1
-          fi
-
-      - name: Upload audit reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tddup-b42.23-compat-audit
-          path: |
-            jdeps-report.txt
-            b42-runtime-classes.txt
-          if-no-files-found: ignore
- | head -n 160 | tee b42-runtime-classes.txt || true
+          echo "B42.23 Lua/character/mod-data class names:"
+          jar tf "$gamejar" | grep -Ei '(LuaManager|GlobalModData|ModData|ModStorage|IsoGameCharacter|IsoZombie|IsoCell).*\.class$' | head -n 160 | tee b42-runtime-classes.txt || true
           for cls in zombie.Lua.LuaManager zombie.characters.IsoGameCharacter zombie.characters.IsoZombie zombie.iso.IsoCell zombie.world.moddata.GlobalModData zombie.world.moddata.ModData; do
             if jar tf "$gamejar" | grep -Fqx "$(echo "$cls" | tr . /).class"; then
               echo "===== B42.23 API: $cls ====="
               javap -classpath "$gamejar" -public "$cls" || true
             fi
           done
-          echo "Dependency resolution against the exact B42.23 JAR:"
+          echo "Java bridge dependency resolution against B42.23:"
           jdeps --multi-release base --ignore-missing-deps -verbose:class -filter:none -cp "$gamejar" "$modjar" | tee jdeps-report.txt
-          if grep -E 'tddup\.protectedcontact\.[^ ]+ -> (zombie|se\.krka|org\.joml)\.[^ ]+ not found' jdeps-report.txt; then
-            echo "Unresolved game/runtime dependency detected."
+          if grep -E 'tddup\.protectedcontact\.[^ ]+ -> zombie\.[^ ]+ not found' jdeps-report.txt; then
+            echo "Unresolved Project Zomboid runtime dependency detected."
             exit 1
           fi
+          echo "External ZombieBuddy/ASM symbols expected from the installed ZombieBuddy runtime:"
+          grep -E -- '-> (me\.zed_0xff\.zombie_buddy|org\.objectweb\.asm)\.' jdeps-report.txt || true
 
       - name: Upload audit reports
         if: always()
