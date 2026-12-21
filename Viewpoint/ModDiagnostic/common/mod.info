@@ -1,0 +1,6 @@
+name=Viewpoint Mod Diagnostic
+id=ViewpointModDiagnostic
+description=Read-only runtime diagnostics for Project Zomboid Build 42 mod conflicts. Does not replace Viewpoint or alter NPC/A-Life systems.
+modversion=1.0.0
+versionMin=42.22
+versionMax=42.23
