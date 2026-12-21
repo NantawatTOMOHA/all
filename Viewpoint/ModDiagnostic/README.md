@@ -1,36 +1,34 @@
-# Viewpoint Mod Diagnostic 1.0
+# Viewpoint Mod Diagnostic 1.1
 
-A separate, read-only Project Zomboid Build 42 companion mod. It does **not** replace or patch Viewpoint, does not alter zombie/NPC behavior, and does not disable A-Life.
+A separate, read-only Project Zomboid Build 42 companion mod. It does **not** replace or patch Viewpoint, and does not alter zombie, NPC, animation, or A-Life behavior.
 
-## What 1.0 currently reports
+## What 1.1 does
 
-- Activated mod IDs from the game's active-mod registry.
-- Current Lua global function owners where Lua debug metadata exposes a source path.
-- Game build and runtime mode.
-- A plain-text report written as `ViewpointModDiagnostic.txt` in the game's Zomboid output directory.
+- Writes a startup report containing the game build, activated mod IDs, and Lua global function source ownership where exposed by Lua debug metadata.
+- Periodically (every 900 ticks) attempts to read `console.txt` while the game is running.
+- If it finds a Viewpoint-related stack marker (`BakedPoses`, `CharacterRate`, `ModelCapture`, or `viewpoint.models`) alongside an exception/error marker, it writes `ViewpointCrashReport.txt` with nearby log context.
+- Extracts Workshop IDs only when a Workshop path is explicitly present in the captured stack/context.
+- Lists active mod IDs separately and clearly labels them as **not proven culprits**.
 
-## Important limits (not silently represented as features)
+## Critical limitations
 
-This release is a Lua-side diagnostic companion, **not** an instrumented Viewpoint Java build. It cannot reliably enumerate every asset load/override, identify the exact Workshop owner of every model, inspect private Java fields, or read `BakedPoses.skins` and `modelData.size()` from inside `Viewpoint.jar`.
+This is a **best-effort Lua log monitor**, not a Java exception handler. A fatal JVM/process crash can terminate the game before the next polling interval or before the report is flushed. The game may also prevent Lua from reading the live console log; if so, the startup audit still works, but no crash capture is guaranteed.
 
-The requested Java-side checks (skin/modelData bounds, duplicate model override provenance, NPC/animation/cache internals) require matching Viewpoint Java source or a buildable instrumentation interface. The repository contains the 36,787,842-byte Viewpoint.jar, but a binary jar alone is not sufficient evidence that private internals can safely be patched. 1.0 therefore reports this limitation rather than pretending those checks passed.
+A Java stack such as `BakedPoses.skinned -> CharacterRate -> ModelCapture` does not inherently contain the Workshop owner of the model/asset. In that case this tool reports the stack and active mod list but must say **UNCONFIRMED** rather than accusing a random active mod.
+
+This Lua companion cannot inspect private Java fields (`BakedPoses.skins`, `modelData.size()`), instrument Viewpoint's Java call path, or enumerate every model/asset override. Exact asset attribution requires Java-side instrumentation and an asset-to-mod provenance scan. Those are not included or claimed as complete in 1.1.
 
 ## Install
 
-1. Copy the `ModDiagnostic` folder into `%UserProfile%\\Zomboid\\mods\\`.
+1. Copy `ModDiagnostic` into `%UserProfile%\\Zomboid\\mods\\`.
 2. Enable **Viewpoint Mod Diagnostic** in the Mods menu.
-3. Start a test save. The report is generated on `OnGameStart`.
-4. Find `ViewpointModDiagnostic.txt` in the Zomboid user folder.
+3. Keep Viewpoint, ZombieBuddy, and A-Life enabled normally.
+4. Start the game. The startup report is `ViewpointModDiagnostic.txt`; detected exceptions are written to `ViewpointCrashReport.txt` in the Zomboid user output directory.
 
-Keep Viewpoint and ZombieBuddy enabled as usual. This companion does not require either mod and does not change their files.
+## Validation
 
-## Files
-
-- `common/mod.info`
-- `42/media/lua/client/ViewpointModDiagnostic.lua`
-
-## Validation status
-
-- Source reviewed for guarded calls and read-only behavior.
-- Not run inside Project Zomboid 42.23.0.
-- No Java instrumentation or BakedPoses bounds validation is included in this 1.0 Lua release.
+- Source is guarded with `pcall` around optional APIs and file operations.
+- Read-only: no gameplay systems are changed.
+- Not yet runtime-tested inside Project Zomboid B42.23.0.
+- Console-reader behavior and crash-capture timing must be verified in-game.
+- No Java instrumentation or guaranteed Workshop attribution is included.
