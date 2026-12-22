@@ -47,6 +47,28 @@ class ViewpointRootCauseAgentTest {
         assertTrue(json.contains("workshopId=123"),json);
     }
 
+    @Test void characterRateEntryCapturesEntityIdAndModelDataSize() throws Exception {
+        Path report=Files.createTempFile("viewpoint-root-cause-",".jsonl");
+        RuntimeHooks.init(report);
+        ClassWriter cw=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V17,Opcodes.ACC_PUBLIC,"fixture/CharacterRate",null,"java/lang/Object",null);
+        MethodVisitor mv=cw.visitMethod(Opcodes.ACC_PUBLIC|Opcodes.ACC_STATIC,"skins",
+            "(Ljava/lang/Object;Ljava/lang/Object;)V",null,null);
+        mv.visitCode(); mv.visitInsn(Opcodes.RETURN); mv.visitMaxs(0,0); mv.visitEnd(); cw.visitEnd();
+        byte[] transformed=new ViewpointRootCauseAgent.Transformer().transform(
+            null,getClass().getClassLoader(),"viewpoint/models/CharacterRate",null,null,cw.toByteArray());
+        assertNotNull(transformed);
+        Class<?> target=new ByteLoader().define("fixture.CharacterRate",transformed);
+        target.getMethod("skins",Object.class,Object.class).invoke(null,new FakeCharacter(),new FakeModelData());
+        String json=Files.readString(report);
+        assertTrue(json.contains("method_context"),json);
+        assertTrue(json.contains("entityId=77"),json);
+        assertTrue(json.contains("modelDataSize=9"),json);
+    }
+
+    public static final class FakeCharacter { public int getOnlineID(){ return 77; } }
+    public static final class FakeModelData { public int size(){ return 9; } }
+
     private static void assertTransformedStore(String descriptor,int opcode,int kind) throws Exception {
         Path report=Files.createTempFile("viewpoint-root-cause-",".jsonl");
         RuntimeHooks.init(report);
@@ -107,6 +129,6 @@ class ViewpointRootCauseAgentTest {
 
     private static final class ByteLoader extends ClassLoader {
         ByteLoader(){super(ViewpointRootCauseAgentTest.class.getClassLoader());}
-        Class<?> define(byte[] bytes){return defineClass("fixture.BakedPoses",bytes,0,bytes.length);}
+        Class<?> define(byte[] bytes){return define("fixture.BakedPoses",bytes);}\n        Class<?> define(String name,byte[] bytes){return defineClass(name,bytes,0,bytes.length);}
     }
 }
