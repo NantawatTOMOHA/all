@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14'
-      - name: Final B42.23 diagnostic agent build, bytecode regression suite, and packaging
+      - name: Final RootCauseDiagnostic2.0 build, array-store and provenance regression suite, and packaging
         working-directory: Viewpoint/RootCauseDiagnostic2.0/Agent
         run: gradle --no-daemon clean test jar
       - name: Verify agent manifest and bundled helper
