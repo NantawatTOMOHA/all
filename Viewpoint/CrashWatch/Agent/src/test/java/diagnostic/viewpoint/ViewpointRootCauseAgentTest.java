@@ -7,27 +7,27 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.*;
 
-class ViewpointRootCauseAgentTest {\n    private static final int K_INT=1,K_BYTE=2,K_CHAR=3,K_SHORT=4,K_LONG=5,K_FLOAT=6,K_DOUBLE=7,K_REF=8;
+class ViewpointRootCauseAgentTest {
+    private static final int INT=1, BYTE=2, CHAR=3, SHORT=4, LONG=5, FLOAT=6, DOUBLE=7, REF=8;
+
     @Test void transformedIntStoreLogsBoundsAndRethrows() throws Exception {
-        assertTransformedStore("([III)V", Opcodes.IASTORE, Opcodes.I);
+        assertTransformedStore("([III)V", Opcodes.IASTORE, INT);
     }
 
     @Test void everyPrimitiveAndReferenceStoreOpcodeIsTransformed() throws Exception {
-        assertTransformedStore("([BII)V", Opcodes.BASTORE, K_BYTE);
-        assertTransformedStore("([CII)V", Opcodes.CASTORE, K_CHAR);
-        assertTransformedStore("([SII)V", Opcodes.SASTORE, K_SHORT);
-        assertTransformedStore("([JIJ)V", Opcodes.LASTORE, Opcodes.L);
-        assertTransformedStore("([FIF)V", K_FLOATASTORE, K_FLOAT);
-        assertTransformedStore("([DID)V", K_DOUBLEASTORE, K_DOUBLE);
-        assertTransformedStore("([Ljava/lang/Object;ILjava/lang/Object;)V", K_REFASTORE, K_REF);
+        assertTransformedStore("([BII)V", Opcodes.BASTORE, BYTE);
+        assertTransformedStore("([CII)V", Opcodes.CASTORE, CHAR);
+        assertTransformedStore("([SII)V", Opcodes.SASTORE, SHORT);
+        assertTransformedStore("([JIJ)V", Opcodes.LASTORE, LONG);
+        assertTransformedStore("([FIF)V", Opcodes.FASTORE, FLOAT);
+        assertTransformedStore("([DID)V", Opcodes.DASTORE, DOUBLE);
+        assertTransformedStore("([Ljava/lang/Object;ILjava/lang/Object;)V", Opcodes.AASTORE, REF);
     }
 
     @Test void referenceStoreArrayTypeFailureIsLoggedAndRethrown() throws Exception {
         Path report=Files.createTempFile("viewpoint-root-cause-",".jsonl");
         RuntimeHooks.init(report);
-        ArrayStoreException ex=assertThrows(ArrayStoreException.class,
-            () -> RuntimeHooks.storeRef(new Integer[1],0,"not-an-integer"));
-        assertNotNull(ex);
+        assertThrows(ArrayStoreException.class, () -> RuntimeHooks.storeRef(new Integer[1],0,"bad"));
         String json=Files.readString(report);
         assertTrue(json.contains("array_store_failure"),json);
         assertTrue(json.contains("ArrayStoreException"),json);
@@ -41,26 +41,21 @@ class ViewpointRootCauseAgentTest {\n    private static final int K_INT=1,K_BYTE
             null,ViewpointRootCauseAgentTest.class.getClassLoader(),"fixture/BakedPoses",null,null,original);
         assertNotNull(transformed,"opcode "+opcode+" must be instrumented");
         Class<?> target=new ByteLoader().define(transformed);
-        Class<?> arrayType= switch(kind) {
-            case Opcodes.I -> int[].class;
-            case K_BYTE -> byte[].class;
-            case K_CHAR -> char[].class;
-            case K_SHORT -> short[].class;
-            case K_LONG -> long[].class;
-            case K_FLOAT -> float[].class;
-            case K_DOUBLE -> double[].class;
-            case K_REF -> Object[].class;
+        Class<?> arrayType=switch(kind) {
+            case INT -> int[].class; case BYTE -> byte[].class; case CHAR -> char[].class;
+            case SHORT -> short[].class; case LONG -> long[].class; case FLOAT -> float[].class;
+            case DOUBLE -> double[].class; case REF -> Object[].class;
             default -> throw new IllegalArgumentException("kind "+kind);
         };
         Object array=java.lang.reflect.Array.newInstance(arrayType.getComponentType(),1);
         Object value=switch(kind) {
-            case K_LONG -> 7L;
-            case K_FLOAT -> 7f;
-            case K_DOUBLE -> 7d;
-            case K_REF -> "x";
-            default -> 7;
+            case LONG -> 7L; case FLOAT -> 7f; case DOUBLE -> 7d; case REF -> "x"; default -> 7;
         };
-        Class<?> valueType=switch(kind){ case K_LONG -> long.class; case K_FLOAT -> float.class; case K_DOUBLE -> double.class; case K_REF -> Object.class; default -> int.class; };\n        java.lang.reflect.Method method=target.getMethod("skinned",arrayType,int.class,valueType);
+        Class<?> valueType=switch(kind) {
+            case LONG -> long.class; case FLOAT -> float.class; case DOUBLE -> double.class;
+            case REF -> Object.class; default -> int.class;
+        };
+        java.lang.reflect.Method method=target.getMethod("skinned",arrayType,int.class,valueType);
         assertThrows(ArrayIndexOutOfBoundsException.class,()->{
             try { method.invoke(null,array,1,value); }
             catch(InvocationTargetException e) {
@@ -77,16 +72,16 @@ class ViewpointRootCauseAgentTest {\n    private static final int K_INT=1,K_BYTE
 
     private static byte[] fixture(String desc,int opcode,int kind) {
         ClassWriter cw=new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        cw.visit(Opcodes.V17,K_REFCC_PUBLIC,"fixture/BakedPoses",null,"java/lang/Object",null);
-        MethodVisitor mv=cw.visitMethod(K_REFCC_PUBLIC|K_REFCC_STATIC,"skinned",desc,null,null);
+        cw.visit(Opcodes.V17,Opcodes.ACC_PUBLIC,"fixture/BakedPoses",null,"java/lang/Object",null);
+        MethodVisitor mv=cw.visitMethod(Opcodes.ACC_PUBLIC|Opcodes.ACC_STATIC,"skinned",desc,null,null);
         mv.visitCode();
-        mv.visitVarInsn(K_REFLOAD,0);
+        mv.visitVarInsn(Opcodes.ALOAD,0);
         mv.visitVarInsn(Opcodes.ILOAD,1);
         switch(kind) {
-            case K_LONG -> mv.visitVarInsn(Opcodes.LLOAD,2);
-            case K_FLOAT -> mv.visitVarInsn(K_FLOATLOAD,2);
-            case K_DOUBLE -> mv.visitVarInsn(K_DOUBLELOAD,2);
-            case K_REF -> mv.visitVarInsn(K_REFLOAD,2);
+            case LONG -> mv.visitVarInsn(Opcodes.LLOAD,2);
+            case FLOAT -> mv.visitVarInsn(Opcodes.FLOAD,2);
+            case DOUBLE -> mv.visitVarInsn(Opcodes.DLOAD,2);
+            case REF -> mv.visitVarInsn(Opcodes.ALOAD,2);
             default -> mv.visitVarInsn(Opcodes.ILOAD,2);
         }
         mv.visitInsn(opcode);
