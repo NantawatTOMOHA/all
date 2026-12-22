@@ -56,7 +56,10 @@ public final class RuntimeHooks {
         StringBuilder out = new StringBuilder(type.getName())
             .append('@').append(Integer.toHexString(System.identityHashCode(value)));
         String typeName = type.getName().toLowerCase();
-        if (typeName.startsWith("zombie.characters.")) out.append(";characterClass=").append(type.getName());\n        if (typeName.contains("modelscript")) out.append(";modelScriptClass=").append(type.getName());\n        if (typeName.contains("skinningdata")) out.append(";skinningDataClass=").append(type.getName());\n        if (type.isArray()) {
+        if (typeName.startsWith("zombie.characters.")) out.append(";characterClass=").append(type.getName());
+        if (typeName.contains("modelscript")) out.append(";modelScriptClass=").append(type.getName());
+        if (typeName.contains("skinningdata")) out.append(";skinningDataClass=").append(type.getName());
+        if (type.isArray()) {
             out.append(";arrayLength=").append(java.lang.reflect.Array.getLength(value));
         } else if (value instanceof java.util.Collection<?> collection) {
             out.append(typeName.contains("modeldata") ? ";modelDataSize=" : ";collectionSize=")
