@@ -21,17 +21,19 @@ The test suite includes a synthetic BakedPoses bytecode transformation test that
 
 The build bundles ASM 9.8 into the agent JAR.
 
-## Launch
+## Launch on Windows
 
-Add this JVM argument to Project Zomboid's Java launch options (not to a Lua mod option):
+1. Build or download ViewpointRootCauseAgent-2.0.0.jar from the CI artifact.
+2. Exit Project Zomboid completely.
+3. Launch the game executable through PowerShell so the new JVM inherits the agent option:
 
-    -javaagent:"C:\\path\\ViewpointRootCauseAgent-2.0.0.jar"
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-ViewpointDiagnostic.ps1 -GameExe "D:\steam\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -AgentJar "C:\path\ViewpointRootCauseAgent-2.0.0.jar"
 
-Optional custom output path:
+Replace the two paths with the actual game executable and downloaded agent JAR locations. The script sets JAVA_TOOL_OPTIONS only for the launched process tree, clears the previous report, waits for the launcher, then restores the current PowerShell environment. If you normally launch through a different executable, pass that executable as -GameExe.
 
-    -javaagent:"C:\\path\\ViewpointRootCauseAgent-2.0.0.jar=C:\\Users\\USER\\Zomboid\\ViewpointRootCauseRuntime.jsonl"
+Default report: %USERPROFILE%\Zomboid\ViewpointRootCauseRuntime.jsonl.
 
-Keep the agent enabled only for a diagnostic reproduction. Remove the argument after capture. Do not replace or edit Viewpoint.jar.
+The run is instrumented only if the report contains class_instrumented. If it instead contains instrumentation_error, do not treat the capture as instrumented. Keep the agent enabled for one diagnostic reproduction only. Do not replace or edit Viewpoint.jar.
 
 ## Interpretation and limitations
 
