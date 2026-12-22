@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14'
-      - name: Final RootCauseDiagnostic2.0 validation after Gradle syntax correction
+      - name: Final RootCauseDiagnostic2.0 tests after correcting provenance expectations
         working-directory: Viewpoint/RootCauseDiagnostic2.0/Agent
         run: gradle --no-daemon clean test jar
       - name: Verify agent manifest and bundled helper
