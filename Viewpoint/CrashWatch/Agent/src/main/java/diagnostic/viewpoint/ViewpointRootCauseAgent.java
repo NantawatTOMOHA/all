@@ -4,10 +4,24 @@ import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.jar.JarFile;
 import org.objectweb.asm.*;
 
 public final class ViewpointRootCauseAgent {
+    // Keep the JarFile open for the lifetime of the JVM as required by the
+    // Instrumentation bootstrap search API.
+    private static JarFile agentJar;
+
     public static void premain(String args, Instrumentation instrumentation) {
+        try {
+            Path agentPath = Paths.get(ViewpointRootCauseAgent.class
+                .getProtectionDomain().getCodeSource().getLocation().toURI());
+            agentJar = new JarFile(agentPath.toFile());
+            instrumentation.appendToBootstrapClassLoaderSearch(agentJar);
+        } catch (Throwable failure) {
+            System.err.println("[ViewpointRootCause] Bootstrap helper visibility setup failed: " + failure);
+        }
+
         String configured = args == null ? "" : args.trim();
         Path output = configured.isEmpty()
             ? Paths.get(System.getProperty("user.home"), "Zomboid", "ViewpointRootCauseRuntime.jsonl")
