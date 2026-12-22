@@ -32,6 +32,10 @@ public final class ViewpointRootCauseAgent {
                 java.security.ProtectionDomain domain,byte[] bytes) {
             if(!isTargetClass(className)) return null;
             try {
+                String source = domain == null || domain.getCodeSource() == null ? "unknown" :
+                    String.valueOf(domain.getCodeSource().getLocation());
+                RuntimeHooks.log("class_source","class="+className+"; source="+source+
+                    "; loader="+String.valueOf(loader));
                 ClassReader reader=new ClassReader(bytes);
                 ClassWriter writer=new ClassWriter(reader,ClassWriter.COMPUTE_MAXS);
                 final boolean[] changed={false};
