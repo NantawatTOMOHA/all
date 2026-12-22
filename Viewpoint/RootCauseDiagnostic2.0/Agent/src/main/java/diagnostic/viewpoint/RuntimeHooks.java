@@ -99,7 +99,7 @@ public final class RuntimeHooks {
                             out.append(";skinsCapacity=").append(java.lang.reflect.Array.getLength(fieldValue));
                     } else if (fieldValue instanceof Boolean || fieldValue instanceof Number ||
                                fieldValue instanceof Enum<?> || fieldValue instanceof String) {
-                        out.append(";cacheState=").append(fieldName).append(':').append(fieldValue);
+                        out.append(";cacheState=").append(field.getName()).append(':').append(fieldValue);
                     }
                 } catch (Throwable ignored) { }
             }
