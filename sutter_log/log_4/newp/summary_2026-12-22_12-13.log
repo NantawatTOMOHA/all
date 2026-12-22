@@ -1,0 +1,3654 @@
+# Rukx Stutter Watch session 2026-12-22_12-13 | stutter = logic frame > 40 ms
+
+=== 12:15:33 | last 10s | frames 375 | avg logic 15.7ms | worst 2998.1ms | stutters 3 | lua 0% of logic | gc 35 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:15:43 | last 10s | frames 1044 | avg logic 2.4ms | worst 76.4ms | stutters 1 | lua 0% of logic | gc 190 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:15:53 | last 10s | frames 2269 | avg logic 0.7ms | worst 20.9ms | stutters 0 | lua 0% of logic | gc 16 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:16:03 | last 10s | frames 2056 | avg logic 0.7ms | worst 258.9ms | stutters 1 | lua 0% of logic | gc 3 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:16:13 | last 10s | frames 2628 | avg logic 0.5ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:16:23 | last 10s | frames 2544 | avg logic 0.5ms | worst 6.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:16:33 | last 10s | frames 2624 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:16:43 | last 10s | frames 2513 | avg logic 0.5ms | worst 5.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:16:53 | last 10s | frames 2534 | avg logic 0.5ms | worst 7.5ms | stutters 0 | lua 0% of logic | gc 4 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:17:03 | last 10s | frames 2648 | avg logic 0.5ms | worst 5.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:17:13 | last 10s | frames 2655 | avg logic 0.4ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 4 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:17:23 | last 10s | frames 2650 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:17:33 | last 10s | frames 2606 | avg logic 0.5ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 2 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:17:43 | last 10s | frames 2632 | avg logic 0.5ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:17:53 | last 10s | frames 2714 | avg logic 0.4ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:18:03 | last 10s | frames 2831 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:18:13 | last 10s | frames 2831 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:18:23 | last 10s | frames 2820 | avg logic 0.4ms | worst 3.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:18:33 | last 10s | frames 2793 | avg logic 0.4ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:18:43 | last 10s | frames 2645 | avg logic 0.5ms | worst 5.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:18:53 | last 10s | frames 2767 | avg logic 0.4ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:19:03 | last 10s | frames 2776 | avg logic 0.4ms | worst 18.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:19:13 | last 10s | frames 713 | avg logic 0.7ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:19:23 | last 10s | frames 376 | avg logic 1.1ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:19:33 | last 10s | frames 373 | avg logic 1.1ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:19:43 | last 10s | frames 845 | avg logic 0.7ms | worst 5.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:19:53 | last 10s | frames 2899 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:20:03 | last 10s | frames 2873 | avg logic 0.4ms | worst 3.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:20:13 | last 10s | frames 2895 | avg logic 0.4ms | worst 5.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:20:23 | last 10s | frames 2423 | avg logic 0.5ms | worst 20.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:22:13 | last 110s | frames 23 | avg logic 4775.6ms | worst 109828.8ms | stutters 1 | lua 0% of logic | gc 503 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:22:23 | last 10s | frames 2950 | avg logic 0.5ms | worst 83.9ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:22:33 | last 10s | frames 3076 | avg logic 0.5ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:22:43 | last 10s | frames 2969 | avg logic 0.5ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:22:53 | last 10s | frames 3051 | avg logic 0.5ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:23:03 | last 10s | frames 2924 | avg logic 0.5ms | worst 5.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:23:13 | last 10s | frames 2910 | avg logic 0.5ms | worst 5.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:23:23 | last 10s | frames 3141 | avg logic 0.4ms | worst 6.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:23:33 | last 10s | frames 3135 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:23:43 | last 10s | frames 3100 | avg logic 0.4ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:23:53 | last 10s | frames 3131 | avg logic 0.4ms | worst 7.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:24:03 | last 10s | frames 3135 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:24:13 | last 10s | frames 3131 | avg logic 0.4ms | worst 5.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:24:23 | last 10s | frames 3115 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:24:33 | last 10s | frames 2886 | avg logic 0.5ms | worst 7.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:24:43 | last 10s | frames 2949 | avg logic 0.5ms | worst 6.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:24:53 | last 10s | frames 3122 | avg logic 0.4ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:25:03 | last 10s | frames 3166 | avg logic 0.4ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:25:13 | last 10s | frames 3145 | avg logic 0.4ms | worst 5.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:25:23 | last 10s | frames 3176 | avg logic 0.4ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:25:33 | last 10s | frames 3196 | avg logic 0.4ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:25:43 | last 10s | frames 3129 | avg logic 0.4ms | worst 5.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:25:53 | last 10s | frames 3159 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:26:03 | last 10s | frames 3179 | avg logic 0.4ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:26:13 | last 10s | frames 3190 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:26:23 | last 10s | frames 3164 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:26:33 | last 10s | frames 3157 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:26:43 | last 10s | frames 3127 | avg logic 0.4ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:26:53 | last 10s | frames 2981 | avg logic 0.5ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:27:03 | last 10s | frames 3120 | avg logic 0.4ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:27:13 | last 10s | frames 3142 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:27:23 | last 10s | frames 3116 | avg logic 0.4ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:27:33 | last 10s | frames 3123 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:27:43 | last 10s | frames 3052 | avg logic 0.5ms | worst 5.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:27:53 | last 10s | frames 3018 | avg logic 0.5ms | worst 5.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:28:03 | last 10s | frames 3095 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:28:13 | last 10s | frames 3149 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:28:23 | last 10s | frames 3112 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:28:33 | last 10s | frames 3080 | avg logic 0.5ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:28:43 | last 10s | frames 3087 | avg logic 0.5ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:28:53 | last 10s | frames 3184 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:29:03 | last 10s | frames 3059 | avg logic 0.5ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:29:13 | last 10s | frames 2985 | avg logic 0.5ms | worst 5.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:29:23 | last 10s | frames 2961 | avg logic 0.5ms | worst 5.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:29:33 | last 10s | frames 3159 | avg logic 0.4ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:29:43 | last 10s | frames 3106 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:29:53 | last 10s | frames 2948 | avg logic 0.5ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:30:03 | last 10s | frames 2871 | avg logic 0.5ms | worst 7.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:30:13 | last 10s | frames 2992 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:30:23 | last 10s | frames 561 | avg logic 1.5ms | worst 276.7ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:30:33 | last 10s | frames 608 | avg logic 1.6ms | worst 399.5ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:30:43 | last 10s | frames 774 | avg logic 0.8ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:30:53 | last 10s | frames 799 | avg logic 0.8ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:31:03 | last 10s | frames 790 | avg logic 1.0ms | worst 33.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:31:14 | last 10s | frames 819 | avg logic 0.9ms | worst 31.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:31:24 | last 10s | frames 812 | avg logic 0.8ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:31:34 | last 10s | frames 797 | avg logic 0.9ms | worst 30.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:31:44 | last 10s | frames 776 | avg logic 1.0ms | worst 31.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:31:54 | last 10s | frames 801 | avg logic 0.8ms | worst 30.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:32:04 | last 10s | frames 834 | avg logic 0.7ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:32:14 | last 10s | frames 838 | avg logic 0.7ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:32:24 | last 10s | frames 848 | avg logic 0.7ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:32:34 | last 10s | frames 848 | avg logic 0.7ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:32:44 | last 10s | frames 849 | avg logic 0.7ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:32:54 | last 10s | frames 680 | avg logic 0.8ms | worst 18.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:33:26 | last 33s | frames 175 | avg logic 162.2ms | worst 28193.1ms | stutters 1 | lua 0% of logic | gc 487 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:33:36 | last 10s | frames 3033 | avg logic 0.5ms | worst 96.6ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:33:46 | last 10s | frames 3069 | avg logic 0.5ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:33:56 | last 10s | frames 2282 | avg logic 0.6ms | worst 315.7ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:34:06 | last 10s | frames 3262 | avg logic 0.4ms | worst 16.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:34:16 | last 10s | frames 2568 | avg logic 0.8ms | worst 804.8ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:34:26 | last 10s | frames 770 | avg logic 0.9ms | worst 21.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:34:36 | last 10s | frames 450 | avg logic 1.4ms | worst 17.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:34:46 | last 10s | frames 479 | avg logic 1.1ms | worst 17.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:34:56 | last 10s | frames 474 | avg logic 1.0ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:35:06 | last 10s | frames 464 | avg logic 1.3ms | worst 114.7ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:35:16 | last 10s | frames 2274 | avg logic 0.5ms | worst 25.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:35:26 | last 10s | frames 3288 | avg logic 0.4ms | worst 12.2ms | stutters 0 | lua 0% of logic | gc 9 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:35:36 | last 10s | frames 3111 | avg logic 0.5ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:35:46 | last 10s | frames 2959 | avg logic 0.5ms | worst 6.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:35:56 | last 10s | frames 3093 | avg logic 0.5ms | worst 5.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:36:06 | last 10s | frames 3192 | avg logic 0.4ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:36:16 | last 10s | frames 3068 | avg logic 0.5ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:36:26 | last 10s | frames 3225 | avg logic 0.4ms | worst 6.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:36:36 | last 10s | frames 3221 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:36:46 | last 10s | frames 2572 | avg logic 1.2ms | worst 1005.3ms | stutters 3 | lua 0% of logic | gc 5 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:36:56 | last 10s | frames 1749 | avg logic 1.1ms | worst 1004.5ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:37:06 | last 10s | frames 2875 | avg logic 0.5ms | worst 51.4ms | stutters 1 | lua 0% of logic | gc 8 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:37:16 | last 10s | frames 1168 | avg logic 0.6ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:37:26 | last 10s | frames 1372 | avg logic 0.6ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:37:36 | last 10s | frames 1593 | avg logic 0.6ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:37:46 | last 10s | frames 1769 | avg logic 0.5ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:37:56 | last 10s | frames 1782 | avg logic 0.5ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:38:06 | last 10s | frames 1780 | avg logic 0.5ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:38:16 | last 10s | frames 1752 | avg logic 0.5ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:38:26 | last 10s | frames 1695 | avg logic 0.6ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:38:36 | last 10s | frames 1593 | avg logic 0.6ms | worst 5.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:38:46 | last 10s | frames 1647 | avg logic 0.6ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:38:56 | last 10s | frames 1765 | avg logic 0.5ms | worst 5.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:39:06 | last 10s | frames 1783 | avg logic 0.5ms | worst 5.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:39:16 | last 10s | frames 1733 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:39:26 | last 10s | frames 1626 | avg logic 0.6ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:39:36 | last 10s | frames 1574 | avg logic 0.7ms | worst 5.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:39:46 | last 10s | frames 1590 | avg logic 0.6ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:39:56 | last 10s | frames 1582 | avg logic 0.6ms | worst 5.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:40:06 | last 10s | frames 1573 | avg logic 0.7ms | worst 5.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:40:16 | last 10s | frames 1579 | avg logic 0.6ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 3 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:40:26 | last 10s | frames 1693 | avg logic 0.6ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:40:36 | last 10s | frames 1701 | avg logic 0.6ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:40:46 | last 10s | frames 1774 | avg logic 0.5ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:40:56 | last 10s | frames 1659 | avg logic 0.6ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:41:06 | last 10s | frames 1756 | avg logic 0.5ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:41:16 | last 10s | frames 1651 | avg logic 0.6ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:41:26 | last 10s | frames 1723 | avg logic 0.6ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:41:36 | last 10s | frames 1743 | avg logic 0.5ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:41:46 | last 10s | frames 1692 | avg logic 0.6ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:41:56 | last 10s | frames 1684 | avg logic 0.6ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:42:06 | last 10s | frames 1740 | avg logic 0.6ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:42:16 | last 10s | frames 1743 | avg logic 0.5ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:42:26 | last 10s | frames 1751 | avg logic 0.5ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:42:36 | last 10s | frames 1720 | avg logic 0.6ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:42:46 | last 10s | frames 1762 | avg logic 0.5ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:42:56 | last 10s | frames 1668 | avg logic 0.6ms | worst 6.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:43:06 | last 10s | frames 1748 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:43:16 | last 10s | frames 1774 | avg logic 0.5ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:43:26 | last 10s | frames 1729 | avg logic 0.6ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:43:36 | last 10s | frames 1566 | avg logic 0.7ms | worst 7.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:43:46 | last 10s | frames 1613 | avg logic 0.6ms | worst 6.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:43:56 | last 10s | frames 1578 | avg logic 0.6ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:44:06 | last 10s | frames 1578 | avg logic 0.6ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:44:16 | last 10s | frames 1565 | avg logic 0.7ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:44:26 | last 10s | frames 1585 | avg logic 0.6ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:44:36 | last 10s | frames 1574 | avg logic 0.6ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:44:46 | last 10s | frames 1553 | avg logic 0.7ms | worst 9.8ms | stutters 0 | lua 0% of logic | gc 6 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:44:56 | last 10s | frames 1377 | avg logic 0.6ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:45:06 | last 10s | frames 1082 | avg logic 0.7ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:45:16 | last 10s | frames 917 | avg logic 0.7ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:45:26 | last 10s | frames 1035 | avg logic 0.7ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:45:36 | last 10s | frames 876 | avg logic 0.8ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:45:46 | last 10s | frames 911 | avg logic 0.7ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:45:56 | last 10s | frames 938 | avg logic 0.7ms | worst 5.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:46:06 | last 10s | frames 871 | avg logic 0.8ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:46:16 | last 10s | frames 921 | avg logic 0.7ms | worst 5.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:46:26 | last 10s | frames 896 | avg logic 0.7ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:46:36 | last 10s | frames 921 | avg logic 0.7ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:46:46 | last 10s | frames 905 | avg logic 0.7ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:46:56 | last 10s | frames 851 | avg logic 0.8ms | worst 5.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:47:06 | last 10s | frames 938 | avg logic 0.7ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:47:16 | last 10s | frames 1015 | avg logic 0.7ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:47:26 | last 10s | frames 1247 | avg logic 0.6ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:47:36 | last 10s | frames 1473 | avg logic 0.6ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:47:46 | last 10s | frames 1222 | avg logic 0.6ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:47:57 | last 10s | frames 1060 | avg logic 0.7ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:48:07 | last 10s | frames 951 | avg logic 0.7ms | worst 5.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:48:17 | last 10s | frames 797 | avg logic 0.8ms | worst 6.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:48:27 | last 10s | frames 2711 | avg logic 0.5ms | worst 98.9ms | stutters 1 | lua 0% of logic | gc 5 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:48:37 | last 10s | frames 1377 | avg logic 0.6ms | worst 21.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:48:47 | last 10s | frames 447 | avg logic 1.1ms | worst 17.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:48:57 | last 10s | frames 458 | avg logic 1.0ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:49:07 | last 10s | frames 460 | avg logic 0.9ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:49:17 | last 10s | frames 461 | avg logic 0.9ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:49:27 | last 10s | frames 453 | avg logic 1.0ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:49:37 | last 10s | frames 444 | avg logic 1.3ms | worst 19.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:49:47 | last 10s | frames 478 | avg logic 1.0ms | worst 19.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:49:57 | last 10s | frames 474 | avg logic 1.2ms | worst 17.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:50:07 | last 10s | frames 480 | avg logic 1.1ms | worst 32.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:50:17 | last 10s | frames 1522 | avg logic 1.1ms | worst 270.3ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:50:27 | last 10s | frames 1883 | avg logic 0.8ms | worst 8.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:50:37 | last 10s | frames 2171 | avg logic 0.5ms | worst 58.4ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:50:47 | last 10s | frames 1754 | avg logic 0.5ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:50:57 | last 10s | frames 1861 | avg logic 0.5ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:51:07 | last 10s | frames 1884 | avg logic 0.5ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:51:17 | last 10s | frames 1853 | avg logic 0.5ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:51:27 | last 10s | frames 1838 | avg logic 0.5ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:51:37 | last 10s | frames 1791 | avg logic 0.5ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:51:47 | last 10s | frames 1819 | avg logic 0.6ms | worst 5.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:51:57 | last 10s | frames 2134 | avg logic 0.6ms | worst 10.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:52:07 | last 10s | frames 2156 | avg logic 0.7ms | worst 25.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:52:17 | last 10s | frames 2245 | avg logic 0.6ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:52:27 | last 10s | frames 2282 | avg logic 0.6ms | worst 5.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:52:37 | last 10s | frames 1991 | avg logic 0.7ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:52:47 | last 10s | frames 2195 | avg logic 0.7ms | worst 31.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:52:57 | last 10s | frames 2294 | avg logic 0.6ms | worst 19.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:53:07 | last 10s | frames 2384 | avg logic 0.5ms | worst 17.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:53:17 | last 10s | frames 2225 | avg logic 0.6ms | worst 86.1ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:54:20 | last 64s | frames 1388 | avg logic 40.9ms | worst 55555.3ms | stutters 2 | lua 0% of logic | gc 47 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:54:30 | last 10s | frames 302 | avg logic 1.1ms | worst 129.3ms | stutters 2 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:54:40 | last 10s | frames 208 | avg logic 2.6ms | worst 333.4ms | stutters 2 | lua 0% of logic | gc 7 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:54:50 | last 10s | frames 1712 | avg logic 0.3ms | worst 32.2ms | stutters 0 | lua 0% of logic | gc 10 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:55:00 | last 10s | frames 5732 | avg logic 0.1ms | worst 6.8ms | stutters 0 | lua 0% of logic | gc 7 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:55:10 | last 10s | frames 10215 | avg logic 0.0ms | worst 1.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:55:20 | last 10s | frames 11801 | avg logic 0.0ms | worst 0.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:55:30 | last 10s | frames 11898 | avg logic 0.0ms | worst 0.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:55:40 | last 10s | frames 12020 | avg logic 0.0ms | worst 0.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:55:51 | last 10s | frames 9379 | avg logic 0.0ms | worst 9.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:56:01 | last 10s | frames 531 | avg logic 1.1ms | worst 11.8ms | stutters 0 | lua 0% of logic | gc 4 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:56:11 | last 10s | frames 1414 | avg logic 0.7ms | worst 6.2ms | stutters 0 | lua 0% of logic | gc 6 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:56:21 | last 10s | frames 1493 | avg logic 0.7ms | worst 5.7ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:56:31 | last 10s | frames 1502 | avg logic 0.7ms | worst 5.0ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:56:41 | last 10s | frames 1493 | avg logic 0.7ms | worst 10.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:56:51 | last 10s | frames 1500 | avg logic 0.7ms | worst 5.9ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:57:01 | last 10s | frames 1502 | avg logic 0.7ms | worst 5.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:57:11 | last 10s | frames 1502 | avg logic 0.6ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:57:21 | last 10s | frames 1504 | avg logic 0.6ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:57:31 | last 10s | frames 1504 | avg logic 0.6ms | worst 5.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:57:41 | last 10s | frames 1504 | avg logic 0.6ms | worst 6.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 0
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 12:58:25 | last 44s | frames 1425 | avg logic 24.9ms | worst 34498.3ms | stutters 1 | lua 0% of logic | gc 41 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+        3.7ms total (  0.1 ms/s)  calls     117  worst   0.4ms  (java)
+  game-update Lua by function:
+        3.7ms total (  0.1 ms/s)  calls     117  worst   0.4ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+    (none)
+
+=== 12:58:35 | last 10s | frames 85 | avg logic 54.9ms | worst 236.6ms | stutters 85 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+        3.7ms total (  0.4 ms/s)  calls      83  worst   0.4ms  (java)
+  (25 more stutter lines skipped)
+
+=== 12:58:45 | last 10s | frames 142 | avg logic 51.9ms | worst 110.7ms | stutters 142 | lua 0% of logic | gc 25 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+        6.0ms total (  0.6 ms/s)  calls     194  worst   0.2ms  (java)
+  (82 more stutter lines skipped)
+
+=== 12:58:55 | last 10s | frames 115 | avg logic 68.5ms | worst 659.8ms | stutters 115 | lua 0% of logic | gc 36 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+        4.3ms total (  0.4 ms/s)  calls     177  worst   0.1ms  (java)
+  (55 more stutter lines skipped)
+
+=== 12:59:05 | last 10s | frames 105 | avg logic 85.2ms | worst 1410.5ms | stutters 105 | lua 0% of logic | gc 7 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       3  worst   0.0ms  (java)
+  (45 more stutter lines skipped)
+
+=== 12:59:15 | last 10s | frames 156 | avg logic 54.5ms | worst 87.5ms | stutters 156 | lua 0% of logic | gc 3 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (96 more stutter lines skipped)
+
+=== 12:59:25 | last 10s | frames 154 | avg logic 55.6ms | worst 98.4ms | stutters 154 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (94 more stutter lines skipped)
+
+=== 12:59:45 | last 20s | frames 123 | avg logic 151.8ms | worst 10441.2ms | stutters 123 | lua 0% of logic | gc 52 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (63 more stutter lines skipped)
+
+=== 12:59:55 | last 10s | frames 1547 | avg logic 1.6ms | worst 12.0ms | stutters 0 | lua 0% of logic | gc 4 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:00:05 | last 10s | frames 634 | avg logic 11.9ms | worst 5938.5ms | stutters 3 | lua 0% of logic | gc 26 ms | 7213,8288 | zombies 125
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:00:15 | last 10s | frames 57 | avg logic 159.6ms | worst 921.9ms | stutters 57 | lua 0% of logic | gc 12 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:00:25 | last 10s | frames 332 | avg logic 18.0ms | worst 299.4ms | stutters 60 | lua 0% of logic | gc 14 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:00:35 | last 10s | frames 953 | avg logic 2.2ms | worst 277.7ms | stutters 1 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:00:45 | last 10s | frames 996 | avg logic 2.0ms | worst 19.1ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:00:55 | last 10s | frames 1052 | avg logic 1.8ms | worst 11.0ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:01:05 | last 10s | frames 1085 | avg logic 1.8ms | worst 17.0ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:01:15 | last 10s | frames 1368 | avg logic 1.6ms | worst 7.7ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:01:25 | last 10s | frames 1322 | avg logic 1.7ms | worst 39.3ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:01:35 | last 10s | frames 1109 | avg logic 1.9ms | worst 10.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:01:45 | last 10s | frames 1128 | avg logic 1.9ms | worst 9.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:01:55 | last 10s | frames 751 | avg logic 2.4ms | worst 14.1ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:02:05 | last 10s | frames 1007 | avg logic 2.3ms | worst 9.8ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:02:15 | last 10s | frames 845 | avg logic 2.2ms | worst 9.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:02:25 | last 10s | frames 1242 | avg logic 2.1ms | worst 10.6ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:02:35 | last 10s | frames 1277 | avg logic 1.8ms | worst 8.8ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:02:45 | last 10s | frames 806 | avg logic 2.6ms | worst 14.0ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:02:55 | last 10s | frames 868 | avg logic 2.4ms | worst 9.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:03:05 | last 10s | frames 646 | avg logic 6.6ms | worst 306.3ms | stutters 32 | lua 0% of logic | gc 9 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:03:15 | last 10s | frames 104 | avg logic 79.7ms | worst 246.2ms | stutters 104 | lua 0% of logic | gc 25 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (44 more stutter lines skipped)
+
+=== 13:03:26 | last 10s | frames 102 | avg logic 68.5ms | worst 248.6ms | stutters 102 | lua 0% of logic | gc 26 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (42 more stutter lines skipped)
+
+=== 13:03:36 | last 10s | frames 117 | avg logic 68.2ms | worst 330.5ms | stutters 117 | lua 0% of logic | gc 0 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (57 more stutter lines skipped)
+
+=== 13:03:46 | last 10s | frames 150 | avg logic 51.0ms | worst 113.9ms | stutters 125 | lua 0% of logic | gc 13 ms | 7213,8288 | zombies 128
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (65 more stutter lines skipped)
+
+=== 13:03:56 | last 10s | frames 114 | avg logic 71.4ms | worst 315.2ms | stutters 71 | lua 0% of logic | gc 37 ms | 7213,8288 | zombies 127
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       2  worst   0.0ms  (java)
+  (11 more stutter lines skipped)
+
+=== 13:04:06 | last 10s | frames 67 | avg logic 82.5ms | worst 254.3ms | stutters 67 | lua 0% of logic | gc 45 ms | 7213,8288 | zombies 127
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (7 more stutter lines skipped)
+
+=== 13:04:16 | last 10s | frames 82 | avg logic 58.9ms | worst 157.9ms | stutters 82 | lua 0% of logic | gc 14 ms | 7212,8288 | zombies 127
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (22 more stutter lines skipped)
+
+=== 13:04:26 | last 10s | frames 47 | avg logic 167.9ms | worst 4972.1ms | stutters 47 | lua 0% of logic | gc 16 ms | 7215,8293 | zombies 127
+  game-update Lua by mod:
+        0.1ms total (  0.0 ms/s)  calls       1  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.1ms total (  0.0 ms/s)  calls       1  worst   0.1ms  (java) | null
+  UI/render Lua by mod:
+    (none)
+
+=== 13:04:36 | last 10s | frames 113 | avg logic 66.9ms | worst 199.4ms | stutters 113 | lua 0% of logic | gc 49 ms | 7190,8297 | zombies 127
+  game-update Lua by mod:
+        0.4ms total (  0.0 ms/s)  calls      23  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.4ms total (  0.0 ms/s)  calls      23  worst   0.1ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+        0.6ms total (  0.1 ms/s)  calls      26  worst   0.1ms  (java)
+  (53 more stutter lines skipped)
+
+=== 13:04:46 | last 10s | frames 97 | avg logic 77.9ms | worst 414.0ms | stutters 97 | lua 0% of logic | gc 26 ms | 7191,8290 | zombies 126
+  game-update Lua by mod:
+        0.3ms total (  0.0 ms/s)  calls       9  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.3ms total (  0.0 ms/s)  calls       9  worst   0.1ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+        0.9ms total (  0.1 ms/s)  calls      35  worst   0.1ms  (java)
+  (37 more stutter lines skipped)
+
+=== 13:04:56 | last 10s | frames 103 | avg logic 70.4ms | worst 148.9ms | stutters 103 | lua 0% of logic | gc 25 ms | 7193,8288 | zombies 128
+  game-update Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java)
+  game-update Lua by function:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java) | null
+  UI/render Lua by mod:
+        0.7ms total (  0.1 ms/s)  calls      48  worst   0.1ms  (java)
+  (43 more stutter lines skipped)
+
+=== 13:05:06 | last 10s | frames 106 | avg logic 74.3ms | worst 150.5ms | stutters 106 | lua 0% of logic | gc 2 ms | 7187,8300 | zombies 131
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+        0.1ms total (  0.0 ms/s)  calls       2  worst   0.0ms  (java)
+  (46 more stutter lines skipped)
+
+=== 13:05:16 | last 10s | frames 93 | avg logic 65.6ms | worst 131.6ms | stutters 93 | lua 0% of logic | gc 7 ms | 7188,8298 | zombies 131
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (33 more stutter lines skipped)
+
+=== 13:05:26 | last 10s | frames 110 | avg logic 68.1ms | worst 148.2ms | stutters 110 | lua 0% of logic | gc 6 ms | 7186,8307 | zombies 123
+  game-update Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java)
+  game-update Lua by function:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+    (none)
+  (50 more stutter lines skipped)
+
+=== 13:05:36 | last 10s | frames 96 | avg logic 72.6ms | worst 287.4ms | stutters 96 | lua 0% of logic | gc 17 ms | 7186,8308 | zombies 131
+  game-update Lua by mod:
+        0.4ms total (  0.0 ms/s)  calls       9  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.4ms total (  0.0 ms/s)  calls       8  worst   0.1ms  (java) | LuaJavaInvoker
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java) | null
+  UI/render Lua by mod:
+        0.1ms total (  0.0 ms/s)  calls       3  worst   0.0ms  (java)
+  (36 more stutter lines skipped)
+
+=== 13:05:46 | last 10s | frames 95 | avg logic 79.1ms | worst 185.9ms | stutters 95 | lua 0% of logic | gc 21 ms | 7180,8302 | zombies 120
+  game-update Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java)
+  game-update Lua by function:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java)
+  (35 more stutter lines skipped)
+
+=== 13:05:56 | last 10s | frames 109 | avg logic 71.2ms | worst 133.3ms | stutters 109 | lua 0% of logic | gc 14 ms | 7180,8302 | zombies 115
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       2  worst   0.0ms  (java)
+  (49 more stutter lines skipped)
+
+=== 13:06:06 | last 10s | frames 100 | avg logic 76.1ms | worst 141.2ms | stutters 100 | lua 0% of logic | gc 34 ms | 7175,8318 | zombies 107
+  game-update Lua by mod:
+        0.3ms total (  0.0 ms/s)  calls       7  worst   0.2ms  (java)
+  game-update Lua by function:
+        0.3ms total (  0.0 ms/s)  calls       7  worst   0.2ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+    (none)
+  (40 more stutter lines skipped)
+
+=== 13:06:16 | last 10s | frames 96 | avg logic 81.0ms | worst 301.9ms | stutters 96 | lua 0% of logic | gc 23 ms | 7172,8319 | zombies 110
+  game-update Lua by mod:
+        0.3ms total (  0.0 ms/s)  calls      10  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.3ms total (  0.0 ms/s)  calls      10  worst   0.1ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+        0.6ms total (  0.1 ms/s)  calls      22  worst   0.1ms  (java)
+  (36 more stutter lines skipped)
+
+=== 13:06:26 | last 10s | frames 95 | avg logic 77.6ms | worst 253.0ms | stutters 95 | lua 0% of logic | gc 7 ms | 7161,8326 | zombies 95
+  game-update Lua by mod:
+        0.2ms total (  0.0 ms/s)  calls       3  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.2ms total (  0.0 ms/s)  calls       3  worst   0.1ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+        1.2ms total (  0.1 ms/s)  calls      45  worst   0.2ms  (java)
+  (35 more stutter lines skipped)
+
+=== 13:06:36 | last 10s | frames 107 | avg logic 69.9ms | worst 164.3ms | stutters 107 | lua 0% of logic | gc 16 ms | 7153,8318 | zombies 80
+  game-update Lua by mod:
+        0.1ms total (  0.0 ms/s)  calls       5  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.1ms total (  0.0 ms/s)  calls       5  worst   0.1ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+        1.0ms total (  0.1 ms/s)  calls      29  worst   0.1ms  (java)
+  (47 more stutter lines skipped)
+
+=== 13:06:46 | last 10s | frames 120 | avg logic 64.1ms | worst 135.9ms | stutters 120 | lua 0% of logic | gc 15 ms | 7142,8313 | zombies 77
+  game-update Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       2  worst   0.0ms  (java)
+  game-update Lua by function:
+        0.0ms total (  0.0 ms/s)  calls       2  worst   0.0ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+    (none)
+  (60 more stutter lines skipped)
+
+=== 13:06:56 | last 10s | frames 103 | avg logic 66.6ms | worst 322.3ms | stutters 103 | lua 0% of logic | gc 16 ms | 7143,8314 | zombies 92
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (43 more stutter lines skipped)
+
+=== 13:07:06 | last 10s | frames 98 | avg logic 62.4ms | worst 123.3ms | stutters 98 | lua 0% of logic | gc 7 ms | 7143,8316 | zombies 105
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (38 more stutter lines skipped)
+
+=== 13:07:16 | last 10s | frames 112 | avg logic 58.9ms | worst 134.3ms | stutters 112 | lua 0% of logic | gc 15 ms | 7143,8316 | zombies 123
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (52 more stutter lines skipped)
+
+=== 13:07:27 | last 10s | frames 132 | avg logic 56.9ms | worst 134.4ms | stutters 132 | lua 0% of logic | gc 23 ms | 7143,8316 | zombies 130
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (72 more stutter lines skipped)
+
+=== 13:07:37 | last 10s | frames 135 | avg logic 54.2ms | worst 217.7ms | stutters 135 | lua 0% of logic | gc 9 ms | 7143,8316 | zombies 131
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (75 more stutter lines skipped)
+
+=== 13:07:47 | last 10s | frames 137 | avg logic 53.1ms | worst 151.3ms | stutters 135 | lua 0% of logic | gc 12 ms | 7143,8316 | zombies 133
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (75 more stutter lines skipped)
+
+=== 13:07:57 | last 10s | frames 129 | avg logic 54.3ms | worst 106.9ms | stutters 129 | lua 0% of logic | gc 13 ms | 7143,8316 | zombies 146
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (69 more stutter lines skipped)
+
+=== 13:08:07 | last 10s | frames 132 | avg logic 53.0ms | worst 114.1ms | stutters 130 | lua 0% of logic | gc 6 ms | 7143,8316 | zombies 147
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (70 more stutter lines skipped)
+
+=== 13:08:17 | last 10s | frames 132 | avg logic 53.2ms | worst 221.6ms | stutters 131 | lua 0% of logic | gc 16 ms | 7143,8316 | zombies 149
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (71 more stutter lines skipped)
+
+=== 13:08:27 | last 10s | frames 127 | avg logic 55.6ms | worst 118.6ms | stutters 127 | lua 0% of logic | gc 0 ms | 7143,8316 | zombies 151
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (67 more stutter lines skipped)
+
+=== 13:08:37 | last 10s | frames 129 | avg logic 53.2ms | worst 111.9ms | stutters 129 | lua 0% of logic | gc 7 ms | 7143,8316 | zombies 151
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (69 more stutter lines skipped)
+
+=== 13:08:47 | last 10s | frames 132 | avg logic 55.2ms | worst 133.2ms | stutters 128 | lua 0% of logic | gc 24 ms | 7142,8320 | zombies 151
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (68 more stutter lines skipped)
+
+=== 13:08:57 | last 10s | frames 128 | avg logic 56.0ms | worst 233.5ms | stutters 128 | lua 0% of logic | gc 25 ms | 7142,8320 | zombies 152
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (68 more stutter lines skipped)
+
+=== 13:09:07 | last 10s | frames 138 | avg logic 52.3ms | worst 125.6ms | stutters 137 | lua 0% of logic | gc 6 ms | 7142,8320 | zombies 161
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (77 more stutter lines skipped)
+
+=== 13:09:17 | last 10s | frames 134 | avg logic 54.5ms | worst 143.7ms | stutters 132 | lua 0% of logic | gc 9 ms | 7142,8320 | zombies 172
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (72 more stutter lines skipped)
+
+=== 13:09:27 | last 10s | frames 138 | avg logic 53.0ms | worst 124.0ms | stutters 130 | lua 0% of logic | gc 5 ms | 7141,8321 | zombies 182
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (70 more stutter lines skipped)
+
+=== 13:09:37 | last 10s | frames 139 | avg logic 52.3ms | worst 255.8ms | stutters 129 | lua 0% of logic | gc 7 ms | 7141,8321 | zombies 182
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (69 more stutter lines skipped)
+
+=== 13:09:47 | last 10s | frames 137 | avg logic 54.8ms | worst 127.7ms | stutters 137 | lua 0% of logic | gc 23 ms | 7141,8321 | zombies 179
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (77 more stutter lines skipped)
+
+=== 13:09:57 | last 10s | frames 150 | avg logic 47.1ms | worst 118.3ms | stutters 126 | lua 0% of logic | gc 0 ms | 7141,8321 | zombies 179
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (66 more stutter lines skipped)
+
+=== 13:10:07 | last 10s | frames 144 | avg logic 49.2ms | worst 126.6ms | stutters 122 | lua 0% of logic | gc 6 ms | 7141,8321 | zombies 178
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (62 more stutter lines skipped)
+
+=== 13:10:17 | last 10s | frames 155 | avg logic 49.4ms | worst 195.2ms | stutters 113 | lua 0% of logic | gc 8 ms | 7139,8321 | zombies 177
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (53 more stutter lines skipped)
+
+=== 13:10:27 | last 10s | frames 144 | avg logic 55.5ms | worst 111.9ms | stutters 144 | lua 0% of logic | gc 8 ms | 7143,8316 | zombies 178
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (84 more stutter lines skipped)
+
+=== 13:10:37 | last 10s | frames 143 | avg logic 55.8ms | worst 108.9ms | stutters 143 | lua 0% of logic | gc 6 ms | 7142,8317 | zombies 177
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (83 more stutter lines skipped)
+
+=== 13:10:47 | last 10s | frames 141 | avg logic 56.1ms | worst 122.1ms | stutters 141 | lua 0% of logic | gc 8 ms | 7144,8319 | zombies 173
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (81 more stutter lines skipped)
+
+=== 13:10:57 | last 10s | frames 156 | avg logic 51.7ms | worst 205.1ms | stutters 151 | lua 0% of logic | gc 0 ms | 7144,8319 | zombies 169
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (91 more stutter lines skipped)
+
+=== 13:11:07 | last 10s | frames 161 | avg logic 50.9ms | worst 97.9ms | stutters 157 | lua 0% of logic | gc 0 ms | 7144,8319 | zombies 165
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (97 more stutter lines skipped)
+
+=== 13:11:17 | last 10s | frames 166 | avg logic 49.0ms | worst 89.5ms | stutters 163 | lua 0% of logic | gc 0 ms | 7144,8319 | zombies 162
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (103 more stutter lines skipped)
+
+=== 13:11:27 | last 10s | frames 164 | avg logic 49.5ms | worst 181.6ms | stutters 151 | lua 0% of logic | gc 0 ms | 7144,8319 | zombies 160
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (91 more stutter lines skipped)
+
+=== 13:11:37 | last 10s | frames 181 | avg logic 43.3ms | worst 81.1ms | stutters 113 | lua 0% of logic | gc 0 ms | 7144,8319 | zombies 159
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (53 more stutter lines skipped)
+
+=== 13:11:47 | last 10s | frames 176 | avg logic 45.2ms | worst 86.9ms | stutters 122 | lua 0% of logic | gc 0 ms | 7145,8320 | zombies 159
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (62 more stutter lines skipped)
+
+=== 13:11:57 | last 10s | frames 155 | avg logic 52.7ms | worst 115.4ms | stutters 151 | lua 0% of logic | gc 0 ms | 7143,8317 | zombies 158
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (91 more stutter lines skipped)
+
+=== 13:12:07 | last 10s | frames 151 | avg logic 54.4ms | worst 227.2ms | stutters 150 | lua 0% of logic | gc 9 ms | 7143,8317 | zombies 154
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (90 more stutter lines skipped)
+
+=== 13:12:17 | last 10s | frames 190 | avg logic 42.1ms | worst 117.8ms | stutters 96 | lua 0% of logic | gc 0 ms | 7143,8317 | zombies 150
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (36 more stutter lines skipped)
+
+=== 13:12:28 | last 10s | frames 194 | avg logic 40.8ms | worst 88.0ms | stutters 80 | lua 0% of logic | gc 0 ms | 7143,8317 | zombies 150
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (20 more stutter lines skipped)
+
+=== 13:12:38 | last 10s | frames 142 | avg logic 56.1ms | worst 100.5ms | stutters 136 | lua 0% of logic | gc 15 ms | 7150,8330 | zombies 148
+  game-update Lua by mod:
+        0.1ms total (  0.0 ms/s)  calls       1  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.1ms total (  0.0 ms/s)  calls       1  worst   0.1ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+    (none)
+  (76 more stutter lines skipped)
+
+=== 13:12:48 | last 10s | frames 119 | avg logic 70.2ms | worst 251.9ms | stutters 119 | lua 0% of logic | gc 9 ms | 7152,8326 | zombies 158
+  game-update Lua by mod:
+        0.1ms total (  0.0 ms/s)  calls       1  worst   0.1ms  (java)
+  game-update Lua by function:
+        0.1ms total (  0.0 ms/s)  calls       1  worst   0.1ms  (java) | LuaJavaInvoker
+  UI/render Lua by mod:
+    (none)
+  (59 more stutter lines skipped)
+
+=== 13:12:58 | last 10s | frames 143 | avg logic 53.9ms | worst 174.4ms | stutters 141 | lua 0% of logic | gc 0 ms | 7152,8326 | zombies 157
+  game-update Lua by mod:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java)
+  game-update Lua by function:
+        0.0ms total (  0.0 ms/s)  calls       1  worst   0.0ms  (java) | null
+  UI/render Lua by mod:
+    (none)
+  (81 more stutter lines skipped)
+
+=== 13:13:08 | last 10s | frames 156 | avg logic 48.7ms | worst 107.3ms | stutters 147 | lua 0% of logic | gc 0 ms | 7152,8326 | zombies 153
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (87 more stutter lines skipped)
+
+=== 13:13:18 | last 10s | frames 131 | avg logic 63.5ms | worst 162.9ms | stutters 130 | lua 0% of logic | gc 8 ms | 7153,8320 | zombies 159
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (70 more stutter lines skipped)
+
+=== 13:13:28 | last 10s | frames 141 | avg logic 58.8ms | worst 212.8ms | stutters 140 | lua 0% of logic | gc 2 ms | 7152,8321 | zombies 156
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+  (80 more stutter lines skipped)
+
+=== 13:13:38 | last 10s | frames 1780 | avg logic 2.4ms | worst 109.2ms | stutters 24 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:13:48 | last 10s | frames 2378 | avg logic 1.3ms | worst 5.7ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:13:58 | last 10s | frames 2353 | avg logic 1.3ms | worst 6.9ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:14:08 | last 10s | frames 2393 | avg logic 1.3ms | worst 5.0ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:14:18 | last 10s | frames 2538 | avg logic 1.3ms | worst 5.0ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:14:28 | last 10s | frames 2501 | avg logic 1.3ms | worst 7.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:14:38 | last 10s | frames 2535 | avg logic 1.2ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:14:48 | last 10s | frames 2479 | avg logic 1.3ms | worst 10.1ms | stutters 0 | lua 0% of logic | gc 9 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:14:58 | last 10s | frames 2531 | avg logic 1.3ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:15:08 | last 10s | frames 2329 | avg logic 1.3ms | worst 8.0ms | stutters 0 | lua 0% of logic | gc 6 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:15:18 | last 10s | frames 2437 | avg logic 1.3ms | worst 6.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:15:28 | last 10s | frames 2423 | avg logic 1.3ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:15:38 | last 10s | frames 2518 | avg logic 1.2ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:15:48 | last 10s | frames 2491 | avg logic 1.3ms | worst 6.1ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:15:58 | last 10s | frames 2610 | avg logic 1.2ms | worst 5.9ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:16:08 | last 10s | frames 2536 | avg logic 1.2ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:16:18 | last 10s | frames 2603 | avg logic 1.2ms | worst 8.0ms | stutters 0 | lua 0% of logic | gc 6 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:16:28 | last 10s | frames 2609 | avg logic 1.2ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:16:38 | last 10s | frames 2593 | avg logic 1.2ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:16:48 | last 10s | frames 2543 | avg logic 1.2ms | worst 5.9ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:16:58 | last 10s | frames 2574 | avg logic 1.2ms | worst 9.0ms | stutters 0 | lua 0% of logic | gc 6 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:17:08 | last 10s | frames 2450 | avg logic 1.3ms | worst 5.3ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:17:18 | last 10s | frames 2537 | avg logic 1.2ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:17:28 | last 10s | frames 2467 | avg logic 1.3ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:17:38 | last 10s | frames 2581 | avg logic 1.2ms | worst 5.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:17:48 | last 10s | frames 2475 | avg logic 1.3ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:17:58 | last 10s | frames 2573 | avg logic 1.2ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:18:08 | last 10s | frames 2579 | avg logic 1.2ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:18:18 | last 10s | frames 2603 | avg logic 1.2ms | worst 6.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:18:28 | last 10s | frames 2469 | avg logic 1.3ms | worst 5.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:18:38 | last 10s | frames 2575 | avg logic 1.2ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:18:48 | last 10s | frames 2573 | avg logic 1.2ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:18:58 | last 10s | frames 2592 | avg logic 1.2ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:19:08 | last 10s | frames 2571 | avg logic 1.2ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:19:18 | last 10s | frames 2561 | avg logic 1.2ms | worst 8.0ms | stutters 0 | lua 0% of logic | gc 6 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:19:28 | last 10s | frames 2605 | avg logic 1.2ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:19:38 | last 10s | frames 2538 | avg logic 1.2ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:19:48 | last 10s | frames 2530 | avg logic 1.2ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:19:58 | last 10s | frames 2597 | avg logic 1.2ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:20:08 | last 10s | frames 2388 | avg logic 1.3ms | worst 5.6ms | stutters 0 | lua 0% of logic | gc 3 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:20:18 | last 10s | frames 2525 | avg logic 1.3ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:20:28 | last 10s | frames 2561 | avg logic 1.2ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | 7152,8321 | zombies 155
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:21:14 | last 46s | frames 1803 | avg logic 23.0ms | worst 39199.1ms | stutters 1 | lua 0% of logic | gc 723 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:21:24 | last 10s | frames 2984 | avg logic 0.5ms | worst 77.3ms | stutters 1 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:21:34 | last 10s | frames 3004 | avg logic 0.5ms | worst 5.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:21:44 | last 10s | frames 3068 | avg logic 0.5ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:21:54 | last 10s | frames 2995 | avg logic 0.5ms | worst 5.8ms | stutters 0 | lua 0% of logic | gc 6 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:22:04 | last 10s | frames 3097 | avg logic 0.4ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:22:14 | last 10s | frames 3104 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:22:24 | last 10s | frames 3129 | avg logic 0.4ms | worst 3.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:22:34 | last 10s | frames 3170 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:22:44 | last 10s | frames 3128 | avg logic 0.4ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:22:54 | last 10s | frames 3150 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:23:04 | last 10s | frames 3035 | avg logic 0.5ms | worst 4.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:23:14 | last 10s | frames 3090 | avg logic 0.5ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:23:24 | last 10s | frames 3132 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:23:34 | last 10s | frames 3141 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:23:44 | last 10s | frames 3042 | avg logic 0.5ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:23:54 | last 10s | frames 3025 | avg logic 0.5ms | worst 7.3ms | stutters 0 | lua 0% of logic | gc 6 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:24:04 | last 10s | frames 3038 | avg logic 0.5ms | worst 6.3ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:24:14 | last 10s | frames 3083 | avg logic 0.5ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:24:24 | last 10s | frames 2988 | avg logic 0.5ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:24:34 | last 10s | frames 3054 | avg logic 0.5ms | worst 5.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:24:44 | last 10s | frames 3059 | avg logic 0.5ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:24:54 | last 10s | frames 3141 | avg logic 0.4ms | worst 3.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:25:04 | last 10s | frames 3138 | avg logic 0.4ms | worst 5.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:25:14 | last 10s | frames 3085 | avg logic 0.4ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:25:24 | last 10s | frames 3143 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:25:34 | last 10s | frames 3160 | avg logic 0.4ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:25:44 | last 10s | frames 3117 | avg logic 0.4ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:25:54 | last 10s | frames 3174 | avg logic 0.4ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:26:04 | last 10s | frames 3157 | avg logic 0.4ms | worst 5.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:26:14 | last 10s | frames 3182 | avg logic 0.4ms | worst 5.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:26:24 | last 10s | frames 3143 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:26:34 | last 10s | frames 3056 | avg logic 0.5ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:26:44 | last 10s | frames 3066 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:26:54 | last 10s | frames 3167 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:27:04 | last 10s | frames 3141 | avg logic 0.4ms | worst 5.5ms | stutters 0 | lua 0% of logic | gc 5 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:27:14 | last 10s | frames 3156 | avg logic 0.4ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:27:24 | last 10s | frames 3085 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:27:34 | last 10s | frames 3108 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:27:44 | last 10s | frames 2966 | avg logic 0.5ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:27:54 | last 10s | frames 3071 | avg logic 0.4ms | worst 5.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:28:04 | last 10s | frames 3036 | avg logic 0.5ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:28:14 | last 10s | frames 3066 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:28:24 | last 10s | frames 3096 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:28:34 | last 10s | frames 3045 | avg logic 0.5ms | worst 6.2ms | stutters 0 | lua 0% of logic | gc 5 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:28:44 | last 10s | frames 3080 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:28:54 | last 10s | frames 3148 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:29:04 | last 10s | frames 3140 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:29:14 | last 10s | frames 3130 | avg logic 0.4ms | worst 5.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:29:24 | last 10s | frames 3128 | avg logic 0.4ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:29:34 | last 10s | frames 3123 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:29:44 | last 10s | frames 2998 | avg logic 0.5ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:29:54 | last 10s | frames 2932 | avg logic 0.5ms | worst 4.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:30:04 | last 10s | frames 2934 | avg logic 0.5ms | worst 5.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:30:14 | last 10s | frames 3021 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:30:24 | last 10s | frames 3055 | avg logic 0.5ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:30:34 | last 10s | frames 2952 | avg logic 0.5ms | worst 6.5ms | stutters 0 | lua 0% of logic | gc 2 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:30:44 | last 10s | frames 2964 | avg logic 0.5ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:30:54 | last 10s | frames 2889 | avg logic 0.5ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 3 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:31:04 | last 10s | frames 3083 | avg logic 0.5ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:31:14 | last 10s | frames 3144 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:31:24 | last 10s | frames 3145 | avg logic 0.4ms | worst 4.1ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:31:34 | last 10s | frames 3049 | avg logic 0.5ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:31:44 | last 10s | frames 2970 | avg logic 0.5ms | worst 5.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:31:55 | last 10s | frames 3055 | avg logic 0.5ms | worst 4.5ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:32:05 | last 10s | frames 3133 | avg logic 0.4ms | worst 3.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:32:15 | last 10s | frames 3145 | avg logic 0.4ms | worst 8.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:32:25 | last 10s | frames 3101 | avg logic 0.4ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:32:35 | last 10s | frames 3300 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 4 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:32:45 | last 10s | frames 3231 | avg logic 0.4ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:32:55 | last 10s | frames 3251 | avg logic 0.4ms | worst 16.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:33:05 | last 10s | frames 3317 | avg logic 0.4ms | worst 3.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:33:15 | last 10s | frames 3295 | avg logic 0.4ms | worst 3.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:33:25 | last 10s | frames 3325 | avg logic 0.4ms | worst 4.7ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:33:35 | last 10s | frames 3254 | avg logic 0.4ms | worst 4.0ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:33:45 | last 10s | frames 3147 | avg logic 0.4ms | worst 4.2ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:33:55 | last 10s | frames 2953 | avg logic 0.5ms | worst 4.6ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:34:05 | last 10s | frames 3117 | avg logic 0.4ms | worst 3.9ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:34:15 | last 10s | frames 2989 | avg logic 0.5ms | worst 4.8ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
+
+=== 13:34:25 | last 10s | frames 3066 | avg logic 0.5ms | worst 4.4ms | stutters 0 | lua 0% of logic | gc 0 ms | - | zombies ?
+  game-update Lua by mod:
+    (none)
+  game-update Lua by function:
+    (none)
+  UI/render Lua by mod:
+    (none)
