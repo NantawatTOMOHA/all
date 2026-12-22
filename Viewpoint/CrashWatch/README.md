@@ -1,46 +1,41 @@
-# Viewpoint Crash Watch 1.0
+# Viewpoint Crash Watch / Root Cause Diagnostic 1.1
 
-A standalone Windows PowerShell watcher for Project Zomboid Build 42. It is separate from Viewpoint and from the in-game Lua Mod Diagnostic.
+A standalone Windows PowerShell diagnostic for Project Zomboid Build 42. It does not modify Viewpoint, saves, active mods, zombie counts, NPCs, ZombieBuddy, or A-Life.
 
-## What it does
+## Files
 
-1. Waits for (or attaches to) ProjectZomboid64 / ProjectZomboid.
-2. Waits until that game process exits, then allows the console log to flush.
-3. Scans console.txt for Viewpoint stack markers: BakedPoses, CharacterRate, ModelCapture, and viewpoint.models.
-4. Captures surrounding exception/stack context into ViewpointCrashReport.txt.
-5. Looks for explicit Steam Workshop content paths in that crash context, extracts the Workshop ID, and tries to resolve the mod's mod.info name/id from the local Workshop folder.
+- ViewpointCrashWatch.ps1 — original 1.0 process-exit watcher.
+- ViewpointRootCauseDiagnostic.ps1 — 1.1 evidence classifier and report generator.
 
 ## Run
 
-Open PowerShell in this folder and run:
+Start this before launching Project Zomboid, or while the game is already running. Keep the PowerShell window open until the game exits.
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ViewpointCrashWatch.ps1
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ViewpointRootCauseDiagnostic.ps1
 
 Default paths:
 
 - Input: %USERPROFILE%\Zomboid\console.txt
-- Output: %USERPROFILE%\Zomboid\ViewpointCrashReport.txt
+- Text report: %USERPROFILE%\Zomboid\ViewpointRootCauseReport.txt
+- Structured report: %USERPROFILE%\Zomboid\ViewpointRootCauseReport.json
 
-If the game is already running, the watcher attaches to its process. Otherwise, leave the watcher open; it waits for the game to start.
+Optional paths:
 
-Optional explicit paths / PID:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ViewpointRootCauseDiagnostic.ps1 -ConsolePath "C:\Users\USER\Zomboid\console.txt" -OutputPath "C:\Users\USER\Zomboid\ViewpointRootCauseReport.txt"
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ViewpointCrashWatch.ps1 -ConsolePath "C:\Users\USER\Zomboid\console.txt" -OutputPath "C:\Users\USER\Zomboid\ViewpointCrashReport.txt"
+## Evidence levels
 
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ViewpointCrashWatch.ps1 -ProcessId 12345
+- CONFIRMED: directly present in the captured log, such as the exception, stack frame, or array bounds.
+- CORRELATED: a nearby model/companion/spawn/asset clue exists, but the same Entity has not been proven.
+- TRACE: a mod stack label or Workshop path appears in context; this is provenance evidence, not proof of causation.
+- ROOT_CAUSE_STATUS deliberately remains NOT_CONFIRMED unless exact model/entity/provenance evidence is available.
 
-## What attribution means
+## Important limitation
 
-- If a Workshop path is present in the exception context, the report prints its Workshop ID and attempts to resolve name= and id= from that local mod's mod.info.
-- If no Workshop path appears in the captured context, the report explicitly says UNCONFIRMED. A Java frame such as BakedPoses.skinned does not itself identify the asset owner.
-- A path in the stack is provenance evidence, but still needs to be checked against the failing model/asset before declaring root cause. Multiple IDs may appear.
+This is a log-side diagnostic, not a JVM instrumentation agent. It cannot read private fields inside Viewpoint.jar, discover an Entity ID or skin-array contents if Viewpoint does not log them, or prove which mod created a model. Definitive attribution requires a Java-side diagnostic hook immediately before the failing array write to emit Entity identity, model/script name, skin count, array capacity, and asset provenance. Those values must then be matched to the actual mod script/asset owner and confirmed with controlled A/B reproduction.
 
-## Limits
-
-This script does not hook the JVM, prevent a crash, patch Viewpoint.jar, inspect private Java fields, or identify assets whose paths are absent from the log. It reads the log after the game process exits, so it can report a fatal process exit as long as console.txt was flushed and retained. If the process is force-killed or the log is rotated/truncated, evidence may be incomplete.
-
-The script does not change saves, game settings, zombie counts, NPCs, animations, ZombieBuddy, or A-Life behavior.
+The tool does not disable Baked Poses, NPCs, zombies, or any mod.
 
 ## Validation status
 
-Static review only. It has not been executed against a live Project Zomboid B42.23.0 crash in this environment. Attach the generated report and matching console.txt when testing so detection and attribution can be verified against the actual crash format.
+Static review only. It has not been executed against a live Windows / Project Zomboid process in this environment. Test it on the next B42.23.0 run that reproduces the Viewpoint error and provide both generated reports plus the matching console.txt.
