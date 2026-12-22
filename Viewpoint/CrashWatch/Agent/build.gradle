@@ -1,0 +1,31 @@
+plugins {
+    id 'java'
+}
+
+group = 'diagnostic.viewpoint'
+version = '2.0.0'
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation 'org.ow2.asm:asm:9.8'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+tasks.jar {
+    archiveBaseName = 'ViewpointRootCauseAgent'
+    manifest {
+        attributes(
+            'Premain-Class': 'diagnostic.viewpoint.ViewpointRootCauseAgent',
+            'Can-Redefine-Classes': 'false',
+            'Can-Retransform-Classes': 'false'
+        )
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
