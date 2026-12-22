@@ -6,7 +6,7 @@ A separate, opt-in diagnostic package for the Viewpoint BakedPoses skin-array fa
 
 The previously inspected Viewpoint bytecode identifies the target as viewpoint.models.BakedPoses.skinned(), with the failing write in the Shown.skins array path. The historical failure signature was index 8 against an array length of 8. The likely cache/modelData size mismatch is a hypothesis to measure, not a confirmed mod attribution.
 
-The Java agent targets the exact internal class name viewpoint/models/BakedPoses and method name skinned. At runtime it records the actual method descriptor in the class_instrumented event so the transformed overload is auditable.
+The Java agent targets the exact internal class name viewpoint/models/BakedPoses and method name skinned. It also instruments entry to CharacterRate.skins, ModelCapture.live/capture, and Characters.snapshot. These entry snapshots record runtime argument types, public getOnlineID() values, model-data collection/size() where exposed, and the exact Java code-source JAR for each target class. At runtime it records the actual BakedPoses method descriptor in class_instrumented so the transformed overload is auditable.
 
 ## Package layout
 
@@ -34,7 +34,7 @@ DiagnosticProbes provides exact-call-site APIs:
 - asset(modelScript, skinningDataClass, fbxPath, texturePath, loadStage)
 - ownership(logicalAsset, resolvedPath, workshopId, modId, loadOrder, resolutionMethod)
 
-The optional Lua bridge accepts caller-supplied character/model/asset values and writes them to the same JSONL log. It does not install global hooks or guess the failing entity. These APIs become authoritative context only when wired at a verified Viewpoint capture/asset-resolution call site and linked to the same entity/model as the failing array store.
+The optional Lua bridge accepts caller-supplied character/model/asset values and writes them to the same JSONL log. Automatic method-entry snapshots provide same-thread capture-chain context; DiagnosticProbes adds exact NPC/companion IDs, cache state, FBX/texture paths, and resolved Workshop ownership when called from a verified site. It does not install global hooks or guess the failing entity. These APIs become authoritative context only when wired at a verified Viewpoint capture/asset-resolution call site and linked to the same entity/model as the failing array store.
 
 Workshop ID is CONFIRMED only as the physical source location when an explicit resolved asset path exists under that Workshop folder. Duplicate files are candidates. The game-selected winning override requires the actual asset resolver result and effective load-order decision; neither is inferred from a Lua stack frame.
 
