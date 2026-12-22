@@ -128,7 +128,8 @@ public final class RuntimeHooks {
         } catch (Throwable ignored) { }
         return null;
     }
-\n    public static void storeInt(int[] a,int i,int v){ store("IASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=v); }
+
+    public static void storeInt(int[] a,int i,int v){ store("IASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=v); }
     public static void storeByte(byte[] a,int i,int v){ store("BASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(byte)v); }
     public static void storeChar(char[] a,int i,int v){ store("CASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(char)v); }
     public static void storeShort(short[] a,int i,int v){ store("SASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(short)v); }
