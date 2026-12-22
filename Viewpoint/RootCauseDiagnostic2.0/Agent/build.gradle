@@ -6,7 +6,8 @@ group = 'diagnostic.viewpoint'
 version = '2.0.0'
 
 repositories {
-    // Google-hosted Maven Central mirror avoids transient 429 throttling on repo.maven.apache.org.\n    maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }\n    mavenCentral()\n}
+    // Google-hosted Maven Central mirror avoids transient 429 throttling on repo.maven.apache.org.
+    maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }\n    mavenCentral()\n}
 
 dependencies {
     implementation 'org.ow2.asm:asm:9.8'
