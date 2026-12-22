@@ -42,7 +42,7 @@ class ViewpointRootCauseAgentTest {
         DiagnosticProbes.ownership("body.fbx","D:/Workshop/123/mods/body.fbx","123","bodymod","4","asset-resolver");
         String json=Files.readString(report);
         assertTrue(json.contains("modelDataSize=9"),json);
-        assertTrue(json.contains("cacheState=cacheValid:true"),json);
+        assertTrue(json.contains("cacheState=cache-hit"),json);
         assertTrue(json.contains("companionId=companion-2"),json);
         assertTrue(json.contains("fbxPath=mods/body.fbx"),json);
         assertTrue(json.contains("workshopId=123"),json);
