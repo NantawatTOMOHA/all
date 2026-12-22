@@ -26,11 +26,11 @@ public final class ViewpointRootCauseAgent {
     static final class Transformer implements ClassFileTransformer {
         @Override public byte[] transform(Module module,ClassLoader loader,String className,Class<?> redef,
                 java.security.ProtectionDomain domain,byte[] bytes) {
-            if(className==null||!(className.equals("BakedPoses")||className.endsWith("/BakedPoses")))return null;
+            if(className==null||!className.equals("viewpoint/models/BakedPoses"))return null;
             try {
                 ClassReader reader=new ClassReader(bytes);
                 ClassWriter writer=new ClassWriter(reader,ClassWriter.COMPUTE_MAXS);
-                final boolean[] changed={false};
+                final boolean[] changed={false};\n                final String[] targetDescriptor={"unknown"};
                 ClassVisitor visitor=new ClassVisitor(Opcodes.ASM9,writer){
                     @Override public MethodVisitor visitMethod(int access,String name,String desc,String sig,String[] ex){
                         MethodVisitor mv=super.visitMethod(access,name,desc,sig,ex);
@@ -60,7 +60,7 @@ public final class ViewpointRootCauseAgent {
                     RuntimeHooks.log("target_seen_no_array_store","class="+className+"; loader="+String.valueOf(loader));
                     return null;
                 }
-                RuntimeHooks.log("class_instrumented","class="+className+"; method=skinned; allArrayStoreOpcodes=true");
+                RuntimeHooks.log("class_instrumented","class="+className+"; method=skinned; descriptor="+targetDescriptor[0]+"; allArrayStoreOpcodes=true");
                 return writer.toByteArray();
             } catch(Throwable failure) {
                 RuntimeHooks.log("instrumentation_error","class="+className+"; error="+failure);
