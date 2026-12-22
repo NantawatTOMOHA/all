@@ -5,11 +5,11 @@ on:
     branches:
       - diagnostic/viewpoint-root-cause-2.0-agent
     paths:
-      - 'Viewpoint/CrashWatch/Agent/**'
+      - 'Viewpoint/RootCauseDiagnostic2.0/Agent/**'
       - '.github/workflows/viewpoint-root-cause-agent.yml'
   pull_request:
     paths:
-      - 'Viewpoint/CrashWatch/Agent/**'
+      - 'Viewpoint/RootCauseDiagnostic2.0/Agent/**'
       - '.github/workflows/viewpoint-root-cause-agent.yml'
 
 jobs:
@@ -25,10 +25,10 @@ jobs:
         with:
           gradle-version: '8.14'
       - name: Final B42.23 diagnostic agent build, bytecode regression suite, and packaging
-        working-directory: Viewpoint/CrashWatch/Agent
+        working-directory: Viewpoint/RootCauseDiagnostic2.0/Agent
         run: gradle --no-daemon clean test jar
       - name: Verify agent manifest and bundled helper
-        working-directory: Viewpoint/CrashWatch/Agent
+        working-directory: Viewpoint/RootCauseDiagnostic2.0/Agent
         run: |
           jar tf build/libs/ViewpointRootCauseAgent-2.0.0.jar | grep -E 'ViewpointRootCauseAgent.class|RuntimeHooks.class|org/objectweb/asm/ClassReader.class'
           unzip -p build/libs/ViewpointRootCauseAgent-2.0.0.jar META-INF/MANIFEST.MF | grep 'Premain-Class: diagnostic.viewpoint.ViewpointRootCauseAgent'
@@ -36,14 +36,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.1
-          luac5.1 -p Viewpoint/CrashWatch/Agent/src/main/lua/RootCauseContextBridge.lua
+          luac5.1 -p Viewpoint/RootCauseDiagnostic2.0/Agent/src/main/lua/RootCauseContextBridge.lua
       - name: Validate TXT and CSV report generator
         shell: pwsh
-        run: ./Viewpoint/CrashWatch/Agent/tools/Test-ViewpointRootCauseReport.ps1
+        run: ./Viewpoint/RootCauseDiagnostic2.0/Agent/tools/Test-ViewpointRootCauseReport.ps1
       - name: Upload diagnostic agent
         uses: actions/upload-artifact@v4
         with:
           name: ViewpointRootCauseAgent-2.0.0
-          path: Viewpoint/CrashWatch/Agent/build/libs/ViewpointRootCauseAgent-2.0.0.jar
+          path: Viewpoint/RootCauseDiagnostic2.0/Agent/build/libs/ViewpointRootCauseAgent-2.0.0.jar
           if-no-files-found: error
           retention-days: 14
