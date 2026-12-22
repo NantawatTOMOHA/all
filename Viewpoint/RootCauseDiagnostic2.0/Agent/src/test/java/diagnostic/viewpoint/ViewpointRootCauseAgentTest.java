@@ -64,7 +64,8 @@ class ViewpointRootCauseAgentTest {
         String json=Files.readString(report);
         assertTrue(json.contains("method_context"),json);
         assertTrue(json.contains("entityId=77"),json);
-        assertTrue(json.contains("modelDataSize=3"),json);\n        assertTrue(json.contains("cacheState=cacheValid:true"),json);
+        assertTrue(json.contains("modelDataSize=3"),json);
+        assertTrue(json.contains("cacheState=cacheValid:true"),json);
     }
 
     public static final class FakeCharacter { public int getOnlineID(){ return 77; } }
