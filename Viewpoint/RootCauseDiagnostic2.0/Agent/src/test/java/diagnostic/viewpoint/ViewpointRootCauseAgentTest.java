@@ -33,6 +33,20 @@ class ViewpointRootCauseAgentTest {
         assertTrue(json.contains("ArrayStoreException"),json);
     }
 
+    @Test void identityAndProvenanceProbesWriteContextWithoutMutatingInputs() throws Exception {
+        Path report=Files.createTempFile("viewpoint-root-cause-",".jsonl");
+        RuntimeHooks.init(report);
+        DiagnosticProbes.bakedPosesWrite(8,8,9,"cache-hit","IASTORE");
+        DiagnosticProbes.character("entity-7","IsoZombie","NPC","npc-7","companion-2","Base.Male","Default");
+        DiagnosticProbes.asset("Base.Male","SkinningData","mods/body.fbx","mods/body.png","resolve");
+        DiagnosticProbes.ownership("body.fbx","D:/Workshop/123/mods/body.fbx","123","bodymod","4","asset-resolver");
+        String json=Files.readString(report);
+        assertTrue(json.contains("modelDataSize=9"),json);
+        assertTrue(json.contains("companionId=companion-2"),json);
+        assertTrue(json.contains("fbxPath=mods/body.fbx"),json);
+        assertTrue(json.contains("workshopId=123"),json);
+    }
+
     private static void assertTransformedStore(String descriptor,int opcode,int kind) throws Exception {
         Path report=Files.createTempFile("viewpoint-root-cause-",".jsonl");
         RuntimeHooks.init(report);
