@@ -41,7 +41,7 @@ class ViewpointRootCauseAgentTest {
         DiagnosticProbes.asset("Base.Male","SkinningData","mods/body.fbx","mods/body.png","resolve");
         DiagnosticProbes.ownership("body.fbx","D:/Workshop/123/mods/body.fbx","123","bodymod","4","asset-resolver");
         String json=Files.readString(report);
-        assertTrue(json.contains("modelDataSize=9"),json);
+        assertTrue(json.contains("modelDataSize=3"),json);\n        assertTrue(json.contains("cacheState=cacheValid:true"),json);
         assertTrue(json.contains("companionId=companion-2"),json);
         assertTrue(json.contains("fbxPath=mods/body.fbx"),json);
         assertTrue(json.contains("workshopId=123"),json);
@@ -59,7 +59,7 @@ class ViewpointRootCauseAgentTest {
             null,getClass().getClassLoader(),"viewpoint/models/CharacterRate",null,null,cw.toByteArray());
         assertNotNull(transformed);
         Class<?> target=new ByteLoader().define("fixture.CharacterRate",transformed);
-        target.getMethod("skins",Object.class,Object.class).invoke(null,new FakeCharacter(),new FakeModelData());
+        target.getMethod("skins",Object.class,Object.class).invoke(null,new FakeCharacter(),new FakeModelSlotRenderData());
         String json=Files.readString(report);
         assertTrue(json.contains("method_context"),json);
         assertTrue(json.contains("entityId=77"),json);
@@ -67,7 +67,7 @@ class ViewpointRootCauseAgentTest {
     }
 
     public static final class FakeCharacter { public int getOnlineID(){ return 77; } }
-    public static final class FakeModelData { public int size(){ return 9; } }
+    public static class FakeModelData { public int size(){ return 9; } }\n    public static final class FakeModelSlotRenderData extends FakeModelData {\n        private final java.util.List<Integer> modelData=java.util.List.of(1,2,3);\n        private boolean cacheValid=true;\n    }
 
     private static void assertTransformedStore(String descriptor,int opcode,int kind) throws Exception {
         Path report=Files.createTempFile("viewpoint-root-cause-",".jsonl");
