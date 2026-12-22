@@ -9,10 +9,15 @@ repositories { mavenCentral() }
 
 dependencies {
     implementation 'org.ow2.asm:asm:9.8'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
 }
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 tasks.jar {
