@@ -32,3 +32,10 @@ jobs:
         run: |
           jar tf build/libs/ViewpointRootCauseAgent-2.0.0.jar | grep -E 'ViewpointRootCauseAgent.class|RuntimeHooks.class|org/objectweb/asm/ClassReader.class'
           unzip -p build/libs/ViewpointRootCauseAgent-2.0.0.jar META-INF/MANIFEST.MF | grep 'Premain-Class: diagnostic.viewpoint.ViewpointRootCauseAgent'
+      - name: Upload diagnostic agent
+        uses: actions/upload-artifact@v4
+        with:
+          name: ViewpointRootCauseAgent-2.0.0
+          path: Viewpoint/CrashWatch/Agent/build/libs/ViewpointRootCauseAgent-2.0.0.jar
+          if-no-files-found: error
+          retention-days: 14
