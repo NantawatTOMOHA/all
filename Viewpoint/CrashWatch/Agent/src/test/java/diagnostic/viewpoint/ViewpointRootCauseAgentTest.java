@@ -13,9 +13,9 @@ class ViewpointRootCauseAgentTest {
     }
 
     @Test void everyPrimitiveAndReferenceStoreOpcodeIsTransformed() throws Exception {
-        assertTransformedStore("([BII)V", Opcodes.BASTORE, Opcodes.I);
-        assertTransformedStore("([CII)V", Opcodes.CASTORE, Opcodes.I);
-        assertTransformedStore("([SII)V", Opcodes.SASTORE, Opcodes.I);
+        assertTransformedStore("([BII)V", Opcodes.BASTORE, Opcodes.T_BYTE);
+        assertTransformedStore("([CII)V", Opcodes.CASTORE, Opcodes.T_CHAR);
+        assertTransformedStore("([SII)V", Opcodes.SASTORE, Opcodes.T_SHORT);
         assertTransformedStore("([JIJ)V", Opcodes.LASTORE, Opcodes.L);
         assertTransformedStore("([FIF)V", Opcodes.FASTORE, Opcodes.F);
         assertTransformedStore("([DID)V", Opcodes.DASTORE, Opcodes.D);
