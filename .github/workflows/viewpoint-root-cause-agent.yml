@@ -13,7 +13,7 @@ on:
       - '.github/workflows/viewpoint-root-cause-agent.yml'
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,14 +24,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14'
-      - name: Compile and package agent
+      - name: Compile, test all array-store hooks, and package agent
         working-directory: Viewpoint/CrashWatch/Agent
         run: gradle --no-daemon clean test jar
-      - name: Verify agent manifest and helper classes
+      - name: Verify agent manifest and bundled helper
         working-directory: Viewpoint/CrashWatch/Agent
         run: |
           jar tf build/libs/ViewpointRootCauseAgent-2.0.0.jar | grep -E 'ViewpointRootCauseAgent.class|RuntimeHooks.class|org/objectweb/asm/ClassReader.class'
           unzip -p build/libs/ViewpointRootCauseAgent-2.0.0.jar META-INF/MANIFEST.MF | grep 'Premain-Class: diagnostic.viewpoint.ViewpointRootCauseAgent'
+      - name: Validate Lua bridge syntax
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+          luac5.1 -p Viewpoint/CrashWatch/Agent/src/main/lua/RootCauseContextBridge.lua
+      - name: Validate TXT and CSV report generator
+        shell: pwsh
+        run: ./Viewpoint/CrashWatch/Agent/tools/Test-ViewpointRootCauseReport.ps1
       - name: Upload diagnostic agent
         uses: actions/upload-artifact@v4
         with:
