@@ -23,7 +23,7 @@ foreach($r in $records){
  $d=[string]$r.details; $kind=[string]$r.event; $level='TRACE'; $meaning='Runtime trace only.'
  if($kind -eq 'array_store_failure'){$level='CONFIRMED';$meaning='Exact instrumented array-store failure; asset owner is not proven.'}
  elseif($kind -eq 'class_instrumented'){$level='CONFIRMED';$meaning='Target bytecode transformed; capture activation only.'}
- elseif($kind -eq 'context'){$level='CORRELATED';$kind=Field $d 'category';$meaning='Caller-supplied context; requires exact entity/model correlation to the failing store.'}
+ elseif($kind -eq 'context'){$level='CORRELATED';$kind=Field $d 'category';$meaning='Caller-supplied context; requires exact entity/model correlation to the failing store.'}\n elseif($kind -eq 'method_context'){$level='CORRELATED';$meaning='Automatic method-entry snapshot from the Viewpoint capture chain; same-thread context, not by itself proof of the failing entity.'}
  elseif($kind -eq 'instrumentation_error'){$meaning='Instrumentation failed open; this run is not proven instrumented.'}
  $asset=Field $d 'assetPath'; $wid=Field $d 'workshopId'
  if($asset -match '(?i)steamapps[\\/]workshop[\\/]content[\\/]108600[\\/](\d+)'){$pathWid=$Matches[1];if(!$wid){$wid=$pathWid};if(Test-Path -LiteralPath $asset -PathType Leaf){$level='CONFIRMED';$meaning="Recorded asset path exists under Workshop $pathWid; this does not prove it was selected by the game."}}
