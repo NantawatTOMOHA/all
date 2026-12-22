@@ -15,9 +15,9 @@ The original array store still occurs. The same `ArrayIndexOutOfBoundsException`
 
 Requires JDK 17+ and Gradle 8+. From this directory:
 
-    gradle clean jar
+    gradle clean test jar
 
-Output: `build/libs/ViewpointRootCauseAgent-2.0.0.jar`
+The test suite includes a synthetic BakedPoses bytecode transformation test that checks the logged bounds failure and verifies the exception is rethrown.\n\nOutput: `build/libs/ViewpointRootCauseAgent-2.0.0.jar`
 
 The build bundles ASM 9.8 into the agent JAR.
 
