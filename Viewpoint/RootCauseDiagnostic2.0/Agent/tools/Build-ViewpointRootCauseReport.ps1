@@ -11,6 +11,27 @@ function Field([string]$s,[string]$n) {
  $m=[regex]::Match($s,'(?:^|;\s*)'+[regex]::Escape($n)+'=([^;]*)')
  if($m.Success){return $m.Groups[1].Value.Trim()}; return ''
 }
+$script:WorkshopInfoCache=@{}
+function WorkshopInfo([string]$id) {
+ if(!$id){return ''}
+ if($script:WorkshopInfoCache.ContainsKey($id)){return $script:WorkshopInfoCache[$id]}
+ $folder=Join-Path $WorkshopRoot $id
+ $labels=New-Object System.Collections.Generic.List[string]
+ if(Test-Path -LiteralPath $folder -PathType Container){
+  $infos=Get-ChildItem -LiteralPath $folder -Filter 'mod.info' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 20
+  foreach($info in $infos){
+   $name='';$modId=''
+   $n=Select-String -LiteralPath $info.FullName -Pattern '^\s*name\s*=' | Select-Object -First 1
+   $m=Select-String -LiteralPath $info.FullName -Pattern '^\s*id\s*=' | Select-Object -First 1
+   if($n){$name=($n.Line -split '=',2)[1].Trim()}
+   if($m){$modId=($m.Line -split '=',2)[1].Trim()}
+   if($name -or $modId){$labels.Add("$name [$modId]")|Out-Null}
+  }
+ }
+ $value=$labels -join '; '
+ $script:WorkshopInfoCache[$id]=$value
+ return $value
+}
 $records=New-Object System.Collections.Generic.List[object]
 $bad=New-Object System.Collections.Generic.List[string]
 $i=0
@@ -23,11 +44,11 @@ foreach($r in $records){
  $d=[string]$r.details; $kind=[string]$r.event; $level='TRACE'; $meaning='Runtime trace only.'
  if($kind -eq 'array_store_failure'){$level='CONFIRMED';$meaning='Exact instrumented array-store failure; asset owner is not proven.'}
  elseif($kind -eq 'class_instrumented'){$level='CONFIRMED';$meaning='Target bytecode transformed; capture activation only.'}
- elseif($kind -eq 'context'){$level='CORRELATED';$kind=Field $d 'category';$meaning='Caller-supplied context; requires exact entity/model correlation to the failing store.'}\n elseif($kind -eq 'method_context'){$level='CORRELATED';$meaning='Automatic method-entry snapshot from the Viewpoint capture chain; same-thread context, not by itself proof of the failing entity.'}
+ elseif($kind -eq 'context'){$level='CORRELATED';$kind=Field $d 'category';$meaning='Caller-supplied context; requires exact entity/model correlation to the failing store.'}\n elseif($kind -eq 'method_context'){$level='CORRELATED';$meaning='Automatic method-entry snapshot from the Viewpoint capture chain; same-thread context, not by itself proof of the failing entity.'}\n elseif($kind -eq 'class_source'){$meaning='Resolved Java class code source; identifies the JAR providing the class, not the mod supplying the model asset.'}
  elseif($kind -eq 'instrumentation_error'){$meaning='Instrumentation failed open; this run is not proven instrumented.'}
- $asset=Field $d 'assetPath'; $wid=Field $d 'workshopId'
- if($asset -match '(?i)steamapps[\\/]workshop[\\/]content[\\/]108600[\\/](\d+)'){$pathWid=$Matches[1];if(!$wid){$wid=$pathWid};if(Test-Path -LiteralPath $asset -PathType Leaf){$level='CONFIRMED';$meaning="Recorded asset path exists under Workshop $pathWid; this does not prove it was selected by the game."}}
- $rows.Add([pscustomobject]@{Time=[string]$r.time;Level=$level;Kind=$kind;Owner=(Field $d 'owner');Method=(Field $d 'method');Descriptor=(Field $d 'descriptor');EntityId=(Field $d 'entityId');CharacterClass=(Field $d 'characterClass');Role=(Field $d 'role');NPCId=(Field $d 'npcId');CompanionId=(Field $d 'companionId');Index=(Field $d 'index');ArrayCapacity=(Field $d 'capacity');SkinsCapacity=(Field $d 'skinsCapacity');ModelDataSize=(Field $d 'modelDataSize');CacheState=(Field $d 'cacheState');Operation=(Field $d 'operation');ModelScript=(Field $d 'modelScript');ModelScriptClass=(Field $d 'modelScriptClass');Skin=(Field $d 'skin');SkinningDataClass=(Field $d 'skinningDataClass');AssetPath=$asset;FBXPath=(Field $d 'fbxPath');TexturePath=(Field $d 'texturePath');ModId=(Field $d 'modId');WorkshopId=$wid;Details=$d;Interpretation=$meaning})|Out-Null
+ $asset=Field $d 'assetPath'; $wid=Field $d 'workshopId'; $source=Field $d 'source'; $sourceWid=''
+ if($source -match '(?i)steamapps[\\/]workshop[\\/]content[\\/]108600[\\/](\d+)'){$sourceWid=$Matches[1]}\n if($asset -match '(?i)steamapps[\\/]workshop[\\/]content[\\/]108600[\\/](\d+)'){$pathWid=$Matches[1];if(!$wid){$wid=$pathWid};if(Test-Path -LiteralPath $asset -PathType Leaf){$level='CONFIRMED';$meaning="Recorded asset path exists under Workshop $pathWid; this does not prove it was selected by the game."}}
+ $rows.Add([pscustomobject]@{Time=[string]$r.time;Level=$level;Kind=$kind;Owner=(Field $d 'owner');Method=(Field $d 'method');Descriptor=(Field $d 'descriptor');CodeSource=$source;SourceWorkshopId=$sourceWid;SourceModInfo=(WorkshopInfo $sourceWid);EntityId=(Field $d 'entityId');CharacterClass=(Field $d 'characterClass');Role=(Field $d 'role');NPCId=(Field $d 'npcId');CompanionId=(Field $d 'companionId');Index=(Field $d 'index');ArrayCapacity=(Field $d 'capacity');SkinsCapacity=(Field $d 'skinsCapacity');ModelDataSize=(Field $d 'modelDataSize');CacheState=(Field $d 'cacheState');Operation=(Field $d 'operation');ModelScript=(Field $d 'modelScript');ModelScriptClass=(Field $d 'modelScriptClass');Skin=(Field $d 'skin');SkinningDataClass=(Field $d 'skinningDataClass');AssetPath=$asset;FBXPath=(Field $d 'fbxPath');TexturePath=(Field $d 'texturePath');ModId=(Field $d 'modId');WorkshopId=$wid;Details=$d;Interpretation=$meaning})|Out-Null
 }
 # Enumerate duplicate relative-path candidates only when a caller supplied a relative asset path.
 $duplicates=New-Object System.Collections.Generic.List[object]
