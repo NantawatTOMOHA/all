@@ -27,7 +27,7 @@ foreach($r in $records){
  elseif($kind -eq 'instrumentation_error'){$meaning='Instrumentation failed open; this run is not proven instrumented.'}
  $asset=Field $d 'assetPath'; $wid=Field $d 'workshopId'
  if($asset -match '(?i)steamapps[\\/]workshop[\\/]content[\\/]108600[\\/](\d+)'){$pathWid=$Matches[1];if(!$wid){$wid=$pathWid};if(Test-Path -LiteralPath $asset -PathType Leaf){$level='CONFIRMED';$meaning="Recorded asset path exists under Workshop $pathWid; this does not prove it was selected by the game."}}
- $rows.Add([pscustomobject]@{Time=[string]$r.time;Level=$level;Kind=$kind;EntityId=(Field $d 'entityId');Role=(Field $d 'role');ModelScript=(Field $d 'modelScript');Skin=(Field $d 'skin');AssetPath=$asset;ModId=(Field $d 'modId');WorkshopId=$wid;Details=$d;Interpretation=$meaning})|Out-Null
+ $rows.Add([pscustomobject]@{Time=[string]$r.time;Level=$level;Kind=$kind;EntityId=(Field $d 'entityId');Role=(Field $d 'role');NPCId=(Field $d 'npcId');CompanionId=(Field $d 'companionId');ModelScript=(Field $d 'modelScript');Skin=(Field $d 'skin');ModelDataSize=(Field $d 'modelDataSize');CacheState=(Field $d 'cacheState');SkinningDataClass=(Field $d 'skinningDataClass');AssetPath=$asset;FBXPath=(Field $d 'fbxPath');TexturePath=(Field $d 'texturePath');ModId=(Field $d 'modId');WorkshopId=$wid;Details=$d;Interpretation=$meaning})|Out-Null
 }
 # Enumerate duplicate relative-path candidates only when a caller supplied a relative asset path.
 $duplicates=New-Object System.Collections.Generic.List[object]
