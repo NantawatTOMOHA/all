@@ -21,7 +21,7 @@ try {
  if($body -notmatch 'ARRAY_STORE_CONFIRMED_OWNER_UNCONFIRMED'){throw 'Incorrect root cause status'}
  $rows=@(Import-Csv -LiteralPath $csv)
  if($rows.Count -ne 4){throw "Expected 4 CSV rows; got $($rows.Count)"}
- if(@($rows|Where-Object{$_.Level -eq 'CONFIRMED' -and $_.Kind -eq 'JVM array-store failure'}).Count -ne 1){throw 'Confirmed array-store row missing'}
+ if(@($rows|Where-Object{$_.Level -eq 'CONFIRMED' -and $_.Kind -eq 'array_store_failure'}).Count -ne 1){throw 'Confirmed array-store row missing'}
  if(@($rows|Where-Object{$_.Level -eq 'CORRELATED' -and $_.EntityId -eq '42'}).Count -ne 1){throw 'Correlated character context row missing'}
  Write-Host 'PASS: TXT/CSV report generation and evidence-level regression.'
 }
