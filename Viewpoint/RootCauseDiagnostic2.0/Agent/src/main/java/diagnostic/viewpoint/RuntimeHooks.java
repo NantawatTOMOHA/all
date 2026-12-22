@@ -83,6 +83,27 @@ public final class RuntimeHooks {
                 if (id instanceof Number || id instanceof String) out.append(";entityId=").append(id);
             }
         } catch (Throwable ignored) { }
+        if (typeName.contains("modelslotrenderdata") || typeName.contains("bakedposes")) {
+            for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                String fieldName = field.getName().toLowerCase();
+                if (!fieldName.equals("modeldata") && !fieldName.equals("skins") &&
+                    !fieldName.contains("cache")) continue;
+                try {
+                    field.setAccessible(true);
+                    Object fieldValue = field.get(java.lang.reflect.Modifier.isStatic(field.getModifiers()) ? null : value);
+                    if (fieldName.equals("modeldata")) {
+                        Integer size = sizeOf(fieldValue);
+                        if (size != null) out.append(";modelDataSize=").append(size);
+                    } else if (fieldName.equals("skins")) {
+                        if (fieldValue != null && fieldValue.getClass().isArray())
+                            out.append(";skinsCapacity=").append(java.lang.reflect.Array.getLength(fieldValue));
+                    } else if (fieldValue instanceof Boolean || fieldValue instanceof Number ||
+                               fieldValue instanceof Enum<?> || fieldValue instanceof String) {
+                        out.append(";cacheState=").append(fieldName).append(':').append(fieldValue);
+                    }
+                } catch (Throwable ignored) { }
+            }
+        }
         if (value instanceof CharSequence text) {
             String s = text.toString();
             String lower = s.toLowerCase();
@@ -92,7 +113,22 @@ public final class RuntimeHooks {
         }
         return out.toString();
     }
-    public static void storeInt(int[] a,int i,int v){ store("IASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=v); }
+
+    private static Integer sizeOf(Object value) {
+        if (value == null) return null;
+        if (value.getClass().isArray()) return java.lang.reflect.Array.getLength(value);
+        if (value instanceof java.util.Collection<?> collection) return collection.size();
+        if (value instanceof java.util.Map<?,?> map) return map.size();
+        try {
+            java.lang.reflect.Method size = value.getClass().getMethod("size");
+            if (size.getParameterCount() == 0) {
+                Object result = size.invoke(value);
+                if (result instanceof Number n) return n.intValue();
+            }
+        } catch (Throwable ignored) { }
+        return null;
+    }
+\n    public static void storeInt(int[] a,int i,int v){ store("IASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=v); }
     public static void storeByte(byte[] a,int i,int v){ store("BASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(byte)v); }
     public static void storeChar(char[] a,int i,int v){ store("CASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(char)v); }
     public static void storeShort(short[] a,int i,int v){ store("SASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(short)v); }
