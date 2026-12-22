@@ -43,9 +43,9 @@ class ViewpointRootCauseAgentTest {
         Class<?> target=new ByteLoader().define(transformed);
         Class<?> arrayType= switch(kind) {
             case Opcodes.I -> int[].class;
-            case Opcodes.B -> byte[].class;
-            case Opcodes.C -> char[].class;
-            case Opcodes.S -> short[].class;
+            case Opcodes.T_BYTE -> byte[].class;
+            case Opcodes.T_CHAR -> char[].class;
+            case Opcodes.T_SHORT -> short[].class;
             case Opcodes.J -> long[].class;
             case Opcodes.F -> float[].class;
             case Opcodes.D -> double[].class;
@@ -60,7 +60,7 @@ class ViewpointRootCauseAgentTest {
             case Opcodes.A -> "x";
             default -> 7;
         };
-        java.lang.reflect.Method method=target.getMethod("skinned",arrayType,int.class,value.getClass());
+        Class<?> valueType=switch(kind){ case Opcodes.J -> long.class; case Opcodes.F -> float.class; case Opcodes.D -> double.class; case Opcodes.A -> Object.class; default -> int.class; };\n        java.lang.reflect.Method method=target.getMethod("skinned",arrayType,int.class,valueType);
         assertThrows(ArrayIndexOutOfBoundsException.class,()->{
             try { method.invoke(null,array,1,value); }
             catch(InvocationTargetException e) {
