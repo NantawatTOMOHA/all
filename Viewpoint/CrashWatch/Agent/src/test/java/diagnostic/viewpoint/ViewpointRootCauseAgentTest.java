@@ -38,7 +38,7 @@ class ViewpointRootCauseAgentTest {
         RuntimeHooks.init(report);
         byte[] original=fixture(descriptor,opcode,kind);
         byte[] transformed=new ViewpointRootCauseAgent.Transformer().transform(
-            null,ViewpointRootCauseAgentTest.class.getClassLoader(),"fixture/BakedPoses",null,null,original);
+            null,ViewpointRootCauseAgentTest.class.getClassLoader(),"viewpoint/models/BakedPoses",null,null,original);
         assertNotNull(transformed,"opcode "+opcode+" must be instrumented");
         Class<?> target=new ByteLoader().define(transformed);
         Class<?> arrayType=switch(kind) {
