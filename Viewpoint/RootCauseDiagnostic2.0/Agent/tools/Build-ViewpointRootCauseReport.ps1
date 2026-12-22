@@ -66,8 +66,9 @@ foreach($row in $rows){
 }
 $active=@()
 if($ActiveModsFile -and (Test-Path -LiteralPath $ActiveModsFile -PathType Leaf)){$active=@(Get-Content $ActiveModsFile|ForEach-Object{$_.Trim()}|Where-Object{$_ -and -not $_.StartsWith('#')})}
-$confirmed=@($rows|Where-Object{$_.Kind -eq 'array_store_failure'}).Count -gt 0
-$status=if($confirmed){'ARRAY_STORE_CONFIRMED_OWNER_UNCONFIRMED'}else{'NOT_CONFIRMED'}
+$hasBakedPosesHook=@($rows|Where-Object{$_.Kind -eq 'class_instrumented' -and $_.Details -match 'class=viewpoint/models/BakedPoses' -and $_.Details -match 'skinned'}).Count -gt 0
+$hasArrayFailure=@($rows|Where-Object{$_.Kind -eq 'array_store_failure'}).Count -gt 0
+$status=if($hasBakedPosesHook -and $hasArrayFailure){'ARRAY_STORE_CONFIRMED_OWNER_UNCONFIRMED'}elseif($hasArrayFailure){'ARRAY_STORE_EVENT_WITHOUT_VERIFIED_BAKEDPOSES_HOOK'}elseif($hasBakedPosesHook){'BAKEDPOSES_INSTRUMENTED_NO_FAILURE_CAPTURED'}else{'NO_VERIFIED_BAKEDPOSES_INSTRUMENTATION'}
 $txt="$OutputPrefix.txt";$csv="$OutputPrefix.csv"
 $out=New-Object System.Collections.Generic.List[string]
 $out.Add('=== Viewpoint Root Cause Diagnostic 2.0 ===')
