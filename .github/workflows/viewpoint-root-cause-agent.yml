@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14'
-      - name: Final RootCauseDiagnostic2.0 build, bytecode, context, report regressions, and package verification
+      - name: Final RootCauseDiagnostic2.0 build, capture-chain, array-store, report regression and packaging checks
         working-directory: Viewpoint/RootCauseDiagnostic2.0/Agent
         run: gradle --no-daemon clean test jar
       - name: Verify agent manifest and bundled helper
