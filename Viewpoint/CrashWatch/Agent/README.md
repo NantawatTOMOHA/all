@@ -2,22 +2,25 @@
 
 This is a separate opt-in Java instrumentation agent. It does not patch Viewpoint.jar, modify saves, disable baked poses, change NPC/AI behavior, or alter zombie population.
 
-## What it captures
+## Runtime array-store capture
 
-The agent transforms the loaded class whose name ends in `/BakedPoses`, method `skinned`. It replaces integer-array and reference-array store opcodes in that method with equivalent helper calls. On a failing store it records:
-- opcode, array capacity, attempted index, and value type/value;
-- exception type, thread name/id, timestamp, and stack trace;
-- agent startup and successful class transformation events.
+The agent transforms a loaded class whose internal name is BakedPoses or ends in /BakedPoses, then instruments every JVM array-store opcode inside methods named skinned:
+- IASTORE, BASTORE, CASTORE, SASTORE
+- LASTORE, FASTORE, DASTORE, AASTORE
 
-The original array store still occurs. The same `ArrayIndexOutOfBoundsException` or `NullPointerException` is rethrown. Diagnostics are written to JSON Lines; the default path is `%USERPROFILE%\\Zomboid\\ViewpointRootCauseRuntime.jsonl`.
+A failing store records opcode, array capacity, attempted index, value/type, exception, thread, timestamp, and Java stack trace. ArrayStoreException is also captured for reference-array type mismatch. The helper rethrows the original exception; it never suppresses the game failure. The agent emits class_instrumented only when it actually transformed at least one store opcode.
 
-## Build
+The default JSONL path is %USERPROFILE%\Zomboid\ViewpointRootCauseRuntime.jsonl.
+
+## Build and automated tests
 
 Requires JDK 17+ and Gradle 8+. From this directory:
 
     gradle clean test jar
 
-The test suite includes a synthetic BakedPoses bytecode transformation test that checks the logged bounds failure and verifies the exception is rethrown.\n\nOutput: `build/libs/ViewpointRootCauseAgent-2.0.0.jar`
+Synthetic bytecode tests exercise all eight array-store opcodes, verify bounds-failure logging, verify reference-array type failure logging, and verify exceptions are rethrown.
+
+Output: build/libs/ViewpointRootCauseAgent-2.0.0.jar
 
 The build bundles ASM 9.8 into the agent JAR.
 
@@ -25,25 +28,35 @@ The build bundles ASM 9.8 into the agent JAR.
 
 1. Build or download ViewpointRootCauseAgent-2.0.0.jar from the CI artifact.
 2. Exit Project Zomboid completely.
-3. Launch the game executable through PowerShell so the new JVM inherits the agent option:
+3. Launch through PowerShell:
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-ViewpointDiagnostic.ps1 -GameExe "D:\steam\steamapps\common\ProjectZomboid\ProjectZomboid64.exe" -AgentJar "C:\path\ViewpointRootCauseAgent-2.0.0.jar"
 
-Replace the two paths with the actual game executable and downloaded agent JAR locations. The script sets JAVA_TOOL_OPTIONS only for the launched process tree, clears the previous report, waits for the launcher, then restores the current PowerShell environment. If you normally launch through a different executable, pass that executable as -GameExe.
+Replace paths with the actual game executable and agent JAR. The script scopes JAVA_TOOL_OPTIONS to the launched process tree, clears the previous report, waits for the launcher, then restores the PowerShell environment.
 
-Default report: %USERPROFILE%\Zomboid\ViewpointRootCauseRuntime.jsonl.
+A run is instrumented only if the JSONL contains class_instrumented. If it contains instrumentation_error or target_seen_no_array_store instead, do not treat the run as instrumented. Use the agent for one short diagnostic reproduction only; helper calls add overhead to BakedPoses.skinned(). Do not replace or edit Viewpoint.jar.
 
-The run is instrumented only if the report contains class_instrumented. If it instead contains instrumentation_error, do not treat the capture as instrumented. Keep the agent enabled for one diagnostic reproduction only. Do not replace or edit Viewpoint.jar.
+## Character, model, and Workshop context
 
-## Interpretation and limitations
+The optional Lua bridge is at src/main/lua/RootCauseContextBridge.lua. It exposes recordCharacter(...) and recordModSource(...), which call the Java agent's public RuntimeHooks.recordContext API. It does not monkey-patch game callbacks or automatically hook a Viewpoint method. It must be called from a verified capture point with the actual character, model script, skin, and resolved asset path to produce useful context.
 
-- `class_instrumented` proves the target class and method were transformed.
-- `array_store_failure` proves the precise failing array store, capacity, index, value, and Java stack at that event.
-- This agent does **not** yet identify the Workshop mod that originally supplied the model/skin. The Java stack and value type are runtime evidence, not ownership proof. Mod attribution still requires matching the captured entity/model identity to asset/script provenance.
-- If the game uses a differently named or relocated BakedPoses class, the log will not contain `class_instrumented`; do not assume the agent is active merely because the game launched.
-- Instrumentation failures are logged and fail open (the game continues uninstrumented).
-- The helper call adds overhead to array stores in `BakedPoses.skinned()`; use only for a short reproduction, not normal play.
+The bridge's records are caller-supplied context, not proof that the character caused the array failure. The agent does not read private Viewpoint objects or infer the asset resolver's selected override.
 
-## Validation status
+## TXT and CSV reports
 
-Source added for review. This environment has not run Gradle, compiled against the user's exact B42.23 runtime, or launched the game. Therefore this is **not represented as runtime-validated**. Verify that the JSONL contains `class_instrumented` before treating a run as instrumented.
+Run:
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Build-ViewpointRootCauseReport.ps1 -RuntimeLog "$env:USERPROFILE\Zomboid\ViewpointRootCauseRuntime.jsonl" -WorkshopRoot "D:\steam\steamapps\workshop\content\108600"
+
+The tool writes ViewpointRootCauseReport.txt and ViewpointRootCauseReport.csv. Optional ActiveModsFile accepts one mod ID per line and prints the supplied order as context; it does not claim that this file represents the game's effective asset load order.
+
+Evidence levels:
+- CONFIRMED: exact instrumented array-store failure, successful bytecode instrumentation, or a recorded asset path that resolves to an existing file under a Workshop ID. File location does not prove the game selected that file.
+- CORRELATED: caller-supplied character/model/skin context that has not been linked to the exact failing entity.
+- TRACE: generic runtime/agent events and unresolved clues.
+
+Duplicate relative asset paths are candidates only. Proving the winning override requires recording the actual asset resolver result and load-order decision at the asset-loading call site.
+
+## Validation limits
+
+CI synthetic tests can validate bytecode transformation mechanics, helper behavior, packaging, and report generation. They cannot prove the target method descriptor/class name matches the user's private Viewpoint.jar, or prove a live B42.23 game launch. A live run is not required by the requested workflow, but the report must contain class_instrumented before any runtime capture is considered valid. No claim of live-game validation is made.
