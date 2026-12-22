@@ -64,11 +64,12 @@ class ViewpointRootCauseAgentTest {
         String json=Files.readString(report);
         assertTrue(json.contains("method_context"),json);
         assertTrue(json.contains("entityId=77"),json);
-        assertTrue(json.contains("modelDataSize=9"),json);
+        assertTrue(json.contains("modelDataSize=3"),json);\n        assertTrue(json.contains("cacheState=cacheValid:true"),json);
     }
 
     public static final class FakeCharacter { public int getOnlineID(){ return 77; } }
-    public static class FakeModelData { public int size(){ return 9; } }\n    public static final class FakeModelSlotRenderData extends FakeModelData {
+    public static class FakeModelData { public int size(){ return 9; } }
+    public static final class FakeModelSlotRenderData extends FakeModelData {
         private final java.util.List<Integer> modelData=java.util.List.of(1,2,3);
         private boolean cacheValid=true;
     }
