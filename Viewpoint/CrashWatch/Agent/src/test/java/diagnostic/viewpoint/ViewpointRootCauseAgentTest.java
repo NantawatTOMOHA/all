@@ -7,19 +7,19 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.*;
 
-class ViewpointRootCauseAgentTest {
+class ViewpointRootCauseAgentTest {\n    private static final int K_INT=1,K_BYTE=2,K_CHAR=3,K_SHORT=4,K_LONG=5,K_FLOAT=6,K_DOUBLE=7,K_REF=8;
     @Test void transformedIntStoreLogsBoundsAndRethrows() throws Exception {
         assertTransformedStore("([III)V", Opcodes.IASTORE, Opcodes.I);
     }
 
     @Test void everyPrimitiveAndReferenceStoreOpcodeIsTransformed() throws Exception {
-        assertTransformedStore("([BII)V", Opcodes.BASTORE, Opcodes.T_BYTE);
-        assertTransformedStore("([CII)V", Opcodes.CASTORE, Opcodes.T_CHAR);
-        assertTransformedStore("([SII)V", Opcodes.SASTORE, Opcodes.T_SHORT);
+        assertTransformedStore("([BII)V", Opcodes.BASTORE, K_BYTE);
+        assertTransformedStore("([CII)V", Opcodes.CASTORE, K_CHAR);
+        assertTransformedStore("([SII)V", Opcodes.SASTORE, K_SHORT);
         assertTransformedStore("([JIJ)V", Opcodes.LASTORE, Opcodes.L);
-        assertTransformedStore("([FIF)V", Opcodes.FASTORE, Opcodes.F);
-        assertTransformedStore("([DID)V", Opcodes.DASTORE, Opcodes.D);
-        assertTransformedStore("([Ljava/lang/Object;ILjava/lang/Object;)V", Opcodes.AASTORE, Opcodes.A);
+        assertTransformedStore("([FIF)V", K_FLOATASTORE, K_FLOAT);
+        assertTransformedStore("([DID)V", K_DOUBLEASTORE, K_DOUBLE);
+        assertTransformedStore("([Ljava/lang/Object;ILjava/lang/Object;)V", K_REFASTORE, K_REF);
     }
 
     @Test void referenceStoreArrayTypeFailureIsLoggedAndRethrown() throws Exception {
@@ -43,24 +43,24 @@ class ViewpointRootCauseAgentTest {
         Class<?> target=new ByteLoader().define(transformed);
         Class<?> arrayType= switch(kind) {
             case Opcodes.I -> int[].class;
-            case Opcodes.T_BYTE -> byte[].class;
-            case Opcodes.T_CHAR -> char[].class;
-            case Opcodes.T_SHORT -> short[].class;
-            case Opcodes.J -> long[].class;
-            case Opcodes.F -> float[].class;
-            case Opcodes.D -> double[].class;
-            case Opcodes.A -> Object[].class;
+            case K_BYTE -> byte[].class;
+            case K_CHAR -> char[].class;
+            case K_SHORT -> short[].class;
+            case K_LONG -> long[].class;
+            case K_FLOAT -> float[].class;
+            case K_DOUBLE -> double[].class;
+            case K_REF -> Object[].class;
             default -> throw new IllegalArgumentException("kind "+kind);
         };
         Object array=java.lang.reflect.Array.newInstance(arrayType.getComponentType(),1);
         Object value=switch(kind) {
-            case Opcodes.J -> 7L;
-            case Opcodes.F -> 7f;
-            case Opcodes.D -> 7d;
-            case Opcodes.A -> "x";
+            case K_LONG -> 7L;
+            case K_FLOAT -> 7f;
+            case K_DOUBLE -> 7d;
+            case K_REF -> "x";
             default -> 7;
         };
-        Class<?> valueType=switch(kind){ case Opcodes.J -> long.class; case Opcodes.F -> float.class; case Opcodes.D -> double.class; case Opcodes.A -> Object.class; default -> int.class; };\n        java.lang.reflect.Method method=target.getMethod("skinned",arrayType,int.class,valueType);
+        Class<?> valueType=switch(kind){ case K_LONG -> long.class; case K_FLOAT -> float.class; case K_DOUBLE -> double.class; case K_REF -> Object.class; default -> int.class; };\n        java.lang.reflect.Method method=target.getMethod("skinned",arrayType,int.class,valueType);
         assertThrows(ArrayIndexOutOfBoundsException.class,()->{
             try { method.invoke(null,array,1,value); }
             catch(InvocationTargetException e) {
@@ -77,16 +77,16 @@ class ViewpointRootCauseAgentTest {
 
     private static byte[] fixture(String desc,int opcode,int kind) {
         ClassWriter cw=new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        cw.visit(Opcodes.V17,Opcodes.ACC_PUBLIC,"fixture/BakedPoses",null,"java/lang/Object",null);
-        MethodVisitor mv=cw.visitMethod(Opcodes.ACC_PUBLIC|Opcodes.ACC_STATIC,"skinned",desc,null,null);
+        cw.visit(Opcodes.V17,K_REFCC_PUBLIC,"fixture/BakedPoses",null,"java/lang/Object",null);
+        MethodVisitor mv=cw.visitMethod(K_REFCC_PUBLIC|K_REFCC_STATIC,"skinned",desc,null,null);
         mv.visitCode();
-        mv.visitVarInsn(Opcodes.ALOAD,0);
+        mv.visitVarInsn(K_REFLOAD,0);
         mv.visitVarInsn(Opcodes.ILOAD,1);
         switch(kind) {
-            case Opcodes.J -> mv.visitVarInsn(Opcodes.LLOAD,2);
-            case Opcodes.F -> mv.visitVarInsn(Opcodes.FLOAD,2);
-            case Opcodes.D -> mv.visitVarInsn(Opcodes.DLOAD,2);
-            case Opcodes.A -> mv.visitVarInsn(Opcodes.ALOAD,2);
+            case K_LONG -> mv.visitVarInsn(Opcodes.LLOAD,2);
+            case K_FLOAT -> mv.visitVarInsn(K_FLOATLOAD,2);
+            case K_DOUBLE -> mv.visitVarInsn(K_DOUBLELOAD,2);
+            case K_REF -> mv.visitVarInsn(K_REFLOAD,2);
             default -> mv.visitVarInsn(Opcodes.ILOAD,2);
         }
         mv.visitInsn(opcode);
