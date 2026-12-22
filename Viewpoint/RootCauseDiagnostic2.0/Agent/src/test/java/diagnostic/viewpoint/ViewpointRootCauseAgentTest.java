@@ -129,6 +129,7 @@ class ViewpointRootCauseAgentTest {
 
     private static final class ByteLoader extends ClassLoader {
         ByteLoader(){super(ViewpointRootCauseAgentTest.class.getClassLoader());}
-        Class<?> define(byte[] bytes){return define("fixture.BakedPoses",bytes);}\n        Class<?> define(String name,byte[] bytes){return defineClass(name,bytes,0,bytes.length);}
+        Class<?> define(byte[] bytes){return define("fixture.BakedPoses",bytes);}
+        Class<?> define(String name,byte[] bytes){return defineClass(name,bytes,0,bytes.length);}
     }
 }
