@@ -8,7 +8,7 @@ try {
  $prefix=Join-Path $root 'report'
  $events=@(
   @{time='2026-12-22T00:00:00Z';event='agent_start';details='pid=123'},
-  @{time='2026-12-22T00:00:01Z';event='class_instrumented';details='class=zombie/core/BakedPoses; method=skinned'},
+  @{time='2026-12-22T00:00:01Z';event='class_instrumented';details='class=viewpoint/models/BakedPoses; methods=skinned() '},
   @{time='2026-12-22T00:00:02Z';event='array_store_failure';details='opcode=IASTORE; capacity=4; index=5; value=17; exception=java.lang.ArrayIndexOutOfBoundsException; thread=main; threadId=1; stack=fixture.BakedPoses.skinned:10'},
   @{time='2026-12-22T00:00:03Z';event='context';details='category=character_model_provenance; entityId=42; modelScript=Base.Male; skin=Default'}
  )
