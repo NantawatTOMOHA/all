@@ -55,41 +55,41 @@ public final class RuntimeHooks {
         Class<?> type = value.getClass();
         StringBuilder out = new StringBuilder(type.getName())
             .append('@').append(Integer.toHexString(System.identityHashCode(value)));
+        String typeName = type.getName().toLowerCase();
         if (type.isArray()) {
-            out.append("[length=").append(java.lang.reflect.Array.getLength(value)).append(']');
+            out.append(";arrayLength=").append(java.lang.reflect.Array.getLength(value));
         } else if (value instanceof java.util.Collection<?> collection) {
-            out.append("[size=").append(collection.size()).append(']');
+            out.append(typeName.contains("modeldata") ? ";modelDataSize=" : ";collectionSize=")
+                .append(collection.size());
         } else if (value instanceof java.util.Map<?,?> map) {
-            out.append("[size=").append(map.size()).append(']');
-        } else {
-            // Some Viewpoint model-data wrappers expose a public size() accessor.
-            if (type.getName().toLowerCase().contains("modeldata")) {
-                try {
-                    java.lang.reflect.Method size = type.getMethod("size");
-                    if (size.getParameterCount() == 0) {
-                        Object result = size.invoke(value);
-                        if (result instanceof Number n) out.append("[size=").append(n).append(']');
-                    }
-                } catch (Throwable ignored) { }
-            }
+            out.append(typeName.contains("modeldata") ? ";modelDataSize=" : ";mapSize=")
+                .append(map.size());
+        } else if (typeName.contains("modeldata")) {
             try {
-                java.lang.reflect.Method onlineId = type.getMethod("getOnlineID");
-                if (onlineId.getParameterCount() == 0) {
-                    Object id = onlineId.invoke(value);
-                    if (id instanceof Number || id instanceof String) out.append("[entityId=").append(id).append(']');
+                java.lang.reflect.Method size = type.getMethod("size");
+                if (size.getParameterCount() == 0) {
+                    Object result = size.invoke(value);
+                    if (result instanceof Number n) out.append(";modelDataSize=").append(n);
                 }
             } catch (Throwable ignored) { }
-            if (value instanceof CharSequence text) {
-                String s = text.toString();
-                String lower = s.toLowerCase();
-                if (lower.contains(".fbx") || lower.contains(".png") || lower.contains(".dds") ||
-                    lower.contains("workshop") || lower.contains("skin") || lower.contains("model"))
-                    out.append("[value=").append(s.length() > 256 ? s.substring(0,256) : s).append(']');
+        }
+        try {
+            java.lang.reflect.Method onlineId = type.getMethod("getOnlineID");
+            if (onlineId.getParameterCount() == 0) {
+                Object id = onlineId.invoke(value);
+                if (id instanceof Number || id instanceof String) out.append(";entityId=").append(id);
             }
+        } catch (Throwable ignored) { }
+        if (value instanceof CharSequence text) {
+            String s = text.toString();
+            String lower = s.toLowerCase();
+            if (lower.contains(".fbx") || lower.contains(".png") || lower.contains(".dds") ||
+                lower.contains("workshop") || lower.contains("skin") || lower.contains("model"))
+                out.append(";pathValue=").append(s.length() > 256 ? s.substring(0,256) : s);
         }
         return out.toString();
     }
-\n    public static void storeInt(int[] a,int i,int v){ store("IASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=v); }
+    public static void storeInt(int[] a,int i,int v){ store("IASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=v); }
     public static void storeByte(byte[] a,int i,int v){ store("BASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(byte)v); }
     public static void storeChar(char[] a,int i,int v){ store("CASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(char)v); }
     public static void storeShort(short[] a,int i,int v){ store("SASTORE",a==null?-1:a.length,i,Integer.toString(v),()->a[i]=(short)v); }
