@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14'
-      - name: Compile, test all array-store hooks, and package agent
+      - name: Final B42.23 diagnostic agent build, bytecode regression suite, and packaging
         working-directory: Viewpoint/CrashWatch/Agent
         run: gradle --no-daemon clean test jar
       - name: Verify agent manifest and bundled helper
