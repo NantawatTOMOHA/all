@@ -11,7 +11,7 @@ The Java agent targets the exact internal class name viewpoint/models/BakedPoses
 ## Package layout
 
 - Agent/: Java 17+ instrumentation agent, synthetic bytecode tests, Windows launcher, Lua context bridge, TXT/CSV report builder.
-- java/DiagnosticProbes.java: optional snapshot methods for exact call sites.
+- Agent/src/main/java/diagnostic/viewpoint/DiagnosticProbes.java: optional snapshot methods for exact call sites.
 - config/diagnostic.ini: documented target and capture policy.
 - lua/DiagnosticBridge.lua: generic Lua marker bridge retained from the initial framework.
 - tools/: existing console.txt analyzer under CrashWatch; agent report tools are inside Agent/tools.
