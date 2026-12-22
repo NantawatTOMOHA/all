@@ -3,7 +3,6 @@ package diagnostic.viewpoint;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.time.Instant;
 
 public final class RuntimeHooks {
     private static volatile Path file;
@@ -54,13 +53,13 @@ public final class RuntimeHooks {
             "opcode=" + opcode + "; capacity=" + capacity + "; index=" + index +
             "; value=" + value + "; exception=" + ex.getClass().getName() +
             "; thread=" + Thread.currentThread().getName() +
-            "; threadId=" + Thread.currentThread().threadId() +
+            "; threadId=" + Thread.currentThread().getId() +
             "; stack=" + stack);
     }
 
     static void log(String event, String details) {
         Path target = file;
-        String line = "{\"time\":\"" + Instant.now() + "\",\"event\":\"" +
+        String line = "{\"time\":\"" + java.time.Instant.now() + "\",\"event\":\"" +
             escape(event) + "\",\"details\":\"" + escape(details) + "\"}" +
             System.lineSeparator();
         if (target == null) {
