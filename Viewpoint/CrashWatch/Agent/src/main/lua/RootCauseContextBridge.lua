@@ -14,21 +14,32 @@ local function hooks()
     local ok, h = pcall(luajava.bindClass, "diagnostic.viewpoint.RuntimeHooks")
     return ok and h or nil
 end
-function Bridge.recordCharacter(character, role, modelScript, skinName, assetPath, modId, workshopId)
+
+-- All metadata after character is supplied by the verified caller. No global hooks are installed.
+function Bridge.recordCharacter(character, role, modelScript, skinName, assetPath, modId, workshopId,
+        npcId, companionId, modelDataSize, cacheState, fbxPath, texturePath, skinningDataClass)
     local h = hooks()
     if not h then return false end
     local fields = {
         "role=" .. text(role),
         "entityId=" .. text(safeCall(character, "getOnlineID")),
-        "username=" .. text(safeCall(character, "getUsername")),
-        "fullName=" .. text(safeCall(character, "getFullName")),
         "characterClass=" .. text(safeCall(character, "getClass")),
-        "modelScript=" .. text(modelScript), "skin=" .. text(skinName),
-        "assetPath=" .. text(assetPath), "modId=" .. text(modId),
+        "npcId=" .. text(npcId),
+        "companionId=" .. text(companionId),
+        "modelScript=" .. text(modelScript),
+        "skin=" .. text(skinName),
+        "modelDataSize=" .. text(modelDataSize),
+        "cacheState=" .. text(cacheState),
+        "skinningDataClass=" .. text(skinningDataClass),
+        "assetPath=" .. text(assetPath),
+        "fbxPath=" .. text(fbxPath),
+        "texturePath=" .. text(texturePath),
+        "modId=" .. text(modId),
         "workshopId=" .. text(workshopId)
     }
     return pcall(function() h.recordContext("character_model_provenance", table.concat(fields, "; ")) end)
 end
+
 function Bridge.recordModSource(modId, workshopId, modPath, loadOrder)
     local h = hooks()
     if not h then return false end
