@@ -42,11 +42,6 @@ local function skinNameFor(gender,index)
     local prefix=gender=="male" and "MaleBody" or "FemaleBody"
     return prefix..string.format("%02d",math.max(1,math.min(5,math.floor(tonumber(index) or 0)+1)))
 end
-local function muscleItemFor(gender)
-    local data=spnccData()
-    if type(data)~="table" or type(data.Muscle)~="table" then return nil end
-    return gender=="male" and data.Muscle[1] or data.Muscle[2]
-end
 
 local function vsmModules()
     local d,p,m=rawget(_G,"VSMDetails"),rawget(_G,"VSMPolicy"),rawget(_G,"VSMMorphPolicy")
@@ -136,6 +131,11 @@ local function colorCatalog()
     return out
 end
 local function spnccData() return safe(function() return require "CharacterCustomisation/SPNCC_Data" end,nil) end
+local function muscleItemFor(gender)
+    local data=spnccData()
+    if type(data)~="table" or type(data.Muscle)~="table" then return nil end
+    return gender=="male" and data.Muscle[1] or data.Muscle[2]
+end
 local function spnccCatalog(gender,kind)
     local out={}
     local d=spnccData(); if type(d)~="table" then return out end
