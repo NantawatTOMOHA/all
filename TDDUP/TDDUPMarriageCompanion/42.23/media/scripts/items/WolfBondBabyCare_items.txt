@@ -1,0 +1,1246 @@
+module Base{
+
+
+}
+
+module WolfBondBabyCare
+{
+
+
+item Baby_5WW
+	{
+	    DisplayCategory = Babies,
+        ItemType = base:clothing,
+        Icon =    baby,
+		Weight = 6.0,
+        DisplayName	= Toddler,
+        ClothingItem = Baby_5WW,
+        BodyLocation = wolfbondbaby:leftside,
+        DisplayCategory = Clothing,
+        Weight = 2,
+        CanHaveHoles = false,
+        WorldStaticModel = Baby_5Ws,
+    
+    }
+
+item Baby_5Wsitt
+	{
+	    DisplayCategory = Babies,
+        ItemType = base:clothing,
+        Icon =    baby,
+		Weight = 6.0,
+        DisplayName	= Toddler,
+        ClothingItem = Baby_5WW,
+        BodyLocation = wolfbondbaby:leftside,
+        DisplayCategory = Clothing,
+        Weight = 2,
+        CanHaveHoles = false,
+        WorldStaticModel = Baby_5Wsitt,
+    
+    }
+
+item Baby_5Wlying
+	{
+	    DisplayCategory = Babies,
+        ItemType = base:clothing,
+        Icon =    baby,
+		Weight = 6.0,
+        DisplayName	= Toddler,
+        ClothingItem = Baby_5WW,
+        BodyLocation = wolfbondbaby:leftside,
+        DisplayCategory = Clothing,
+        Weight = 2,
+        CanHaveHoles = false,
+        WorldStaticModel = Baby_5Wlying,
+    
+    }
+
+item Baby_5WB
+	{
+	    DisplayCategory = Babies,
+        ItemType = base:clothing,
+        Icon =    baby,
+		Weight = 6.0,
+        DisplayName	= Toddler,
+        ClothingItem = Baby_5WB,
+        BodyLocation = wolfbondbaby:leftside,
+        DisplayCategory = Clothing,
+        Weight = 2,
+        CanHaveHoles = false,
+        WorldStaticModel = Baby_5Bs,
+    
+    }
+
+item Baby_5Bsitt
+	{
+	    DisplayCategory = Babies,
+        ItemType = base:clothing,
+        Icon =    baby,
+		Weight = 6.0,
+        DisplayName	= Toddler,
+        ClothingItem = Baby_5WB,
+        BodyLocation = wolfbondbaby:leftside,
+        DisplayCategory = Clothing,
+        Weight = 2,
+        CanHaveHoles = false,
+        WorldStaticModel = Baby_5Bsitt,
+    
+    }
+
+item Baby_5Blying
+	{
+	    DisplayCategory = Babies,
+        ItemType = base:clothing,
+        Icon =    baby,
+		Weight = 6.0,
+        DisplayName	= Toddler,
+        ClothingItem = Baby_5WB,
+        BodyLocation = wolfbondbaby:leftside,
+        DisplayCategory = Clothing,
+        Weight = 2,
+        CanHaveHoles = false,
+        WorldStaticModel = Baby_5Blying,
+    
+    }
+
+item Baby_01
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_01_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_01,
+    }
+
+item Baby_01_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_01_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_01_b,
+    }
+
+
+item Baby_02
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_02_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_02,
+    }
+
+item Baby_02_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_02_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_02_b,
+    }
+
+item Baby_03
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_03_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_03,
+    }
+
+item Baby_03_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_03_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_03_b,
+    }
+
+item Baby_07
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_01_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_07,
+    }
+
+item Baby_07_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_01_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_07_b,
+    }
+
+item Baby_08
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_02_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_08,
+    }
+
+item Baby_08_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_02_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_08_b,
+    }
+
+item Baby_09
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_03_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_09,
+    }
+
+item Baby_09_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_03_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_09_b,
+    }
+
+item Baby_10
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_01_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_10,
+    }
+
+item Baby_10_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_01_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_10_b,
+    }
+
+item Baby_11
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_02_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_11,
+    }
+
+item Baby_11_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_02_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_11_b,
+    }
+
+item Baby_12
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_03_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_12,
+    }
+
+item Baby_12_b
+	{
+	    DisplayCategory = Babies,
+
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+	    StaticModel	= Baby_03_bear_leftarm,
+        secondaryAnimMask = babyleft,
+	    primaryAnimMask = babyright,
+        WorldStaticModel = Baby_12_b,
+    }
+
+item Baby_13
+    {
+        DisplayCategory = Babies,
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+        WorldStaticModel = Baby_13,
+        StaticModel	= Baby_13,
+	    ReplaceInSecondHand = Baby_LHand babyleft,
+	    ReplaceInPrimaryHand = Baby_RHand babyright,
+    }
+
+item Baby_14
+    {
+        DisplayCategory = Babies,
+        Icon =    baby,
+		Weight = 2.0,
+        DisplayName	= Baby,
+        ItemType = base:normal,
+        WorldStaticModel = Baby_14,
+        StaticModel	= Baby_14,
+	    ReplaceInSecondHand = Baby_LHand babyleft,
+	    ReplaceInPrimaryHand = Baby_RHand babyright,
+    }
+
+
+item Baby_formula
+    {
+        DisplayName    =    Baby formula,
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight    =    0.9,
+        Icon    =    babyFormula,
+        CantBeFrozen = true,
+        Packaged = true,
+        WorldStaticModel = Baby_formula,
+        CannedFood = true,
+    }		
+
+
+item BabyFull
+    {
+        DisplayName = Full,
+		DisplayCategory = Babies,
+		ItemType = base:normal,
+		Weight = 0.1,
+		Icon = BabyFull,
+
+    }
+item Biberon
+	{
+		DisplayName = Biberon,
+		DisplayCategory = Babies,
+		ItemType = base:normal,
+		Weight = 0.2,
+		Icon = biberon,
+		IconColorMask = WaterBottle_Mask2,
+		IconFluidMask = WaterBottle_Mask,
+		CookingSound = BoilingFood,
+		CustomEatSound = DrinkingFromCarton,
+		FillFromDispenserSound = GetWaterFromDispenserPlasticMedium,
+		FillFromLakeSound = GetWaterFromLakeBottle,
+		FillFromTapSound = GetWaterFromTapPlasticMedium,
+		Tooltip = Tooltip_item_OnlyPurifyMicrowave,
+		StaticModel = Biberon,
+		WorldStaticModel = Biberon,
+        	Tags = CookableMicrowave,
+        	component FluidContainer
+        	{
+            		ContainerName   = BabyBottle,
+            		capacity        = 0.5,
+        	}
+	}	
+
+item Baby_carrier_blue_baby_01
+   	{
+        ItemType = base:clothing,
+        DisplayName = Baby Carrier with Baby,
+        ClothingItem = Baby_carrier_baby_01,
+        BodyLocation = base:torsoextra,
+        Icon = carrier_baby,
+        BloodLocation = UpperBody; LowerBody,
+	    DisplayCategory = Clothing,
+        Insulation = 10,
+        WindResistance = 5,
+        Weight = 2,
+        ConditionLowerChanceOneIn = 30,
+        ConditionMax = 30,
+	    CanHaveHoles = false,
+	    WorldStaticModel = Baby_carrier_blue_floor_baby_01,
+    }
+
+
+item Baby_carrier_blue_baby_02
+   	{
+        ItemType = base:clothing,
+        DisplayName = Baby Carrier with Baby,
+        ClothingItem = Baby_carrier_baby_02,
+        BodyLocation = base:torsoextra,
+        Icon = carrier_baby,
+        BloodLocation = UpperBody; LowerBody,
+	DisplayCategory = Clothing,
+        Insulation = 10,
+        WindResistance = 5,
+        Weight = 2,
+        ConditionLowerChanceOneIn = 30,
+        ConditionMax = 30,
+	CanHaveHoles = false,
+	WorldStaticModel = Baby_carrier_blue_floor_baby_02,
+    }
+
+item Baby_carrier_blue_baby_03
+   	{
+        ItemType = base:clothing,
+        DisplayName = Baby Carrier with Baby,
+        ClothingItem = Baby_carrier_baby_03,
+        BodyLocation = base:torsoextra,
+        Icon = carrier_baby,
+        BloodLocation = UpperBody; LowerBody,
+	DisplayCategory = Clothing,
+        Insulation = 10,
+        WindResistance = 5,
+        Weight = 2,
+        ConditionLowerChanceOneIn = 30,
+        ConditionMax = 30,
+	CanHaveHoles = false,
+	WorldStaticModel = Baby_carrier_blue_floor_baby_03,
+    }
+
+item Baby_carrier_blue_baby_04
+   	{
+        ItemType = base:clothing,
+        DisplayName = Baby Carrier with Baby,
+        ClothingItem = Baby_carrier_baby_04,
+        BodyLocation = base:torsoextra,
+        Icon = carrier_baby,
+        BloodLocation = UpperBody; LowerBody,
+	DisplayCategory = Clothing,
+        Insulation = 10,
+        WindResistance = 5,
+        Weight = 2,
+        ConditionLowerChanceOneIn = 30,
+        ConditionMax = 30,
+	CanHaveHoles = false,
+	WorldStaticModel = Baby_carrier_blue_floor_baby_04,
+    }
+
+item Baby_carrier_blue_floor
+    {
+        DisplayCategory = Babies,
+        Weight    =    0.5,
+        ItemType = base:normal,
+        DisplayName    =    Baby carrier,
+        Icon    =    carrier,
+        WorldStaticModel = Baby_carrier_blue_floor,
+    }
+
+item Baby_carrier_floor_bkp
+    {
+        DisplayCategory = Babies,
+        Weight    =    0.5,
+        ItemType = base:normal,
+        DisplayName    =    Baby Backpack,
+        Icon    =    carrier,
+        WorldStaticModel = Baby_carrier_blue_floor,
+    }
+
+item Baby_carrier_blue_baby_01_bkp
+   	{
+        DisplayCategory = Bag,
+        WeightReduction	=	20,
+        Weight	=	1,
+        ItemType = base:container,
+        Capacity	=	3,
+        DisplayName	=	Backpack with Baby,
+        Icon = carrier_baby,
+        CanBeEquipped = base:back,
+        OpenSound   =   OpenBag,
+        CloseSound   =   CloseBag,
+        PutInSound   =   PutItemInBag,
+        ClothingItem = Baby_carrier_bkp_baby_01,
+        BloodLocation = Bag,
+        RunSpeedModifier = 0.97,
+        AttachmentReplacement = Bag,   
+        WorldStaticModel = Baby_carrier_blue_floor_baby_01,
+        SoundParameter = EquippedBaggageContainer SchoolBag,
+    }
+
+item Baby_carrier_blue_baby_02_bkp
+   	{
+        DisplayCategory = Bag,
+        WeightReduction	=	20,
+        Weight	=	1,
+        ItemType = base:container,
+        Capacity	=	3,
+        DisplayName	=	Backpack with Baby,
+        Icon = carrier_baby,
+        CanBeEquipped = base:back,
+        OpenSound   =   OpenBag,
+        CloseSound   =   CloseBag,
+        PutInSound   =   PutItemInBag,
+        ClothingItem = Baby_carrier_bkp_baby_02,
+        BloodLocation = Bag,
+        RunSpeedModifier = 0.97,
+        AttachmentReplacement = Bag,   
+        WorldStaticModel = Baby_carrier_blue_floor_baby_02,
+        SoundParameter = EquippedBaggageContainer SchoolBag,
+    }
+item Baby_carrier_blue_baby_03_bkp
+   	{
+        DisplayCategory = Bag,
+        WeightReduction	=	20,
+        Weight	=	1,
+        ItemType = base:container,
+        Capacity	=	3,
+        DisplayName	=	Backpack with Baby,
+        Icon = carrier_baby,
+        CanBeEquipped = base:back,
+        OpenSound   =   OpenBag,
+        CloseSound   =   CloseBag,
+        PutInSound   =   PutItemInBag,
+        ClothingItem = Baby_carrier_bkp_baby_03,
+        BloodLocation = Bag,
+        RunSpeedModifier = 0.97,
+        AttachmentReplacement = Bag,   
+        WorldStaticModel = Baby_carrier_blue_floor_baby_03,
+        SoundParameter = EquippedBaggageContainer SchoolBag,
+    }
+
+item Baby_carrier_blue_baby_04_bkp
+   	{
+        DisplayCategory = Bag,
+        WeightReduction	=	20,
+        Weight	=	1,
+        ItemType = base:container,
+        Capacity	=	3,
+        DisplayName	=	Backpack with Baby,
+        Icon = carrier_baby,
+        CanBeEquipped = base:back,
+        OpenSound   =   OpenBag,
+        CloseSound   =   CloseBag,
+        PutInSound   =   PutItemInBag,
+        ClothingItem = Baby_carrier_bkp_baby_04,
+        BloodLocation = Bag,
+        RunSpeedModifier = 0.97,
+        AttachmentReplacement = Bag,   
+        WorldStaticModel = Baby_carrier_blue_floor_baby_04,
+        SoundParameter = EquippedBaggageContainer SchoolBag,
+    }
+
+item Diaper
+   	{
+        ItemType = base:normal,
+        DisplayName = Diaper,
+        Icon = diaper,
+        DisplayCategory = Babies,
+	WorldStaticModel = Diaper,
+    }
+
+item bb_Monkey
+   	{
+        ItemType = base:normal,
+        DisplayName = Niko the Monkey,
+        Icon = cptScimmia,
+        DisplayCategory = Babies,
+	WorldStaticModel = bb_Monkey_ground,
+	StaticModel	= bb_Monkey,
+        secondaryAnimMask = babyleft,
+	primaryAnimMask = babyright,
+    }
+
+/**************MOVEABLES******************/
+
+item babiesTiles_8
+	{
+		DisplayName		= Toy Crate,
+		DisplayCategory = Furniture,
+		ItemType = base:moveable,
+		Weight		  	= 10,
+		WorldObjectSprite	= babiesTiles_8,
+	}
+
+item babiesTiles_0
+	{
+		DisplayName		= Crib,
+		DisplayCategory = Furniture,
+		ItemType = base:moveable,
+		Weight		  	= 10,
+		WorldObjectSprite	= babiesTiles_0,
+	}
+
+
+
+    /* ===== WolfBondBabyCare: merged product items from legacy Babies root scripts ===== */
+
+    item Baby_ClosedFoodJarApple
+        {
+            DisplayName = Spiffo Baby food Apple,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarApple
+        {
+            DisplayName = Spiffo Baby food Apple (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -10,
+            UnhappyChange = -5,
+            Calories = 60,
+            Carbohydrates = 12,
+            Lipids = 0.2,
+            Proteins = 0.5,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,        
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_ClosedFoodJarBanana
+        {
+            DisplayName = Spiffo Baby food Banana,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarBanana
+        {
+            DisplayName = Spiffo Baby food Banana (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -12,
+            UnhappyChange = -6,
+            Calories = 65,
+            Carbohydrates = 15,
+            Lipids = 0.3,
+            Proteins = 0.8,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,        
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_ClosedFoodJarPear
+        {
+            DisplayName = Spiffo Baby food Pear,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarPear
+        {
+            DisplayName = Spiffo Baby food Pear (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -11,
+            UnhappyChange = -5,
+            Calories = 58,
+            Carbohydrates = 13,
+            Lipids = 0.2,
+            Proteins = 0.4,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_ClosedFoodJarVeal
+        {
+            DisplayName = Spiffo Baby food Veal,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarVeal
+        {
+            DisplayName = Spiffo Baby food Veal (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -18,
+            UnhappyChange = -4,
+            Calories = 85,
+            Carbohydrates = 2,
+            Lipids = 4,
+            Proteins = 11,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_ClosedFoodJarPeas
+        {
+            DisplayName = Spiffo Baby food Peas,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarPeas
+        {
+            DisplayName = Spiffo Baby food Peas (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -14,
+            UnhappyChange = -5,
+            Calories = 70,
+            Carbohydrates = 10,
+            Lipids = 0.5,
+            Proteins = 4,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_ClosedFoodJarHamburger
+        {
+            DisplayName = Spiffo Baby food Hamburger,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarHamburger
+        {
+            DisplayName = Spiffo Baby food Hamburger (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -20,
+            UnhappyChange = -3,
+            Calories = 95,
+            Carbohydrates = 5,
+            Lipids = 6,
+            Proteins = 9,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_ClosedFoodJarCarrot
+        {
+            DisplayName = Spiffo Baby food Carrot,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarCarrot
+        {
+            DisplayName = Spiffo Baby food Carrot (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -13,
+            UnhappyChange = -5,
+            Calories = 65,
+            Carbohydrates = 8,
+            Lipids = 0.3,
+            Proteins = 1.5,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_ClosedFoodJarSalmon
+        {
+            DisplayName = Spiffo Baby food Salmon,
+            DisplayCategory = Food,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = FoodJar,
+            WorldStaticModel = Baby_foodJar,
+        }
+
+    item Baby_OpenFoodJarSalmon
+        {
+            DisplayName = Spiffo Baby food Salmon (open),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.2,
+            Icon = FoodJar,
+            CantBeFrozen = false,
+            FoodType = NoExplicit,
+            HungerChange = -17,
+            UnhappyChange = -4,
+            Calories = 80,
+            Carbohydrates = 1,
+            Lipids = 5,
+            Proteins = 12,
+            ReplaceOnUse = Base.EmptyJar,        
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            WorldStaticModel = Baby_foodJar,
+            StaticModel = Baby_foodJar,
+            CannedFood = true,
+        }
+
+    item Baby_foodBowlBlueberry
+        {
+            DisplayName = Bowl of Blueberry puree,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 1,
+            Icon = BowlBlueberry,
+            EatType = 2hand,
+            ReplaceOnUse = Base.Bowl,
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            HungerChange = -15,
+            UnhappyChange = -5,
+            Calories = 60,
+            Carbohydrates = 10,
+            Lipids = 0.5,
+            Proteins = 1,
+            CustomContextMenu = Drink,
+            CustomEatSound = EatingSoup,
+            StaticModel = Bowl,
+            WorldStaticModel = Baby_foodBowlBlueberry,
+        }
+
+    item Baby_foodBowlCarrot
+        {
+            DisplayName = Bowl of Carrot puree,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 1,
+            Icon = BowlCarrot,
+            EatType = 2hand,
+            IsCookable = false,
+            ReplaceOnUse = Base.Bowl,
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            HungerChange = -15,
+            UnhappyChange = -5,
+            Calories = 65,
+            Carbohydrates = 8,
+            Lipids = 0.5,
+            Proteins = 2,
+            StaticModel = Bowl,
+            WorldStaticModel = Baby_foodBowlCarrot,
+        }
+
+    item Baby_foodBowlStrawberry
+        {
+            DisplayName = Bowl of Strawberry puree,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 1,
+            Icon = BowlStrawberry,
+            EatType = 2hand,
+            IsCookable = false,
+            ReplaceOnUse = Base.Bowl,
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            HungerChange = -15,
+            UnhappyChange = -5,
+            Calories = 55,
+            Carbohydrates = 12,
+            Lipids = 0.5,
+            Proteins = 1,
+            StaticModel = Bowl,
+            WorldStaticModel = Baby_foodBowlStrawberry,
+        }
+
+    item Baby_foodBowlBroccoli
+        {
+            DisplayName = Bowl of Broccoli puree,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 1,
+            Icon = BowlBroccoli,
+            EatType = 2hand,
+            IsCookable = false,
+            ReplaceOnUse = Base.Bowl,
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            HungerChange = -15,
+            UnhappyChange = -5,
+            Calories = 55,
+            Carbohydrates = 6,
+            Lipids = 0.5,
+            Proteins = 4,
+            StaticModel = Bowl,
+            WorldStaticModel = Baby_foodBowlBroccoli,
+        }
+
+    item Baby_foodBowlMeat
+        {
+            DisplayName = Bowl of Meat puree,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 1,
+            Icon = BowlMeat,
+            EatType = 2hand,
+            GoodHot = true,
+            IsCookable = true,
+            MinutesToCook = 5,
+            MinutesToBurn = 15,
+            ReplaceOnUse = Base.Bowl,
+            DaysFresh = 2,
+            DaysTotallyRotten = 4,
+            HungerChange = -20,
+            UnhappyChange = -5,
+            Calories = 85,
+            Carbohydrates = 2,
+            Lipids = 5,
+            Proteins = 12,
+            StaticModel = Bowl,
+            WorldStaticModel = Baby_foodBowlMeat,
+        }
+
+    item Baby_foodBowlFish
+        {
+            DisplayName = Bowl of Fish puree,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 1,
+            Icon = BowlFish,
+            EatType = 2hand,
+            GoodHot = true,
+            IsCookable = true,
+            MinutesToCook = 5,
+            MinutesToBurn = 15,
+            DaysFresh = 1,
+            DaysTotallyRotten = 3,
+            HungerChange = -18,
+            UnhappyChange = -5,
+            Calories = 75,
+            Carbohydrates = 1,
+            Lipids = 4,
+            Proteins = 10,
+            StaticModel = Baby_foodBowlFish,
+            WorldStaticModel = Baby_foodBowlFish,
+            ReplaceOnUse = Base.Bowl,
+            ReplaceOnRotten = Biberon_rotten
+        }
+
+    item Empty_Biberon
+        {
+            DisplayCategory = Babies,
+            Weight = 0.5,
+            ItemType = base:food,
+            DisplayName = Biberon,
+            Icon = biberonEmpty,
+            StaticModel = BiberonEmpty,
+            WorldStaticModel = BiberonEmpty,
+        }
+
+    item Biberon_milk
+        {
+            DisplayName = Biberon with Milk,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.5,
+            Icon = biberon,
+            CantBeFrozen = true,
+            DaysFresh = 3,
+            DaysTotallyRotten = 5,
+            FoodType = Milk,
+            HungerChange = -10,
+            ThirstChange = -20,
+            Carbohydrates = 12.5,
+            Proteins = 3.5,
+            Lipids = 4.0,
+            Calories = 80,
+            CustomContextMenu = Drink,
+            CustomEatSound = DrinkingFromCarton,
+            WorldStaticModel = Biberon,
+            StaticModel = Biberon,
+            ReplaceOnUse = Empty_Biberon,
+            ReplaceOnRotten = Biberon_rotten,
+        }
+
+    item Biberon_strawberry
+        {
+            DisplayName = Biberon with Strawberry juice,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.5,
+            Icon = biberonStrawberry,
+            CantBeFrozen = true,
+            DaysFresh = 3,
+            DaysTotallyRotten = 5,
+            HungerChange = -10,
+            ThirstChange = -30,
+            Carbohydrates = 15.0,
+            Proteins = 0.5,
+            Lipids = 0.2,
+            Calories = 60,
+            CustomContextMenu = Drink,
+            CustomEatSound = DrinkingFromCarton,
+            WorldStaticModel = BiberonStrawberry,
+            StaticModel = BiberonStrawberry,
+            ReplaceOnUse = Empty_Biberon,
+            ReplaceOnRotten = Biberon_rotten,
+        }
+
+    item Biberon_blueberry
+        {
+            DisplayName = Biberon with Blueberry juice,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.5,
+            Icon = biberonBlueberry,
+            CantBeFrozen = true,
+            DaysFresh = 3,
+            DaysTotallyRotten = 5,
+            HungerChange = -10,
+            ThirstChange = -30,
+            Carbohydrates = 14.0,
+            Proteins = 0.7,
+            Lipids = 0.3,
+            Calories = 58,
+            CustomContextMenu = Drink,
+            CustomEatSound = DrinkingFromCarton,
+            WorldStaticModel = BiberonBlueberry,
+            StaticModel = BiberonBlueberry,
+            ReplaceOnUse = Empty_Biberon,
+            ReplaceOnRotten = Biberon_rotten,
+        }
+
+    item Biberon_carrot
+        {
+            DisplayName = Biberon with Carrot juice,
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.5,
+            Icon = biberonCarrot,
+            CantBeFrozen = true,
+            DaysFresh = 3,
+            DaysTotallyRotten = 5,
+            HungerChange = -10,
+            ThirstChange = -30,
+            Carbohydrates = 9.0,
+            Proteins = 1.0,
+            Lipids = 0.2,
+            Calories = 40,
+            CustomContextMenu = Drink,
+            CustomEatSound = DrinkingFromCarton,
+            WorldStaticModel = BiberonCarrot,
+            StaticModel = BiberonCarrot,
+            ReplaceOnUse = Empty_Biberon,
+            ReplaceOnRotten = Biberon_rotten,
+        }
+
+    item Biberon_rotten
+        {
+            DisplayName = Biberon with Milk (rotten),
+            DisplayCategory = Food,
+            ItemType = base:food,
+            Weight = 0.5,
+            Icon = biberon,
+            CantBeFrozen = true,
+            HungerChange = -10,
+            ThirstChange = -20,
+            Carbohydrates = 12.5,
+            Proteins = 3.5,
+            Lipids = 4.0,
+            Calories = 80,
+            PoisonPower = 5,
+            CustomContextMenu = Drink,
+            CustomEatSound = DrinkingFromCarton,
+            WorldStaticModel = BiberonRotten,
+            StaticModel = BiberonRotten,
+            ReplaceOnUse = Empty_Biberon,
+        }
+
+
+
+    item DiaperPack96
+        {
+            DisplayName = Diaper Pack (96),
+            DisplayCategory = Babies,
+            ItemType = base:normal,
+            Weight = 2.0,
+            Icon = diaper,
+            WorldStaticModel = Diaper,
+            StaticModel = Diaper,
+        }
+
+    item ClothDiaper
+        {
+            DisplayName = Cloth Diaper,
+            DisplayCategory = Babies,
+            ItemType = base:normal,
+            Weight = 0.2,
+            Icon = diaper,
+            WorldStaticModel = Diaper,
+            StaticModel = Diaper,
+        }
+
+    item UsedDiaper
+        {
+            DisplayName = Used Diaper,
+            DisplayCategory = Junk,
+            ItemType = base:normal,
+            Weight = 0.3,
+            Icon = diaper,
+            WorldStaticModel = Diaper,
+            StaticModel = Diaper,
+        }
+
+    item UsedClothDiaper
+        {
+            DisplayName = Used Cloth Diaper,
+            DisplayCategory = Junk,
+            ItemType = base:normal,
+            Weight = 0.3,
+            Icon = diaper,
+            WorldStaticModel = Diaper,
+            StaticModel = Diaper,
+        }
+
+    item BabyWipesPack
+        {
+            DisplayName = Baby Wipes (120),
+            DisplayCategory = Babies,
+            ItemType = base:normal,
+            Weight = 0.4,
+            Icon = Tissue,
+            WorldStaticModel = TissueBox,
+            StaticModel = TissueBox,
+        }
+
+}

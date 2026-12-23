@@ -1,0 +1,140 @@
+module WolfBond
+{
+    // v28dq: B42-safe custom mementos using confirmed vanilla asset names; polished display names.
+    // Primary lockbox spawn is Base.Cashbox in Lua; this item remains a safe fallback holder.
+
+    item EvacuationLockbox
+    {
+        DisplayName = Spouse Evacuation Lockbox,
+        DisplayCategory = Personal,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = CashBox,
+        WorldStaticModel = Cashbox,
+        Tags = base:ignorezombiedensity;base:ismemento,
+    }
+
+    item VHSWeddingVideo
+    {
+        DisplayName = VHS Wedding Video,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.20,
+        Icon = Cassette3,
+        WorldStaticModel = VHSBox3,
+        Tags = base:ignorezombiedensity;base:ismemento;base:isfirefuel,
+        FireFuelRatio = 0.25,
+    }
+
+    item WeddingGarter
+    {
+        DisplayName = Wedding Garter,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.10,
+        Icon = Garter,
+        WorldStaticModel = Garter_Ground,
+        Tags = base:ignorezombiedensity;base:ismemento;base:fitswallet,
+    }
+
+    item MarriageLicense
+    {
+        DisplayName = Marriage License,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.05,
+        Icon = LiquorLicense,
+        WorldStaticModel = LiquorLicense,
+        Tags = base:ignorezombiedensity;base:ismemento,
+    }
+
+    item PhotoAlbum
+    {
+        DisplayName = Photo Album,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.50,
+        Icon = PhotoAlbum,
+        WorldStaticModel = PhotoAlbum,
+        Tags = base:ignorezombiedensity;base:ismemento;base:isfirefuel;base:isfiretinder,
+    }
+
+    item BirthCertificates
+    {
+        DisplayName = Birth Certificates,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.05,
+        Icon = StockCertificate1,
+        WorldStaticModel = StockCertificate1,
+        Tags = base:ignorezombiedensity;base:ismemento,
+    }
+
+    item Passports
+    {
+        DisplayName = Passports,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.10,
+        Icon = Passport,
+        WorldStaticModel = Passport,
+        Tags = base:ignorezombiedensity;base:ismemento,
+    }
+
+    item PropertyDeeds
+    {
+        DisplayName = Property Deeds,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.08,
+        Icon = StockCertificate1,
+        WorldStaticModel = StockCertificate1,
+        Tags = base:ignorezombiedensity;base:ismemento,
+    }
+
+    item VehicleTitles
+    {
+        DisplayName = Vehicle Titles,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.08,
+        Icon = LiquorLicense,
+        WorldStaticModel = LiquorLicense,
+        Tags = base:ignorezombiedensity;base:ismemento,
+    }
+
+    item SocialSecurityCards
+    {
+        DisplayName = Social Security Cards,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.03,
+        Icon = IDcard,
+        WorldStaticModel = IDcard,
+        Tags = base:ignorezombiedensity;base:ismemento;base:fitswallet,
+    }
+
+    item EngagementRing
+    {
+        DisplayName = Engagement Ring,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = Ring_GoldDiamond,
+        WorldStaticModel = Ring_Gold_Ground,
+        Tags = base:ignorezombiedensity;base:ismemento;base:hasmetal;base:tinygoldscrap;base:diamondjewellery,
+    }
+
+    item LoveLetters
+    {
+        DisplayName = Love Letters,
+        DisplayCategory = Memento,
+        ItemType = base:normal,
+        Weight = 0.08,
+        Icon = Card_Valentine,
+        IconsForTexture = Card_Valentine;Card_Valentine2,
+        WorldStaticModel = Card_Valentine,
+        WorldStaticModelsByIndex = Card_Valentine;Card_Valentine2,
+        Tags = base:ignorezombiedensity;base:ismemento;base:isfirefuel;base:isfiretinder,
+    }
+}

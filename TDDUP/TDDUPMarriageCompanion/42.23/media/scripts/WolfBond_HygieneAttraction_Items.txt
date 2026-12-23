@@ -1,0 +1,15 @@
+module Base
+{
+    item WolfBondMouthwash
+    {
+        DisplayName = Mouthwash,
+        DisplayCategory = Appearance,
+        ItemType = base:drainable,
+        Weight = 0.3,
+        Icon = WaterBottle,
+        UseDelta = 0.2,
+        UseWhileEquipped = false,
+        WorldStaticModel = WaterBottle_Ground,
+        Tooltip = Tooltip_WolfBond_Mouthwash,
+    }
+}

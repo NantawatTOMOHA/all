@@ -1,0 +1,20 @@
+{
+    "ContextMenu_WBHM_Medical": "Medical Care",
+    "ContextMenu_WBHM_ApplySelf": "Apply to Self",
+    "ContextMenu_WBHM_NoValidInjury": "No valid injury",
+    "ContextMenu_WBHM_TreatPartner": "Medical Care: Treat Partner",
+    "ContextMenu_WBHM_GITools": "Dehydration / Stomach Illness Tools",
+    "ContextMenu_WBHM_WellnessTools": "Short-Term Conditions / Recovery Tools",
+    "ContextMenu_WolfBond_UsePregnancyTestAtToilet": "Use Pregnancy Test at Toilet",
+    "ContextMenu_WolfBond_TakePrenatalVitamin": "Take Prenatal Vitamin",
+    "ContextMenu_WolfBond_RunPrenatalCareCheck": "Run Daily Pregnancy Care Check",
+    "ContextMenu_WolfBond_TriggerCraving": "Trigger Pregnancy Craving",
+    "ContextMenu_WolfBond_SatisfyCraving": "Satisfy Pregnancy Craving",
+    "ContextMenu_WolfBond_RunHydrationCare": "Run Hydration Care",
+    "ContextMenu_WolfBond_RunRestCare": "Run Rest / Strain Care",
+    "ContextMenu_WolfBond_RunBirthPrepCheck": "Run Birth Prep Check",
+    "ContextMenu_WolfBond_StartLabor": "Start Labor",
+    "ContextMenu_WolfBond_RunLaborSupport": "Run Labor Support",
+    "ContextMenu_WolfBond_CompleteBirth": "Complete Birth + Start Postpartum",
+    "ContextMenu_WolfBond_RunPostpartumCare": "Run Postpartum Care"
+}

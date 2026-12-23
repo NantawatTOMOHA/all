@@ -1,0 +1,136 @@
+module Base
+{
+    item WolfBondPregnancyTest
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = SewingNeedle_Iron,
+        WorldStaticModel = Needle_Forged,
+        Tags = base:fitswallet,
+    }
+
+    item WolfBondPregnancyTestPositive
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = SewingNeedle_Iron,
+        WorldStaticModel = Needle_Forged,
+        Tags = base:fitswallet,
+    }
+
+    item WolfBondPregnancyTestNegative
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = SewingNeedle_Iron,
+        WorldStaticModel = Needle_Forged,
+        Tags = base:fitswallet,
+    }
+
+    item WolfBondPregnancyTestInconclusive
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = SewingNeedle_Iron,
+        WorldStaticModel = Needle_Forged,
+        Tags = base:fitswallet,
+    }
+    item WolfBondPrenatalVitamins
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = PillsVitamins,
+        WorldStaticModel = PillBottle,
+        Tags = base:medical,
+    }
+
+    item WolfBondPregnancySnackPack
+    {
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = GrahamCrackers,
+        StaticModel = CrackersGraham_Hand,
+        WorldStaticModel = CrackersGraham_Ground,
+        Tags = base:food,
+    }
+
+    item WolfBondElectrolyteDrink
+    {
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = PopBottle,
+        StaticModel = PopBottleWorld,
+        WorldStaticModel = PopBottleWorld,
+        Tags = base:water;medical,
+    }
+
+    item WolfBondPregnancySupportPillow
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.6,
+        Icon = Pillow,
+        WorldStaticModel = Pillow_Ground,
+        Tags = base:medical,
+    }
+
+    item WolfBondBirthKit
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = FirstAid,
+        WorldStaticModel = LunchBoxMedic_Ground,
+        Tags = base:medical,
+    }
+
+    item WolfBondCleanTowels
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = Bathtowel,
+        WorldStaticModel = BathTowel,
+        Tags = base:medical,
+    }
+
+    item WolfBondReceivingBlanket
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.4,
+        Icon = Sheet,
+        WorldStaticModel = Sheet,
+        Tags = base:medical,
+    }
+
+    item WolfBondPostpartumRecoveryPack
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.3,
+        Icon = Bandage,
+        WorldStaticModel = Bandage,
+        Tooltip = Clean absorbent dressings and basic supplies for the first days after delivery.,
+        Tags = base:medical,
+    }
+
+    item WolfBondNewbornCareRecord
+    {
+        DisplayCategory = Medical,
+        ItemType = base:normal,
+        Weight = 0.05,
+        Icon = Notebook,
+        WorldStaticModel = EmptyNotebook,
+        Tags = base:medical,
+    }
+
+
+}

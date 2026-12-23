@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Skinned\clothes\baby5WW</m_MaleModel>
+	<m_FemaleModel>Skinned\clothes\baby5WW</m_FemaleModel>
+	<m_GUID>fa21d85e-f7bf-46d5-a371-f5083d9e709e</m_GUID>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_MasksFolder>none</m_MasksFolder>
+	<textureChoices>clothes\baby_5yearsB</textureChoices>
+</clothingItem>

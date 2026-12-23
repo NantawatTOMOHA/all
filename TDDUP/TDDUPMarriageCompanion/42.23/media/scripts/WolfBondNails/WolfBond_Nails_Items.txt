@@ -1,0 +1,15 @@
+module WolfBondNails
+{
+    item NailClippers
+    {
+        DisplayCategory = Household,
+        DisplayName = Nail Clippers,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = NailClippers,
+        MetalValue = 4.0,
+        StaticModel = WolfBond_NailClippers,
+        WorldStaticModel = WolfBond_NailClippers,
+        Tags = base:hasmetal;WolfBondNails:nailclippers,
+    }
+}

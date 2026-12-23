@@ -1,0 +1,10 @@
+name=Till Death Do Us Part - Family
+id=TDDUPMarriageCompanion
+description=B42.23 RC4 HF98: relationships, family, dialogue and obstacle-aware indoor Follow; door-preferred traversal. Automatic ladder climbing remains disabled.
+poster=poster.png
+icon=icon.png
+version=1.1.55-B42.23-RC4-HF100
+require=TDDUPCompanionCombatCore
+versionMin=42.23
+versionMax=42.23
+modversion=1.1.55-B42.23-RC4-HF100

@@ -1,0 +1,83 @@
+/* WolfBondBabyCare v1.8 clean no-provider recipes.
+   Old provider-era carrier/pose/biberon recipes are intentionally removed from the active recipe path.
+   Current baby care uses WolfBond.* items and direct context actions. */
+
+module WolfBondFamilyRecipes
+{
+    import
+    {
+        Base,
+        WolfBond,
+    }
+
+    craftRecipe WolfBondMakeEmptyBabyBottle
+    {
+        timedAction = Making,
+        Time = 120,
+        category = Cooking,
+        Tags = InHandCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [Base.MilkBottle;Base.WaterBottle;Base.PopBottle;Base.PopBottleRare;Base.BeerEmpty;Base.BottleCrafted],
+            item 1 [Base.Gloves_Surgical] mode:destroy,
+            item 1 [Base.DuctTape],
+        }
+        outputs
+        {
+            item 1 WolfBond.BottleEmpty,
+        }
+    }
+
+    craftRecipe WolfBondPrepareFormulaBottle
+    {
+        timedAction = MixingBowl,
+        Time = 60,
+        category = Cooking,
+        Tags = InHandCraft;Cooking;CanBeDoneInDark,
+        inputs
+        {
+            item 1 [WolfBond.BottleEmpty],
+            item 1 [WolfBond.Formula],
+            -fluid 0.5 [Water],
+        }
+        outputs
+        {
+            item 1 WolfBond.BottleMilk,
+        }
+    }
+
+    craftRecipe WolfBondMakeDisposableDiaper
+    {
+        timedAction = SewingCloth,
+        Time = 160,
+        category = Tailoring,
+        Tags = AnySurfaceCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 1 tags[Scissors] mode:keep flags[MayDegradeLight],
+            item 1 tags[SewingNeedle] mode:keep flags[MayDegradeLight],
+            item 3 [Base.RippedSheets;Base.AlcoholRippedSheets] mode:destroy,
+            item 1 [Base.Thread],
+        }
+        outputs
+        {
+            item 1 WolfBond.Diaper,
+        }
+    }
+
+    craftRecipe WolfBondAssembleDiaperPack
+    {
+        timedAction = PackingBox,
+        Time = 80,
+        category = Household,
+        Tags = AnySurfaceCraft;CanBeDoneInDark,
+        inputs
+        {
+            item 24 [WolfBond.Diaper],
+        }
+        outputs
+        {
+            item 1 WolfBond.DiaperPack,
+        }
+    }
+}

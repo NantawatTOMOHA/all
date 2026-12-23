@@ -1,0 +1,13 @@
+name=Till Death Do Us Part - ZombieBuddy Java Bridge (optional)
+id=TDDUPZBFullBridge
+author=WolfForge
+description=ZombieBuddy-hosted TDDUP Java backend. Enable with an installed and active ZombieBuddy Java host; approve the Java module if prompted. Do not enable the standalone bridge simultaneously.
+require=\ZombieBuddy
+javaJarFile=media/java/client/TDDUPZBFullBridge.jar
+javaPkgName=tddup.zbfull
+ZBVersionMin=2.3.4
+ZBVersionMax=2.9.9
+versionMin=42.23
+versionMax=42.23
+version=1.1.55-B42.23-RC4-HF100
+modversion=1.1.55-B42.23-RC4-HF100

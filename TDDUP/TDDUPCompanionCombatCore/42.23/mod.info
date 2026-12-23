@@ -1,0 +1,9 @@
+name=Till Death Do Us Part - Core
+id=TDDUPCompanionCombatCore
+description=B42.23 RC4 HF98: spouse Follow, structural melee protection, guarded vehicle travel and manual vehicle recovery.
+version=1.1.55-B42.23-RC4-HF100
+poster=poster.png
+icon=icon.png
+versionMin=42.23
+versionMax=42.23
+modversion=1.1.55-B42.23-RC4-HF100

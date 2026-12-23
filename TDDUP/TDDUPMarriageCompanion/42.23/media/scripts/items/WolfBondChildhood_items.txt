@@ -1,0 +1,127 @@
+module WolfBond
+{
+    item ChildProfile
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Child Profile,
+        Icon = Notebook,
+        WorldStaticModel = EmptyNotebook,
+        StaticModel = EmptyNotebook,
+        Weight = 0.1,
+        Tooltip = A save-safe family child profile marker. Counts with baby metadata as one logical child.
+    }
+
+    item PlushToy
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Plush Toy,
+        Icon = ToyBear,
+        WorldStaticModel = ToyBear,
+        StaticModel = ToyBear,
+        Weight = 0.2,
+        Tooltip = A familiar toy that can reassure a frightened or bored child.
+    }
+
+    item BuildingBlocks
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Building Blocks,
+        Icon = Bricktoys,
+        WorldStaticModel = BrickToys,
+        StaticModel = BrickToys,
+        Weight = 0.3,
+        Tooltip = Child toy: encourages creativity and tinkering curiosity.
+    }
+
+    item ToyCar
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Toy Car,
+        Icon = ToyCar,
+        WorldStaticModel = ToyCar,
+        StaticModel = ToyCar,
+        Weight = 0.2,
+        Tooltip = Child toy: encourages imagination and mechanics curiosity.
+    }
+
+    item DrawingSupplies
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Drawing Supplies,
+        Icon = Crayons,
+        WorldStaticModel = Crayons,
+        StaticModel = Crayons,
+        Weight = 0.2,
+        Tooltip = Child comfort item: creativity and stress relief.
+    }
+
+    item DollFigure
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Doll / Action Figure,
+        Icon = ToyBear,
+        WorldStaticModel = ToyBear,
+        StaticModel = ToyBear,
+        Weight = 0.2,
+        Tooltip = Child toy: safe pretend-play comfort marker.
+    }
+
+
+    item BallToy
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Ball Toy,
+        Icon = TennisBall,
+        WorldStaticModel = TennisBall,
+        StaticModel = TennisBall,
+        Weight = 0.2,
+        Tooltip = Child toy: safe fitness/play comfort marker.
+    }
+
+
+    item PictureBook
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Picture Book,
+        Icon = Book,
+        WorldStaticModel = BookClosedGround,
+        StaticModel = Book,
+        Weight = 0.2,
+        Tooltip = Child toy: safe reading-readiness comfort marker.
+    }
+
+
+    item ToyTools
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Toy Tools,
+        Icon = Toolbox,
+        WorldStaticModel = ToolBox_Ground,
+        StaticModel = ToolBox_Ground,
+        Weight = 0.2,
+        Tooltip = Child toy: safe tinkering curiosity comfort marker.
+    }
+
+
+    item ToyMedicalKit
+    {
+        DisplayCategory = WolfBond,
+        ItemType = base:normal,
+        DisplayName = WolfBond Toy Medical Kit,
+        Icon = FirstAid,
+        WorldStaticModel = LunchBoxMedic_Ground,
+        StaticModel = LunchBoxMedic_Ground,
+        Weight = 0.2,
+        Tooltip = Child toy: safe nursing/medical empathy comfort marker.
+    }
+
+}

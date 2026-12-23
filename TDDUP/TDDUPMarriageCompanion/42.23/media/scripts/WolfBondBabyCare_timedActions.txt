@@ -1,0 +1,10 @@
+module Base
+{
+    timedAction FeedBaby
+    {
+        metabolics      = SedentaryActivity,
+        actionAnim      = FeedBaby,
+	sound		= Feed,
+    }
+
+}

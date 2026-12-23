@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>skinned\clothes\bob_baby_carrier_baby</m_MaleModel>
+	<m_FemaleModel>skinned\clothes\kate_baby_carrier_baby</m_FemaleModel>
+	<m_GUID>b0f01565-9333-4da6-8750-423322179705</m_GUID>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<textureChoices>clothes\Baby_Carrier_Baby_01</textureChoices>
+</clothingItem>
