@@ -1,0 +1,41 @@
+VERSION = 1,
+
+option TDDUPCompat.SpawnTheodore
+{
+    type = boolean,
+    default = true,
+    page = TDDUPCompat,
+    translation = TDDUPCompat_SpawnTheodore,
+}
+
+option TDDUPCompat.TheodoreIntegration
+{
+    type = boolean,
+    default = true,
+    page = TDDUPCompat,
+    translation = TDDUPCompat_TheodoreIntegration,
+}
+
+option TDDUPCompat.ChildNutrition
+{
+    type = boolean,
+    default = true,
+    page = TDDUPCompat,
+    translation = TDDUPCompat_ChildNutrition,
+}
+
+option TDDUPCompat.AutoChildNutrition
+{
+    type = boolean,
+    default = true,
+    page = TDDUPCompat,
+    translation = TDDUPCompat_AutoChildNutrition,
+}
+
+option TDDUPCompat.ChildCareDiagnostics
+{
+    type = boolean,
+    default = false,
+    page = TDDUPCompat,
+    translation = TDDUPCompat_ChildCareDiagnostics,
+}

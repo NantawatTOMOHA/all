@@ -1,0 +1,13 @@
+Sandbox_EN = {
+    Sandbox_TDDUPCompat = "TDDUP Compatibility - Childhood",
+    Sandbox_TDDUPCompat_SpawnTheodore = "Spawn Theodore as a child",
+    Sandbox_TDDUPCompat_SpawnTheodore_tooltip = "On: Theodore appears normally. Off: prevents Theodore from appearing in a new game while leaving his mod installed. Existing children are preserved. Set before starting a new world.",
+    Sandbox_TDDUPCompat_TheodoreIntegration = "Enable Theodore family integration",
+    Sandbox_TDDUPCompat_TheodoreIntegration_tooltip = "Enables the optional provider for TDDUP family compatibility. Theodore spawn can be disabled independently. Native childcare and nutrition remain available.",
+    Sandbox_TDDUPCompat_ChildNutrition = "Enable child nutrition",
+    Sandbox_TDDUPCompat_ChildNutrition_tooltip = "Allow nearby spouse to give safe food and clean water from their own inventory. Native children must be age three or older. Requires Theodore integration.",
+    Sandbox_TDDUPCompat_AutoChildNutrition = "Automatic child nutrition",
+    Sandbox_TDDUPCompat_AutoChildNutrition_tooltip = "When spouse is on Stay or Watch, offer food or water to a nearby available child with a low need. Turn off to use manual commands only.",
+    Sandbox_TDDUPCompat_ChildCareDiagnostics = "Enable childcare diagnostic tests",
+    Sandbox_TDDUPCompat_ChildCareDiagnostics_tooltip = "Adds an opt-in Activate Test Build right-click menu. Use a disposable test save; temporarily changes Theodore needs and creates supplies.",
+}
