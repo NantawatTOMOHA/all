@@ -76,7 +76,6 @@ local function onStop(_w)
 end
 local function addMenu(playerNum,context,worldobjects,test)
     if test or not C.isSP() or not context then return end
-    if not (C.showCompatibilityContextMenu and C.showCompatibilityContextMenu()) then return end
     -- Only single local control body is supported. Swapping spouses is fine;
     -- compare against the control body *at the time of the right click*.
     local p=getSpecificPlayer(playerNum)
@@ -85,6 +84,22 @@ local function addMenu(playerNum,context,worldobjects,test)
     if not b then return end
     local dx,dy=p:getX()-b:getX(),p:getY()-b:getY()
     if dx*dx+dy*dy>9 then return end
+    -- Appearance editor is a direct spouse action, independent of the optional
+    -- compatibility submenu setting. BridgeAppearance edits Bridge.body, so
+    -- only expose it when Stay With Me is controlling this exact spouse.
+    local bridge=rawget(_G,"Bridge")
+    local appearance=rawget(_G,"BridgeAppearance")
+    if bridge ~= nil and bridge.body == b and appearance ~= nil
+        and type(appearance.open) == "function" then
+        context:addOption("Change Appearance",worldobjects,function()
+            local ok,window=pcall(appearance.open,"body")
+            if not ok or window == nil then
+                C.msg(p,"Could not open spouse appearance editor; check Stay With Me / Bridge")
+                C.warn("spouse appearance editor open failed: "..tostring(window))
+            end
+        end)
+    end
+    if not (C.showCompatibilityContextMenu and C.showCompatibilityContextMenu()) then return end
     -- Remove duplicate third-party PlayerGreetings spouse context entry only.
     -- The original PG code has already registered its menu callback; keep all
     -- other players' interactions intact. Never modify PG.MENU globally.
@@ -101,19 +116,6 @@ local function addMenu(playerNum,context,worldobjects,test)
             end
         end
     end
-    -- Direct right-click action for the nearby bonded spouse.
-    context:addOption("Change Appearance",worldobjects,function()
-        local app=rawget(_G,"BridgeAppearance")
-        if app and type(app.open)=="function" then
-            local ok,window=pcall(app.open)
-            if not ok or not window then
-                C.msg(p,"Appearance editor could not open; check Stay With Me / Bridge compatibility")
-                C.warn("appearance editor open failed: "..tostring(window))
-            end
-        else
-            C.msg(p,"Stay With Me appearance editor is not loaded")
-        end
-    end)
     local root=context:addOption("TDDUP: Spouse mod interactions",worldobjects,nil)
     local menu=ISContextMenu:getNew(context)
     context:addSubMenu(root,menu)
