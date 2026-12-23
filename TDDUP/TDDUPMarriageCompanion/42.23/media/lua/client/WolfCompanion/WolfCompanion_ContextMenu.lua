@@ -238,6 +238,14 @@ local function WCCM_addContextCommandMirror(parent, member, playerIndex)
     parent:addOption("Relationship...", WCCM_contextCommandData(member, playerIndex, "talk"), WCCM_openRelationship)
     parent:addOption("Open inventory", WCCM_contextCommandData(member, playerIndex, "talk"), WCCM_openContextGear)
 
+    -- Appearance editing is actor-scoped and optional; it never replaces spouse identity/state.
+    if TDDUPAppearanceEditor and type(TDDUPAppearanceEditor.open) == "function" then
+        parent:addOption("Appearance...", member, function(target)
+            local ok, err = pcall(function() TDDUPAppearanceEditor.open(target) end)
+            if not ok then print("[TDDUP Appearance] open failed: " .. tostring(err)) end
+        end)
+    end
+
 
 
 end
