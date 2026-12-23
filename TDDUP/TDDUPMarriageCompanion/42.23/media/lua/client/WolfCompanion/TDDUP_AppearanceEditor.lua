@@ -391,7 +391,7 @@ function Window:rebuildGenderCatalogs()
     fill(self.combos.face,faces,d.face)
     d.face=safe(function() return self.combos.face:getSelectedData() end,d.face) or ""
     fill(self.combos.detail,spnccCatalog(d.gender,"detail"),nil)
-    if d.gender=="female" then d.beard=""; selectData(self.combos.beard,"") end
+    if d.gender=="female" then d.beard=""; self.combos.beard.selected=1 end
     self:refreshPreview()
 end
 function Window:onAddDetail()
