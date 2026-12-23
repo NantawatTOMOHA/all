@@ -1,337 +1,431 @@
--- TDDUP B42.23 - actor-specific appearance editor.
--- Inspired by the workflow of Stay With Me; no Bridge/NotAlone dependencies.
--- All saved looks are stored on the selected NPC's ModData.
-
+-- TDDUP B42.23 NPC appearance editor. TDDUP-owned; no Bridge dependency.
+-- Preview is built from a disposable SurvivorDesc. Apply is the only NPC mutation.
 require "ISUI/ISCollapsableWindow"
 require "ISUI/ISLabel"
 require "ISUI/ISTextEntryBox"
 require "ISUI/ISButton"
 require "ISUI/ISComboBox"
+require "ISUI/ISUI3DModel"
 
 TDDUPAppearanceEditor = TDDUPAppearanceEditor or {}
 local A = TDDUPAppearanceEditor
-A.VERSION = "0.1.0-b42.23"
-A.MAX_LOOKS = 40
+A.VERSION, A.MAX_LOOKS = "0.2.0-b42.23", 40
 A.instance = A.instance or nil
 
-local function safeGet(fn, fallback)
+local function safe(fn, fallback)
     local ok, value = pcall(fn)
     if ok and value ~= nil then return value end
     return fallback
 end
-
-local function getVisual(actor)
-    if not actor or type(actor.getHumanVisual) ~= "function" then return nil end
-    return safeGet(function() return actor:getHumanVisual() end, nil)
+local function javaList(list)
+    local out = {}
+    if list then pcall(function() for i=0,list:size()-1 do out[#out+1]=list:get(i) end end) end
+    return out
 end
-
-local function readColor(color)
-    if not color then return { r=0.25, g=0.20, b=0.15 } end
-    local function component(primary, alternate)
-        local v = safeGet(function() return color[primary](color) end, nil)
-        if v == nil and alternate then v = safeGet(function() return color[alternate](color) end, nil) end
-        return tonumber(v) or 0
-    end
-    return {
-        r=component("getR", "getRedFloat"),
-        g=component("getG", "getGreenFloat"),
-        b=component("getB", "getBlueFloat")
-    }
+local function colorRead(c)
+    if not c then return {r=.2,g=.14,b=.1} end
+    return {r=safe(function() return c:getRedFloat() end,.2),g=safe(function() return c:getGreenFloat() end,.14),b=safe(function() return c:getBlueFloat() end,.1)}
 end
-
-local function colorObject(c)
-    if not Color or type(Color.new) ~= "function" then return nil end
-    local ok, value = pcall(function()
-        return Color.new(
-            math.max(0, math.min(1, tonumber(c.r) or 0)),
-            math.max(0, math.min(1, tonumber(c.g) or 0)),
-            math.max(0, math.min(1, tonumber(c.b) or 0)),
-            1
-        )
-    end)
-    if ok then return value end
+local function colorMake(c)
+    local r,g,b=tonumber(c and c.r) or 0,tonumber(c and c.g) or 0,tonumber(c and c.b) or 0
+    if ImmutableColor then return safe(function() return ImmutableColor.new(r,g,b) end,nil) end
+    if Color then return safe(function() return Color.new(r,g,b,1) end,nil) end
     return nil
 end
-
-local function isFemale(actor)
-    local desc = safeGet(function() return actor:getDescriptor() end, nil)
-    if not desc then return false end
-    return safeGet(function() return desc:isFemale() end, false) == true
+local function visualOf(actor) return safe(function() return actor:getHumanVisual() end,nil) end
+local function genderOf(actor)
+    local desc=safe(function() return actor:getDescriptor() end,nil)
+    return safe(function() return desc:isFemale() end,false) and "female" or "male"
 end
+local function actorMD(actor) return safe(function() return actor:getModData() end,nil) end
 
-local function snapshot(actor)
-    local visual = getVisual(actor)
-    if not visual then return nil end
-    local result = {
-        female = isFemale(actor),
-        skin = safeGet(function() return visual:getSkinTextureIndex() end, 0),
-        hair = safeGet(function() return visual:getHairModel() end, ""),
-        beard = safeGet(function() return visual:getBeardModel() end, ""),
-        hairColor = readColor(safeGet(function() return visual:getHairColor() end, nil)),
-        beardColor = readColor(safeGet(function() return visual:getBeardColor() end, nil))
+local function vsmModules()
+    local d,p,m=rawget(_G,"VSMDetails"),rawget(_G,"VSMPolicy"),rawget(_G,"VSMMorphPolicy")
+    if not d then d=safe(function() return require "VSMDetails" end,nil) end
+    if not p then p=safe(function() return require "VSMPolicy" end,nil) end
+    if not m then m=safe(function() return require "VSMMorphPolicy" end,nil) end
+    if type(d)=="table" and type(p)=="table" and type(m)=="table" then return d,p,m end
+end
+local function vsmDefaults(actor)
+    local d,p,m=vsmModules()
+    if not d then return nil end
+    local md=actorMD(actor) or {}
+    return {
+        height=tonumber(md.ZomboidTest1_HeightCm_v1) or 175,
+        shape=tonumber(md.VSM_BodyShape) or 0,
+        muscle=tonumber(md.VSM_Muscular) or 0,
+        details=type(md.VSM_Details)=="string" and md.VSM_Details or (d.ZERO or ""),
+        bodyModel=tostring(md.VSM_BodyModel or "original")
     }
-    return result
+end
+local function snapshot(actor)
+    local v=visualOf(actor); if not v then return nil end
+    local md=actorMD(actor); local old=md and md.TDDUPAppearance or {}
+    local data={
+        gender=genderOf(actor),skin=tonumber(safe(function() return v:getSkinTextureIndex() end,0)) or 0,
+        skinName=tostring(safe(function() return v:getSkinTextureName() end,"") or ""),
+        hair=tostring(safe(function() return v:getHairModel() end,"") or ""),
+        beard=tostring(safe(function() return v:getBeardModel() end,"") or ""),
+        hairColor=colorRead(safe(function() return v:getHairColor() end,nil)),
+        beardColor=colorRead(safe(function() return v:getBeardColor() end,nil)),
+        face=tostring(old.face or ""),details=old.details or {},muscle=tonumber(old.muscle) or 0,
+        makeup=old.makeup or {},vsm=vsmDefaults(actor)
+    }
+    return data
+end
+local function copyData(d)
+    local o={gender=d.gender=="female" and "female" or "male",skin=tonumber(d.skin) or 0,skinName=tostring(d.skinName or ""),
+        hair=tostring(d.hair or ""),beard=tostring(d.beard or ""),hairColor={r=d.hairColor.r,g=d.hairColor.g,b=d.hairColor.b},
+        beardColor={r=d.beardColor.r,g=d.beardColor.g,b=d.beardColor.b},face=tostring(d.face or ""),details={},muscle=tonumber(d.muscle) or 0,makeup={}}
+    for i,v in ipairs(d.details or {}) do o.details[i]=v end
+    for i,v in ipairs(d.makeup or {}) do o.makeup[i]=v end
+    if type(d.vsm)=="table" then o.vsm={height=tonumber(d.vsm.height) or 175,shape=tonumber(d.vsm.shape) or 0,muscle=tonumber(d.vsm.muscle) or 0,details=tostring(d.vsm.details or ""),bodyModel=tostring(d.vsm.bodyModel or "original")} end
+    return o
 end
 
-local function apply(actor, data)
-    if not actor or type(data) ~= "table" then return false, "NPC or appearance data missing" end
-    local visual = getVisual(actor)
-    if not visual then return false, "NPC human visual unavailable" end
-
-    local ok, err = pcall(function()
-        local desc = actor:getDescriptor()
-        if desc and type(desc.setFemale) == "function" and type(data.female) == "boolean" then
-            desc:setFemale(data.female)
+local function hairCatalog(gender)
+    local out,seen={},{}
+    pcall(function()
+        local mgr=HairStyles.getInstance()
+        local styles=gender=="male" and mgr:getAllMaleStyles() or mgr:getAllFemaleStyles()
+        for _,s in ipairs(javaList(styles)) do
+            local id=tostring(s:getName() or "")
+            if id~="" and not seen[id] and not s:isNoChoose() then
+                seen[id]=true
+                local key="IGUI_Hair_"..id
+                local label=safe(function() return getText(key) end,id)
+                if not label or label==key then label=id end
+                out[#out+1]={label=tostring(label),value=id}
+            end
         end
-
-        if data.skin ~= nil and type(visual.setSkinTextureIndex) == "function" then
-            visual:setSkinTextureIndex(math.max(0, math.floor(tonumber(data.skin) or 0)))
-        end
-        if type(data.hair) == "string" and type(visual.setHairModel) == "function" then
-            visual:setHairModel(data.hair)
-        end
-        if type(data.beard) == "string" and type(visual.setBeardModel) == "function" then
-            visual:setBeardModel(data.beard)
-        end
-
-        local hc = colorObject(data.hairColor or {})
-        if hc and type(visual.setHairColor) == "function" then visual:setHairColor(hc) end
-        local bc = colorObject(data.beardColor or {})
-        if bc and type(visual.setBeardColor) == "function" then visual:setBeardColor(bc) end
     end)
-    if not ok then return false, tostring(err) end
-
-    pcall(function() if actor.setSceneCulled then actor:setSceneCulled(false) end end)
+    table.sort(out,function(a,b) return a.label<b.label end)
+    return out
+end
+local function beardCatalog()
+    local out={{label="None",value=""}}
+    pcall(function()
+        for _,id in ipairs(javaList(getAllBeardStyles())) do
+            id=tostring(id or "")
+            local label=id=="" and "None" or safe(function() return getText("IGUI_Beard_"..id) end,id)
+            if not label or label=="IGUI_Beard_"..id then label=id end
+            out[#out+1]={label=tostring(label),value=id}
+        end
+    end)
+    return out
+end
+local function colorCatalog()
+    local out={}
+    pcall(function()
+        local d=SurvivorFactory.CreateSurvivor()
+        local cs=d:getCommonHairColor()
+        for i=0,cs:size()-1 do local c=cs:get(i); out[#out+1]={label="Color "..(i+1),value={r=c:getRedFloat(),g=c:getGreenFloat(),b=c:getBlueFloat()}} end
+    end)
+    if #out==0 then
+        for i,c in ipairs({{.05,.03,.02},{.2,.1,.05},{.42,.2,.08},{.68,.4,.16},{.82,.7,.45},{.62,.62,.62},{.92,.92,.92},{.55,.12,.12}}) do out[#out+1]={label="Color "..i,value={r=c[1],g=c[2],b=c[3]}} end
+    end
+    return out
+end
+local function spnccData() return safe(function() return require "CharacterCustomisation/SPNCC_Data" end,nil) end
+local function spnccCatalog(gender,kind)
+    local out={}
+    local d=spnccData(); if type(d)~="table" then return out end
+    local srcs=kind=="face" and {gender=="male" and d.MaleFaces or d.FemaleFaces} or {d.BodyDetails}
+    for _,src in ipairs(srcs) do
+        if type(src)=="table" then for _,e in pairs(src) do
+            if type(e)=="table" and type(e.name)=="string" then
+                local ok=kind=="face" or (gender=="male" and e.male~=false or gender=="female" and e.female~=false)
+                if ok then
+                    local key=(kind=="face" and "IGUI_Face_" or "IGUI_Detail_")..tostring(e.display or e.name)
+                    local label=safe(function() return getText(key) end,tostring(e.display or e.name))
+                    if not label or label==key then label=tostring(e.display or e.name) end
+                    out[#out+1]={label=label,value=e.name,entry=e}
+                end
+            end
+        end end
+    end
+    table.sort(out,function(a,b) return a.label<b.label end)
+    return out
+end
+local function makeupCatalog()
+    local out={FullFace={},Eyes={},EyesShadow={},Lips={}}
+    local defs=rawget(_G,"MakeUpDefinitions")
+    if type(defs)=="table" and type(defs.makeup)=="table" then
+        for _,m in ipairs(defs.makeup) do if type(m)=="table" and type(m.item)=="string" and out[m.category or "FullFace"] then
+            local name=tostring(m.name or m.item); local key="MakeUpType_"..name
+            local label=safe(function() return getText(key) end,name); if not label or label==key then label=name end
+            out[m.category or "FullFace"][#out[m.category or "FullFace"]+1]={label=label,value=m.item}
+        end end
+    end
+    return out
+end
+local function findEntry(entries,name) for _,e in ipairs(entries or {}) do if e.value==name then return e.entry end end end
+local function addOverlay(desc,itemType,texture)
+    if type(itemType)~="string" or itemType=="" then return end
+    local item=safe(function() return InventoryItemFactory.CreateItem(itemType) end,nil); if not item then return end
+    pcall(function() if texture~=nil and item:getVisual() then item:getVisual():setBaseTexture(texture); item:getVisual():setTextureChoice(texture) end end)
+    local loc=safe(function() return item:getBodyLocation() end,nil)
+    if loc then pcall(function() desc:setWornItem(loc,item) end) end
+end
+local function buildPreviewDesc(d)
+    local desc=safe(function() return SurvivorFactory.CreateSurvivor() end,nil); if not desc then return nil end
+    pcall(function() desc:setFemale(d.gender=="female"); desc:getWornItems():clear() end)
+    local v=safe(function() return desc:getHumanVisual() end,nil); if not v then return desc end
+    pcall(function()
+        v:clear()
+        if v.setSkinTextureIndex then v:setSkinTextureIndex(math.floor(d.skin or 0)) end
+        if d.skinName~="" and v.setSkinTextureName then v:setSkinTextureName(d.skinName) end
+        v:setHairModel(d.hair or "")
+        local hc=colorMake(d.hairColor); if hc then v:setHairColor(hc) end
+        v:setBeardModel(d.gender=="male" and (d.beard or "") or "")
+        local bc=colorMake(d.beardColor); if bc then v:setBeardColor(bc); v:setNaturalBeardColor(bc) end
+    end)
+    local idx=math.floor(tonumber(d.skin) or 0)
+    local face=findEntry(spnccCatalog(d.gender,"face"),d.face)
+    if face then addOverlay(desc,face.id,face.textures and face.textures[idx+1] or ((tonumber(face.textureOffset) or 0)+idx)) end
+    for _,name in ipairs(d.details or {}) do
+        local e=findEntry(spnccCatalog(d.gender,"detail"),name)
+        if e then addOverlay(desc,e.id,e.textures and e.textures[idx+1] or ((tonumber(e.textureOffset) or 0)+idx)) end
+    end
+    for _,item in ipairs(d.makeup or {}) do addOverlay(desc,item,nil) end
+    return desc
+end
+local function actorOverlay(actor,itemType,texture)
+    local item=safe(function() return InventoryItemFactory.CreateItem(itemType) end,nil); if not item then return nil end
+    pcall(function() if texture~=nil and item:getVisual() then item:getVisual():setBaseTexture(texture); item:getVisual():setTextureChoice(texture) end end)
+    local loc=safe(function() return item:getBodyLocation() end,nil); if not loc then return nil end
+    local inv=safe(function() return actor:getInventory() end,nil); if inv then pcall(function() inv:AddItem(item) end) end
+    if not pcall(function() actor:setWornItem(loc,item) end) then return nil end
+    return {location=tostring(loc),itemType=tostring(safe(function() return item:getFullType() end,itemType))}
+end
+local function applyAppearance(actor,d)
+    local v=visualOf(actor); if not v then return false,"NPC human visual unavailable" end
+    local ok,err=pcall(function()
+        local desc=actor:getDescriptor()
+        if desc and desc.setFemale then desc:setFemale(d.gender=="female") end
+        if v.setSkinTextureIndex then v:setSkinTextureIndex(math.max(0,math.floor(tonumber(d.skin) or 0))) end
+        if d.skinName~="" and v.setSkinTextureName then v:setSkinTextureName(d.skinName) end
+        if v.setHairModel then v:setHairModel(d.hair or "") end
+        if v.setBeardModel then v:setBeardModel(d.gender=="male" and (d.beard or "") or "") end
+        local hc=colorMake(d.hairColor); if hc and v.setHairColor then v:setHairColor(hc) end
+        local bc=colorMake(d.beardColor); if bc and v.setBeardColor then v:setBeardColor(bc); if v.setNaturalBeardColor then v:setNaturalBeardColor(bc) end end
+    end)
+    if not ok then return false,tostring(err) end
+    local md=actorMD(actor); if not md then return false,"NPC ModData unavailable" end
+    md.TDDUPAppearance=md.TDDUPAppearance or {}
+    local saved=md.TDDUPAppearance
+    local inv=safe(function() return actor:getInventory() end,nil)
+    for _,old in ipairs(saved.overlayItems or {}) do
+        local worn=safe(function() return actor:getWornItem(old.location) end,nil)
+        if worn and safe(function() return worn:getFullType() end,"")==old.itemType then
+            pcall(function() actor:setWornItem(old.location,nil) end)
+            if inv then pcall(function() inv:Remove(worn) end) end
+        end
+    end
+    saved.overlayItems={}
+    local idx=math.floor(tonumber(d.skin) or 0)
+    local face=findEntry(spnccCatalog(d.gender,"face"),d.face)
+    if face and face.id then
+        local tex=face.textures and face.textures[idx+1] or ((tonumber(face.textureOffset) or 0)+idx)
+        local rec=actorOverlay(actor,face.id,tex); if rec then saved.overlayItems[#saved.overlayItems+1]=rec end
+    end
+    for _,name in ipairs(d.details or {}) do
+        local e=findEntry(spnccCatalog(d.gender,"detail"),name)
+        if e and e.id then
+            local tex=e.textures and e.textures[idx+1] or ((tonumber(e.textureOffset) or 0)+idx)
+            local rec=actorOverlay(actor,e.id,tex); if rec then saved.overlayItems[#saved.overlayItems+1]=rec end
+        end
+    end
+    for _,itemType in ipairs(d.makeup or {}) do local rec=actorOverlay(actor,itemType,nil); if rec then saved.overlayItems[#saved.overlayItems+1]=rec end end
+    saved.face=d.face or ""; saved.details={}; saved.makeup={}
+    for i,x in ipairs(d.details or {}) do saved.details[i]=x end
+    for i,x in ipairs(d.makeup or {}) do saved.makeup[i]=x end
+    saved.muscle=tonumber(d.muscle) or 0
+    if type(d.vsm)=="table" then
+        md.ZomboidTest1_HeightCm_v1=tonumber(d.vsm.height) or 175
+        md.VSM_BodyShape=tonumber(d.vsm.shape) or 0
+        md.VSM_Muscular=tonumber(d.vsm.muscle) or 0
+        md.VSM_Details=tostring(d.vsm.details or "")
+        md.VSM_BodyModel=tostring(d.vsm.bodyModel or "original")
+        md.VSM_CompanionManaged=true
+    end
     pcall(function() if actor.resetModelNextFrame then actor:resetModelNextFrame() elseif actor.resetModel then actor:resetModel() end end)
     return true
 end
 
-local function looksFor(actor)
-    local md = safeGet(function() return actor:getModData() end, nil)
-    if not md then return nil end
-    md.TDDUPAppearance = md.TDDUPAppearance or { version=1, looks={} }
-    md.TDDUPAppearance.looks = md.TDDUPAppearance.looks or {}
-    return md.TDDUPAppearance.looks
+local Window=ISCollapsableWindow:derive("TDDUPAppearanceWindow")
+function Window:initialise() ISCollapsableWindow.initialise(self); self.title="TDDUP - Appearance: "..tostring(safe(function() return self.actor:getFullName() end,"NPC")) end
+function Window:label(text,x,y) local o=ISLabel:new(x,y+3,20,text,1,1,1,1,UIFont.Small,true); self:addChild(o); return o end
+function Window:combo(key,label,opts,x,y,w)
+    self:label(label,x,y); local c=ISComboBox:new(x+142,y,w-142,24,self,Window.onChanged); c:initialise(); c:instantiate()
+    for _,e in ipairs(opts or {}) do c:addOptionWithData(e.label,e.value) end
+    self:addChild(c); self.combos[key]=c; return c
 end
-
-local function copyAppearance(data)
-    return {
-        female=data.female == true,
-        skin=tonumber(data.skin) or 0,
-        hair=tostring(data.hair or ""),
-        beard=tostring(data.beard or ""),
-        hairColor={r=tonumber(data.hairColor and data.hairColor.r) or 0,g=tonumber(data.hairColor and data.hairColor.g) or 0,b=tonumber(data.hairColor and data.hairColor.b) or 0},
-        beardColor={r=tonumber(data.beardColor and data.beardColor.r) or 0,g=tonumber(data.beardColor and data.beardColor.g) or 0,b=tonumber(data.beardColor and data.beardColor.b) or 0}
-    }
+function Window:entry(key,label,value,x,y,w)
+    self:label(label,x,y); local e=ISTextEntryBox:new(tostring(value or ""),x+142,y,w-142,24); e:initialise(); e:instantiate(); self:addChild(e); self.fields[key]=e; return e
 end
-
-local function cleanName(name)
-    name = tostring(name or "")
-    name = string.gsub(name, "^%s+", "")
-    name = string.gsub(name, "%s+$", "")
-    if name == "" then return nil end
-    if #name > 40 then name = string.sub(name, 1, 40) end
-    return name
-end
-
-local function actorName(actor)
-    return safeGet(function() return actor:getFullName() end, "NPC")
-end
-
-local function parseNumber(entry, fallback, low, high)
-    local n = tonumber(entry and entry:getText() or nil)
-    if n == nil then n = fallback end
-    return math.max(low, math.min(high, n))
-end
-
-local Window = ISCollapsableWindow:derive("TDDUPAppearanceWindow")
-
-function Window:initialise()
-    ISCollapsableWindow.initialise(self)
-    self.title = "TDDUP - Appearance: " .. actorName(self.actor)
-end
-
 function Window:createChildren()
-    ISCollapsableWindow.createChildren(self)
-    local x, y, w = 18, 34, self.width - 36
-    local labelW, fieldX, fieldW = 142, 166, self.width - 190
-
-    local function label(caption, yy)
-        self:addChild(ISLabel:new(x, yy + 3, 20, caption, 1, 1, 1, 1, UIFont.Small, true))
+    ISCollapsableWindow.createChildren(self); self.combos,self.fields={},{}
+    self.preview=ISUI3DModel:new(18,54,258,360); self.preview:initialise(); self.preview:instantiate(); self:addChild(self.preview)
+    pcall(function() self.preview:setState("idle"); self.preview:setDirection(IsoDirections.S); self.preview:setIsometric(false) end)
+    self:label("Live preview - staged changes",18,420)
+    local x,y,w=300,38,self.width-320
+    local colors=colorCatalog(); local hair=hairCatalog(self.draft.gender); local faces={{label="Default face",value=""}}
+    for _,e in ipairs(spnccCatalog(self.draft.gender,"face")) do faces[#faces+1]={label=e.label,value=e.value} end
+    local details=spnccCatalog(self.draft.gender,"detail"); local makeup=makeupCatalog()
+    self:combo("gender","Gender",{{label="Female",value="female"},{label="Male",value="male"}},x,y,w); y=y+30
+    self:combo("skin","Skin tone",{{label="Tone 1",value=0},{label="Tone 2",value=1},{label="Tone 3",value=2},{label="Tone 4",value=3},{label="Tone 5",value=4}},x,y,w); y=y+30
+    self:combo("muscle","Body build",{{label="Natural",value=0},{label="Lean",value=1},{label="Muscular",value=2}},x,y,w); y=y+30
+    self:combo("hair","Hair style",hair,x,y,w); y=y+30
+    self:combo("hairColor","Hair colour",colors,x,y,w); y=y+30
+    self:combo("beard","Beard style",beardCatalog(),x,y,w); y=y+30
+    self:combo("beardColor","Beard colour",colors,x,y,w); y=y+30
+    self:combo("face","Face",faces,x,y,w); y=y+30
+    self:combo("detail","Face/body detail",details,x,y,w)
+    self.detailAdd=ISButton:new(x+142,y,w-270,24,"Add detail",self,Window.onAddDetail); self.detailAdd:initialise(); self.detailAdd:instantiate(); self:addChild(self.detailAdd)
+    self.detailRemove=ISButton:new(x+w-120,y,120,24,"Remove last",self,Window.onRemoveDetail); self.detailRemove:initialise(); self.detailRemove:instantiate(); self:addChild(self.detailRemove); y=y+30
+    self.detailSummary=self:label("Selected details: none",x+142,y); y=y+26
+    for _,cat in ipairs({"FullFace","Eyes","EyesShadow","Lips"}) do
+        local labels={FullFace="Makeup - Full face",Eyes="Makeup - Eyes",EyesShadow="Makeup - Eye shadow",Lips="Makeup - Lips"}
+        local opts={{label="None",value=""}}; for _,e in ipairs(makeup[cat] or {}) do opts[#opts+1]=e end
+        self:combo("makeup_"..cat,labels[cat],opts,x,y,w); y=y+30
     end
-    local function entry(key, caption, value, yy)
-        label(caption, yy)
-        local e = ISTextEntryBox:new(tostring(value or ""), fieldX, yy, fieldW, 24)
-        e:initialise()
-        e:instantiate()
-        self:addChild(e)
-        self.fields[key] = e
+    self.vsmActive=self.draft.vsm~=nil
+    if self.vsmActive then
+        self:label("Body shape (Size Matters)",x,y); y=y+25
+        self:entry("vsmHeight","Height (cm)",self.draft.vsm.height,x,y,w); y=y+30
+        self:entry("vsmShape","Body shape (-100..100)",self.draft.vsm.shape,x,y,w); y=y+30
+        self:entry("vsmMuscle","Body muscle (-100..100)",self.draft.vsm.muscle,x,y,w); y=y+30
     end
-
-    label("Gender", y)
-    self.gender = ISComboBox:new(fieldX, y, fieldW, 24, nil, nil)
-    self.gender:initialise()
-    self.gender:instantiate()
-    self.gender:addOption("Female")
-    self.gender:addOption("Male")
-    self.gender.selected = self.draft.female and 1 or 2
-    self:addChild(self.gender)
-
-    y = y + 34
-    entry("skin", "Skin texture index", self.draft.skin, y); y = y + 32
-    entry("hair", "Hair model", self.draft.hair, y); y = y + 32
-    entry("beard", "Beard model", self.draft.beard, y); y = y + 32
-    entry("hairR", "Hair colour - Red", self.draft.hairColor.r, y); y = y + 32
-    entry("hairG", "Hair colour - Green", self.draft.hairColor.g, y); y = y + 32
-    entry("hairB", "Hair colour - Blue", self.draft.hairColor.b, y); y = y + 32
-    entry("beardR", "Beard colour - Red", self.draft.beardColor.r, y); y = y + 32
-    entry("beardG", "Beard colour - Green", self.draft.beardColor.g, y); y = y + 32
-    entry("beardB", "Beard colour - Blue", self.draft.beardColor.b, y); y = y + 32
-
-    label("Saved looks (this NPC)", y)
-    self.looks = ISComboBox:new(fieldX, y, fieldW, 24, nil, nil)
-    self.looks:initialise()
-    self.looks:instantiate()
-    self:addChild(self.looks)
-    self:refreshLooks()
-
-    y = y + 34
-    entry("lookName", "Preset name", "", y)
-    y = y + 38
-
-    self.applyButton = ISButton:new(x, y, 104, 26, "Apply", self, Window.onApply)
-    self.applyButton:initialise(); self.applyButton:instantiate(); self:addChild(self.applyButton)
-    self.saveButton = ISButton:new(x + 112, y, 104, 26, "Save Look", self, Window.onSave)
-    self.saveButton:initialise(); self.saveButton:instantiate(); self:addChild(self.saveButton)
-    self.loadButton = ISButton:new(x + 224, y, 104, 26, "Load Look", self, Window.onLoad)
-    self.loadButton:initialise(); self.loadButton:instantiate(); self:addChild(self.loadButton)
-    self.deleteButton = ISButton:new(x + 336, y, 104, 26, "Delete", self, Window.onDelete)
-    self.deleteButton:initialise(); self.deleteButton:instantiate(); self:addChild(self.deleteButton)
-    self.status = ISLabel:new(x, y + 32, 20, "Changes are staged until Apply.", 1, 1, 1, 1, UIFont.Small, true)
-    self:addChild(self.status)
+    self:label("Saved looks for this NPC",x,y); y=y+24
+    self.looks=ISComboBox:new(x+142,y,w-142,24,nil,nil); self.looks:initialise(); self.looks:instantiate(); self:addChild(self.looks); y=y+30
+    self:entry("lookName","Preset name","",x,y,w); y=y+34
+    local buttons={{"Apply",Window.onApply},{"Save Look",Window.onSave},{"Load Look",Window.onLoad},{"Delete",Window.onDelete}}
+    for i,b in ipairs(buttons) do local btn=ISButton:new(x+(i-1)*100,y,92,26,b[1],self,b[2]); btn:initialise(); btn:instantiate(); self:addChild(btn) end
+    self.status=self:label("Changes are staged; Apply writes to the NPC.",18,460)
+    self:refreshControls(); self:refreshLooks(); self:refreshPreview()
 end
-
+function Window:setStatus(s) if self.status then self.status.name=tostring(s) end end
 function Window:readDraft()
-    self.draft.female = self.gender and self.gender.selected == 1 or false
-    self.draft.skin = math.floor(parseNumber(self.fields.skin, self.draft.skin or 0, 0, 255))
-    self.draft.hair = tostring(self.fields.hair:getText() or "")
-    self.draft.beard = tostring(self.fields.beard:getText() or "")
-    self.draft.hairColor = {
-        r=parseNumber(self.fields.hairR, self.draft.hairColor.r, 0, 1),
-        g=parseNumber(self.fields.hairG, self.draft.hairColor.g, 0, 1),
-        b=parseNumber(self.fields.hairB, self.draft.hairColor.b, 0, 1)
-    }
-    self.draft.beardColor = {
-        r=parseNumber(self.fields.beardR, self.draft.beardColor.r, 0, 1),
-        g=parseNumber(self.fields.beardG, self.draft.beardColor.g, 0, 1),
-        b=parseNumber(self.fields.beardB, self.draft.beardColor.b, 0, 1)
-    }
-    return self.draft
+    local d=self.draft
+    for k,c in pairs(self.combos) do local v=safe(function() return c:getSelectedData() end,nil)
+        if k=="gender" then d.gender=v or d.gender elseif k=="skin" then d.skin=tonumber(v) or d.skin
+        elseif k=="muscle" then d.muscle=tonumber(v) or 0 elseif k=="hair" then d.hair=v or ""
+        elseif k=="hairColor" and type(v)=="table" then d.hairColor=v elseif k=="beard" then d.beard=v or ""
+        elseif k=="beardColor" and type(v)=="table" then d.beardColor=v elseif k=="face" then d.face=v or ""
+        elseif string.sub(k,1,7)=="makeup_" then d.makeupByCategory=d.makeupByCategory or {}; d.makeupByCategory[string.sub(k,8)]=v or "" end
+    end
+    d.makeup={}
+    for _,cat in ipairs({"FullFace","Eyes","EyesShadow","Lips"}) do local v=d.makeupByCategory and d.makeupByCategory[cat]; if v and v~="" then d.makeup[#d.makeup+1]=v end end
+    if self.vsmActive and d.vsm then
+        d.vsm.height=math.max(1,math.min(300,tonumber(self.fields.vsmHeight:getText()) or d.vsm.height))
+        d.vsm.shape=math.max(-100,math.min(100,tonumber(self.fields.vsmShape:getText()) or d.vsm.shape))
+        d.vsm.muscle=math.max(-100,math.min(100,tonumber(self.fields.vsmMuscle:getText()) or d.vsm.muscle))
+    end
+    return d
 end
-
-function Window:setStatus(message)
-    if self.status then self.status.name = tostring(message or "") end
+function Window:refreshControls()
+    for k,c in pairs(self.combos) do
+        local d=self.draft; local v=nil
+        if k=="gender" then v=d.gender elseif k=="skin" then v=d.skin elseif k=="muscle" then v=d.muscle
+        elseif k=="hair" then v=d.hair elseif k=="hairColor" then v=d.hairColor elseif k=="beard" then v=d.beard
+        elseif k=="beardColor" then v=d.beardColor elseif k=="face" then v=d.face
+        elseif string.sub(k,1,7)=="makeup_" then v=d.makeupByCategory and d.makeupByCategory[string.sub(k,8)] or "" end
+        if type(c.options)=="table" then
+            for i=1,#c.options do local ov=safe(function() return c:getOptionData(i) end,nil)
+                if type(v)=="table" and type(ov)=="table" then
+                    if math.abs((v.r or 0)-(ov.r or 0))<.02 and math.abs((v.g or 0)-(ov.g or 0))<.02 and math.abs((v.b or 0)-(ov.b or 0))<.02 then c.selected=i end
+                elseif ov==v then c.selected=i end
+            end
+        end
+    end
+    self:refreshDetailSummary()
 end
-
+function Window:refreshDetailSummary()
+    if self.detailSummary then self.detailSummary.name="Selected details: "..(#self.draft.details>0 and table.concat(self.draft.details,", ") or "none") end
+end
+function Window:refreshPreview()
+    local desc=buildPreviewDesc(copyData(self:readDraft()))
+    if not desc then self:setStatus("Preview unavailable: SurvivorFactory descriptor missing."); return end
+    local ok,err=pcall(function() self.preview:setSurvivorDesc(desc); self.preview:setState("idle"); self.preview:setDirection(IsoDirections.S); self.preview:setIsometric(false) end)
+    if not ok then self:setStatus("Preview failed: "..tostring(err)); return end
+    local v=self.draft.vsm
+    if v then self.preview.vsmHeightCm=v.height; self.preview.vsmBodyShape=v.shape; self.preview.vsmMuscular=v.muscle; self.preview.vsmDetails=v.details; self.preview.vsmBodyModel=v.bodyModel; self.preview.vsmMorphFemale=self.draft.gender=="female" end
+end
+function Window:onChanged()
+    local before=self.draft.gender; self:readDraft()
+    if before~=self.draft.gender then self:rebuildGenderCatalogs() end
+    self:refreshPreview()
+end
+function Window:rebuildGenderCatalogs()
+    local d=self:readDraft()
+    local function fill(combo,opts,keep)
+        combo:clear(); for _,e in ipairs(opts) do combo:addOptionWithData(e.label,e.value) end
+        if keep then for i=1,#combo.options do if combo:getOptionData(i)==keep then combo.selected=i end end end
+    end
+    fill(self.combos.hair,hairCatalog(d.gender),d.hair)
+    local faces={{label="Default face",value=""}}; for _,e in ipairs(spnccCatalog(d.gender,"face")) do faces[#faces+1]={label=e.label,value=e.value} end
+    fill(self.combos.face,faces,d.face)
+    fill(self.combos.detail,spnccCatalog(d.gender,"detail"),nil)
+    if d.gender=="female" then d.beard="" end
+    self:refreshPreview()
+end
+function Window:onAddDetail()
+    local v=safe(function() return self.combos.detail:getSelectedData() end,nil)
+    if not v then return end
+    for _,x in ipairs(self.draft.details) do if x==v then self:setStatus("Detail already selected."); return end end
+    self.draft.details[#self.draft.details+1]=v; self:refreshDetailSummary(); self:refreshPreview()
+end
+function Window:onRemoveDetail() if #self.draft.details>0 then table.remove(self.draft.details,#self.draft.details) end; self:refreshDetailSummary(); self:refreshPreview() end
 function Window:refreshLooks()
-    if not self.looks then return end
-    self.looks:clear()
-    local looks = looksFor(self.actor) or {}
-    for i=1, #looks do self.looks:addOption(looks[i].name) end
-    if #looks > 0 then self.looks.selected = 1 end
+    self.looks:clear(); local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
+    for _,v in ipairs(looks) do self.looks:addOption(v.name) end
+    if #looks>0 then self.looks.selected=1 end
 end
-
 function Window:onApply()
-    local ok, err = apply(self.actor, self:readDraft())
-    if ok then
-        self.original = snapshot(self.actor)
-        self:setStatus("Appearance applied to " .. actorName(self.actor))
-    else
-        self:setStatus("Apply failed: " .. tostring(err))
-    end
+    local ok,err=applyAppearance(self.actor,copyData(self:readDraft()))
+    if ok then self.draft=snapshot(self.actor); self.draft.makeupByCategory=self.draft.makeupByCategory or {}; self:refreshControls(); self:refreshPreview(); self:setStatus("Appearance applied to NPC.")
+    else self:setStatus("Apply failed: "..tostring(err)) end
 end
-
 function Window:onSave()
-    local name = cleanName(self.fields.lookName:getText())
-    if not name then self:setStatus("Enter a preset name first."); return end
-    local looks = looksFor(self.actor)
-    if not looks then self:setStatus("NPC ModData unavailable."); return end
-    local draft = self:readDraft()
-    local saved = false
-    for i=1, #looks do
-        if looks[i].name == name then looks[i].data = copyAppearance(draft); saved = true; break end
-    end
-    if not saved then
-        if #looks >= A.MAX_LOOKS then self:setStatus("Maximum of " .. A.MAX_LOOKS .. " looks reached."); return end
-        looks[#looks + 1] = { name=name, data=copyAppearance(draft) }
-    end
-    self:refreshLooks()
-    self:setStatus("Saved look: " .. name)
+    local name=tostring(self.fields.lookName:getText() or ""):gsub("^%s+",""):gsub("%s+$","")
+    if name=="" then self:setStatus("Enter a preset name."); return end
+    if #name>40 then name=name:sub(1,40) end
+    local md=actorMD(self.actor); if not md then self:setStatus("NPC ModData unavailable."); return end
+    md.TDDUPAppearance=md.TDDUPAppearance or {looks={}}; md.TDDUPAppearance.looks=md.TDDUPAppearance.looks or {}
+    local looks=md.TDDUPAppearance.looks; local data=copyData(self:readDraft()); local replaced=false
+    for _,v in ipairs(looks) do if v.name==name then v.data=data; replaced=true; break end end
+    if not replaced then if #looks>=A.MAX_LOOKS then self:setStatus("Maximum saved looks reached."); return end; looks[#looks+1]={name=name,data=data} end
+    self:refreshLooks(); self:setStatus("Saved look: "..name)
 end
-
 function Window:onLoad()
-    local looks = looksFor(self.actor) or {}
-    local item = looks[self.looks and self.looks.selected or 0]
-    if not item or type(item.data) ~= "table" then self:setStatus("Select a saved look."); return end
-    local d = item.data
-    self.draft = copyAppearance(d)
-    self.gender.selected = self.draft.female and 1 or 2
-    local values = {
-        skin=self.draft.skin, hair=self.draft.hair, beard=self.draft.beard,
-        hairR=self.draft.hairColor.r, hairG=self.draft.hairColor.g, hairB=self.draft.hairColor.b,
-        beardR=self.draft.beardColor.r, beardG=self.draft.beardColor.g, beardB=self.draft.beardColor.b
-    }
-    for key, value in pairs(values) do self.fields[key]:setText(tostring(value)) end
-    self:setStatus("Loaded look: " .. tostring(item.name) .. " (press Apply)")
+    local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
+    local item=looks[self.looks.selected or 0]; if not item or type(item.data)~="table" then self:setStatus("Select a saved look."); return end
+    self.draft=copyData(item.data); self.draft.makeupByCategory={}
+    local cats=makeupCatalog()
+    for _,it in ipairs(self.draft.makeup) do for cat,entries in pairs(cats) do for _,e in ipairs(entries) do if e.value==it then self.draft.makeupByCategory[cat]=it end end end end
+    if self.vsmActive and self.draft.vsm then self.fields.vsmHeight:setText(tostring(self.draft.vsm.height)); self.fields.vsmShape:setText(tostring(self.draft.vsm.shape)); self.fields.vsmMuscle:setText(tostring(self.draft.vsm.muscle)) end
+    self:refreshControls(); self:refreshPreview(); self:setStatus("Loaded "..item.name.."; press Apply.")
 end
-
 function Window:onDelete()
-    local looks = looksFor(self.actor) or {}
-    local index = self.looks and self.looks.selected or 0
-    if index < 1 or not looks[index] then self:setStatus("Select a saved look."); return end
-    local name = looks[index].name
-    table.remove(looks, index)
-    self:refreshLooks()
-    self:setStatus("Deleted look: " .. tostring(name))
+    local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}; local i=self.looks.selected or 0
+    if i<1 or not looks[i] then self:setStatus("Select a saved look."); return end
+    local name=looks[i].name; table.remove(looks,i); self:refreshLooks(); self:setStatus("Deleted "..name)
 end
-
-function Window:onClose()
-    if self.original then
-        -- No rollback is needed until Apply has been pressed; the NPC is not mutated while editing.
-    end
-    ISCollapsableWindow.close(self)
-    self:removeFromUIManager()
-    if A.instance == self then A.instance = nil end
-end
+function Window:onClose() ISCollapsableWindow.close(self); self:removeFromUIManager(); if A.instance==self then A.instance=nil end end
 
 function A.open(actor)
     if not actor then return false end
-    if A.instance then
-        if A.instance.actor == actor then A.instance:bringToTop(); return true end
-        A.instance:onClose()
-    end
-    local data = snapshot(actor)
-    if not data then return false end
-    local sw, sh = 1280, 800
-    pcall(function() sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight() end)
-    local width, height = 500, 590
-    local window = Window:new(math.max(20, (sw-width)/2), math.max(20, (sh-height)/2), width, height)
-    window.actor = actor
-    window.original = data
-    window.draft = {
-        female=data.female, skin=data.skin, hair=data.hair, beard=data.beard,
-        hairColor={r=data.hairColor.r,g=data.hairColor.g,b=data.hairColor.b},
-        beardColor={r=data.beardColor.r,g=data.beardColor.g,b=data.beardColor.b}
-    }
-    window.fields = {}
-    window.selectedLookIndex = 1
-    window:initialise()
-    window:instantiate()
-    window:addToUIManager()
-    window:setVisible(true)
-    A.instance = window
+    if A.instance then if A.instance.actor==actor then A.instance:bringToTop(); return true end; A.instance:onClose() end
+    local d=snapshot(actor); if not d then return false end
+    d.makeupByCategory={}
+    local cats=makeupCatalog()
+    for _,it in ipairs(d.makeup) do for cat,entries in pairs(cats) do for _,e in ipairs(entries) do if e.value==it then d.makeupByCategory[cat]=it end end end end
+    local sw,sh=1280,800; pcall(function() sw,sh=getCore():getScreenWidth(),getCore():getScreenHeight() end)
+    local w,h=920,760; local win=Window:new(math.max(10,(sw-w)/2),math.max(10,(sh-h)/2),w,h)
+    win.actor=actor; win.draft=copyData(d); win.draft.makeupByCategory=d.makeupByCategory; win.fields={}; win.combos={}
+    win:initialise(); win:instantiate(); win:addToUIManager(); win:setVisible(true); A.instance=win
     return true
 end
-
-print("[TDDUP Appearance] loaded " .. A.VERSION)
+print("[TDDUP Appearance] loaded "..A.VERSION)
 return A
