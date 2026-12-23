@@ -101,15 +101,8 @@ local function addMenu(playerNum,context,worldobjects,test)
             end
         end
     end
-    local root=context:addOption("TDDUP: Spouse mod interactions",worldobjects,nil)
-    local menu=ISContextMenu:getNew(context)
-    context:addSubMenu(root,menu)
-    if C.active then
-        menu:addOption("Stop current interaction",worldobjects,onStop)
-    end
-    -- Optional Stay With Me-style appearance window. This opens the existing editor only;
-    -- the editor remains responsible for its own preview, look presets and Apply behavior.
-    menu:addOption("Appearance: open appearance editor",worldobjects,function()
+    -- Direct right-click action for the nearby bonded spouse.
+    context:addOption("Change Appearance",worldobjects,function()
         local app=rawget(_G,"BridgeAppearance")
         if app and type(app.open)=="function" then
             local ok,window=pcall(app.open)
@@ -118,9 +111,15 @@ local function addMenu(playerNum,context,worldobjects,test)
                 C.warn("appearance editor open failed: "..tostring(window))
             end
         else
-            C.msg(p,"Install/enable the Stay With Me appearance editor to open this page")
+            C.msg(p,"Stay With Me appearance editor is not loaded")
         end
     end)
+    local root=context:addOption("TDDUP: Spouse mod interactions",worldobjects,nil)
+    local menu=ISContextMenu:getNew(context)
+    context:addSubMenu(root,menu)
+    if C.active then
+        menu:addOption("Stop current interaction",worldobjects,onStop)
+    end
     if C.hasMod("LifestyleHobbies") and C.FamilyLeisure then
         local opt=menu:addOption("Lifestyle: family leisure",worldobjects,nil)
         local ls=ISContextMenu:getNew(menu);menu:addSubMenu(opt,ls)
