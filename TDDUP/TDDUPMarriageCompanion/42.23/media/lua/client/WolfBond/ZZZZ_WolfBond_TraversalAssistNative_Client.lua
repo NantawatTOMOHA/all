@@ -2473,11 +2473,12 @@ local function navStop(npc)
     local q = navQueue(npc)
     -- Do not clear another module's action queue or the controlled player's queue.
     if l.manual then
-        if q and #q==0 then
-            pcall(function() if type(TDDUPCompanionManualMove)=="function" then TDDUPCompanionManualMove(npc,0.0,0.0,false,false,true) end end)
-            clearManualMovement(npc)
-            pcall(function() if npc.setVariable then npc:setVariable("TDDUP_ManualMovement",false) end end)
-        end
+        -- The lease is proof that this module issued the manual movement.
+        -- Release that input even when the timed-action queue is unavailable or
+        -- another module has queued work; queue state must not leave stale input.
+        pcall(function() if type(TDDUPCompanionManualMove)=="function" then TDDUPCompanionManualMove(npc,0.0,0.0,false,false,true) end end)
+        clearManualMovement(npc)
+        pcall(function() if npc.setVariable then npc:setVariable("TDDUP_ManualMovement",false) end end)
         return
     end
     if q and #q == 1 and q[1] == l.action then
@@ -2711,8 +2712,11 @@ function TA.updateLocalFollow(npc,brain,player)
     if l then
         local remaining=navRemaining(npc,l)
         if remaining < l.best-0.12 then l.best=remaining; l.progress=now end
-        local moved=math.abs(b:getX()-l.px)+math.abs(b:getY()-l.py)
-        local stale=now-l.tick>=24 and moved>=5
+        -- Detect whether the NPC itself has progressed. Comparing the player's
+        -- displacement falsely expires a healthy lease whenever the leader runs on.
+        local nx,ny=npc:getX(),npc:getY()
+        local moved=math.abs(nx-(l.nx or nx))+math.abs(ny-(l.ny or ny))
+        local stale=now-l.tick>=24 and moved<0.20
         local owned=q and ((l.manual and #q==0) or (not l.manual and q[1]==l.action))
         local goal=getCell():getGridSquare(math.floor(l.x),math.floor(l.y),a:getZ())
         local blockedNow=not goal or navVehicleLane(a,goal) or (l.manual and not navDirect(a,goal))
@@ -2755,7 +2759,7 @@ function TA.updateLocalFollow(npc,brain,player)
     if not interior and vehicleLane and not door and navDirect(a,step) then
         local x,y=step:getX()+0.5,step:getY()+0.5
         if navSteer(npc,player,d,x,y) then
-            local l={manual=true,tick=now,progress=now,x=x,y=y,px=b:getX(),py=b:getY()}
+            local l={manual=true,tick=now,progress=now,x=x,y=y,nx=npc:getX(),ny=npc:getY()}
             l.best=navRemaining(npc,l)
             nav.leases[npc]=l
             if brain then brain.lastAction="hf94-r4-vehicle-detour-steer" end
@@ -2772,7 +2776,7 @@ function TA.updateLocalFollow(npc,brain,player)
     end)
     if ok and action then
         local x,y=step:getX()+0.5,step:getY()+0.5
-        local l={action=action,tick=now,progress=now,x=x,y=y,px=b:getX(),py=b:getY()}
+        local l={action=action,tick=now,progress=now,x=x,y=y,nx=npc:getX(),ny=npc:getY()}
         l.best=navRemaining(npc,l)
         nav.leases[npc]=l
         if brain then brain.lastAction=vehicleLane and "hf94-vehicle-detour-issued" or "hf94-local-follow-issued" end
