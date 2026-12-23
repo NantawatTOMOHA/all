@@ -180,15 +180,14 @@ local function buildPreviewDesc(d)
     local desc=safe(function() return SurvivorFactory.CreateSurvivor() end,nil); if not desc then return nil end
     pcall(function() desc:setFemale(d.gender=="female"); desc:getWornItems():clear() end)
     local v=safe(function() return desc:getHumanVisual() end,nil); if not v then return desc end
-    pcall(function()
-        v:clear()
-        if v.setSkinTextureIndex then v:setSkinTextureIndex(math.floor(d.skin or 0)) end
-        if v.setSkinTextureName then v:setSkinTextureName(skinNameFor(d.gender,d.skin)) end
-        v:setHairModel(d.hair or "")
-        local hc=colorMake(d.hairColor); if hc then v:setHairColor(hc) end
-        v:setBeardModel(d.gender=="male" and (d.beard or "") or "")
-        local bc=colorMake(d.beardColor); if bc then v:setBeardColor(bc); v:setNaturalBeardColor(bc) end
-    end)
+    pcall(function() v:clear() end)
+    pcall(function() if v.setSkinTextureIndex then v:setSkinTextureIndex(math.floor(d.skin or 0)) end end)
+    pcall(function() if v.setSkinTextureName then v:setSkinTextureName(skinNameFor(d.gender,d.skin)) end end)
+    pcall(function() v:setHairModel(d.hair or "") end)
+    local hc=colorMake(d.hairColor); if hc then pcall(function() v:setHairColor(hc) end) end
+    pcall(function() v:setBeardModel(d.gender=="male" and (d.beard or "") or "") end)
+    local bc=colorMake(d.beardColor)
+    if bc then pcall(function() v:setBeardColor(bc); v:setNaturalBeardColor(bc) end) end
     local idx=math.floor(tonumber(d.skin) or 0)
     local face=findEntry(spnccCatalog(d.gender,"face"),d.face)
     if face then addOverlay(desc,face.id,face.textures and face.textures[idx+1] or ((tonumber(face.textureOffset) or 0)+idx)) end
@@ -211,17 +210,21 @@ local function actorOverlay(actor,itemType,texture)
 end
 local function applyAppearance(actor,d)
     local v=visualOf(actor); if not v then return false,"NPC human visual unavailable" end
-    local ok,err=pcall(function()
-        local desc=actor:getDescriptor()
-        if desc and desc.setFemale then desc:setFemale(d.gender=="female") end
-        if v.setSkinTextureIndex then v:setSkinTextureIndex(math.max(0,math.floor(tonumber(d.skin) or 0))) end
-        if v.setSkinTextureName then v:setSkinTextureName(skinNameFor(d.gender,d.skin)) end
-        if v.setHairModel then v:setHairModel(d.hair or "") end
-        if v.setBeardModel then v:setBeardModel(d.gender=="male" and (d.beard or "") or "") end
-        local hc=colorMake(d.hairColor); if hc and v.setHairColor then v:setHairColor(hc) end
-        local bc=colorMake(d.beardColor); if bc and v.setBeardColor then v:setBeardColor(bc); if v.setNaturalBeardColor then v:setNaturalBeardColor(bc) end end
-    end)
-    if not ok then return false,tostring(err) end
+    local desc=safe(function() return actor:getDescriptor() end,nil)
+    if desc and desc.setFemale then pcall(function() desc:setFemale(d.gender=="female") end) end
+    local visualErrors={}
+    local function visualCall(fn)
+        local ok,err=pcall(fn)
+        if not ok then visualErrors[#visualErrors+1]=tostring(err) end
+    end
+    if v.setSkinTextureIndex then visualCall(function() v:setSkinTextureIndex(math.max(0,math.floor(tonumber(d.skin) or 0))) end) end
+    if v.setSkinTextureName then visualCall(function() v:setSkinTextureName(skinNameFor(d.gender,d.skin)) end) end
+    if v.setHairModel then visualCall(function() v:setHairModel(d.hair or "") end) end
+    if v.setBeardModel then visualCall(function() v:setBeardModel(d.gender=="male" and (d.beard or "") or "") end) end
+    local hc=colorMake(d.hairColor); if hc and v.setHairColor then visualCall(function() v:setHairColor(hc) end) end
+    local bc=colorMake(d.beardColor)
+    if bc and v.setBeardColor then visualCall(function() v:setBeardColor(bc); if v.setNaturalBeardColor then v:setNaturalBeardColor(bc) end end) end
+    if #visualErrors>0 then print("[TDDUP Appearance] visual setter warning: "..table.concat(visualErrors,"; ")) end
     local md=actorMD(actor); if not md then return false,"NPC ModData unavailable" end
     md.TDDUPAppearance=md.TDDUPAppearance or {}
     local saved=md.TDDUPAppearance
