@@ -1,0 +1,10 @@
+name=Stay With Me - Sleep Scan Fix (Optional)
+id=BridgeSleepFix
+author=Albrecht
+description=Optional ZombieBuddy patch that keeps the companion out of the player's zombie counters so sleep mods do not refuse sleep while she is nearby. Requires ZombieBuddy and Stay With Me.
+modversion=1.0
+versionMin=42.23
+require=\ZombieBuddy,\Bridge
+ZBVersionMin=2.3.0
+javaJarFile=media/java/client/StayWithMeSleepFix.jar
+javaPkgName=swmsleepfix

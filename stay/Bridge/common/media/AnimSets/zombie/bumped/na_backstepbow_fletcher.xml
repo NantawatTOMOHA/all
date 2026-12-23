@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>NA_BackstepBowFletcher</m_Name>
+	<m_ConditionPriority>17</m_ConditionPriority>
+	<m_AnimName>Fletcher_Bow_Hold</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_maxTorsoTwist>45.00</m_maxTorsoTwist>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_Scalar>FletcherAimPitch</m_Scalar>
+	<m_2DBlends referenceID="1">
+		<m_AnimName>Fletcher_Bow_Hold_Up75</m_AnimName>
+		<m_XPos>75.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="2">
+		<m_AnimName>Fletcher_Bow_Hold_Up45</m_AnimName>
+		<m_XPos>45.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="3">
+		<m_AnimName>Fletcher_Bow_Hold</m_AnimName>
+		<m_XPos>0.00</m_XPos>
+		<m_YPos>0.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlends referenceID="4">
+		<m_AnimName>Fletcher_Bow_Hold</m_AnimName>
+		<m_XPos>0.00</m_XPos>
+		<m_YPos>1.00</m_YPos>
+		<m_SpeedScale>1.00</m_SpeedScale>
+	</m_2DBlends>
+	<m_2DBlendTri>
+		<node1>1</node1>
+		<node2>4</node2>
+		<node3>2</node3>
+	</m_2DBlendTri>
+	<m_2DBlendTri>
+		<node1>3</node1>
+		<node2>2</node2>
+		<node3>4</node3>
+	</m_2DBlendTri>
+	<m_Conditions>
+		<m_Name>NotAloneBody</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_BoolValue>true</m_BoolValue>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_StringValue>NA_BackstepBow</m_StringValue>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>SWMBowRangedType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_StringValue>fletcher</m_StringValue>
+	</m_Conditions>
+</animNode>

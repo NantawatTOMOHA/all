@@ -1,0 +1,7 @@
+name=Stay With Me - Custom Lines (Optional)
+id=BridgeUserLines
+author=Albrecht
+description=Allows you to create your own speech lines for the NPC that replace the default ones. See README.md inside the mod folder. Requires Stay With Me.
+modversion=1.0
+versionMin=42.23
+require=\Bridge

@@ -1,0 +1,10 @@
+name=Stay With Me - Flashlight Beam Replacements (Optional)
+id=BridgeFlashlightBeam
+author=Albrecht
+description=Optional native flashlight cone for companions. Works in base game/Project Viewpoint. Requires ZombieBuddy and Stay With Me.
+modversion=1.0
+versionMin=42.23
+require=\ZombieBuddy,\Bridge
+ZBVersionMin=2.3.0
+javaJarFile=media/java/client/StayWithMeFlashlightBeam.jar
+javaPkgName=swmflashlight

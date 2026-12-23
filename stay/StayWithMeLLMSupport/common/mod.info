@@ -1,0 +1,10 @@
+name=Stay With Me - LLM Support (ZombieBuddy)
+id=StayWithMeLLMSupport
+author=Albrecht
+description=Optional LLM and TTS chat support for the companion. Player chat goes to an OpenAI-compatible provider through ZombieBuddy and the reply is spoken in game. Requires ZombieBuddy and Stay With Me.
+modversion=0.1.0
+versionMin=42.23
+require=\ZombieBuddy,\Bridge
+ZBVersionMin=2.3.0
+javaJarFile=media/java/client/StayWithMeLLMSupport.jar
+javaPkgName=swmllm.support
