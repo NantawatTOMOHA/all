@@ -972,7 +972,16 @@ end
 
 
 function P.followPlayer(npc, brain, player)
+    -- Follow distance must include floor separation. XY-only distance makes a
+    -- companion directly above/below the leader look already close and stops pathing.
     local d = P.dist2(npc, player)
+    local nz,pz
+    pcall(function() nz=npc:getZ() end)
+    pcall(function() pz=player:getZ() end)
+    if nz ~= nil and pz ~= nil then
+        local dz=math.abs(nz-pz)
+        if dz > 0 then d=math.sqrt(d*d + (dz*3.0)*(dz*3.0)) end
+    end
 
     -- v28hy-perf05: Traversal owns the actor through the complete native
     -- door/fence/window state, then gives Follow a short neutral handoff window.
