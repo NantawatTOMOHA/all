@@ -269,6 +269,8 @@ function Window:createChildren()
     self.preview=ISUI3DModel:new(18,54,258,360); self.preview:initialise(); self.preview:instantiate(); self:addChild(self.preview)
     pcall(function() self.preview:setState("idle"); self.preview:setDirection(IsoDirections.S); self.preview:setIsometric(false) end)
     self:label("Live preview - staged changes",18,420)
+    self.previewButton=ISButton:new(18,448,258,26,"Refresh Preview",self,Window.onPreview)
+    self.previewButton:initialise(); self.previewButton:instantiate(); self:addChild(self.previewButton)
     local x,y,w=300,38,self.width-320
     local colors=colorCatalog(); local hair=hairCatalog(self.draft.gender); local faces={{label="Default face",value=""}}
     for _,e in ipairs(spnccCatalog(self.draft.gender,"face")) do faces[#faces+1]={label=e.label,value=e.value} end
@@ -352,6 +354,7 @@ function Window:refreshPreview()
     local v=self.draft.vsm
     if v then self.preview.vsmHeightCm=v.height; self.preview.vsmBodyShape=v.shape; self.preview.vsmMuscular=v.muscle; self.preview.vsmDetails=v.details; self.preview.vsmBodyModel=v.bodyModel; self.preview.vsmMorphFemale=self.draft.gender=="female" end
 end
+function Window:onPreview() self:refreshPreview() end
 function Window:onChanged()
     local before=self.draft.gender; self:readDraft()
     if before~=self.draft.gender then self:rebuildGenderCatalogs() end
@@ -367,7 +370,7 @@ function Window:rebuildGenderCatalogs()
     local faces={{label="Default face",value=""}}; for _,e in ipairs(spnccCatalog(d.gender,"face")) do faces[#faces+1]={label=e.label,value=e.value} end
     fill(self.combos.face,faces,d.face)
     fill(self.combos.detail,spnccCatalog(d.gender,"detail"),nil)
-    if d.gender=="female" then d.beard="" end
+    if d.gender=="female" then d.beard=""; selectData(self.combos.beard,"") end
     self:refreshPreview()
 end
 function Window:onAddDetail()
@@ -384,7 +387,13 @@ function Window:refreshLooks()
 end
 function Window:onApply()
     local ok,err=applyAppearance(self.actor,copyData(self:readDraft()))
-    if ok then self.draft=snapshot(self.actor); self.draft.makeupByCategory=self.draft.makeupByCategory or {}; self:refreshControls(); self:refreshPreview(); self:setStatus("Appearance applied to NPC.")
+    if ok then
+        self.draft=snapshot(self.actor); self.draft.makeupByCategory={}
+        local cats=makeupCatalog()
+        for _,it in ipairs(self.draft.makeup) do
+            for cat,entries in pairs(cats) do for _,e in ipairs(entries) do if e.value==it then self.draft.makeupByCategory[cat]=it end end end
+        end
+        self:refreshControls(); self:refreshPreview(); self:setStatus("Appearance applied to NPC.")
     else self:setStatus("Apply failed: "..tostring(err)) end
 end
 function Window:onSave()
