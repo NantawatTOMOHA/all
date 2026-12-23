@@ -189,7 +189,7 @@ function Window:createChildren()
     entry("beardB", "Beard colour - Blue", self.draft.beardColor.b, y); y = y + 32
 
     label("Saved looks (this NPC)", y)
-    self.looks = ISComboBox:new(fieldX, y, fieldW, 24, self, Window.onSelectLook)
+    self.looks = ISComboBox:new(fieldX, y, fieldW, 24, nil, nil)
     self.looks:initialise()
     self.looks:instantiate()
     self:addChild(self.looks)
