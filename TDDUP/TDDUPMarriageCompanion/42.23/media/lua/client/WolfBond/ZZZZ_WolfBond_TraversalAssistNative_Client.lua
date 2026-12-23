@@ -2716,7 +2716,8 @@ function TA.updateLocalFollow(npc,brain,player)
         -- displacement falsely expires a healthy lease whenever the leader runs on.
         local nx,ny=npc:getX(),npc:getY()
         local moved=math.abs(nx-(l.nx or nx))+math.abs(ny-(l.ny or ny))
-        local stale=now-l.tick>=24 and moved<0.20
+        if moved>=0.20 then l.nx,l.ny=nx,ny; l.progress=now end
+        local stale=now-l.progress>=24
         local owned=q and ((l.manual and #q==0) or (not l.manual and q[1]==l.action))
         local goal=getCell():getGridSquare(math.floor(l.x),math.floor(l.y),a:getZ())
         local blockedNow=not goal or navVehicleLane(a,goal) or (l.manual and not navDirect(a,goal))
@@ -2739,17 +2740,22 @@ function TA.updateLocalFollow(npc,brain,player)
         q=navQueue(npc)
     end
     -- Existing non-navigation timed actions belong to their original owner.
-    if not q or #q>0 then return true end
+    -- An unrelated queued action remains owned by its original system. If the
+    -- queue API is unavailable, however, do not claim Follow was handled: let
+    -- the Core/engine fallback take over instead of creating a silent deadlock.
+    if q and #q>0 then return true end
+    if not q then return false end
     clearManualMovement(npc)
     pcall(function()
         if npc.playerMoveDir then npc.playerMoveDir.x=0; npc.playerMoveDir.y=0 end
     end)
-    if now<(nav.retry[npc] or -9999) then return true end
+    if now<(nav.retry[npc] or -9999) then return false end
     local step,door=navPlan(a,b)
     if not step then
         nav.retry[npc]=now+60
-        if brain then brain.lastAction=vehicleLane and "hf94-vehicle-route-wait" or "hf94-local-follow-no-door-route" end
-        return true
+        if brain then brain.lastAction=vehicleLane and "hf94-vehicle-route-fallback" or "hf94-local-follow-no-door-route-fallback" end
+        -- No local route is not a successful Follow. Yield to Core/engine pathing.
+        return false
     end
     if door and not isDoorOpen(door) then
         attemptDoorOpen(npc,door,"hf94-route-door")
