@@ -114,6 +114,17 @@ local function looksFor(actor)
     return md.TDDUPAppearance.looks
 end
 
+local function copyAppearance(data)
+    return {
+        female=data.female == true,
+        skin=tonumber(data.skin) or 0,
+        hair=tostring(data.hair or ""),
+        beard=tostring(data.beard or ""),
+        hairColor={r=tonumber(data.hairColor and data.hairColor.r) or 0,g=tonumber(data.hairColor and data.hairColor.g) or 0,b=tonumber(data.hairColor and data.hairColor.b) or 0},
+        beardColor={r=tonumber(data.beardColor and data.beardColor.r) or 0,g=tonumber(data.beardColor and data.beardColor.g) or 0,b=tonumber(data.beardColor and data.beardColor.b) or 0}
+    }
+end
+
 local function cleanName(name)
     name = tostring(name or "")
     name = string.gsub(name, "^%s+", "")
@@ -158,7 +169,7 @@ function Window:createChildren()
     end
 
     label("Gender", y)
-    self.gender = ISComboBox:new(fieldX, y, fieldW, 24, self, Window.onGenderChanged)
+    self.gender = ISComboBox:new(fieldX, y, fieldW, 24, nil, nil)
     self.gender:initialise()
     self.gender:instantiate()
     self.gender:addOption("Female")
@@ -200,11 +211,8 @@ function Window:createChildren()
     self:addChild(self.status)
 end
 
-function Window:onGenderChanged(combo)
-    self.draft.female = combo.selected == 1
-end
-
 function Window:readDraft()
+    self.draft.female = self.gender and self.gender.selected == 1 or false
     self.draft.skin = math.floor(parseNumber(self.fields.skin, self.draft.skin or 0, 0, 255))
     self.draft.hair = tostring(self.fields.hair:getText() or "")
     self.draft.beard = tostring(self.fields.beard:getText() or "")
@@ -222,7 +230,7 @@ function Window:readDraft()
 end
 
 function Window:setStatus(message)
-    if self.status then self.status:setName(tostring(message or "")) end
+    if self.status then self.status.name = tostring(message or "") end
 end
 
 function Window:refreshLooks()
@@ -231,10 +239,6 @@ function Window:refreshLooks()
     local looks = looksFor(self.actor) or {}
     for i=1, #looks do self.looks:addOption(looks[i].name) end
     if #looks > 0 then self.looks.selected = 1 end
-end
-
-function Window:onSelectLook(combo)
-    self.selectedLookIndex = combo.selected
 end
 
 function Window:onApply()
@@ -255,11 +259,11 @@ function Window:onSave()
     local draft = self:readDraft()
     local saved = false
     for i=1, #looks do
-        if looks[i].name == name then looks[i].data = draft; saved = true; break end
+        if looks[i].name == name then looks[i].data = copyAppearance(draft); saved = true; break end
     end
     if not saved then
         if #looks >= A.MAX_LOOKS then self:setStatus("Maximum of " .. A.MAX_LOOKS .. " looks reached."); return end
-        looks[#looks + 1] = { name=name, data=draft }
+        looks[#looks + 1] = { name=name, data=copyAppearance(draft) }
     end
     self:refreshLooks()
     self:setStatus("Saved look: " .. name)
@@ -270,10 +274,7 @@ function Window:onLoad()
     local item = looks[self.looks and self.looks.selected or 0]
     if not item or type(item.data) ~= "table" then self:setStatus("Select a saved look."); return end
     local d = item.data
-    self.draft = {
-        female=d.female == true, skin=d.skin or 0, hair=d.hair or "", beard=d.beard or "",
-        hairColor=d.hairColor or {r=0,g=0,b=0}, beardColor=d.beardColor or {r=0,g=0,b=0}
-    }
+    self.draft = copyAppearance(d)
     self.gender.selected = self.draft.female and 1 or 2
     local values = {
         skin=self.draft.skin, hair=self.draft.hair, beard=self.draft.beard,
