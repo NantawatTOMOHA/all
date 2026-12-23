@@ -38,6 +38,15 @@ local function genderOf(actor)
     return safe(function() return desc:isFemale() end,false) and "female" or "male"
 end
 local function actorMD(actor) return safe(function() return actor:getModData() end,nil) end
+local function skinNameFor(gender,index)
+    local prefix=gender=="male" and "MaleBody" or "FemaleBody"
+    return prefix..string.format("%02d",math.max(1,math.min(5,math.floor(tonumber(index) or 0)+1)))
+end
+local function muscleItemFor(gender)
+    local data=spnccData()
+    if type(data)~="table" or type(data.Muscle)~="table" then return nil end
+    return gender=="male" and data.Muscle[1] or data.Muscle[2]
+end
 
 local function vsmModules()
     local d,p,m=rawget(_G,"VSMDetails"),rawget(_G,"VSMPolicy"),rawget(_G,"VSMMorphPolicy")
@@ -174,7 +183,7 @@ local function buildPreviewDesc(d)
     pcall(function()
         v:clear()
         if v.setSkinTextureIndex then v:setSkinTextureIndex(math.floor(d.skin or 0)) end
-        if d.skinName~="" and v.setSkinTextureName then v:setSkinTextureName(d.skinName) end
+        if v.setSkinTextureName then v:setSkinTextureName(skinNameFor(d.gender,d.skin)) end
         v:setHairModel(d.hair or "")
         local hc=colorMake(d.hairColor); if hc then v:setHairColor(hc) end
         v:setBeardModel(d.gender=="male" and (d.beard or "") or "")
@@ -183,6 +192,8 @@ local function buildPreviewDesc(d)
     local idx=math.floor(tonumber(d.skin) or 0)
     local face=findEntry(spnccCatalog(d.gender,"face"),d.face)
     if face then addOverlay(desc,face.id,face.textures and face.textures[idx+1] or ((tonumber(face.textureOffset) or 0)+idx)) end
+    local muscleId=muscleItemFor(d.gender)
+    if muscleId and (tonumber(d.muscle) or 0)>0 then addOverlay(desc,muscleId,idx+((tonumber(d.muscle)==2) and 5 or 0)) end
     for _,name in ipairs(d.details or {}) do
         local e=findEntry(spnccCatalog(d.gender,"detail"),name)
         if e then addOverlay(desc,e.id,e.textures and e.textures[idx+1] or ((tonumber(e.textureOffset) or 0)+idx)) end
@@ -204,7 +215,7 @@ local function applyAppearance(actor,d)
         local desc=actor:getDescriptor()
         if desc and desc.setFemale then desc:setFemale(d.gender=="female") end
         if v.setSkinTextureIndex then v:setSkinTextureIndex(math.max(0,math.floor(tonumber(d.skin) or 0))) end
-        if d.skinName~="" and v.setSkinTextureName then v:setSkinTextureName(d.skinName) end
+        if v.setSkinTextureName then v:setSkinTextureName(skinNameFor(d.gender,d.skin)) end
         if v.setHairModel then v:setHairModel(d.hair or "") end
         if v.setBeardModel then v:setBeardModel(d.gender=="male" and (d.beard or "") or "") end
         local hc=colorMake(d.hairColor); if hc and v.setHairColor then v:setHairColor(hc) end
@@ -225,6 +236,11 @@ local function applyAppearance(actor,d)
     saved.overlayItems={}
     local idx=math.floor(tonumber(d.skin) or 0)
     local face=findEntry(spnccCatalog(d.gender,"face"),d.face)
+    local muscleId=muscleItemFor(d.gender)
+    if muscleId and (tonumber(d.muscle) or 0)>0 then
+        local rec=actorOverlay(actor,muscleId,idx+((tonumber(d.muscle)==2) and 5 or 0))
+        if rec then saved.overlayItems[#saved.overlayItems+1]=rec end
+    end
     if face and face.id then
         local tex=face.textures and face.textures[idx+1] or ((tonumber(face.textureOffset) or 0)+idx)
         local rec=actorOverlay(actor,face.id,tex); if rec then saved.overlayItems[#saved.overlayItems+1]=rec end
@@ -367,8 +383,10 @@ function Window:rebuildGenderCatalogs()
         if keep then for i=1,#combo.options do if combo:getOptionData(i)==keep then combo.selected=i end end end
     end
     fill(self.combos.hair,hairCatalog(d.gender),d.hair)
+    d.hair=safe(function() return self.combos.hair:getSelectedData() end,d.hair) or ""
     local faces={{label="Default face",value=""}}; for _,e in ipairs(spnccCatalog(d.gender,"face")) do faces[#faces+1]={label=e.label,value=e.value} end
     fill(self.combos.face,faces,d.face)
+    d.face=safe(function() return self.combos.face:getSelectedData() end,d.face) or ""
     fill(self.combos.detail,spnccCatalog(d.gender,"detail"),nil)
     if d.gender=="female" then d.beard=""; selectData(self.combos.beard,"") end
     self:refreshPreview()
