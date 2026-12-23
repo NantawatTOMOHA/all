@@ -107,6 +107,20 @@ local function addMenu(playerNum,context,worldobjects,test)
     if C.active then
         menu:addOption("Stop current interaction",worldobjects,onStop)
     end
+    -- Optional Stay With Me-style appearance window. This opens the existing editor only;
+    -- the editor remains responsible for its own preview, look presets and Apply behavior.
+    menu:addOption("Appearance: open appearance editor",worldobjects,function()
+        local app=rawget(_G,"BridgeAppearance")
+        if app and type(app.open)=="function" then
+            local ok,window=pcall(app.open)
+            if not ok or not window then
+                C.msg(p,"Appearance editor could not open; check Stay With Me / Bridge compatibility")
+                C.warn("appearance editor open failed: "..tostring(window))
+            end
+        else
+            C.msg(p,"Install/enable the Stay With Me appearance editor to open this page")
+        end
+    end)
     if C.hasMod("LifestyleHobbies") and C.FamilyLeisure then
         local opt=menu:addOption("Lifestyle: family leisure",worldobjects,nil)
         local ls=ISContextMenu:getNew(menu);menu:addSubMenu(opt,ls)
