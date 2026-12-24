@@ -2883,12 +2883,19 @@ function D.queueMoveTask(slot, x, y, z, label)
             or z < -8 or z > 32 or z ~= math.floor(z) then
         return false, "move task requires finite world x/y and an integer floor z"
     end
-    local body = resolveSecondaryBody(bridge)
-    if body == nil then return false, "secondary companion is not currently loaded" end
-    if math.abs(body:getZ() - z) >= 1.0 then
+    local body, resolveError = resolveSecondaryBody(bridge)
+    if body == nil then return false, resolveError or "secondary companion is not currently loaded" end
+    local floorOK, bodyZ = pcall(function() return tonumber(body:getZ()) end)
+    if not floorOK or not finite(bodyZ) then
+        return false, "secondary floor is unreadable; move task rejected safely"
+    end
+    if math.abs(bodyZ - z) >= 1.0 then
         return false, "move task must target the companion's current floor; traversal is not implemented"
     end
     local s = state(body)
+    if type(s) ~= "table" or type(s.task) ~= "table" or type(s.task.queue) ~= "table" then
+        return false, "secondary task controller is unavailable or corrupt"
+    end
     if #s.task.queue >= D.MAX_QUEUED_MOVE_TASKS then
         return false, "move task queue is full (maximum " .. tostring(D.MAX_QUEUED_MOVE_TASKS) .. ")"
     end
@@ -2908,13 +2915,23 @@ end
 function D.cancelTasks(slot)
     if slot ~= 2 then return false, "only companion slot 2 is managed by this addon" end
     local bridge = rawget(_G, "Bridge")
-    local body = resolveSecondaryBody(bridge)
-    if body == nil then return false, "secondary companion is not currently loaded" end
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then
+        return false, "Stay With Me persistent store unavailable"
+    end
+    if bridge.mp == true then return false, "this prototype is single-player only" end
+    local body, resolveError = resolveSecondaryBody(bridge)
+    if body == nil then return false, resolveError or "secondary companion is not currently loaded" end
     local s = state(body)
+    if type(s) ~= "table" or type(s.task) ~= "table"
+            or type(s.task.queue) ~= "table" or type(s.task.revision) ~= "number" then
+        return false, "secondary task controller is unavailable or corrupt"
+    end
+    -- Bump revision before clearing state so any queued completion callback
+    -- carrying the prior revision becomes stale and cannot resurrect a task.
+    s.task.revision = s.task.revision + 1
     s.task.queue = {}
     s.task.active = nil
     s.task.status = "cancelled"
-    s.task.revision = s.task.revision + 1
     if not busy(body) then cancelPath(body, s) end
     return true, "queued movement tasks cancelled"
 end
@@ -2930,12 +2947,6 @@ function D.removeSecond()
     if target == nil then
         if type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
             return false, resolveError or "secondary identity is not safely resolvable"
-        end
-        return false, "registered second companion not found"
-    end
-    if target == nil then
-        if type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
-            return false, "second companion is saved but not in the loaded cell; load its area before removing it"
         end
         return false, "registered second companion not found"
     end
