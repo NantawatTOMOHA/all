@@ -2634,7 +2634,12 @@ local function navPlan(a,b)
     local tx,ty=b:getX(),b:getY()
     local queue, seen={{sq=a}}, {[squareKey(a)]=true}
     local head=1
-    while head<=#queue and head<=360 do
+    -- Hard cap the synchronous grid search. If a complex interior exceeds
+    -- this budget, the caller yields to the normal PathFindBehavior2 Follow
+    -- controller instead of monopolizing the game's main thread.
+    local maxExpandedNodes = 192
+    local maxQueuedNodes = 224
+    while head<=#queue and head<=maxExpandedNodes do
         local node=queue[head]; head=head+1
         local s=node.sq
         local dx,dy=s:getX()-tx,s:getY()-ty
@@ -2643,7 +2648,7 @@ local function navPlan(a,b)
         end
         for _,d in ipairs(navDirs) do
             local nx,ny=s:getX()+d[1],s:getY()+d[2]
-            if math.abs(nx-x)<=14 and math.abs(ny-y)<=14 and #queue<420 then
+            if math.abs(nx-x)<=12 and math.abs(ny-y)<=12 and #queue<maxQueuedNodes then
                 local n=cell:getGridSquare(nx,ny,z)
                 local k=n and squareKey(n)
                 if k and not seen[k] then
@@ -2743,8 +2748,11 @@ function TA.updateLocalFollow(npc,brain,player)
         nav.retry[npc]=now+((remaining>0.85 and not stale) and 12 or 0)
         q=navQueue(npc)
     end
-    -- Existing non-navigation timed actions belong to their original owner.
-    if not q or #q>0 then return true end
+    -- A populated action queue belongs to its existing action owner. If the
+    -- queue cannot be read, this helper has no proof that it owns movement and
+    -- must yield rather than falsely reporting that it handled Follow.
+    if not q then return false end
+    if #q>0 then return true end
     clearManualMovement(npc)
     pcall(function()
         if npc.playerMoveDir then npc.playerMoveDir.x=0; npc.playerMoveDir.y=0 end
