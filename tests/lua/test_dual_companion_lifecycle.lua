@@ -424,6 +424,11 @@ world[#world + 1] = duplicate
 local ambiguousRecord, ambiguousStatus = addon.Registry.resolve(2)
 assert(ambiguousStatus == "ambiguous" and ambiguousRecord.body == nil,
     "duplicate persistent IDs must fail closed as ambiguous")
+local pathsBeforeAmbiguousIdentity = secondary.pathUpdates
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
+assert(secondary.pathUpdates == pathsBeforeAmbiguousIdentity,
+    "secondary movement must stop while persistent identity is ambiguous")
 table.remove(world, #world)
 local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
 assert(recoveredStatus == "loaded" and recoveredRecord.body == reloaded,
