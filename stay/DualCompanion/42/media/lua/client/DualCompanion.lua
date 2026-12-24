@@ -335,6 +335,19 @@ local function updateSecondary(body)
     end
 end
 
+local function removeCreatedList(list)
+    if list == nil then return end
+    pcall(function()
+        for i = 0, list:size() - 1 do
+            local body = list:get(i)
+            if body ~= nil then
+                pcall(function() body:removeFromWorld() end)
+                pcall(function() body:removeFromSquare() end)
+            end
+        end
+    end)
+end
+
 local function liveCompanionCount(bridge, registry)
     local found = {}
     if valid(bridge.body) then found[bridge.body] = true end
@@ -446,15 +459,15 @@ function D.spawnSecond()
 
     local size = 0
     local sizeOK = pcall(function() size = list:size() end)
-    if not sizeOK or size < 1 then return false, "NPC creation returned an empty list" end
+    if not sizeOK or size ~= 1 then
+        removeCreatedList(list)
+        return false, "NPC creation must return exactly one body; unexpected/empty result rolled back"
+    end
     local body = nil
     local getOK = pcall(function() body = list:get(0) end)
     if not getOK or not valid(body) then
-        if body ~= nil then
-            pcall(function() body:removeFromSquare() end)
-            pcall(function() body:removeFromWorld() end)
-        end
-        return false, "created NPC has no valid world square"
+        removeCreatedList(list)
+        return false, "created NPC has no valid world square; spawn rolled back"
     end
 
     pcall(function() if BridgeVoice ~= nil and type(BridgeVoice.ensure) == "function" then BridgeVoice.ensure(body) end end)
