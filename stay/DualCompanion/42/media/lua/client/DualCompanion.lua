@@ -24,9 +24,25 @@ local states = setmetatable({}, { __mode = "k" })
 local registeredBodies = setmetatable({}, { __mode = "k" })
 local refreshAt = -1e12
 
+local function finiteNumber(value)
+    local number = tonumber(value)
+    if number == nil or number ~= number or number == math.huge or number == -math.huge then
+        return nil
+    end
+    return number
+end
+
 local function nowMs()
-    if type(getTimestampMs) == "function" then return getTimestampMs() end
-    return (Bridge ~= nil and tonumber(Bridge.tick) or 0) * 16
+    if type(getTimestampMs) == "function" then
+        local ok, value = pcall(getTimestampMs)
+        local number = ok and finiteNumber(value) or nil
+        if number ~= nil and number >= 0 then return number end
+    end
+    local bridge = rawget(_G, "Bridge")
+    local tick = type(bridge) == "table" and finiteNumber(bridge.tick) or nil
+    if tick ~= nil and tick >= 0 then return tick * 16 end
+    -- Last-resort deterministic fallback; callers still validate actor identity.
+    return 0
 end
 
 local function distance(ax, ay, bx, by)
@@ -1541,14 +1557,8 @@ local function combatPrimaryOwnsTarget(target)
     return false
 end
 
-local function combatFiniteNumber(value)
-    local n = tonumber(value)
-    if n == nil or n ~= n or n == math.huge or n == -math.huge then return nil end
-    return n
-end
-
 local function combatRange(value, fallback)
-    local n = combatFiniteNumber(value)
+    local n = finiteNumber(value)
     if n == nil or n < 0 or n > 100 then return fallback end
     return n
 end
@@ -1603,7 +1613,7 @@ local function combatTargetValid(body, target, context)
     local healthReadOK = pcall(function()
         if type(target.getHealth) == "function" then health = target:getHealth() end
     end)
-    local healthValue = combatFiniteNumber(health)
+    local healthValue = finiteNumber(health)
     if not healthReadOK or healthValue == nil then return false, "target health unreadable" end
     if healthValue <= 0 then return false, "target has no health" end
     local killDone = false
@@ -1616,14 +1626,14 @@ local function combatTargetValid(body, target, context)
     local square, targetX, targetY, targetZ = nil, nil, nil, nil
     local squareOK = pcall(function()
         square = target:getCurrentSquare()
-        targetX, targetY, targetZ = combatFiniteNumber(target:getX()), combatFiniteNumber(target:getY()), combatFiniteNumber(target:getZ())
+        targetX, targetY, targetZ = finiteNumber(target:getX()), finiteNumber(target:getY()), finiteNumber(target:getZ())
     end)
     if not squareOK or square == nil or targetX == nil or targetY == nil or targetZ == nil then
         return false, "target position unavailable"
     end
     local bodyX, bodyY, bodyZ = nil, nil, nil
     local bodyPositionOK = pcall(function()
-        bodyX, bodyY, bodyZ = combatFiniteNumber(body:getX()), combatFiniteNumber(body:getY()), combatFiniteNumber(body:getZ())
+        bodyX, bodyY, bodyZ = finiteNumber(body:getX()), finiteNumber(body:getY()), finiteNumber(body:getZ())
     end)
     if not bodyPositionOK or bodyX == nil or bodyY == nil or bodyZ == nil then
         return false, "actor position unavailable"
@@ -1636,7 +1646,7 @@ local function combatTargetValid(body, target, context)
     local player = combatOwnerPlayer()
     if player ~= nil then
         pcall(function()
-            local px, py, pz = combatFiniteNumber(player:getX()), combatFiniteNumber(player:getY()), combatFiniteNumber(player:getZ())
+            local px, py, pz = finiteNumber(player:getX()), finiteNumber(player:getY()), finiteNumber(player:getZ())
             if px ~= nil and py ~= nil and pz ~= nil and math.abs(pz - targetZ) < 1.0 then
                 local odx, ody = targetX - px, targetY - py
                 ownerDistanceSq = odx * odx + ody * ody
@@ -1800,12 +1810,12 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
     combat.lastScanAt = scanNow
 
     local bx, by, bz = nil, nil, nil
-    local bodyPosOK = pcall(function() bx, by, bz = combatFiniteNumber(body:getX()), combatFiniteNumber(body:getY()), combatFiniteNumber(body:getZ()) end)
+    local bodyPosOK = pcall(function() bx, by, bz = finiteNumber(body:getX()), finiteNumber(body:getY()), finiteNumber(body:getZ()) end)
     if not bodyPosOK or bx == nil or by == nil or bz == nil then return false, "actor position unavailable" end
     local player = combatOwnerPlayer()
     local px, py, pz = nil, nil, nil
     if player ~= nil then
-        pcall(function() px, py, pz = combatFiniteNumber(player:getX()), combatFiniteNumber(player:getY()), combatFiniteNumber(player:getZ()) end)
+        pcall(function() px, py, pz = finiteNumber(player:getX()), finiteNumber(player:getY()), finiteNumber(player:getZ()) end)
     end
     local selfRange = combatRange(combat.engageRange, 10.0)
     local ownerRange = combatRange(combat.engageOwnerRange, 10.0)
@@ -1838,7 +1848,7 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         seen[target] = true
         local valid, _, kind, targetId = combatTargetValid(body, target, context)
         if not valid then return end
-        local tx, ty = combatFiniteNumber(target:getX()), combatFiniteNumber(target:getY())
+        local tx, ty = finiteNumber(target:getX()), finiteNumber(target:getY())
         if tx == nil or ty == nil then return end
         local sdx, sdy = tx - bx, ty - by
         local dSelf = math.sqrt(sdx * sdx + sdy * sdy)
@@ -1852,7 +1862,7 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         local fight = rawget(_G, "BridgeFight")
         if type(fight) == "table" and type(fight.speedScore) == "function" then
             local ok, value = pcall(fight.speedScore, target)
-            local numeric = ok and combatFiniteNumber(value) or nil
+            local numeric = ok and finiteNumber(value) or nil
             if numeric ~= nil then speedScore = numeric end
         end
         candidates[#candidates + 1] = {
@@ -2878,11 +2888,8 @@ function D.queueMoveTask(slot, x, y, z, label)
         return false, "Stay With Me persistent store unavailable"
     end
     if bridge.mp == true then return false, "this prototype is single-player only" end
-    local function finite(value)
-        return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
-    end
-    x, y, z = tonumber(x), tonumber(y), tonumber(z)
-    if not finite(x) or not finite(y) or not finite(z)
+    x, y, z = finiteNumber(x), finiteNumber(y), finiteNumber(z)
+    if x == nil or y == nil or z == nil
             or math.abs(x) > 1000000 or math.abs(y) > 1000000
             or z < -8 or z > 32 or z ~= math.floor(z) then
         return false, "move task requires finite world x/y and an integer floor z"
@@ -2890,7 +2897,7 @@ function D.queueMoveTask(slot, x, y, z, label)
     local body, resolveError = resolveSecondaryBody(bridge)
     if body == nil then return false, resolveError or "secondary companion is not currently loaded" end
     local floorOK, bodyZ = pcall(function() return tonumber(body:getZ()) end)
-    if not floorOK or not finite(bodyZ) then
+    if not floorOK or finiteNumber(bodyZ) == nil then
         return false, "secondary floor is unreadable; move task rejected safely"
     end
     if math.abs(bodyZ - z) >= 1.0 then
