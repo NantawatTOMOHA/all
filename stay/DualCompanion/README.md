@@ -163,7 +163,7 @@ Still incomplete: high/tall fences, smashed-window glass cleanup, ladders/stairs
 
 ## Combat extraction status
 
-The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton state and server protocol blockers. The addon now has an actor-local combat context and a target-ownership API (hostility/visibility checks, stable target IDs, primary-target conflict rejection, target leases, and cleanup on passive mode/identity invalidation). Only `defend` and `passive` policy flags are exposed; neither is an autonomous attack mode yet. It still does not execute attacks: `BridgeFight` owns shared melee/footwork/fatigue state, `BridgeGunfight.update` rejects non-primary bodies, shot/reload callbacks are singleton-owned, and the server currently resolves one `bodyId` per player record. Do not treat target reservation as combat parity.
+The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton state and server protocol blockers. The addon now has an actor-local combat context, target ownership, and an explicit `Combat.findTarget` selector (spatial-index scan around actor/player, threat ranking, lease-aware fallback, scan throttling, and a bounded fallback scan). It is not yet wired to an autonomous combat tick. Only `defend` and `passive` policy flags are exposed; neither is an autonomous attack mode yet. It still does not execute attacks: `BridgeFight` owns shared melee/footwork/fatigue state, `BridgeGunfight.update` rejects non-primary bodies, shot/reload callbacks are singleton-owned, and the server currently resolves one `bodyId` per player record. Do not treat target reservation as combat parity.
 
 
 ## v0.5.5 — actor-owned combat target ownership (not attack parity)
