@@ -23,7 +23,7 @@ Reviewed against `main` at the time this prototype was extended:
 5. `common/media/lua/client/ui/BridgeRadial.lua`
    - Existing radial options are built around `Bridge.body` and shared task/combat state; there is no per-companion selection layer.
 
-## v0.4.5 follow-up audit
+## v0.4.6 follow-up audit
 
 - Registry refresh now treats a failed Java `isDead()` read as unknown, not as dead. A failed ModData read also does not clear a weak registration; only a readable marker explicitly cleared by the addon releases it.
 - Companion counting is conservative: a registered body whose death state cannot be read is counted as potentially live, preventing a transient JNI read failure from allowing an accidental third companion.
@@ -35,6 +35,7 @@ Reviewed against `main` at the time this prototype was extended:
 - The follower yields control to all non-neutral/non-path locomotion action states and pauses same-floor path requests when the owner and secondary are on different floors.
 - Adds a best-effort radial-wheel adapter for Spawn/Register/Follow/Wait/Stay/Remove; it wraps the existing `BridgeRadial.topEntries` and `ringEntries` functions without editing the original Stay With Me files.
 - Persists the secondary mode in `Bridge.store.dualCompanionMode`; this is authoritative over body ModData during recovery. Registry refresh now registers only the exact saved persistent ID and can recover it even while an obsolete weak reference remains.
+- A dead Java wrapper clears the saved slot only if it still has a loaded world square, reducing the risk of treating a stale unloaded-chunk object as the actual dead secondary. Radial callbacks catch action errors and report failures without propagating them into the shared wheel's global disable guard.
 
 ## What this prototype changes
 
