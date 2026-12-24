@@ -17,6 +17,29 @@ contains('if lease.lastUpdateTick == tick then return true, "already-updated" en
 contains('pathResultIs(result, "Failed")', "Follow must handle failed native paths")
 contains('pathResultIs(result, "Succeeded")', "Follow must handle completed native paths")
 contains("noProgress >= 60", "Follow must retain its world-space stuck watchdog")
+contains('targetDrift >= 0.60', "Follow retarget threshold must match Stay With Me's 0.6 tile replan distance")
+contains('behavior:pathToLocationF(px, py, pz)', "Moving leader retargets the existing PathFindBehavior2 instead of restarting movement")
+contains('lease.targetX, lease.targetY, lease.targetZ = px, py, pz', "Successful in-place retarget must advance the stored destination")
+assert(not source:find('neutralizeFollowPath(npc, "follow-target-drift")', 1, true),
+    "Target drift must not cancel/reset the active path and create stop-start movement")
+contains("findFollowSeparationTarget(npc, player, d, followDistance)", "Follow must detect close IsoPlayer body overlap")
+contains("targetSq:isFree(false) == true", "Separation targets must be genuinely free, not merely non-solid")
+contains("targetSq:isVehicleIntersecting() ~= true", "Separation targets must reject vehicle-occupied squares")
+assert(not source:find("leaderDistance > (followDistance + 1.25)", 1, true),
+    "Companion-to-companion overlap must be checked even when the follower is temporarily far from the leader")
+contains('instanceof(other, "IsoPlayer")', "Separation must target player-shell companions and the leader, not zombies or world objects")
+contains('if other and other ~= npc then', "The leader must be included in overlap detection")
+contains('return { x = tx, y = ty, z = nz, reason = "body-overlap" }', "Separation must route toward a nearby safe point")
+contains("issueFollowPathLease(npc, player, running, brain, refresh, pathTarget)", "Separation must reuse the single Follow path owner")
+local separationStart = assert(source:find("local function findFollowSeparationTarget", 1, true))
+local separationEnd = assert(source:find("function P.followPlayer(npc, brain, player)", separationStart, true))
+local separation = source:sub(separationStart, separationEnd - 1)
+assert(not separation:find("setCollidable(false)", 1, true),
+    "Collision separation must never disable collision")
+assert(not separation:find("setNoClip(true)", 1, true),
+    "Collision separation must never enable no-clip")
+assert(not separation:find("emergencyTeleportNearPlayer", 1, true),
+    "Collision separation must use a path target, never emergency relocation")
 contains("applyFollowLocomotion(npc, player, running)", "Follow must drive player-shell locomotion state")
 contains("if not ok then", "Failed path requests must release the running animation state")
 contains('applyFollowLocomotion(npc, player, false)', "Follow must return to neutral locomotion after path failure")
