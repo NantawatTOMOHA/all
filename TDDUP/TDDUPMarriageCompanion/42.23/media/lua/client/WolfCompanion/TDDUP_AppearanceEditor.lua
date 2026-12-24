@@ -300,7 +300,7 @@ function Window:registerSectionControl(o)
     return o
 end
 function Window:label(text,x,y)
-    local o=ISLabel:new(x,y+3,20,tostring(text),1,1,1,1,UIFont.Small,true)
+    local o=ISLabel:new(x,y+3,20,tostring(text),UIFont.Small,1,1,1,1,true)
     self:addChild(o)
     return self:registerSectionControl(o)
 end
@@ -408,7 +408,7 @@ function Window:createChildren()
         btn:initialise(); btn:instantiate(); self:addChild(btn); self:registerSectionControl(btn)
     end
 
-    self.status=ISLabel:new(18,self.height-64,230,20,"Changes are staged; Apply writes to the NPC.",1,1,1,1,UIFont.Small,true)
+    self.status=ISLabel:new(18,self.height-64,230,20,"Changes are staged; Apply writes to the NPC.",UIFont.Small,1,1,1,1,true)
     self:addChild(self.status)
     self.applyMain=ISButton:new(panelX,self.height-40,130,28,"Apply to NPC",self,Window.onApply)
     self.applyMain:initialise(); self.applyMain:instantiate(); self:addChild(self.applyMain)
