@@ -119,8 +119,16 @@ Do not merge this branch as a completed feature. First obtain a real second body
 - The lifecycle regression harness now simulates the original adopter mutating `Bridge.body`; it verifies secondary adoption is blocked before the original function runs, while primary adoption still executes and the primary reference remains unchanged.
 
 
-## v0.4.16 safe removal handoff
+## v0.4.17 safe removal handoff
 
 - `removeSecond()` now yields when the secondary reports a non-locomotion or unreadable action state. It does not call `Bridge.unhumanize`, remove the square/world body, or clear the saved ID while a climb/door/window/combat/recovery/sleep action may own the body.
 - Vehicle state retains its explicit fail-closed check and message.
 - The lifecycle harness verifies Follow does not advance its path during a simulated climb, resumes after the action yields, and refuses removal while the climb is active. The saved persistent identity is preserved until removal succeeds in a neutral state.
+
+
+## v0.4.17 update-hot-path audit
+
+- Removed the fallback persistent-ID probe from the `Bridge.onZombieUpdate` wrapper. The prior wrapper queried every unregistered zombie as it passed through the update hook, which was unnecessary work on a high-frequency, high-population path.
+- Recovery remains covered by the exact-ID `OnZombieCreate` handler and the throttled `refreshRegistered` scan. This preserves chunk-reload recovery while avoiding a persistent-ID JNI call for every ordinary zombie update.
+- Added a regression case that verifies unrelated zombie updates still reach the original handler and do not call `getPersistentOutfitID()`.
+- This is a hot-path performance correction, not evidence of independent combat/task AI or full in-game compatibility.
