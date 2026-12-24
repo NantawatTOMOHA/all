@@ -888,7 +888,7 @@ local removeAmbiguous, removeAmbiguousReason = addon.removeSecond()
 assert(removeAmbiguous == false,
     "removal must fail closed while the saved identity is duplicated")
 local ambiguousStatusText = addon.status()
-assert(string.find(ambiguousStatusText, "secondary=not registered", 1, true) ~= nil
+assert(string.find(ambiguousStatusText, "secondary=ambiguous", 1, true) ~= nil
     and string.find(ambiguousStatusText, "duplicate-id:2", 1, true) ~= nil,
     "status must expose duplicate identity instead of reporting an arbitrary body as registered")
 assert(Bridge.body == originalPrimary,
