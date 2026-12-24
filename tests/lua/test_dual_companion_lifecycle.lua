@@ -144,6 +144,16 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
 local addon = DualCompanion
 local social = DualCompanion.Social
 assert(type(addon) == "table" and addon.VERSION == "0.5.2", "addon must load")
+BridgeDoors = {
+    key = function(object) return object.key end,
+    isDoor = function(object) return object.kind == "door" end,
+    isLockedAny = function(object) return object.locked == true end,
+    hasKey = function(object, body, fresh) return object.hasKey == true end,
+    unlock = function(object)
+        if object.hasKey == true then object.locked = false end
+        return object.locked ~= true
+    end,
+}
 
 for _, fn in ipairs(callbacks.tick) do fn() end
 assert(addon.lifecycleGuardInstalled == true, "lifecycle guard must install")
@@ -186,6 +196,106 @@ assert(addon.Registry.getContext(2) == nil,
     "mutable context must not be exposed without a pinned identity and generation")
 assert(addon.Registry.isCurrent(2, secondaryId, nil, secondary) == false,
     "current-body validation must require a generation token")
+
+-- Door and window actions are actor-owned, leased, and verified after interaction.
+local traversalRecord, traversalStatus = addon.Registry.resolve(2)
+assert(traversalStatus == "loaded", "secondary must be loaded before traversal test")
+local function worldSquare(x, y, z)
+    return {
+        getX = function() return x end,
+        getY = function() return y end,
+        getZ = function() return z end,
+        getRoom = function() return nil end,
+    }
+end
+local doorSquare = worldSquare(11, 12, 0)
+local door = {
+    kind = "door", key = "front-door", square = doorSquare, open = false,
+    locked = false, hasKey = false,
+}
+door.getSquare = function(self) return self.square end
+door.getObjectIndex = function() return 4 end
+door.IsOpen = function(self) return self.open end
+door.isBarricaded = function() return false end
+door.isObstructed = function() return false end
+door.ToggleDoor = function(self, actor) self.open = true end
+door.ToggleDoorSilent = function(self) self.open = true end
+door.syncIsoObject = function() end
+local doorStarted, doorToken = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", door)
+assert(doorStarted == true and type(doorToken) == "string", "secondary door action must start")
+local doorResourceKey = "door:11:12:0:front-door"
+assert(addon.WorldCoordinator.isReserved(doorResourceKey) == true,
+    "door interaction must reserve the exact shared world object")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+assert(addon.Traversal.update(2, secondaryId, traversalRecord.generation) == true,
+    "door traversal update must process the action")
+assert(door.open == true, "door must be verified open before traversal completes")
+assert(addon.WorldCoordinator.isReserved(doorResourceKey) == false,
+    "completed door action must release its resource lease")
+assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation,
+    doorToken, "traversal:door") == false, "completed door token must no longer be valid")
+
+local lockedDoor = {
+    kind = "door", key = "locked-front-door", square = doorSquare, open = false,
+    locked = true, hasKey = false,
+}
+lockedDoor.getSquare = door.getSquare
+lockedDoor.getObjectIndex = function() return 5 end
+lockedDoor.IsOpen = function(self) return self.open end
+lockedDoor.isBarricaded = door.isBarricaded
+lockedDoor.isObstructed = door.isObstructed
+lockedDoor.ToggleDoor = function(self) self.open = true end
+lockedDoor.ToggleDoorSilent = function(self) self.open = true end
+lockedDoor.syncIsoObject = function() end
+local lockedStarted, lockedToken = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", lockedDoor)
+assert(lockedStarted == true, "locked door interaction may begin its verified attempt")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(lockedDoor.open == false and lockedDoor.locked == true,
+    "locked door without companion key must remain closed and locked")
+assert(addon.WorldCoordinator.isReserved("door:11:12:0:locked-front-door") == false,
+    "failed locked-door attempt must release its lease")
+
+local keyedDoor = {
+    kind = "door", key = "keyed-front-door", square = doorSquare, open = false,
+    locked = true, hasKey = true,
+}
+keyedDoor.getSquare = door.getSquare
+keyedDoor.getObjectIndex = function() return 6 end
+keyedDoor.IsOpen = function(self) return self.open end
+keyedDoor.isBarricaded = door.isBarricaded
+keyedDoor.isObstructed = door.isObstructed
+keyedDoor.ToggleDoor = function(self) self.open = true end
+keyedDoor.ToggleDoorSilent = function(self) self.open = true end
+keyedDoor.syncIsoObject = function() end
+local keyedStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", keyedDoor)
+assert(keyedStarted == true, "door with companion-owned key may begin traversal")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(keyedDoor.open == true and keyedDoor.locked == false,
+    "door key check and unlock must use the secondary inventory")
+
+local window = {
+    key = "front-window", square = doorSquare, open = false, smashed = false,
+}
+window.getSquare = door.getSquare
+window.getObjectIndex = function() return 7 end
+window.IsOpen = function(self) return self.open end
+window.isSmashed = function(self) return self.smashed end
+window.isBarricaded = function() return false end
+window.isPermaLocked = function() return false end
+window.ToggleWindow = function(self, actor) self.open = true end
+local windowStarted, windowToken = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "window", window)
+assert(windowStarted == true and type(windowToken) == "string", "secondary window action must start")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(window.open == true, "window action must be verified open")
+assert(addon.WorldCoordinator.isReserved("window:11:12:0:front-window") == false,
+    "completed window action must release its resource lease")
 
 -- Action ownership is bound to persistent ID + generation + unique token.
 local actionOK, actionToken = addon.Registry.beginAction(
