@@ -200,22 +200,28 @@ local function state(body)
     if s == nil then
         local data = dataOf(body)
         local bridge = rawget(_G, "Bridge")
-        local mode = type(bridge) == "table" and type(bridge.store) == "table"
-            and bridge.store.dualCompanionMode or nil
-        if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
+        local isPrimary = type(bridge) == "table" and body == bridge.body
+        local mode = isPrimary and (type(bridge.mode) == "string" and bridge.mode or "stock") or
+            (type(bridge) == "table" and type(bridge.store) == "table"
+                and bridge.store.dualCompanionMode or nil)
+        if not isPrimary and mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
             mode = data ~= nil and data[MODE] or "follow"
         end
-        if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
-        s = newControllerContext(body, mode, body == bridge.body and "primary-readonly" or "secondary")
-        local formationSlot = type(bridge) == "table" and type(bridge.store) == "table"
-            and bridge.store.dualCompanionFormationSlot or nil
-        if formationSlot == nil and data ~= nil then formationSlot = data.DualCompanionFormationSlot end
-        if formationSlot == "left" then
-            s.formation.slot, s.formation.offsetSide = "left", -D.SLOT_SIDE
-        elseif formationSlot == "rear" then
-            s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "rear", 0, D.SLOT_BACK + 0.65
+        if not isPrimary and mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
+        s = newControllerContext(body, mode, isPrimary and "primary-readonly" or "secondary")
+        if isPrimary then
+            s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "stock", 0, 0
         else
-            s.formation.slot, s.formation.offsetSide = "right", D.SLOT_SIDE
+            local formationSlot = type(bridge) == "table" and type(bridge.store) == "table"
+                and bridge.store.dualCompanionFormationSlot or nil
+            if formationSlot == nil and data ~= nil then formationSlot = data.DualCompanionFormationSlot end
+            if formationSlot == "left" then
+                s.formation.slot, s.formation.offsetSide = "left", -D.SLOT_SIDE
+            elseif formationSlot == "rear" then
+                s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "rear", 0, D.SLOT_BACK + 0.65
+            else
+                s.formation.slot, s.formation.offsetSide = "right", D.SLOT_SIDE
+            end
         end
         states[body] = s
     end
