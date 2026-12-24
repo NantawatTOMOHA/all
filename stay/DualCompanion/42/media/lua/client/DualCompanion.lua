@@ -175,12 +175,12 @@ local function validCombatMode(value)
     return value == "defend" or value == "hold" or value == "aggressive" or value == "passive"
 end
 
-local function newControllerContext(body, mode)
+local function newControllerContext(body, mode, role)
     -- Every subsystem owns a distinct state table. Never alias Bridge's singleton
     -- task/fight/inventory/appearance state into this context.
     return {
         body = body,
-        role = "secondary",
+        role = role or "secondary",
         mode = mode,
         path = { active = false, lastAt = 0, goalX = nil, goalY = nil, retryAt = nil },
         combat = { mode = "defend", targetPersistentId = nil, status = "idle", lastDecisionAt = 0 },
@@ -206,7 +206,7 @@ local function state(body)
             mode = data ~= nil and data[MODE] or "follow"
         end
         if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
-        s = newControllerContext(body, mode)
+        s = newControllerContext(body, mode, body == bridge.body and "primary-readonly" or "secondary")
         states[body] = s
     end
     return s
@@ -265,12 +265,11 @@ function D.getControllerState(slot)
     end
     if body == nil then return nil, "companion body is not currently loaded" end
     local context = state(body)
-    if slot == 1 then context.role = "primary-readonly" end
     return copyControllerSnapshot(context)
 end
 
 local function cancelPath(body, s)
-    if not s.pathActive then return end
+    if not s.path.active then return end
     pcall(function()
         local pf = body:getPathFindBehavior2()
         if pf ~= nil then
@@ -281,9 +280,9 @@ local function cancelPath(body, s)
         body:setVariable("bPathfind", false)
         body:setVariable("bMoving", false)
     end)
-    s.pathActive = false
-    s.lastGoalX, s.lastGoalY = nil, nil
-    s.retryAt = nil
+    s.path.active = false
+    s.path.goalX, s.path.goalY = nil, nil
+    s.path.retryAt = nil
 end
 
 local function busy(body)
@@ -314,12 +313,14 @@ local function forward(player)
     return x / n, y / n
 end
 
-local function formationGoal(player, primary)
+local function formationGoal(player, primary, formation)
     local px, py = player:getX(), player:getY()
     local fx, fy = forward(player)
     local rx, ry = fy, -fx
-    local gx = px + rx * D.SLOT_SIDE - fx * D.SLOT_BACK
-    local gy = py + ry * D.SLOT_SIDE - fy * D.SLOT_BACK
+    local side = type(formation) == "table" and tonumber(formation.offsetSide) or D.SLOT_SIDE
+    local back = type(formation) == "table" and tonumber(formation.offsetBack) or D.SLOT_BACK
+    local gx = px + rx * side - fx * back
+    local gy = py + ry * side - fy * back
 
     if valid(primary) then
         local ax, ay = primary:getX(), primary:getY()
@@ -336,7 +337,7 @@ end
 
 local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
     if not valid(primary) then
-        s.separationActive = false
+        s.formation.separationActive = false
         return gx, gy
     end
     local bx, by = body:getX(), body:getY()
@@ -345,12 +346,12 @@ local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
     local n = math.sqrt(dx * dx + dy * dy)
 
     -- Hysteresis prevents the goal from oscillating at the collision threshold.
-    if s.separationActive then
-        if n >= D.RELIEF_DISTANCE then s.separationActive = false end
+    if s.formation.separationActive then
+        if n >= D.RELIEF_DISTANCE then s.formation.separationActive = false end
     elseif n < D.MIN_BODY_SEPARATION then
-        s.separationActive = true
+        s.formation.separationActive = true
     end
-    if not s.separationActive then return gx, gy end
+    if not s.formation.separationActive then return gx, gy end
 
     -- If both companions have already converged onto the same tile, move the
     -- secondary's destination away from the primary's actual position. Use the
@@ -447,8 +448,8 @@ local function updateSecondary(body)
     s.mode = restoredMode
     local tickKey = tonumber(bridge.tick)
     if tickKey == nil then tickKey = nowMs() end
-    if s.lastUpdateTick == tickKey then return end
-    s.lastUpdateTick = tickKey
+    if s.control.lastUpdateTick == tickKey then return end
+    s.control.lastUpdateTick = tickKey
 
     if s.mode ~= "follow" then
         -- Finish an active climb/door/window/recovery action before stopping.
@@ -475,7 +476,7 @@ local function updateSecondary(body)
         return
     end
 
-    local gx, gy, gz = formationGoal(player, bridge.body)
+    local gx, gy, gz = formationGoal(player, bridge.body, s.formation)
     gx, gy = relievePrimaryOverlap(body, bridge.body, player, gx, gy, s)
     local d = distance(body:getX(), body:getY(), gx, gy)
     if d <= D.STOP_DISTANCE then
@@ -500,25 +501,25 @@ local function updateSecondary(body)
     end)
 
     local now = nowMs()
-    if not s.pathActive and s.retryAt ~= nil and now < s.retryAt then return end
+    if not s.path.active and s.path.retryAt ~= nil and now < s.path.retryAt then return end
 
-    local goalMoved = s.lastGoalX == nil
-        or distance(gx, gy, s.lastGoalX, s.lastGoalY) >= D.REPATH_DISTANCE
-    if not s.pathActive or goalMoved or now - s.lastPathAt >= D.REPATH_MS then
+    local goalMoved = s.path.goalX == nil
+        or distance(gx, gy, s.path.goalX, s.path.goalY) >= D.REPATH_DISTANCE
+    if not s.path.active or goalMoved or now - s.path.lastAt >= D.REPATH_MS then
         local pathOK = pcall(function()
             local pf = body:getPathFindBehavior2()
             if pf == nil then error("path behavior unavailable") end
             pf:pathToLocationF(gx, gy, gz)
         end)
         if pathOK then
-            s.pathActive = true
-            s.lastPathAt = now
-            s.lastGoalX, s.lastGoalY = gx, gy
-            s.retryAt = nil
+            s.path.active = true
+            s.path.lastAt = now
+            s.path.goalX, s.path.goalY = gx, gy
+            s.path.retryAt = nil
             pcall(function() body:setVariable("bPathfind", true) end)
         else
-            s.pathActive = false
-            s.retryAt = now + 1500
+            s.path.active = false
+            s.path.retryAt = now + 1500
             return
         end
     end
@@ -531,8 +532,8 @@ local function updateSecondary(body)
         return pf:update()
     end)
     if not updateOK then
-        s.pathActive = false
-        s.retryAt = now + 1500
+        s.path.active = false
+        s.path.retryAt = now + 1500
         if D.lastPathError ~= tostring(result) then
             D.lastPathError = tostring(result)
             print("[DualCompanion] path update error: " .. tostring(result))
@@ -548,11 +549,11 @@ local function updateSecondary(body)
         succeeded = resultText == "Succeeded"
     end
     if failed then
-        s.pathActive = false
-        s.retryAt = now + 1500
+        s.path.active = false
+        s.path.retryAt = now + 1500
     elseif succeeded then
-        s.pathActive = false
-        s.retryAt = now + 200
+        s.path.active = false
+        s.path.retryAt = now + 200
     end
 end
 
