@@ -15,15 +15,25 @@ S.CLOSE_FRIEND_TRUST_THRESHOLD = 20
 S.SHARED_LIFE_MAX_TENSION = 60
 if type(S._dialogueQueue) ~= "table" then S._dialogueQueue = {} end
 
+local function finiteNumber(value)
+    local number = tonumber(value)
+    if number == nil or number ~= number or number == math.huge or number == -math.huge then
+        return nil
+    end
+    return number
+end
+
 local function cleanId(value)
-    if value == nil then return nil end
+    local kind = type(value)
+    if kind ~= "string" and kind ~= "number" then return nil end
+    if kind == "number" and finiteNumber(value) == nil then return nil end
     local s = tostring(value)
     if s == "" or #s > 128 then return nil end
     return s
 end
 
 local function clamp(value)
-    value = tonumber(value) or 0
+    value = finiteNumber(value) or 0
     if value < 0 then return 0 end
     if value > S.MAX_VALUE then return S.MAX_VALUE end
     return math.floor(value + 0.5)
@@ -32,12 +42,13 @@ end
 local function now()
     if type(getTimestampMs) == "function" then
         local ok, value = pcall(getTimestampMs)
-        if ok and type(value) == "number" then return value end
+        local timestamp = ok and finiteNumber(value) or nil
+        if timestamp ~= nil and timestamp >= 0 then return timestamp end
     end
     local bridge = rawget(_G, "Bridge")
-    local tick = type(bridge) == "table" and tonumber(bridge.tick) or nil
+    local tick = type(bridge) == "table" and finiteNumber(bridge.tick) or nil
     if tick ~= nil and tick >= 0 then return tick * 16 end
-    return 0
+    return nil
 end
 
 local function pairKey(fromId, toId)
@@ -71,10 +82,10 @@ local function normalizeEdge(edge)
     elseif edge.romanceState ~= "accepted" then
         edge.romance = 0
     end
-    edge.dailyDay = tonumber(edge.dailyDay) or -1
-    edge.dailyCount = math.max(0, math.floor(tonumber(edge.dailyCount) or 0))
-    edge.lastEventAt = tonumber(edge.lastEventAt) or 0
-    edge.lastDialogueAt = tonumber(edge.lastDialogueAt) or 0
+    edge.dailyDay = finiteNumber(edge.dailyDay) or -1
+    edge.dailyCount = math.max(0, math.floor(finiteNumber(edge.dailyCount) or 0))
+    edge.lastEventAt = finiteNumber(edge.lastEventAt) or 0
+    edge.lastDialogueAt = finiteNumber(edge.lastDialogueAt) or 0
     if type(edge.eventHistory) ~= "table" then edge.eventHistory = {} end
     while #edge.eventHistory > 32 do table.remove(edge.eventHistory, 1) end
     return edge
@@ -157,6 +168,35 @@ function S.configureIdentities(playerId, companion1Id, companion2Id)
 end
 
 
+local function knownParticipant(value)
+    local playerId, c1, c2 = ids()
+    return value == playerId or value == c1 or value == c2
+end
+
+local function validDialogueTurn(turn)
+    if type(turn) ~= "table" then return false end
+    local speakerId, targetId = cleanId(turn.speakerId), cleanId(turn.targetId)
+    return speakerId ~= nil and targetId ~= nil and speakerId ~= targetId
+        and speakerId == turn.speakerId and targetId == turn.targetId
+        and knownParticipant(speakerId) and knownParticipant(targetId)
+        and type(turn.sceneKey) == "string" and #turn.sceneKey > 0 and #turn.sceneKey <= 64
+        and type(turn.line) == "string" and #turn.line > 0 and #turn.line <= 500
+        and finiteNumber(turn.queuedAt) ~= nil and finiteNumber(turn.queuedAt) >= 0
+end
+
+local function dialogueQueue()
+    local source = type(S._dialogueQueue) == "table" and S._dialogueQueue or {}
+    local out = {}
+    local limit = math.min(#source, S.MAX_DIALOGUE_QUEUE * 4)
+    for index = 1, limit do
+        local turn = source[index]
+        if validDialogueTurn(turn) then out[#out + 1] = turn end
+    end
+    while #out > S.MAX_DIALOGUE_QUEUE do table.remove(out, 1) end
+    S._dialogueQueue = out
+    return out
+end
+
 function S.syncIdentities()
     local bridge = rawget(_G, "Bridge")
     local store = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
@@ -194,6 +234,7 @@ function S.recordEvent(fromId, toId, eventName, delta)
     if not saved then return false, err end
     local edge = getEdge(saved, fromId, toId, true)
     local tick = now()
+    if tick == nil then return false, "social clock unavailable" end
     local day = math.floor(tick / 86400000)
     if edge.dailyDay ~= day then edge.dailyDay, edge.dailyCount = day, 0 end
     if edge.dailyCount >= S.DAILY_EVENT_CAP then return false, "daily relationship event cap reached" end
@@ -294,24 +335,22 @@ function S.enqueueDialogue(speakerId, targetId, sceneKey, line)
             or #sceneKey == 0 or #sceneKey > 64 or type(line) ~= "string" or #line == 0 or #line > 500 then
         return false, "invalid dialogue turn"
     end
-    local playerId, c1, c2 = ids()
-    local function knownParticipant(value)
-        return value == playerId or value == c1 or value == c2
-    end
     if not knownParticipant(speakerId) or not knownParticipant(targetId) then
         return false, "dialogue participants must be configured identities"
     end
     local saved, err = root()
     if not saved then return false, err end
     local tick = now()
+    if tick == nil then return false, "social clock unavailable" end
     local key = pairKey(speakerId, targetId) .. ":" .. sceneKey
     local previous = saved.dialogue[key]
-    if type(previous) == "table" and tick - (tonumber(previous.at) or 0) < S.DIALOGUE_COOLDOWN_MS then
+    if type(previous) == "table" and tick - (finiteNumber(previous.at) or 0) < S.DIALOGUE_COOLDOWN_MS then
         return false, "dialogue cooldown"
     end
-    if #S._dialogueQueue >= S.MAX_DIALOGUE_QUEUE then return false, "dialogue queue full" end
+    local queue = dialogueQueue()
+    if #queue >= S.MAX_DIALOGUE_QUEUE then return false, "dialogue queue full" end
     saved.dialogue[key] = { at = tick }
-    S._dialogueQueue[#S._dialogueQueue + 1] = {
+    queue[#queue + 1] = {
         speakerId = speakerId, targetId = targetId, sceneKey = sceneKey, line = line, queuedAt = tick
     }
     return true
@@ -320,8 +359,9 @@ end
 function S.popDialogue()
     local saved, err = root()
     if not saved then return nil, err end
-    if #S._dialogueQueue == 0 then return nil end
-    return table.remove(S._dialogueQueue, 1)
+    local queue = dialogueQueue()
+    if #queue == 0 then return nil end
+    return table.remove(queue, 1)
 end
 
 function S.getCourtshipGuide()
