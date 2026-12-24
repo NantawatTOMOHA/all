@@ -33,7 +33,7 @@ local function removeLease(key, lease)
     W._leases[key] = nil
     local ownerId = type(lease) == "table" and lease.ownerId or nil
     local ownerSet = ownerId ~= nil and W._byOwner[ownerId] or nil
-    if ownerSet then
+    if type(ownerSet) == "table" then
         ownerSet[key] = nil
         if next(ownerSet) == nil then W._byOwner[ownerId] = nil end
     end
