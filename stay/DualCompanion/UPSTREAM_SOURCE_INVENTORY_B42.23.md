@@ -87,3 +87,20 @@ Not yet proven:
 - Runtime compatibility with ZombieBuddy, Viewpoint and Project A-Life.
 
 These unknowns are explicit blockers, not assumptions to fill with speculative code.
+
+
+## 5. Movement/traversal deep audit — additional verified coupling
+
+- `BridgeRoute.state` is one mutable global route record created by `BridgeRoute.newState()`; `BridgeRoute.request(spec)` replaces it when owner/target changes and writes progress timestamps into `BridgeTask`.
+- `BridgeRoute.reset()` resets global `BridgeMove` route/path/door fields, calls `BridgeMove.stopPath(Bridge.body)`, and clears compatibility progress fields on `BridgeTask`. Calling it for Companion 2 would stop/reset primary movement and task progress.
+- `BridgeRoute.step(body)` uses a single global `stepTick` guard and shared `BridgeRoute.state`; it reads/writes `Bridge.target`, `Bridge.mode`, `BridgeTask.kind`, and many `BridgeMove.*` obstacle/path fields. The `body` argument alone does not make it per-actor.
+- `BridgeMove.handleObstacle(body)` stores active window/door/climb/cross state in module globals including `BridgeMove.window`, `doorAct`, `pendingClimb`, `cross`, `openingWay`, `badDoors`, and global collision/steering flags.
+- `BridgeMove.startDoorAct/doorStep` share one global `doorAct`; they also check the global primary `BridgeFight.target`. The timed action cannot be run concurrently by two bodies through the original API.
+- `BridgeLadder.kind.update(body)` reads/writes `BridgeTask.queue/current/phase/ladderPlan`; `ladderCleanup` calls `BridgeRoute.reset()`. Ladder progress therefore crosses task, route, movement, and body animation state.
+- Ladder climbing temporarily changes the body's collision and movement flags and manually interpolates world coordinates. This is a specialized traversal protocol, not a safe helper to call for another body without actor-local rollback and chunk/death cleanup.
+- `BridgeDoors.hasKey(door, body, fresh)` is body-explicit and can be used as a read-only key check. In contrast, `BridgeDoors.canOpen(door, fromSq)` has no body parameter and its internal `hasKey(door)` defaults to `Bridge.body`; do not use it to decide whether Companion 2 owns a key.
+- `BridgeDoors.isLockedAny(door)`, `BridgeDoors.isDoor(obj)`, `BridgeDoors.key(door)`, and `BridgeDoors.hasKey(door, body, true)` are candidate leaf helpers after their side effects and cache ownership are checked. They do not replace a per-actor door action state machine.
+
+### Consequence for the next controller
+
+The secondary movement engine must own its own route/path/obstacle/action records and call only body-explicit leaf APIs. It must never call `BridgeRoute.reset/request/step`, `BridgeMove.handleObstacle/startDoorAct/doorStep`, or `BridgeLadder.kind.update` for slot 2. The primary remains on the original route pipeline.
