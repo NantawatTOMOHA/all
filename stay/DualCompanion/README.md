@@ -9,7 +9,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Stay With Me (mod ID: `Bridge`) enabled
 - Single-player only
 
-## v0.4.14 lifecycle hardening
+## v0.4.16 lifecycle hardening
 - Unknown Java death-state or ModData reads no longer cause a registered secondary to be silently unregistered.
 - The two-companion cap conservatively counts registered bodies whose Java state cannot currently be read, preventing a transient JNI failure from allowing a third spawn.
 - `OnZombieCreate` can recover the exact saved secondary by persistent outfit ID even before the transient `BridgeCompanion` registry has rebuilt.
