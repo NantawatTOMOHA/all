@@ -107,7 +107,7 @@ BridgeCompanion = {
 }
 Bridge = {
     body = primary, mp = false, tick = 1, creating = false, applied = {},
-    store = {}, alive = function() return true end,
+    store = { bodyId = 1 }, alive = function() return true end,
     standSquareOk = function() return true end,
     humanize = function(body) body.humanized = true; body.data.notAloneBody = true end,
     unhumanize = function(body) body.humanized = false; body.data.notAloneBody = nil end,
@@ -139,7 +139,9 @@ addZombiesInOutfit = function()
 end
 
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanion.lua")
+dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSocial.lua")
 local addon = DualCompanion
+local social = DualCompanion.Social
 assert(type(addon) == "table" and addon.VERSION == "0.5.1", "addon must load")
 
 for _, fn in ipairs(callbacks.tick) do fn() end
@@ -156,6 +158,10 @@ assert(Bridge.body == originalPrimary, "spawn must not replace primary Bridge.bo
 local secondary
 for _, body in ipairs(world) do if body ~= primary then secondary = body end end
 assert(secondary ~= nil and secondary.humanized == true, "spawn must humanize exactly one secondary")
+assert(social.syncIdentities() == true, "social graph must bind both exact saved companion identities")
+assert(Bridge.store.dualCompanionSlot1SocialId == "1", "social slot 1 must bind to the existing primary identity")
+assert(Bridge.store.dualCompanionSlot2SocialId == tostring(secondaryId), "social slot 2 must bind to the new secondary identity")
+assert(social.recordEvent("player:0", tostring(secondaryId), "verified_rescue", {trust=5, friendship=5}) == true, "secondary social route must accept events")
 
 -- Each companion receives a distinct controller context. The public inspection
 -- API returns copies, not mutable references into either controller.
@@ -299,6 +305,8 @@ removed, removeMessage = addon.removeSecond()
 assert(removed == true, "verified removal after chunk reload failed: " .. tostring(removeMessage))
 assert(Bridge.store.dualCompanionBodyId == nil, "verified removal must clear saved identity")
 assert(Bridge.store.dualCompanionFormationSlot == nil, "verified removal must clear stale formation settings")
+assert(Bridge.store.dualCompanionSlot2SocialId == nil, "verified removal must clear the secondary social identity binding")
+assert(social.getRelationship("player:0", tostring(secondaryId)).friendship == 5, "removing a body must not erase its saved relationship history")
 assert(reloaded.removed == true, "verified removal must remove the recreated secondary wrapper")
 assert(secondary.removed == false, "unloaded stale Java wrapper must not be mistaken for the current body")
 assert(Bridge.body == originalPrimary, "remove must not mutate primary Bridge.body")
@@ -361,4 +369,4 @@ assert(not source:find("setCollidable(false)", 1, true), "addon must never disab
 assert(not source:find("setBlockMovement(false)", 1, true), "addon must never bypass collision by disabling movement blocking")
 assert(not source:find("emergencyTeleport", 1, true), "addon must never teleport a companion as a follow recovery")
 
-print("PASS: Dual Companion lifecycle, per-companion controller context isolation, identity guards and fail-closed vehicle checks")
+print("PASS: Dual Companion lifecycle, social identity binding, relationship retention, controller context isolation, identity guards and fail-closed vehicle checks")
