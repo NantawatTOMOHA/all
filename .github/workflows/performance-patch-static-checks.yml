@@ -55,22 +55,29 @@ jobs:
         run: lua5.1 tests/lua/test_alife_idle_life_shelter_probe.lua
       - name: Run dense-horde exact nearest-cell pruning regression tests
         run: lua5.1 tests/lua/test_alife_perception_nearest_cells.lua
+      - name: Run TDDUP Follow movement lifecycle regression checks
+        run: lua5.1 tests/lua/test_tdd_up_follow_path_lifecycle.lua
       - name: Validate PowerShell installer and Git blob SHA
         run: pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -SelfTest
       - name: Verify installer against an exact Workshop fixture
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin main
+          # The installer validates the original Workshop baselines, not current
+          # main (which already contains several patched source files). Pin each
+          # fixture file to the exact historical commit whose blob matches baselineSha.
+          git fetch --no-tags --depth=1 origin a1ea4824443adeb4db2864eaedd6e05b36f5429f ae8fcabbedabf6cb6e2cf0facb38221de650b527 f151febdfaa492020452087ba14e47f1d55ee842
           root="$RUNNER_TEMP/pz-workshop-fixture"
           base="$root/123/mods/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife"
-          for rel in Behaviours/ALifeModuleIdleLife.lua Loot/ALifeBodyLoot.lua Outposts/ALifeOutpostDirector.lua Outposts/ALifeOutpostRegistry.lua Senses/ALifePerception.lua; do
-            target="$base/$rel"
-            mkdir -p "$(dirname "$target")"
-            git show "origin/main:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/$rel" > "$target"
-          done
+          mkdir -p "$base/Behaviours" "$base/Loot" "$base/Outposts" "$base/Senses"
+          git show "a1ea4824443adeb4db2864eaedd6e05b36f5429f:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Behaviours/ALifeModuleIdleLife.lua" > "$base/Behaviours/ALifeModuleIdleLife.lua"
+          git show "a1ea4824443adeb4db2864eaedd6e05b36f5429f:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Loot/ALifeBodyLoot.lua" > "$base/Loot/ALifeBodyLoot.lua"
+          git show "ae8fcabbedabf6cb6e2cf0facb38221de650b527:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua" > "$base/Outposts/ALifeOutpostDirector.lua"
+          git show "a1ea4824443adeb4db2864eaedd6e05b36f5429f:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostRegistry.lua" > "$base/Outposts/ALifeOutpostRegistry.lua"
+          git show "f151febdfaa492020452087ba14e47f1d55ee842:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua" > "$base/Senses/ALifePerception.lua"
           chat="$RUNNER_TEMP/alifechatplus-fixture"
-          git clone --depth=1 https://github.com/NantawatTOMOHA/ALifeChatPlus.git "$chat"
+          git clone --no-checkout https://github.com/NantawatTOMOHA/ALifeChatPlus.git "$chat"
+          git -C "$chat" checkout 0ad2475e1104251df53b853b61dfb382cdcb122a
           partyHudTarget="$root/456/mods/ALifeChatPlus/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua"
           mkdir -p "$(dirname "$partyHudTarget")"
           cp "$chat/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua" "$partyHudTarget"
