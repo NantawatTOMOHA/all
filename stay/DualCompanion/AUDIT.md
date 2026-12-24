@@ -132,3 +132,13 @@ Do not merge this branch as a completed feature. First obtain a real second body
 - Recovery remains covered by the exact-ID `OnZombieCreate` handler and the throttled `refreshRegistered` scan. This preserves chunk-reload recovery while avoiding a persistent-ID JNI call for every ordinary zombie update.
 - Added a regression case that verifies unrelated zombie updates still reach the original handler and do not call `getPersistentOutfitID()`.
 - This is a hot-path performance correction, not evidence of independent combat/task AI or full in-game compatibility.
+
+
+## v0.5.0 controller-context audit
+
+- Introduced distinct per-body state tables for combat, task queue, inventory/equipment metadata, appearance profile metadata, traversal phase, formation slot, path state, and controller ownership.
+- The context constructor allocates fresh nested tables for every body. No singleton `BridgeFight`, `BridgeTask`, `BridgeInventory`, or `BridgeOutfit` state is copied or reassigned.
+- `getControllerState(1)` marks the primary snapshot as `primary-readonly`; it is inspection-only and must not be used to drive the primary's stock AI. `getControllerState(2)` resolves the exact saved secondary identity.
+- The inspection API returns copies, not internal table references.
+- The context is currently transient runtime state. Task queues, target references, inventory/equipment mutations, appearance profiles, and traversal execution are deliberately not persisted or executed yet. This avoids writing unverified object references or mutating the primary's singleton controllers.
+- No independent combat/task/inventory/appearance/traversal parity claim is made by this revision.
