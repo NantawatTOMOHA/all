@@ -44,7 +44,7 @@ Client command payloads currently do not identify the firing body:
 - `gunLoadOne`: item ID/type and optional magazine ID.
 - `gunUnloadOne`: item ID.
 
-`BridgeGunfight.onResult(args)` consumes the single `BridgeGunfight.pendingShot`; `onReloadResult(args)` mutates the single reload state. Two concurrent actors would misattribute late or interleaved responses.
+`BridgeGunfight.onResult(args)` consumes the single `BridgeGunfight.pendingShot`; `onReloadResult(args)` mutates the single reload state. Two concurrent actors would misattribute late or interleaved responses. `Bridge/common/media/lua/client/BridgeMain.lua` routes `gunResult` and `gunReloadResult` directly to those singleton handlers from its global `OnServerCommand` dispatcher; neither response carries a companion persistent ID or action token.
 
 ### Weapon and aim
 
