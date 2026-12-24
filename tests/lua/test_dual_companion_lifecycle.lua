@@ -1007,6 +1007,123 @@ local registered, registerMessage = addon.registerSecond()
 assert(registered == true, "registerSecond failed: " .. tostring(registerMessage))
 assert(Bridge.store.dualCompanionBodyId == 77, "register must persist exact existing identity")
 assert(Bridge.body == originalPrimary, "register must not replace primary Bridge.body")
+
+-- Combat target ownership is actor-local and uses stable target identity plus a
+-- shared lease. It does not call the upstream singleton melee or gun controller.
+local oldMove, oldFight, oldGunfight = BridgeMove, BridgeFight, BridgeGunfight
+BridgeMove = { lineClear = function() return true end }
+BridgeFight, BridgeGunfight = nil, nil
+local function makeCombatTarget(id, x, y)
+    local target = {
+        kind = "zombie", id = id, x = x, y = y, z = 0,
+        health = 100, dead = false, visible = true,
+    }
+    target.getOnlineID = function(self) return self.id end
+    target.getX = function(self) return self.x end
+    target.getY = function(self) return self.y end
+    target.getZ = function(self) return self.z end
+    target.getCurrentSquare = function(self)
+        return worldSquare(math.floor(self.x), math.floor(self.y), math.floor(self.z))
+    end
+    target.getHealth = function(self) return self.health end
+    target.isDead = function(self) return self.dead == true end
+    target.isOnKillDone = function() return false end
+    return target
+end
+local combatRecord, combatStatus = addon.Registry.resolve(2)
+assert(combatStatus == "loaded" and combatRecord.persistentId == 77,
+    "combat tests require the registered secondary actor")
+local combatTargetA = makeCombatTarget(1001, 13, 10)
+local combatOK, combatTargetId = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, combatTargetA)
+assert(combatOK == true and combatTargetId == "zombie:1001",
+    "secondary must acquire a stable actor-owned combat target")
+local combatKeyA = "combat-target:0:0:0:zombie:1001"
+local combatReserved, combatOwner = addon.WorldCoordinator.isReserved(combatKeyA)
+assert(combatReserved == true and combatOwner == "77",
+    "combat target lease must be owned by the exact secondary persistent ID")
+local combatSnapshot = addon.getControllerState(2)
+assert(combatSnapshot.combat.targetPersistentId == "zombie:1001"
+    and combatSnapshot.combat.phase == "acquired",
+    "combat target state must appear in the actor-local diagnostic snapshot")
+local combatValid, combatTargetRef = addon.Combat.validateTarget(2, 77, combatRecord.generation)
+assert(combatValid == true and combatTargetRef == combatTargetA,
+    "valid target lease must renew without changing target identity")
+local foreignTargetLease = addon.WorldCoordinator.acquire(
+    combatKeyA, "other-actor", "combat:target", 1000)
+assert(foreignTargetLease == false, "a second actor must not steal an active target lease")
+assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
+    "secondary must release its own combat target")
+assert(addon.WorldCoordinator.isReserved(combatKeyA) == false,
+    "released combat target lease must become available")
+
+local primaryOwnedTarget = makeCombatTarget(1002, 13, 10)
+BridgeFight = { target = primaryOwnedTarget, state = "attack" }
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, primaryOwnedTarget) == false,
+    "secondary must not steal a target currently owned by primary combat")
+BridgeFight = nil
+local friendlyTarget = makeCombatTarget(1003, 13, 10)
+friendlyTarget.friendly = true
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, friendlyTarget) == false,
+    "secondary must reject friendly NPCs")
+local invisibleTarget = makeCombatTarget(1004, 13, 10)
+invisibleTarget.visible = false
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invisibleTarget) == false,
+    "secondary must reject targets it cannot see")
+local blockedTarget = makeCombatTarget(1005, 13, 10)
+BridgeMove.lineClear = function() return false end
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, blockedTarget) == false,
+    "secondary must reject targets behind an obstructed line")
+BridgeMove.lineClear = function() return true end
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation - 1, blockedTarget) == false,
+    "combat target acquisition must reject stale actor generations")
+
+local changingTarget = makeCombatTarget(1006, 13, 10)
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, changingTarget) == true,
+    "target identity-change test must acquire its initial target")
+local changingTargetKey = "combat-target:0:0:0:zombie:1006"
+changingTarget.id = 1007
+assert(addon.Combat.validateTarget(2, 77, combatRecord.generation) == false,
+    "target identity change must invalidate the current combat target")
+assert(addon.WorldCoordinator.isReserved(changingTargetKey) == false,
+    "invalid target identity must release its previous lease")
+
+local stolenTarget = makeCombatTarget(1008, 13, 10)
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, stolenTarget) == true,
+    "lease-theft test must acquire a target")
+local stolenTargetKey = "combat-target:0:0:0:zombie:1008"
+addon.WorldCoordinator._leases[stolenTargetKey].expiresAt = clock - 1
+assert(addon.WorldCoordinator.acquire(stolenTargetKey, "other-actor", "combat:target", 1000) == true,
+    "test actor must acquire the expired combat target lease")
+assert(addon.Combat.validateTarget(2, 77, combatRecord.generation) == false,
+    "secondary must drop target ownership when its lease is lost")
+local stolenReserved, stolenOwner = addon.WorldCoordinator.isReserved(stolenTargetKey)
+assert(stolenReserved == true and stolenOwner == "other-actor",
+    "secondary cleanup must not release a replacement owner's target lease")
+addon.WorldCoordinator.release(stolenTargetKey, "other-actor", "combat:target")
+
+local passiveTarget = makeCombatTarget(1009, 13, 10)
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, passiveTarget) == true,
+    "passive mode test must acquire a target first")
+assert(addon.Combat.setMode(2, 77, combatRecord.generation, "passive") == true,
+    "passive combat mode must be accepted")
+assert(addon.WorldCoordinator.isReserved("combat-target:0:0:0:zombie:1009") == false,
+    "switching to passive mode must release target ownership")
+assert(addon.Combat.setMode(2, 77, combatRecord.generation, "defend") == true,
+    "secondary must return to defend mode")
+local invalidationTarget = makeCombatTarget(1010, 13, 10)
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invalidationTarget) == true,
+    "identity invalidation test must acquire a target")
+local invalidationTargetKey = "combat-target:0:0:0:zombie:1010"
+assert(addon.Registry.invalidate(2, 77, combatRecord.generation) == true,
+    "explicit actor invalidation must succeed")
+assert(addon.WorldCoordinator.isReserved(invalidationTargetKey) == false,
+    "actor invalidation must release its combat target lease")
+combatRecord, combatStatus = addon.Registry.resolve(2)
+assert(combatStatus == "loaded" and combatRecord.generation > 1,
+    "combat context must recover with a fresh actor generation")
+BridgeMove, BridgeFight, BridgeGunfight = oldMove, oldFight, oldGunfight
+
 assert(addon.removeSecond() == true, "registered secondary must be removable")
 
 -- Unexpected multi-body creation must roll back every readable body.
