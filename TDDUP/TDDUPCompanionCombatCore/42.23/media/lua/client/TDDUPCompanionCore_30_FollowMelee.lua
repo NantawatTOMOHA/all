@@ -1482,7 +1482,8 @@ local function findFollowDestination(npc, player, tick)
         local reached = false
         local ddx, ddy = nx - (tonumber(cached.x) or nx), ny - (tonumber(cached.y) or ny)
         reached = (ddx * ddx + ddy * ddy) <= (0.55 * 0.55)
-        if not reached and leaderDrift2 < (0.90 * 0.90) and age < 45 then
+        if (not reached or st.followPathLease ~= nil)
+                and leaderDrift2 < (0.90 * 0.90) and age < 45 then
             return cached
         end
     end
