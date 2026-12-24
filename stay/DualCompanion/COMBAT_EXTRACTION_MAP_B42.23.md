@@ -62,7 +62,7 @@ The server file `Bridge/common/media/lua/server/BridgeServer.lua` has a single c
 
 Server helpers `applyGunHit(body, gun, target, damage, crit)` and `gunExtraCandidates(body, player, primary, modeRange)` accept an explicit body, but the current body resolver and per-player reload protocol select only the primary record. This is a protocol/ownership issue, not a missing UI option.
 
-The exact server command registration for gun shot/reload is outside the inspected `BridgeServer.lua` file and must be located before changing it. Do not guess a handler path or temporarily overwrite `rec.bodyId` to impersonate slot 2.
+The command registration is now located in `Bridge/common/media/lua/server/combat/BridgeGunServer.lua` (also mirrored under `stay/Bridge/common/media/lua/server/combat/BridgeGunServer.lua`). `Events.OnGameStart` and `Events.OnServerStarted` call `register()`, which attaches `gunShot`, `gunReload`, `gunLoadOne`, and `gunUnloadOne` handlers to `BridgeServer.Commands`. `BridgeServer.lua` dispatches `OnClientCommand` by command name through that table. The `gunShot` handler resolves only `rec.bodyId` via `BridgeServer.currentBody(who, rec)`, validates the target and consumes ammo, then replies with `gunResult`; reload handlers mutate the same player record and reply with `gunReloadResult`. This confirms the server-side actor-identity gap is in the command payload/record/handler contract, not merely in an unlocated registration. Do not route slot 2 through the current handler or temporarily overwrite `rec.bodyId` to impersonate it.
 
 ## 4. Required actor-owned combat context
 
