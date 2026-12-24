@@ -110,3 +110,10 @@ Do not merge this branch as a completed feature. First obtain a real second body
 - The PR workflow now runs this harness under Lua 5.1 and has a separate B42.23 runtime-inspection job against `pz42.23/projectzomboid.jar`.
 - The runtime job must confirm GitVersion `bda9fe80f6`, Java class-file major version 69, and the specific path/world-list API signatures before the branch can claim B42.23 runtime API compatibility.
 - These automated checks are not a substitute for an in-game test. The current addon remains movement-only for companion 2; combat, jobs, inventory, appearance, obstacle traversal, chunk transitions, and the full user's mod stack still require implementation and/or in-game validation.
+
+
+## v0.4.15 adoption isolation fix
+
+- The adoption adapter now rejects an adoption request when its candidate is the exact registered or saved secondary body. This is separate from filtering the secondary out of the stale-body list: without the candidate guard, a direct `Bridge.adoptServerBody(secondary)` call could still promote Companion 2 into the singleton `Bridge.body` slot before stale cleanup runs.
+- The guard returns before calling the original adopter, records the blocked persistent ID for diagnostics, and leaves normal primary adoption untouched.
+- The lifecycle regression harness now simulates the original adopter mutating `Bridge.body`; it verifies secondary adoption is blocked before the original function runs, while primary adoption still executes and the primary reference remains unchanged.
