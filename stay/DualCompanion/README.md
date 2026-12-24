@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.17), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.5.1), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -8,6 +8,12 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Project Zomboid Build 42.23+
 - Stay With Me (mod ID: `Bridge`) enabled
 - Single-player only
+
+## v0.5.1 — bounded secondary movement-task queue
+- Adds `DualCompanion.queueMoveTask(2, x, y, z, label)` and `DualCompanion.cancelTasks(2)` for Companion 2 only.
+- Executes up to eight same-floor movement waypoints using the secondary body's own `PathFindBehavior2`; exposes queued, moving, path-retry, completed, failed-floor, and cancelled states.
+- Rejects non-finite/out-of-range coordinates, unsupported floor changes, multiplayer use, missing/unloaded secondary bodies, and queue overflow. It yields to active non-locomotion actions and never routes through `BridgeMove`.
+- This is navigation-task execution only, not Stay With Me work/job execution.
 
 ## v0.4.17 lifecycle hardening
 - Unknown Java death-state or ModData reads no longer cause a registered secondary to be silently unregistered.
@@ -42,7 +48,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - A best-effort adapter to Stay With Me's radial wheel so the second companion can be spawned and commanded in-game without a Lua debugger.
 
 ## What it does not do yet
-- It does not provide an independent combat brain, target selection, firearm/melee controller, task/job execution, inventory management, or appearance UI for companion 2. The original primary companion's combat and task systems are left untouched; companion 2 is currently a movement-only follower.
+- It does not provide an independent combat brain, target selection, firearm/melee controller, Stay With Me work/job execution, inventory management, or appearance UI for companion 2. The only task executor is the bounded same-floor movement queue. The original primary companion's combat and task systems are left untouched; companion 2 is currently a movement-only follower.
 - It does not yet implement Stay With Me's door/window/fence/ladder/vehicle obstacle handlers for companion 2. The engine pathfinder is advanced independently, but these interactions require testing and likely dedicated adapters.
 - It does not move the primary companion into a left-side formation slot.
 - A basic Companion 2 submenu is integrated into Stay With Me's radial wheel for Status, Spawn/Register, Follow, Wait, Stay, and Remove. The menu integration is best-effort and remains subject to testing with other mods that wrap `BridgeRadial`.
@@ -63,6 +69,8 @@ Run only after a game has loaded and Stay With Me has initialized:
 - `DualCompanion.setMode(2, "follow")` — resume following.
 - `DualCompanion.setMode(2, "wait")` — stop following at the current position.
 - `DualCompanion.setMode(2, "stay")` — same stationary behavior as wait for this prototype.
+- `DualCompanion.queueMoveTask(2, x, y, z, label)` — queue a same-floor movement waypoint for Companion 2 (maximum eight).
+- `DualCompanion.cancelTasks(2)` — cancel the queued movement waypoints for Companion 2.
 
 The addon does not automatically spawn a second NPC on load. Call `spawnSecond()` deliberately after confirming the primary companion is present.
 
@@ -104,3 +112,8 @@ Do not use this prototype on the only copy of an important save. If a test fails
 
 - Added functional secondary formation selection: Left, Right, and Rear. The selected slot is stored in the primary save's Dual Companion settings and mirrored to the exact secondary's ModData; it is restored when a new Java wrapper is created after chunk reload.
 - The formation menu only changes Companion 2's goal offset. It does not reposition/teleport the primary or bypass collision.
+
+
+## v0.5.1 task-queue boundary
+
+The movement queue is transient runtime state and is not persisted across save/reload. It rejects cross-floor destinations; stairs, ladders, doors, fences, and other traversal interactions remain unimplemented. This queue is not independent Stay With Me job parity.
