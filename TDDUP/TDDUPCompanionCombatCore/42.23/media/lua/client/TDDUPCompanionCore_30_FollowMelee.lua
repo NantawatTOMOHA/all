@@ -965,6 +965,8 @@ local function neutralizeFollowPath(npc, reason)
     end)
     pcall(function() if npc.setPath2 then npc:setPath2(nil) end end)
     if P.clearAIControls then P.clearAIControls(npc) end
+    pcall(function() if npc.setMoving then npc:setMoving(false) end end)
+    pcall(function() if npc.setVariable then npc:setVariable("bMoving", false) end end)
     pcall(function() if npc.setRunning then npc:setRunning(false) end end)
     pcall(function() if npc.setSprinting then npc:setSprinting(false) end end)
     pcall(function() if npc.setJustMoved then npc:setJustMoved(false) end end)
@@ -1099,6 +1101,8 @@ function P.tickFollowPathBehavior(npc, brain)
         st.followPathLease = nil
         st.followPathCooldownUntilTick = tick + 1
         if brain then brain.lastAction = "follow-path-succeeded" end
+        pcall(function() if npc.setMoving then npc:setMoving(false) end end)
+        pcall(function() if npc.setVariable then npc:setVariable("bMoving", false) end end)
         pcall(function() npc:setRunning(false) end)
         pcall(function() npc:setSprinting(false) end)
         return false, "path-succeeded"
