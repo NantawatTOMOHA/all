@@ -3029,7 +3029,9 @@ function D.status()
     if type(bridge) == "table" then
         local registryForCount = type(registry) == "table" and registry or {}
         total = liveCompanionCount(bridge, registryForCount)
-        secondary = resolveExactSecondary(bridge)
+        local resolveError
+        secondary, resolveError = resolveExactSecondary(bridge)
+        D.lastIdentityResolutionError = secondary == nil and tostring(resolveError) or nil
     end
     local savedId = type(bridge) == "table" and type(bridge.store) == "table"
         and bridge.store.dualCompanionBodyId or nil
@@ -3050,9 +3052,13 @@ function D.status()
             worldStatus = "duplicate-id:" .. tostring(worldCount)
         end
         if secondary == nil then
-            if worldOK and worldCount > 1 then
+            local resolutionError = tostring(D.lastIdentityResolutionError or "")
+            if worldOK and worldCount > 1
+                    or resolutionError:find("ambiguous", 1, true) ~= nil then
                 secondaryStatus = "ambiguous"
-            elseif not worldOK then
+            elseif not worldOK
+                    or resolutionError:find("unreadable", 1, true) ~= nil
+                    or resolutionError:find("unavailable", 1, true) ~= nil then
                 secondaryStatus = "unverified"
             else
                 secondaryStatus = "saved-not-loaded"
