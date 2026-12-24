@@ -933,6 +933,20 @@ function P.resetFollowPathLease(npc, reason, neutralize)
     st.followPathCooldownUntilTick = nil
     st.manualFollowLease = nil
 end
+ 
+local function releaseManualFollowLease(npc, reason)
+    local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
+    if not st or not st.manualFollowLease then return false end
+    -- Release only the input token previously issued by this Follow controller.
+    pcall(function()
+        if type(TDDUPCompanionManualMove) == "function" then
+            TDDUPCompanionManualMove(npc, 0.0, 0.0, false, false, true)
+        end
+    end)
+    st.manualFollowLease = nil
+    if P.clearAIControls then P.clearAIControls(npc) end
+    return true
+end
 
 local function pathResultIs(result, expected)
     if result == nil or BehaviorResult == nil then return false end
@@ -1065,6 +1079,7 @@ function P.followPlayer(npc, brain, player)
     local traversalMD = npc and npc.getModData and npc:getModData() or nil
     if traversalMD and (traversalMD.TDDUPTraversalDoorOwner == true
             or traversalMD.TDDUPTraversalAssistNativeBusy == true) then
+        releaseManualFollowLease(npc, "traversal-owner")
         if brain then brain.lastAction = "traversal-owner" end
         return
     end
@@ -1119,12 +1134,12 @@ function P.followPlayer(npc, brain, player)
     end
 
     if d <= followDistance then
-        -- Do not mirror/orbit the player inside the follow band.  If Follow owned
-        -- an outstanding path action, cancel it once as we enter the band so its
-        -- stale running animation/path state cannot survive a completed traversal.
+        -- Release only movement ownership held by Follow; preserve every
+        -- unrelated timed action and the combat/job controllers.
         if TDDUPCompanionCore.state.followPathLease then
             P.resetFollowPathLease(npc, "follow-band-reached", true)
         else
+            releaseManualFollowLease(npc, "follow-band-reached")
             P.clearAIControls(npc)
         end
         return
