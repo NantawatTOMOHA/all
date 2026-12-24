@@ -102,3 +102,11 @@ Reviewed against `main` at the time this prototype was extended:
 ## Test/merge policy
 
 Do not merge this branch as a completed feature. First obtain a real second body through a supported spawn/recruit path, then test the entire matrix in B42.23 with a backed-up save. A successful static review or GitHub readback is not a substitute for runtime validation.
+
+
+## Added automated lifecycle regression harness
+
+- `tests/lua/test_dual_companion_lifecycle.lua` exercises the addon's public lifecycle against mocked Project Zomboid/Stay With Me APIs: spawn, exact saved identity, primary-body isolation, Follow/Wait handoff, one path update per Bridge tick, adoption filtering, stale cleanup protection, unreadable vehicle-state fail-closed removal, verified removal, and registering/removing an existing second body.
+- The PR workflow now runs this harness under Lua 5.1 and has a separate B42.23 runtime-inspection job against `pz42.23/projectzomboid.jar`.
+- The runtime job must confirm GitVersion `bda9fe80f6`, Java class-file major version 69, and the specific path/world-list API signatures before the branch can claim B42.23 runtime API compatibility.
+- These automated checks are not a substitute for an in-game test. The current addon remains movement-only for companion 2; combat, jobs, inventory, appearance, obstacle traversal, chunk transitions, and the full user's mod stack still require implementation and/or in-game validation.
