@@ -140,7 +140,7 @@ end
 
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanion.lua")
 local addon = DualCompanion
-assert(type(addon) == "table" and addon.VERSION == "0.4.17", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.5.0", "addon must load")
 
 for _, fn in ipairs(callbacks.tick) do fn() end
 assert(addon.lifecycleGuardInstalled == true, "lifecycle guard must install")
@@ -156,6 +156,24 @@ assert(Bridge.body == originalPrimary, "spawn must not replace primary Bridge.bo
 local secondary
 for _, body in ipairs(world) do if body ~= primary then secondary = body end end
 assert(secondary ~= nil and secondary.humanized == true, "spawn must humanize exactly one secondary")
+
+-- Each companion receives a distinct controller context. The public inspection
+-- API returns copies, not mutable references into either controller.
+local primaryControllers = addon.getControllerState(1)
+local secondaryControllers = addon.getControllerState(2)
+assert(primaryControllers ~= nil and primaryControllers.role == "primary-readonly", "primary context must be inspection-only")
+assert(secondaryControllers ~= nil and secondaryControllers.role == "secondary", "secondary context must be independently owned")
+assert(primaryControllers.combat ~= secondaryControllers.combat, "combat snapshots must not alias")
+assert(primaryControllers.task ~= secondaryControllers.task, "task snapshots must not alias")
+assert(primaryControllers.inventory ~= secondaryControllers.inventory, "inventory snapshots must not alias")
+assert(primaryControllers.appearance ~= secondaryControllers.appearance, "appearance snapshots must not alias")
+assert(primaryControllers.traversal ~= secondaryControllers.traversal, "traversal snapshots must not alias")
+assert(primaryControllers.formation ~= secondaryControllers.formation, "formation snapshots must not alias")
+primaryControllers.combat.mode = "aggressive"
+primaryControllers.formation.slot = "left"
+local secondaryControllersAgain = addon.getControllerState(2)
+assert(secondaryControllersAgain.combat.mode == "defend", "primary combat snapshot mutation must not affect secondary")
+assert(secondaryControllersAgain.formation.slot == "right", "primary formation snapshot mutation must not affect secondary")
 
 assert(addon.setMode(2, "wait") == true, "Wait mode must persist")
 local beforeOriginal = originalUpdateCalls
@@ -295,4 +313,4 @@ assert(not source:find("setCollidable(false)", 1, true), "addon must never disab
 assert(not source:find("setBlockMovement(false)", 1, true), "addon must never bypass collision by disabling movement blocking")
 assert(not source:find("emergencyTeleport", 1, true), "addon must never teleport a companion as a follow recovery")
 
-print("PASS: Dual Companion spawn/register/follow/wait/remove, identity guards, singleton isolation and fail-closed vehicle checks")
+print("PASS: Dual Companion lifecycle, per-companion controller context isolation, identity guards and fail-closed vehicle checks")
