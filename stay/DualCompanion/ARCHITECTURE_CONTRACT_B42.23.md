@@ -205,7 +205,7 @@ This implementation is a boundary for subsequent controllers. It does not yet mo
 
 ## 10. Implemented traversal slice (v0.5.3; partial parity only)
 
-`DualCompanion.Traversal` now provides actor-pinned `start/update/cancel` entry points and a live secondary update adapter for ordinary doors and openable windows. Each interaction has:
+`DualCompanion.Traversal` now provides actor-pinned `start/update/cancel` entry points and a live secondary update adapter for ordinary doors, openable windows, intact-window climbing, and positively identified low fences. Each interaction has:
 - exact slot-2 persistent ID and generation;
 - one owner-bound action token;
 - a stable object/resource key and WorldCoordinator lease;
@@ -213,4 +213,4 @@ This implementation is a boundary for subsequent controllers. It does not yet mo
 - post-interaction state verification and lease/action cleanup;
 - fail-closed lock metadata checks, secondary-inventory key lookup, and rejection of garage doors until vehicle-clearance logic exists.
 
-It intentionally does not call upstream singleton `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2. It also does not yet implement fence/window climbing, ladder/stair traversal, garage/vehicle traversal, or full route-planning parity. Those remain explicit release gates.
+It intentionally does not call upstream singleton `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2. It does not yet implement high/tall fences, smashed-window glass cleanup, ladder/stair traversal, garage/vehicle traversal, or full route-planning parity. Those remain explicit release gates.
