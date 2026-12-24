@@ -214,11 +214,11 @@ local function busy(body)
     if not actionOK or action == nil or action == "" then return true end
     if action ~= "idle" and action ~= "pathfind" and action ~= "walktoward" then return true end
 
-    local blocked = false
-    pcall(function() blocked = body:getVehicle() ~= nil end)
-    if blocked then return true end
-    pcall(function() blocked = body:isAsleep() == true end)
-    return blocked
+    local vehicleOK, vehicle = pcall(function() return body:getVehicle() end)
+    if not vehicleOK or vehicle ~= nil then return true end
+    local sleepOK, asleep = pcall(function() return body:isAsleep() end)
+    if not sleepOK or asleep == true then return true end
+    return false
 end
 
 local function forward(player)
@@ -654,9 +654,9 @@ function D.spawnSecond()
 
     local player = ownerPlayer()
     if not valid(player) then return false, "owner player unavailable" end
-    local inVehicle = false
-    pcall(function() inVehicle = player:getVehicle() ~= nil end)
-    if inVehicle then return false, "exit the vehicle before spawning companion 2" end
+    local vehicleOK, playerVehicle = pcall(function() return player:getVehicle() end)
+    if not vehicleOK then return false, "cannot verify owner vehicle state; spawn cancelled safely" end
+    if playerVehicle ~= nil then return false, "exit the vehicle before spawning companion 2" end
     local x, y, z = findSpawnSpot(player, bridge.body)
     if x == nil then return false, "no safe spawn square with enough companion spacing found near player" end
 
@@ -899,9 +899,9 @@ function D.removeSecond()
         end
         return false, "registered second companion not found"
     end
-    local inVehicle = false
-    pcall(function() inVehicle = target:getVehicle() ~= nil end)
-    if inVehicle then return false, "second companion must exit the vehicle before removal" end
+    local vehicleOK, targetVehicle = pcall(function() return target:getVehicle() end)
+    if not vehicleOK then return false, "cannot verify companion vehicle state; removal cancelled safely" end
+    if targetVehicle ~= nil then return false, "second companion must exit the vehicle before removal" end
 
     local data = dataOf(target)
     local savedId = type(bridge.store) == "table" and bridge.store.dualCompanionBodyId or nil
