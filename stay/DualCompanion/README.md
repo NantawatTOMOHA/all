@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.2), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.3), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -15,6 +15,9 @@ This addon is separate from the original Stay With Me files. It does not replace
 - `OnZombieCreate` can recover the exact saved secondary by persistent outfit ID even before the transient `BridgeCompanion` registry has rebuilt.
 - Follow/Wait/Stay, status, removal, and stale-cleanup protection all verify the exact saved secondary ID, so another marked non-primary body cannot be selected by accident.
 - Every failed-spawn rollback is checked against the live zombie list; if removal cannot be verified, the API reports an unverified cleanup instead of claiming the NPC was removed.
+- Cleanup/adoption protection is limited to the exact saved secondary identity, not generic markers from unrelated NPC mods. Missing foreign-body protection causes cleanup guards to fail closed.
+- Removal restores the NPC's humanized state whenever the world-list check cannot prove that removal succeeded.
+- The secondary yields to non-locomotion action states (including climb, door/window, combat, hit/recovery, sitting, and unknown states) and does not issue same-floor paths while it is on a different floor from the owner.
 
 ## What this build adds
 - A separate `DualCompanion` namespace; it does not write to the original `BridgeMove` or `BridgeFight` state.
@@ -29,12 +32,14 @@ This addon is separate from the original Stay With Me files. It does not replace
 - A right-rear follow goal, minimum spacing from the primary body, path throttling, and persistent Follow/Wait/Stay mode.
 - Owner-matched movement gait: copies the player's `WalkSpeed`, switches to Run when the player runs or the companion is far behind, and applies the walk type before advancing its path.
 - A weak-key registry to avoid scanning ModData for every zombie update.
+- A best-effort adapter to Stay With Me's radial wheel so the second companion can be spawned and commanded in-game without a Lua debugger.
 
 ## What it does not do yet
 - It does not provide an independent combat brain, target selection, firearm/melee controller, task/job execution, inventory management, or appearance UI for companion 2. The original primary companion's combat and task systems are left untouched; companion 2 is currently a movement-only follower.
 - It does not yet implement Stay With Me's door/window/fence/ladder/vehicle obstacle handlers for companion 2. The engine pathfinder is advanced independently, but these interactions require testing and likely dedicated adapters.
 - It does not move the primary companion into a left-side formation slot.
-- It has no radial/context-menu UI yet. Use the Lua API below from a trusted Lua debugger/console or another integration.
+- A basic Companion 2 submenu is integrated into Stay With Me's radial wheel for Spawn/Register, Follow, Wait, Stay, and Remove. The menu integration is best-effort and remains subject to testing with other mods that wrap `BridgeRadial`.
+- Combat, jobs, inventory, and appearance remain movement-prototype limitations; the radial menu does not imply those systems are independently implemented.
 - Primary death/re-adoption, save/load, chunk unload/reload, and interactions with ZombieBuddy, Viewpoint, A-Life, and other mods wrapping `OnZombieUpdate` have not been runtime-validated.
 - No successful in-game B42.23 runtime test is claimed.
 
