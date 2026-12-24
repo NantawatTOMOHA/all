@@ -891,6 +891,11 @@ local function emergencyTeleportNearPlayer(npc, player)
     end
 
     if moved then
+        -- Normalize collision flags regardless of which relocation backend
+        -- succeeded (soft placement or the manual square-transfer fallback).
+        pcall(function() if npc.setNoClip then npc:setNoClip(false) end end)
+        pcall(function() if npc.setCollidable then npc:setCollidable(true) end end)
+        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(true) end end)
         if P.clearAIControls then P.clearAIControls(npc) end
         pcall(function() if npc.setSneaking then npc:setSneaking(false) end end)
         pcall(function() if npc.setCrawling then npc:setCrawling(false) end end)
