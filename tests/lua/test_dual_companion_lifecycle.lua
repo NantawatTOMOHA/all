@@ -221,11 +221,37 @@ local existing = makeBody(77, 12, 10)
 existing.data.notAloneBody = true
 existing.humanized = true
 world[#world + 1] = existing
+assert(addon.spawnSecond() == false, "a third companion must be rejected when two live bodies already exist")
 local registered, registerMessage = addon.registerSecond()
 assert(registered == true, "registerSecond failed: " .. tostring(registerMessage))
 assert(Bridge.store.dualCompanionBodyId == 77, "register must persist exact existing identity")
 assert(Bridge.body == originalPrimary, "register must not replace primary Bridge.body")
 assert(addon.removeSecond() == true, "registered secondary must be removable")
+
+-- Unexpected multi-body creation must roll back every readable body.
+local originalAdd = addZombiesInOutfit
+local worldBeforeRollback = #world
+addZombiesInOutfit = function()
+    local a = makeBody(901, 12, 11)
+    local b = makeBody(902, 13, 11)
+    world[#world + 1] = a
+    world[#world + 1] = b
+    return javaList({ a, b })
+end
+local multiOK = addon.spawnSecond()
+assert(multiOK == false, "multi-body spawn result must be rejected")
+assert(#world == worldBeforeRollback, "multi-body rollback must remove every returned body")
+assert(Bridge.store.dualCompanionBodyId == nil, "multi-body rollback must not persist an identity")
+addZombiesInOutfit = originalAdd
+
+-- A throwing spawn API must restore the prior Bridge.creating value.
+Bridge.creating = "preexisting-value"
+addZombiesInOutfit = function() error("simulated spawn API failure") end
+local errorSpawnOK = addon.spawnSecond()
+assert(errorSpawnOK == false, "throwing spawn API must fail safely")
+assert(Bridge.creating == "preexisting-value", "spawn failure must restore Bridge.creating")
+addZombiesInOutfit = originalAdd
+Bridge.creating = false
 
 -- Missing/invalid modes and slot selectors must be rejected without side effects.
 local oldSaved = Bridge.store.dualCompanionBodyId
