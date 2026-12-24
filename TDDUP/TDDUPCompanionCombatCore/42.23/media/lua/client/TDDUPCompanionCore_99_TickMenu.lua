@@ -338,6 +338,14 @@ function TDDUPCompanionCore.OnTick()
         TDDUPCompanionCore.state.directControlFollowRearmUntilTick=nil
     end
 
+    -- Keep an active Follow path moving every game tick even though the main
+    -- combat/decision authority below is intentionally throttled to a 3-tick stride.
+    local followPathNpc = TDDUPCompanionCore.state.npc
+    local followPathBrain = TDDUPCompanionCore.state.brain
+    if followPathNpc and P and type(P.tickFollowPathBehavior) == "function" then
+        pcall(P.tickFollowPathBehavior, followPathNpc, followPathBrain)
+    end
+
     -- 0.7.4: no automatic player-control watchdog; avoid read-only bDoGrapple/bDoContinueGrapple animation writes.
 
     -- 0.1.36a combat-vitality cadence:

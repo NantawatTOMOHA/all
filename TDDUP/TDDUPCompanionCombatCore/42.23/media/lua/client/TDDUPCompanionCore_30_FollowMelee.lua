@@ -647,7 +647,7 @@ end
 -- Normal combat selector remains available to non-Relax combat owners.
 
 function P.tryPathToLocation(npc, x, y, z, running, sprinting)
-    if not npc then return false end
+    if not npc then return false, "missing_actor" end
     local perf = rawget(_G, "WolfBondPerf")
     if perf and perf.Count then perf.Count("path.core.requests", 1) end
 
@@ -656,29 +656,29 @@ function P.tryPathToLocation(npc, x, y, z, running, sprinting)
         pcall(function() npc:setSprinting(sprinting == true) end)
     end
 
-    -- Earlier B42 testing proved this path is accepted by IsoPlayer NPCs.
-    local okAction = false
-    if TDDUPCompanionCore.state.usePathActions and ISPathFindAction and ISTimedActionQueue then
-        okAction = pcall(function()
-            ISTimedActionQueue.clear(npc)
-            ISTimedActionQueue.add(ISPathFindAction:pathToLocationF(npc, x, y, z))
-        end)
-        if okAction then
-            P.once("path_action_ok", "ISPathFindAction:pathToLocationF accepted the IsoPlayer NPC.")
-            return true
-        else
-            P.once("path_action_fail", "ISPathFindAction:pathToLocationF failed; trying direct pathToLocationF fallback.")
-        end
+    -- Follow owns a PathFindBehavior2 instance directly. Do not enqueue an
+    -- ISPathFindAction and never clear the NPC's shared TimedActionQueue:
+    -- that queue may contain work owned by jobs, combat, or other mods.
+    local behavior = nil
+    local okGet, value = pcall(function()
+        return npc:getPathFindBehavior2()
+    end)
+    if not okGet or not value then
+        return false, "path-behavior-unavailable"
+    end
+    behavior = value
+
+    local okPath, result = pcall(function()
+        return behavior:pathToLocationF(x, y, z)
+    end)
+    if not okPath then
+        return false, "path-start-exception:" .. tostring(result)
+    end
+    if result == false then
+        return false, "path-start-rejected"
     end
 
-    local okDirect = pcall(function() npc:pathToLocationF(x, y, z) end)
-    if okDirect then
-        P.once("path_direct_ok", "npc:pathToLocationF accepted the IsoPlayer NPC.")
-        return true
-    end
-
-    P.once("path_all_fail", "All pathing attempts failed; AI steer/direct fallback only.")
-    return false
+    return true, "path-started"
 end
 
 
@@ -687,56 +687,77 @@ function P.applyAISteerToward(npc, tx, ty, running, sprinting)
     local dx = tx - npc:getX()
     local dy = ty - npc:getY()
     local nx, ny, d = P.normalize(dx, dy)
+    local st = TDDUPCompanionCore.state
+    local tick = tonumber(st.tick or 0) or 0
+
     if d <= 0.1 then
+        st.manualFollowLease = nil
         P.clearAIControls(npc)
         return true
     end
 
-    -- 10g: only use the Java manual movement bridge when the exact 10c agent is live.
-    -- A stale 10a agent was confirmed in the 10b log and produced run-in-place/orbit behavior.
+    -- A successful pcall only means that the Java bridge did not throw.
+    -- Require an explicit bridge acknowledgement, then independently verify
+    -- real NPC X/Y progress. A silent Java-side rejection is never "moving".
     local bridgeOK, bridgeVersion, bridgeStatus = P.javaBridgeReady()
-    if bridgeOK and type(TDDUPCompanionManualMove) == "function" then
-        local ok, status = pcall(TDDUPCompanionManualMove, npc, dx, dy, running == true, sprinting == true, true)
-        if ok then
-            if TDDUPCompanionCore.state.tick < 30 or (TDDUPCompanionCore.state.tick % 180) == 0 then
-                P.log("Manual movement bridge: " .. tostring(status))
+    if not bridgeOK or type(TDDUPCompanionManualMove) ~= "function" then
+        st.manualFollowLease = nil
+        local t = tick
+        if t < 30 or (t % 300) == 0 then
+            P.log("Manual movement bridge unavailable: " .. tostring(bridgeStatus or "bridge-not-ready")
+                .. " version=" .. tostring(bridgeVersion or "nil"))
+        end
+        return false
+    end
+
+    local lease = st.manualFollowLease
+    if lease then
+        local x, y = npc:getX(), npc:getY()
+        local moved = math.sqrt((x - (lease.x or x)) ^ 2 + (y - (lease.y or y)) ^ 2)
+        if moved >= 0.15 then
+            lease.x, lease.y = x, y
+            lease.lastProgressTick = tick
+        elseif tick - (tonumber(lease.lastProgressTick or tick) or tick) >= 24 then
+            pcall(function()
+                TDDUPCompanionManualMove(npc, 0.0, 0.0, false, false, true)
+            end)
+            if P.clearAIControls then P.clearAIControls(npc) end
+            st.manualFollowLease = nil
+            if tick < 30 or (tick % 180) == 0 then
+                P.log("Manual movement watchdog: no real X/Y progress; yielding to PathFindBehavior2.")
             end
-            return true
+            return false
         end
-        local t = tonumber(TDDUPCompanionCore.state.tick or 0) or 0
-        if t < 30 or (t % 300) == 0 then
-            P.log("Manual movement bridge failed; falling back to path owner: " .. tostring(status))
-        end
-        return false
-    else
-        local t = tonumber(TDDUPCompanionCore.state.tick or 0) or 0
-        if t < 30 or (t % 300) == 0 then
-            P.log("Manual movement bridge refused: " .. tostring(bridgeStatus or "bridge-not-ready") .. " version=" .. tostring(bridgeVersion or "nil"))
+    end
+
+    local okCall, status = pcall(
+        TDDUPCompanionManualMove,
+        npc, dx, dy, running == true, sprinting == true, true
+    )
+    if not okCall or status == false then
+        -- Release only the manual input owned by this Follow call. Do not touch
+        -- the timed-action queue or cancel another module's current action.
+        pcall(function()
+            TDDUPCompanionManualMove(npc, 0.0, 0.0, false, false, true)
+        end)
+        if P.clearAIControls then P.clearAIControls(npc) end
+        st.manualFollowLease = nil
+        local t = tick
+        if t < 30 or (t % 180) == 0 then
+            P.log("Manual movement bridge not acknowledged; falling back to PathFindBehavior2: "
+                .. tostring(status))
         end
         return false
     end
 
-    local ok = P.setAIControls(npc, {
-        aiming = false,
-        melee = false,
-        bannedAttacking = false,
-        initiateAttack = false,
-        running = running == true or sprinting == true,
-        justMoved = true,
-        -- 10c fallback also uses normalized input. The old tiny strafe values
-        -- caused slow/choppy catch-up on the IsoPlayer shell.
-        strafeX = nx,
-        strafeY = ny
-    })
-
-    if ok then
-        pcall(function() npc:setForwardDirection(nx, ny) end)
-        pcall(function() npc:setJustMoved(true) end)
-        pcall(function() npc:setRunning(running == true or sprinting == true) end)
-        pcall(function() npc:setSprinting(sprinting == true) end)
+    if not lease then
+        st.manualFollowLease = {
+            x = npc:getX(), y = npc:getY(),
+            lastProgressTick = tick,
+            issuedTick = tick,
+        }
     end
-    return ok
-
+    return true
 end
 
 -- v28bv: the follow tether may cross map-space boundaries when Project RV
@@ -746,6 +767,76 @@ end
 -- but also prevented a following spouse from arriving. Keep passive RV systems
 -- quiet, but let the explicit Follow emergency tether place the spouse on a
 -- safe square beside the player.
+local function followSpawnSquareSafe(sq, player, npc, baseSq)
+    if not sq or not player then return false end
+    local ok, valid = pcall(function()
+        if sq:isSolid() or sq:isSolidTrans() then return false end
+        local z = sq:getZ()
+        if math.abs(z - player:getZ()) > 0.01 then return false end
+        local px, py = player:getX(), player:getY()
+        local sx, sy = sq:getX() + 0.5, sq:getY() + 0.5
+        -- Never place the spouse on the leader's own tile or body.
+        if math.max(math.abs(sq:getX() - math.floor(px)),
+            math.abs(sq:getY() - math.floor(py))) < 1 then return false end
+        local dx, dy = sx - px, sy - py
+        if (dx * dx + dy * dy) < 0.90 * 0.90 then return false end
+        if baseSq and sq.isBlockedTo and baseSq.isBlockedTo then
+            if sq:isBlockedTo(baseSq) or baseSq:isBlockedTo(sq) then return false end
+        end
+        local objects = sq:getMovingObjects()
+        if objects then
+            local count = P.listSizeSafe(objects)
+            for i = 0, count - 1 do
+                local obj = P.listGetSafe(objects, i)
+                if obj and obj ~= npc and obj ~= player then
+                    local isDead = false
+                    pcall(function() if obj.isDead then isDead = obj:isDead() == true end end)
+                    if not isDead then
+                        local ox, oy = nil, nil
+                        pcall(function() ox, oy = obj:getX(), obj:getY() end)
+                        if ox and oy then
+                            local odx, ody = sx - ox, sy - oy
+                            if (odx * odx + ody * ody) < 0.65 * 0.65 then return false end
+                        end
+                    end
+                end
+            end
+        end
+        return true
+    end)
+    return ok and valid == true
+end
+
+local function findSeparatedFollowSpawn(player, npc)
+    if not player or not player.getSquare then return nil end
+    local baseSq = player:getSquare()
+    if not baseSq then return nil end
+    local cell = nil
+    pcall(function()
+        if player.getCell then cell = player:getCell() end
+        if not cell and getCell then cell = getCell() end
+    end)
+    if not cell or not cell.getGridSquare then return nil end
+    local bx, by, bz = baseSq:getX(), baseSq:getY(), baseSq:getZ()
+    -- Search nearest rings first. Never fall back to the player's own square:
+    -- that creates overlapping bodies and can strand the follower in a push loop.
+    for radius = 1, 3 do
+        for dx = -radius, radius do
+            for dy = -radius, radius do
+                if math.max(math.abs(dx), math.abs(dy)) == radius then
+                    local candidate = nil
+                    pcall(function() candidate = cell:getGridSquare(bx + dx, by + dy, bz) end)
+                    if followSpawnSquareSafe(candidate, player, npc, baseSq) then
+                        return candidate, candidate:getX() + 0.5,
+                            candidate:getY() + 0.5, candidate:getZ()
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
 local function emergencyTeleportNearPlayer(npc, player)
     if not npc or not player then return false, "missing_actor" end
 
@@ -756,45 +847,10 @@ local function emergencyTeleportNearPlayer(npc, player)
             and TDDUPCompanionCore.isRVInteriorContext(player, npc) == true
     end)
 
-    local sq = nil
-    local x, y, z = nil, nil, nil
-
-    if type(P.getFreeSpawnSquare) == "function" then
-        pcall(function() sq = P.getFreeSpawnSquare(player) end)
-    end
-
-    if not sq and TDDUPCompanionCore and type(TDDUPCompanionCore.findUsableSquareNear) == "function" then
-        local px, py, pz = nil, nil, nil
-        pcall(function()
-            if player.getX then px = tonumber(player:getX()) end
-            if player.getY then py = tonumber(player:getY()) end
-            if player.getZ then pz = tonumber(player:getZ()) end
-        end)
-        if px and py then
-            local okFind, fsq, fx, fy, fz = pcall(function()
-                return TDDUPCompanionCore.findUsableSquareNear(px, py, pz or 0, 3)
-            end)
-            if okFind and fsq then
-                sq, x, y, z = fsq, fx, fy, fz
-            end
-        end
-    end
-
+    local sq, x, y, z = findSeparatedFollowSpawn(player, npc)
     if not sq then
-        pcall(function()
-            if player.getSquare then sq = player:getSquare() end
-        end)
+        return false, "no-separated-free-square"
     end
-    if not sq then return false, "missing_square" end
-
-    if x == nil or y == nil then
-        pcall(function()
-            if sq.getX then x = sq:getX() + 0.5 end
-            if sq.getY then y = sq:getY() + 0.5 end
-            if sq.getZ then z = sq:getZ() end
-        end)
-    end
-    z = z or 0
 
     local moved = false
     if TDDUPCompanionCore and type(TDDUPCompanionCore.placeNpcOnSquareSoft) == "function" then
@@ -805,33 +861,46 @@ local function emergencyTeleportNearPlayer(npc, player)
     end
 
     if moved ~= true then
+        -- Temporarily disable collision only while relocating the NPC. Restore
+        -- every movement flag even if a square update throws midway; leaving
+        -- blockMovement=false makes the companion ghost through the leader and
+        -- visually behave like one attached moving object.
         local okManual = pcall(function()
             if npc.setNoClip then npc:setNoClip(true) end
             if npc.setCollidable then npc:setCollidable(false) end
             if npc.setBlockMovement then npc:setBlockMovement(false) end
-            if npc.setIgnoreMovement then npc:setIgnoreMovement(false) end
             if npc.removeFromSquare then npc:removeFromSquare() end
-            if npc.setX and x then npc:setX(x) end
-            if npc.setY and y then npc:setY(y) end
+            if npc.setX then npc:setX(x) end
+            if npc.setY then npc:setY(y) end
             if npc.setZ then npc:setZ(z) end
-            if npc.setLx and x then npc:setLx(x) end
-            if npc.setLy and y then npc:setLy(y) end
+            if npc.setLx then npc:setLx(x) end
+            if npc.setLy then npc:setLy(y) end
             if npc.setLz then npc:setLz(z) end
             if sq.AddMovingObject then sq:AddMovingObject(npc) end
             if npc.setCurrent then npc:setCurrent(sq) end
             if npc.setSquare then npc:setSquare(sq) end
             if npc.setCurrentSquare then npc:setCurrentSquare(sq) end
-            if npc.setCurrentSquareFromPosition and x and y then npc:setCurrentSquareFromPosition(x, y, z) end
+            if npc.setCurrentSquareFromPosition then npc:setCurrentSquareFromPosition(x, y, z) end
             if npc.ensureOnTile then npc:ensureOnTile() end
-            if npc.setNoClip then npc:setNoClip(false) end
-            if npc.setCollidable then npc:setCollidable(true) end
-            if npc.setBlockMovement then npc:setBlockMovement(false) end
-            if npc.setIgnoreMovement then npc:setIgnoreMovement(false) end
         end)
+        -- Always restore normal world collision, including the error path.
+        pcall(function() if npc.setNoClip then npc:setNoClip(false) end end)
+        pcall(function() if npc.setCollidable then npc:setCollidable(true) end end)
+        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(true) end end)
         moved = okManual == true
     end
 
-    if moved == true then
+    if moved then
+        -- Normalize collision flags regardless of which relocation backend
+        -- succeeded (soft placement or the manual square-transfer fallback).
+        pcall(function() if npc.setNoClip then npc:setNoClip(false) end end)
+        pcall(function() if npc.setCollidable then npc:setCollidable(true) end end)
+        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(true) end end)
+        -- The relocation invalidates the previous Follow destination. Cancel
+        -- only our Follow-owned path before the next tick can advance it.
+        if P.resetFollowPathLease then
+            P.resetFollowPathLease(npc, "follow-emergency-relocation", true)
+        end
         if P.clearAIControls then P.clearAIControls(npc) end
         pcall(function() if npc.setSneaking then npc:setSneaking(false) end end)
         pcall(function() if npc.setCrawling then npc:setCrawling(false) end end)
@@ -840,44 +909,45 @@ local function emergencyTeleportNearPlayer(npc, player)
         pcall(function() if player and npc.faceThisObject then npc:faceThisObject(player) end end)
 
         pcall(function()
-            if TDDUPCompanionCore and TDDUPCompanionCore.state and TDDUPCompanionCore.state.brain then
-                local brain = TDDUPCompanionCore.state.brain
-                brain.order = "follow"
-                brain.requestedOrder = "follow"
-                brain.currentTask = nil
-                brain.path = nil
-                brain.pathTarget = nil
-                brain.relaxStatus = rvContext and "follow-emergency-teleport-rv" or "follow-emergency-teleport"
+            local st = TDDUPCompanionCore and TDDUPCompanionCore.state
+            if st and st.brain then
+                st.brain.order = "follow"
+                st.brain.requestedOrder = "follow"
+                st.brain.currentTask = nil
+                st.brain.path = nil
+                st.brain.pathTarget = nil
+                st.brain.relaxStatus = rvContext and "follow-emergency-teleport-rv" or "follow-emergency-teleport"
             end
         end)
 
+        -- A relocation is not a reason to force a full model rehydrate every
+        -- time. Only repair visible flags if the renderer actually reports damage.
         pcall(function()
-            if WolfCompanion and WolfCompanion.VisibilityRepair and type(WolfCompanion.VisibilityRepair.force) == "function" then
-                WolfCompanion.VisibilityRepair.force(npc, player, rvContext and "follow-emergency-teleport-rv-v28bv" or "follow-emergency-teleport-v28bv", false)
+            local repair = WolfCompanion and WolfCompanion.VisibilityRepair
+            if repair and type(repair.refreshVisibleOnly) == "function" then
+                repair.refreshVisibleOnly(npc, player, "follow-emergency-relocation")
             end
         end)
 
         if P.log then
-            P.log(rvContext and "Follow emergency tether delivered spouse across RV/interior map-space near player." or "Follow emergency teleport repaired by v28bv near player.")
+            P.log("Follow emergency relocation separated from leader"
+                .. " npc=" .. string.format("%.2f,%.2f,%.2f", x, y, z)
+                .. " leader=" .. string.format("%.2f,%.2f,%.2f", player:getX(), player:getY(), player:getZ())
+                .. " rv=" .. tostring(rvContext))
         end
-        return true, "moved"
+        return true, "moved-separated"
     end
 
-    if P.once then
-        P.once("v28bv_follow_emergency_teleport_failed",
-            "Follow emergency teleport could not place spouse near player; tick was guarded to avoid storm.")
-    end
     return false, "move_failed"
 end
 
 
 
 -- v28hy-perf05: Follow path lease.
--- The public Java bridge profile does not expose TDDUPCompanionManualMove, so normal
--- Follow falls back to ISPathFindAction.  Rebuilding that action every ~16 ticks can
--- leave an IsoPlayer shell running against the first square after a door/fence climb.
--- Keep one path owner alive while it is making progress; rebuild only on meaningful
--- target drift or a confirmed no-progress stall.
+-- Normal Follow uses one direct PathFindBehavior2 owner. Advance it on every game
+-- tick and retain the lease while it progresses; replan only on meaningful target
+-- drift or a confirmed no-progress stall. Traversal explicitly takes ownership
+-- and clears this lease before starting its native door/fence/window action.
 local function followTileKey(npc)
     if not npc or not npc.getSquare then return nil end
     local sq = nil
@@ -888,15 +958,19 @@ end
 
 local function neutralizeFollowPath(npc, reason)
     if not npc then return end
+    -- Only cancel the PathFindBehavior2 owned by this Follow controller.
+    -- Never clear ISTimedActionQueue: it is shared with unrelated NPC systems.
     pcall(function()
         if npc.getPathFindBehavior2 then
             local behavior = npc:getPathFindBehavior2()
             if behavior and behavior.cancel then behavior:cancel() end
+            if behavior and behavior.reset then behavior:reset() end
         end
     end)
     pcall(function() if npc.setPath2 then npc:setPath2(nil) end end)
-    pcall(function() if ISTimedActionQueue then ISTimedActionQueue.clear(npc) end end)
     if P.clearAIControls then P.clearAIControls(npc) end
+    pcall(function() if npc.setMoving then npc:setMoving(false) end end)
+    pcall(function() if npc.setVariable then npc:setVariable("bMoving", false) end end)
     pcall(function() if npc.setRunning then npc:setRunning(false) end end)
     pcall(function() if npc.setSprinting then npc:setSprinting(false) end end)
     pcall(function() if npc.setJustMoved then npc:setJustMoved(false) end end)
@@ -908,19 +982,166 @@ function P.resetFollowPathLease(npc, reason, neutralize)
     if neutralize == true and npc then neutralizeFollowPath(npc, reason) end
     st.followPathLease = nil
     st.followPathCooldownUntilTick = nil
+    st.manualFollowLease = nil
+end
+ 
+local function releaseManualFollowLease(npc, reason)
+    local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
+    if not st or not st.manualFollowLease then return false end
+    -- Release only the input token previously issued by this Follow controller.
+    pcall(function()
+        if type(TDDUPCompanionManualMove) == "function" then
+            TDDUPCompanionManualMove(npc, 0.0, 0.0, false, false, true)
+        end
+    end)
+    st.manualFollowLease = nil
+    if P.clearAIControls then P.clearAIControls(npc) end
+    return true
 end
 
-local function issueFollowPathLease(npc, player, running, brain)
+local function pathResultIs(result, expected)
+    if result == nil then return false end
+    if BehaviorResult ~= nil then
+        local wanted = BehaviorResult[expected]
+        if wanted ~= nil and result == wanted then return true end
+    end
+    return tostring(result):lower():find(expected:lower(), 1, true) ~= nil
+end
+
+-- IsoPlayer companions use the player locomotion graph, not Stay With Me's
+-- zombie-only FollowWalk/FollowRun BumpType animation nodes. Mirror the leader's
+-- native WalkSpeed and use the engine's running state so animation and path speed
+-- stay in agreement without replacing the companion's player animation set.
+local function applyFollowLocomotion(npc, player, running)
+    if not npc then return end
+    local walkSpeed = 1.0
+    pcall(function()
+        if player and player.getVariableFloat then
+            walkSpeed = tonumber(player:getVariableFloat("WalkSpeed", 1.0)) or 1.0
+        end
+    end)
+    if walkSpeed ~= walkSpeed or walkSpeed < 0.30 then walkSpeed = 1.0 end
+    walkSpeed = math.max(0.30, math.min(1.50, walkSpeed))
+    if running then walkSpeed = math.max(1.0, walkSpeed) end
+
+    pcall(function()
+        local current = npc:getVariableFloat("WalkSpeed", 1.0)
+        if current == nil or math.abs(current - walkSpeed) >= 0.05 then
+            npc:setVariable("WalkSpeed", walkSpeed)
+        end
+    end)
+    pcall(function()
+        if not npc.isRunning or npc:isRunning() ~= (running == true) then
+            npc:setRunning(running == true)
+        end
+    end)
+    pcall(function()
+        if npc.isSprinting and npc:isSprinting() then npc:setSprinting(false) end
+    end)
+end
+
+function P.tickFollowPathBehavior(npc, brain)
+    local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
+    local lease = st and st.followPathLease or nil
+    if not st or not lease or not npc then return false end
+
+    local tick = tonumber(st.tick or 0) or 0
+    local md = nil
+    pcall(function() if npc.getModData then md = npc:getModData() end end)
+    local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
+    if md and (md.TDDUPTraversalDoorOwner == true
+            or md.TDDUPTraversalAssistNativeBusy == true
+            or tick <= postHoldUntil) then
+        -- Traversal has already cancelled the old Follow path. Drop only our
+        -- bookkeeping; never call cancel/reset on the traversal's path owner.
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = nil
+        return false, "traversal-owner"
+    end
+
+    -- A path may also be issued by the combat tether while the companion is
+    -- guarding. Compare against the order that acquired this lease rather than
+    -- hard-coding "follow"; cancel only when the owning order actually changes.
+    if brain and lease.order ~= nil and tostring(brain.order or "") ~= tostring(lease.order) then
+        neutralizeFollowPath(npc, "follow-order-changed")
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = nil
+        return false, "follow-order-changed"
+    end
+
+    if lease.lastUpdateTick == tick then return true, "already-updated" end
+
+    local behavior = nil
+    local okGet, value = pcall(function() return npc:getPathFindBehavior2() end)
+    if okGet then behavior = value end
+    if not behavior then
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 6
+        if brain then brain.lastAction = "follow-path-behavior-lost" end
+        return false, "path-behavior-lost"
+    end
+
+    -- Stay With Me advances PathFindBehavior2 on every movement tick. TDDUP's
+    -- decision/combat authority runs on a 3-tick stride, so this small owner hook
+    -- keeps native movement and its animation cadence running every game tick.
+    local okUpdate, result = pcall(function() return behavior:update() end)
+    lease.lastUpdateTick = tick
+    if not okUpdate then
+        neutralizeFollowPath(npc, "follow-path-update-exception")
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 6
+        if brain then brain.lastAction = "follow-path-update-error" end
+        if P.log then P.log("Follow PathFindBehavior2:update failed: " .. tostring(result)) end
+        return false, "path-update-exception"
+    end
+
+    lease.lastResult = tostring(result)
+    if pathResultIs(result, "Failed") then
+        neutralizeFollowPath(npc, "follow-path-failed")
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 6
+        if brain then brain.lastAction = "follow-path-failed" end
+        return false, "path-failed"
+    elseif pathResultIs(result, "Succeeded") then
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 1
+        if brain then brain.lastAction = "follow-path-succeeded" end
+        pcall(function() if npc.setMoving then npc:setMoving(false) end end)
+        pcall(function() if npc.setVariable then npc:setVariable("bMoving", false) end end)
+        pcall(function() npc:setRunning(false) end)
+        pcall(function() npc:setSprinting(false) end)
+        return false, "path-succeeded"
+    end
+
+    -- PathFindBehavior2 may refresh action-state variables during update().
+    -- Reapply the IsoPlayer locomotion selection afterwards so the visual gait
+    -- remains aligned with the leader while the route is active.
+    local leader = nil
+    pcall(function()
+        if P.getPlayerSafe then leader = P.getPlayerSafe(0) end
+    end)
+    applyFollowLocomotion(npc, leader, lease.running == true)
+    return true, tostring(result or "working")
+end
+
+local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
     if not npc or not player then return false, "missing_actor" end
     local st = TDDUPCompanionCore.state
     local tick = tonumber(st.tick or 0) or 0
     local px, py, pz = player:getX(), player:getY(), player:getZ()
+    local x, y = npc:getX(), npc:getY()
     local tileKey = followTileKey(npc)
     local lease = st.followPathLease
 
     if lease then
-        if tileKey and tileKey ~= lease.lastSqKey then
-            lease.lastSqKey = tileKey
+        lease.running = running == true
+        lease.order = brain and tostring(brain.order or "") or lease.order
+        -- Progress is measured continuously in world coordinates, not by tile
+        -- changes. A follower can move within one tile for many frames.
+        local moved = math.sqrt((x - (tonumber(lease.lastX) or x)) ^ 2
+            + (y - (tonumber(lease.lastY) or y)) ^ 2)
+        if moved >= 0.15 then
+            lease.lastX, lease.lastY = x, y
             lease.lastProgressTick = tick
         end
 
@@ -931,57 +1152,77 @@ local function issueFollowPathLease(npc, player, running, brain)
         local age = tick - (tonumber(lease.issuedTick or tick) or tick)
         local noProgress = tick - (tonumber(lease.lastProgressTick or tick) or tick)
 
-        -- If the actor has not changed tiles for long enough while Follow still
-        -- wants movement, kill the stale path/run state once and give the state
-        -- machine a few ticks to settle before issuing a replacement.
-        if noProgress >= 45 then
-            neutralizeFollowPath(npc, "follow-no-progress")
+        local refresh = math.max(6, math.floor(tonumber(refreshTicks or 16) or 16))
+        if targetDrift >= 0.75 and age >= refresh then
+            neutralizeFollowPath(npc, "follow-target-drift")
             st.followPathLease = nil
-            st.followPathCooldownUntilTick = tick + 9
-            if brain then brain.lastAction = "follow-path-stall-reset" end
-            return false, "stall_reset"
+            st.followPathCooldownUntilTick = tick + 1
+            return false, "target-drift"
         end
 
-        -- Keep the existing path while it is progressing.  Only retarget when the
-        -- player has moved materially away from the leased destination, and never
-        -- churn the timed-action queue at the old 16-tick cadence.
-        if targetDrift < 2.0 or age < 30 then
-            return true, "leased"
+        local active, updateStatus = P.tickFollowPathBehavior(npc, brain)
+        if not active then return false, updateStatus or "path-terminal" end
+
+        -- Progress watchdog measures world-space movement, not tile changes.
+        -- Traversal owners are handled before reaching this function.
+        if noProgress >= 60 then
+            neutralizeFollowPath(npc, "follow-no-world-progress")
+            st.followPathLease = nil
+            st.followPathCooldownUntilTick = tick + 8
+            if brain then brain.lastAction = "follow-path-stuck-replan" end
+            return false, "stuck-replan"
         end
+
+        lease.lastSqKey = tileKey
+        return true, "leased"
     end
 
     if tick < (tonumber(st.followPathCooldownUntilTick or -9999) or -9999) then
-        if P.clearAIControls then P.clearAIControls(npc) end
-        pcall(function() if npc.setRunning then npc:setRunning(false) end end)
         return false, "cooldown"
     end
 
-    local ok = P.tryPathToLocation(npc, px, py, pz, running, false)
+    local ok, status = P.tryPathToLocation(npc, px, py, pz, running, false)
     if ok then
         st.followPathLease = {
             targetX = px, targetY = py, targetZ = pz,
             issuedTick = tick,
             lastProgressTick = tick,
+            lastX = x, lastY = y,
             lastSqKey = tileKey,
+            running = running == true,
+            order = brain and tostring(brain.order or "") or "",
         }
         st.followPathCooldownUntilTick = nil
-        return true, "issued"
+        return true, "issued:" .. tostring(status or "ok")
     end
-    return false, "issue_failed"
+    st.followPathCooldownUntilTick = tick + 6
+    return false, status or "issue_failed"
 end
 
-
 function P.followPlayer(npc, brain, player)
+    -- Follow distance must include floor separation. XY-only distance makes a
+    -- companion directly above/below the leader look already close and stops pathing.
     local d = P.dist2(npc, player)
+    local nz,pz
+    pcall(function() nz=npc:getZ() end)
+    pcall(function() pz=player:getZ() end)
+    if nz ~= nil and pz ~= nil then
+        local dz=math.abs(nz-pz)
+        if dz > 0 then d=math.sqrt(d*d + (dz*3.0)*(dz*3.0)) end
+    end
 
-    -- v28hy-perf05: Traversal owns the actor through the complete native
-    -- door/fence/window state, then gives Follow a short neutral handoff window.
-    -- Yield to both PERF04's explicit door owner and the older generic native-busy
-    -- marker so Follow cannot start a fresh ISPathFindAction on the first frame
-    -- after a fence/window traversal.
+    -- Traversal owns the actor through the complete native door/fence/window
+    -- state, then gives Follow a short neutral handoff window. Yield to both the
+    -- explicit door owner and generic native-busy marker so Follow cannot acquire
+    -- a new PathFindBehavior2 lease during the traversal handoff.
     local traversalMD = npc and npc.getModData and npc:getModData() or nil
     if traversalMD and (traversalMD.TDDUPTraversalDoorOwner == true
             or traversalMD.TDDUPTraversalAssistNativeBusy == true) then
+        releaseManualFollowLease(npc, "traversal-owner")
+        -- Traversal has already stopped/cancelled the previous Follow route.
+        -- Drop only Follow's lease metadata; never cancel the traversal's new
+        -- PathFindBehavior2 task while its ownership marker is active.
+        P.resetFollowPathLease(npc, "traversal-owner", false)
         if brain then brain.lastAction = "traversal-owner" end
         return
     end
@@ -989,6 +1230,8 @@ function P.followPlayer(npc, brain, player)
     local coreTick = tonumber(TDDUPCompanionCore.state.tick or 0) or 0
     local postHoldUntil = traversalMD and tonumber(traversalMD.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if postHoldUntil and coreTick <= postHoldUntil then
+        releaseManualFollowLease(npc, "post-traversal-neutral-handoff")
+        P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)
         if P.clearAIControls then P.clearAIControls(npc) end
         pcall(function() if npc.setRunning then npc:setRunning(false) end end)
         pcall(function() if npc.setSprinting then npc:setSprinting(false) end end)
@@ -1000,9 +1243,9 @@ function P.followPlayer(npc, brain, player)
         P.resetFollowPathLease(npc, "post-traversal-handoff-complete", false)
     end
 
-    -- v1.1.1: Follow mirrors only the native sneaking stance.  Do not own animation
-    -- variables here; Build 42's IsoGameCharacter isSneaking/setSneaking pair is
-    -- sufficient and avoids the old animation-state conflicts.
+    -- Mirror the leader's native sneaking stance here. Running and WalkSpeed
+    -- are applied below after the follow distance selects the locomotion mode;
+    -- keep those player-shell variables synchronized with the active path owner.
     local playerSneaking = false
     if player and player.isSneaking then
         pcall(function() playerSneaking = player:isSneaking() == true end)
@@ -1028,22 +1271,35 @@ function P.followPlayer(npc, brain, player)
     local followPathOnlyRefreshTicks = followRefreshTicks
     local movingTightBuffer = 0.35
     local sprintTightBuffer = 0.25
-    local followMode = "source-owned"
-
     if d > teleportDistance then
-        emergencyTeleportNearPlayer(npc, player)
-        return
+        local st = TDDUPCompanionCore.state
+        local tick = tonumber(st.tick or 0) or 0
+        local retryAt = tonumber(st.followEmergencyTeleportRetryAt or -9999) or -9999
+        if tick >= retryAt then
+            local moved, reason = emergencyTeleportNearPlayer(npc, player)
+            -- Never hammer relocation/render repair every frame. If no safe
+            -- separated square exists, keep the normal pathfinder alive instead.
+            st.followEmergencyTeleportRetryAt = tick + (moved and 300 or 120)
+            if not moved and P.log then
+                P.log("Follow emergency relocation deferred: " .. tostring(reason))
+            end
+            if moved then return end
+        end
     end
 
     if d <= followDistance then
-        -- Do not mirror/orbit the player inside the follow band.  If Follow owned
-        -- an outstanding path action, cancel it once as we enter the band so its
-        -- stale running animation/path state cannot survive a completed traversal.
+        -- Release only movement ownership held by Follow; preserve every
+        -- unrelated timed action and the combat/job controllers.
         if TDDUPCompanionCore.state.followPathLease then
             P.resetFollowPathLease(npc, "follow-band-reached", true)
         else
+            releaseManualFollowLease(npc, "follow-band-reached")
             P.clearAIControls(npc)
         end
+        -- Also release the player-shell run pose when the follower reaches its
+        -- spacing band; clearing AIControlVars alone does not reset IsoPlayer's
+        -- native setRunning animation state.
+        applyFollowLocomotion(npc, player, false)
         return
     end
 
@@ -1052,52 +1308,57 @@ function P.followPlayer(npc, brain, player)
     pcall(function() if player and player.isRunning then playerRunning = player:isRunning() == true end end)
     pcall(function() if player and player.isSprinting then playerSprinting = player:isSprinting() == true end end)
 
-    -- 10g: single movement owner. Near/medium gaps use companion manual input.
-    -- Large gaps use pathing only, because manual input plus path actions made the spouse
-    -- run in place or fight the tether when the player sprinted away.
+    -- Keep the player-shell locomotion graph in sync with the route. Stay With
+    -- Me's FollowWalk/FollowRun BumpType assets are zombie animation nodes and
+    -- must not be forced onto TDDUP's IsoPlayer companion shell.
     local running = (not playerSneaking) and (d > followRunDistance
         or (playerRunning and d > (followDistance + movingTightBuffer))
         or (playerSprinting and d > (followDistance + sprintTightBuffer)))
-    local sprinting = false -- 10g: disabled until follow movement proves stable again.
     local pathOnly = d > followPathOnlyDistance
 
     local targetSq = player:getSquare()
-    if not targetSq then return end
-
-    local steered = false
-    local ok = false
-    if not pathOnly then
-        steered = P.applyAISteerToward(npc, player:getX(), player:getY(), running, sprinting)
-        ok = steered
+    if not targetSq then
+        if TDDUPCompanionCore.state.followPathLease then
+            P.resetFollowPathLease(npc, "follow-player-square-unavailable", true)
+        else
+            releaseManualFollowLease(npc, "follow-player-square-unavailable")
+        end
+        applyFollowLocomotion(npc, player, false)
+        return
     end
 
-    local refresh = math.max(4, math.floor(followRefreshTicks))
+    local refresh = math.max(6, math.floor(followRefreshTicks))
     if pathOnly then refresh = math.max(6, math.floor(followPathOnlyRefreshTicks)) end
 
-    local shouldPath = pathOnly or (not steered)
-    local leaseStatus = nil
-    if shouldPath then
-        ok, leaseStatus = issueFollowPathLease(npc, player, running, brain)
-        brain.pathConfirmed = brain.pathConfirmed or ok
-    end
+    releaseManualFollowLease(npc, "native-path-owner")
+    applyFollowLocomotion(npc, player, running)
 
-    brain.lastAction = pathOnly and "path-follow-far-gap"
-        or (steered and (running and "run-follow-manual" or "manual-follow"))
-        or ("path-follow-" .. tostring(leaseStatus or "pending"))
+    -- Follow owns one PathFindBehavior2 instance and advances it once per core
+    -- tick, matching Stay With Me's BridgeMove.goToward update/result lifecycle.
+    local ok, leaseStatus = issueFollowPathLease(npc, player, running, brain, refresh)
+    if not ok then
+        -- A rejected/failed path must not leave the companion in a running pose
+        -- during the retry cooldown.
+        applyFollowLocomotion(npc, player, false)
+        pcall(function() if npc.setMoving then npc:setMoving(false) end end)
+        pcall(function() if npc.setVariable then npc:setVariable("bMoving", false) end end)
+    end
+    if brain then
+        brain.pathConfirmed = brain.pathConfirmed or ok
+        brain.lastAction = pathOnly and "path-follow-far-gap"
+            or ("path-follow-" .. tostring(leaseStatus or "pending"))
+    end
 
     if (TDDUPCompanionCore.state.tick - (TDDUPCompanionCore.state.lastFollowManualLogTick or -9999)) >= 90 then
         TDDUPCompanionCore.state.lastFollowManualLogTick = TDDUPCompanionCore.state.tick
         P.log("Follow catchup: d=" .. string.format("%.2f", d)
             .. " running=" .. tostring(running)
-            .. " sprinting=" .. tostring(sprinting)
             .. " pathOnly=" .. tostring(pathOnly)
-            .. " followMode=" .. tostring(followMode)
             .. " followStop=" .. string.format("%.2f", followDistance)
             .. " refresh=" .. tostring(refresh)
             .. " playerRunning=" .. tostring(playerRunning)
             .. " playerSprinting=" .. tostring(playerSprinting)
-            .. " steered=" .. tostring(steered)
-            .. " path=" .. tostring(shouldPath and ok or false)
+            .. " path=" .. tostring(ok)
             .. " lease=" .. tostring(leaseStatus or "none"))
     end
 end

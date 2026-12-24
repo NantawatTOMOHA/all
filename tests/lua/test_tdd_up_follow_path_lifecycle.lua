@@ -1,0 +1,52 @@
+local path = "TDDUP/TDDUPCompanionCombatCore/42.23/media/lua/client/TDDUPCompanionCore_30_FollowMelee.lua"
+local file = assert(io.open(path, "rb"), "cannot open " .. path)
+local source = file:read("*a")
+file:close()
+
+local function contains(needle, message)
+    assert(source:find(needle, 1, true), message or ("missing invariant: " .. needle))
+end
+
+local followStart = assert(source:find("function P.followPlayer(npc, brain, player)", 1, true))
+local followEnd = assert(source:find("function P.getWeapon(npc)", followStart, true))
+local follow = source:sub(followStart, followEnd - 1)
+
+contains("return behavior:update()", "Follow must advance PathFindBehavior2 like Stay With Me")
+contains('if lease.lastUpdateTick == tick then return true, "already-updated" end',
+    "PathFindBehavior2 must not update twice during one core tick")
+contains('pathResultIs(result, "Failed")', "Follow must handle failed native paths")
+contains('pathResultIs(result, "Succeeded")', "Follow must handle completed native paths")
+contains("noProgress >= 60", "Follow must retain its world-space stuck watchdog")
+contains("applyFollowLocomotion(npc, player, running)", "Follow must drive player-shell locomotion state")
+contains("if not ok then", "Failed path requests must release the running animation state")
+contains('applyFollowLocomotion(npc, player, false)', "Follow must return to neutral locomotion after path failure")
+contains('applyFollowLocomotion(npc, player, false)\n        return\n    end',
+    "Follow must release the IsoPlayer run pose when it reaches its spacing band")
+contains("applyFollowLocomotion(npc, leader, lease.running == true)",
+    "Follow must reapply the selected player locomotion state after PathFindBehavior2 updates")
+contains('npc:setMoving(false)', "Follow must clear the native moving pose when a route is cancelled or completed")
+contains('npc:setVariable("bMoving", false)', "Follow must clear the animation graph moving flag on route release")
+contains('P.resetFollowPathLease(npc, "traversal-owner", false)', "Follow must yield lease metadata without cancelling traversal")
+contains('P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)', "Follow must remain neutral during traversal handoff")
+contains('P.resetFollowPathLease(npc, "follow-emergency-relocation", true)',
+    "Emergency relocation must cancel the stale Follow destination before the next path tick")
+contains('tostring(brain.order or "") ~= tostring(lease.order)',
+    "Combat tether leases must survive non-follow orders but release when their owning order changes")
+
+assert(not follow:find("P.applyAISteerToward", 1, true),
+    "Follow must not combine manual steering with the native path owner")
+assert(not follow:find("setBumpType", 1, true),
+    "Do not force Stay With Me zombie BumpType animations onto the IsoPlayer companion shell")
+assert(not follow:find("tostring(steered)", 1, true),
+    "Follow diagnostics must not reference removed manual-steering variables")
+assert(not follow:find("shouldPath and ok", 1, true),
+    "Follow diagnostics must not reference removed path-selection variables")
+
+print("PASS: TDDUP Follow path update/result lifecycle, player locomotion, traversal handoff and single-owner invariants")
+
+local tickPath = "TDDUP/TDDUPCompanionCombatCore/42.23/media/lua/client/TDDUPCompanionCore_99_TickMenu.lua"
+local tickFile = assert(io.open(tickPath, "rb"), "cannot open " .. tickPath)
+local tickSource = tickFile:read("*a")
+tickFile:close()
+assert(tickSource:find("P.tickFollowPathBehavior", 1, true),
+    "Active Follow path must advance on every game tick, not only the 3-tick AI authority stride")
