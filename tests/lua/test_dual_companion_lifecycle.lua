@@ -419,6 +419,10 @@ assert(addon.Traversal.update(2, secondaryId, traversalRecord.generation) == tru
     "low fence update must start the engine climb action")
 assert(secondary.action == "climbfence" and secondary.lastClimbDirection == IsoDirections.S,
     "low fence must use the engine climb action with the correct direction")
+assert(addon.Traversal.cancel(2, secondaryId, traversalRecord.generation, "test") == false,
+    "active engine climb animation must not be cancelled unsafely")
+assert(addon.WorldCoordinator.isReserved("fence:11:12:0:low-fence") == true,
+    "active climb must retain its obstacle lease until a safe completion point")
 assert(addon.getControllerState(2).traversal.phase == "climbing",
     "low fence action must remain owned while the engine animation runs")
 addon.Traversal.update(2, secondaryId, traversalRecord.generation)
