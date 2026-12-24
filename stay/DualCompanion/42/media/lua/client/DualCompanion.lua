@@ -50,10 +50,10 @@ local function persistentId(body)
     return id
 end
 
-local function clearSavedSecond(bridge, body)
+local function clearSavedSecond(bridge, body, confirmedId)
     if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return false end
     local savedId = bridge.store.dualCompanionBodyId
-    local id = persistentId(body)
+    local id = confirmedId ~= nil and confirmedId or persistentId(body)
     if savedId == nil or id == nil or savedId ~= id then return false end
     bridge.store.dualCompanionBodyId = nil
     return true
@@ -684,7 +684,10 @@ function D.removeSecond()
     end
     registeredBodies[target] = nil
     states[target] = nil
-    clearSavedSecond(bridge, target)
+    if not clearSavedSecond(bridge, target, targetId) then
+        if data ~= nil then data[MARK], data[MODE] = nil, nil end
+        return false, "body removed, but saved identity could not be safely cleared; manual recovery required"
+    end
     if data ~= nil then data[MARK], data[MODE] = nil, nil end
     if type(registry.reset) == "function" then pcall(registry.reset) end
     print("[DualCompanion] second companion removed and verified absent from world list")
