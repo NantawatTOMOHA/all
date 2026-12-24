@@ -275,12 +275,28 @@ local actorGeneration = { [1] = 0, [2] = 0 }
 local actorBodyBySlot = {}
 local actorRecordBySlot = {}
 
+local cancelPath
+
 local function invalidateActorSlot(slot, status, reason, persistentIdValue)
     local previous = actorRecordBySlot[slot]
     if previous ~= nil and previous.status == "loaded" then
         actorGeneration[slot] = actorGeneration[slot] + 1
         local context = previous.context
         if type(context) == "table" then
+            -- If identity becomes ambiguous while the actor is following a path,
+            -- stop only that actor's own path when its current action is neutral.
+            -- Never cancel combat, traversal, recovery, or a foreign timed action.
+            local pathActive = type(context.path) == "table" and context.path.active == true
+            local pathBody = previous.body
+            if pathActive and pathBody ~= nil and type(cancelPath) == "function" then
+                local neutral, hasSquare = false, false
+                pcall(function()
+                    local action = tostring(pathBody:getActionStateName()):lower()
+                    neutral = action == "idle" or action == "pathfind" or action == "walktoward"
+                    hasSquare = pathBody:getCurrentSquare() ~= nil
+                end)
+                if neutral and hasSquare then pcall(cancelPath, pathBody, context) end
+            end
             local active = context.control ~= nil and context.control.action or nil
             if type(active) == "table" then
                 context.control.lastAction = {
@@ -675,7 +691,7 @@ function D.getControllerState(slot)
     return copyControllerSnapshot(internal.context)
 end
 
-local function cancelPath(body, s)
+cancelPath = function(body, s)
     if not s.path.active then return end
     pcall(function()
         local pf = body:getPathFindBehavior2()
