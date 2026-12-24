@@ -721,8 +721,8 @@ function D.removeSecond()
     end
     cancelPath(target, state(target))
     unhumanizeSecondary(bridge, target)
-    local worldRemoveOK = pcall(function() target:removeFromWorld() end)
     local squareRemoveOK = pcall(function() target:removeFromSquare() end)
+    local worldRemoveOK = pcall(function() target:removeFromWorld() end)
     local present, verified = false, false
     pcall(function()
         local cell = getCell()
