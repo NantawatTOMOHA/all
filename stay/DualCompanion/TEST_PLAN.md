@@ -57,3 +57,6 @@ The current v0.4.17 implementation is a movement-focused second follower. Indepe
 - Mutate returned snapshot tables and verify a fresh snapshot is unchanged; callers must never receive mutable internal state.
 - Verify no call path from the addon writes `Bridge.body` or replaces the stock singleton controllers.
 - These checks validate state isolation only. They do not validate independent combat, task execution, inventory mutation, appearance UI, traversal, or real in-game formation.
+
+- Verify slot 1 cannot be changed by the addon; set Companion 2 to Left, Rear, and Right; reject unknown slot names; confirm the selected slot appears in the context snapshot and persists after replacing the Java wrapper through a simulated chunk reload.
+- In game, test both companions moving through narrow doors, stairs, fences, and crowds. Formation goal offsets must never teleport either body or disable collision.
