@@ -1073,8 +1073,9 @@ function P.tickFollowPathBehavior(npc, brain)
     local tick = tonumber(st.tick or 0) or 0
     local md = nil
     pcall(function() if npc.getModData then md = npc:getModData() end end)
-    P.restoreFollowCollisionEscape(npc)
 
+    -- TickMenu runs the tiny escape-restoration check once before every early
+    -- return; do not duplicate that work in the path update hot path.
     local lease = st.followPathLease
     if not lease then return false end
     local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
