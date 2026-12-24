@@ -1357,7 +1357,7 @@ function D.installLifecycleGuard()
                 pcall(function() hasSquare = zombie:getCurrentSquare() ~= nil end)
                 if hasSquare then clearSavedSecond(bridge, zombie) end
                 local data = dataOf(zombie)
-                if data ~= nil then data[MARK], data[MODE] = nil, nil end
+                if data ~= nil then data[MARK], data[MODE], data.DualCompanionFormationSlot = nil, nil, nil end
                 registeredBodies[zombie] = nil
                 states[zombie] = nil
                 return original(zombie)
