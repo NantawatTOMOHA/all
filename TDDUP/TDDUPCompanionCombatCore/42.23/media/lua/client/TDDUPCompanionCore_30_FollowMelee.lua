@@ -1211,11 +1211,10 @@ function P.followPlayer(npc, brain, player)
         if dz > 0 then d=math.sqrt(d*d + (dz*3.0)*(dz*3.0)) end
     end
 
-    -- v28hy-perf05: Traversal owns the actor through the complete native
-    -- door/fence/window state, then gives Follow a short neutral handoff window.
-    -- Yield to both PERF04's explicit door owner and the older generic native-busy
-    -- marker so Follow cannot start a fresh ISPathFindAction on the first frame
-    -- after a fence/window traversal.
+    -- Traversal owns the actor through the complete native door/fence/window
+    -- state, then gives Follow a short neutral handoff window. Yield to both the
+    -- explicit door owner and generic native-busy marker so Follow cannot acquire
+    -- a new PathFindBehavior2 lease during the traversal handoff.
     local traversalMD = npc and npc.getModData and npc:getModData() or nil
     if traversalMD and (traversalMD.TDDUPTraversalDoorOwner == true
             or traversalMD.TDDUPTraversalAssistNativeBusy == true) then
