@@ -117,3 +117,33 @@ The secondary movement engine must own its own route/path/obstacle/action record
 - Low fences can use the engine `climbOverFence(direction)` action without the manual high-fence coordinate interpolation. The addon supports only a positively identified low/hoppable fence.
 - High/tall fences use a longer manual movement/collision sequence in upstream `BridgeMove`; that sequence is intentionally not copied until its per-actor animation, interruption, collision restoration, and chunk/death cleanup are independently proven.
 - The new addon controller waits for the engine's `climbwindow`/`climbfence` action state and verifies that the actor reaches a different square before completing the lease. It does not set `setCollidable(false)`, manually interpolate world coordinates, or teleport the body.
+
+
+## 7. Inventory and appearance source audit (B42.23 package)
+
+Audited against the actual packaged source paths under `stay/Bridge/common/media/lua` on the repository main branch. These are upstream reference files; do not patch them in place for the addon.
+
+### Inventory — `client/inventory/BridgeInventory.lua`
+
+- Source size at audit: 6,372 lines; more than 140 public `BridgeInventory.*` functions.
+- The private `body()` resolver (line 98 in the audited source) explicitly returns `Bridge.body`; this is the primary-body default used by several menu, reachability, transfer, eating, reading, smoke and item-ownership paths.
+- Body-parameterized operations do exist (for example `snapshot(b)`, `restore(b,list)`, `wear(b,item)`, `hands(b,item)`, `drop(b,item)`, `bodyArrived(b)`). That does not make the full inventory pipeline actor-independent.
+- Mutable module state includes gesture queue/body/frozen visual snapshots/timers, worn-bag and container caches, pending give/take/answer tables and transfer tokens, deferred outfit-save timers, and transfer/UI diagnostic state. These are shared across both companions if the upstream module is called directly.
+- The module reads and mutates `Bridge.store`, resolves `Bridge.body` in read/eat/smoke/reachability/loot paths, reads player 0's `ISTimedActionQueue`, uses `BridgeTask` and `BridgeQueue`, and routes transfer requests through player-scoped server commands. Transfer completion and outfit-save paths are not keyed by secondary persistent ID plus action token.
+- `BridgeInventory.snapshot(b)` and `restore(b,list)` are useful behavioral references, but restore still reaches `Bridge.store`, `BridgeWeapon`, `BridgeGear`, `BridgeGunfight`, and global redress/visual helpers. Do not call them for slot 2 until those dependencies are actor-bound.
+
+### Appearance — `client/ui/BridgeAppearance.lua`
+
+- Source size at audit: 4,021 lines; 212 declared functions/methods.
+- The editor has global candidate/draft/preview/UI state. Its `uiStore()` resolves `Bridge.store`; capture/load/preview/close/apply operations are not bound to a stable actor ID.
+- The editor reads `Bridge.body` for fur/preview/voice and calls `BridgeSound.preview(Bridge.body,...)`. UI callbacks mutate the shared candidate and store-backed profile.
+- The editor's body-specific helper functions do not provide an isolated editor session or independent profile persistence. Reusing the full upstream UI for slot 2 would risk changing slot 1's appearance.
+
+### Outfit persistence — `client/social/BridgeOutfit.lua`
+
+- `Bridge.saveOutfit(encoded, force)` snapshots `Bridge.body` through `BridgeInventory.snapshot(Bridge.body)`, stores the result through the primary outfit store, and restores via `BridgeInventory.restore(body,list)`.
+- The restore path also calls primary store/weapon/gear/gunfight helpers. A body argument at the leaf restore function does not isolate the complete save pipeline.
+
+### Extraction decision
+
+Do not clone the entire upstream files or temporarily swap `Bridge.body`/`Bridge.store`. Implement slot-2 inventory as explicit item/container transactions keyed by secondary persistent ID, item ID, task ID and generation; implement appearance as a separate per-ID profile and editor session. Reserve exact item/container resources, verify every remove/add/equip/apply side effect, and roll back only the secondary actor. Keep the existing upstream primary flow unchanged.
