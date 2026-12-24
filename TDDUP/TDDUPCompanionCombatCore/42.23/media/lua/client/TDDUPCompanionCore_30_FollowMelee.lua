@@ -1341,6 +1341,8 @@ function P.followPlayer(npc, brain, player)
         -- A rejected/failed path must not leave the companion in a running pose
         -- during the retry cooldown.
         applyFollowLocomotion(npc, player, false)
+        pcall(function() if npc.setMoving then npc:setMoving(false) end end)
+        pcall(function() if npc.setVariable then npc:setVariable("bMoving", false) end end)
     end
     if brain then
         brain.pathConfirmed = brain.pathConfirmed or ok
