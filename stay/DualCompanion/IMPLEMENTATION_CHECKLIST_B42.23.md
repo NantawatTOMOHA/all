@@ -1,0 +1,152 @@
+# Dual Companion B42.23 — Implementation Checklist
+
+Last reconciled against PR #46 head `7f26b2aa6861d35ff446e34e50c2097910d06834`.
+This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
+
+Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
+
+## 1. Scope and safety invariants
+
+- [x] B42.23 target pinned to build `bda9fe80f6`, classpath 2723; exact runtime JAR fixture checked in CI.
+- [x] Single-player-only guard; multiplayer requests fail closed.
+- [x] Slot 1 remains owned by upstream Stay With Me; addon rejects slot-1 control.
+- [x] No temporary swap of `Bridge.body`, `Bridge.store`, `BridgeFight`, `BridgeTask`, or primary singleton controllers.
+- [x] No no-clip, collision disabling, emergency teleport, zombie-count reduction, or NPC/AI disable workaround.
+- [x] PR remains Draft; no claim of full parity or merge readiness.
+
+## 2. Identity, lifecycle, spawn and removal
+
+- [x] Stable persistent-ID registry for slot 1 and slot 2; Java wrapper identity is transient.
+- [x] Generation tokens invalidate stale actor callbacks after wrapper replacement, chunk unload, ambiguity, and recovery.
+- [x] Exact loaded-square, liveness, identity, and uniqueness checks before actor control.
+- [x] Duplicate persistent IDs resolve as `ambiguous`; unreadable IDs resolve as `unreadable`; both fail closed.
+- [x] Public secondary mode, formation, movement-task, and removal commands require exact unique actor resolution.
+- [x] Status reports duplicate identity explicitly instead of selecting an arbitrary matching wrapper.
+- [x] Spawn rejects an already-saved secondary and enforces a maximum of two live companions.
+- [x] Spawn validates primary, player, vehicle, spawn square, and upstream humanize APIs.
+- [x] Spawn creation is protected; prior `Bridge.creating` value is restored after API failure.
+- [x] Unexpected multi-body spawn results are rejected and exact returned bodies are rolled back where verifiable.
+- [x] Registration is slot-local and requires lifecycle/adoption/cleanup guards.
+- [x] Removal requires exact identity, unique world presence, safe vehicle/action state, and verified world absence before clearing saved identity.
+- [x] Removal failure retains saved identity and attempts safe humanize recovery.
+- [x] Chunk unload/reload simulation restores exact ID with a new generation; no duplicate spawn.
+- [x] Stale Java wrapper is not mistaken for the current body.
+- [~] Death/re-adoption and all upstream cleanup hooks need further real-game validation.
+- [ ] Transactional pre-game two-slot configuration UI and separate appearance/equipment/spawn presets.
+
+## 3. Actor context and controller isolation
+
+- [x] Per-actor context shells for movement, combat, task, inventory, appearance, traversal, formation and social diagnostics.
+- [x] Defensive snapshots are returned; callers do not receive the mutable internal controller tables.
+- [x] Regression tests verify primary and secondary snapshots do not alias.
+- [x] Primary update still routes to upstream handler exactly once; secondary update bypasses the singleton primary AI.
+- [x] Ordinary unregistered zombies retain original update routing without an unnecessary persistent-ID lookup.
+- [~] Context schemas and target reservation exist, but not every subsystem has a live per-actor controller.
+- [ ] Full independent AI/needs/health/stamina/autonomy runtime for both actors.
+
+## 4. Movement, Follow, Wait, formation and traversal
+
+- [x] Secondary-owned path-follow update and per-tick duplicate-update guard.
+- [x] Follow yields to climb, combat, recovery, vehicle, sleep, and unknown action states.
+- [x] Wait/Stay does not interrupt an engine-owned climb; action/lease ownership is preserved until completion.
+- [x] Bounded same-floor waypoint queue; validates finite coordinates, integer floor, range bounds, and queue capacity.
+- [x] Queue progress, arrival, cancellation, and primary/secondary task-snapshot separation are tested.
+- [x] Formation settings Left/Right/Rear are actor-local and persisted for slot 2.
+- [x] Ordinary door traversal has target revalidation, action delay, lease, and verified completion.
+- [x] Open intact window traversal is gated by hand state and window validity.
+- [x] Only positively identified low fences are handled; crossing is verified by body movement.
+- [x] Locked/custom-lock doors, garage doors, high fences and unsupported obstacle cases fail closed.
+- [x] Primary and secondary cannot take the same obstacle lease; foreign actions are not cancelled.
+- [~] Formation offsets are experimental; narrow-passage collision arbitration is not complete.
+- [~] Stairs, ladders, vehicles, complex doors/windows and full traversal parity remain unsupported.
+- [ ] Full upstream route/movement parity and in-game crowd/narrow-door tests with two companions.
+
+## 5. Combat and weapons
+
+- [x] Independent combat/footwork/weapon context tables (diagnostic/state isolation only).
+- [x] Stable target identity and actor-generation-bound target ownership.
+- [x] Target validation covers hostility, companion exclusion, primary-target conflict, health/death, floor, range, visibility, and identity readability.
+- [x] Shared target lease prevents two companions claiming the same hostile; lease renewal/loss and safe owner-only release are covered.
+- [x] Target scan is throttled; spatial index is preferred; oversized fallback scan is rejected.
+- [x] Wait/Stay, passive mode, identity invalidation and target loss release secondary target ownership.
+- [x] Only `defend` and `passive` policy flags are accepted.
+- [ ] Autonomous melee attack execution, swing timing, hit confirmation, damage/reaction, shove, recovery, fatigue and escape/footwork.
+- [ ] Independent weapon selection, hand/equipment synchronization and melee fallback.
+- [ ] Independent firearm target/aim/line-of-fire/friendly-fire/standoff/reposition.
+- [ ] Actor-owned shot/reload/magazine/ejection state.
+- [ ] Server shot/reload/load/unload requests with actor persistent ID + action token and response echo/validation.
+- [ ] Late, duplicate, stale, wrong-actor and out-of-order server response tests.
+- [ ] Concurrent C1/C2 attack runtime and real damage verification.
+
+Important: upstream B42.23 melee and firearms are singleton-based. The source audit confirms direct calls or temporary singleton swapping are unsafe. Target ownership is not attack parity.
+
+## 6. Jobs, chores and world-resource coordination
+
+- [x] Shared world coordinator with owner/task lease, expiry, renewal, explicit release, owner cleanup and stale pruning.
+- [x] Canonical world-target keys reject invalid/fractional/NaN coordinates.
+- [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.
+- [~] Secondary bounded waypoint task executor only.
+- [ ] Full upstream job catalogue inventory and task-family migration.
+- [ ] Actor-owned job start/update/cancel/retry/timeout/interruption/death/chunk-unload lifecycle.
+- [ ] Loot, cleaning, farming, crafting, chopping, first aid, home chores and autonomous activities.
+- [ ] Item/container/work-square reservations and verified side-effect rollback.
+- [ ] Concurrent non-conflicting jobs in game.
+
+## 7. Inventory, equipment and appearance
+
+- [~] Separate diagnostic context snapshots exist.
+- [ ] Per-actor inventory read/write adapter using exact source/destination body/container and stable item identity.
+- [ ] Transactional remove/add with rollback and partial-failure handling.
+- [ ] Item-level and container-level reservations; duplicate item transfer prevention.
+- [ ] Independent equipment/attachments/weapon gestures.
+- [ ] Per-companion appearance profile, editor session, preview/cancel/apply/rollback and save/load.
+- [ ] Character-creation-style appearance UI for Companion 2.
+- [ ] Tests proving one companion's appearance/equipment changes cannot mutate the other.
+
+## 8. Social relationships and dialogue
+
+- [x] Versioned social graph v2 and additive v1 migration preserving legacy relationship edges.
+- [x] Separate directed Player↔C1 and Player↔C2 relationship records.
+- [x] C1↔C2 directed friendship/trust relationship records.
+- [x] Bounded relationship dimensions, event history, duplicate-event window and daily event cap.
+- [x] Generic events cannot write Romance; explicit proposal/response path is consent-gated.
+- [x] Accepted romance requires persisted explicit consent; duplicate/pending proposal spam is blocked.
+- [x] Shared Life gate requires mutual close friendship and trust; friendship does not automatically imply romance.
+- [x] Bounded speaker-addressed dialogue queue and configured-speaker validation.
+- [~] Queue/data logic is automated-tested; not wired to live relationship event sources or in-world speech rendering.
+- [ ] NPC reaction/dialogue AI, actual speaker-body rendering, autonomous conversation and cooldown integration.
+- [ ] Three-person dialogue scenes and relationship milestone scenes in game.
+
+## 9. Save, compatibility and failure handling
+
+- [x] Existing primary save fields are preserved; secondary fields are additive.
+- [x] Secondary relationship history is retained when its body is removed.
+- [x] Transient actor generation invalidates stale callbacks across unload/reload.
+- [x] Missing, ambiguous and unreadable identities fail closed rather than auto-respawning.
+- [~] Full versioned root schema, migration matrix and corrupted-secondary recovery need more work.
+- [ ] Copied-save tests for all migration versions, interrupted save/load, partial/corrupt data and rollback.
+- [ ] Integration verification with ZombieBuddy, Viewpoint, Project A-Life and the user's complete mod stack.
+
+## 10. Automated tests and runtime evidence
+
+- [x] Lua 5.1 syntax parse for changed Lua files passed on the last completed static run before the latest status-test correction.
+- [x] Lifecycle regression suite covers spawn/rollback, primary isolation, registry identity, wrapper reload, generation invalidation, movement, traversal, target ownership and failure cases.
+- [x] Social regression suite covers migration, independent edges, consent, caps, duplicate suppression and dialogue queue identity.
+- [x] World coordinator regression suite covers exclusive/concurrent leases, expiry and corrupt records.
+- [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in the preceding CI run.
+- [x] Latest push CI run after the ambiguous-status fix: Dual Companion Lua lifecycle/social/coordinator step passed; B42.23.0 runtime fixture verification passed.
+- [~] Latest overall CI run was still in progress at last check; full workflow conclusion not yet confirmed.
+- [ ] Full in-game runtime test on a copied B42.23 save.
+- [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
+- [ ] Performance profiling with two companions under ordinary and high-zombie populations.
+- [ ] Release packaging/install/uninstall/upgrade test and final user-facing controls documentation.
+
+## 11. Release gate
+
+- [ ] Every parity row above is implemented or explicitly excluded by user-approved scope.
+- [ ] All automated tests and B42.23 API checks pass on the final head.
+- [ ] Copied-save integration matrix passes with the real mod stack.
+- [ ] No primary companion regressions, no stale callback side effects, no duplicate work/items, and no collision/AI workarounds.
+- [ ] PR reviewed, no unresolved failures, and user approves release.
+- [ ] Only then remove Draft status and consider merge.
+
