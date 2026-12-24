@@ -1124,12 +1124,16 @@ assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, passiveTarget)
     "passive mode test must acquire a target first")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "passive") == true,
     "passive combat mode must be accepted")
+assert(Bridge.store.dualCompanionCombatMode == "passive",
+    "secondary combat mode must persist in its own store key")
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, makeCombatTarget(1014, 13, 10)) == false,
     "passive combat mode must not acquire a new target")
 assert(addon.WorldCoordinator.isReserved("combat-target:0:0:0:zombie:1009") == false,
     "switching to passive mode must release target ownership")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "defend") == true,
     "secondary must return to defend mode")
+assert(Bridge.store.dualCompanionCombatMode == "defend",
+    "secondary combat mode changes must update only the secondary setting")
 local combatGenerationBeforeInvalidation = combatRecord.generation
 local invalidationTarget = makeCombatTarget(1010, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invalidationTarget) == true,
