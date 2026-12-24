@@ -1034,6 +1034,70 @@ local function applyFollowLocomotion(npc, player, running)
     end)
 end
 
+function P.tickFollowPathBehavior(npc, brain)
+    local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
+    local lease = st and st.followPathLease or nil
+    if not st or not lease or not npc then return false end
+
+    local tick = tonumber(st.tick or 0) or 0
+    local md = nil
+    pcall(function() if npc.getModData then md = npc:getModData() end end)
+    local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
+    if md and (md.TDDUPTraversalDoorOwner == true
+            or md.TDDUPTraversalAssistNativeBusy == true
+            or tick <= postHoldUntil) then
+        -- Traversal has already cancelled the old Follow path. Drop only our
+        -- bookkeeping; never call cancel/reset on the traversal's path owner.
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = nil
+        return false, "traversal-owner"
+    end
+
+    if lease.lastUpdateTick == tick then return true, "already-updated" end
+
+    local behavior = nil
+    local okGet, value = pcall(function() return npc:getPathFindBehavior2() end)
+    if okGet then behavior = value end
+    if not behavior then
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 6
+        if brain then brain.lastAction = "follow-path-behavior-lost" end
+        return false, "path-behavior-lost"
+    end
+
+    -- Stay With Me advances PathFindBehavior2 on every movement tick. TDDUP's
+    -- decision/combat authority runs on a 3-tick stride, so this small owner hook
+    -- keeps native movement and its animation cadence running every game tick.
+    local okUpdate, result = pcall(function() return behavior:update() end)
+    lease.lastUpdateTick = tick
+    if not okUpdate then
+        neutralizeFollowPath(npc, "follow-path-update-exception")
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 6
+        if brain then brain.lastAction = "follow-path-update-error" end
+        if P.log then P.log("Follow PathFindBehavior2:update failed: " .. tostring(result)) end
+        return false, "path-update-exception"
+    end
+
+    lease.lastResult = tostring(result)
+    if pathResultIs(result, "Failed") then
+        neutralizeFollowPath(npc, "follow-path-failed")
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 6
+        if brain then brain.lastAction = "follow-path-failed" end
+        return false, "path-failed"
+    elseif pathResultIs(result, "Succeeded") then
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = tick + 1
+        if brain then brain.lastAction = "follow-path-succeeded" end
+        pcall(function() npc:setRunning(false) end)
+        pcall(function() npc:setSprinting(false) end)
+        return false, "path-succeeded"
+    end
+
+    return true, tostring(result or "working")
+end
+
 local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
     if not npc or not player then return false, "missing_actor" end
     local st = TDDUPCompanionCore.state
@@ -1060,21 +1124,6 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
         local age = tick - (tonumber(lease.issuedTick or tick) or tick)
         local noProgress = tick - (tonumber(lease.lastProgressTick or tick) or tick)
 
-        local behavior = nil
-        local okGet, value = pcall(function() return npc:getPathFindBehavior2() end)
-        if okGet then behavior = value end
-        if not behavior then
-            st.followPathLease = nil
-            st.followPathCooldownUntilTick = tick + 6
-            if brain then brain.lastAction = "follow-path-behavior-lost" end
-            return false, "path-behavior-lost"
-        end
-
-        -- Stay With Me's BridgeMove.goToward does not merely submit a route:
-        -- it advances PathFindBehavior2:update() once per movement tick and
-        -- handles Succeeded/Failed. Mirror that lifecycle here. The tick guard
-        -- prevents duplicate updates when Follow is entered through more than
-        -- one combat/tether branch during the same core tick.
         local refresh = math.max(6, math.floor(tonumber(refreshTicks or 16) or 16))
         if targetDrift >= 0.75 and age >= refresh then
             neutralizeFollowPath(npc, "follow-target-drift")
@@ -1083,33 +1132,8 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
             return false, "target-drift"
         end
 
-        if lease.lastUpdateTick ~= tick then
-            local okUpdate, result = pcall(function() return behavior:update() end)
-            lease.lastUpdateTick = tick
-            if not okUpdate then
-                neutralizeFollowPath(npc, "follow-path-update-exception")
-                st.followPathLease = nil
-                st.followPathCooldownUntilTick = tick + 6
-                if brain then brain.lastAction = "follow-path-update-error" end
-                if P.log then P.log("Follow PathFindBehavior2:update failed: " .. tostring(result)) end
-                return false, "path-update-exception"
-            end
-            lease.lastResult = tostring(result)
-            if pathResultIs(result, "Failed") then
-                neutralizeFollowPath(npc, "follow-path-failed")
-                st.followPathLease = nil
-                st.followPathCooldownUntilTick = tick + 6
-                if brain then brain.lastAction = "follow-path-failed" end
-                return false, "path-failed"
-            elseif pathResultIs(result, "Succeeded") then
-                st.followPathLease = nil
-                st.followPathCooldownUntilTick = tick + 1
-                if brain then brain.lastAction = "follow-path-succeeded" end
-                pcall(function() npc:setRunning(false) end)
-                pcall(function() npc:setSprinting(false) end)
-                return false, "path-succeeded"
-            end
-        end
+        local active, updateStatus = P.tickFollowPathBehavior(npc, brain)
+        if not active then return false, updateStatus or "path-terminal" end
 
         -- Progress watchdog measures world-space movement, not tile changes.
         -- Traversal owners are handled before reaching this function.
