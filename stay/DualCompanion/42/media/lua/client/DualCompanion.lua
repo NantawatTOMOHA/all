@@ -1653,7 +1653,12 @@ function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, ta
     local ownerId = tostring(context.identity.persistentId)
     local ok, leaseStatus, leaseToken = coordinator.acquire(
         targetKey, ownerId, "combat:target", Combat.LEASE_MS)
-    if not ok then return false, "target_reserved:" .. tostring(leaseStatus) end
+    if not ok then
+        if combat.targetKey == targetKey then
+            Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, "target_lease_lost")
+        end
+        return false, "target_reserved:" .. tostring(leaseStatus)
+    end
     combat.target = target
     combat.targetKind = kind
     combat.targetId = targetId
