@@ -2934,8 +2934,9 @@ function D.cancelTasks(slot)
             or type(s.task.queue) ~= "table" or type(s.task.revision) ~= "number" then
         return false, "secondary task controller is unavailable or corrupt"
     end
-    -- Bump revision before clearing state so any queued completion callback
-    -- carrying the prior revision becomes stale and cannot resurrect a task.
+    -- Advance the task revision before clearing state. The current waypoint
+    -- executor is synchronous; consumers can use this revision to detect that
+    -- the task snapshot was cancelled rather than treating it as unchanged.
     s.task.revision = s.task.revision + 1
     s.task.queue = {}
     s.task.active = nil
