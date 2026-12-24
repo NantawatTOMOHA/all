@@ -14,7 +14,13 @@ if type(W._leases) ~= "table" then W._leases = {} end
 if type(W._byOwner) ~= "table" then W._byOwner = {} end
 
 local function id(value, max)
-    if value == nil then return nil end
+    local kind = type(value)
+    -- Resource ownership must use stable primitive IDs. tostring(table/userdata)
+    -- produces process-local addresses that can alias or change after reload.
+    if kind ~= "string" and kind ~= "number" then return nil end
+    if kind == "number" and (value ~= value or value == math.huge or value == -math.huge) then
+        return nil
+    end
     local s = tostring(value)
     if s == "" or #s > max then return nil end
     return s
