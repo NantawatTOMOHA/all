@@ -259,14 +259,17 @@ local function applyAppearance(actor,d)
         return false,message
     end
     local md=actorMD(actor); if not md then return false,"NPC ModData unavailable" end
-    md.TDDUPAppearance=md.TDDUPAppearance or {}
+    if type(md.TDDUPAppearance)~="table" then md.TDDUPAppearance={} end
     local saved=md.TDDUPAppearance
     local inv=safe(function() return actor:getInventory() end,nil)
-    for _,old in ipairs(saved.overlayItems or {}) do
-        local worn=safe(function() return actor:getWornItem(old.location) end,nil)
-        if worn and safe(function() return worn:getFullType() end,"")==old.itemType then
+    local previousOverlays=type(saved.overlayItems)=="table" and saved.overlayItems or {}
+    for _,old in ipairs(previousOverlays) do
+        if type(old)=="table" and old.location and old.itemType then
+            local worn=safe(function() return actor:getWornItem(old.location) end,nil)
+            if worn and safe(function() return worn:getFullType() end,"")==old.itemType then
             pcall(function() actor:setWornItem(old.location,nil) end)
-            if inv then pcall(function() inv:Remove(worn) end) end
+                if inv then pcall(function() inv:Remove(worn) end) end
+            end
         end
     end
     saved.overlayItems={}
@@ -545,9 +548,14 @@ function Window:onAddDetail()
 end
 function Window:onRemoveDetail() if #self.draft.details>0 then table.remove(self.draft.details,#self.draft.details) end; self:refreshDetailSummary(); self:refreshPreview() end
 function Window:refreshLooks()
-    self.looks:clear(); local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
-    for _,v in ipairs(looks) do self.looks:addOption(v.name) end
-    self.looks.selected=(#looks>0) and 1 or 0
+    self.looks:clear()
+    local md=actorMD(self.actor)
+    local appearance=md and type(md.TDDUPAppearance)=="table" and md.TDDUPAppearance or nil
+    local looks=appearance and type(appearance.looks)=="table" and appearance.looks or {}
+    for _,v in ipairs(looks) do
+        if type(v)=="table" and type(v.name)=="string" then self.looks:addOption(v.name) end
+    end
+    self.looks.selected=(#self.looks.options>0) and 1 or 0
 end
 function Window:onApply()
     local ok,err=applyAppearance(self.actor,copyData(self:readDraft()))
@@ -565,7 +573,8 @@ function Window:onSave()
     if name=="" then self:setStatus("Enter a preset name."); return end
     if #name>40 then name=name:sub(1,40) end
     local md=actorMD(self.actor); if not md then self:setStatus("NPC ModData unavailable."); return end
-    md.TDDUPAppearance=md.TDDUPAppearance or {looks={}}; md.TDDUPAppearance.looks=md.TDDUPAppearance.looks or {}
+    if type(md.TDDUPAppearance)~="table" then md.TDDUPAppearance={} end
+    if type(md.TDDUPAppearance.looks)~="table" then md.TDDUPAppearance.looks={} end
     local looks=md.TDDUPAppearance.looks; local data=copyData(self:readDraft()); local replaced=false
     for _,v in ipairs(looks) do if v.name==name then v.data=data; replaced=true; break end end
     if not replaced then if #looks>=A.MAX_LOOKS then self:setStatus("Maximum saved looks reached."); return end; looks[#looks+1]={name=name,data=data} end
@@ -573,7 +582,8 @@ function Window:onSave()
 end
 function Window:onLook()
     local md=actorMD(self.actor)
-    local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
+    local appearance=md and type(md.TDDUPAppearance)=="table" and md.TDDUPAppearance or nil
+    local looks=appearance and type(appearance.looks)=="table" and appearance.looks or {}
     local item=looks[self.looks.selected or 0]
     if not item or type(item.data)~="table" then return end
     self.draft=copyData(item.data); self.draft.makeupByCategory={}
@@ -592,7 +602,9 @@ function Window:onLook()
     self:setStatus("Loaded "..tostring(item.name).."; Apply to NPC to commit.")
 end
 function Window:onLoad()
-    local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
+    local md=actorMD(self.actor)
+    local appearance=md and type(md.TDDUPAppearance)=="table" and md.TDDUPAppearance or nil
+    local looks=appearance and type(appearance.looks)=="table" and appearance.looks or {}
     local item=looks[self.looks.selected or 0]; if not item or type(item.data)~="table" then self:setStatus("Select a saved look."); return end
     self.draft=copyData(item.data); self.draft.makeupByCategory={}
     local cats=makeupCatalog()
@@ -601,7 +613,10 @@ function Window:onLoad()
     self:refreshControls(); self:refreshPreview(); self:setStatus("Loaded "..item.name.."; press Apply.")
 end
 function Window:onDelete()
-    local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}; local i=self.looks.selected or 0
+    local md=actorMD(self.actor)
+    local appearance=md and type(md.TDDUPAppearance)=="table" and md.TDDUPAppearance or nil
+    local looks=appearance and type(appearance.looks)=="table" and appearance.looks or {}
+    local i=self.looks.selected or 0
     if i<1 or not looks[i] then self:setStatus("Select a saved look."); return end
     local name=looks[i].name; table.remove(looks,i); self:refreshLooks(); self:setStatus("Deleted "..name)
 end
