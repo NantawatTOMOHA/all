@@ -267,7 +267,7 @@ local function applyAppearance(actor,d)
         if type(old)=="table" and old.location and old.itemType then
             local worn=safe(function() return actor:getWornItem(old.location) end,nil)
             if worn and safe(function() return worn:getFullType() end,"")==old.itemType then
-            pcall(function() actor:setWornItem(old.location,nil) end)
+                pcall(function() actor:setWornItem(old.location,nil) end)
                 if inv then pcall(function() inv:Remove(worn) end) end
             end
         end
@@ -576,7 +576,9 @@ function Window:onSave()
     if type(md.TDDUPAppearance)~="table" then md.TDDUPAppearance={} end
     if type(md.TDDUPAppearance.looks)~="table" then md.TDDUPAppearance.looks={} end
     local looks=md.TDDUPAppearance.looks; local data=copyData(self:readDraft()); local replaced=false
-    for _,v in ipairs(looks) do if v.name==name then v.data=data; replaced=true; break end end
+    for _,v in ipairs(looks) do
+        if type(v)=="table" and v.name==name then v.data=data; replaced=true; break end
+    end
     if not replaced then if #looks>=A.MAX_LOOKS then self:setStatus("Maximum saved looks reached."); return end; looks[#looks+1]={name=name,data=data} end
     self:refreshLooks(); self:setStatus("Saved look: "..name)
 end
@@ -585,7 +587,7 @@ function Window:onLook()
     local appearance=md and type(md.TDDUPAppearance)=="table" and md.TDDUPAppearance or nil
     local looks=appearance and type(appearance.looks)=="table" and appearance.looks or {}
     local item=looks[self.looks.selected or 0]
-    if not item or type(item.data)~="table" then return end
+    if type(item)~="table" or type(item.data)~="table" then return end
     self.draft=copyData(item.data); self.draft.makeupByCategory={}
     local cats=makeupCatalog()
     for _,it in ipairs(self.draft.makeup) do
@@ -605,7 +607,7 @@ function Window:onLoad()
     local md=actorMD(self.actor)
     local appearance=md and type(md.TDDUPAppearance)=="table" and md.TDDUPAppearance or nil
     local looks=appearance and type(appearance.looks)=="table" and appearance.looks or {}
-    local item=looks[self.looks.selected or 0]; if not item or type(item.data)~="table" then self:setStatus("Select a saved look."); return end
+    local item=looks[self.looks.selected or 0]; if type(item)~="table" or type(item.data)~="table" then self:setStatus("Select a saved look."); return end
     self.draft=copyData(item.data); self.draft.makeupByCategory={}
     local cats=makeupCatalog()
     for _,it in ipairs(self.draft.makeup) do for cat,entries in pairs(cats) do for _,e in ipairs(entries) do if e.value==it then self.draft.makeupByCategory[cat]=it end end end end
@@ -617,8 +619,8 @@ function Window:onDelete()
     local appearance=md and type(md.TDDUPAppearance)=="table" and md.TDDUPAppearance or nil
     local looks=appearance and type(appearance.looks)=="table" and appearance.looks or {}
     local i=self.looks.selected or 0
-    if i<1 or not looks[i] then self:setStatus("Select a saved look."); return end
-    local name=looks[i].name; table.remove(looks,i); self:refreshLooks(); self:setStatus("Deleted "..name)
+    if i<1 or type(looks[i])~="table" then self:setStatus("Select a saved look."); return end
+    local name=tostring(looks[i].name or "look"); table.remove(looks,i); self:refreshLooks(); self:setStatus("Deleted "..name)
 end
 function Window:onClose() ISCollapsableWindow.close(self); self:removeFromUIManager(); if A.instance==self then A.instance=nil end end
 
