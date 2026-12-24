@@ -449,8 +449,15 @@ function ActorRegistry.resolve(slot)
     return record, "loaded"
 end
 
+local function validGeneration(value)
+    return type(value) == "number" and value >= 1 and value == math.floor(value)
+end
+
 function ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
     if slot ~= 2 then return nil, "only addon-owned slot 2 exposes a mutable actor context" end
+    if expectedPersistentId == nil or not validGeneration(expectedGeneration) then
+        return nil, "persistent identity and positive generation are required"
+    end
     local record, status = ActorRegistry.resolve(slot)
     if record == nil or status ~= "loaded" then
         return nil, status or "unavailable"
@@ -467,6 +474,9 @@ function ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration
 end
 
 function ActorRegistry.isCurrent(slot, persistentIdValue, generation, body)
+    if slot ~= 2 or persistentIdValue == nil or not validGeneration(generation) or body == nil then
+        return false
+    end
     local record, status = ActorRegistry.resolve(slot)
     return status == "loaded" and samePersistentId(record.persistentId, persistentIdValue)
         and record.generation == generation and record.body == body
@@ -485,6 +495,9 @@ end
 
 function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneration, owner, kind, ttlMs)
     if slot ~= 2 then return false, "only addon-owned slot 2 accepts controller actions" end
+    if expectedPersistentId == nil or not validGeneration(expectedGeneration) then
+        return false, "persistent identity and positive generation are required"
+    end
     if not validActionField(owner) or not validActionField(kind) then
         return false, "invalid action owner or kind"
     end
@@ -522,6 +535,9 @@ end
 
 function ActorRegistry.validateAction(slot, expectedPersistentId, expectedGeneration, token, owner)
     if slot ~= 2 or type(token) ~= "string" or token == "" then return false, "invalid action token" end
+    if expectedPersistentId == nil or not validGeneration(expectedGeneration) then
+        return false, "persistent identity and positive generation are required"
+    end
     local context = ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
     if context == nil then return false, "actor identity or generation is no longer current" end
     local active = context.control.action
