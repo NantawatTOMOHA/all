@@ -202,7 +202,8 @@ local function newControllerContext(body, mode, role)
             mode = combatMode, phase = "idle", status = "idle",
             target = nil, targetKind = nil, targetId = nil,
             targetGeneration = nil, targetKey = nil, targetLeaseToken = nil,
-            engageRange = 10.0, fatigue = 0, crowd = 0,
+            engageRange = 10.0, engageOwnerRange = 10.0, rank = "player",
+            fatigue = 0, crowd = 0,
             cooldowns = {}, blacklist = {},
             footwork = {
                 owner = nil, phase = "idle", goal = nil,
@@ -274,7 +275,7 @@ local function copyControllerSnapshot(context)
         combat = {
             mode = combat.mode, phase = combat.phase, status = combat.status,
             targetId = combat.targetId,
-            fatigue = combat.fatigue, crowd = combat.crowd,
+            fatigue = combat.fatigue, crowd = combat.crowd, rank = combat.rank,
             lastDecisionAt = combat.lastDecisionAt,
         },
         task = { active = task.active, status = task.status, queueCount = queueCount, revision = task.revision },
