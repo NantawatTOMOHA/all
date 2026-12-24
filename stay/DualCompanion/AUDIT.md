@@ -44,7 +44,7 @@ Reviewed against `main` at the time this prototype was extended:
 - Adds a temporary `Bridge.companionBodies()` filter while `Bridge.adoptServerBody()` executes, preventing its stale-body cleanup from deleting the registered secondary.
 - Protects marked secondaries from `Bridge.sweepStaleBodies()` and `Bridge.restartPass()` by treating only the marked secondary as foreign during those cleanup calls; protects ID/online-ID/near-position matches in `Bridge.dropStale()`.
 - Installs cleanup/adoption guards as early as the addon can see the original APIs, and also retries them on game start/ticks. The cleanup guards recognize the persistent ModData marker even before the weak runtime registry is rebuilt.
-- Advances the secondary's own `PathFindBehavior2:update()` and stores its own path state. It does not call or mutate `BridgeMove` or `BridgeFight`.
+- Advances the secondary's own `PathFindBehavior2:update()` and stores its own path state. It mirrors the stock guest-follow gait contract by copying the owner's `WalkSpeed` and selecting Run/Walk from owner movement and distance. It does not call or mutate `BridgeMove` or `BridgeFight.
 
 ## Known risks / incomplete requirements
 
