@@ -217,6 +217,8 @@ assert(addon.Registry.getContext(2) == nil,
 assert(addon.Registry.isCurrent(2, secondaryId, nil, secondary) == false,
     "current-body validation must require a generation token")
 
+-- Keep the large traversal regression suite in its own Lua 5.1 function scope.
+(function()
 -- Door and window actions are actor-owned, leased, and verified after interaction.
 local traversalRecord, traversalStatus = addon.Registry.resolve(2)
 assert(traversalStatus == "loaded", "secondary must be loaded before traversal test")
@@ -1089,6 +1091,8 @@ assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == tru
     "secondary must release its own combat target")
 assert(addon.WorldCoordinator.isReserved(combatKeyA) == false,
     "released combat target lease must become available")
+
+end)()
 
 -- Target selection scans the spatial index around both the actor and player,
 -- ranks threats per actor policy, and skips a target leased by another owner.
