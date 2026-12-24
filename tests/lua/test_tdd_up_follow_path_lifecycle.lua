@@ -36,6 +36,21 @@ contains("if not npc or not player or npc == player then", "Follow must reject a
 contains("local followStopDistance = 2.20", "Follow must use a lower stop threshold")
 contains("local followStartDistance = 3.00", "Follow must use hysteresis before starting a new path")
 contains("findFollowDestination(npc, player, coreTick)", "Normal Follow must target a safe trailing slot")
+contains("local function sampleFollowLeaderMotion(st, player, tick)", "Follow must sample real leader movement")
+contains("motion.vx = (tonumber(motion.vx) or 0) * 0.58 + ivx * 0.42",
+    "Leader velocity must be smoothed to avoid noisy heading changes")
+contains("if #trail > 8 then table.remove(trail, 1) end",
+    "Player trail history must remain strictly bounded for performance")
+contains("sampleFollowLeaderMotion(TDDUPCompanionCore.state, player, coreTick)",
+    "Motion sampling must run on the existing Follow authority cadence")
+contains("local alignment = math.max(-1, math.min(1, vx * dx + vy * dy))",
+    "Formation slots must be scored against measured travel direction")
+contains('reason = "motion-aware-follow-slot"',
+    "Follow must prefer a stable behind/side formation rather than first-free tile")
+contains('reason = "recent-player-trail"',
+    "Blocked formation slots must have a safe recent-trail waypoint fallback")
+contains("local leaderMovingFast = measuredLeaderSpeed >= 0.065",
+    "Follow gait must respond to measured movement speed, not only run booleans")
 contains("local radius = 2.35", "The normal follow destination must preserve a non-overlapping buffer")
 contains("sq:isFree(false) == true", "Normal follow destinations must be unoccupied")
 contains("local retargetDue = (targetDrift >= 0.90", "Path retarget must require meaningful destination drift")
