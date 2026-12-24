@@ -29,3 +29,19 @@ assert(W.acquire("bad", "npc:2", "task", 10) == false, "too-short lease must be 
 W._leases.corrupt = { ownerId = "npc:9", taskId = "bad", expiresAt = "not-a-number" }
 assert(W.prune() == 1, "corrupt lease records must be pruned without type errors")
 print("PASS: dual companion resource leases, exclusivity, concurrent targets, expiry, and ownership")
+
+-- Clock failure must never turn a lease into an immediately-expired or immortal
+-- newly-acquired reservation. Existing leases remain conservatively reserved.
+local savedClock = getTimestampMs
+getTimestampMs = function() error("clock unavailable") end
+local before = #W.snapshot()
+local noClock, noClockReason = W.acquire("clock:1:1:0", "npc:clock", "task:clock", 5000)
+assert(noClock == false and noClockReason:find("clock unavailable", 1, true),
+    "new leases must fail closed when the monotonic clock is unavailable")
+assert(W.prune() == 0, "prune must not invent a timestamp when the clock fails")
+assert(#W.snapshot() == before, "clock failure must not erase valid existing leases")
+getTimestampMs = function() return 0/0 end
+assert(W.acquire("nan-clock:1:1:0", "npc:nan", "task:nan", 5000) == false,
+    "NaN clock values must be rejected")
+getTimestampMs = savedClock
+print("PASS: coordinator fails closed on missing, throwing, or non-finite clocks")
