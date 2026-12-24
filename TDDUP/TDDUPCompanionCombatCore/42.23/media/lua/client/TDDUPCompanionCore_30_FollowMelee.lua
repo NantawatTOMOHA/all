@@ -1166,6 +1166,10 @@ function P.followPlayer(npc, brain, player)
     if traversalMD and (traversalMD.TDDUPTraversalDoorOwner == true
             or traversalMD.TDDUPTraversalAssistNativeBusy == true) then
         releaseManualFollowLease(npc, "traversal-owner")
+        -- Traversal has already stopped/cancelled the previous Follow route.
+        -- Drop only Follow's lease metadata; never cancel the traversal's new
+        -- PathFindBehavior2 task while its ownership marker is active.
+        P.resetFollowPathLease(npc, "traversal-owner", false)
         if brain then brain.lastAction = "traversal-owner" end
         return
     end
@@ -1174,6 +1178,7 @@ function P.followPlayer(npc, brain, player)
     local postHoldUntil = traversalMD and tonumber(traversalMD.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if postHoldUntil and coreTick <= postHoldUntil then
         releaseManualFollowLease(npc, "post-traversal-neutral-handoff")
+        P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)
         if P.clearAIControls then P.clearAIControls(npc) end
         pcall(function() if npc.setRunning then npc:setRunning(false) end end)
         pcall(function() if npc.setSprinting then npc:setSprinting(false) end end)
