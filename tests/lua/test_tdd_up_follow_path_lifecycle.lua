@@ -42,6 +42,7 @@ contains("local retargetDue = (targetDrift >= 0.90", "Path retarget must require
 contains("if moved >= 0.06 then", "Progress detection must count small genuine movement")
 
 contains("TDDUPFollowEscapeUntilTick", "A stuck body overlap must have a bounded escape lease")
+contains("function P.restoreFollowCollisionEscape(npc)", "Escape recovery must have a dedicated restoration hook")
 contains("TDDUPFollowEscapeRetryAfterTick", "Repeated overlap recovery must be rate-limited")
 contains("npc:setBlockMovement(false)", "Only the companion may briefly release body blocking during deep overlap")
 contains("npc:setBlockMovement(restoreBlock == true)", "The companion's prior body-blocking state must be restored")
@@ -93,3 +94,7 @@ local tickSource = tickFile:read("*a")
 tickFile:close()
 assert(tickSource:find("P.tickFollowPathBehavior", 1, true),
     "Active Follow path must advance on every game tick, not only the 3-tick AI authority stride")
+local escapeRestorePos = assert(tickSource:find("P.restoreFollowCollisionEscape", 1, true))
+local directControlPos = assert(tickSource:find("if TDDUPCompanionCore.state.directControlActive == true then return end", 1, true))
+assert(escapeRestorePos < directControlPos,
+    "The companion's temporary overlap escape must be restored before direct-control early returns")
