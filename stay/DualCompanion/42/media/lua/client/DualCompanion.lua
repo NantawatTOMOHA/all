@@ -322,6 +322,7 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 context.traversal.targetKey = nil
                 context.traversal.target = nil
                 context.traversal.objectId = nil
+                context.traversal.resourceKind = nil
                 context.traversal.targetX, context.traversal.targetY, context.traversal.targetZ = nil, nil, nil
                 context.traversal.ownerId = nil
                 context.traversal.taskId = nil
@@ -832,6 +833,7 @@ local function traversalClear(context, result, retryMs, releaseAction)
     tr.targetKey = nil
     tr.target = nil
     tr.objectId = nil
+    tr.resourceKind = nil
     tr.targetX, tr.targetY, tr.targetZ = nil, nil, nil
     tr.ownerId = nil
     tr.taskId = nil
@@ -1079,6 +1081,7 @@ local function traversalStartActor(context, record, kind, object)
     tr.targetKey = targetKey
     tr.target = object
     tr.objectId = objectId
+    tr.resourceKind = resourceKind
     tr.ownerId = ownerId
     tr.taskId = taskId
     tr.leaseToken = leaseToken
@@ -1333,7 +1336,9 @@ function Traversal.cancel(slot, expectedPersistentId, expectedGeneration, reason
     local internal = actorRecordBySlot[slot]
     if internal == nil or internal.context == nil then return false, "actor context unavailable" end
     local tr = internal.context.traversal
-    if type(tr) ~= "table" or tr.phase ~= "interacting" then return false, "no active traversal" end
+    if type(tr) ~= "table" or (tr.phase ~= "interacting" and tr.phase ~= "climbing") then
+        return false, "no active traversal"
+    end
     traversalClear(internal.context, "cancelled:" .. tostring(reason or "requested"), nil, true)
     return true
 end
