@@ -892,7 +892,16 @@ local function updateSecondary(body)
     local bridge = rawget(_G, "Bridge")
     if type(bridge) ~= "table" or body == bridge.body or type(bridge.store) ~= "table" then return end
     local savedId = bridge.store.dualCompanionBodyId
-    if savedId == nil or persistentId(body) ~= savedId then return end
+    if savedId == nil or not samePersistentId(persistentId(body), savedId) then return end
+
+    -- Resolve the exact slot on every secondary body update. This keeps the live
+    -- movement path behind the same duplicate/cross-slot/JNI fail-closed gate as
+    -- controller callbacks; an ambiguous identity receives no movement commands.
+    local actorRecord, actorStatus = ActorRegistry.resolve(2)
+    if actorStatus ~= "loaded" or actorRecord == nil or actorRecord.body ~= body then return end
+    local internalActor = actorRecordBySlot[2]
+    if internalActor == nil or internalActor.context == nil
+        or internalActor.generation ~= actorRecord.generation then return end
 
     -- Restore the marker when ModData was temporarily unavailable during OnZombieCreate.
     local data = dataOf(body)
@@ -907,7 +916,7 @@ local function updateSecondary(body)
         data[MODE] = restoredMode
     end
 
-    local s = state(body)
+    local s = internalActor.context
     s.mode = restoredMode
     local tickKey = tonumber(bridge.tick)
     if tickKey == nil then tickKey = nowMs() end
