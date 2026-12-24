@@ -608,6 +608,12 @@ local function retainSecondaryForRecovery(bridge, body, mode)
     if existing ~= nil and existing ~= id then
         return false, "another secondary identity is already saved"
     end
+    -- A rollback can leave a partially humanized NPC in the world. Make one
+    -- best-effort humanize recovery attempt before retaining it as a managed body.
+    local humanizeOK, humanizeErr = humanizeSecondary(bridge, body)
+    if not humanizeOK then
+        print("[DualCompanion] WARNING: orphan humanize recovery failed: " .. tostring(humanizeErr))
+    end
     local data = dataOf(body)
     if data ~= nil then
         data[MARK] = true
