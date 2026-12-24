@@ -125,7 +125,7 @@ local function refreshRegistered(force)
             if list == nil then return end
             for i = 0, list:size() - 1 do
                 local body = list:get(i)
-                if isMarked(body) and persistentId(body) == savedId then
+                if persistentId(body) == savedId then
                     local data = dataOf(body)
                     if data ~= nil then
                         data[MARK] = true
@@ -273,9 +273,20 @@ local function ownerPlayer()
 end
 
 local function updateSecondary(body)
-    if not valid(body) or not isMarked(body) then return end
+    if not valid(body) then return end
     local bridge = rawget(_G, "Bridge")
-    if type(bridge) ~= "table" or body == bridge.body then return end
+    if type(bridge) ~= "table" or body == bridge.body or type(bridge.store) ~= "table" then return end
+    local savedId = bridge.store.dualCompanionBodyId
+    if savedId == nil or persistentId(body) ~= savedId then return end
+
+    -- Restore the marker when ModData was temporarily unavailable during OnZombieCreate.
+    local data = dataOf(body)
+    if data ~= nil then
+        data[MARK] = true
+        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
+            data[MODE] = "follow"
+        end
+    end
 
     local s = state(body)
     local tickKey = tonumber(bridge.tick)
