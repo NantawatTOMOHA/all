@@ -104,3 +104,13 @@ These unknowns are explicit blockers, not assumptions to fill with speculative c
 ### Consequence for the next controller
 
 The secondary movement engine must own its own route/path/obstacle/action records and call only body-explicit leaf APIs. It must never call `BridgeRoute.reset/request/step`, `BridgeMove.handleObstacle/startDoorAct/doorStep`, or `BridgeLadder.kind.update` for slot 2. The primary remains on the original route pipeline.
+
+
+## 6. Climb API extraction boundary
+
+- Upstream `BridgeMove.climbStep` recognizes the engine action states `climbwindow` and `climbfence`, and delegates to body methods such as `climbThroughWindow(object)` and `climbOverFence(direction)`.
+- Upstream window climbing calls `clearClimbHands(body)`, which uses `BridgeWeapon.putAway(body)` and may clear hand items. That helper is coupled to weapon/equipment state. The addon therefore currently requires empty hands for intact-window climbing instead of forcibly removing or losing equipped items.
+- Upstream broken-window traversal is coupled to glass cleanup and `BridgeTask` job state. The addon refuses to climb smashed windows until an actor-owned glass-cleanup path exists.
+- Low fences can use the engine `climbOverFence(direction)` action without the manual high-fence coordinate interpolation. The addon supports only a positively identified low/hoppable fence.
+- High/tall fences use a longer manual movement/collision sequence in upstream `BridgeMove`; that sequence is intentionally not copied until its per-actor animation, interruption, collision restoration, and chunk/death cleanup are independently proven.
+- The new addon controller waits for the engine's `climbwindow`/`climbfence` action state and verifies that the actor reaches a different square before completing the lease. It does not set `setCollidable(false)`, manually interpolate world coordinates, or teleport the body.
