@@ -23,7 +23,8 @@ contains('lease.targetX, lease.targetY, lease.targetZ = px, py, pz', "Successful
 assert(not source:find('neutralizeFollowPath(npc, "follow-target-drift")', 1, true),
     "Target drift must not cancel/reset the active path and create stop-start movement")
 contains("findFollowSeparationTarget(npc, player, d, followDistance)", "Follow must detect close IsoPlayer body overlap")
-contains('isinstance(other, "IsoPlayer")', "Separation must target player-shell companions, not zombies or world objects")
+contains('isinstance(other, "IsoPlayer")', "Separation must target player-shell companions and the leader, not zombies or world objects")
+contains('if other and other ~= npc then', "The leader must be included in overlap detection")
 contains('return { x = tx, y = ty, z = nz, reason = "body-overlap" }', "Separation must route toward a nearby safe point")
 contains("issueFollowPathLease(npc, player, running, brain, refresh, pathTarget)", "Separation must reuse the single Follow path owner")
 assert(not source:find("setCollidable(false)", 1, true), "Follow separation must never disable collision")
