@@ -1459,9 +1459,15 @@ local function combatTargetKind(target)
         if ok and yes == true then return "npc" end
     end
     local animals = rawget(_G, "BridgeAnimals")
-    if type(animals) == "table" and type(animals.isAnimal) == "function" then
-        local ok, yes = pcall(animals.isAnimal, target)
-        if ok and yes == true then return "animal" end
+    if type(animals) == "table" then
+        if type(animals.isAnimal) == "function" then
+            local ok, yes = pcall(animals.isAnimal, target)
+            if ok and yes == true then return "animal" end
+        end
+        if type(animals.hostile) == "function" then
+            local ok, hostile = pcall(animals.hostile, target)
+            if ok and hostile == true then return "animal" end
+        end
     end
     local data = rawget(_G, "BridgeData")
     if type(data) == "table" and type(data.isZombie) == "function" then
