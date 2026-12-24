@@ -101,3 +101,6 @@ Do not use this prototype on the only copy of an important save. If a test fails
 - Added `DualCompanion.getControllerState(1|2)`, which returns defensive copies for diagnostics and does not expose mutable controller internals.
 - Added lifecycle regression coverage proving the primary and secondary snapshots do not alias and that editing a returned primary snapshot cannot change the secondary snapshot.
 - **This is architecture groundwork, not feature parity.** Combat execution, task execution, inventory/equipment operations, appearance UI/persistence, traversal handlers, and multi-body formation control are not yet wired to independent engines. Existing Companion 2 behavior remains Follow/Wait/Stay with pathing and spacing.
+
+- Added functional secondary formation selection: Left, Right, and Rear. The selected slot is stored in the primary save's Dual Companion settings and mirrored to the exact secondary's ModData; it is restored when a new Java wrapper is created after chunk reload.
+- The formation menu only changes Companion 2's goal offset. It does not reposition/teleport the primary or bypass collision.
