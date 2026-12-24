@@ -902,12 +902,14 @@ local function traversalDoorOpen(body, door)
         local toggleOK = pcall(function() IsoDoor.toggleDoubleDoor(door, true) end)
         if not toggleOK then return false, "double door toggle failed" end
     else
-        local toggleOK = pcall(function() door:ToggleDoor(body) end)
-        local nowOpen = false
-        pcall(function() nowOpen = door:IsOpen() == true end)
-        if not toggleOK or not nowOpen then
+        pcall(function() door:ToggleDoor(body) end)
+        local nowOpen, stateReadOK = false, false
+        stateReadOK = pcall(function() nowOpen = door:IsOpen() == true end)
+        if not stateReadOK then return false, "door state unreadable after interaction" end
+        if not nowOpen then
             -- Use the engine's silent state transition only after lock and
-            -- obstruction checks have passed; verify the resulting state below.
+            -- obstruction checks have passed; never toggle twice on an unreadable
+            -- post-action state.
             local fallbackOK = pcall(function() door:ToggleDoorSilent() end)
             if not fallbackOK then return false, "door toggle failed" end
             local square = nil
@@ -975,7 +977,7 @@ local function traversalStartActor(context, record, kind, object)
         if type(doors) == "table" and type(doors.isDoor) == "function" then
             local ok
             ok, isDoor = pcall(doors.isDoor, object)
-            if not ok then return false, "door type unreadable" end
+            if not ok or type(isDoor) ~= "boolean" then return false, "door type unreadable" end
         else
             isDoor = type(object.IsOpen) == "function" and type(object.ToggleDoor) == "function"
         end
