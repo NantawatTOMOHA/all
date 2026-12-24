@@ -328,6 +328,10 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 context.traversal.actionToken = nil
                 context.traversal.leaseToken = nil
                 context.traversal.generation = nil
+                context.traversal.climbStartedAt = nil
+                context.traversal.sawClimbState = nil
+                context.traversal.startX, context.traversal.startY, context.traversal.startZ = nil, nil, nil
+                context.traversal.startSquareX, context.traversal.startSquareY, context.traversal.startSquareZ = nil, nil, nil
             end
             if type(context.task) == "table" then
                 context.task.active = nil
@@ -790,7 +794,7 @@ local function traversalPrimaryConflict(kind, object, x, y, z)
     if kind == "door" and type(move.doorAct) == "table" and move.doorAct.door == object then
         return true
     end
-    if kind == "window" and type(move.window) == "table" then
+    if (kind == "window" or kind == "window_climb") and type(move.window) == "table" then
         local w = move.window
         if w.x == x and w.y == y and w.z == z then return true end
     end
@@ -834,6 +838,10 @@ local function traversalClear(context, result, retryMs, releaseAction)
     tr.leaseToken = nil
     tr.actionToken = nil
     tr.generation = nil
+    tr.climbStartedAt = nil
+    tr.sawClimbState = nil
+    tr.startX, tr.startY, tr.startZ = nil, nil, nil
+    tr.startSquareX, tr.startSquareY, tr.startSquareZ = nil, nil, nil
     tr.lastResult = result
     if result == "completed" then tr.lastFailure = nil end
 end
@@ -984,7 +992,9 @@ local function traversalWindowOpen(body, window)
 end
 
 local function traversalStartActor(context, record, kind, object)
-    if kind ~= "door" and kind ~= "window" then return false, "unsupported traversal kind" end
+    if kind ~= "door" and kind ~= "window" and kind ~= "window_climb" and kind ~= "fence" then
+        return false, "unsupported traversal kind"
+    end
     if type(context) ~= "table" or type(record) ~= "table"
             or record.status ~= "loaded" or record.slot ~= 2 then
         return false, "actor is not loaded"
@@ -1014,9 +1024,19 @@ local function traversalStartActor(context, record, kind, object)
             isDoor = type(object.IsOpen) == "function" and type(object.ToggleDoor) == "function"
         end
         if not isDoor then return false, "target is not a door" end
-    else
+    elseif kind == "window" then
         if type(object.IsOpen) ~= "function" or type(object.ToggleWindow) ~= "function" then
             return false, "target is not an openable window"
+        end
+    elseif kind == "window_climb" then
+        if type(object.IsOpen) ~= "function" or type(object.canClimbThrough) ~= "function"
+                or type(body.climbThroughWindow) ~= "function" then
+            return false, "window climb API unavailable"
+        end
+    elseif kind == "fence" then
+        if type(object.getProperties) ~= "function" or type(object.isHoppable) ~= "function"
+                or type(body.climbOverFence) ~= "function" then
+            return false, "low-fence climb API unavailable"
         end
     end
     if traversalPrimaryConflict(kind, object, x, y, z) then
@@ -1027,9 +1047,10 @@ local function traversalStartActor(context, record, kind, object)
             or type(coordinator.makeTargetKey) ~= "function" then
         return false, "world-resource coordinator unavailable"
     end
-    local objectId = traversalObjectId(kind, object)
+    local resourceKind = kind == "window_climb" and "window" or kind
+    local objectId = traversalObjectId(resourceKind, object)
     if objectId == nil then return false, "stable obstacle identity unavailable" end
-    local targetKey = coordinator.makeTargetKey(kind, x, y, z, objectId)
+    local targetKey = coordinator.makeTargetKey(resourceKind, x, y, z, objectId)
     if targetKey == nil then return false, "invalid obstacle resource key" end
     local bx, by, bz = body:getX(), body:getY(), body:getZ()
     local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
@@ -1037,13 +1058,13 @@ local function traversalStartActor(context, record, kind, object)
         return false, "actor is not adjacent to the traversal target"
     end
     local ownerId = tostring(context.identity.persistentId)
-    local taskId = "traversal:" .. kind
+    local taskId = "traversal:" .. resourceKind
     local leaseOK, leaseStatus, leaseToken = coordinator.acquire(
         targetKey, ownerId, taskId, Traversal.LEASE_MS)
     if not leaseOK then return false, leaseStatus or "obstacle already reserved" end
     local actionOK, actionToken = ActorRegistry.beginAction(
         2, context.identity.persistentId, record.generation,
-        taskId, kind .. "_open", Traversal.LEASE_MS)
+        taskId, kind .. "_start", Traversal.LEASE_MS)
     if not actionOK then
         pcall(coordinator.release, targetKey, ownerId, taskId, leaseToken)
         return false, actionToken or "actor action unavailable"
@@ -1064,6 +1085,16 @@ local function traversalStartActor(context, record, kind, object)
     tr.actionToken = actionToken
     tr.generation = record.generation
     tr.targetX, tr.targetY, tr.targetZ = x, y, z
+    tr.climbStartedAt = nil
+    tr.sawClimbState = false
+    tr.startX, tr.startY, tr.startZ = body:getX(), body:getY(), body:getZ()
+    local startSquare = body:getCurrentSquare()
+    if startSquare ~= nil then
+        pcall(function()
+            tr.startSquareX, tr.startSquareY, tr.startSquareZ =
+                startSquare:getX(), startSquare:getY(), startSquare:getZ()
+        end)
+    end
     return true, actionToken
 end
 
