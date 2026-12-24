@@ -399,8 +399,8 @@ local function removeCreatedList(list)
         for i = 0, list:size() - 1 do
             local body = list:get(i)
             if body ~= nil then
-                pcall(function() body:removeFromWorld() end)
                 pcall(function() body:removeFromSquare() end)
+                pcall(function() body:removeFromWorld() end)
             end
         end
     end)
