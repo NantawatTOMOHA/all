@@ -1124,11 +1124,16 @@ function P.tickFollowPathBehavior(npc, brain)
     return true, tostring(result or "working")
 end
 
-local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
+local function issueFollowPathLease(npc, player, running, brain, refreshTicks, targetOverride)
     if not npc or not player then return false, "missing_actor" end
     local st = TDDUPCompanionCore.state
     local tick = tonumber(st.tick or 0) or 0
     local px, py, pz = player:getX(), player:getY(), player:getZ()
+    if targetOverride then
+        px = tonumber(targetOverride.x) or px
+        py = tonumber(targetOverride.y) or py
+        pz = tonumber(targetOverride.z) or pz
+    end
     local x, y = npc:getX(), npc:getY()
     local tileKey = followTileKey(npc)
     local lease = st.followPathLease
@@ -1221,6 +1226,103 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
     return false, status or "issue_failed"
 end
 
+-- Character separation for the IsoPlayer-based companion shells.
+-- Keep collision enabled: when two player bodies are already in contact, temporarily
+-- steer the Follow-owned path to a nearby clear point instead of disabling collision,
+-- forcing zombie bump animations, or teleporting either actor.
+local function findFollowSeparationTarget(npc, player, leaderDistance, followDistance)
+    if not npc or not player or leaderDistance > (followDistance + 1.25) then return nil end
+
+    local nx, ny, nz = nil, nil, nil
+    pcall(function() nx, ny, nz = npc:getX(), npc:getY(), npc:getZ() end)
+    if nx == nil or ny == nil or nz == nil then return nil end
+
+    local cell = nil
+    pcall(function()
+        if npc.getCell then cell = npc:getCell() end
+        if not cell and getCell then cell = getCell() end
+    end)
+    if not cell or not cell.getGridSquare then return nil end
+
+    local nearest, nearestD2 = nil, 1.25 * 1.25
+    local centerX, centerY = math.floor(nx), math.floor(ny)
+    -- The local 3x3 moving-object scan is bounded and runs only near the leader.
+    for ox = -1, 1 do
+        for oy = -1, 1 do
+            local sq = nil
+            pcall(function() sq = cell:getGridSquare(centerX + ox, centerY + oy, math.floor(nz)) end)
+            if sq and sq.getMovingObjects then
+                local objects = nil
+                pcall(function() objects = sq:getMovingObjects() end)
+                local count = P.listSizeSafe(objects)
+                for i = 0, count - 1 do
+                    local other = P.listGetSafe(objects, i)
+                    if other and other ~= npc and other ~= player then
+                        local isPlayerShell = false
+                        pcall(function()
+                            isPlayerShell = instanceof and instanceof(other, "IsoPlayer") == true
+                        end)
+                        if isPlayerShell then
+                            local oxp, oyp, ozp = nil, nil, nil
+                            pcall(function() oxp, oyp, ozp = other:getX(), other:getY(), other:getZ() end)
+                            if oxp ~= nil and oyp ~= nil and ozp ~= nil and math.abs(ozp - nz) <= 0.1 then
+                                local dx, dy = nx - oxp, ny - oyp
+                                local d2 = dx * dx + dy * dy
+                                if d2 < nearestD2 then
+                                    nearest, nearestD2 = other, d2
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    if not nearest then return nil end
+
+    local ax, ay = nil, nil
+    pcall(function() ax, ay = nearest:getX(), nearest:getY() end)
+    if ax == nil or ay == nil then return nil end
+    local dx, dy = nx - ax, ny - ay
+    local length = math.sqrt(dx * dx + dy * dy)
+    if length < 0.05 then
+        -- Exact overlap: use the leader's lateral axis, with a stable fallback.
+        local fx, fy = 0, 1
+        pcall(function()
+            local forward = player:getForwardDirection()
+            if forward then fx, fy = forward:getX(), forward:getY() end
+        end)
+        dx, dy = -fy, fx
+        length = math.sqrt(dx * dx + dy * dy)
+        if length < 0.05 then dx, dy, length = 1, 0, 1 end
+    end
+    dx, dy = dx / length, dy / length
+
+    -- Prefer the point directly away from the other body. If its square is
+    -- unavailable/solid, try two small lateral alternatives; pathfinding still
+    -- owns the actual route and collision remains enabled throughout.
+    local candidates = {
+        { dx, dy },
+        { dx * 0.7071 - dy * 0.7071, dy * 0.7071 + dx * 0.7071 },
+        { dx * 0.7071 + dy * 0.7071, dy * 0.7071 - dx * 0.7071 }
+    }
+    for i = 1, #candidates do
+        local tx = ax + candidates[i][1] * 1.55
+        local ty = ay + candidates[i][2] * 1.55
+        local targetSq = nil
+        pcall(function() targetSq = cell:getGridSquare(math.floor(tx), math.floor(ty), math.floor(nz)) end)
+        local usable = false
+        if targetSq then
+            pcall(function()
+                usable = targetSq:isSolid() ~= true and targetSq:isSolidTrans() ~= true
+            end)
+        end
+        if usable then return { x = tx, y = ty, z = nz, reason = "body-overlap" } end
+    end
+    return nil
+end
+
 function P.followPlayer(npc, brain, player)
     -- Follow distance must include floor separation. XY-only distance makes a
     -- companion directly above/below the leader look already close and stops pathing.
@@ -1290,6 +1392,12 @@ function P.followPlayer(npc, brain, player)
     local followPathOnlyDistance = tonumber(TDDUPCompanionCore.DEFAULTS.followPathOnlyDistance or 6.00) or 6.00
     local teleportDistance = tonumber(TDDUPCompanionCore.DEFAULTS.teleportDistance or 35.0) or 35.0
     local followRefreshTicks = tonumber(TDDUPCompanionCore.DEFAULTS.pathRefreshTicks or 16) or 16
+    local separationTarget = findFollowSeparationTarget(npc, player, d, followDistance)
+    if separationTarget then
+        -- Treat the temporary separation route as active even inside the normal
+        -- follow-distance band; it is released automatically once bodies separate.
+        d = math.max(d, followDistance + 0.01)
+    end
     local followPathOnlyRefreshTicks = followRefreshTicks
     local movingTightBuffer = 0.35
     local sprintTightBuffer = 0.25
@@ -1333,10 +1441,10 @@ function P.followPlayer(npc, brain, player)
     -- Keep the player-shell locomotion graph in sync with the route. Stay With
     -- Me's FollowWalk/FollowRun BumpType assets are zombie animation nodes and
     -- must not be forced onto TDDUP's IsoPlayer companion shell.
-    local running = (not playerSneaking) and (d > followRunDistance
+    local running = not separationTarget and (not playerSneaking) and (d > followRunDistance
         or (playerRunning and d > (followDistance + movingTightBuffer))
         or (playerSprinting and d > (followDistance + sprintTightBuffer)))
-    local pathOnly = d > followPathOnlyDistance
+    local pathOnly = not separationTarget and d > followPathOnlyDistance
 
     local targetSq = player:getSquare()
     if not targetSq then
@@ -1357,7 +1465,8 @@ function P.followPlayer(npc, brain, player)
 
     -- Follow owns one PathFindBehavior2 instance and advances it once per core
     -- tick, matching Stay With Me's BridgeMove.goToward update/result lifecycle.
-    local ok, leaseStatus = issueFollowPathLease(npc, player, running, brain, refresh)
+    local pathTarget = separationTarget or nil
+    local ok, leaseStatus = issueFollowPathLease(npc, player, running, brain, refresh, pathTarget)
     if not ok then
         -- A rejected/failed path must not leave the companion in a running pose
         -- during the retry cooldown.
