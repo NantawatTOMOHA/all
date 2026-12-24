@@ -1063,6 +1063,13 @@ existing.data.notAloneBody = true
 existing.humanized = true
 world[#world + 1] = existing
 assert(addon.spawnSecond() == false, "a third companion must be rejected when two live bodies already exist")
+existing.id = 1
+local duplicateRegistration, duplicateRegistrationReason = addon.registerSecond()
+assert(duplicateRegistration == false,
+    "registerSecond must reject a candidate whose persistent ID collides with the primary")
+assert(Bridge.store.dualCompanionBodyId == nil,
+    "failed duplicate registration must not persist an ambiguous secondary ID")
+existing.id = 77
 local registered, registerMessage = addon.registerSecond()
 assert(registered == true, "registerSecond failed: " .. tostring(registerMessage))
 assert(Bridge.store.dualCompanionBodyId == 77, "register must persist exact existing identity")
