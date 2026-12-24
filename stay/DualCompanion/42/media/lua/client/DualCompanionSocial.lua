@@ -133,8 +133,8 @@ local function ids()
     local bridge = rawget(_G, "Bridge")
     local store = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
     local playerId = store and cleanId(store.dualCompanionPlayerSocialId) or "player:0"
-    local one = store and cleanId(store.dualCompanionSlot1SocialId) or nil
-    local two = store and cleanId(store.dualCompanionSlot2SocialId) or cleanId(store and store.dualCompanionBodyId)
+    local one = store and (cleanId(store.dualCompanionSlot1SocialId) or cleanId(store.bodyId)) or nil
+    local two = store and (cleanId(store.dualCompanionSlot2SocialId) or cleanId(store.dualCompanionBodyId)) or nil
     return playerId, one, two
 end
 
@@ -152,6 +152,20 @@ function S.configureIdentities(playerId, companion1Id, companion2Id)
     bridge.store.dualCompanionSlot2SocialId = companion2Id
     saved.identities = { player = playerId, companion1 = companion1Id, companion2 = companion2Id }
     return true
+end
+
+
+function S.syncIdentities()
+    local bridge = rawget(_G, "Bridge")
+    local store = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
+    if not store then return false, "Stay With Me persistent store unavailable" end
+    local playerId = cleanId(store.dualCompanionPlayerSocialId) or "player:0"
+    local companion1Id = cleanId(store.dualCompanionSlot1SocialId) or cleanId(store.bodyId)
+    local companion2Id = cleanId(store.dualCompanionSlot2SocialId) or cleanId(store.dualCompanionBodyId)
+    if not companion1Id or not companion2Id then
+        return false, "both persistent companion identities are not available yet"
+    end
+    return S.configureIdentities(playerId, companion1Id, companion2Id)
 end
 
 function S.getRelationship(fromId, toId)
@@ -305,4 +319,21 @@ function S.getCourtshipGuide()
     }
 end
 
-print("[DualCompanion] Social core loaded (v" .. tostring(S.VERSION) .. ")")
+
+-- Identity synchronization waits for Stay With Me's save store and both exact body IDs.
+-- It never spawns bodies and never rewrites the upstream primary identity.
+if Events ~= nil then
+    if Events.OnGameStart ~= nil then
+        Events.OnGameStart.Add(function() pcall(S.syncIdentities) end)
+    end
+    if Events.OnTick ~= nil then
+        Events.OnTick.Add(function()
+            local tick = now()
+            if tick - (tonumber(S._lastIdentitySyncAt) or -1e12) < 2000 then return end
+            S._lastIdentitySyncAt = tick
+            pcall(S.syncIdentities)
+        end)
+    end
+end
+
+print("[DualCompanion] Social core loaded (v" .. tostring(S.VERSION) .. ")")")
