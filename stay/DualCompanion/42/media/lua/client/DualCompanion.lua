@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.9"
+D.VERSION = "0.4.10"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -846,14 +846,17 @@ function D.status()
     local bridge = rawget(_G, "Bridge")
     local registry = rawget(_G, "BridgeCompanion")
     local total, secondary = 0, nil
-    if type(bridge) == "table" and type(registry) == "table" and type(registry.bodies) == "function" then
-        local ok, bodies = pcall(registry.bodies)
-        if ok and type(bodies) == "table" then
-            total = liveCompanionCount(bridge, registry)
-            for _, body in ipairs(bodies) do
-                if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isSavedSecondary(body, bridge) then
-                    secondary = body
-                    break
+    if type(bridge) == "table" then
+        local registryForCount = type(registry) == "table" and registry or {}
+        total = liveCompanionCount(bridge, registryForCount)
+        if type(registry) == "table" and type(registry.bodies) == "function" then
+            local ok, bodies = pcall(registry.bodies)
+            if ok and type(bodies) == "table" then
+                for _, body in ipairs(bodies) do
+                    if body ~= nil and body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then
+                        secondary = body
+                        break
+                    end
                 end
             end
         end
@@ -866,7 +869,9 @@ function D.status()
             end
         end
     end
-    local mode = secondary ~= nil and state(secondary).mode or "unregistered"
+    local savedMode = type(bridge) == "table" and type(bridge.store) == "table"
+        and bridge.store.dualCompanionMode or nil
+    local mode = secondary ~= nil and state(secondary).mode or savedMode or "unregistered"
     local secondaryStatus = secondary ~= nil and "registered" or "not registered"
     if secondary == nil and bridge ~= nil and type(bridge.store) == "table"
             and bridge.store.dualCompanionBodyId ~= nil then secondaryStatus = "saved-not-loaded" end
