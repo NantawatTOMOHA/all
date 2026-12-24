@@ -906,6 +906,13 @@ assert(recoveredStatus == "loaded" and recoveredRecord.body == reloaded,
     "removing the duplicate must restore exact-ID resolution")
 assert(recoveredRecord.generation > reloadedRecord.generation,
     "recovery after ambiguity must invalidate stale controller callbacks")
+local originalResolveForStatus = addon.Registry.resolve
+addon.Registry.resolve = function() return nil, "unreadable" end
+local unreadableStatusText = addon.status()
+assert(string.find(unreadableStatusText, "secondary=unverified", 1, true) ~= nil
+    and string.find(unreadableStatusText, "world=one-match", 1, true) ~= nil,
+    "status must distinguish an unreadable registry from an unloaded secondary")
+addon.Registry.resolve = originalResolveForStatus
 
 -- Live secondary movement must detect and open a door without calling the
 -- primary BridgeMove/BridgeRoute singleton.
