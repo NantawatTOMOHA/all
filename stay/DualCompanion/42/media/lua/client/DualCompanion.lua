@@ -943,7 +943,8 @@ local function traversalDoorOpen(body, door)
                 pcall(function() square:InvalidateSpecialObjectPaths() end)
                 pcall(function() square:RecalcProperties() end)
             end
-            pcall(function() door:syncIsoObject(false, 1, nil, nil) end)
+            local syncOK = pcall(function() door:syncIsoObject(false, 1, nil, nil) end)
+            if not syncOK then return false, "door state synchronization failed" end
             if LuaEventManager ~= nil and type(LuaEventManager.triggerEvent) == "function" then
                 pcall(function() LuaEventManager.triggerEvent("OnContainerUpdate") end)
             end
