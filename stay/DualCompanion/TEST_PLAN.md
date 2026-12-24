@@ -39,4 +39,11 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.4.16 implementation is a movement-focused second follower. Independent combat, target selection, jobs/tasks, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+The current v0.4.17 implementation is a movement-focused second follower. Independent combat, target selection, jobs/tasks, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+
+
+## v0.4.17 performance regression
+
+- With an ordinary unregistered zombie, call `Bridge.onZombieUpdate(zombie)` and verify the original Stay With Me handler still runs exactly once.
+- Instrument or log `getPersistentOutfitID()` on that ordinary zombie; the Dual Companion wrapper must not call it during the update.
+- Repeat with a large loaded zombie population and compare update cost before/after. Do not treat the mocked regression as a real-world performance benchmark.
