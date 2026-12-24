@@ -926,30 +926,13 @@ function D.removeSecond()
         return false, "unhumanize failed; removal cancelled; humanize rollback "
             .. (restoreOK and "succeeded" or "also failed") .. ": " .. tostring(unhumanizeErr)
     end
-    local squareRemoveOK = pcall(function() target:removeFromSquare() end)
-    local worldRemoveOK = pcall(function() target:removeFromWorld() end)
-    local present, verified = false, false
-    local verifyOK, absent = pcall(function()
-        local cell = getCell()
-        local list = cell ~= nil and cell:getZombieList() or nil
-        if list == nil then error("world zombie list unavailable") end
-        local size = list:size()
-        if type(size) ~= "number" or size < 0 then error("invalid world zombie list size") end
-        for i = 0, size - 1 do
-            local candidate = list:get(i)
-            if candidate == nil then error("unreadable world zombie list entry") end
-            if candidate == target then return false end
-            local idOK, candidateId = pcall(function() return candidate:getPersistentOutfitID() end)
-            if not idOK then error("could not read world zombie persistent identity") end
-            if candidateId == targetId then return false end
-        end
-        return true
-    end)
-    if verifyOK then
-        verified = true
-        absent = absent == true
-        present = not absent
-    end
+    pcall(function() target:removeFromSquare() end)
+    pcall(function() target:removeFromWorld() end)
+    -- Use the same strict identity inspector as spawn rollback. Any unreadable
+    -- entry or duplicate persistent ID means removal is not proven.
+    local verifyOK, remainingCount = inspectWorldIdentity(targetId, nil)
+    local verified = verifyOK == true
+    local present = not verified or remainingCount ~= 0
     if not verified or present then
         -- A failed world-list read can mean a chunk transition; absence is not proven.
         local restoreOK = humanizeSecondary(bridge, target)
