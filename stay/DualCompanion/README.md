@@ -135,3 +135,15 @@ The movement queue is transient runtime state and is not persisted across save/r
 The resource coordinator is not yet called by the Stay With Me job/loot/door/chore implementations. It is a tested-by-design arbitration API foundation, not proof that live NPC tasks currently reserve targets.
 
 The upstream source audit is based on the actual Stay With Me source in `Bridge/common/media/lua`; it documents why the original combat/task/inventory/appearance/traversal modules cannot safely be duplicated by copying a diagnostic context or temporarily swapping global singleton references.
+
+
+## v0.5.2 — fail-closed actor identity registry foundation
+
+- Added `DualCompanion.Registry.resolve(1|2)` with explicit `unconfigured`, `saved-unloaded`, `loaded`, `dead-confirmed`, `ambiguous`, and `unreadable` states.
+- Resolves each slot only by its saved persistent outfit ID. It counts all matching IDs across the companion registry and rejects duplicate IDs or an ID that resolves to the other slot.
+- A failed persistent-ID/JNI read makes uniqueness unprovable and blocks control; it never selects the first candidate.
+- Chunk unload, unreadable identity, confirmed death, duplicate identity, and wrapper recovery invalidate the prior actor generation. A recreated wrapper gets a fresh generation so stale callbacks can be rejected.
+- `DualCompanion.Registry.getContext(2, persistentId, generation)` returns the mutable context only for the addon-owned secondary slot and only when the exact ID/generation is still current. Slot 1 remains owned by upstream Stay With Me.
+- `DualCompanion.Registry.isCurrent(...)` validates slot, persistent ID, generation and exact body wrapper. `snapshot(slot)` returns diagnostic metadata without exposing the mutable context.
+- Regression coverage now includes duplicate/cross-slot identity collisions, unreadable JNI identity, chunk unload/reload generation changes, stale context rejection, and primary-context ownership.
+- This is a lifecycle/controller boundary. It does not yet provide independent combat, jobs, inventory, appearance, or traversal behavior.
