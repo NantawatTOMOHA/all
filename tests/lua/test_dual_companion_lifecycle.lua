@@ -140,7 +140,7 @@ end
 
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanion.lua")
 local addon = DualCompanion
-assert(type(addon) == "table" and addon.VERSION == "0.4.14", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.4.15", "addon must load")
 
 for _, fn in ipairs(callbacks.tick) do fn() end
 assert(addon.lifecycleGuardInstalled == true, "lifecycle guard must install")
