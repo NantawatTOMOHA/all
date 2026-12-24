@@ -1134,6 +1134,15 @@ assert(addon.Combat.setMode(2, 77, combatRecord.generation, "defend") == true,
     "secondary must return to defend mode")
 assert(Bridge.store.dualCompanionCombatMode == "defend",
     "secondary combat mode changes must update only the secondary setting")
+local waitModeTarget = makeCombatTarget(1015, 13, 10)
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, waitModeTarget) == true,
+    "Wait mode target release test must acquire a target")
+assert(addon.setMode(2, "wait") == true, "movement Wait mode must be accepted")
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(existing)
+assert(addon.WorldCoordinator.isReserved("combat-target:0:0:0:zombie:1015") == false,
+    "entering Wait mode must release the secondary combat target lease")
+assert(addon.setMode(2, "follow") == true, "secondary must resume Follow after Wait-mode combat release")
 local combatGenerationBeforeInvalidation = combatRecord.generation
 local invalidationTarget = makeCombatTarget(1010, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invalidationTarget) == true,
