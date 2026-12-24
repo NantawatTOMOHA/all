@@ -170,6 +170,7 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 
 - Each actor context now owns independent combat/footwork/weapon state tables.
 - Added stable target identity validation, health/death/floor/range/visibility checks, companion exclusion, primary-target conflict rejection, and target leases.
+- Explicit `Combat.findTarget` scans the spatial index around actor/player, ranks threats using player/self distance plus the upstream speed score, skips foreign target leases, throttles per-actor scans, and caps the full-list fallback.
 - Target leases renew while valid, are dropped on identity changes or lease theft, and are released on passive mode, Wait/Stay, or actor invalidation.
-- Combat policy flags currently accept only `defend` and `passive`; these do not implement autonomous attacks.
+- Combat policy flags currently accept only `defend` and `passive`; these do not implement autonomous attacks and target selection is not yet wired to a combat tick.
 - This version still has no independent melee execution, firearm execution, hit confirmation, fatigue/footwork AI, reload state machine, or actor-aware server shot/reload protocol. See `COMBAT_EXTRACTION_MAP_B42.23.md`.
