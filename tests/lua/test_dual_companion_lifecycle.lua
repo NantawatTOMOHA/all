@@ -1043,7 +1043,7 @@ local combatReserved, combatOwner = addon.WorldCoordinator.isReserved(combatKeyA
 assert(combatReserved == true and combatOwner == "77",
     "combat target lease must be owned by the exact secondary persistent ID")
 local combatSnapshot = addon.getControllerState(2)
-assert(combatSnapshot.combat.targetPersistentId == "zombie:1001"
+assert(combatSnapshot.combat.targetId == "zombie:1001"
     and combatSnapshot.combat.phase == "acquired",
     "combat target state must appear in the actor-local diagnostic snapshot")
 local combatValid, combatTargetRef = addon.Combat.validateTarget(2, 77, combatRecord.generation)
