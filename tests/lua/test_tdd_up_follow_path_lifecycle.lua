@@ -39,8 +39,12 @@ contains("findFollowDestination(npc, player, coreTick)", "Normal Follow must tar
 contains("local function sampleFollowLeaderMotion(st, player, tick)", "Follow must sample real leader movement")
 contains("motion.vx = (tonumber(motion.vx) or 0) * 0.58 + ivx * 0.42",
     "Leader velocity must be smoothed to avoid noisy heading changes")
-contains("if #trail > 8 then table.remove(trail, 1) end",
-    "Player trail history must remain strictly bounded for performance")
+contains("if #trail > 40 then table.remove(trail, 1) end",
+    "Player trail history must retain a useful but strictly bounded route history")
+contains('(tx * tx + ty * ty) >= (0.50 * 0.50)',
+    "Trail points must be sampled at Stay With Me-like half-tile intervals")
+contains("if trailDistance > 20.0 then break end",
+    "Trail fallback must cap its cumulative route distance")
 contains("sampleFollowLeaderMotion(TDDUPCompanionCore.state, player, coreTick)",
     "Motion sampling must run on the existing Follow authority cadence")
 contains("local alignment = math.max(-1, math.min(1, vx * dx + vy * dy))",
