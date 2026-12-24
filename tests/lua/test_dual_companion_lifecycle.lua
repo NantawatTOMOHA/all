@@ -419,13 +419,13 @@ assert(addon.Registry.isCurrent(2, secondaryId, staleGeneration, reloaded) == fa
 assert(addon.setMode(2, "follow") == true, "recreated secondary must resume before path arbitration test")
 
 -- Duplicate IDs must block control instead of selecting whichever body is first.
-local duplicate = makeBody(secondaryId, 12, 12)
-duplicate.data.notAloneBody = true
-world[#world + 1] = duplicate
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
 assert(reloaded.pathCalls > 0, "secondary should have an active path before duplicate-identity test")
 local cancelsBeforeAmbiguousIdentity = reloaded.pathCancels
+local duplicate = makeBody(secondaryId, 12, 12)
+duplicate.data.notAloneBody = true
+world[#world + 1] = duplicate
 local ambiguousRecord, ambiguousStatus = addon.Registry.resolve(2)
 assert(ambiguousStatus == "ambiguous" and ambiguousRecord.body == nil,
     "duplicate persistent IDs must fail closed as ambiguous")
