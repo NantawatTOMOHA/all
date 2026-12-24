@@ -149,8 +149,11 @@ function W.makeTargetKey(kind, x, y, z, objectId)
     if x ~= math.floor(x) or y ~= math.floor(y) or z ~= math.floor(z) then
         return nil, "world target coordinates must be integer squares"
     end
-    local suffix = objectId ~= nil and id(objectId, 96) or "square"
-    if suffix == nil then return nil, "invalid world object identity" end
+    local suffix = "square"
+    if objectId ~= nil then
+        suffix = id(objectId, 96)
+        if suffix == nil then return nil, "invalid world object identity" end
+    end
     local key = kind .. ":" .. tostring(x) .. ":" .. tostring(y) .. ":" .. tostring(z) .. ":" .. suffix
     if #key > W.MAX_TARGET_KEY then return nil, "world target identity too long" end
     return key
