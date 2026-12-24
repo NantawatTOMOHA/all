@@ -1569,11 +1569,6 @@ local function combatTargetValid(body, target, context)
     local canSee = nil
     local seeOK = pcall(function() canSee = body:CanSee(target) end)
     if not seeOK or canSee ~= true then return false, "target not visible to actor" end
-    local move = rawget(_G, "BridgeMove")
-    if type(move) == "table" and type(move.lineClear) == "function" then
-        local clearOK, clear = pcall(move.lineClear, body, targetX, targetY, targetZ)
-        if not clearOK or clear ~= true then return false, "line of sight blocked" end
-    end
     local id = combatTargetIdentity(target, kind)
     if id == nil then return false, "stable target identity unavailable" end
     return true, nil, kind, id
