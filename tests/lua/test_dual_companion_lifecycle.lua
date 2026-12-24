@@ -914,9 +914,10 @@ autoFence.isHoppable = function() return true end
 autoFence.isTallHoppable = function() return false end
 doorSquare.getObjects = function() return javaList({ autoFence }) end
 clock = clock + 201
+local pathCallsBeforeAutoFence = reloaded.pathCalls
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
-assert(addon.getControllerState(2).path.active == true,
+assert(reloaded.pathCalls > pathCallsBeforeAutoFence,
     "secondary must resume pathing before detecting a fence")
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
