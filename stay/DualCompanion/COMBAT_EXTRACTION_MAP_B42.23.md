@@ -120,3 +120,14 @@ The structure above is a contract; it is not yet wired to live attacks. All obje
 ## 7. Current status
 
 The addon currently has only a small combat context placeholder (`mode`, `targetPersistentId`, `status`, `lastDecisionAt`). No independent melee or firearm execution is implemented. The server's single-body record and client singleton result handlers are confirmed blockers. Do not claim combat parity until the complete state machine and, where applicable, the actor-aware server protocol pass the tests above.
+
+
+## 8. Main melee update call path (verified)
+
+Within `BridgeFight.update(body)`:
+- `BridgeAim.refresh(red)` refreshes a singleton aim zone using the player owner.
+- `BridgeAim.step(body, red)` advances the singleton aim state for whichever body is currently being updated.
+- `BridgeGunfight.update(body, S)` is invoked through `pcall`; its explicit `Bridge.body` guard prevents slot 2 from entering the gun controller.
+- The melee path calls `BridgeWeapon.fight(body)`, but also checks `BridgeWeapon.busy()` without an actor argument. Weapon state therefore remains shared even where a body parameter exists.
+
+This means the extraction boundary is not just `BridgeFight.update`: aim-zone refresh, weapon busy state, gun handoff, and movement/footwork all need actor-owned interfaces before two combat updates can run concurrently.
