@@ -40,10 +40,12 @@ end
 
 local function valid(body)
     if body == nil then return false end
-    local ok, alive, square = pcall(function()
-        return body:isDead() ~= true, body:getCurrentSquare()
-    end)
-    return ok and alive == true and square ~= nil
+    -- Unknown death state is not proof of liveness. Require an explicit false
+    -- result and a loaded square before issuing movement or destructive actions.
+    local dead = deathState(body)
+    if dead ~= false then return false end
+    local squareOK, square = pcall(function() return body:getCurrentSquare() end)
+    return squareOK and square ~= nil
 end
 
 local function potentiallyLive(body)
@@ -472,33 +474,45 @@ local function updateSecondary(body)
     end
 end
 
+local function inspectWorldIdentity(targetId, targetBody)
+    if targetId == nil or targetId == 0 then return false, false, 0 end
+    local ok, count, exact = pcall(function()
+        local cell = getCell()
+        local list = cell ~= nil and cell:getZombieList() or nil
+        if list == nil then error("world zombie list unavailable") end
+        local size = list:size()
+        if type(size) ~= "number" or size < 0 then error("invalid world zombie list size") end
+        local matches, exactMatch = 0, false
+        for i = 0, size - 1 do
+            local candidate = list:get(i)
+            if candidate == nil then error("unreadable world zombie list entry") end
+            local idOK, candidateId = pcall(function() return candidate:getPersistentOutfitID() end)
+            if not idOK or candidateId == nil then error("unreadable world zombie persistent identity") end
+            if candidateId == targetId then
+                matches = matches + 1
+                if targetBody ~= nil and candidate == targetBody then exactMatch = true end
+            end
+        end
+        return matches, exactMatch
+    end)
+    if not ok then return false, false, 0 end
+    return true, count, exact
+end
+
 local function removeBodyVerified(body)
     if body == nil then return true end
-    -- Capture the durable identity before removal. Java wrappers may not compare
-    -- equal after a chunk/list transition, so object equality alone is insufficient.
+    -- Require a unique, currently loaded identity before touching the body.
+    -- This prevents a stale Java wrapper or duplicate ID from authorizing removal.
     local targetId = persistentId(body)
     if targetId == nil or targetId == 0 then return false end
+    local beforeOK, beforeCount, beforeExact = inspectWorldIdentity(targetId, body)
+    if not beforeOK or beforeCount ~= 1 or not beforeExact then return false end
+
     pcall(function() body:removeFromSquare() end)
     pcall(function() body:removeFromWorld() end)
-    local verifyOK, absent = pcall(function()
-        local cell = getCell()
-        local worldList = cell ~= nil and cell:getZombieList() or nil
-        if worldList == nil then error("world zombie list unavailable") end
-        local size = worldList:size()
-        if type(size) ~= "number" or size < 0 then error("invalid world zombie list size") end
-        for i = 0, size - 1 do
-            local candidate = worldList:get(i)
-            if candidate == nil then error("unreadable world zombie list entry") end
-            if candidate == body then return false end
-            -- Compare the persistent outfit ID as well as the transient wrapper.
-            -- A failed JNI read makes absence unprovable and therefore fails closed.
-            local idOK, candidateId = pcall(function() return candidate:getPersistentOutfitID() end)
-            if not idOK then error("could not read world zombie persistent identity") end
-            if candidateId == targetId then return false end
-        end
-        return true
-    end)
-    return verifyOK and absent == true
+
+    local afterOK, afterCount = inspectWorldIdentity(targetId, nil)
+    return afterOK and afterCount == 0
 end
 
 local function removeCreatedList(list)
@@ -853,6 +867,10 @@ function D.removeSecond()
     if savedId == nil or targetId == nil or savedId ~= targetId then
         return false, "refusing removal: secondary persistent identity does not match saved identity"
     end
+    local worldOK, worldCount, exactTarget = inspectWorldIdentity(targetId, target)
+    if not worldOK or worldCount ~= 1 or not exactTarget then
+        return false, "refusing removal: secondary is not uniquely verifiable in the loaded world"
+    end
     cancelPath(target, state(target))
     local unhumanizeOK, unhumanizeErr = unhumanizeSecondary(bridge, target)
     if not unhumanizeOK then
@@ -1057,6 +1075,11 @@ function D.installCleanupGuards()
                     end
                 end
             end)
+            -- The persisted ID is authoritative even when the weak registry and
+            -- loaded-world scan temporarily cannot produce a candidate wrapper.
+            -- Never let dropStale remove that exact identity by ID alone.
+            local savedId = type(bridge.store) == "table" and bridge.store.dualCompanionBodyId or nil
+            if savedId ~= nil and id ~= nil and id == savedId then return 0 end
             for body in pairs(candidates) do
                 if valid(body) and (registeredBodies[body] == true or isSavedSecondary(body, bridge)) then
                     local bodyId, bodyOid, bx, by, bz = nil, nil, nil, nil, nil
