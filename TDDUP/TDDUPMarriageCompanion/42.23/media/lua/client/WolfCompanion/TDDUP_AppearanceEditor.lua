@@ -235,7 +235,13 @@ local function actorOverlay(actor,itemType,texture)
         pcall(function() inv:Remove(item) end)
         return nil,"wear failed for "..tostring(itemType)..": "..tostring(wornErr)
     end
-    return {location=tostring(loc),itemType=tostring(safe(function() return item:getFullType() end,itemType))}
+    local fullType=tostring(safe(function() return item:getFullType() end,itemType))
+    local attached=safe(function() return actor:getWornItem(loc) end,nil)
+    if not attached or tostring(safe(function() return attached:getFullType() end,""))~=fullType then
+        pcall(function() inv:Remove(item) end)
+        return nil,"NPC did not retain worn overlay: "..tostring(itemType)
+    end
+    return {location=tostring(loc),itemType=fullType}
 end
 local function applyAppearance(actor,d)
     local v=visualOf(actor); if not v then return false,"NPC human visual unavailable" end
@@ -558,7 +564,13 @@ function Window:refreshLooks()
     self.looks.selected=(#self.looks.options>0) and 1 or 0
 end
 function Window:onApply()
-    local ok,err=applyAppearance(self.actor,copyData(self:readDraft()))
+    local callOk,ok,err=pcall(applyAppearance,self.actor,copyData(self:readDraft()))
+    if not callOk then
+        local message="Apply failed safely: "..tostring(ok)
+        print("[TDDUP Appearance] "..message)
+        self:setStatus(message)
+        return
+    end
     if ok then
         self.draft=snapshot(self.actor); self.draft.makeupByCategory={}
         local cats=makeupCatalog()
