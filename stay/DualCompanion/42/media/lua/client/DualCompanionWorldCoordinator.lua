@@ -136,10 +136,12 @@ end
 function W.release(targetKey, ownerId, taskId, token)
     if not ensureState() then return false, "coordinator lease table is corrupt" end
     targetKey, ownerId, taskId = id(targetKey, W.MAX_TARGET_KEY), id(ownerId, W.MAX_OWNER_ID), id(taskId, W.MAX_TASK_ID)
-    if not targetKey or not ownerId or not taskId then return false, "invalid lease identity" end
+    if not targetKey or not ownerId or not taskId
+            or not finite(token) or token < 1 or token ~= math.floor(token) then
+        return false, "valid lease identity and token are required"
+    end
     local lease = W._leases[targetKey]
-    if not lease or lease.ownerId ~= ownerId or lease.taskId ~= taskId
-            or (token ~= nil and lease.token ~= token) then
+    if not lease or lease.ownerId ~= ownerId or lease.taskId ~= taskId or lease.token ~= token then
         return false, "lease ownership mismatch"
     end
     return removeLease(targetKey, lease)
