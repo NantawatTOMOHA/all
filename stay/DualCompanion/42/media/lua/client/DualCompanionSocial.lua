@@ -352,9 +352,10 @@ function S.enqueueDialogue(speakerId, targetId, sceneKey, line)
     if tick == nil then return false, "social clock unavailable" end
     local key = pairKey(speakerId, targetId) .. ":" .. sceneKey
     local previous = saved.dialogue[key]
-    local previousAt = type(previous) == "table" and finiteNumber(previous.at) or nil
-    if previousAt ~= nil and tick - previousAt < S.DIALOGUE_COOLDOWN_MS then
-        return false, "dialogue cooldown"
+    if previous ~= nil then
+        local previousAt = type(previous) == "table" and finiteNumber(previous.at) or nil
+        if previousAt == nil then return false, "dialogue cooldown state is invalid" end
+        if tick - previousAt < S.DIALOGUE_COOLDOWN_MS then return false, "dialogue cooldown" end
     end
     local queue = dialogueQueue()
     if #queue >= S.MAX_DIALOGUE_QUEUE then return false, "dialogue queue full" end
