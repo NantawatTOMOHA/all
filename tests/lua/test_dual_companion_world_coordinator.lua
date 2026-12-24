@@ -81,3 +81,8 @@ assert(W.isReserved("blocked:1:1:0") == true,
     "corrupt root lease table must fail closed as unverified/reserved")
 W._leases = savedLeases
 print("PASS: coordinator recovers corrupt indexes/counters and fails closed on corrupt root state")
+
+W._leases.numeric_owner = { ownerId = 123, taskId = "task:numeric",
+    acquiredAt = tick, expiresAt = tick + 60000, token = 100 }
+assert(W.prune() == 1, "lease records must store normalized string identities only")
+print("PASS: malformed numeric owner records are pruned instead of becoming unreleaseable")
