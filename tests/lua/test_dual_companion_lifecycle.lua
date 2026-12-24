@@ -38,7 +38,7 @@ local function makeBody(id, x, y)
     body.getX = function() return body.x end
     body.getY = function() return body.y end
     body.getZ = function() return body.z end
-    body.getActionStateName = function() return "idle" end
+    body.getActionStateName = function() return body.action or "idle" end
     body.getVehicle = function() return nil end
     body.isAsleep = function() return false end
     body.getPathFindBehavior2 = function() return path end
@@ -208,6 +208,13 @@ for _, fn in ipairs(callbacks.create) do fn(reloaded) end
 assert(reloaded.data.DualCompanionSecondary == true, "OnZombieCreate must restore the exact secondary marker")
 assert(reloaded.data.DualCompanionMode == "wait", "OnZombieCreate must restore the saved mode")
 assert(addon.setMode(2, "follow") == true, "recreated secondary must be controllable by its saved identity")
+
+reloaded.action = "climb"
+removed, removeMessage = addon.removeSecond()
+assert(removed == false, "removal must yield during a climb/action state")
+assert(Bridge.store.dualCompanionBodyId == secondaryId, "busy-state removal must retain saved identity")
+assert(reloaded.removed == false, "busy-state removal must not remove the active body")
+reloaded.action = "idle"
 
 removed, removeMessage = addon.removeSecond()
 assert(removed == true, "verified removal after chunk reload failed: " .. tostring(removeMessage))
