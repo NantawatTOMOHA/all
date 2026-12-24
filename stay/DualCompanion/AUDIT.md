@@ -37,6 +37,7 @@ Reviewed against `main` at the time this prototype was extended:
 - `valid()` now requires a readable explicit alive state (`isDead() == false`) and a loaded square; unknown JNI death-state reads no longer authorize movement or destructive operations.
 - Added a shared strict world-identity inspector. Spawn rollback and Remove require exactly one matching persistent outfit ID and the exact expected object before mutation; after removal, zero matching IDs must remain. Unreadable list entries or duplicate IDs fail closed.
 - `dropStale()` now protects the saved secondary ID directly, even when weak registration and candidate enumeration temporarily miss the body.
+- Vehicle/sleep checks now fail closed on JNI/API errors. The follower yields if vehicle or sleep state is unreadable; Spawn refuses an unreadable owner vehicle state; Remove refuses an unreadable secondary vehicle state.
 - Failed spawn rollback no longer silently discards an NPC when world absence cannot be proven. It retains the persistent ID and attempts to register the orphan in Wait mode so the user can recover/remove it later.
 - The follower yields control to all non-neutral/non-path locomotion action states without cancelling the active action/path state, and pauses same-floor path requests when the owner and secondary are on different floors.
 - Adds a best-effort radial-wheel adapter for Spawn/Register/Follow/Wait/Stay/Remove/Status; it wraps the existing `BridgeRadial.topEntries` and `ringEntries` functions without editing the original Stay With Me files.
