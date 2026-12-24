@@ -882,11 +882,17 @@ cell.getGridSquare = function(_, x, y, z)
 end
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
-assert(addon.getControllerState(2).path.active == true,
+local firstMoveSnapshot, firstMoveReason = addon.getControllerState(2)
+assert(firstMoveSnapshot ~= nil,
+    "controller state unavailable after path update: " .. tostring(firstMoveReason))
+assert(firstMoveSnapshot.path.active == true,
     "secondary must first establish its own active movement request")
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
-assert(addon.getControllerState(2).traversal.phase == "interacting",
+local doorTraversalSnapshot, doorTraversalReason = addon.getControllerState(2)
+assert(doorTraversalSnapshot ~= nil,
+    "controller state unavailable after door detection: " .. tostring(doorTraversalReason))
+assert(doorTraversalSnapshot.traversal.phase == "interacting",
     "secondary update must enter its own traversal state on a closed forward door")
 clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
 Bridge.tick = Bridge.tick + 1
