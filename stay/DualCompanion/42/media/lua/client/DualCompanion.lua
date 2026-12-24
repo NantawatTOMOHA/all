@@ -761,7 +761,7 @@ function D.status()
         if ok and type(bodies) == "table" then
             total = liveCompanionCount(bridge, registry)
             for _, body in ipairs(bodies) do
-                if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isMarked(body) then
+                if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isSavedSecondary(body, bridge) then
                     secondary = body
                     break
                 end
@@ -770,7 +770,7 @@ function D.status()
     end
     if secondary == nil then
         for body in pairs(registeredBodies) do
-            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isMarked(body) then
+            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isSavedSecondary(body, bridge) then
                 secondary = body
                 break
             end
