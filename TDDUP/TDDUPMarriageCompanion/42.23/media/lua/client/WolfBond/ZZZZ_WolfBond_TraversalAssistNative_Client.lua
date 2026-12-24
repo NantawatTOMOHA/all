@@ -2503,11 +2503,20 @@ local function navVehicleContext(a)
     end
     pcall(function()
         local list=getCell():getVehicles()
+        local inspected = 0
+        local maxVehicles = 96
         if list.iterator then
             local it=list:iterator()
-            while it:hasNext() do add(it:next()) end
+            while it:hasNext() and inspected < maxVehicles do
+                inspected = inspected + 1
+                add(it:next())
+            end
         elseif list.size and list.get then
-            for i=0,list:size()-1 do add(list:get(i)) end
+            local count = math.min(list:size(), maxVehicles)
+            for i=0,count-1 do
+                inspected = inspected + 1
+                add(list:get(i))
+            end
         end
     end)
 end
@@ -2740,12 +2749,17 @@ function TA.updateLocalFollow(npc,brain,player)
     pcall(function()
         if npc.playerMoveDir then npc.playerMoveDir.x=0; npc.playerMoveDir.y=0 end
     end)
-    if now<(nav.retry[npc] or -9999) then return true end
+    if now<(nav.retry[npc] or -9999) then
+        -- This door-only helper has no active route to own during backoff.
+        -- Yield to the normal Follow controller instead of freezing the spouse
+        -- in place for the entire retry window.
+        return false
+    end
     local step,door=navPlan(a,b)
     if not step then
         nav.retry[npc]=now+60
         if brain then brain.lastAction=vehicleLane and "hf94-vehicle-route-wait" or "hf94-local-follow-no-door-route" end
-        return true
+        return false
     end
     if door and not isDoorOpen(door) then
         attemptDoorOpen(npc,door,"hf94-route-door")
