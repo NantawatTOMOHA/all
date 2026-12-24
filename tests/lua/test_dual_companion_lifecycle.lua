@@ -1124,10 +1124,13 @@ assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, passiveTarget)
     "passive mode test must acquire a target first")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "passive") == true,
     "passive combat mode must be accepted")
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, makeCombatTarget(1014, 13, 10)) == false,
+    "passive combat mode must not acquire a new target")
 assert(addon.WorldCoordinator.isReserved("combat-target:0:0:0:zombie:1009") == false,
     "switching to passive mode must release target ownership")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "defend") == true,
     "secondary must return to defend mode")
+local combatGenerationBeforeInvalidation = combatRecord.generation
 local invalidationTarget = makeCombatTarget(1010, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invalidationTarget) == true,
     "identity invalidation test must acquire a target")
@@ -1137,7 +1140,7 @@ assert(addon.Registry.invalidate(2, 77, combatRecord.generation) == true,
 assert(addon.WorldCoordinator.isReserved(invalidationTargetKey) == false,
     "actor invalidation must release its combat target lease")
 combatRecord, combatStatus = addon.Registry.resolve(2)
-assert(combatStatus == "loaded" and combatRecord.generation > 1,
+assert(combatStatus == "loaded" and combatRecord.generation > combatGenerationBeforeInvalidation,
     "combat context must recover with a fresh actor generation")
 BridgeMove, BridgeFight, BridgeGunfight = oldMove, oldFight, oldGunfight
 
