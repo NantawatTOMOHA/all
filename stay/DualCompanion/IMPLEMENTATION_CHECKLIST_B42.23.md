@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `3d82575ed4add1b013c3ad1eb1443aafff834f0c`.
+Last reconciled against PR #46 head `5bbadbcb0b9f54f197ac45d9b588336a4586d562`.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -145,9 +145,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, clock failures, and malformed records.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a new lifecycle regression test (latest run pending).
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in the preceding CI run.
-- [x] Latest completed PR CI run before the newest task/registration hardening: changed-Lua syntax and all Dual Companion lifecycle/social/coordinator tests passed; B42.23.0 runtime fixture and API checks passed.
-- [~] Newer runs are queued/in progress for the task-floor/cancellation and registration identity-collision tests; do not mark them passed until the latest head finishes.
-- [~] Latest overall CI run was still in progress at last check; full workflow conclusion not yet confirmed.
+- [x] Commit `d26d8927` passed all three CI jobs: Lua 5.1 changed-file syntax, Dual Companion lifecycle/social/world-coordinator tests plus exact B42.23.0 runtime/API fixture, and Java 25 compile.
+- [x] Commit `d752faa3` passed the Dual Companion B42.23 runtime/lifecycle job, including corrupt lease index/root and token-counter recovery tests.
+- [~] Follow-up tests for normalized numeric lease-record pruning and controller clock fallback are on the newest head and awaiting CI; the full workflow on that head is not yet confirmed.
 - [ ] Full in-game runtime test on a copied B42.23 save.
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
 - [ ] Performance profiling with two companions under ordinary and high-zombie populations.
