@@ -1739,7 +1739,6 @@ function P.followPlayer(npc, brain, player)
     local followStartDistance = 3.00
     local followRunDistance = tonumber(TDDUPCompanionCore.DEFAULTS.followRunDistance or 3.40) or 3.40
     local followPathOnlyDistance = tonumber(TDDUPCompanionCore.DEFAULTS.followPathOnlyDistance or 6.00) or 6.00
-    local teleportDistance = tonumber(TDDUPCompanionCore.DEFAULTS.teleportDistance or 35.0) or 35.0
     local followRefreshTicks = tonumber(TDDUPCompanionCore.DEFAULTS.pathRefreshTicks or 16) or 16
     local separationTarget = findFollowSeparationTarget(npc, player, d, followDistance)
 
@@ -1781,23 +1780,7 @@ function P.followPlayer(npc, brain, player)
     local followPathOnlyRefreshTicks = followRefreshTicks
     local movingTightBuffer = 0.35
     local sprintTightBuffer = 0.25
-    if d > teleportDistance then
-        local st = TDDUPCompanionCore.state
-        local tick = tonumber(st.tick or 0) or 0
-        local retryAt = tonumber(st.followEmergencyTeleportRetryAt or -9999) or -9999
-        if tick >= retryAt then
-            local moved, reason = emergencyTeleportNearPlayer(npc, player)
-            -- Never hammer relocation/render repair every frame. If no safe
-            -- separated square exists, keep the normal pathfinder alive instead.
-            st.followEmergencyTeleportRetryAt = tick + (moved and 300 or 120)
-            if not moved and P.log then
-                P.log("Follow emergency relocation deferred: " .. tostring(reason))
-            end
-            if moved then return end
-        end
-    end
-
-    local hasFollowPath = TDDUPCompanionCore.state.followPathLease ~= nil
+    -- Long-distance recovery remains path-based; never relocate/teleport the spouse.\n\n    local hasFollowPath = TDDUPCompanionCore.state.followPathLease ~= nil
     if not separationTarget and (d <= followStopDistance
             or (d <= followStartDistance and not hasFollowPath)) then
         -- Hysteresis prevents the controller from alternating between start and
