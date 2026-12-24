@@ -1027,6 +1027,18 @@ assert(reloaded.pathCalls > pathsBeforePause, "Follow must resume the queued mov
 assert(addon.cancelTasks(2) == true, "secondary task cancellation must succeed")
 assert(addon.getControllerState(2).task.queueCount == 0, "cancel must empty only the secondary task queue")
 assert(addon.getControllerState(1).task.queueCount == 0, "cancel must leave primary task state untouched")
+local revisionBeforeCancel = addon.getControllerState(2).task.revision
+assert(addon.cancelTasks(2) == true, "repeated cancellation must remain idempotent")
+assert(addon.getControllerState(2).task.revision > revisionBeforeCancel,
+    "every cancellation must advance task revision to invalidate stale callbacks")
+local originalGetZ = reloaded.getZ
+reloaded.getZ = function() error("simulated JNI floor read failure") end
+assert(addon.queueMoveTask(2, 21, 21, 0, "unreadable floor") == false,
+    "move task must fail closed when the actor floor cannot be read")
+reloaded.getZ = originalGetZ
+Bridge.mp = true
+assert(addon.cancelTasks(2) == false, "task cancellation must remain disabled in multiplayer")
+Bridge.mp = false
 
 reloaded.action = "climb"
 removed, removeMessage = addon.removeSecond()
