@@ -92,8 +92,12 @@ contains('npc:setMoving(false)', "Follow must clear the native moving pose when 
 contains('npc:setVariable("bMoving", false)', "Follow must clear the animation graph moving flag on route release")
 contains('P.resetFollowPathLease(npc, "traversal-owner", false)', "Follow must yield lease metadata without cancelling traversal")
 contains('P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)', "Follow must remain neutral during traversal handoff")
-contains('P.resetFollowPathLease(npc, "follow-emergency-relocation", true)',
-    "Emergency relocation must cancel the stale Follow destination before the next path tick")
+assert(not source:find("emergencyTeleportNearPlayer", 1, true),
+    "Follow must not retain an emergency teleport helper")
+assert(not source:find("setNoClip(true)", 1, true),
+    "Follow must never enable no-clip as a movement recovery")
+assert(not source:find("setCollidable(false)", 1, true),
+    "Follow must never disable collision as a movement recovery")
 contains('tostring(brain.order or "") ~= tostring(lease.order)',
     "Combat tether leases must survive non-follow orders but release when their owning order changes")
 
