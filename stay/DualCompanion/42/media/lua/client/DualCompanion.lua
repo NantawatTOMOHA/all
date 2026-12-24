@@ -855,16 +855,23 @@ local function traversalDoorOpen(body, door)
     if barricaded then return false, "door barricaded" end
     if obstructed then return false, "door obstructed" end
 
+    if type(door.getProperties) ~= "function" or type(door.hasModData) ~= "function"
+            or type(door.getModData) ~= "function" then
+        return false, "door lock metadata API unavailable"
+    end
     local forceLocked, customLocked = false, false
-    pcall(function()
+    local propertiesOK = pcall(function()
         local properties = door:getProperties()
-        forceLocked = properties ~= nil and properties:has("forceLocked") == true
+        if properties ~= nil then
+            if type(properties.has) ~= "function" then error("door properties.has unavailable") end
+            forceLocked = properties:has("forceLocked") == true
+        end
     end)
-    pcall(function()
-        local modData = type(door.hasModData) == "function" and door:hasModData()
-            and type(door.getModData) == "function" and door:getModData() or nil
+    local modDataOK = pcall(function()
+        local modData = door:hasModData() and door:getModData() or nil
         customLocked = modData ~= nil and modData.CustomLock == true
     end)
+    if not propertiesOK or not modDataOK then return false, "door lock metadata unreadable" end
     if forceLocked or customLocked then
         return false, forceLocked and "door force-locked" or "door custom-locked"
     end
@@ -928,13 +935,21 @@ local function traversalDoorOpen(body, door)
             -- post-action state.
             local fallbackOK = pcall(function() door:ToggleDoorSilent() end)
             if not fallbackOK then return false, "door toggle failed" end
+            pcall(function() door:DirtySlice() end)
+            if IsoGridSquare ~= nil then pcall(function() IsoGridSquare.RecalcLightTime = -1.0 end) end
             local square = nil
             pcall(function() square = door:getSquare() end)
             if square ~= nil then
-                pcall(function() square:RecalcProperties() end)
                 pcall(function() square:InvalidateSpecialObjectPaths() end)
+                pcall(function() square:RecalcProperties() end)
             end
             pcall(function() door:syncIsoObject(false, 1, nil, nil) end)
+            if LuaEventManager ~= nil and type(LuaEventManager.triggerEvent) == "function" then
+                pcall(function() LuaEventManager.triggerEvent("OnContainerUpdate") end)
+            end
+            if FBORenderChunk ~= nil then
+                pcall(function() door:invalidateRenderChunkLevel(FBORenderChunk.DIRTY_OBJECT_MODIFY) end)
+            end
         end
     end
     local verified = false
