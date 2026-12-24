@@ -1087,6 +1087,14 @@ assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, otherFloorTarg
     "secondary must reject targets on another floor")
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, existing) == false,
     "secondary must never target another companion body")
+local anonymousTarget = makeCombatTarget(1016, 13, 10)
+anonymousTarget.getOnlineID = nil
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, anonymousTarget) == false,
+    "secondary must reject targets without a stable runtime identity")
+local unreadableHealthTarget = makeCombatTarget(1017, 13, 10)
+unreadableHealthTarget.getHealth = nil
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, unreadableHealthTarget) == false,
+    "secondary must fail closed when target health cannot be verified")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "teleport") == false,
     "combat controller must reject unknown modes")
 local blockedTarget = makeCombatTarget(1005, 13, 10)
