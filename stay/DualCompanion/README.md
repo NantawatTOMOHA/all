@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.5.3), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.5.4), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -149,13 +149,18 @@ The upstream source audit is based on the actual Stay With Me source in `Bridge/
 - This is a lifecycle/controller boundary. It does not yet provide independent combat, jobs, inventory, appearance, or traversal behavior.
 
 
-## v0.5.3 — actor-owned door/window/low-fence traversal foundation
+## v0.5.4 — actor-owned obstacle traversal foundation (partial parity)
 
 - Added a secondary-owned traversal state machine for ordinary doors, openable windows, intact-window climbing, and positively identified low fences. It is integrated into the secondary update path and does not call `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2.
 - Each interaction is bound to the exact persistent ID, actor generation, action owner/token, object key, world square, and a renewable WorldCoordinator lease.
 - The target is revalidated every update. If the actor is busy, moves away, loses its lease, the object changes, the primary is using the same obstacle, or identity becomes ambiguous, the action yields/cancels and releases its own lease.
 - Door opening uses the secondary body's key inventory via `BridgeDoors.hasKey(door, body, true)`; force-locked and custom-locked doors are rejected. Double-door obstruction is checked.
 - Garage doors are deliberately rejected until vehicle-clearance checks are implemented; no attempt is made to open them blindly.
-- Regression tests cover ordinary door opening, keyed and locked doors, force/custom locks, primary interaction conflict, garage fail-closed behavior, window opening, lease release, and live secondary update integration.
+- Regression tests cover ordinary/keyed/locked/force-locked/custom-locked doors, primary conflict, garage fail-closed behavior, window opening and climbing, low/high fence handling, actor movement verification, active-climb cancellation, Wait-mode completion, identity loss during a climb, lease theft, and live secondary door/fence detection.
 
 Still incomplete: high/tall fences, smashed-window glass cleanup, ladders/stairs across floors, garage/vehicle traversal, route planning parity, and the complete Stay With Me traversal behavior. The current controller is not yet full traversal parity and has not been validated in the user's live mod stack.
+
+
+## Combat extraction status
+
+The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton state and server protocol blockers. Combat is not yet implemented independently: `BridgeFight` owns shared melee/footwork/fatigue state, `BridgeGunfight.update` rejects non-primary bodies, shot/reload callbacks are singleton-owned, and the server currently resolves one `bodyId` per player record. Do not treat the existing `combat` context placeholder as combat parity.
