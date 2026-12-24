@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.10"
+D.VERSION = "0.4.11"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -1100,14 +1100,21 @@ function D.installRadialIntegration()
     local originalTop = radial.topEntries
     local originalRing = radial.ringEntries
     local topWrapper = function(playerNum)
-        local entries = originalTop(playerNum)
+        local topOK, entries = pcall(originalTop, playerNum)
+        if not topOK then
+            print("[DualCompanion] radial top-menu adapter error: " .. tostring(entries))
+            entries = {}
+        end
         if type(entries) ~= "table" then entries = {} end
         local bridge = rawget(_G, "Bridge")
         if type(bridge) == "table" and type(bridge.store) == "table" then
             entries[#entries + 1] = {
                 label = "Companion 2",
                 icon = radial.ICONS and (radial.ICONS.keep or radial.ICONS.follow) or nil,
-                run = function() radial.showRing("dualcompanion", playerNum) end
+                run = function()
+                    local ok, err = pcall(radial.showRing, "dualcompanion", playerNum)
+                    if not ok then print("[DualCompanion] radial submenu error: " .. tostring(err)) end
+                end
             }
         end
         return entries
@@ -1136,7 +1143,14 @@ function D.installRadialIntegration()
     end
 
     local ringWrapper = function(ring, playerNum)
-        if ring ~= "dualcompanion" then return originalRing(ring, playerNum) end
+        if ring ~= "dualcompanion" then
+            local ringOK, result = pcall(originalRing, ring, playerNum)
+            if not ringOK then
+                print("[DualCompanion] radial ring adapter error: " .. tostring(result))
+                return {}
+            end
+            return result
+        end
         local entries = {}
         local bridge = rawget(_G, "Bridge")
         local saved = type(bridge) == "table" and type(bridge.store) == "table"
