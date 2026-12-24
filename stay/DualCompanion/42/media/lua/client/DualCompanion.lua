@@ -1136,10 +1136,8 @@ local function traversalStartClimb(body, kind, object)
         if not handsOK or primary ~= nil or secondary ~= nil then
             return false, "window climb requires empty hands"
         end
-        local callOK = pcall(function()
-            body:faceThisObject(object)
-            body:climbThroughWindow(object)
-        end)
+        pcall(function() body:faceThisObject(object) end)
+        local callOK = pcall(function() body:climbThroughWindow(object) end)
         if not callOK then return false, "window climb action rejected" end
         return true
     elseif kind == "fence" then
@@ -1156,9 +1154,13 @@ local function traversalStartClimb(body, kind, object)
         if high or tall or (not low and not hoppable) then
             return false, "only low hoppable fences are supported"
         end
-        local current = body:getCurrentSquare()
-        local target = object:getSquare()
-        if current == nil or target == nil then return false, "fence square unavailable" end
+        local current, target = nil, nil
+        local squaresOK = pcall(function()
+            current, target = body:getCurrentSquare(), object:getSquare()
+        end)
+        if not squaresOK or current == nil or target == nil then
+            return false, "fence square unavailable"
+        end
         local direction = traversalDirection(current, target)
         if direction == nil then return false, "fence crossing direction unavailable" end
         local callOK = pcall(function()
