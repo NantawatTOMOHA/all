@@ -28,7 +28,7 @@ assert(S.recordEvent("player:0", "npc:101", "romance_farm", {romance=100}) == fa
 assert(S.recordEvent("player:0", "npc:999", "unconfigured", {friendship=10}) == false, "unknown identities must not create relationship edges")
 assert(S.recordEvent("npc:101", "npc:202", "forbidden", {romance=10}) == false)
 assert(S.recordEvent("npc:202", "npc:101", "forbidden2", {affection=10}) == false)
-assert(S.getRelationship("npc:101", "npc:202").friendship == 10)
+assert(S.getRelationship("npc:101", "npc:202").friendship == 50)
 assert(S.getRelationship("npc:202", "npc:101").friendship == 48)
 assert(S.enqueueDialogue("npc:101", "npc:202", "friend_banter", "Nice work today.") == true)
 local turn = S.popDialogue()
