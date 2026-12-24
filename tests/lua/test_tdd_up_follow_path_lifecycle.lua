@@ -17,6 +17,11 @@ contains('if lease.lastUpdateTick == tick then return true, "already-updated" en
 contains('pathResultIs(result, "Failed")', "Follow must handle failed native paths")
 contains('pathResultIs(result, "Succeeded")', "Follow must handle completed native paths")
 contains("noProgress >= 60", "Follow must retain its world-space stuck watchdog")
+contains('targetDrift >= 0.60', "Follow retarget threshold must match Stay With Me's 0.6 tile replan distance")
+contains('behavior:pathToLocationF(px, py, pz)', "Moving leader retargets the existing PathFindBehavior2 instead of restarting movement")
+contains('lease.targetX, lease.targetY, lease.targetZ = px, py, pz', "Successful in-place retarget must advance the stored destination")
+assert(not source:find('neutralizeFollowPath(npc, "follow-target-drift")', 1, true),
+    "Target drift must not cancel/reset the active path and create stop-start movement")
 contains("applyFollowLocomotion(npc, player, running)", "Follow must drive player-shell locomotion state")
 contains("if not ok then", "Failed path requests must release the running animation state")
 contains('applyFollowLocomotion(npc, player, false)', "Follow must return to neutral locomotion after path failure")
