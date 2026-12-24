@@ -92,3 +92,12 @@ Do not use this prototype on the only copy of an important save. If a test fails
 - The secondary lifecycle wrapper no longer probes `getPersistentOutfitID()` for every unrelated zombie update. It handles only exact bodies already registered by the addon's lifecycle path.
 - Exact identity recovery remains handled by `OnZombieCreate` and the throttled world-list/registry refresh, keeping JNI identity reads out of the per-zombie update hot path.
 - A regression test instruments an unrelated zombie's persistent-ID getter and asserts zero calls while preserving the original `Bridge.onZombieUpdate` routing.
+
+
+## v0.5.0 — isolated controller-context foundation
+
+- Added a per-body controller context with separate combat, task, inventory/equipment, appearance, traversal, formation, path, and control state tables.
+- The primary body is exposed only through a read-only inspection snapshot; the addon does not route its AI through the secondary controller.
+- Added `DualCompanion.getControllerState(1|2)`, which returns defensive copies for diagnostics and does not expose mutable controller internals.
+- Added lifecycle regression coverage proving the primary and secondary snapshots do not alias and that editing a returned primary snapshot cannot change the secondary snapshot.
+- **This is architecture groundwork, not feature parity.** Combat execution, task execution, inventory/equipment operations, appearance UI/persistence, traversal handlers, and multi-body formation control are not yet wired to independent engines. Existing Companion 2 behavior remains Follow/Wait/Stay with pathing and spacing.
