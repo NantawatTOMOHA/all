@@ -1260,7 +1260,15 @@ function P.followPlayer(npc, brain, player)
     local pathOnly = d > followPathOnlyDistance
 
     local targetSq = player:getSquare()
-    if not targetSq then return end
+    if not targetSq then
+        if TDDUPCompanionCore.state.followPathLease then
+            P.resetFollowPathLease(npc, "follow-player-square-unavailable", true)
+        else
+            releaseManualFollowLease(npc, "follow-player-square-unavailable")
+        end
+        applyFollowLocomotion(npc, player, false)
+        return
+    end
 
     local refresh = math.max(6, math.floor(followRefreshTicks))
     if pathOnly then refresh = math.max(6, math.floor(followPathOnlyRefreshTicks)) end
@@ -1271,9 +1279,16 @@ function P.followPlayer(npc, brain, player)
     -- Follow owns one PathFindBehavior2 instance and advances it once per core
     -- tick, matching Stay With Me's BridgeMove.goToward update/result lifecycle.
     local ok, leaseStatus = issueFollowPathLease(npc, player, running, brain, refresh)
-    brain.pathConfirmed = brain.pathConfirmed or ok
-    brain.lastAction = pathOnly and "path-follow-far-gap"
-        or ("path-follow-" .. tostring(leaseStatus or "pending"))
+    if not ok then
+        -- A rejected/failed path must not leave the companion in a running pose
+        -- during the retry cooldown.
+        applyFollowLocomotion(npc, player, false)
+    end
+    if brain then
+        brain.pathConfirmed = brain.pathConfirmed or ok
+        brain.lastAction = pathOnly and "path-follow-far-gap"
+            or ("path-follow-" .. tostring(leaseStatus or "pending"))
+    end
 
     if (TDDUPCompanionCore.state.tick - (TDDUPCompanionCore.state.lastFollowManualLogTick or -9999)) >= 90 then
         TDDUPCompanionCore.state.lastFollowManualLogTick = TDDUPCompanionCore.state.tick
