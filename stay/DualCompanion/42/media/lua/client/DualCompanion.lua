@@ -196,7 +196,8 @@ local function newControllerContext(body, mode, role)
         traversal = { phase = "idle", kind = nil, startedAt = 0, retryAt = 0 },
         formation = { slot = "right", offsetSide = D.SLOT_SIDE, offsetBack = D.SLOT_BACK,
             separationActive = false, lastGoalX = nil, lastGoalY = nil },
-        control = { owner = "dual-companion", generation = 1 },
+        control = { owner = "dual-companion", generation = 1, action = nil, nextActionToken = 0,
+            lastAction = nil },
         lastUpdateTick = nil,
     }
 end
@@ -450,6 +451,116 @@ function ActorRegistry.isCurrent(slot, persistentIdValue, generation, body)
     local record, status = ActorRegistry.resolve(slot)
     return status == "loaded" and record.persistentId == persistentIdValue
         and record.generation == generation and record.body == body
+end
+
+local function validActionField(value)
+    return type(value) == "string" and #value > 0 and #value <= 64
+        and value:match("^[%w_:%-%.]+$") ~= nil
+end
+
+local function actionTTL(value)
+    local ttl = tonumber(value) or 10000
+    if ttl ~= ttl or ttl < 250 or ttl > 60000 then return nil end
+    return math.floor(ttl)
+end
+
+function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneration, owner, kind, ttlMs)
+    if slot ~= 2 then return false, "only addon-owned slot 2 accepts controller actions" end
+    if not validActionField(owner) or not validActionField(kind) then
+        return false, "invalid action owner or kind"
+    end
+    local ttl = actionTTL(ttlMs)
+    if ttl == nil then return false, "action timeout must be between 250 and 60000 ms" end
+    local context, generation, persistentIdValue = ActorRegistry.getContext(
+        slot, expectedPersistentId, expectedGeneration)
+    if context == nil then return false, generation or "actor unavailable" end
+    local now = nowMs()
+    local active = context.control.action
+    if type(active) == "table" then
+        local expiresAt = tonumber(active.expiresAt)
+        if expiresAt == nil or expiresAt > now then
+            return false, "actor already owns an active action"
+        end
+        context.control.lastAction = {
+            token = active.token, owner = active.owner, kind = active.kind,
+            status = "expired", completedAt = now,
+        }
+        context.control.action = nil
+    end
+    context.control.nextActionToken = (tonumber(context.control.nextActionToken) or 0) + 1
+    local token = tostring(persistentIdValue) .. ":" .. tostring(generation) .. ":"
+        .. tostring(context.control.nextActionToken)
+    context.control.action = {
+        token = token,
+        owner = owner,
+        kind = kind,
+        generation = generation,
+        startedAt = now,
+        expiresAt = now + ttl,
+    }
+    return true, token, { owner = owner, kind = kind, expiresAt = now + ttl }
+end
+
+function ActorRegistry.validateAction(slot, expectedPersistentId, expectedGeneration, token, owner)
+    if slot ~= 2 or type(token) ~= "string" or token == "" then return false, "invalid action token" end
+    local context = ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
+    if context == nil then return false, "actor identity or generation is no longer current" end
+    local active = context.control.action
+    if type(active) ~= "table" or active.token ~= token
+        or (owner ~= nil and active.owner ~= owner) then
+        return false, "action ownership mismatch"
+    end
+    local expiresAt = tonumber(active.expiresAt)
+    if expiresAt == nil or expiresAt <= nowMs() then
+        context.control.lastAction = {
+            token = active.token, owner = active.owner, kind = active.kind,
+            status = "expired", completedAt = nowMs(),
+        }
+        context.control.action = nil
+        return false, "action expired"
+    end
+    if active.generation ~= expectedGeneration then return false, "action generation mismatch" end
+    return true, active
+end
+
+function ActorRegistry.renewAction(slot, expectedPersistentId, expectedGeneration, token, owner, ttlMs)
+    local ttl = actionTTL(ttlMs)
+    if ttl == nil then return false, "action timeout must be between 250 and 60000 ms" end
+    local validAction, active = ActorRegistry.validateAction(
+        slot, expectedPersistentId, expectedGeneration, token, owner)
+    if not validAction then return false, active end
+    active.expiresAt = nowMs() + ttl
+    return true, active.expiresAt
+end
+
+local function closeAction(slot, expectedPersistentId, expectedGeneration, token, owner, result)
+    if result ~= "completed" and result ~= "cancelled" and result ~= "failed" then
+        return false, "invalid action result"
+    end
+    local validAction, activeOrReason = ActorRegistry.validateAction(
+        slot, expectedPersistentId, expectedGeneration, token, owner)
+    if not validAction then return false, activeOrReason end
+    local context = ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
+    if context == nil or context.control.action ~= activeOrReason then
+        return false, "action changed during completion"
+    end
+    context.control.lastAction = {
+        token = activeOrReason.token,
+        owner = activeOrReason.owner,
+        kind = activeOrReason.kind,
+        status = result,
+        completedAt = nowMs(),
+    }
+    context.control.action = nil
+    return true
+end
+
+function ActorRegistry.finishAction(slot, expectedPersistentId, expectedGeneration, token, owner)
+    return closeAction(slot, expectedPersistentId, expectedGeneration, token, owner, "completed")
+end
+
+function ActorRegistry.cancelAction(slot, expectedPersistentId, expectedGeneration, token, owner)
+    return closeAction(slot, expectedPersistentId, expectedGeneration, token, owner, "cancelled")
 end
 
 function ActorRegistry.snapshot(slot)
