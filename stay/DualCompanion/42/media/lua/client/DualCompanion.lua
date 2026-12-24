@@ -725,6 +725,421 @@ local function busy(body)
     return false
 end
 
+-- Companion 2 traversal adapter. It owns only its actor context and never
+-- calls BridgeMove/BridgeRoute/BridgeLadder singleton state.
+D.Traversal = D.Traversal or {}
+local Traversal = D.Traversal
+Traversal.VERSION = 1
+Traversal.ACTION_DELAY_MS = 250
+Traversal.LEASE_MS = 6000
+Traversal.RETRY_MS = 1500
+
+local function traversalNeutral(body)
+    local action = nil
+    local ok = pcall(function() action = tostring(body:getActionStateName()):lower() end)
+    if not ok or action == nil then return false end
+    if action ~= "idle" and action ~= "pathfind" and action ~= "walktoward" then return false end
+    local vehicleOK, vehicle = pcall(function() return body:getVehicle() end)
+    if not vehicleOK or vehicle ~= nil then return false end
+    local sleepOK, asleep = pcall(function() return body:isAsleep() end)
+    return sleepOK and asleep ~= true
+end
+
+local function traversalObjectSquare(object)
+    local square = nil
+    local ok = pcall(function() square = object:getSquare() end)
+    if not ok or square == nil then return nil end
+    local x, y, z = nil, nil, nil
+    local coordsOK = pcall(function() x, y, z = square:getX(), square:getY(), square:getZ() end)
+    if not coordsOK or type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then return nil end
+    return square, x, y, z
+end
+
+local function traversalObjectId(kind, object)
+    local key = nil
+    local doors = rawget(_G, "BridgeDoors")
+    if type(doors) == "table" and type(doors.key) == "function" then
+        pcall(function() key = doors.key(object) end)
+    end
+    if key == nil or key == "?" or key == "" then
+        pcall(function()
+            local index = object:getObjectIndex()
+            if type(index) == "number" and index >= 0 then key = kind .. "-index-" .. tostring(index) end
+        end)
+    end
+    if key == nil or key == "?" or key == "" then return nil end
+    return tostring(key)
+end
+
+local function traversalPrimaryConflict(kind, object, x, y, z)
+    local move = rawget(_G, "BridgeMove")
+    if type(move) ~= "table" then return false end
+    if kind == "door" and type(move.doorAct) == "table" and move.doorAct.door == object then
+        return true
+    end
+    if kind == "window" and type(move.window) == "table" then
+        local w = move.window
+        if w.x == x and w.y == y and w.z == z then return true end
+    end
+    if type(move.pendingClimb) == "table" and move.pendingClimb.object == object then return true end
+    return false
+end
+
+local function traversalReleaseLease(tr)
+    local coordinator = D.WorldCoordinator
+    if type(coordinator) == "table" and type(coordinator.release) == "function"
+            and tr.targetKey ~= nil and tr.ownerId ~= nil and tr.taskId ~= nil then
+        pcall(coordinator.release, tr.targetKey, tr.ownerId, tr.taskId, tr.leaseToken)
+    end
+end
+
+local function traversalClear(context, result, retryMs, releaseAction)
+    local tr = context.traversal
+    if type(tr) ~= "table" then return end
+    local identity = context.identity or {}
+    local active = context.control ~= nil and context.control.action or nil
+    if releaseAction ~= false and type(active) == "table" and active.token == tr.actionToken then
+        if result == "completed" then
+            pcall(ActorRegistry.finishAction, 2, identity.persistentId, identity.generation,
+                tr.actionToken, "traversal:" .. tostring(tr.kind))
+        else
+            pcall(ActorRegistry.cancelAction, 2, identity.persistentId, identity.generation,
+                tr.actionToken, "traversal:" .. tostring(tr.kind))
+        end
+    end
+    traversalReleaseLease(tr)
+    tr.phase = "idle"
+    tr.kind = nil
+    tr.startedAt = 0
+    tr.retryAt = retryMs ~= nil and (nowMs() + retryMs) or 0
+    tr.targetKey = nil
+    tr.target = nil
+    tr.ownerId = nil
+    tr.taskId = nil
+    tr.leaseToken = nil
+    tr.actionToken = nil
+    tr.generation = nil
+    tr.lastResult = result
+end
+
+local function traversalDoorOpen(body, door)
+    local open = false
+    local stateOK = pcall(function() open = door:IsOpen() == true end)
+    if not stateOK then return false, "door state unreadable" end
+    if open then return true end
+
+    local barricaded, obstructed = false, false
+    local checkOK = pcall(function()
+        barricaded = door:isBarricaded() == true
+        obstructed = door:isObstructed() == true
+    end)
+    if not checkOK then return false, "door obstruction state unreadable" end
+    if barricaded then return false, "door barricaded" end
+    if obstructed then return false, "door obstructed" end
+
+    local doors = rawget(_G, "BridgeDoors")
+    local locked, hasKey = false, false
+    if type(doors) == "table" and type(doors.isLockedAny) == "function" then
+        local lockOK
+        lockOK, locked = pcall(doors.isLockedAny, door)
+        if not lockOK then return false, "door lock state unreadable" end
+        if locked and type(doors.hasKey) == "function" then
+            local keyOK
+            keyOK, hasKey = pcall(doors.hasKey, door, body, true)
+            if not keyOK then return false, "companion key inventory unreadable" end
+        end
+    end
+    local inRoom = false
+    pcall(function()
+        local square = body:getCurrentSquare()
+        inRoom = square ~= nil and square:getRoom() ~= nil
+    end)
+    if locked and not inRoom and not hasKey then return false, "door locked; companion has no key" end
+    if locked and hasKey and type(doors.unlock) == "function" then
+        local unlockOK, unlocked = pcall(doors.unlock, door)
+        if not unlockOK or unlocked ~= true then return false, "key unlock failed" end
+    end
+
+    local doubleIndex, garageIndex = -1, -1
+    if IsoDoor ~= nil then
+        pcall(function()
+            if type(IsoDoor.getDoubleDoorIndex) == "function" then doubleIndex = IsoDoor.getDoubleDoorIndex(door) end
+            if type(IsoDoor.getGarageDoorIndex) == "function" then garageIndex = IsoDoor.getGarageDoorIndex(door) end
+        end)
+    end
+    if garageIndex ~= nil and garageIndex ~= -1 then
+        -- Garage opening requires a vehicle-clearance scan. Do not risk closing
+        -- or opening onto a vehicle until that adapter is implemented.
+        return false, "garage door requires vehicle-clearance adapter"
+    end
+    if doubleIndex ~= nil and doubleIndex ~= -1 then
+        local blocked = true
+        local checkDoubleOK = pcall(function() blocked = IsoDoor.isDoubleDoorObstructed(door) == true end)
+        if not checkDoubleOK or blocked then return false, "double door obstructed or unreadable" end
+        local toggleOK = pcall(function() IsoDoor.toggleDoubleDoor(door, true) end)
+        if not toggleOK then return false, "double door toggle failed" end
+    else
+        local toggleOK = pcall(function() door:ToggleDoor(body) end)
+        local nowOpen = false
+        pcall(function() nowOpen = door:IsOpen() == true end)
+        if not toggleOK or not nowOpen then
+            -- Use the engine's silent state transition only after lock and
+            -- obstruction checks have passed; verify the resulting state below.
+            local fallbackOK = pcall(function()
+                door:ToggleDoorSilent()
+                local square = door:getSquare()
+                if square ~= nil then
+                    square:RecalcProperties()
+                    square:InvalidateSpecialObjectPaths()
+                end
+                door:syncIsoObject(false, 1, nil, nil)
+            end)
+            if not fallbackOK then return false, "door toggle failed" end
+        end
+    end
+    local verified = false
+    local verifyOK = pcall(function() verified = door:IsOpen() == true end)
+    if not verifyOK or not verified then return false, "door did not open after interaction" end
+    return true
+end
+
+local function traversalWindowOpen(body, window)
+    local open, smashed = false, false
+    local stateOK = pcall(function()
+        open = window:IsOpen() == true
+        smashed = window:isSmashed() == true
+    end)
+    if not stateOK then return false, "window state unreadable" end
+    if open or smashed then return true end
+    local barricaded, permaLocked = false, false
+    local checkOK = pcall(function()
+        barricaded = window:isBarricaded() == true
+        permaLocked = window:isPermaLocked() == true
+    end)
+    if not checkOK then return false, "window lock state unreadable" end
+    if barricaded then return false, "window barricaded" end
+    if permaLocked then return false, "window permanently locked" end
+    local toggleOK = pcall(function() window:ToggleWindow(body) end)
+    if not toggleOK then return false, "window toggle failed" end
+    local verified = false
+    local verifyOK = pcall(function() verified = window:IsOpen() == true or window:isSmashed() == true end)
+    if not verifyOK or not verified then return false, "window did not open after interaction" end
+    return true
+end
+
+local function traversalStartActor(context, record, kind, object)
+    if kind ~= "door" and kind ~= "window" then return false, "unsupported traversal kind" end
+    if type(context) ~= "table" or type(record) ~= "table" or record.status ~= "loaded"
+            or record.slot ~= 2 or record.context ~= nil then
+        -- Public records intentionally contain no context pointer. The caller
+        -- supplies the internal context separately and the exact body/generation.
+        if type(record) ~= "table" or record.status ~= "loaded" or record.slot ~= 2 then
+            return false, "actor is not loaded"
+        end
+    end
+    local body = record.body
+    if body == nil or context.body ~= body or context.identity == nil
+            or context.identity.persistentId == nil or context.identity.generation ~= record.generation then
+        return false, "actor identity changed"
+    end
+    if not traversalNeutral(body) then return false, "actor is busy" end
+    local square, x, y, z = traversalObjectSquare(object)
+    if square == nil then return false, "traversal target has no loaded square" end
+    if kind == "door" then
+        local doors = rawget(_G, "BridgeDoors")
+        local isDoor = false
+        if type(doors) == "table" and type(doors.isDoor) == "function" then
+            local ok
+            ok, isDoor = pcall(doors.isDoor, object)
+            if not ok then return false, "door type unreadable" end
+        else
+            isDoor = type(object.IsOpen) == "function" and type(object.ToggleDoor) == "function"
+        end
+        if not isDoor then return false, "target is not a door" end
+    else
+        if type(object.IsOpen) ~= "function" or type(object.ToggleWindow) ~= "function" then
+            return false, "target is not an openable window"
+        end
+    end
+    if traversalPrimaryConflict(kind, object, x, y, z) then
+        return false, "primary companion is already interacting with this obstacle"
+    end
+    local coordinator = D.WorldCoordinator
+    if type(coordinator) ~= "table" or type(coordinator.acquire) ~= "function"
+            or type(coordinator.makeTargetKey) ~= "function" then
+        return false, "world-resource coordinator unavailable"
+    end
+    local objectId = traversalObjectId(kind, object)
+    if objectId == nil then return false, "stable obstacle identity unavailable" end
+    local targetKey = coordinator.makeTargetKey(kind, x, y, z, objectId)
+    if targetKey == nil then return false, "invalid obstacle resource key" end
+    local ownerId = tostring(context.identity.persistentId)
+    local taskId = "traversal:" .. kind
+    local leaseOK, leaseStatus, leaseToken = coordinator.acquire(
+        targetKey, ownerId, taskId, Traversal.LEASE_MS)
+    if not leaseOK then return false, leaseStatus or "obstacle already reserved" end
+    local actionOK, actionToken = ActorRegistry.beginAction(
+        2, context.identity.persistentId, record.generation,
+        taskId, kind .. "_open", Traversal.LEASE_MS)
+    if not actionOK then
+        pcall(coordinator.release, targetKey, ownerId, taskId, leaseToken)
+        return false, actionToken or "actor action unavailable"
+    end
+    cancelPath(body, context)
+    pcall(function() body:faceThisObject(object) end)
+    local tr = context.traversal
+    tr.phase = "interacting"
+    tr.kind = kind
+    tr.startedAt = nowMs()
+    tr.retryAt = 0
+    tr.targetKey = targetKey
+    tr.target = object
+    tr.ownerId = ownerId
+    tr.taskId = taskId
+    tr.leaseToken = leaseToken
+    tr.actionToken = actionToken
+    tr.generation = record.generation
+    tr.targetX, tr.targetY, tr.targetZ = x, y, z
+    return true, actionToken
+end
+
+local function traversalUpdateActor(context, record)
+    local tr = context ~= nil and context.traversal or nil
+    if type(tr) ~= "table" or tr.phase ~= "interacting" then return false end
+    if type(record) ~= "table" or record.status ~= "loaded" or record.slot ~= 2
+            or record.body ~= context.body or record.generation ~= tr.generation
+            or context.identity == nil or context.identity.generation ~= tr.generation then
+        traversalClear(context, "invalidated", nil, false)
+        return false
+    end
+    local active = context.control ~= nil and context.control.action or nil
+    if type(active) ~= "table" or active.token ~= tr.actionToken
+            or active.owner ~= tr.taskId or active.generation ~= tr.generation
+            or tonumber(active.expiresAt) == nil or tonumber(active.expiresAt) <= nowMs() then
+        traversalClear(context, "expired", Traversal.RETRY_MS, false)
+        return false
+    end
+    local body, object = context.body, tr.target
+    if not traversalNeutral(body) then
+        traversalClear(context, "yielded", 500, true)
+        return false
+    end
+    local square, x, y, z = traversalObjectSquare(object)
+    if square == nil or x ~= tr.targetX or y ~= tr.targetY or z ~= tr.targetZ then
+        traversalClear(context, "target_changed", Traversal.RETRY_MS, true)
+        return false
+    end
+    local coordinator = D.WorldCoordinator
+    local leaseOK, leaseStatus, leaseToken = coordinator.acquire(
+        tr.targetKey, tr.ownerId, tr.taskId, Traversal.LEASE_MS)
+    if not leaseOK then
+        traversalClear(context, "lease_lost:" .. tostring(leaseStatus), Traversal.RETRY_MS, true)
+        return false
+    end
+    tr.leaseToken = leaseToken
+    if nowMs() - tr.startedAt < Traversal.ACTION_DELAY_MS then return true end
+
+    local success, why = false, nil
+    if tr.kind == "door" then
+        success, why = traversalDoorOpen(body, object)
+    elseif tr.kind == "window" then
+        success, why = traversalWindowOpen(body, object)
+    end
+    if success then
+        traversalClear(context, "completed", 200, true)
+        return true
+    end
+    tr.lastFailure = why or "traversal failed"
+    traversalClear(context, "failed:" .. tostring(why), Traversal.RETRY_MS, true)
+    return true
+end
+
+function Traversal.start(slot, expectedPersistentId, expectedGeneration, kind, object)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports traversal" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    return traversalStartActor(internal.context, record, kind, object)
+end
+
+function Traversal.update(slot, expectedPersistentId, expectedGeneration)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports traversal" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    return traversalUpdateActor(internal.context, record)
+end
+
+function Traversal.cancel(slot, expectedPersistentId, expectedGeneration, reason)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports traversal" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    local tr = internal.context.traversal
+    if type(tr) ~= "table" or tr.phase ~= "interacting" then return false, "no active traversal" end
+    traversalClear(internal.context, "cancelled:" .. tostring(reason or "requested"), nil, true)
+    return true
+end
+
+local function traversalFrontObject(body, context)
+    local current = nil
+    pcall(function() current = body:getCurrentSquare() end)
+    if current == nil or type(getCell) ~= "function" then return nil, nil end
+    local fx, fy = nil, nil
+    pcall(function()
+        local direction = body:getForwardDirection()
+        if direction ~= nil then fx, fy = direction:getX(), direction:getY() end
+    end)
+    if type(fx) ~= "number" or type(fy) ~= "number" or (math.abs(fx) + math.abs(fy)) < 0.01 then
+        local gx, gy = context.path.goalX, context.path.goalY
+        if type(gx) ~= "number" or type(gy) ~= "number" then return nil, nil end
+        fx, fy = gx - body:getX(), gy - body:getY()
+    end
+    local length = math.sqrt(fx * fx + fy * fy)
+    if length < 0.01 then return nil, nil end
+    fx, fy = fx / length, fy / length
+    local x, y, z = body:getX(), body:getY(), math.floor(body:getZ())
+    local cell = getCell()
+    local ahead = nil
+    pcall(function()
+        local ax, ay = math.floor(x + fx * 0.8), math.floor(y + fy * 0.8)
+        if ax == current:getX() and ay == current:getY() then
+            ax, ay = math.floor(x + fx * 1.25), math.floor(y + fy * 1.25)
+        end
+        ahead = cell:getGridSquare(ax, ay, z)
+    end)
+    if ahead == nil then return nil, nil end
+    local door, window = nil, nil
+    pcall(function() door = current:getDoorTo(ahead) or ahead:getDoorTo(current) end)
+    pcall(function() window = current:getWindowTo(ahead) or ahead:getWindowTo(current) end)
+    if door ~= nil then
+        local open = false
+        pcall(function() open = door:IsOpen() == true end)
+        if not open then return "door", door end
+    end
+    if window ~= nil then
+        local open, smashed = false, false
+        pcall(function() open, smashed = window:IsOpen() == true, window:isSmashed() == true end)
+        if not open and not smashed then return "window", window end
+    end
+    return nil, nil
+end
+
 local function forward(player)
     local x, y = 0, 1
     pcall(function()
