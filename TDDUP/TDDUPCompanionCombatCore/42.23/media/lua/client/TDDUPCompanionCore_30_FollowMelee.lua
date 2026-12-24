@@ -1149,15 +1149,37 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
             math.abs((tonumber(px) or 0) - (tonumber(lease.targetX) or 0)),
             math.abs((tonumber(py) or 0) - (tonumber(lease.targetY) or 0))
         )
+        local targetFloorDrift = math.abs((tonumber(pz) or 0) - (tonumber(lease.targetZ) or 0))
         local age = tick - (tonumber(lease.issuedTick or tick) or tick)
         local noProgress = tick - (tonumber(lease.lastProgressTick or tick) or tick)
 
-        local refresh = math.max(6, math.floor(tonumber(refreshTicks or 16) or 16))
-        if targetDrift >= 0.75 and age >= refresh then
-            neutralizeFollowPath(npc, "follow-target-drift")
-            st.followPathLease = nil
-            st.followPathCooldownUntilTick = tick + 1
-            return false, "target-drift"
+        -- Match Stay With Me's movement cadence: it refreshes the destination
+        -- while the same PathFindBehavior2 remains active. Cancelling/resetting
+        -- the behavior here makes the IsoPlayer companion stop, restart, and
+        -- visibly "walk in place" between short movement bursts.
+        local refresh = math.max(6, math.floor(tonumber(refreshTicks or 15) or 15))
+        local retargetDue = (targetDrift >= 0.60 or targetFloorDrift > 0.01)
+            and age >= refresh
+        local lastRetargetAttempt = tonumber(lease.lastRetargetAttemptTick or -9999) or -9999
+        if retargetDue and (tick - lastRetargetAttempt) >= 3 then
+            lease.lastRetargetAttemptTick = tick
+            local behavior = nil
+            local okGet, value = pcall(function() return npc:getPathFindBehavior2() end)
+            if okGet then behavior = value end
+            if behavior then
+                local okRetarget, retargetResult = pcall(function()
+                    return behavior:pathToLocationF(px, py, pz)
+                end)
+                if okRetarget and retargetResult ~= false then
+                    -- Retarget in-place. Do not cancel/reset the active path,
+                    -- clear bMoving, or insert a cooldown between destinations.
+                    lease.targetX, lease.targetY, lease.targetZ = px, py, pz
+                    lease.issuedTick = tick
+                    lease.lastRetargetTick = tick
+                elseif P.log then
+                    P.log("Follow in-place path retarget deferred: " .. tostring(retargetResult))
+                end
+            end
         end
 
         local active, updateStatus = P.tickFollowPathBehavior(npc, brain)
