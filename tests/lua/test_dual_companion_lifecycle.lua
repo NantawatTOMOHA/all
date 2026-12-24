@@ -607,6 +607,7 @@ assert(movedDoor.open == false, "changed target must not be toggled")
 assert(addon.WorldCoordinator.isReserved("door:11:12:0:moved-door") == false,
     "changed target must release its lease")
 
+do
 local leaseDoor = {
     kind = "door", key = "lease-door", square = doorSquare, open = false,
     locked = false, hasKey = false,
@@ -633,6 +634,7 @@ local stillReserved, reservedOwner = addon.WorldCoordinator.isReserved(leaseDoor
 assert(stillReserved == true and reservedOwner == "other-actor",
     "secondary cleanup must never release another actor's lease")
 addon.WorldCoordinator.release(leaseDoorKey, "other-actor", "other-task", foreignLeaseToken)
+end
 
 assert(addon.Traversal.start(1, 1, 1, "door", door) == false,
     "primary slot must remain outside addon-owned traversal")
@@ -674,6 +676,7 @@ assert(addon.Registry.beginAction(1, 1, 1, "test", "primary", 1000) == false,
     "upstream primary must reject addon-owned actions")
 
 -- A throwing engine timestamp API must not escape the controller update path.
+do
 local originalTimestampReader, originalBridgeTick = getTimestampMs, Bridge.tick
 getTimestampMs = function() error("simulated timestamp API failure") end
 Bridge.tick = 100
@@ -687,6 +690,7 @@ assert(addon.Registry.finishAction(2, secondaryId, traversalRecord.generation,
     fallbackActionToken, "clock:fallback") == true,
     "fallback-clock action must finish normally")
 getTimestampMs, Bridge.tick = originalTimestampReader, originalBridgeTick
+end
 
 -- A JNI identity read failure must block control instead of guessing.
 local originalSecondaryIdReader = secondary.getPersistentOutfitID
@@ -1172,6 +1176,7 @@ local throttledFind, throttledReason = addon.Combat.findTarget(2, 77, combatReco
 assert(throttledFind == false and throttledReason == "target scan throttled",
     "target scanning must respect its per-actor interval")
 clock = clock + addon.Combat.SCAN_INTERVAL_MS
+do
 local leasedTargetA = makeCombatTarget(1021, 10.5, 10)
 local leasedTargetB = makeCombatTarget(1022, 12.5, 10)
 BridgeZS.nearUnion = function() return javaList({ leasedTargetA, leasedTargetB }) end
@@ -1191,6 +1196,7 @@ assert(reservedA == true and ownerA == "other-owner" and reservedB == true and o
 assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
     "fallback target lease must release")
 addon.WorldCoordinator.release(leasedTargetKeyA, "other-owner", "combat:target", leasedTargetAToken)
+end
 
 local originalZombieList = cell.getZombieList
 local oversizedZombieList = {}
@@ -1263,6 +1269,7 @@ assert(addon.WorldCoordinator.isReserved(changingTargetKey) == false,
 local stolenTarget = makeCombatTarget(1008, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, stolenTarget) == true,
     "lease-theft test must acquire a target")
+do
 local stolenTargetKey = "combat-target:0:0:0:zombie:1008"
 addon.WorldCoordinator._leases[stolenTargetKey].expiresAt = clock - 1
 local stolenLeaseOK, _, stolenLeaseToken = addon.WorldCoordinator.acquire(
@@ -1275,6 +1282,7 @@ local stolenReserved, stolenOwner = addon.WorldCoordinator.isReserved(stolenTarg
 assert(stolenReserved == true and stolenOwner == "other-actor",
     "secondary cleanup must not release a replacement owner's target lease")
 addon.WorldCoordinator.release(stolenTargetKey, "other-actor", "combat:target", stolenLeaseToken)
+end
 
 local passiveTarget = makeCombatTarget(1009, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, passiveTarget) == true,
