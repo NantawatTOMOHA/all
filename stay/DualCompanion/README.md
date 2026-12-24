@@ -117,3 +117,14 @@ Do not use this prototype on the only copy of an important save. If a test fails
 ## v0.5.1 task-queue boundary
 
 The movement queue is transient runtime state and is not persisted across save/reload. It rejects cross-floor destinations; stairs, ladders, doors, fences, and other traversal interactions remain unimplemented. This queue is not independent Stay With Me job parity.
+
+
+## Social core foundation (added after v0.5.1 prototype)
+- Added `DualCompanionSocial.lua`, an isolated relationship-data/rules layer stored under `Bridge.store.dualCompanionSocial`.
+- Stores directed pair edges by explicit stable IDs; Companion 1 and Companion 2 player routes do not share scores.
+- Romance proposals require separate trust/friendship/affection thresholds and a separate explicit yes/no/later response for each companion.
+- Companion-to-companion edges reject romance, affection, and jealousy writes; the intended bond is Close Friends only.
+- Duplicate event cooldowns, per-edge daily caps, bounded values, and a speaker/target dialogue queue are included.
+- Added `COURTSHIP_GUIDE.md` and `tests/lua/test_dual_companion_social.lua`.
+
+**Important:** this is a data/rules foundation only. It is not yet wired to in-game relationship events, NPC response logic, UI, dialogue content/rendering, startup setup, or the independent Stay With Me combat/job/inventory systems. It must not be advertised as completed romance or full dual-companion gameplay. Run both Lua test files before treating the social core as verified.
