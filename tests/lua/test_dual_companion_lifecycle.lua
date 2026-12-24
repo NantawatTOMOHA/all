@@ -431,6 +431,25 @@ assert(addon.getControllerState(2).traversal.lastResult == "completed",
 assert(addon.WorldCoordinator.isReserved("fence:11:12:0:low-fence") == false,
     "completed low fence traversal must release its lease")
 
+local highFence = {
+    key = "high-fence", square = worldSquare(11, 12, 0),
+}
+highFence.getSquare = function(self) return self.square end
+highFence.getObjectIndex = function() return 17 end
+highFence.getProperties = function()
+    return { has = function(_, property) return property == "FenceTypeHigh" end }
+end
+highFence.isHoppable = function() return true end
+highFence.isTallHoppable = function() return true end
+local highFenceStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "fence", highFence)
+assert(highFenceStarted == true, "high fence may enter safe validation")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(secondary.action == "idle", "high fence must not invoke the low-fence climb action")
+assert(addon.WorldCoordinator.isReserved("fence:11:12:0:high-fence") == false,
+    "unsupported high fence must release its lease")
+
 local climbWindow = {
     key = "intact-open-window", square = worldSquare(11, 13, 0), open = true, smashed = false,
 }
