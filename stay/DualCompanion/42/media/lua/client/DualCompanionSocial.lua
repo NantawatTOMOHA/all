@@ -230,25 +230,13 @@ function S.recordEvent(fromId, toId, eventName, delta)
             or #eventName == 0 or #eventName > 48 or type(delta) ~= "table" then
         return false, "invalid social event"
     end
-    local saved, err = root()
-    if not saved then return false, err end
-    local edge = getEdge(saved, fromId, toId, true)
-    local tick = now()
-    if tick == nil then return false, "social clock unavailable" end
-    local day = math.floor(tick / 86400000)
-    if edge.dailyDay ~= day then edge.dailyDay, edge.dailyCount = day, 0 end
-    if edge.dailyCount >= S.DAILY_EVENT_CAP then return false, "daily relationship event cap reached" end
-    if edge.lastEvent == eventName and tick - (tonumber(edge.lastEventAt) or 0) < S.DUPLICATE_WINDOW_MS then
-        return false, "duplicate event cooldown"
-    end
     local allowed = { trust=true, friendship=true, affection=true, respect=true, tension=true, jealousy=true }
     for field, amount in pairs(delta) do
-        if not allowed[field] or type(amount) ~= "number" or amount ~= amount or amount == math.huge or amount == -math.huge then
+        if not allowed[field] or type(amount) ~= "number" or amount ~= amount
+                or amount == math.huge or amount == -math.huge then
             return false, "invalid relationship delta"
         end
     end
-    -- Companion-to-companion is strictly friendship. No romance/affection/jealousy
-    -- can be written to that edge, regardless of caller or dialogue content.
     local playerId, c1, c2 = ids()
     local isCompanionPair = (fromId == c1 and toId == c2) or (fromId == c2 and toId == c1)
     -- Player relationships are directed in both directions: Player->NPC records
@@ -260,6 +248,17 @@ function S.recordEvent(fromId, toId, eventName, delta)
     if not isCompanionPair and not isPlayerRoute then return false, "relationship edge is not configured" end
     if isCompanionPair and (delta.affection ~= nil or delta.jealousy ~= nil) then
         return false, "Companion-to-companion relationship is friendship-only"
+    end
+    local tick = now()
+    if tick == nil then return false, "social clock unavailable" end
+    local saved, err = root()
+    if not saved then return false, err end
+    local edge = getEdge(saved, fromId, toId, true)
+    local day = math.floor(tick / 86400000)
+    if edge.dailyDay ~= day then edge.dailyDay, edge.dailyCount = day, 0 end
+    if edge.dailyCount >= S.DAILY_EVENT_CAP then return false, "daily relationship event cap reached" end
+    if edge.lastEvent == eventName and tick - (finiteNumber(edge.lastEventAt) or 0) < S.DUPLICATE_WINDOW_MS then
+        return false, "duplicate event cooldown"
     end
     for field, amount in pairs(delta) do edge[field] = clamp(edge[field] + amount) end
     edge.lastEvent, edge.lastEventAt = eventName, tick
@@ -277,7 +276,8 @@ function S.proposeRomance(companionId)
     end
     local saved, err = root()
     if not saved then return false, err end
-    local edge = getEdge(saved, playerId, companionId, true)
+    local edge, key = getEdge(saved, playerId, companionId, false)
+    if edge == nil then edge = newEdge() end
     if edge.romanceState == "accepted" then return false, "romance already accepted" end
     if edge.romanceState == "proposed" then return false, "a romance proposal is already pending" end
     if edge.romanceState == "declined" then return false, "respect the previous refusal" end
@@ -285,6 +285,7 @@ function S.proposeRomance(companionId)
         return false, "not ready: build friendship, trust, and affection first"
     end
     edge.romanceState, edge.consent = "proposed", "unknown"
+    saved.edges[key] = edge
     return true, "proposal recorded; companion response required"
 end
 
@@ -299,8 +300,10 @@ function S.respondRomance(companionId, answer)
     end
     local saved, err = root()
     if not saved then return false, err end
-    local edge = getEdge(saved, playerId, companionId, true)
-    if edge.romanceState ~= "proposed" then return false, "no active romance proposal" end
+    local edge = getEdge(saved, playerId, companionId, false)
+    if edge == nil or edge.romanceState ~= "proposed" then
+        return false, "no active romance proposal"
+    end
     edge.consent = answer
     if answer == "yes" then
         edge.romanceState, edge.romance = "accepted", math.max(edge.romance, 1)
