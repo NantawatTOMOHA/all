@@ -48,6 +48,8 @@ local function makeBody(id, x, y)
         self.action = "climbwindow"
     end
     body.getVehicle = function() return nil end
+    body.getPrimaryHandItem = function() return nil end
+    body.getSecondaryHandItem = function() return nil end
     body.isAsleep = function() return false end
     body.getPathFindBehavior2 = function() return path end
     body.setPath2 = function() end
@@ -393,6 +395,67 @@ addon.Traversal.update(2, secondaryId, traversalRecord.generation)
 assert(window.open == true, "window action must be verified open")
 assert(addon.WorldCoordinator.isReserved("window:11:12:0:front-window") == false,
     "completed window action must release its resource lease")
+
+-- Low fences and intact open windows use engine-owned climb actions. The addon
+-- only tracks identity, lease, action state and completion; it never disables
+-- collision or teleports the body.
+secondary.x, secondary.y, secondary.z = 11, 11, 0
+secondary.square = worldSquare(11, 11, 0)
+local lowFence = {
+    key = "low-fence", square = worldSquare(11, 12, 0),
+}
+lowFence.getSquare = function(self) return self.square end
+lowFence.getObjectIndex = function() return 15 end
+lowFence.getProperties = function()
+    return { has = function(_, property) return property == "FenceTypeLow" end }
+end
+lowFence.isHoppable = function() return true end
+lowFence.isTallHoppable = function() return false end
+local fenceStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "fence", lowFence)
+assert(fenceStarted == true, "low fence traversal must start")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+assert(addon.Traversal.update(2, secondaryId, traversalRecord.generation) == true,
+    "low fence update must start the engine climb action")
+assert(secondary.action == "climbfence" and secondary.lastClimbDirection == IsoDirections.S,
+    "low fence must use the engine climb action with the correct direction")
+assert(addon.getControllerState(2).traversal.phase == "climbing",
+    "low fence action must remain owned while the engine animation runs")
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+secondary.x, secondary.y = 11.5, 12.5
+secondary.square = worldSquare(11, 12, 0)
+secondary.action = "idle"
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(addon.getControllerState(2).traversal.lastResult == "completed",
+    "low fence traversal must complete only after the actor crosses to the other square")
+assert(addon.WorldCoordinator.isReserved("fence:11:12:0:low-fence") == false,
+    "completed low fence traversal must release its lease")
+
+local climbWindow = {
+    key = "intact-open-window", square = worldSquare(11, 13, 0), open = true, smashed = false,
+}
+climbWindow.getSquare = function(self) return self.square end
+climbWindow.getObjectIndex = function() return 16 end
+climbWindow.IsOpen = function(self) return self.open end
+climbWindow.isSmashed = function(self) return self.smashed end
+climbWindow.canClimbThrough = function(self, body) return true end
+local windowClimbStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "window_climb", climbWindow)
+assert(windowClimbStarted == true, "intact open window climb must start")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(secondary.action == "climbwindow", "window climb must use the engine climb animation")
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+secondary.x, secondary.y = 11.5, 13.5
+secondary.square = worldSquare(11, 13, 0)
+secondary.action = "idle"
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(addon.getControllerState(2).traversal.lastResult == "completed",
+    "window climb must complete only after crossing the window")
+assert(addon.WorldCoordinator.isReserved("window:11:13:0:intact-open-window") == false,
+    "completed window climb must release its lease")
+secondary.x, secondary.y, secondary.z = 11, 11, 0
+secondary.square = {}
 
 local yieldDoor = {
     kind = "door", key = "yield-door", square = doorSquare, open = false,
