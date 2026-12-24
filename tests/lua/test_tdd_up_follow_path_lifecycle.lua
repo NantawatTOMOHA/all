@@ -43,6 +43,11 @@ contains("if moved >= 0.06 then", "Progress detection must count small genuine m
 
 contains("TDDUPFollowEscapeUntilTick", "A stuck body overlap must have a bounded escape lease")
 contains("function P.restoreFollowCollisionEscape(npc)", "Escape recovery must have a dedicated restoration hook")
+local pathTickStart = assert(source:find("function P.tickFollowPathBehavior(npc, brain)", 1, true))
+local pathTickEnd = assert(source:find("local function issueFollowPathLease", pathTickStart, true))
+local pathTickBody = source:sub(pathTickStart, pathTickEnd - 1)
+assert(not pathTickBody:find("P.restoreFollowCollisionEscape", 1, true),
+    "Do not duplicate the escape ModData check in the every-tick path hot path")
 contains("TDDUPFollowEscapeRetryAfterTick", "Repeated overlap recovery must be rate-limited")
 contains("npc:setBlockMovement(false)", "Only the companion may briefly release body blocking during deep overlap")
 contains("npc:setBlockMovement(restoreBlock == true)", "The companion's prior body-blocking state must be restored")
