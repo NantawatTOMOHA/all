@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.2"
+D.VERSION = "0.4.3"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -1049,7 +1049,7 @@ function D.installRadialIntegration()
     if D.radialIntegrationInstalled == true then return true end
     local radial = rawget(_G, "BridgeRadial")
     if type(radial) ~= "table" or type(radial.topEntries) ~= "function"
-            or type(radial.ringEntries) ~= "function" then
+            or type(radial.ringEntries) ~= "function" or type(radial.showRing) ~= "function" then
         return false
     end
 
