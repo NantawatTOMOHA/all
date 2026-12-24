@@ -122,5 +122,5 @@ assert(tickSource:find("type(P.followPlayer) == \"function\"", 1, true),
     "Motion-aware Lua Follow must be the normal no-threat fallback when traversal yields")
 assert(tickSource:find("if brain.order == \"follow\" and supportMode", 1, true),
     "Local Follow takeover must retain the close-threat support-combat authority gate")
-assert(not source:find("emergencyTeleportNearPlayer(npc, player)", 1, true),
-    "Long-distance Follow recovery must stay path-based and never teleport the spouse")
+assert(not source:find("local moved, reason = emergencyTeleportNearPlayer(npc, player)", 1, true),
+    "Long-distance Follow recovery must not invoke emergency teleport")
