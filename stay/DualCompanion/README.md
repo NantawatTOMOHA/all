@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.7), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.8), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -19,7 +19,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Every failed-spawn rollback is checked against the live zombie list; if removal cannot be verified, the API reports an unverified cleanup instead of claiming the NPC was removed.
 - Cleanup/adoption protection is limited to the exact saved secondary identity, not generic markers from unrelated NPC mods. Missing foreign-body protection causes cleanup guards to fail closed.
 - Removal restores the NPC's humanized state whenever the world-list check cannot prove that removal succeeded.
-- The secondary yields to non-locomotion action states (including climb, door/window, combat, hit/recovery, sitting, and unknown states) and does not issue same-floor paths while it is on a different floor from the owner.
+- The secondary yields to non-locomotion action states (including climb, door/window, combat, hit/recovery, sitting, and unknown states) without cancelling the active path/action state, and does not issue same-floor paths while it is on a different floor from the owner.
 
 ## What this build adds
 - A separate `DualCompanion` namespace; it does not write to the original `BridgeMove` or `BridgeFight` state.
