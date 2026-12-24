@@ -767,6 +767,76 @@ end
 -- but also prevented a following spouse from arriving. Keep passive RV systems
 -- quiet, but let the explicit Follow emergency tether place the spouse on a
 -- safe square beside the player.
+local function followSpawnSquareSafe(sq, player, npc, baseSq)
+    if not sq or not player then return false end
+    local ok, valid = pcall(function()
+        if sq:isSolid() or sq:isSolidTrans() then return false end
+        local z = sq:getZ()
+        if math.abs(z - player:getZ()) > 0.01 then return false end
+        local px, py = player:getX(), player:getY()
+        local sx, sy = sq:getX() + 0.5, sq:getY() + 0.5
+        -- Never place the spouse on the leader's own tile or body.
+        if math.max(math.abs(sq:getX() - math.floor(px)),
+            math.abs(sq:getY() - math.floor(py))) < 1 then return false end
+        local dx, dy = sx - px, sy - py
+        if (dx * dx + dy * dy) < 0.90 * 0.90 then return false end
+        if baseSq and sq.isBlockedTo and baseSq.isBlockedTo then
+            if sq:isBlockedTo(baseSq) or baseSq:isBlockedTo(sq) then return false end
+        end
+        local objects = sq:getMovingObjects()
+        if objects then
+            local count = P.listSizeSafe(objects)
+            for i = 0, count - 1 do
+                local obj = P.listGetSafe(objects, i)
+                if obj and obj ~= npc and obj ~= player then
+                    local isDead = false
+                    pcall(function() if obj.isDead then isDead = obj:isDead() == true end end)
+                    if not isDead then
+                        local ox, oy = nil, nil
+                        pcall(function() ox, oy = obj:getX(), obj:getY() end)
+                        if ox and oy then
+                            local odx, ody = sx - ox, sy - oy
+                            if (odx * odx + ody * ody) < 0.65 * 0.65 then return false end
+                        end
+                    end
+                end
+            end
+        end
+        return true
+    end)
+    return ok and valid == true
+end
+
+local function findSeparatedFollowSpawn(player, npc)
+    if not player or not player.getSquare then return nil end
+    local baseSq = player:getSquare()
+    if not baseSq then return nil end
+    local cell = nil
+    pcall(function()
+        if player.getCell then cell = player:getCell() end
+        if not cell and getCell then cell = getCell() end
+    end)
+    if not cell or not cell.getGridSquare then return nil end
+    local bx, by, bz = baseSq:getX(), baseSq:getY(), baseSq:getZ()
+    -- Search nearest rings first. Never fall back to the player's own square:
+    -- that creates overlapping bodies and can strand the follower in a push loop.
+    for radius = 1, 3 do
+        for dx = -radius, radius do
+            for dy = -radius, radius do
+                if math.max(math.abs(dx), math.abs(dy)) == radius then
+                    local candidate = nil
+                    pcall(function() candidate = cell:getGridSquare(bx + dx, by + dy, bz) end)
+                    if followSpawnSquareSafe(candidate, player, npc, baseSq) then
+                        return candidate, candidate:getX() + 0.5,
+                            candidate:getY() + 0.5, candidate:getZ()
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
 local function emergencyTeleportNearPlayer(npc, player)
     if not npc or not player then return false, "missing_actor" end
 
@@ -777,45 +847,10 @@ local function emergencyTeleportNearPlayer(npc, player)
             and TDDUPCompanionCore.isRVInteriorContext(player, npc) == true
     end)
 
-    local sq = nil
-    local x, y, z = nil, nil, nil
-
-    if type(P.getFreeSpawnSquare) == "function" then
-        pcall(function() sq = P.getFreeSpawnSquare(player) end)
-    end
-
-    if not sq and TDDUPCompanionCore and type(TDDUPCompanionCore.findUsableSquareNear) == "function" then
-        local px, py, pz = nil, nil, nil
-        pcall(function()
-            if player.getX then px = tonumber(player:getX()) end
-            if player.getY then py = tonumber(player:getY()) end
-            if player.getZ then pz = tonumber(player:getZ()) end
-        end)
-        if px and py then
-            local okFind, fsq, fx, fy, fz = pcall(function()
-                return TDDUPCompanionCore.findUsableSquareNear(px, py, pz or 0, 3)
-            end)
-            if okFind and fsq then
-                sq, x, y, z = fsq, fx, fy, fz
-            end
-        end
-    end
-
+    local sq, x, y, z = findSeparatedFollowSpawn(player, npc)
     if not sq then
-        pcall(function()
-            if player.getSquare then sq = player:getSquare() end
-        end)
+        return false, "no-separated-free-square"
     end
-    if not sq then return false, "missing_square" end
-
-    if x == nil or y == nil then
-        pcall(function()
-            if sq.getX then x = sq:getX() + 0.5 end
-            if sq.getY then y = sq:getY() + 0.5 end
-            if sq.getZ then z = sq:getZ() end
-        end)
-    end
-    z = z or 0
 
     local moved = false
     if TDDUPCompanionCore and type(TDDUPCompanionCore.placeNpcOnSquareSoft) == "function" then
@@ -830,29 +865,27 @@ local function emergencyTeleportNearPlayer(npc, player)
             if npc.setNoClip then npc:setNoClip(true) end
             if npc.setCollidable then npc:setCollidable(false) end
             if npc.setBlockMovement then npc:setBlockMovement(false) end
-            if npc.setIgnoreMovement then npc:setIgnoreMovement(false) end
             if npc.removeFromSquare then npc:removeFromSquare() end
-            if npc.setX and x then npc:setX(x) end
-            if npc.setY and y then npc:setY(y) end
+            if npc.setX then npc:setX(x) end
+            if npc.setY then npc:setY(y) end
             if npc.setZ then npc:setZ(z) end
-            if npc.setLx and x then npc:setLx(x) end
-            if npc.setLy and y then npc:setLy(y) end
+            if npc.setLx then npc:setLx(x) end
+            if npc.setLy then npc:setLy(y) end
             if npc.setLz then npc:setLz(z) end
             if sq.AddMovingObject then sq:AddMovingObject(npc) end
             if npc.setCurrent then npc:setCurrent(sq) end
             if npc.setSquare then npc:setSquare(sq) end
             if npc.setCurrentSquare then npc:setCurrentSquare(sq) end
-            if npc.setCurrentSquareFromPosition and x and y then npc:setCurrentSquareFromPosition(x, y, z) end
+            if npc.setCurrentSquareFromPosition then npc:setCurrentSquareFromPosition(x, y, z) end
             if npc.ensureOnTile then npc:ensureOnTile() end
             if npc.setNoClip then npc:setNoClip(false) end
             if npc.setCollidable then npc:setCollidable(true) end
             if npc.setBlockMovement then npc:setBlockMovement(false) end
-            if npc.setIgnoreMovement then npc:setIgnoreMovement(false) end
         end)
         moved = okManual == true
     end
 
-    if moved == true then
+    if moved then
         if P.clearAIControls then P.clearAIControls(npc) end
         pcall(function() if npc.setSneaking then npc:setSneaking(false) end end)
         pcall(function() if npc.setCrawling then npc:setCrawling(false) end end)
@@ -861,33 +894,35 @@ local function emergencyTeleportNearPlayer(npc, player)
         pcall(function() if player and npc.faceThisObject then npc:faceThisObject(player) end end)
 
         pcall(function()
-            if TDDUPCompanionCore and TDDUPCompanionCore.state and TDDUPCompanionCore.state.brain then
-                local brain = TDDUPCompanionCore.state.brain
-                brain.order = "follow"
-                brain.requestedOrder = "follow"
-                brain.currentTask = nil
-                brain.path = nil
-                brain.pathTarget = nil
-                brain.relaxStatus = rvContext and "follow-emergency-teleport-rv" or "follow-emergency-teleport"
+            local st = TDDUPCompanionCore and TDDUPCompanionCore.state
+            if st and st.brain then
+                st.brain.order = "follow"
+                st.brain.requestedOrder = "follow"
+                st.brain.currentTask = nil
+                st.brain.path = nil
+                st.brain.pathTarget = nil
+                st.brain.relaxStatus = rvContext and "follow-emergency-teleport-rv" or "follow-emergency-teleport"
             end
         end)
 
+        -- A relocation is not a reason to force a full model rehydrate every
+        -- time. Only repair visible flags if the renderer actually reports damage.
         pcall(function()
-            if WolfCompanion and WolfCompanion.VisibilityRepair and type(WolfCompanion.VisibilityRepair.force) == "function" then
-                WolfCompanion.VisibilityRepair.force(npc, player, rvContext and "follow-emergency-teleport-rv-v28bv" or "follow-emergency-teleport-v28bv", false)
+            local repair = WolfCompanion and WolfCompanion.VisibilityRepair
+            if repair and type(repair.refreshVisibleOnly) == "function" then
+                repair.refreshVisibleOnly(npc, player, "follow-emergency-relocation")
             end
         end)
 
         if P.log then
-            P.log(rvContext and "Follow emergency tether delivered spouse across RV/interior map-space near player." or "Follow emergency teleport repaired by v28bv near player.")
+            P.log("Follow emergency relocation separated from leader"
+                .. " npc=" .. string.format("%.2f,%.2f,%.2f", x, y, z)
+                .. " leader=" .. string.format("%.2f,%.2f,%.2f", player:getX(), player:getY(), player:getZ())
+                .. " rv=" .. tostring(rvContext))
         end
-        return true, "moved"
+        return true, "moved-separated"
     end
 
-    if P.once then
-        P.once("v28bv_follow_emergency_teleport_failed",
-            "Follow emergency teleport could not place spouse near player; tick was guarded to avoid storm.")
-    end
     return false, "move_failed"
 end
 
@@ -1130,8 +1165,19 @@ function P.followPlayer(npc, brain, player)
     local followMode = "source-owned"
 
     if d > teleportDistance then
-        emergencyTeleportNearPlayer(npc, player)
-        return
+        local st = TDDUPCompanionCore.state
+        local tick = tonumber(st.tick or 0) or 0
+        local retryAt = tonumber(st.followEmergencyTeleportRetryAt or -9999) or -9999
+        if tick >= retryAt then
+            local moved, reason = emergencyTeleportNearPlayer(npc, player)
+            -- Never hammer relocation/render repair every frame. If no safe
+            -- separated square exists, keep the normal pathfinder alive instead.
+            st.followEmergencyTeleportRetryAt = tick + (moved and 300 or 120)
+            if not moved and P.log then
+                P.log("Follow emergency relocation deferred: " .. tostring(reason))
+            end
+            if moved then return end
+        end
     end
 
     if d <= followDistance then
