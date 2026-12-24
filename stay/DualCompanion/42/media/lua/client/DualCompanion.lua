@@ -1098,9 +1098,96 @@ local function traversalStartActor(context, record, kind, object)
     return true, actionToken
 end
 
+local function traversalDirection(fromSquare, toSquare)
+    if IsoDirections == nil then return nil end
+    local fx, fy, tx, ty = nil, nil, nil, nil
+    local ok = pcall(function()
+        fx, fy, tx, ty = fromSquare:getX(), fromSquare:getY(), toSquare:getX(), toSquare:getY()
+    end)
+    if not ok then return nil end
+    if tx > fx then return IsoDirections.E end
+    if tx < fx then return IsoDirections.W end
+    if ty > fy then return IsoDirections.S end
+    if ty < fy then return IsoDirections.N end
+    return nil
+end
+
+local function traversalStartClimb(body, kind, object)
+    if kind == "window_climb" then
+        local open, smashed, canClimb = false, false, false
+        local stateOK = pcall(function()
+            open = object:IsOpen() == true
+            smashed = object:isSmashed() == true
+            canClimb = object:canClimbThrough(body) == true
+        end)
+        if not stateOK then return false, "window climb state unreadable" end
+        if not open or smashed or not canClimb then
+            return false, "window is not safely climbable"
+        end
+        local primary, secondary = nil, nil
+        local handsOK = pcall(function()
+            primary, secondary = body:getPrimaryHandItem(), body:getSecondaryHandItem()
+        end)
+        if not handsOK or primary ~= nil or secondary ~= nil then
+            return false, "window climb requires empty hands"
+        end
+        local callOK = pcall(function()
+            body:faceThisObject(object)
+            body:climbThroughWindow(object)
+        end)
+        if not callOK then return false, "window climb action rejected" end
+        return true
+    elseif kind == "fence" then
+        local properties, low, high, hoppable, tall = nil, false, false, false, false
+        local checkOK = pcall(function()
+            properties = object:getProperties()
+            if properties == nil or type(properties.has) ~= "function" then error("fence properties unavailable") end
+            low = properties:has("FenceTypeLow") == true
+            high = properties:has("FenceTypeHigh") == true
+            if type(object.isHoppable) == "function" then hoppable = object:isHoppable() == true end
+            if type(object.isTallHoppable) == "function" then tall = object:isTallHoppable() == true end
+        end)
+        if not checkOK then return false, "fence type unreadable" end
+        if high or tall or (not low and not hoppable) then
+            return false, "only low hoppable fences are supported"
+        end
+        local current = body:getCurrentSquare()
+        local target = object:getSquare()
+        if current == nil or target == nil then return false, "fence square unavailable" end
+        local direction = traversalDirection(current, target)
+        if direction == nil then return false, "fence crossing direction unavailable" end
+        local callOK = pcall(function()
+            body:climbOverFence(direction)
+        end)
+        if not callOK then return false, "fence climb action rejected" end
+        return true
+    end
+    return false, "unsupported climb kind"
+end
+
+local function traversalActorMoved(context, body)
+    local tr = context.traversal
+    local moved = false
+    local square = nil
+    pcall(function() square = body:getCurrentSquare() end)
+    if square ~= nil then
+        local sx, sy, sz = nil, nil, nil
+        local ok = pcall(function() sx, sy, sz = square:getX(), square:getY(), square:getZ() end)
+        if ok and (sx ~= tr.startSquareX or sy ~= tr.startSquareY or sz ~= tr.startSquareZ) then
+            moved = true
+        end
+    end
+    if not moved then
+        local x, y, z = body:getX(), body:getY(), body:getZ()
+        local dx, dy = x - tr.startX, y - tr.startY
+        moved = (dx * dx + dy * dy) >= 0.36 or math.abs(z - tr.startZ) >= 0.5
+    end
+    return moved
+end
+
 local function traversalUpdateActor(context, record)
     local tr = context ~= nil and context.traversal or nil
-    if type(tr) ~= "table" or tr.phase ~= "interacting" then return false end
+    if type(tr) ~= "table" or (tr.phase ~= "interacting" and tr.phase ~= "climbing") then return false end
     if type(record) ~= "table" or record.status ~= "loaded" or record.slot ~= 2
             or record.body ~= context.body or record.generation ~= tr.generation
             or context.identity == nil or context.identity.generation ~= tr.generation then
@@ -1115,13 +1202,9 @@ local function traversalUpdateActor(context, record)
         return false
     end
     local body, object = context.body, tr.target
-    if not traversalNeutral(body) then
-        traversalClear(context, "yielded", 500, true)
-        return false
-    end
     local square, x, y, z = traversalObjectSquare(object)
     if square == nil or x ~= tr.targetX or y ~= tr.targetY or z ~= tr.targetZ
-            or traversalObjectId(tr.kind, object) ~= tr.objectId then
+            or traversalObjectId(tr.resourceKind or tr.kind, object) ~= tr.objectId then
         traversalClear(context, "target_changed", Traversal.RETRY_MS, true)
         return false
     end
@@ -1147,6 +1230,47 @@ local function traversalUpdateActor(context, record)
         return false
     end
     tr.leaseToken = leaseToken
+
+    if tr.phase == "climbing" then
+        local actionName = ""
+        local actionReadOK = pcall(function() actionName = tostring(body:getActionStateName()):lower() end)
+        if not actionReadOK then
+            traversalClear(context, "climb_state_unreadable", Traversal.RETRY_MS, true)
+            return false
+        end
+        local expectedAction = tr.kind == "fence" and "climbfence" or "climbwindow"
+        if actionName == expectedAction then
+            tr.sawClimbState = true
+        elseif actionName == "idle" or actionName == "pathfind" or actionName == "walktoward" then
+            if traversalActorMoved(context, body) then
+                traversalClear(context, "completed", 200, true)
+                return true
+            end
+            if nowMs() - (tr.climbStartedAt or nowMs()) > 1500 then
+                traversalClear(context, "climb_finished_without_movement", Traversal.RETRY_MS, true)
+                return true
+            end
+        elseif nowMs() - (tr.climbStartedAt or nowMs()) > 8000 then
+            traversalClear(context, "climb_timeout", Traversal.RETRY_MS, true)
+            return true
+        end
+        local renewOK = ActorRegistry.renewAction(
+            2, context.identity.persistentId, tr.generation, tr.actionToken, tr.taskId, Traversal.LEASE_MS)
+        if not renewOK then
+            traversalClear(context, "climb_action_renew_failed", Traversal.RETRY_MS, true)
+            return false
+        end
+        if nowMs() - (tr.climbStartedAt or nowMs()) > 8000 then
+            traversalClear(context, "climb_timeout", Traversal.RETRY_MS, true)
+            return true
+        end
+        return true
+    end
+
+    if not traversalNeutral(body) then
+        traversalClear(context, "yielded", 500, true)
+        return false
+    end
     if nowMs() - tr.startedAt < Traversal.ACTION_DELAY_MS then return true end
 
     local success, why = false, nil
@@ -1154,6 +1278,14 @@ local function traversalUpdateActor(context, record)
         success, why = traversalDoorOpen(body, object)
     elseif tr.kind == "window" then
         success, why = traversalWindowOpen(body, object)
+    elseif tr.kind == "window_climb" or tr.kind == "fence" then
+        success, why = traversalStartClimb(body, tr.kind, object)
+        if success then
+            tr.phase = "climbing"
+            tr.climbStartedAt = nowMs()
+            tr.sawClimbState = false
+            return true
+        end
     end
     if success then
         traversalClear(context, "completed", 200, true)
