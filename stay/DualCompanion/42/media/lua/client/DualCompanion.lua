@@ -579,8 +579,9 @@ end
 
 local function unhumanizeSecondary(bridge, body)
     local previousApplied = bridge.applied
-    pcall(bridge.unhumanize, body)
+    local ok, err = pcall(bridge.unhumanize, body)
     bridge.applied = previousApplied
+    return ok, err
 end
 
 function D.spawnSecond()
@@ -853,7 +854,18 @@ function D.removeSecond()
         return false, "refusing removal: secondary persistent identity does not match saved identity"
     end
     cancelPath(target, state(target))
-    unhumanizeSecondary(bridge, target)
+    local unhumanizeOK, unhumanizeErr = unhumanizeSecondary(bridge, target)
+    if not unhumanizeOK then
+        -- Never remove a body when Stay With Me failed to release its humanized
+        -- state. Keep its saved identity and attempt to restore the human form.
+        local restoreOK = humanizeSecondary(bridge, target)
+        if data ~= nil then data[MARK], data[MODE] = true, "wait" end
+        bridge.store.dualCompanionMode = "wait"
+        registeredBodies[target] = true
+        states[target] = nil
+        return false, "unhumanize failed; removal cancelled; humanize rollback "
+            .. (restoreOK and "succeeded" or "also failed") .. ": " .. tostring(unhumanizeErr)
+    end
     local squareRemoveOK = pcall(function() target:removeFromSquare() end)
     local worldRemoveOK = pcall(function() target:removeFromWorld() end)
     local present, verified = false, false
