@@ -1697,9 +1697,12 @@ local function updateSecondary(body)
 
     local hasQueuedMove = type(s.task.queue) == "table" and #s.task.queue > 0
     if s.mode ~= "follow" then
-        -- Wait/Stay releases only the secondary's own traversal token and lease.
+        -- Wait/Stay cancels an obstacle interaction, but an engine-owned climb
+        -- animation must be observed to completion before its lease is released.
         if s.traversal ~= nil and s.traversal.phase == "interacting" then
             traversalClear(s, "mode_changed", nil, true)
+        elseif s.traversal ~= nil and s.traversal.phase == "climbing" then
+            traversalUpdateActor(s, actorRecord)
         end
         if busy(body) then return end
         cancelPath(body, s)
