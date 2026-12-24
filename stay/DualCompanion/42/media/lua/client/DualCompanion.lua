@@ -1383,15 +1383,18 @@ local function traversalFrontObject(body, context)
     local length = math.sqrt(fx * fx + fy * fy)
     if length < 0.01 then return nil, nil end
     fx, fy = fx / length, fy / length
-    local x, y, z = body:getX(), body:getY(), math.floor(body:getZ())
+    local z = math.floor(body:getZ())
     local cell = nil
     pcall(function() cell = getCell() end)
     if cell == nil then return nil, nil end
     local ahead = nil
     pcall(function()
-        local ax, ay = math.floor(x + fx * 0.8), math.floor(y + fy * 0.8)
-        if ax == current:getX() and ay == current:getY() then
-            ax, ay = math.floor(x + fx * 1.25), math.floor(y + fy * 1.25)
+        local cx, cy = current:getX(), current:getY()
+        local ax, ay
+        if math.abs(fx) >= math.abs(fy) then
+            ax, ay = cx + (fx >= 0 and 1 or -1), cy
+        else
+            ax, ay = cx, cy + (fy >= 0 and 1 or -1)
         end
         ahead = cell:getGridSquare(ax, ay, z)
     end)
@@ -1719,7 +1722,15 @@ local function updateSecondary(body)
     if busy(body) then return end
 
     local traversalRetryAt = tonumber(s.traversal.retryAt) or 0
-    if nowMs() >= traversalRetryAt then
+    local traversalNeeded = s.path.active == true or hasQueuedMove == true
+    pcall(function()
+        if type(body.isCollidedWithDoor) == "function" and body:isCollidedWithDoor() then
+            traversalNeeded = true
+        elseif type(body.isCollidedThisFrame) == "function" and body:isCollidedThisFrame() then
+            traversalNeeded = true
+        end
+    end)
+    if traversalNeeded and nowMs() >= traversalRetryAt then
         local obstacleKind, obstacle = traversalFrontObject(body, s)
         if obstacleKind ~= nil and obstacle ~= nil then
             local started = traversalStartActor(s, actorRecord, obstacleKind, obstacle)
