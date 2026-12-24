@@ -22,6 +22,12 @@ contains('behavior:pathToLocationF(px, py, pz)', "Moving leader retargets the ex
 contains('lease.targetX, lease.targetY, lease.targetZ = px, py, pz', "Successful in-place retarget must advance the stored destination")
 assert(not source:find('neutralizeFollowPath(npc, "follow-target-drift")', 1, true),
     "Target drift must not cancel/reset the active path and create stop-start movement")
+contains("findFollowSeparationTarget(npc, player, d, followDistance)", "Follow must detect close IsoPlayer body overlap")
+contains('isinstance(other, "IsoPlayer")', "Separation must target player-shell companions, not zombies or world objects")
+contains('return { x = tx, y = ty, z = nz, reason = "body-overlap" }', "Separation must route toward a nearby safe point")
+contains("issueFollowPathLease(npc, player, running, brain, refresh, pathTarget)", "Separation must reuse the single Follow path owner")
+assert(not source:find("setCollidable(false)", 1, true), "Follow separation must never disable collision")
+assert(not source:find("setNoClip(true)", 1, true), "Follow separation must never enable no-clip")
 contains("applyFollowLocomotion(npc, player, running)", "Follow must drive player-shell locomotion state")
 contains("if not ok then", "Failed path requests must release the running animation state")
 contains('applyFollowLocomotion(npc, player, false)', "Follow must return to neutral locomotion after path failure")
