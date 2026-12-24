@@ -240,6 +240,17 @@ assert(addon.WorldCoordinator.isReserved(doorResourceKey) == false,
 assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation,
     doorToken, "traversal:door") == false, "completed door token must no longer be valid")
 
+BridgeMove = { doorAct = { door = door } }
+local primaryConflict = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", door)
+assert(primaryConflict == false, "secondary must yield when primary owns the same door")
+BridgeMove = nil
+secondary.action = "attack"
+local busyTraversal = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", door)
+assert(busyTraversal == false, "traversal must not replace a foreign combat action")
+secondary.action = nil
+
 local lockedDoor = {
     kind = "door", key = "locked-front-door", square = doorSquare, open = false,
     locked = true, hasKey = false,
@@ -281,6 +292,45 @@ clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
 addon.Traversal.update(2, secondaryId, traversalRecord.generation)
 assert(keyedDoor.open == true and keyedDoor.locked == false,
     "door key check and unlock must use the secondary inventory")
+
+local forceLockedDoor = {
+    kind = "door", key = "force-locked-door", square = doorSquare, open = false,
+    locked = false, hasKey = true,
+}
+forceLockedDoor.getSquare = door.getSquare
+forceLockedDoor.getObjectIndex = function() return 9 end
+forceLockedDoor.IsOpen = function(self) return self.open end
+forceLockedDoor.isBarricaded = door.isBarricaded
+forceLockedDoor.isObstructed = door.isObstructed
+forceLockedDoor.getProperties = function()
+    return { has = function(_, property) return property == "forceLocked" end }
+end
+forceLockedDoor.ToggleDoor = function(self) self.open = true end
+local forceLockedStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", forceLockedDoor)
+assert(forceLockedStarted == true, "force-locked door may enter validation")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(forceLockedDoor.open == false, "force-locked door must remain closed even with a normal key")
+
+local customLockedDoor = {
+    kind = "door", key = "custom-locked-door", square = doorSquare, open = false,
+    locked = false, hasKey = true,
+}
+customLockedDoor.getSquare = door.getSquare
+customLockedDoor.getObjectIndex = function() return 10 end
+customLockedDoor.IsOpen = function(self) return self.open end
+customLockedDoor.isBarricaded = door.isBarricaded
+customLockedDoor.isObstructed = door.isObstructed
+customLockedDoor.hasModData = function() return true end
+customLockedDoor.getModData = function() return { CustomLock = true } end
+customLockedDoor.ToggleDoor = function(self) self.open = true end
+local customLockedStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", customLockedDoor)
+assert(customLockedStarted == true, "custom-locked door may enter validation")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(customLockedDoor.open == false, "custom lock must not be bypassed by a normal key")
 
 local garageDoor = {
     kind = "door", key = "garage-door", square = doorSquare, open = false,
