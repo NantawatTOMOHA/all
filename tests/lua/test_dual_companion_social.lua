@@ -74,6 +74,13 @@ assert(S.enqueueDialogue("npc:101", "npc:202", "queue_recovery", "Queue recovere
 local recoveredTurn = S.popDialogue()
 assert(recoveredTurn ~= nil and recoveredTurn.sceneKey == "queue_recovery",
     "queue recovery must preserve the newly validated dialogue turn")
+local invalidCooldownKey = tostring(#"npc:101") .. ":npc:101"
+    .. tostring(#"npc:202") .. ":npc:202:bad_timestamp"
+Bridge.store.dualCompanionSocial.dialogue[invalidCooldownKey] = { at = 0/0 }
+local invalidCooldown, invalidCooldownReason = S.enqueueDialogue(
+    "npc:101", "npc:202", "bad_timestamp", "Must not bypass cooldown.")
+assert(invalidCooldown == false and invalidCooldownReason == "dialogue cooldown state is invalid",
+    "corrupt dialogue cooldown data must fail closed instead of allowing spam")
 S._dialogueQueue = { { speakerId = {}, targetId = "npc:202", sceneKey = "bad", line = "bad", queuedAt = tick } }
 assert(S.popDialogue() == nil, "corrupt dialogue entries must be discarded before delivery")
 print("PASS: social IDs, clocks, numeric normalization and dialogue queue corruption guards")
