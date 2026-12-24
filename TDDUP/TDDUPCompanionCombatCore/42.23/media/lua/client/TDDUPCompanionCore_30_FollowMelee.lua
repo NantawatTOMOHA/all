@@ -1190,9 +1190,9 @@ function P.followPlayer(npc, brain, player)
         P.resetFollowPathLease(npc, "post-traversal-handoff-complete", false)
     end
 
-    -- v1.1.1: Follow mirrors only the native sneaking stance.  Do not own animation
-    -- variables here; Build 42's IsoGameCharacter isSneaking/setSneaking pair is
-    -- sufficient and avoids the old animation-state conflicts.
+    -- Mirror the leader's native sneaking stance here. Running and WalkSpeed
+    -- are applied below after the follow distance selects the locomotion mode;
+    -- keep those player-shell variables synchronized with the active path owner.
     local playerSneaking = false
     if player and player.isSneaking then
         pcall(function() playerSneaking = player:isSneaking() == true end)
