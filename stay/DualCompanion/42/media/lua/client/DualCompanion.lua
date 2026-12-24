@@ -80,6 +80,9 @@ local function clearSavedSecond(bridge, body, confirmedId)
     bridge.store.dualCompanionBodyId = nil
     bridge.store.dualCompanionMode = nil
     bridge.store.dualCompanionFormationSlot = nil
+    -- Clear only the social slot binding after the exact saved body ID was verified.
+    -- Relationship history remains in dualCompanionSocial; it is not deleted.
+    bridge.store.dualCompanionSlot2SocialId = nil
     return true
 end
 
