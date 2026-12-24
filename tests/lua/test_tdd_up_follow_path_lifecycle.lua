@@ -124,3 +124,7 @@ assert(tickSource:find("if brain.order == \"follow\" and supportMode", 1, true),
     "Local Follow takeover must retain the close-threat support-combat authority gate")
 assert(not source:find("local moved, reason = emergencyTeleportNearPlayer(npc, player)", 1, true),
     "Long-distance Follow recovery must not invoke emergency teleport")
+assert(source:find("local hasFollowPath = TDDUPCompanionCore.state.followPathLease ~= nil", 1, true),
+    "Follow hysteresis must detect an already active path lease")
+assert(not source:find("never relocate/teleport the spouse.\\n\\n    local hasFollowPath", 1, true),
+    "Follow control flow must not be swallowed by a malformed line comment")
