@@ -140,6 +140,7 @@ end
 
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanion.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSocial.lua")
+dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
 assert(type(addon) == "table" and addon.VERSION == "0.5.2", "addon must load")
@@ -233,6 +234,34 @@ local readableAgain, readableStatus = addon.Registry.resolve(2)
 assert(readableStatus == "loaded" and readableAgain.body == secondary
     and readableAgain.generation > staleGeneration,
     "identity recovery must issue a fresh generation token")
+
+-- Identity invalidation must revoke actor actions and all target leases for that
+-- exact owner, then permit a fresh action after the same identity is readable.
+local leaseKey = "door:21:22:0:front-door"
+local leaseOK = addon.WorldCoordinator.acquire(leaseKey, tostring(secondaryId), "traversal:door", 5000)
+assert(leaseOK == true, "secondary must be able to reserve a world target")
+local activeActionOK, activeActionToken = addon.Registry.beginAction(
+    2, secondaryId, readableAgain.generation, "traversal:door", "open_door", 5000)
+assert(activeActionOK == true, "secondary traversal action must start")
+local failingIdReader = secondary.getPersistentOutfitID
+secondary.getPersistentOutfitID = function() error("temporary JNI identity failure") end
+local failedResolve, failedStatus = addon.Registry.resolve(2)
+assert(failedStatus == "unreadable" and failedResolve.body == nil,
+    "identity read failure must invalidate the loaded actor")
+assert(addon.WorldCoordinator.isReserved(leaseKey) == false,
+    "identity invalidation must release all world leases owned by that actor")
+assert(addon.Registry.validateAction(2, secondaryId, readableAgain.generation,
+    activeActionToken, "traversal:door") == false,
+    "identity invalidation must revoke the active action token")
+secondary.getPersistentOutfitID = failingIdReader
+local recoveredIdentity, recoveredIdentityStatus = addon.Registry.resolve(2)
+assert(recoveredIdentityStatus == "loaded" and recoveredIdentity.generation > readableAgain.generation,
+    "identity recovery must create a fresh generation")
+local freshActionOK, freshActionToken = addon.Registry.beginAction(
+    2, secondaryId, recoveredIdentity.generation, "traversal:door", "open_door", 5000)
+assert(freshActionOK == true, "invalidated action must not block a fresh action after recovery")
+assert(addon.Registry.cancelAction(2, secondaryId, recoveredIdentity.generation,
+    freshActionToken, "traversal:door") == true, "fresh recovery action must cancel cleanly")
 
 -- A stale wrapper reporting dead without a loaded square is not proof of death.
 local originalPrimarySquare = primary.square
