@@ -28,6 +28,8 @@ contains('npc:setMoving(false)', "Follow must clear the native moving pose when 
 contains('npc:setVariable("bMoving", false)', "Follow must clear the animation graph moving flag on route release")
 contains('P.resetFollowPathLease(npc, "traversal-owner", false)', "Follow must yield lease metadata without cancelling traversal")
 contains('P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)', "Follow must remain neutral during traversal handoff")
+contains('P.resetFollowPathLease(npc, "follow-emergency-relocation", true)',
+    "Emergency relocation must cancel the stale Follow destination before the next path tick")
 
 assert(not follow:find("P.applyAISteerToward", 1, true),
     "Follow must not combine manual steering with the native path owner")
