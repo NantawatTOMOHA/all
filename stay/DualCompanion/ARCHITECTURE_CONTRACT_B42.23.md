@@ -216,7 +216,7 @@ This implementation is a boundary for subsequent controllers. It does not yet mo
 It intentionally does not call upstream singleton `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2, and does not disable collision or manually move/teleport the body. If identity becomes ambiguous during an engine climb, controller access is revoked while the obstacle lease is allowed to expire naturally. It does not yet implement high/tall fences, smashed-window glass cleanup, ladder/stair traversal, garage/vehicle traversal, or full route-planning parity. Those remain explicit release gates.
 
 
-## 11. Combat target ownership foundation (not attack parity)
+## 11. Combat target ownership foundation (v0.5.5; not attack parity)
 
 The addon now defines an actor-local combat context and a target lease API. It validates target kind/hostility, excludes companion bodies and the primary's active target, checks health/floor/range/visibility, binds the target to a stable runtime ID, and renews/releases a WorldCoordinator lease under the secondary's persistent ID. Passive mode and actor invalidation release the target lease.
 
