@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.12), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.13), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -32,7 +32,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Stores the secondary persistent outfit ID in a namespaced field on Stay With Me's persistent store and re-registers the body on `OnZombieCreate` when that ID returns after a chunk reload. This prevents a third spawn when companion 2 is outside the currently loaded cell; `status()` reports `saved-not-loaded` in that case.
 - Rejects unexpected spawn results unless the game returns exactly one NPC; every returned body is rolled back on an invalid or multi-body result.
 - Does not clear the saved identity when a body is merely unavailable or its identity cannot be read. Removal keeps the saved ID/marker until the zombie list confirms that the exact body is absent; an unverified removal fails closed.
-- A right-rear follow goal, minimum spacing from the primary body, a local separation-relief adjustment when the two bodies converge, path throttling, and persistent Follow/Wait/Stay mode.
+- A right-rear follow goal, minimum spacing from the primary body, a hysteresis-based separation-relief adjustment when the two bodies converge, path throttling, and persistent Follow/Wait/Stay mode. Wait/Stay finishes a current climb/door/window/recovery action before cancelling path movement.
 - Owner-matched movement gait: copies the player's `WalkSpeed`, switches to Run when the player runs or the companion is far behind, and applies the walk type before advancing its path.
 - A weak-key registry to avoid scanning ModData for every zombie update.
 - A best-effort adapter to Stay With Me's radial wheel so the second companion can be spawned and commanded in-game without a Lua debugger.
