@@ -876,6 +876,19 @@ world[#world + 1] = duplicate
 local ambiguousRecord, ambiguousStatus = addon.Registry.resolve(2)
 assert(ambiguousStatus == "ambiguous" and ambiguousRecord.body == nil,
     "duplicate persistent IDs must fail closed as ambiguous")
+-- Every public state-changing entry point must use the same unique-identity
+-- proof. A weak-registry iteration must never pick one duplicate arbitrarily.
+assert(addon.setMode(2, "wait") == false,
+    "mode changes must fail closed while the saved identity is duplicated")
+assert(addon.setFormationSlot(2, "left") == false,
+    "formation changes must fail closed while the saved identity is duplicated")
+assert(addon.queueMoveTask(2, 20, 20, 0, "ambiguous") == false,
+    "task enqueue must fail closed while the saved identity is duplicated")
+local removeAmbiguous, removeAmbiguousReason = addon.removeSecond()
+assert(removeAmbiguous == false,
+    "removal must fail closed while the saved identity is duplicated")
+assert(Bridge.body == originalPrimary,
+    "ambiguous secondary resolution must never replace or mutate primary Bridge.body")
 local pathsBeforeAmbiguousIdentity = reloaded.pathUpdates
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
