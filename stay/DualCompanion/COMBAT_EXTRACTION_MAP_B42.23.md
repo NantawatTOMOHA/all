@@ -5,18 +5,24 @@ Scope: client combat, weapon/aim dependencies, and server authority. This is a s
 
 ## 1. Verified source surface
 
-| Module | Size | Self-state references | Important dependencies |
+| B42.23 source module | Size | Self-state references | Important dependencies |
 |---|---:|---:|---|
-| `client/combat/BridgeFight.lua` | 150,899 bytes / 3,812 lines | 831 `BridgeFight.` refs | `BridgeMove` 53, `BridgeGunfight` 39, `BridgeAim` 15, `BridgeSkills` 15, `BridgeCallout` 16, `BridgeData.owner` 12, `Bridge.store` 6 |
-| `client/combat/BridgeGunfight.lua` | 280,455 bytes / 6,857 lines | 2,395 `BridgeGunfight.` refs | `BridgeMove` 162, `Bridge.store` 47, `BridgeFight` 86, `BridgeWeapon` 9, `BridgeInventory` 8, `BridgeRoute` 11, server commands 5 |
-| `client/combat/BridgeWeapon.lua` | 45,086 bytes / 1,388 lines | 305 `BridgeWeapon.` refs | `BridgeInventory` 14, `BridgeMove` 8, `BridgeTask` 3, `BridgeGunfight` 9 |
-| `client/combat/BridgeAim.lua` | 13,185 bytes / 361 lines | 59 `BridgeAim.` refs | `BridgeMove` 30, `BridgeRoute` 3, `Bridge.store` 1 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeFight.lua` | 153,738 bytes / 3,690 lines | 699 `BridgeFight` refs | `BridgeMove` 49, `BridgeMelee` facade 241, `BridgeGunfight` 20, `BridgeAim` 7, `BridgeSkills` 14, `Bridge.store` 9 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeMelee.lua` | 94,233 bytes / 2,175 lines | 135 `BridgeMelee` refs | `BridgeFight` 241, `BridgeMove` 75, `BridgeGunfight` 35, `BridgeAim` 15, `BridgeSkills` 9, `Bridge.store` 4 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeGunfight.lua` | 93,120 bytes / 2,351 lines | 1,143 `BridgeGunfight` refs | `BridgeMove` 61, `Bridge.store` 33, `BridgeFight` 31, `BridgeInventory` 10, `BridgeWeapon` 5, `BridgeGunRules` 56 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeGunfightFire.lua` | 63,625 bytes / 1,528 lines | 320 `BridgeGunfight` refs | `BridgeInventory` 14, `BridgeGunRules` 80, `BridgeSkills` 12, `Bridge.store` 11, server command 1 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeGunfightReload.lua` | 69,368 bytes / 1,582 lines | 656 `BridgeGunfight` refs | `BridgeGunRules` 84, `BridgeMove` 29, `BridgeInventory` 6, `BridgeSkills` 8, server commands 4 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeGunfightTarget.lua` | 70,700 bytes / 1,754 lines | 397 `BridgeGunfight` refs | `BridgeMove` 120, `BridgeFight` 62, `BridgeGunRules` 30, `Bridge.store` 2 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeWeapon.lua` | 45,476 bytes / 1,392 lines | 319 `BridgeWeapon` refs | `BridgeInventory` 17, `BridgeMove` 14, `BridgeGunfight` 14, `BridgeTask` 4 |
+| `stay/Bridge/common/media/lua/client/combat/BridgeAim.lua` | 13,051 bytes / 357 lines | 62 `BridgeAim` refs | `BridgeMove` 34, `BridgeCallout` 5, `BridgeRoute` 4 |
+| `stay/Bridge/common/media/lua/server/combat/BridgeGunServer.lua` | 43,621 bytes / 967 lines | server command handlers | `BridgeServer.record/currentBody`, player-keyed reload and magazine state |
+| `stay/Bridge/common/media/lua/client/BridgeMain.lua` | 121,946 bytes / 4,497 lines | global server-command dispatcher | routes `gunResult` and `gunReloadResult` to singleton handlers |
 
 ## 2. Why direct reuse is unsafe
 
 ### Melee: `BridgeFight.lua`
 
-The module owns more than a target pointer. Its mutable state includes:
+In the B42.23 package, `BridgeFight.update(body)` is only a facade to `BridgeMelee.update(body)`. `BridgeMelee` owns the actual mutable state table `BridgeMelee.s` (phase, target, swing timing, hit confirmation, approach progress, fatigue/flee/step state, shove cooldown and published UI facade). `BridgeMelee.publishFacade` copies selected values back into `BridgeFight.*`, so those facade fields are not independent actor state. Its update path still calls the singleton `BridgeMove`, `BridgeAim`, `BridgeGunfight`, `BridgeSkills`, and owner/store APIs. The module owns more than a target pointer. Its mutable state includes:
 - target/state/swing timing/hit confirmation/approach timing/player-target windows;
 - weak-key target blacklist, visibility, crowd pressure, target loss timers;
 - fatigue, recovery, tired speech, miss chance, hit damage/reaction diagnostics;
@@ -36,7 +42,7 @@ if Bridge.body ~= nil and body ~= Bridge.body then
     return false
 end
 ```
-The module also has global gun assignment, target, aim, pending-shot, shot timing, draw/stow, line-of-fire, friendly list, standoff, reposition, ammo, reload, magazine-care, ejection, and melee-fallback state. The `OnTick` callback calls the singleton `BridgeGunfight.tick`; `pendingShot` and result handlers are singleton-owned.
+The B42.23 package splits gun behavior across `BridgeGunfight.lua`, `BridgeGunfightTarget.lua`, `BridgeGunfightFire.lua`, and `BridgeGunfightReload.lua`; these files all mutate the shared `BridgeGunfight` table and share one target, gun assignment, aim, pending-shot, shot timing, draw/stow, line-of-fire, friendly list, standoff, reposition, ammo, reload, magazine-care, ejection, and melee-fallback state. The `OnTick` callback calls the singleton `BridgeGunfight.tick`; `pendingShot` and result handlers are singleton-owned.
 
 Client command payloads currently do not identify the firing body:
 - `gunShot`: target online ID/NPC ID and target coordinates only.
@@ -44,7 +50,7 @@ Client command payloads currently do not identify the firing body:
 - `gunLoadOne`: item ID/type and optional magazine ID.
 - `gunUnloadOne`: item ID.
 
-`BridgeGunfight.onResult(args)` consumes the single `BridgeGunfight.pendingShot`; `onReloadResult(args)` mutates the single reload state. Two concurrent actors would misattribute late or interleaved responses. `Bridge/common/media/lua/client/BridgeMain.lua` routes `gunResult` and `gunReloadResult` directly to those singleton handlers from its global `OnServerCommand` dispatcher; neither response carries a companion persistent ID or action token.
+`BridgeGunfight.onResult(args)` in `BridgeGunfightFire.lua` consumes the single `BridgeGunfight.pendingShot`; `onReloadResult(args)` in `BridgeGunfightReload.lua` mutates the single reload state. Two concurrent actors would misattribute late or interleaved responses. `stay/Bridge/common/media/lua/client/BridgeMain.lua` routes `gunResult` and `gunReloadResult` directly to those singleton handlers from its global `OnServerCommand` dispatcher; neither response carries a companion persistent ID or action token.
 
 ### Weapon and aim
 
@@ -52,7 +58,7 @@ Client command payloads currently do not identify the firing body:
 
 ## 3. Server-authority blocker (confirmed)
 
-The server file `Bridge/common/media/lua/server/BridgeServer.lua` has a single companion body per player record:
+The B42.23 server file `stay/Bridge/common/media/lua/server/BridgeServer.lua` has a single companion body per player record:
 - `record(who)` returns `ModData.players[who]`.
 - `currentBody(who, rec)` resolves `rec.bodyId` and caches one `BridgeServer.bodies[who]`.
 - `companionAt(player, args, reach)` calls that single `currentBody`.
@@ -62,7 +68,7 @@ The server file `Bridge/common/media/lua/server/BridgeServer.lua` has a single c
 
 Server helpers `applyGunHit(body, gun, target, damage, crit)` and `gunExtraCandidates(body, player, primary, modeRange)` accept an explicit body, but the current body resolver and per-player reload protocol select only the primary record. This is a protocol/ownership issue, not a missing UI option.
 
-The command registration is now located in `Bridge/common/media/lua/server/combat/BridgeGunServer.lua` (also mirrored under `stay/Bridge/common/media/lua/server/combat/BridgeGunServer.lua`). `Events.OnGameStart` and `Events.OnServerStarted` call `register()`, which attaches `gunShot`, `gunReload`, `gunLoadOne`, and `gunUnloadOne` handlers to `BridgeServer.Commands`. `BridgeServer.lua` dispatches `OnClientCommand` by command name through that table. The `gunShot` handler resolves only `rec.bodyId` via `BridgeServer.currentBody(who, rec)`, validates the target and consumes ammo, then replies with `gunResult`; reload handlers mutate the same player record and reply with `gunReloadResult`. This confirms the server-side actor-identity gap is in the command payload/record/handler contract, not merely in an unlocated registration. Do not route slot 2 through the current handler or temporarily overwrite `rec.bodyId` to impersonate it.
+The command registration is located in `stay/Bridge/common/media/lua/server/combat/BridgeGunServer.lua`. Note: `Bridge/common` is a separate older source snapshot (`modversion=0.7`, minimum B42.21), not a byte-identical mirror of the B42.23 package (`stay/Bridge/common`, `modversion=0.7.8.1`, minimum B42.23); audit and patch the latter for this addon. `Events.OnGameStart` and `Events.OnServerStarted` call `register()`, which attaches `gunShot`, `gunReload`, `gunLoadOne`, and `gunUnloadOne` handlers to `BridgeServer.Commands`. `BridgeServer.lua` dispatches `OnClientCommand` by command name through that table. The `gunShot` handler resolves only `rec.bodyId` via `BridgeServer.currentBody(who, rec)`, validates the target and consumes ammo, then replies with `gunResult`; reload handlers mutate the same player record and reply with `gunReloadResult`. This confirms the server-side actor-identity gap is in the command payload/record/handler contract, not merely in an unlocated registration. Do not route slot 2 through the current handler or temporarily overwrite `rec.bodyId` to impersonate it.
 
 ## 4. Required actor-owned combat context
 
@@ -129,10 +135,4 @@ The current policy flag is limited to `defend` and `passive`; it is not an attac
 
 ## 8. Main melee update call path (verified)
 
-Within `BridgeFight.update(body)`:
-- `BridgeAim.refresh(red)` refreshes a singleton aim zone using the player owner.
-- `BridgeAim.step(body, red)` advances the singleton aim state for whichever body is currently being updated.
-- `BridgeGunfight.update(body, S)` is invoked through `pcall`; its explicit `Bridge.body` guard prevents slot 2 from entering the gun controller.
-- The melee path calls `BridgeWeapon.fight(body)`, but also checks `BridgeWeapon.busy()` without an actor argument. Weapon state therefore remains shared even where a body parameter exists.
-
-This means the extraction boundary is not just `BridgeFight.update`: aim-zone refresh, weapon busy state, gun handoff, and movement/footwork all need actor-owned interfaces before two combat updates can run concurrently.
+In the B42.23 package, `BridgeFight.update(body)` delegates directly to `BridgeMelee.update(body)`. `BridgeMelee.s` is the actual singleton state owner and publishes compatibility fields to `BridgeFight`. `BridgeMelee` also uses `BridgeMove` for approach, retreat, footwork, and fence climbing; `BridgeAim` for aim bump/pose behavior; and `BridgeGunfight` for gun handoff/shove behavior. The gun controller is split into target, fire, and reload submodules but shares the same `BridgeGunfight` table. The actor-isolation boundary therefore includes `BridgeMelee.s`, the published `BridgeFight` facade, all `BridgeMove` state touched by combat, `BridgeAim`, and all four gunfight modules—not merely `BridgeFight.update`.
