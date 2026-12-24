@@ -251,7 +251,11 @@ local function copyControllerSnapshot(context)
         inventory = { revision = inventory.revision, primary = inventory.equipped.primary,
             secondary = inventory.equipped.secondary, clothingCount = clothingCount, snapshotAt = inventory.snapshotAt },
         appearance = { profileId = appearance.profileId, revision = appearance.revision, dirty = appearance.dirty },
-        traversal = { phase = traversal.phase, kind = traversal.kind, startedAt = traversal.startedAt, retryAt = traversal.retryAt },
+        traversal = {
+            phase = traversal.phase, kind = traversal.kind,
+            startedAt = traversal.startedAt, retryAt = traversal.retryAt,
+            lastResult = traversal.lastResult, lastFailure = traversal.lastFailure,
+        },
         formation = { slot = formation.slot, offsetSide = formation.offsetSide, offsetBack = formation.offsetBack,
             separationActive = formation.separationActive, lastGoalX = formation.lastGoalX, lastGoalY = formation.lastGoalY },
         control = {
@@ -831,6 +835,7 @@ local function traversalClear(context, result, retryMs, releaseAction)
     tr.actionToken = nil
     tr.generation = nil
     tr.lastResult = result
+    if result == "completed" then tr.lastFailure = nil end
 end
 
 local function traversalDoorOpen(body, door)
@@ -873,12 +878,17 @@ local function traversalDoorOpen(body, door)
         if not unlockOK or unlocked ~= true then return false, "key unlock failed" end
     end
 
+    if IsoDoor == nil or type(IsoDoor.getDoubleDoorIndex) ~= "function"
+            or type(IsoDoor.getGarageDoorIndex) ~= "function" then
+        return false, "door-kind adapter unavailable"
+    end
     local doubleIndex, garageIndex = -1, -1
-    if IsoDoor ~= nil then
-        pcall(function()
-            if type(IsoDoor.getDoubleDoorIndex) == "function" then doubleIndex = IsoDoor.getDoubleDoorIndex(door) end
-            if type(IsoDoor.getGarageDoorIndex) == "function" then garageIndex = IsoDoor.getGarageDoorIndex(door) end
-        end)
+    local kindOK = pcall(function()
+        doubleIndex = IsoDoor.getDoubleDoorIndex(door)
+        garageIndex = IsoDoor.getGarageDoorIndex(door)
+    end)
+    if not kindOK or type(doubleIndex) ~= "number" or type(garageIndex) ~= "number" then
+        return false, "door kind unreadable"
     end
     if garageIndex ~= nil and garageIndex ~= -1 then
         -- Garage opening requires a vehicle-clearance scan. Do not risk closing
@@ -1061,6 +1071,10 @@ local function traversalUpdateActor(context, record)
         return false
     end
     local coordinator = D.WorldCoordinator
+    if type(coordinator) ~= "table" or type(coordinator.acquire) ~= "function" then
+        traversalClear(context, "coordinator_unavailable", Traversal.RETRY_MS, true)
+        return false
+    end
     local leaseOK, leaseStatus, leaseToken = coordinator.acquire(
         tr.targetKey, tr.ownerId, tr.taskId, Traversal.LEASE_MS)
     if not leaseOK then
