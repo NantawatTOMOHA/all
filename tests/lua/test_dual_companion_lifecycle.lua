@@ -1070,6 +1070,21 @@ local invisibleTarget = makeCombatTarget(1004, 13, 10)
 invisibleTarget.visible = false
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invisibleTarget) == false,
     "secondary must reject targets it cannot see")
+local deadTarget = makeCombatTarget(1011, 13, 10)
+deadTarget.dead = true
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, deadTarget) == false,
+    "secondary must reject dead targets")
+local distantTarget = makeCombatTarget(1012, 40, 10)
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, distantTarget) == false,
+    "secondary must reject targets outside its configured engagement range")
+local otherFloorTarget = makeCombatTarget(1013, 13, 10)
+otherFloorTarget.z = 1
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, otherFloorTarget) == false,
+    "secondary must reject targets on another floor")
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, existing) == false,
+    "secondary must never target another companion body")
+assert(addon.Combat.setMode(2, 77, combatRecord.generation, "teleport") == false,
+    "combat controller must reject unknown modes")
 local blockedTarget = makeCombatTarget(1005, 13, 10)
 BridgeMove.lineClear = function() return false end
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, blockedTarget) == true,
