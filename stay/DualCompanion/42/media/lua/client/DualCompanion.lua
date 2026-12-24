@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.12"
+D.VERSION = "0.4.13"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -256,13 +256,23 @@ local function formationGoal(player, primary)
     return gx, gy, player:getZ()
 end
 
-local function relievePrimaryOverlap(body, primary, player, gx, gy)
-    if not valid(primary) then return gx, gy end
+local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
+    if not valid(primary) then
+        s.separationActive = false
+        return gx, gy
+    end
     local bx, by = body:getX(), body:getY()
     local px, py = primary:getX(), primary:getY()
     local dx, dy = bx - px, by - py
     local n = math.sqrt(dx * dx + dy * dy)
-    if n >= D.MIN_BODY_SEPARATION then return gx, gy end
+
+    -- Hysteresis prevents the goal from oscillating at the collision threshold.
+    if s.separationActive then
+        if n >= D.RELIEF_DISTANCE then s.separationActive = false end
+    elseif n < D.MIN_BODY_SEPARATION then
+        s.separationActive = true
+    end
+    if not s.separationActive then return gx, gy end
 
     -- If both companions have already converged onto the same tile, move the
     -- secondary's destination away from the primary's actual position. Use the
@@ -363,6 +373,8 @@ local function updateSecondary(body)
     s.lastUpdateTick = tickKey
 
     if s.mode ~= "follow" then
+        -- Finish an active climb/door/window/recovery action before stopping.
+        if busy(body) then return end
         cancelPath(body, s)
         return
     end
@@ -386,7 +398,7 @@ local function updateSecondary(body)
     end
 
     local gx, gy, gz = formationGoal(player, bridge.body)
-    gx, gy = relievePrimaryOverlap(body, bridge.body, player, gx, gy)
+    gx, gy = relievePrimaryOverlap(body, bridge.body, player, gx, gy, s)
     local d = distance(body:getX(), body:getY(), gx, gy)
     if d <= D.STOP_DISTANCE then
         cancelPath(body, s)
@@ -793,7 +805,8 @@ function D.setMode(slotOrBody, mode)
     bridge.store.dualCompanionMode = mode
     local data = dataOf(target)
     if data ~= nil then data[MODE] = mode end
-    if mode ~= "follow" then cancelPath(target, s) end
+    -- The update loop stops the path at the next neutral locomotion state;
+    -- do not interrupt a climb/door/window action in the same tick as the command.
     return true, mode
 end
 
