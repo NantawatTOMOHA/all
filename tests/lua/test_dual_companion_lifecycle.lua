@@ -1092,8 +1092,6 @@ assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == tru
 assert(addon.WorldCoordinator.isReserved(combatKeyA) == false,
     "released combat target lease must become available")
 
-end)()
-
 -- Target selection scans the spatial index around both the actor and player,
 -- ranks threats per actor policy, and skips a target leased by another owner.
 existing.x, existing.y, existing.z = 12, 10, 0
@@ -1250,6 +1248,8 @@ combatRecord, combatStatus = addon.Registry.resolve(2)
 assert(combatStatus == "loaded" and combatRecord.generation > combatGenerationBeforeInvalidation,
     "combat context must recover with a fresh actor generation")
 BridgeMove, BridgeFight, BridgeGunfight = oldMove, oldFight, oldGunfight
+
+end)()
 
 assert(addon.removeSecond() == true, "registered secondary must be removable")
 
