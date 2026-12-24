@@ -1087,6 +1087,7 @@ function P.followPlayer(npc, brain, player)
     local coreTick = tonumber(TDDUPCompanionCore.state.tick or 0) or 0
     local postHoldUntil = traversalMD and tonumber(traversalMD.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if postHoldUntil and coreTick <= postHoldUntil then
+        releaseManualFollowLease(npc, "post-traversal-neutral-handoff")
         if P.clearAIControls then P.clearAIControls(npc) end
         pcall(function() if npc.setRunning then npc:setRunning(false) end end)
         pcall(function() if npc.setSprinting then npc:setSprinting(false) end end)
@@ -1165,6 +1166,11 @@ function P.followPlayer(npc, brain, player)
     local steered = false
     local ok = false
     if not pathOnly then
+        -- Explicitly hand ownership from PathFindBehavior2 back to manual
+        -- steering; never leave two movement sources active on one NPC.
+        if TDDUPCompanionCore.state.followPathLease then
+            P.resetFollowPathLease(npc, "handoff-path-to-manual", true)
+        end
         steered = P.applyAISteerToward(npc, player:getX(), player:getY(), running, sprinting)
         ok = steered
     end
@@ -1175,6 +1181,9 @@ function P.followPlayer(npc, brain, player)
     local shouldPath = pathOnly or (not steered)
     local leaseStatus = nil
     if shouldPath then
+        -- Release only the manual movement input owned by Follow before
+        -- transferring the actor to PathFindBehavior2.
+        releaseManualFollowLease(npc, "handoff-manual-to-path")
         ok, leaseStatus = issueFollowPathLease(npc, player, running, brain)
         brain.pathConfirmed = brain.pathConfirmed or ok
     end
