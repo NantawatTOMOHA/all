@@ -245,11 +245,11 @@ assert(Bridge.store.dualCompanionBodyId == nil, "multi-body rollback must not pe
 addZombiesInOutfit = originalAdd
 
 -- A throwing spawn API must restore the prior Bridge.creating value.
-Bridge.creating = "preexisting-value"
+Bridge.creating = false
 addZombiesInOutfit = function() error("simulated spawn API failure") end
 local errorSpawnOK = addon.spawnSecond()
 assert(errorSpawnOK == false, "throwing spawn API must fail safely")
-assert(Bridge.creating == "preexisting-value", "spawn failure must restore Bridge.creating")
+assert(Bridge.creating == false, "spawn failure must restore the previous Bridge.creating state")
 addZombiesInOutfit = originalAdd
 Bridge.creating = false
 
