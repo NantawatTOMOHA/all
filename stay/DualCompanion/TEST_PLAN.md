@@ -47,3 +47,13 @@ The current v0.4.17 implementation is a movement-focused second follower. Indepe
 - With an ordinary unregistered zombie, call `Bridge.onZombieUpdate(zombie)` and verify the original Stay With Me handler still runs exactly once.
 - Instrument or log `getPersistentOutfitID()` on that ordinary zombie; the Dual Companion wrapper must not call it during the update.
 - Repeat with a large loaded zombie population and compare update cost before/after. Do not treat the mocked regression as a real-world performance benchmark.
+
+
+## v0.5.0 controller-context regression checks
+
+- Spawn Companion 2 and call `DualCompanion.getControllerState(1)` and `getControllerState(2)`.
+- Verify the primary reports `primary-readonly` and the secondary reports `secondary`.
+- Verify combat, task, inventory, appearance, traversal, and formation snapshots are distinct tables.
+- Mutate returned snapshot tables and verify a fresh snapshot is unchanged; callers must never receive mutable internal state.
+- Verify no call path from the addon writes `Bridge.body` or replaces the stock singleton controllers.
+- These checks validate state isolation only. They do not validate independent combat, task execution, inventory mutation, appearance UI, traversal, or real in-game formation.
