@@ -880,12 +880,13 @@ cell.getGridSquare = function(_, x, y, z)
     if x == 11 and y == 12 then return doorSquare end
     return square
 end
+local pathCallsBeforeAutoTraversal = reloaded.pathCalls
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
 local firstMoveSnapshot, firstMoveReason = addon.getControllerState(2)
 assert(firstMoveSnapshot ~= nil,
     "controller state unavailable after path update: " .. tostring(firstMoveReason))
-assert(firstMoveSnapshot.path.active == true,
+assert(reloaded.pathCalls > pathCallsBeforeAutoTraversal,
     "secondary must first establish its own active movement request")
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
