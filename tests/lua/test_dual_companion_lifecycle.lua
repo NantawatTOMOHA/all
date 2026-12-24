@@ -477,6 +477,46 @@ assert(addon.getControllerState(2).traversal.lastResult == "completed",
     "window climb must complete only after crossing the window")
 assert(addon.WorldCoordinator.isReserved("window:11:13:0:intact-open-window") == false,
     "completed window climb must release its lease")
+
+-- If identity becomes unreadable mid-climb, revoke control immediately but keep
+-- the obstacle lease until the engine animation can no longer collide with it.
+secondary.x, secondary.y, secondary.z = 11.5, 13.5, 0
+secondary.square = worldSquare(11, 13, 0)
+local invalidatedClimbWindow = {
+    key = "identity-loss-window", square = worldSquare(11, 14, 0), open = true, smashed = false,
+}
+invalidatedClimbWindow.getSquare = function(self) return self.square end
+invalidatedClimbWindow.getObjectIndex = function() return 18 end
+invalidatedClimbWindow.IsOpen = function(self) return self.open end
+invalidatedClimbWindow.isSmashed = function(self) return self.smashed end
+invalidatedClimbWindow.canClimbThrough = function() return true end
+local invalidatedClimbStarted, invalidatedClimbToken = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "window_climb", invalidatedClimbWindow)
+assert(invalidatedClimbStarted == true, "identity-loss climb must start")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(secondary.action == "climbwindow", "identity-loss scenario must be in engine climb animation")
+local invalidatedClimbKey = "window:11:14:0:identity-loss-window"
+local savedIdReader = secondary.getPersistentOutfitID
+secondary.getPersistentOutfitID = function() error("identity lost during climb") end
+local _, invalidatedClimbStatus = addon.Registry.resolve(2)
+assert(invalidatedClimbStatus == "unreadable", "identity loss must block controller access")
+assert(addon.WorldCoordinator.isReserved(invalidatedClimbKey) == true,
+    "identity loss during climb must retain a short-lived obstacle lease")
+secondary.getPersistentOutfitID = savedIdReader
+local climbRecovered, climbRecoveredStatus = addon.Registry.resolve(2)
+assert(climbRecoveredStatus == "loaded" and climbRecovered.generation > traversalRecord.generation,
+    "actor identity must recover with a new generation after climb")
+assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation,
+    invalidatedClimbToken, "traversal:window") == false,
+    "identity loss must revoke the old climb action token")
+assert(addon.Traversal.start(2, secondaryId, climbRecovered.generation,
+    "window_climb", invalidatedClimbWindow) == false,
+    "controller must not start another action while the engine is still climbing")
+secondary.action = "idle"
+secondary.x, secondary.y = 11.5, 14.5
+secondary.square = worldSquare(11, 14, 0)
+addon.WorldCoordinator.release(invalidatedClimbKey, tostring(secondaryId), "traversal:window")
 secondary.x, secondary.y, secondary.z = 11, 11, 0
 secondary.square = {}
 
