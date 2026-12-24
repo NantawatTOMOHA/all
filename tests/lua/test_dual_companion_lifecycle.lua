@@ -224,6 +224,31 @@ assert(readableStatus == "loaded" and readableAgain.body == secondary
     and readableAgain.generation > staleGeneration,
     "identity recovery must issue a fresh generation token")
 
+-- A stale wrapper reporting dead without a loaded square is not proof of death.
+local originalPrimarySquare = primary.square
+primary.dead = true
+primary.square = nil
+local staleDeadRecord, staleDeadStatus = addon.Registry.resolve(1)
+assert(staleDeadStatus == "saved-unloaded" and staleDeadRecord.body == nil,
+    "dead stale wrapper without a loaded square must not be confirmed dead")
+assert(Bridge.store.bodyId == 1, "unconfirmed stale-wrapper death must retain primary identity")
+primary.dead = false
+primary.square = originalPrimarySquare
+assert(addon.Registry.resolve(1) ~= nil, "primary identity must recover after its square returns")
+
+local originalSecondarySquare = secondary.square
+secondary.dead = true
+local deadRecord, deadStatus = addon.Registry.resolve(2)
+assert(deadStatus == "dead-confirmed" and deadRecord.body == nil,
+    "dead body with an exact ID and loaded square must be confirmed dead")
+assert(Bridge.store.dualCompanionBodyId == secondaryId,
+    "registry death classification must not clear the saved secondary ID")
+secondary.dead = false
+secondary.square = originalSecondarySquare
+local revivedRecord, revivedStatus = addon.Registry.resolve(2)
+assert(revivedStatus == "loaded" and revivedRecord.body == secondary,
+    "readable live identity must recover after a transient dead-state test")
+
 -- A secondary ID that collides with the primary must never bind to the primary.
 local originalSecondarySavedId = Bridge.store.dualCompanionBodyId
 Bridge.store.dualCompanionBodyId = Bridge.store.bodyId
