@@ -1730,6 +1730,132 @@ function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
     return true, combat.target
 end
 
+local function combatListSize(list)
+    if type(list) == "table" then return #list end
+    local size = nil
+    pcall(function() if type(list.size) == "function" then size = list:size() end end)
+    return math.max(0, math.floor(tonumber(size) or 0))
+end
+
+local function combatListGet(list, index)
+    if type(list) == "table" then return list[index + 1] end
+    local item = nil
+    pcall(function() if type(list.get) == "function" then item = list:get(index) end end)
+    return item
+end
+
+function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports combat" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    local context, combat, body = internal.context, internal.context.combat, record.body
+    if combat.mode == "passive" then return false, "combat mode is passive" end
+
+    local currentOK, currentTarget = Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
+    if currentOK then return true, currentTarget, "current" end
+
+    local bx, by, bz = nil, nil, nil
+    local bodyPosOK = pcall(function() bx, by, bz = tonumber(body:getX()), tonumber(body:getY()), tonumber(body:getZ()) end)
+    if not bodyPosOK or bx == nil or by == nil or bz == nil then return false, "actor position unavailable" end
+    local player = combatOwnerPlayer()
+    local px, py, pz = nil, nil, nil
+    if player ~= nil then
+        pcall(function() px, py, pz = tonumber(player:getX()), tonumber(player:getY()), tonumber(player:getZ()) end)
+    end
+    local selfRange = tonumber(combat.engageRange) or 10.0
+    local ownerRange = tonumber(combat.engageOwnerRange) or 10.0
+    local maxNear = math.max(selfRange, ownerRange)
+    local list = nil
+    local zs = rawget(_G, "BridgeZS")
+    if type(zs) == "table" then
+        if px ~= nil and py ~= nil and type(zs.nearUnion) == "function" then
+            local ok, nearby = pcall(zs.nearUnion, bx, by, px, py, maxNear + 0.2,
+                { tag = "dual.combat" })
+            if ok then list = nearby end
+        elseif type(zs.near) == "function" then
+            local ok, nearby = pcall(zs.near, bx, by, maxNear + 0.2, { tag = "dual.combat" })
+            if ok then list = nearby end
+        end
+    end
+    local cell = nil
+    if list == nil then
+        pcall(function() cell = getCell() end)
+        if cell ~= nil then pcall(function() list = cell:getZombieList() end) end
+    end
+    if list == nil then return false, "nearby target list unavailable" end
+
+    local candidates, seen = {}, {}
+    local function addCandidate(target)
+        if target == nil or seen[target] then return end
+        seen[target] = true
+        local valid, _, kind, targetId = combatTargetValid(body, target, context)
+        if not valid then return end
+        local tx, ty = tonumber(target:getX()), tonumber(target:getY())
+        if tx == nil or ty == nil then return end
+        local sdx, sdy = tx - bx, ty - by
+        local dSelf = math.sqrt(sdx * sdx + sdy * sdy)
+        local dOwner = math.huge
+        if px ~= nil and py ~= nil and pz ~= nil and math.abs(pz - bz) < 1.0 then
+            local odx, ody = tx - px, ty - py
+            dOwner = math.sqrt(odx * odx + ody * ody)
+        end
+        local focusDistance = (combat.rank == "self" or dOwner == math.huge) and dSelf or dOwner
+        local speedScore = 0
+        local fight = rawget(_G, "BridgeFight")
+        if type(fight) == "table" and type(fight.speedScore) == "function" then
+            local ok, value = pcall(fight.speedScore, target)
+            if ok and tonumber(value) ~= nil then speedScore = tonumber(value) end
+        end
+        candidates[#candidates + 1] = {
+            target = target, kind = kind, targetId = targetId,
+            score = focusDistance + speedScore, dSelf = dSelf,
+        }
+    end
+
+    for i = 0, combatListSize(list) - 1 do addCandidate(combatListGet(list, i)) end
+
+    -- Preserve Stay With Me's optional animal and Knox NPC candidate sources when
+    -- those modules are present; unsupported or non-hostile candidates fail closed.
+    local animals = rawget(_G, "BridgeAnimals")
+    if type(animals) == "table" and animals.wanted == true and cell ~= nil then
+        local animalList = nil
+        pcall(function() animalList = cell:getAnimals() end)
+        if animalList ~= nil then
+            for i = 0, combatListSize(animalList) - 1 do addCandidate(combatListGet(animalList, i)) end
+        end
+    end
+    local knox = rawget(_G, "BridgeKnoxNpc")
+    if type(knox) == "table" and type(knox.allowMelee) == "function"
+            and type(knox.near) == "function" then
+        local allowed = false
+        pcall(function() allowed = knox.allowMelee() == true end)
+        if allowed then
+            local ok, npcs = pcall(knox.near, bx, by, maxNear, player)
+            if ok and type(npcs) == "table" then
+                for i = 1, #npcs do addCandidate(npcs[i]) end
+            end
+        end
+    end
+
+    table.sort(candidates, function(a, b)
+        if a.score ~= b.score then return a.score < b.score end
+        if a.dSelf ~= b.dSelf then return a.dSelf < b.dSelf end
+        return a.targetId < b.targetId
+    end)
+    for i = 1, #candidates do
+        local candidate = candidates[i]
+        local ok = Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, candidate.target)
+        if ok then return true, candidate.target, "acquired" end
+    end
+    return false, "no available hostile target"
+end
+
 function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, reason)
     if slot ~= 2 then return false, "only addon-owned slot 2 supports combat" end
     local record, status = ActorRegistry.resolve(slot)
