@@ -131,10 +131,6 @@ local function getEdge(saved, fromId, toId, create)
     return edge, key
 end
 
-local function validPlayerPair(fromId, toId, playerId, companionIds)
-    return fromId == playerId and (toId == companionIds[1] or toId == companionIds[2])
-end
-
 local function ids()
     local bridge = rawget(_G, "Bridge")
     local store = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
