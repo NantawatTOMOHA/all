@@ -670,6 +670,21 @@ assert(addon.getControllerState(2).control.lastActionStatus == "expired",
 assert(addon.Registry.beginAction(1, 1, 1, "test", "primary", 1000) == false,
     "upstream primary must reject addon-owned actions")
 
+-- A throwing engine timestamp API must not escape the controller update path.
+local originalTimestampReader, originalBridgeTick = getTimestampMs, Bridge.tick
+getTimestampMs = function() error("simulated timestamp API failure") end
+Bridge.tick = 100
+local fallbackActionOK, fallbackActionToken = addon.Registry.beginAction(
+    2, secondaryId, traversalRecord.generation, "clock:fallback", "guard_test", 5000)
+assert(fallbackActionOK == true, "controller clock must fall back to a valid engine tick")
+assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation,
+    fallbackActionToken, "clock:fallback") == true,
+    "fallback clock must keep action validation coherent")
+assert(addon.Registry.finishAction(2, secondaryId, traversalRecord.generation,
+    fallbackActionToken, "clock:fallback") == true,
+    "fallback-clock action must finish normally")
+getTimestampMs, Bridge.tick = originalTimestampReader, originalBridgeTick
+
 -- A JNI identity read failure must block control instead of guessing.
 local originalSecondaryIdReader = secondary.getPersistentOutfitID
 secondary.getPersistentOutfitID = function() error("simulated identity JNI failure") end
