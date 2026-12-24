@@ -196,6 +196,8 @@ assert(addon.Registry.validateAction(2, nil, nil, actionToken, "job:cleanup") ==
     "action validation must reject an unpinned actor identity")
 assert(addon.Registry.validateAction(2, secondaryId, staleGeneration, actionToken, "job:cleanup") == true,
     "exact action owner must validate")
+assert(addon.Registry.validateAction(2, secondaryId, staleGeneration, actionToken) == false,
+    "action validation must require its owning controller")
 assert(addon.Registry.beginAction(2, secondaryId, staleGeneration, "combat", "attack", 5000) == false,
     "one actor must not own conflicting simultaneous primary actions")
 assert(addon.Registry.finishAction(2, secondaryId, staleGeneration, actionToken, "combat") == false,
