@@ -77,3 +77,14 @@ assert(recoveredTurn ~= nil and recoveredTurn.sceneKey == "queue_recovery",
 S._dialogueQueue = { { speakerId = {}, targetId = "npc:202", sceneKey = "bad", line = "bad", queuedAt = tick } }
 assert(S.popDialogue() == nil, "corrupt dialogue entries must be discarded before delivery")
 print("PASS: social IDs, clocks, numeric normalization and dialogue queue corruption guards")
+
+local savedSlot2SocialId = Bridge.store.dualCompanionSlot2SocialId
+Bridge.store.dualCompanionSlot2SocialId = "npc:101"
+assert(S.recordEvent("player:0", "npc:101", "identity_collision", {trust=10}) == false,
+    "duplicate configured companion identities must disable relationship writes")
+assert(S.enqueueDialogue("npc:101", "npc:202", "identity_collision", "No scene.") == false,
+    "duplicate configured identities must disable dialogue delivery")
+Bridge.store.dualCompanionSlot2SocialId = savedSlot2SocialId
+assert(S.recordEvent("player:0", "npc:101", "identity_restored", {trust=1}) == true,
+    "restoring distinct stable identities must restore the relationship route")
+print("PASS: social graph rejects missing or colliding configured identities")
