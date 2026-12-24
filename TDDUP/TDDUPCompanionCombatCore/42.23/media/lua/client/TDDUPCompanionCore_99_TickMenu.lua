@@ -315,6 +315,14 @@ function TDDUPCompanionCore.OnTick()
     local perf = rawget(_G, "WolfBondPerf")
     if perf and perf.Count then perf.Count("core.OnTick.invoke", 1) end
     TDDUPCompanionCore.state.tick = TDDUPCompanionCore.state.tick + 1
+
+    -- Restore a temporary companion-only overlap escape before any early return
+    -- (direct control or household hold) can bypass the normal path update hook.
+    local escapeNpc = TDDUPCompanionCore.state.npc
+    if escapeNpc and P and type(P.restoreFollowCollisionEscape) == "function" then
+        pcall(P.restoreFollowCollisionEscape, escapeNpc)
+    end
+
     if TDDUPCompanionCore.state.directControlActive == true then return end
     if RR and RR.Household and RR.Household.isHeld(TDDUPCompanionCore.state.npc) then return end
 
