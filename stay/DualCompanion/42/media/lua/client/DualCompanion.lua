@@ -191,7 +191,7 @@ local function newControllerContext(body, mode, role)
         path = { active = false, lastAt = 0, goalX = nil, goalY = nil, retryAt = nil },
         combat = {
             mode = "defend", phase = "idle", status = "idle",
-            target = nil, targetKind = nil, targetPersistentId = nil,
+            target = nil, targetKind = nil, targetId = nil,
             targetGeneration = nil, targetKey = nil, targetLeaseToken = nil,
             engageRange = 10.0, fatigue = 0, crowd = 0,
             cooldowns = {}, blacklist = {},
@@ -264,7 +264,7 @@ local function copyControllerSnapshot(context)
         mode = context.mode,
         combat = {
             mode = combat.mode, phase = combat.phase, status = combat.status,
-            targetPersistentId = combat.targetPersistentId,
+            targetId = combat.targetId,
             fatigue = combat.fatigue, crowd = combat.crowd,
             lastDecisionAt = combat.lastDecisionAt,
         },
@@ -354,7 +354,7 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 end
                 combat.target = nil
                 combat.targetKind = nil
-                combat.targetPersistentId = nil
+                combat.targetId = nil
                 combat.targetGeneration = nil
                 combat.targetKey = nil
                 combat.targetLeaseToken = nil
@@ -1620,7 +1620,7 @@ function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, ta
     if not ok then return false, "target_reserved:" .. tostring(leaseStatus) end
     combat.target = target
     combat.targetKind = kind
-    combat.targetPersistentId = targetId
+    combat.targetId = targetId
     combat.targetGeneration = record.generation
     combat.targetKey = targetKey
     combat.targetLeaseToken = leaseToken
@@ -1646,7 +1646,7 @@ function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
         return false, "no actor-owned target"
     end
     local valid, why, kind, targetId = combatTargetValid(record.body, combat.target, context)
-    if not valid or kind ~= combat.targetKind or targetId ~= combat.targetPersistentId then
+    if not valid or kind ~= combat.targetKind or targetId ~= combat.targetId then
         Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, why or "target_invalid")
         return false, why or "target identity changed"
     end
@@ -1686,7 +1686,7 @@ function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, re
     end
     combat.target = nil
     combat.targetKind = nil
-    combat.targetPersistentId = nil
+    combat.targetId = nil
     combat.targetGeneration = nil
     combat.targetKey = nil
     combat.targetLeaseToken = nil
