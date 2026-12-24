@@ -421,10 +421,11 @@ local function removeCreatedList(list)
         bodies[#bodies + 1] = body
     end
 
+    local allRemoved = true
     for _, body in ipairs(bodies) do
-        if not removeBodyVerified(body) then return false end
+        if not removeBodyVerified(body) then allRemoved = false end
     end
-    return true
+    return allRemoved
 end
 
 local function liveCompanionCount(bridge, registry)
