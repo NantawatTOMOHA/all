@@ -699,7 +699,7 @@ function D.removeSecond()
     if type(bridge.unhumanize) ~= "function" then return false, "Stay With Me unhumanize API unavailable" end
     local target = nil
     for body in pairs(registeredBodies) do
-        if body ~= bridge.body and valid(body) then target = body; break end
+        if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
     end
     if target == nil then
         local ok, bodies = pcall(registry.bodies)
