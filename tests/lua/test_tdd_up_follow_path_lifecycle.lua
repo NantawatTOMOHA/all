@@ -1,0 +1,32 @@
+local path = "TDDUP/TDDUPCompanionCombatCore/42.23/media/lua/client/TDDUPCompanionCore_30_FollowMelee.lua"
+local file = assert(io.open(path, "rb"), "cannot open " .. path)
+local source = file:read("*a")
+file:close()
+
+local function contains(needle, message)
+    assert(source:find(needle, 1, true), message or ("missing invariant: " .. needle))
+end
+
+local followStart = assert(source:find("function P.followPlayer(npc, brain, player)", 1, true))
+local followEnd = assert(source:find("function P.getWeapon(npc)", followStart, true))
+local follow = source:sub(followStart, followEnd - 1)
+
+contains("return behavior:update()", "Follow must advance PathFindBehavior2 like Stay With Me")
+contains("lease.lastUpdateTick ~= tick", "PathFindBehavior2 must update at most once per core tick")
+contains('pathResultIs(result, "Failed")', "Follow must handle failed native paths")
+contains('pathResultIs(result, "Succeeded")', "Follow must handle completed native paths")
+contains("noProgress >= 60", "Follow must retain its world-space stuck watchdog")
+contains("applyFollowLocomotion(npc, player, running)", "Follow must drive player-shell locomotion state")
+contains('P.resetFollowPathLease(npc, "traversal-owner", false)', "Follow must yield lease metadata without cancelling traversal")
+contains('P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)', "Follow must remain neutral during traversal handoff")
+
+assert(not follow:find("P.applyAISteerToward", 1, true),
+    "Follow must not combine manual steering with the native path owner")
+assert(not follow:find("setBumpType", 1, true),
+    "Do not force Stay With Me zombie BumpType animations onto the IsoPlayer companion shell")
+assert(not follow:find("tostring(steered)", 1, true),
+    "Follow diagnostics must not reference removed manual-steering variables")
+assert(not follow:find("shouldPath and ok", 1, true),
+    "Follow diagnostics must not reference removed path-selection variables")
+
+print("PASS: TDDUP Follow path update/result lifecycle, player locomotion, traversal handoff and single-owner invariants")
