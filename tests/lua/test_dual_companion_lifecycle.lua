@@ -174,6 +174,13 @@ primaryControllers.formation.slot = "left"
 local secondaryControllersAgain = addon.getControllerState(2)
 assert(secondaryControllersAgain.combat.mode == "defend", "primary combat snapshot mutation must not affect secondary")
 assert(secondaryControllersAgain.formation.slot == "right", "primary formation snapshot mutation must not affect secondary")
+assert(addon.setFormationSlot(1, "left") == false, "addon must not change primary formation")
+assert(addon.setFormationSlot(2, "left") == true, "secondary left formation must be accepted")
+assert(addon.getControllerState(2).formation.slot == "left", "left formation must be visible in secondary context")
+assert(addon.setFormationSlot(2, "rear") == true, "secondary rear formation must be accepted")
+assert(addon.getControllerState(2).formation.slot == "rear", "rear formation must be visible in secondary context")
+assert(Bridge.store.dualCompanionFormationSlot == "rear", "formation selection must persist in primary save store")
+assert(addon.setFormationSlot(2, "invalid") == false, "invalid formation slot must be rejected")
 
 assert(addon.setMode(2, "wait") == true, "Wait mode must persist")
 local beforeOriginal = originalUpdateCalls
@@ -242,6 +249,7 @@ world[#world + 1] = reloaded
 for _, fn in ipairs(callbacks.create) do fn(reloaded) end
 assert(reloaded.data.DualCompanionSecondary == true, "OnZombieCreate must restore the exact secondary marker")
 assert(reloaded.data.DualCompanionMode == "wait", "OnZombieCreate must restore the saved mode")
+assert(addon.getControllerState(2).formation.slot == "rear", "formation slot must survive recreated Java wrapper recovery")
 assert(addon.setMode(2, "follow") == true, "recreated secondary must be controllable by its saved identity")
 
 reloaded.action = "climb"
