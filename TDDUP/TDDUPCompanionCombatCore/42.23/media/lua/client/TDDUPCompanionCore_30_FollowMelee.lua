@@ -1756,15 +1756,30 @@ function P.followPlayer(npc, brain, player)
 
     if (TDDUPCompanionCore.state.tick - (TDDUPCompanionCore.state.lastFollowManualLogTick or -9999)) >= 90 then
         TDDUPCompanionCore.state.lastFollowManualLogTick = TDDUPCompanionCore.state.tick
+        local nx, ny, nz, px, py, pz = nil, nil, nil, nil, nil, nil
+        pcall(function() nx, ny, nz = npc:getX(), npc:getY(), npc:getZ() end)
+        pcall(function() px, py, pz = player:getX(), player:getY(), player:getZ() end)
+        local activeLease = TDDUPCompanionCore.state.followPathLease
+        local goal = TDDUPCompanionCore.state.followTargetLease
+        local noProgress = activeLease
+            and (coreTick - (tonumber(activeLease.lastProgressTick or coreTick) or coreTick)) or -1
         P.log("Follow catchup: d=" .. string.format("%.2f", d)
             .. " running=" .. tostring(running)
             .. " pathOnly=" .. tostring(pathOnly)
-            .. " followStop=" .. string.format("%.2f", followDistance)
+            .. " followStop=" .. string.format("%.2f", followStopDistance)
+            .. " followStart=" .. string.format("%.2f", followStartDistance)
             .. " refresh=" .. tostring(refresh)
             .. " playerRunning=" .. tostring(playerRunning)
             .. " playerSprinting=" .. tostring(playerSprinting)
             .. " path=" .. tostring(ok)
-            .. " lease=" .. tostring(leaseStatus or "none"))
+            .. " lease=" .. tostring(leaseStatus or "none")
+            .. " npc=" .. tostring(nx) .. "," .. tostring(ny) .. "," .. tostring(nz)
+            .. " player=" .. tostring(px) .. "," .. tostring(py) .. "," .. tostring(pz)
+            .. " goal=" .. tostring(goal and goal.x) .. "," .. tostring(goal and goal.y) .. "," .. tostring(goal and goal.z)
+            .. " pathResult=" .. tostring(activeLease and activeLease.lastResult or "none")
+            .. " noProgress=" .. tostring(noProgress)
+            .. " owner=" .. tostring(activeLease and activeLease.order or "none")
+            .. " escapeUntil=" .. tostring(traversalMD and traversalMD.TDDUPFollowEscapeUntilTick or "none"))
     end
 end
 
