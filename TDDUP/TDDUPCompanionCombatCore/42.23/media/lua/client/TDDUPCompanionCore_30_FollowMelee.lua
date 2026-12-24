@@ -1040,13 +1040,6 @@ function P.tickFollowPathBehavior(npc, brain)
     if not st or not lease or not npc then return false end
 
     local tick = tonumber(st.tick or 0) or 0
-    if brain and tostring(brain.order or "") ~= "follow" then
-        neutralizeFollowPath(npc, "follow-order-changed")
-        st.followPathLease = nil
-        st.followPathCooldownUntilTick = nil
-        return false, "follow-order-changed"
-    end
-
     local md = nil
     pcall(function() if npc.getModData then md = npc:getModData() end end)
     local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
@@ -1058,6 +1051,15 @@ function P.tickFollowPathBehavior(npc, brain)
         st.followPathLease = nil
         st.followPathCooldownUntilTick = nil
         return false, "traversal-owner"
+    end
+
+    -- Check traversal ownership first: an order change must never cancel a
+    -- door/fence/window action that has already taken over the character.
+    if brain and tostring(brain.order or "") ~= "follow" then
+        neutralizeFollowPath(npc, "follow-order-changed")
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = nil
+        return false, "follow-order-changed"
     end
 
     if lease.lastUpdateTick == tick then return true, "already-updated" end
