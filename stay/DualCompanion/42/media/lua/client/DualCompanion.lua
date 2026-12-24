@@ -177,10 +177,6 @@ local function refreshRegistered(force)
     end
 end
 
-local function validCombatMode(value)
-    return value == "defend" or value == "hold" or value == "aggressive" or value == "passive"
-end
-
 local function newControllerContext(body, mode, role)
     -- Every subsystem owns a distinct state table. Never alias Bridge's singleton
     -- task/fight/inventory/appearance state into this context.
