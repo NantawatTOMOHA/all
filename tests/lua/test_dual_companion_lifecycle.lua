@@ -218,7 +218,7 @@ assert(addon.Registry.isCurrent(2, secondaryId, nil, secondary) == false,
     "current-body validation must require a generation token")
 
 -- Keep the large traversal regression suite in its own Lua 5.1 function scope.
-(function()
+;(function()
 -- Door and window actions are actor-owned, leased, and verified after interaction.
 local traversalRecord, traversalStatus = addon.Registry.resolve(2)
 assert(traversalStatus == "loaded", "secondary must be loaded before traversal test")
