@@ -145,10 +145,23 @@ end
 local function ids()
     local bridge = rawget(_G, "Bridge")
     local store = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
-    local playerId = store and cleanId(store.dualCompanionPlayerSocialId) or "player:0"
-    local one = store and (cleanId(store.dualCompanionSlot1SocialId) or cleanId(store.bodyId)) or nil
-    local two = store and (cleanId(store.dualCompanionSlot2SocialId) or cleanId(store.dualCompanionBodyId)) or nil
-    -- Corrupt/missing save identities must not merge relationship routes.
+    local playerId
+    if store == nil or store.dualCompanionPlayerSocialId == nil then
+        playerId = "player:0"
+    else
+        playerId = cleanId(store.dualCompanionPlayerSocialId)
+    end
+    local one, two
+    if store ~= nil then
+        one = store.dualCompanionSlot1SocialId ~= nil
+            and cleanId(store.dualCompanionSlot1SocialId) or nil
+        if store.dualCompanionSlot1SocialId == nil then one = cleanId(store.bodyId) end
+        two = store.dualCompanionSlot2SocialId ~= nil
+            and cleanId(store.dualCompanionSlot2SocialId) or nil
+        if store.dualCompanionSlot2SocialId == nil then two = cleanId(store.dualCompanionBodyId) end
+    end
+    -- Corrupt/missing save identities must not merge relationship routes or
+    -- silently fall back from an explicitly present but invalid slot ID.
     if not playerId or not one or not two or playerId == one or playerId == two or one == two then
         return nil, nil, nil
     end
