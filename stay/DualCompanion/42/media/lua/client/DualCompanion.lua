@@ -838,16 +838,18 @@ local function traversalDoorOpen(body, door)
     if obstructed then return false, "door obstructed" end
 
     local doors = rawget(_G, "BridgeDoors")
+    if type(doors) ~= "table" or type(doors.isLockedAny) ~= "function" then
+        return false, "door lock adapter unavailable"
+    end
     local locked, hasKey = false, false
-    if type(doors) == "table" and type(doors.isLockedAny) == "function" then
-        local lockOK
-        lockOK, locked = pcall(doors.isLockedAny, door)
-        if not lockOK then return false, "door lock state unreadable" end
-        if locked and type(doors.hasKey) == "function" then
-            local keyOK
-            keyOK, hasKey = pcall(doors.hasKey, door, body, true)
-            if not keyOK then return false, "companion key inventory unreadable" end
-        end
+    local lockOK
+    lockOK, locked = pcall(doors.isLockedAny, door)
+    if not lockOK or type(locked) ~= "boolean" then return false, "door lock state unreadable" end
+    if locked then
+        if type(doors.hasKey) ~= "function" then return false, "companion key adapter unavailable" end
+        local keyOK
+        keyOK, hasKey = pcall(doors.hasKey, door, body, true)
+        if not keyOK or type(hasKey) ~= "boolean" then return false, "companion key inventory unreadable" end
     end
     local inRoom = false
     pcall(function()
@@ -885,16 +887,15 @@ local function traversalDoorOpen(body, door)
         if not toggleOK or not nowOpen then
             -- Use the engine's silent state transition only after lock and
             -- obstruction checks have passed; verify the resulting state below.
-            local fallbackOK = pcall(function()
-                door:ToggleDoorSilent()
-                local square = door:getSquare()
-                if square ~= nil then
-                    square:RecalcProperties()
-                    square:InvalidateSpecialObjectPaths()
-                end
-                door:syncIsoObject(false, 1, nil, nil)
-            end)
+            local fallbackOK = pcall(function() door:ToggleDoorSilent() end)
             if not fallbackOK then return false, "door toggle failed" end
+            local square = nil
+            pcall(function() square = door:getSquare() end)
+            if square ~= nil then
+                pcall(function() square:RecalcProperties() end)
+                pcall(function() square:InvalidateSpecialObjectPaths() end)
+            end
+            pcall(function() door:syncIsoObject(false, 1, nil, nil) end)
         end
     end
     local verified = false
@@ -929,13 +930,9 @@ end
 
 local function traversalStartActor(context, record, kind, object)
     if kind ~= "door" and kind ~= "window" then return false, "unsupported traversal kind" end
-    if type(context) ~= "table" or type(record) ~= "table" or record.status ~= "loaded"
-            or record.slot ~= 2 or record.context ~= nil then
-        -- Public records intentionally contain no context pointer. The caller
-        -- supplies the internal context separately and the exact body/generation.
-        if type(record) ~= "table" or record.status ~= "loaded" or record.slot ~= 2 then
-            return false, "actor is not loaded"
-        end
+    if type(context) ~= "table" or type(record) ~= "table"
+            or record.status ~= "loaded" or record.slot ~= 2 then
+        return false, "actor is not loaded"
     end
     local body = record.body
     if body == nil or context.body ~= body or context.identity == nil
@@ -1016,7 +1013,7 @@ local function traversalUpdateActor(context, record)
     if type(active) ~= "table" or active.token ~= tr.actionToken
             or active.owner ~= tr.taskId or active.generation ~= tr.generation
             or tonumber(active.expiresAt) == nil or tonumber(active.expiresAt) <= nowMs() then
-        traversalClear(context, "expired", Traversal.RETRY_MS, false)
+        traversalClear(context, "expired", Traversal.RETRY_MS, true)
         return false
     end
     local body, object = context.body, tr.target
