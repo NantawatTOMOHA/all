@@ -44,7 +44,10 @@ function W.prune(at)
     at = tonumber(at) or clock()
     local expired = 0
     for key, lease in pairs(W._leases) do
-        if type(lease) ~= "table" or tonumber(lease.expiresAt) == nil or lease.expiresAt <= at then
+        local expiresAt = type(lease) == "table" and tonumber(lease.expiresAt) or nil
+        if expiresAt == nil or expiresAt <= at
+                or id(lease.ownerId, W.MAX_OWNER_ID) == nil
+                or id(lease.taskId, W.MAX_TASK_ID) == nil then
             if removeLease(key, lease) then expired = expired + 1 end
         end
     end
@@ -74,7 +77,7 @@ function W.acquire(targetKey, ownerId, taskId, durationMs)
         expiresAt = at + durationMs, token = W._nextToken,
     }
     W._leases[targetKey] = lease
-    W._byOwner[ownerId] = W._byOwner[ownerId] or {}
+    if type(W._byOwner[ownerId]) ~= "table" then W._byOwner[ownerId] = {} end
     W._byOwner[ownerId][targetKey] = true
     return true, "acquired", lease.token
 end
@@ -94,7 +97,7 @@ function W.releaseOwner(ownerId)
     ownerId = id(ownerId, W.MAX_OWNER_ID)
     if not ownerId then return 0 end
     local ownerSet = W._byOwner[ownerId]
-    if not ownerSet then return 0 end
+    if type(ownerSet) ~= "table" then W._byOwner[ownerId] = nil; return 0 end
     local keys = {}
     for key in pairs(ownerSet) do keys[#keys + 1] = key end
     local count = 0
@@ -103,6 +106,24 @@ function W.releaseOwner(ownerId)
         if lease and lease.ownerId == ownerId and removeLease(key, lease) then count = count + 1 end
     end
     return count
+end
+
+function W.makeTargetKey(kind, x, y, z, objectId)
+    kind = id(kind, 32)
+    x, y, z = tonumber(x), tonumber(y), tonumber(z)
+    if not kind or not x or not y or not z or x ~= x or y ~= y or z ~= z
+            or x == math.huge or x == -math.huge or y == math.huge or y == -math.huge
+            or z == math.huge or z == -math.huge then
+        return nil, "invalid world target coordinates or kind"
+    end
+    if x ~= math.floor(x) or y ~= math.floor(y) or z ~= math.floor(z) then
+        return nil, "world target coordinates must be integer squares"
+    end
+    local suffix = objectId ~= nil and id(objectId, 96) or "square"
+    if suffix == nil then return nil, "invalid world object identity" end
+    local key = kind .. ":" .. tostring(x) .. ":" .. tostring(y) .. ":" .. tostring(z) .. ":" .. suffix
+    if #key > W.MAX_TARGET_KEY then return nil, "world target identity too long" end
+    return key
 end
 
 function W.isReserved(targetKey)
@@ -118,8 +139,10 @@ function W.snapshot()
     W.prune(clock())
     local out = {}
     for key, lease in pairs(W._leases) do
-        out[#out + 1] = { targetKey=key, ownerId=lease.ownerId, taskId=lease.taskId,
-            acquiredAt=lease.acquiredAt, expiresAt=lease.expiresAt, token=lease.token }
+        if type(lease) == "table" then
+            out[#out + 1] = { targetKey=key, ownerId=lease.ownerId, taskId=lease.taskId,
+                acquiredAt=lease.acquiredAt, expiresAt=lease.expiresAt, token=lease.token }
+        end
     end
     return out
 end
