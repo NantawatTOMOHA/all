@@ -213,6 +213,15 @@ local function worldSquare(x, y, z)
     }
 end
 local doorSquare = worldSquare(11, 12, 0)
+local function setDoorMetadata(object, forceLocked, customLocked)
+    object.getProperties = function()
+        return { has = function(_, property) return property == "forceLocked" and forceLocked == true end }
+    end
+    object.hasModData = function() return customLocked == true end
+    object.getModData = function()
+        return customLocked == true and { CustomLock = true } or nil
+    end
+end
 local door = {
     kind = "door", key = "front-door", square = doorSquare, open = false,
     locked = false, hasKey = false,
@@ -225,6 +234,7 @@ door.isObstructed = function() return false end
 door.ToggleDoor = function(self, actor) self.open = true end
 door.ToggleDoorSilent = function(self) self.open = true end
 door.syncIsoObject = function() end
+setDoorMetadata(door, false, false)
 local doorStarted, doorToken = addon.Traversal.start(
     2, secondaryId, traversalRecord.generation, "door", door)
 assert(doorStarted == true and type(doorToken) == "string", "secondary door action must start")
@@ -263,6 +273,7 @@ lockedDoor.isObstructed = door.isObstructed
 lockedDoor.ToggleDoor = function(self) self.open = true end
 lockedDoor.ToggleDoorSilent = function(self) self.open = true end
 lockedDoor.syncIsoObject = function() end
+setDoorMetadata(lockedDoor, false, false)
 local lockedStarted, lockedToken = addon.Traversal.start(
     2, secondaryId, traversalRecord.generation, "door", lockedDoor)
 assert(lockedStarted == true, "locked door interaction may begin its verified attempt")
@@ -285,6 +296,7 @@ keyedDoor.isObstructed = door.isObstructed
 keyedDoor.ToggleDoor = function(self) self.open = true end
 keyedDoor.ToggleDoorSilent = function(self) self.open = true end
 keyedDoor.syncIsoObject = function() end
+setDoorMetadata(keyedDoor, false, false)
 local keyedStarted = addon.Traversal.start(
     2, secondaryId, traversalRecord.generation, "door", keyedDoor)
 assert(keyedStarted == true, "door with companion-owned key may begin traversal")
@@ -302,9 +314,7 @@ forceLockedDoor.getObjectIndex = function() return 9 end
 forceLockedDoor.IsOpen = function(self) return self.open end
 forceLockedDoor.isBarricaded = door.isBarricaded
 forceLockedDoor.isObstructed = door.isObstructed
-forceLockedDoor.getProperties = function()
-    return { has = function(_, property) return property == "forceLocked" end }
-end
+setDoorMetadata(forceLockedDoor, true, false)
 forceLockedDoor.ToggleDoor = function(self) self.open = true end
 local forceLockedStarted = addon.Traversal.start(
     2, secondaryId, traversalRecord.generation, "door", forceLockedDoor)
@@ -322,8 +332,7 @@ customLockedDoor.getObjectIndex = function() return 10 end
 customLockedDoor.IsOpen = function(self) return self.open end
 customLockedDoor.isBarricaded = door.isBarricaded
 customLockedDoor.isObstructed = door.isObstructed
-customLockedDoor.hasModData = function() return true end
-customLockedDoor.getModData = function() return { CustomLock = true } end
+setDoorMetadata(customLockedDoor, false, true)
 customLockedDoor.ToggleDoor = function(self) self.open = true end
 local customLockedStarted = addon.Traversal.start(
     2, secondaryId, traversalRecord.generation, "door", customLockedDoor)
@@ -344,6 +353,7 @@ garageDoor.isObstructed = door.isObstructed
 garageDoor.ToggleDoor = function(self) self.open = true end
 garageDoor.ToggleDoorSilent = function(self) self.open = true end
 garageDoor.syncIsoObject = function() end
+setDoorMetadata(garageDoor, false, false)
 IsoDoor.getGarageDoorIndex = function() return 0 end
 local garageStarted = addon.Traversal.start(
     2, secondaryId, traversalRecord.generation, "door", garageDoor)
