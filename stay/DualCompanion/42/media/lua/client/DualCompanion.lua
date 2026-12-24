@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.5"
+D.VERSION = "0.4.6"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -1111,7 +1111,18 @@ function D.installRadialIntegration()
             label = label,
             icon = icon,
             run = function()
-                local ok, message = action()
+                local callOK, ok, message = pcall(action)
+                if not callOK then
+                    ok, message = false, ok
+                end
+                if not ok then
+                    local player = ownerPlayer()
+                    pcall(function()
+                        if player ~= nil and HaloTextHelper ~= nil then
+                            HaloTextHelper.addBadText(player, tostring(message or "Companion 2 action failed"))
+                        end
+                    end)
+                end
                 print("[DualCompanion] " .. tostring(message or (ok and "ok" or "action failed")))
             end
         }
