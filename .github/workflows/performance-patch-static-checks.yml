@@ -57,6 +57,8 @@ jobs:
         run: lua5.1 tests/lua/test_alife_perception_nearest_cells.lua
       - name: Run TDDUP Follow movement lifecycle regression checks
         run: lua5.1 tests/lua/test_tdd_up_follow_path_lifecycle.lua
+      - name: Run Stay With Me Dual Companion lifecycle regression tests
+        run: lua5.1 tests/lua/test_dual_companion_lifecycle.lua
       - name: Validate PowerShell installer and Git blob SHA
         run: pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -SelfTest
       - name: Verify installer against an exact Workshop fixture
@@ -124,3 +126,46 @@ jobs:
           path: SmartZOptimizer/java/build/libs/SmartZOptimizer.jar
           if-no-files-found: error
           retention-days: 14
+
+  dual-companion-b42-23-runtime:
+    name: Dual Companion B42.23 runtime and lifecycle checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse Dual Companion and run lifecycle regression tests
+        run: |
+          set -euo pipefail
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanion.lua
+          lua5.1 tests/lua/test_dual_companion_lifecycle.lua
+      - name: Set up Java 25 for runtime inspection
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify the committed B42.23.0 runtime fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="pz42.23/projectzomboid.jar"
+          test -s "$jar"
+          javap -classpath "$jar" -constants zombie.GitVersion | tee "$RUNNER_TEMP/pz-git-version.txt"
+          grep -F 'bda9fe80f6' "$RUNNER_TEMP/pz-git-version.txt"
+          javap -classpath "$jar" -verbose zombie.GitVersion | grep -F 'major version: 69'
+      - name: Verify movement and world-list APIs used by the addon
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="pz42.23/projectzomboid.jar"
+          javap -classpath "$jar" -p zombie.characters.IsoGameCharacter > "$RUNNER_TEMP/IsoGameCharacter.txt"
+          javap -classpath "$jar" -p zombie.characters.IsoZombie > "$RUNNER_TEMP/IsoZombie.txt"
+          javap -classpath "$jar" -p zombie.behaviors.PathFindBehavior2 > "$RUNNER_TEMP/PathFindBehavior2.txt"
+          javap -classpath "$jar" -p zombie.iso.IsoCell > "$RUNNER_TEMP/IsoCell.txt"
+          grep -F 'getPathFindBehavior2' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getPersistentOutfitID' "$RUNNER_TEMP/IsoZombie.txt"
+          grep -F 'pathToLocationF' "$RUNNER_TEMP/PathFindBehavior2.txt"
+          grep -F 'update()' "$RUNNER_TEMP/PathFindBehavior2.txt"
+          grep -F 'getZombieList' "$RUNNER_TEMP/IsoCell.txt"
