@@ -254,7 +254,15 @@ local function copyControllerSnapshot(context)
         traversal = { phase = traversal.phase, kind = traversal.kind, startedAt = traversal.startedAt, retryAt = traversal.retryAt },
         formation = { slot = formation.slot, offsetSide = formation.offsetSide, offsetBack = formation.offsetBack,
             separationActive = formation.separationActive, lastGoalX = formation.lastGoalX, lastGoalY = formation.lastGoalY },
-        control = { owner = context.control.owner, generation = context.control.generation },
+        control = {
+            owner = context.control.owner,
+            generation = context.control.generation,
+            hasActiveAction = type(context.control.action) == "table",
+            activeActionOwner = type(context.control.action) == "table" and context.control.action.owner or nil,
+            activeActionKind = type(context.control.action) == "table" and context.control.action.kind or nil,
+            activeActionExpiresAt = type(context.control.action) == "table" and context.control.action.expiresAt or nil,
+            lastActionStatus = type(context.control.lastAction) == "table" and context.control.lastAction.status or nil,
+        },
     }
 end
 
