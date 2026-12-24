@@ -834,6 +834,26 @@ end
 -- zombie-only FollowWalk/FollowRun BumpType animation nodes. Mirror the leader's
 -- native WalkSpeed and use the engine's running state so animation and path speed
 -- stay in agreement without replacing the companion's player animation set.
+-- Movement-owner arbitration shared by the Follow decision pass and its per-tick
+-- PathFindBehavior2 pump. NativeTraversal's local-follow lease uses the timed-action
+-- queue; advancing PathFindBehavior2 at the same time creates two writers for one
+-- IsoPlayer shell (walk-in-place / stop-start symptoms). Yield without cancelling,
+-- resetting, or clearing the native owner's action queue or locomotion flags.
+local function nativeTraversalOwnsLocalFollow(npc)
+    if not npc then return false end
+    local nav = rawget(_G, "TDDUPTraversalAssistNative")
+    if not nav or type(nav.ownsLocalFollow) ~= "function" then return false end
+    local ok, owns = pcall(nav.ownsLocalFollow, npc)
+    return ok == true and owns == true
+end
+
+local function dropFollowLeaseBookkeeping(st)
+    if not st then return end
+    st.followPathLease = nil
+    st.followPathCooldownUntilTick = nil
+    st.followTargetLease = nil
+end
+
 local function applyFollowLocomotion(npc, player, running)
     if not npc then return end
     local walkSpeed = 1.0
@@ -897,6 +917,15 @@ function P.tickFollowPathBehavior(npc, brain)
 
     -- TickMenu runs the tiny escape-restoration check once before every early
     -- return; do not duplicate that work in the path update hot path.
+    -- NativeTraversal's queue-backed local-follow owner has priority over the
+    -- core PathFindBehavior2 lease. Drop only stale Follow bookkeeping: never
+    -- cancel/reset the shared behavior or touch the native action queue here.
+    if nativeTraversalOwnsLocalFollow(npc) then
+        dropFollowLeaseBookkeeping(st)
+        if brain then brain.lastAction = "native-local-follow-owner" end
+        return false, "native-local-follow-owner"
+    end
+
     local lease = st.followPathLease
     if not lease then return false end
     local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
@@ -1105,57 +1134,23 @@ end
 local function findFollowSeparationTarget(npc, player, leaderDistance, followDistance)
     if not npc or not player then return nil end
 
+    -- This is an emergency overlap escape, not ordinary formation spacing.
+    -- The old 1.25-tile radius treated normal close-follow distance as a collision
+    -- and repeatedly steered the spouse away from the leader. Only engage when
+    -- the two actual members of this Follow pair are nearly interpenetrating.
+    local pairDistance = tonumber(leaderDistance)
+    if pairDistance == nil or pairDistance > 0.85 then return nil end
+
     local nx, ny, nz = nil, nil, nil
+    local ax, ay, az = nil, nil, nil
     pcall(function() nx, ny, nz = npc:getX(), npc:getY(), npc:getZ() end)
-    if nx == nil or ny == nil or nz == nil then return nil end
+    pcall(function() ax, ay, az = player:getX(), player:getY(), player:getZ() end)
+    if nx == nil or ny == nil or nz == nil or ax == nil or ay == nil or az == nil then return nil end
+    if math.abs(az - nz) > 0.1 then return nil end
 
-    local cell = nil
-    pcall(function()
-        if npc.getCell then cell = npc:getCell() end
-        if not cell and getCell then cell = getCell() end
-    end)
-    if not cell or not cell.getGridSquare then return nil end
-
-    local nearest, nearestD2 = nil, 1.25 * 1.25
-    local centerX, centerY = math.floor(nx), math.floor(ny)
-    -- The local 3x3 moving-object scan is bounded and runs only near the leader.
-    for ox = -1, 1 do
-        for oy = -1, 1 do
-            local sq = nil
-            pcall(function() sq = cell:getGridSquare(centerX + ox, centerY + oy, math.floor(nz)) end)
-            if sq and sq.getMovingObjects then
-                local objects = nil
-                pcall(function() objects = sq:getMovingObjects() end)
-                local count = P.listSizeSafe(objects)
-                for i = 0, count - 1 do
-                    local other = P.listGetSafe(objects, i)
-                    if other and other ~= npc then
-                        local isPlayerShell = false
-                        pcall(function()
-                            isPlayerShell = instanceof and instanceof(other, "IsoPlayer") == true
-                        end)
-                        if isPlayerShell then
-                            local oxp, oyp, ozp = nil, nil, nil
-                            pcall(function() oxp, oyp, ozp = other:getX(), other:getY(), other:getZ() end)
-                            if oxp ~= nil and oyp ~= nil and ozp ~= nil and math.abs(ozp - nz) <= 0.1 then
-                                local dx, dy = nx - oxp, ny - oyp
-                                local d2 = dx * dx + dy * dy
-                                if d2 < nearestD2 then
-                                    nearest, nearestD2 = other, d2
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-
-    if not nearest then return nil end
-
-    local ax, ay = nil, nil
-    pcall(function() ax, ay = nearest:getX(), nearest:getY() end)
-    if ax == nil or ay == nil then return nil end
+    -- Only the commanded leader defines the escape vector. Do not scan every
+    -- IsoPlayer in the 3x3 area: another companion/player shell is not this
+    -- Follow pair's leader and must never cause reciprocal "run away" steering.
     local dx, dy = nx - ax, ny - ay
     local length = math.sqrt(dx * dx + dy * dy)
     if length < 0.05 then
@@ -1171,9 +1166,16 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
     end
     dx, dy = dx / length, dy / length
 
-    -- Prefer the point directly away from the other body. If its square is
-    -- unavailable/solid, try two small lateral alternatives; pathfinding still
-    -- owns the actual route and collision remains enabled throughout.
+    local cell = nil
+    pcall(function()
+        if npc.getCell then cell = npc:getCell() end
+        if not cell and getCell then cell = getCell() end
+    end)
+    if not cell or not cell.getGridSquare then return nil end
+
+    -- Prefer a point directly away from the leader. Alternatives are bounded
+    -- and checked against all player shells so a second companion is not used
+    -- as an escape target or accidentally selected as an occupied landing slot.
     local candidates = {
         { dx, dy },
         { dx * 0.7071 - dy * 0.7071, dy * 0.7071 + dx * 0.7071 },
@@ -1188,9 +1190,6 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
         local usable = false
         if targetSq then
             pcall(function()
-                -- Mirror Stay With Me's free-square gate. A non-solid square can
-                -- still be occupied by a zombie, vehicle, furniture collision,
-                -- or another moving object; do not send a companion into it.
                 usable = targetSq:isSolid() ~= true
                     and targetSq:isSolidTrans() ~= true
                     and targetSq:isFree(false) == true
@@ -1200,7 +1199,6 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
         end
         if usable then
             local occupied = false
-            -- Reject a landing point already occupied by another player shell.
             for ox = -1, 1 do
                 for oy = -1, 1 do
                     local checkSq = nil
@@ -1219,10 +1217,10 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
                                     isPlayerShell = instanceof and instanceof(other, "IsoPlayer") == true
                                 end)
                                 if isPlayerShell then
-                                    local px, py, pz = nil, nil, nil
-                                    pcall(function() px, py, pz = other:getX(), other:getY(), other:getZ() end)
-                                    if px ~= nil and py ~= nil and pz ~= nil and math.abs(pz - nz) <= 0.1 then
-                                        local ddx, ddy = tx - px, ty - py
+                                    local oxp, oyp, ozp = nil, nil, nil
+                                    pcall(function() oxp, oyp, ozp = other:getX(), other:getY(), other:getZ() end)
+                                    if oxp ~= nil and oyp ~= nil and ozp ~= nil and math.abs(ozp - nz) <= 0.1 then
+                                        local ddx, ddy = tx - oxp, ty - oyp
                                         if (ddx * ddx + ddy * ddy) < (0.90 * 0.90) then occupied = true end
                                     end
                                 end
@@ -1237,7 +1235,6 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
         end
     end
     return nil
-end
 
 -- Stable, non-overlapping Follow destination.
 -- The companion must approach a free slot behind/beside the leader, never the
@@ -1523,6 +1520,15 @@ function P.followPlayer(npc, brain, player)
         -- PathFindBehavior2 task while its ownership marker is active.
         P.resetFollowPathLease(npc, "traversal-owner", false)
         if brain then brain.lastAction = "traversal-owner" end
+        return
+    end
+
+    -- NativeTraversal's queue-backed local-follow controller is the sole movement
+    -- owner while its lease is live. Do not issue a second PathFindBehavior2 route
+    -- or reapply locomotion from this controller during that ownership window.
+    if nativeTraversalOwnsLocalFollow(npc) then
+        dropFollowLeaseBookkeeping(TDDUPCompanionCore.state)
+        if brain then brain.lastAction = "native-local-follow-owner" end
         return
     end
 
