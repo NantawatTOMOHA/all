@@ -1,23 +1,23 @@
 # Dual Companion B42.23 — Upstream Stay With Me Parity Audit
 
-Audit basis: repository `main` snapshot of Stay With Me `Bridge` (mod.info `0.7.8.1`, minimum B42.23) and Dual Companion branch v0.5.1. This is a source-level architecture audit, not an in-game test.
+Audit basis: repository `main` snapshot at `stay/Bridge/common` (mod.info `0.7.8.1`, minimum B42.23) and Dual Companion branch v0.5.1. The separate `Bridge/common` tree is modversion `0.7`, minimum B42.21, and is not byte-identical; it is not the B42.23 source of truth. This is a source-level architecture audit, not an in-game test.
 
 ## Executive finding
 
 The addon currently has one primary Stay With Me body (`Bridge.body`) and one addon-managed secondary body (`Bridge.store.dualCompanionBodyId`). The secondary has its own path state and a per-body diagnostic context, but the original Stay With Me subsystems are not instance-based. They are global singleton modules whose functions and state are coupled to the primary body, primary store, or other singleton modules.
 
-The original source is present in this repository under `Bridge/common/media/lua`. It must be treated as the source of truth for parity work; do not infer feature APIs from the addon's context tables.
+The B42.23 package source is present in this repository under `stay/Bridge/common/media/lua`. It must be treated as the source of truth for parity work; do not infer feature APIs from the addon's context tables.
 
 ## 1. Source inventory and isolation risk
 
 | Feature | Upstream source files | Coupling observed | Dual Companion requirement |
 |---|---|---|---|
 | Core lifecycle / spawn | `client/BridgeMain.lua`, `shared/BridgeCompanion.lua`, `client/BridgePregame.lua` | `Bridge.body`, `Bridge.store.bodyId`, global lifecycle/update hooks, single draft/store consumption | Two stable slot identities, separate creation records, rollback per slot, exact-ID recovery; keep primary owner unchanged |
-| Combat | `client/combat/BridgeFight.lua`, `BridgeGunfight.lua`, `BridgeWeapon.lua`, `BridgeAim.lua`, `shared/combat/BridgeGunRules.lua` | `BridgeFight.target/state/fatigue/blacklist` and shared weapon/gunfight state; functions often resolve owner/player through global Bridge | Per-body threat/target/cooldown/weapon/stamina state and body-explicit combat operations |
+| Combat | `client/combat/BridgeFight.lua`, `BridgeMelee.lua`, `BridgeGunfight.lua`, `BridgeGunfightTarget.lua`, `BridgeGunfightFire.lua`, `BridgeGunfightReload.lua`, `BridgeWeapon.lua`, `BridgeAim.lua`, `shared/combat/BridgeGunRules.lua` | `BridgeFight.target/state/fatigue/blacklist` and shared weapon/gunfight state; functions often resolve owner/player through global Bridge | Per-body threat/target/cooldown/weapon/stamina state and body-explicit combat operations |
 | Task / jobs | `client/work/BridgeTask.lua`, `BridgeWorkSelect.lua`, `BridgeChores.lua`, `client/work/tasks/BridgeTask*.lua`, `shared/work/*` | `BridgeTask.current/queue/phase`, job sequence, shared target/door/ladder progress and Bridge body/store reads | Per-companion queue/current job/progress/cancel token; task code must receive actor context; reserve world targets before side effects |
 | Inventory | `client/inventory/BridgeInventory.lua`, `BridgeEquip.lua`, `BridgeFetch.lua`, `BridgeDeposit.lua`, `BridgeGear.lua`, `shared/inventory/*`, server inventory handlers | Global inventory gesture/action state, default body getter returns `Bridge.body`, store-backed policies and server transaction ownership | Body-explicit operations, per-owner transfer/equipment state, item-level reservations, no duplicate transfer |
 | Appearance | `client/ui/BridgeAppearance.lua`, `BridgeLooks.lua`, `client/inventory/BridgeInventory.lua`, `client/BridgePregame.lua` | Draft/candidate/window state and preview/application paths read `Bridge.body` and `Bridge.store`; pregame draft represents one companion | Two independent profile records, per-slot editor target, apply/rollback by exact body ID; no mutation of primary profile |
-| Traversal | `client/movement/BridgeMove.lua`, `BridgeRoute.lua`, `BridgeDoors.lua`, `BridgeWindow.lua`, `BridgeLadder.lua`, `BridgeCar.lua`, `BridgeDrive.lua` | Route/movement state is singleton; ladder uses `BridgeTask.phase/current/queue`; door/window actions and timed-action ownership cross module boundaries | Per-body route/action state, explicit actor arguments, safe action handoff, exclusive door/window/ladder leases |
+| Traversal | `client/movement/BridgeMove.lua`, `BridgeRoute.lua`, `BridgeDoors.lua`, `BridgeLadder.lua`, `BridgeCar.lua`, `BridgeDrive.lua` | Route/movement state is singleton; ladder uses `BridgeTask.phase/current/queue`; window/door obstacle actions and timed-action ownership are held in the global `BridgeMove` obstacle pipeline | Per-body route/action state, explicit actor arguments, safe action handoff, exclusive door/window/ladder leases |
 | Formation | Dual Companion `DualCompanion.lua` | Secondary-only slot offset and overlap relief; primary movement remains upstream singleton | Joint planner for two companion positions, collision-aware path goals, turn/narrow-door fallback and stable slot reassignment |
 | Social / dialogue | `client/social/BridgeSocial.lua`, `BridgeChat.lua`, `BridgeMeet.lua`, `shared/social/BridgeSpeech.lua`, `BridgeMood.lua`, `client/ui/BridgeRadial.lua` | Relationship is primarily `Bridge.store`-backed; speech/emote/cooldown state is module-global; current speech path assumes the primary speaker | Three directed pair edges, explicit consent per player-companion route, companion-only close friendship, speaker-addressed queue and renderer |
 
@@ -26,7 +26,7 @@ The original source is present in this repository under `Bridge/common/media/lua
 - `BridgePregame.newDraft/ensureDraft/consumeInto` and `BridgePregameScreen` currently describe and consume one companion draft into one store. A second slot is not a simple extra menu row; it needs a second validated draft and a separate spawn transaction.
 - `BridgeMain.lua` persists the primary identity as `Bridge.store.bodyId` and routes the main lifecycle through `Bridge.body`. This identity and body must never be replaced to run Companion 2.
 - `BridgeCompanion.bodies()` can enumerate multiple companion bodies, but enumeration is not proof that their AI, combat, tasks, inventory, speech, or save state are independent.
-- `BridgeFight` owns global mutable combat state including target, state, swing timing, fatigue, player target, blacklist and hit tracking.
+- `BridgeFight.update(body)` delegates to `BridgeMelee.update(body)`; the mutable melee state is owned by singleton `BridgeMelee.s` and published back into `BridgeFight.*`. The gun target/fire/reload modules also share the singleton `BridgeGunfight` table.
 - `BridgeTask` owns global mutable job state and many task modules read/write its phase/current/queue fields. `BridgeLadder` explicitly uses the task singleton during climbing.
 - Inventory and appearance accept body arguments in some functions, but their surrounding default paths, draft state, gesture state and store selection still target the primary companion.
 - Movement/route functions expose body arguments in many places, but path/route/obstacle progress and action ownership are also global. Passing a second body to one leaf function does not isolate the complete traversal pipeline.
