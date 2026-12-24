@@ -58,7 +58,7 @@ assert(S.configureIdentities({}, "npc:101", "npc:202") == false,
 local originalClockReader, originalBridgeTick = getTimestampMs, Bridge.tick
 getTimestampMs = function() return 0/0 end
 Bridge.tick = 50
-assert(S.recordEvent("player:0", "npc:101", "social_clock_fallback", {trust=1}) == true,
+assert(S.recordEvent("npc:101", "player:0", "social_clock_fallback", {trust=1}) == true,
     "social time must fall back to a valid engine tick when the timestamp API is invalid")
 getTimestampMs = function() return math.huge end
 Bridge.tick = 0/0
