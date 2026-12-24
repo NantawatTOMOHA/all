@@ -1072,8 +1072,10 @@ assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invisibleTarge
     "secondary must reject targets it cannot see")
 local blockedTarget = makeCombatTarget(1005, 13, 10)
 BridgeMove.lineClear = function() return false end
-assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, blockedTarget) == false,
-    "secondary must reject targets behind an obstructed line")
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, blockedTarget) == true,
+    "target ownership must remain independent of the path/line-of-fire controller")
+assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
+    "path-independent target test must release its lease")
 BridgeMove.lineClear = function() return true end
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation - 1, blockedTarget) == false,
     "combat target acquisition must reject stale actor generations")
