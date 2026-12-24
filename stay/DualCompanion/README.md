@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.14), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.15), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
