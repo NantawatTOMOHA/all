@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.1"
+D.VERSION = "0.4.2"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -29,13 +29,19 @@ local function distance(ax, ay, bx, by)
     return math.sqrt(dx * dx + dy * dy)
 end
 
+local function deathState(body)
+    if body == nil then return nil end
+    local ok, dead = pcall(function() return body:isDead() end)
+    if not ok or dead == nil then return nil end
+    return dead == true
+end
+
 local function valid(body)
     if body == nil then return false end
-    local yes = false
-    pcall(function()
-        yes = not body:isDead() and body:getCurrentSquare() ~= nil
+    local ok, alive, square = pcall(function()
+        return body:isDead() ~= true, body:getCurrentSquare()
     end)
-    return yes
+    return ok and alive == true and square ~= nil
 end
 
 local function dataOf(body)
@@ -81,15 +87,23 @@ local function refreshRegistered(force)
             clearSavedSecond(bridge, body)
             registeredBodies[body] = nil
             states[body] = nil
-        elseif body == bridge.body or not isMarked(body) then
-            registeredBodies[body] = nil
-            states[body] = nil
+        else
+            -- A transient ModData/JNI read failure is not proof that this body stopped
+            -- belonging to the addon. Only a readable, explicitly cleared marker may
+            -- release the weak registration.
+            local data = dataOf(body)
+            if body == bridge.body or (data ~= nil and data[MARK] ~= true) then
+                registeredBodies[body] = nil
+                states[body] = nil
+            end
         end
     end
     for _, body in ipairs(bodies) do
-        local dead = true
-        pcall(function() dead = body:isDead() == true end)
-        if body ~= bridge.body and not dead and isMarked(body) then registeredBodies[body] = true end
+        local dead = deathState(body)
+        local data = dataOf(body)
+        if body ~= bridge.body and dead ~= true and data ~= nil and data[MARK] == true then
+            registeredBodies[body] = true
+        end
     end
 
     -- If the weak-key reference was collected during a chunk transition, recover the
