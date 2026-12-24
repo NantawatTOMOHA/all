@@ -13,6 +13,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Unknown Java death-state or ModData reads no longer cause a registered secondary to be silently unregistered.
 - The two-companion cap conservatively counts registered bodies whose Java state cannot currently be read, preventing a transient JNI failure from allowing a third spawn.
 - `OnZombieCreate` can recover the exact saved secondary by persistent outfit ID even before the transient `BridgeCompanion` registry has rebuilt.
+- Follow/Wait/Stay, status, removal, and stale-cleanup protection all verify the exact saved secondary ID, so another marked non-primary body cannot be selected by accident.
 
 ## What this build adds
 - A separate `DualCompanion` namespace; it does not write to the original `BridgeMove` or `BridgeFight` state.
