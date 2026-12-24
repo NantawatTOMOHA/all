@@ -23,6 +23,10 @@ contains('lease.targetX, lease.targetY, lease.targetZ = px, py, pz', "Successful
 assert(not source:find('neutralizeFollowPath(npc, "follow-target-drift")', 1, true),
     "Target drift must not cancel/reset the active path and create stop-start movement")
 contains("findFollowSeparationTarget(npc, player, d, followDistance)", "Follow must detect close IsoPlayer body overlap")
+contains("targetSq:isFree(false) == true", "Separation targets must be genuinely free, not merely non-solid")
+contains("targetSq:isVehicleIntersecting() ~= true", "Separation targets must reject vehicle-occupied squares")
+assert(not source:find("leaderDistance > (followDistance + 1.25)", 1, true),
+    "Companion-to-companion overlap must be checked even when the follower is temporarily far from the leader")
 contains('instanceof(other, "IsoPlayer")', "Separation must target player-shell companions and the leader, not zombies or world objects")
 contains('if other and other ~= npc then', "The leader must be included in overlap detection")
 contains('return { x = tx, y = ty, z = nz, reason = "body-overlap" }', "Separation must route toward a nearby safe point")
