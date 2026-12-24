@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.6"
+D.VERSION = "0.4.7"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -1134,6 +1134,10 @@ function D.installRadialIntegration()
         local bridge = rawget(_G, "Bridge")
         local saved = type(bridge) == "table" and type(bridge.store) == "table"
             and bridge.store.dualCompanionBodyId ~= nil
+
+        entries[#entries + 1] = actionEntry("Status",
+            radial.ICONS and radial.ICONS.fallback,
+            function() return true, D.status() end)
 
         if not saved then
             entries[#entries + 1] = actionEntry("Spawn second companion",
