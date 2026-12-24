@@ -290,8 +290,15 @@ end
 function S.enqueueDialogue(speakerId, targetId, sceneKey, line)
     speakerId, targetId = cleanId(speakerId), cleanId(targetId)
     if not speakerId or not targetId or speakerId == targetId or type(sceneKey) ~= "string"
-            or type(line) ~= "string" or #line == 0 or #line > 500 then
+            or #sceneKey == 0 or #sceneKey > 64 or type(line) ~= "string" or #line == 0 or #line > 500 then
         return false, "invalid dialogue turn"
+    end
+    local playerId, c1, c2 = ids()
+    local function knownParticipant(value)
+        return value == playerId or value == c1 or value == c2
+    end
+    if not knownParticipant(speakerId) or not knownParticipant(targetId) then
+        return false, "dialogue participants must be configured identities"
     end
     local saved, err = root()
     if not saved then return false, err end
@@ -332,7 +339,11 @@ end
 -- It never spawns bodies and never rewrites the upstream primary identity.
 if Events ~= nil then
     if Events.OnGameStart ~= nil then
-        Events.OnGameStart.Add(function() pcall(S.syncIdentities) end)
+        Events.OnGameStart.Add(function()
+            S._dialogueQueue = {}
+            S._lastIdentitySyncAt = nil
+            pcall(S.syncIdentities)
+        end)
     end
     if Events.OnTick ~= nil then
         Events.OnTick.Add(function()
