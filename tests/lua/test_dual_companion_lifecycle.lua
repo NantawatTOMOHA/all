@@ -179,6 +179,31 @@ assert(addon.Registry.getContext(2, secondaryId + 1000, staleGeneration) == nil,
     "actor context must reject a mismatched persistent identity")
 assert(addon.Registry.getContext(2, secondaryId, staleGeneration + 1) == nil,
     "actor context must reject a stale generation")
+assert(addon.Registry.getContext(1) == nil,
+    "primary context must remain owned by upstream Stay With Me")
+
+-- A JNI identity read failure must block control instead of guessing.
+local originalSecondaryIdReader = secondary.getPersistentOutfitID
+secondary.getPersistentOutfitID = function() error("simulated identity JNI failure") end
+local unreadableRecord, unreadableStatus = addon.Registry.resolve(2)
+assert(unreadableStatus == "unreadable" and unreadableRecord.body == nil,
+    "unreadable identity must fail closed")
+secondary.getPersistentOutfitID = originalSecondaryIdReader
+local readableAgain, readableStatus = addon.Registry.resolve(2)
+assert(readableStatus == "loaded" and readableAgain.body == secondary
+    and readableAgain.generation > staleGeneration,
+    "identity recovery must issue a fresh generation token")
+
+-- A secondary ID that collides with the primary must never bind to the primary.
+local originalSecondarySavedId = Bridge.store.dualCompanionBodyId
+Bridge.store.dualCompanionBodyId = Bridge.store.bodyId
+local crossSlotRecord, crossSlotStatus = addon.Registry.resolve(2)
+assert(crossSlotStatus == "ambiguous" and crossSlotRecord.body == nil,
+    "cross-slot persistent identity collision must fail closed")
+Bridge.store.dualCompanionBodyId = originalSecondarySavedId
+local collisionRecovered, collisionRecoveredStatus = addon.Registry.resolve(2)
+assert(collisionRecoveredStatus == "loaded" and collisionRecovered.body == secondary,
+    "restoring the exact secondary ID must recover its own body")
 
 -- Each companion receives a distinct controller context. The public inspection
 -- API returns copies, not mutable references into either controller.
