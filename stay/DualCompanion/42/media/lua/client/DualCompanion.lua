@@ -1174,22 +1174,23 @@ end
 
 local function traversalActorMoved(context, body)
     local tr = context.traversal
-    local moved = false
+    local x, y, z = body:getX(), body:getY(), body:getZ()
+    local dx, dy = x - tr.startX, y - tr.startY
+    local movedDistanceSq = dx * dx + dy * dy
+    if movedDistanceSq < 0.36 then return false end
+    local targetDX = (tr.targetX + 0.5) - tr.startX
+    local targetDY = (tr.targetY + 0.5) - tr.startY
+    local progress = dx * targetDX + dy * targetDY
+    if progress <= 0 then return false end
+    if math.abs(z - tr.startZ) >= 0.5 then return true end
     local square = nil
     pcall(function() square = body:getCurrentSquare() end)
     if square ~= nil then
-        local sx, sy, sz = nil, nil, nil
-        local ok = pcall(function() sx, sy, sz = square:getX(), square:getY(), square:getZ() end)
-        if ok and (sx ~= tr.startSquareX or sy ~= tr.startSquareY or sz ~= tr.startSquareZ) then
-            moved = true
-        end
+        local sx, sy = nil, nil
+        local ok = pcall(function() sx, sy = square:getX(), square:getY() end)
+        if ok and (sx ~= tr.startSquareX or sy ~= tr.startSquareY) then return true end
     end
-    if not moved then
-        local x, y, z = body:getX(), body:getY(), body:getZ()
-        local dx, dy = x - tr.startX, y - tr.startY
-        moved = (dx * dx + dy * dy) >= 0.36 or math.abs(z - tr.startZ) >= 0.5
-    end
-    return moved
+    return true
 end
 
 local function traversalUpdateActor(context, record)
