@@ -4,12 +4,16 @@ DualCompanion = DualCompanion or {}
 local D = DualCompanion
 local S = D.Social or {}
 D.Social = S
-S.VERSION = 1
+S.VERSION = 2
 S.MAX_VALUE = 100
 S.DAILY_EVENT_CAP = 12
 S.DUPLICATE_WINDOW_MS = 60000
 S.DIALOGUE_COOLDOWN_MS = 180000
 S.MAX_DIALOGUE_QUEUE = 24
+S.CLOSE_FRIENDSHIP_THRESHOLD = 35
+S.CLOSE_FRIEND_TRUST_THRESHOLD = 20
+S.SHARED_LIFE_MAX_TENSION = 60
+if type(S._dialogueQueue) ~= "table" then S._dialogueQueue = {} end
 
 local function cleanId(value)
     if value == nil then return nil end
@@ -30,6 +34,9 @@ local function now()
         local ok, value = pcall(getTimestampMs)
         if ok and type(value) == "number" then return value end
     end
+    local bridge = rawget(_G, "Bridge")
+    local tick = type(bridge) == "table" and tonumber(bridge.tick) or nil
+    if tick ~= nil and tick >= 0 then return tick * 16 end
     return 0
 end
 
@@ -58,7 +65,18 @@ local function normalizeEdge(edge)
     end
     if edge.consent ~= "unknown" and edge.consent ~= "yes" and edge.consent ~= "no"
             and edge.consent ~= "later" then edge.consent = "unknown" end
+    if edge.romanceState == "accepted" and edge.consent ~= "yes" then
+        -- Never restore an accepted romance without an explicit persisted yes.
+        edge.romanceState, edge.romance = "proposed", 0
+    elseif edge.romanceState ~= "accepted" then
+        edge.romance = 0
+    end
+    edge.dailyDay = tonumber(edge.dailyDay) or -1
+    edge.dailyCount = math.max(0, math.floor(tonumber(edge.dailyCount) or 0))
+    edge.lastEventAt = tonumber(edge.lastEventAt) or 0
+    edge.lastDialogueAt = tonumber(edge.lastDialogueAt) or 0
     if type(edge.eventHistory) ~= "table" then edge.eventHistory = {} end
+    while #edge.eventHistory > 32 do table.remove(edge.eventHistory, 1) end
     return edge
 end
 
@@ -67,14 +85,32 @@ local function root()
     if type(bridge) ~= "table" then return nil, "Stay With Me is not initialized" end
     if type(bridge.store) ~= "table" then bridge.store = {} end
     local saved = bridge.store.dualCompanionSocial
-    if type(saved) ~= "table" or saved.version ~= S.VERSION then
-        -- Preserve unknown/corrupt data for diagnosis; never reset the companion identity.
-        saved = { version = S.VERSION, edges = {}, dialogue = {}, migration = 1 }
+    if saved == nil then
+        saved = { version = S.VERSION, edges = {}, dialogue = {}, migration = S.VERSION }
         bridge.store.dualCompanionSocial = saved
+    elseif type(saved) ~= "table" then
+        -- Preserve an invalid legacy payload for diagnosis; never silently discard it.
+        if bridge.store.dualCompanionSocial_corruptBackup == nil then
+            bridge.store.dualCompanionSocial_corruptBackup = saved
+        end
+        saved = { version = S.VERSION, edges = {}, dialogue = {}, migration = S.VERSION }
+        bridge.store.dualCompanionSocial = saved
+    else
+        local version = tonumber(saved.version) or 0
+        if version > S.VERSION then return nil, "social save version is newer than this addon" end
+        -- v1 -> v2 is an additive migration. Preserve all known edge/cooldown data.
+        if version < 1 then
+            if type(saved.edges) ~= "table" then saved.edges = {} end
+            if type(saved.dialogue) ~= "table" then saved.dialogue = {} end
+        end
+        if type(saved.edges) ~= "table" then saved.edges = {} end
+        if type(saved.dialogue) ~= "table" then saved.dialogue = {} end
+        saved.version = S.VERSION
+        saved.migration = S.VERSION
+        saved.dialogueQueue = nil -- queued lines are transient; never replay stale dialogue after reload.
     end
     if type(saved.edges) ~= "table" then saved.edges = {} end
     if type(saved.dialogue) ~= "table" then saved.dialogue = {} end
-    if type(saved.dialogueQueue) ~= "table" then saved.dialogueQueue = {} end
     return saved
 end
 
@@ -148,9 +184,9 @@ function S.recordEvent(fromId, toId, eventName, delta)
     if edge.lastEvent == eventName and tick - (tonumber(edge.lastEventAt) or 0) < S.DUPLICATE_WINDOW_MS then
         return false, "duplicate event cooldown"
     end
-    local allowed = { trust=true, friendship=true, affection=true, romance=true, respect=true, tension=true, jealousy=true }
+    local allowed = { trust=true, friendship=true, affection=true, respect=true, tension=true, jealousy=true }
     for field, amount in pairs(delta) do
-        if not allowed[field] or type(amount) ~= "number" or amount ~= amount then
+        if not allowed[field] or type(amount) ~= "number" or amount ~= amount or amount == math.huge or amount == -math.huge then
             return false, "invalid relationship delta"
         end
     end
@@ -158,7 +194,9 @@ function S.recordEvent(fromId, toId, eventName, delta)
     -- can be written to that edge, regardless of caller or dialogue content.
     local playerId, c1, c2 = ids()
     local isCompanionPair = (fromId == c1 and toId == c2) or (fromId == c2 and toId == c1)
-    if isCompanionPair and (delta.romance ~= nil or delta.affection ~= nil or delta.jealousy ~= nil) then
+    local isPlayerRoute = fromId == playerId and (toId == c1 or toId == c2)
+    if not isCompanionPair and not isPlayerRoute then return false, "relationship edge is not configured" end
+    if isCompanionPair and (delta.affection ~= nil or delta.jealousy ~= nil) then
         return false, "Companion-to-companion relationship is friendship-only"
     end
     for field, amount in pairs(delta) do edge[field] = clamp(edge[field] + amount) end
@@ -219,7 +257,12 @@ function S.isSharedLifeUnlocked()
     local ab = getEdge(saved, c1, c2, false)
     local ba = getEdge(saved, c2, c1, false)
     if not ab or not ba then return false end
-    return ab.tension < 60 and ba.tension < 60
+    return ab.friendship >= S.CLOSE_FRIENDSHIP_THRESHOLD
+        and ba.friendship >= S.CLOSE_FRIENDSHIP_THRESHOLD
+        and ab.trust >= S.CLOSE_FRIEND_TRUST_THRESHOLD
+        and ba.trust >= S.CLOSE_FRIEND_TRUST_THRESHOLD
+        and ab.tension < S.SHARED_LIFE_MAX_TENSION
+        and ba.tension < S.SHARED_LIFE_MAX_TENSION
 end
 
 function S.enqueueDialogue(speakerId, targetId, sceneKey, line)
@@ -236,9 +279,9 @@ function S.enqueueDialogue(speakerId, targetId, sceneKey, line)
     if type(previous) == "table" and tick - (tonumber(previous.at) or 0) < S.DIALOGUE_COOLDOWN_MS then
         return false, "dialogue cooldown"
     end
-    if #saved.dialogueQueue >= S.MAX_DIALOGUE_QUEUE then return false, "dialogue queue full" end
+    if #S._dialogueQueue >= S.MAX_DIALOGUE_QUEUE then return false, "dialogue queue full" end
     saved.dialogue[key] = { at = tick }
-    saved.dialogueQueue[#saved.dialogueQueue + 1] = {
+    S._dialogueQueue[#S._dialogueQueue + 1] = {
         speakerId = speakerId, targetId = targetId, sceneKey = sceneKey, line = line, queuedAt = tick
     }
     return true
@@ -247,9 +290,8 @@ end
 function S.popDialogue()
     local saved, err = root()
     if not saved then return nil, err end
-    saved.dialogueQueue = saved.dialogueQueue or {}
-    if #saved.dialogueQueue == 0 then return nil end
-    return table.remove(saved.dialogueQueue, 1)
+    if #S._dialogueQueue == 0 then return nil end
+    return table.remove(S._dialogueQueue, 1)
 end
 
 function S.getCourtshipGuide()
