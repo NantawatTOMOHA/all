@@ -124,7 +124,7 @@ The addon now has an actor-local combat context schema and a first target-owners
 - stable runtime target identity, actor generation binding, and a shared target lease;
 - primary-target conflict rejection, lease renewal/loss handling, and cleanup on passive mode or actor invalidation.
 
-This is only the target reservation/validation layer. It does not select targets automatically, approach them, swing, confirm hits, manage fatigue/footwork, fire guns, reload, or process server shot/reload responses. The server's single-body record and client singleton result handlers remain confirmed blockers. Do not claim combat parity until the complete melee/firearm state machines and, where applicable, actor-aware server protocol pass the tests above.
+The current policy flag is limited to `defend` and `passive`; it is not an attack behavior selector yet. This is only the target reservation/validation layer. It does not select targets automatically, approach them, swing, confirm hits, manage fatigue/footwork, fire guns, reload, or process server shot/reload responses. The server's single-body record and client singleton result handlers remain confirmed blockers. Do not claim combat parity until the complete melee/firearm state machines and, where applicable, actor-aware server protocol pass the tests above.
 
 
 ## 8. Main melee update call path (verified)
