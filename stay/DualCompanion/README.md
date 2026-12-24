@@ -66,6 +66,10 @@ Run only after a game has loaded and Stay With Me has initialized:
 
 The addon does not automatically spawn a second NPC on load. Call `spawnSecond()` deliberately after confirming the primary companion is present.
 
+## Automated regression checks
+
+From the repository root, run `lua5.1 tests/lua/test_dual_companion_lifecycle.lua`. The PR CI also checks the Lua syntax and inspects the B42.23.0 runtime fixture at `pz42.23/projectzomboid.jar`. Passing these checks validates the mocked lifecycle contract and inspected API surface only; it does not prove in-game movement or compatibility with other mods.
+
 ## Required validation sequence before treating this as usable
 1. Back up the save and enable both mods.
 2. Confirm `DualCompanion.status()` reports lifecycle, adoption, and cleanup guards on after spawning.
