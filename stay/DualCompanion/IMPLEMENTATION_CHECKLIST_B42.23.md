@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `5bbadbcb0b9f54f197ac45d9b588336a4586d562`.
+Last reconciled against PR #46 head `eeab5c0a34baac04b34d052142c7f902dc5be8c0`.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -91,6 +91,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Shared world coordinator with owner/task lease, expiry, renewal, explicit release, owner cleanup and stale pruning.
 - [x] Canonical world-target keys reject invalid/fractional/NaN coordinates.
 - [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.
+- [x] Release requires the exact finite lease token; stale tokens cannot release a later lease with the same owner/task.
+- [x] Owner cleanup scans the authoritative lease table, so a corrupt secondary index cannot strand reservations.
+- [x] Corrupt token counters recover above active tokens without reuse; corrupt root tables fail closed.
 - [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.
 - [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.
 - [x] Expiry pruning also removes corrupt leases with missing/non-finite/non-integer tokens or malformed owner/task identities, preventing permanently stranded reservations.
@@ -122,7 +125,11 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Generic events cannot write Romance; explicit proposal/response path is consent-gated.
 - [x] Accepted romance requires persisted explicit consent; duplicate/pending proposal spam is blocked.
 - [x] Shared Life gate requires mutual close friendship and trust; friendship does not automatically imply romance.
-- [x] Bounded speaker-addressed dialogue queue and configured-speaker validation.
+- [x] Bounded speaker-addressed dialogue queue; corrupt queue entries and invalid cooldown timestamps are rejected before delivery.
+- [x] Social IDs accept only stable primitives; missing, explicitly corrupt, or colliding saved identities disable relationship writes and dialogue.
+- [x] Social timestamps reject NaN/infinity, use a guarded engine-tick fallback, and fail closed if neither clock is usable.
+- [x] Social state mutation and dialogue APIs enforce the single-player boundary.
+- [x] Event validation occurs before relationship-edge mutation; invalid events do not create or alter relationship records.
 - [~] Queue/data logic is automated-tested; not wired to live relationship event sources or in-world speech rendering.
 - [ ] NPC reaction/dialogue AI, actual speaker-body rendering, autonomous conversation and cooldown integration.
 - [ ] Three-person dialogue scenes and relationship milestone scenes in game.
@@ -139,15 +146,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 10. Automated tests and runtime evidence
 
-- [x] Lua 5.1 syntax parse for changed Lua files passed on the last completed static run before the latest status-test correction.
 - [x] Lifecycle regression suite covers spawn/rollback, primary isolation, registry identity, wrapper reload, generation invalidation, movement, traversal, target ownership and failure cases.
-- [x] Social regression suite covers migration, independent edges, consent, caps, duplicate suppression and dialogue queue identity.
-- [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, clock failures, and malformed records.
-- [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a new lifecycle regression test (latest run pending).
-- [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in the preceding CI run.
-- [x] Commit `d26d8927` passed all three CI jobs: Lua 5.1 changed-file syntax, Dual Companion lifecycle/social/world-coordinator tests plus exact B42.23.0 runtime/API fixture, and Java 25 compile.
-- [x] Commit `d752faa3` passed the Dual Companion B42.23 runtime/lifecycle job, including corrupt lease index/root and token-counter recovery tests.
-- [~] Follow-up tests for normalized numeric lease-record pruning and controller clock fallback are on the newest head and awaiting CI; the full workflow on that head is not yet confirmed.
+- [x] Social regression suite covers migration, directed independent edges, consent, caps, duplicate suppression, stable identity validation, clock failure, queue corruption/cooldown and multiplayer rejection.
+- [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, clock failures, corrupt roots/indexes/counters and malformed records.
+- [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
+- [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks; the newest head `eeab5c0a` runtime job passed.
+- [~] Latest-head Lua syntax and Java 25 compile jobs are still running; do not call the complete workflow green until both finish.
+- [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
 - [ ] Performance profiling with two companions under ordinary and high-zombie populations.
