@@ -23,6 +23,12 @@ Reviewed against `main` at the time this prototype was extended:
 5. `common/media/lua/client/ui/BridgeRadial.lua`
    - Existing radial options are built around `Bridge.body` and shared task/combat state; there is no per-companion selection layer.
 
+## v0.4.2 follow-up audit
+
+- Registry refresh now treats a failed Java `isDead()` read as unknown, not as dead. A failed ModData read also does not clear a weak registration; only a readable marker explicitly cleared by the addon releases it.
+- Companion counting is conservative: a registered body whose death state cannot be read is counted as potentially live, preventing a transient JNI read failure from allowing an accidental third companion.
+- `OnZombieCreate` re-registers only when the exact persistent outfit ID matches the ID stored for companion 2. It no longer depends on `BridgeCompanion.isBody()` being ready during the creation callback, which may run before the registry is rebuilt.
+
 ## What this prototype changes
 
 - Adds `DualCompanion.spawnSecond()`, which creates a second body using the game's `addZombiesInOutfit` API and Stay With Me's `Bridge.humanize` setup, without assigning it to `Bridge.body`.
@@ -57,7 +63,7 @@ Reviewed against `main` at the time this prototype was extended:
 | Spawn with no live primary | Clear failure, no NPC created | Source-guarded; runtime untested |
 | Spawn when two live companions already exist | Clear failure, no third NPC created | Source-guarded; runtime untested |
 | Second body exists in an unloaded cell | Persistent ID blocks a third spawn; status says saved-not-loaded | Source-implemented; runtime untested |
-| Second body object is recreated after chunk reload | Persistent ID match re-registers it before its normal AI update | Source-implemented; runtime untested |
+| Second body object is recreated after chunk reload | Exact saved persistent ID re-registers it even before registry rebuild | Source-implemented; runtime untested |
 | Spawn with no safe square or missing API | Clear failure before/rollback after creation | Source-guarded; runtime untested |
 | Spawn API returns zero, invalid, or multiple bodies | Remove every returned body and refuse partial registration | Source-guarded; runtime untested |
 | Register invalid/missing second body | Clear failure, no state mutation | Source-guarded; runtime untested |
