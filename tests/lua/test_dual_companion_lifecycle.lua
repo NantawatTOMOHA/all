@@ -1061,6 +1061,55 @@ assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == tru
 assert(addon.WorldCoordinator.isReserved(combatKeyA) == false,
     "released combat target lease must become available")
 
+-- Target selection scans the spatial index around both the actor and player,
+-- ranks threats per actor policy, and skips a target leased by another owner.
+existing.x, existing.y, existing.z = 12, 10, 0
+local oldZS = BridgeZS
+local ownerThreat = makeCombatTarget(1020, 0, 10)
+BridgeZS = {
+    nearUnion = function() return javaList({ ownerThreat }) end,
+}
+local foundOwnerThreat, foundOwnerTarget = addon.Combat.findTarget(2, 77, combatRecord.generation)
+assert(foundOwnerThreat == true and foundOwnerTarget == ownerThreat,
+    "defend target selection must include a threat near the player even outside actor-only range")
+assert(addon.getControllerState(2).combat.targetId == "zombie:1020",
+    "target selection must store the stable target identity")
+assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
+    "owner-threat target must release after selection test")
+local throttledFind, throttledReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+assert(throttledFind == false and throttledReason == "target scan throttled",
+    "target scanning must respect its per-actor interval")
+clock = clock + addon.Combat.SCAN_INTERVAL_MS
+local leasedTargetA = makeCombatTarget(1021, 10.5, 10)
+local leasedTargetB = makeCombatTarget(1022, 12.5, 10)
+BridgeZS.nearUnion = function() return javaList({ leasedTargetA, leasedTargetB }) end
+local leasedTargetKeyA = "combat-target:0:0:0:zombie:1021"
+local leasedTargetKeyB = "combat-target:0:0:0:zombie:1022"
+assert(addon.WorldCoordinator.acquire(leasedTargetKeyA, "other-owner", "combat:target", 5000) == true,
+    "target selection test must reserve its highest-ranked target externally")
+local foundFallbackTarget, fallbackTarget = addon.Combat.findTarget(2, 77, combatRecord.generation)
+assert(foundFallbackTarget == true and fallbackTarget == leasedTargetB,
+    "target selection must skip a reserved best target and acquire the next valid target")
+local reservedA, ownerA = addon.WorldCoordinator.isReserved(leasedTargetKeyA)
+local reservedB, ownerB = addon.WorldCoordinator.isReserved(leasedTargetKeyB)
+assert(reservedA == true and ownerA == "other-owner" and reservedB == true and ownerB == "77",
+    "target selection must preserve foreign lease ownership and own only the fallback target")
+assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
+    "fallback target lease must release")
+addon.WorldCoordinator.release(leasedTargetKeyA, "other-owner", "combat:target")
+
+local originalZombieList = cell.getZombieList
+local oversizedZombieList = {}
+for i = 1, addon.Combat.MAX_FALLBACK_SCAN + 1 do oversizedZombieList[i] = {} end
+cell.getZombieList = function() return javaList(oversizedZombieList) end
+BridgeZS = nil
+clock = clock + addon.Combat.SCAN_INTERVAL_MS
+local oversizedScan, oversizedReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+assert(oversizedScan == false and tostring(oversizedReason):find("fallback scan cap", 1, true) ~= nil,
+    "fallback target scanning must fail closed instead of scanning a huge zombie list")
+cell.getZombieList = originalZombieList
+BridgeZS = oldZS
+
 local primaryOwnedTarget = makeCombatTarget(1002, 13, 10)
 BridgeFight = { target = primaryOwnedTarget, state = "attack" }
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, primaryOwnedTarget) == false,
