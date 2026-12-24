@@ -594,34 +594,34 @@ assert(addon.Traversal.start(1, 1, 1, "door", door) == false,
 
 -- Action ownership is bound to persistent ID + generation + unique token.
 local actionOK, actionToken = addon.Registry.beginAction(
-    2, secondaryId, staleGeneration, "job:cleanup", "cleanup", 5000)
+    2, secondaryId, traversalRecord.generation, "job:cleanup", "cleanup", 5000)
 assert(actionOK == true and type(actionToken) == "string", "actor action must start")
 assert(addon.Registry.beginAction(2, nil, nil, "combat", "attack", 5000) == false,
     "action start must reject an unpinned actor identity")
 assert(addon.Registry.validateAction(2, nil, nil, actionToken, "job:cleanup") == false,
     "action validation must reject an unpinned actor identity")
-assert(addon.Registry.validateAction(2, secondaryId, staleGeneration, actionToken, "job:cleanup") == true,
+assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation, actionToken, "job:cleanup") == true,
     "exact action owner must validate")
-assert(addon.Registry.validateAction(2, secondaryId, staleGeneration, actionToken) == false,
+assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation, actionToken) == false,
     "action validation must require its owning controller")
-assert(addon.Registry.beginAction(2, secondaryId, staleGeneration, "combat", "attack", 5000) == false,
+assert(addon.Registry.beginAction(2, secondaryId, traversalRecord.generation, "combat", "attack", 5000) == false,
     "one actor must not own conflicting simultaneous primary actions")
-assert(addon.Registry.finishAction(2, secondaryId, staleGeneration, actionToken, "combat") == false,
+assert(addon.Registry.finishAction(2, secondaryId, traversalRecord.generation, actionToken, "combat") == false,
     "another controller must not finish an action it does not own")
-assert(addon.Registry.finishAction(2, secondaryId, staleGeneration, actionToken .. ":spoof", "job:cleanup") == false,
+assert(addon.Registry.finishAction(2, secondaryId, traversalRecord.generation, actionToken .. ":spoof", "job:cleanup") == false,
     "a forged action token must not finish the active action")
 local renewed, renewedUntil = addon.Registry.renewAction(
-    2, secondaryId, staleGeneration, actionToken, "job:cleanup", 6000)
+    2, secondaryId, traversalRecord.generation, actionToken, "job:cleanup", 6000)
 assert(renewed == true and renewedUntil > clock, "action owner must be able to renew its lease")
-assert(addon.Registry.finishAction(2, secondaryId, staleGeneration, actionToken, "job:cleanup") == true,
+assert(addon.Registry.finishAction(2, secondaryId, traversalRecord.generation, actionToken, "job:cleanup") == true,
     "exact owner must finish its own action")
-assert(addon.Registry.validateAction(2, secondaryId, staleGeneration, actionToken, "job:cleanup") == false,
+assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation, actionToken, "job:cleanup") == false,
     "completed action token must not be reusable")
 local expiringOK, expiringToken = addon.Registry.beginAction(
-    2, secondaryId, staleGeneration, "traversal:door", "open_door", 250)
+    2, secondaryId, traversalRecord.generation, "traversal:door", "open_door", 250)
 assert(expiringOK == true, "bounded action timeout must be accepted")
 clock = clock + 251
-assert(addon.Registry.validateAction(2, secondaryId, staleGeneration, expiringToken, "traversal:door") == false,
+assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation, expiringToken, "traversal:door") == false,
     "expired action token must be rejected")
 assert(addon.getControllerState(2).control.lastActionStatus == "expired",
     "expired action must be visible in diagnostic snapshot")
