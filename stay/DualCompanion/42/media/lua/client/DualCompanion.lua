@@ -2066,6 +2066,10 @@ local function updateSecondary(body)
 
     local hasQueuedMove = type(s.task.queue) == "table" and #s.task.queue > 0
     if s.mode ~= "follow" then
+        -- Wait/Stay relinquishes combat target ownership before yielding movement.
+        if type(s.combat) == "table" and s.combat.targetKey ~= nil then
+            Combat.releaseTarget(2, actorRecord.persistentId, actorRecord.generation, "mode_changed")
+        end
         -- Wait/Stay cancels an obstacle interaction, but an engine-owned climb
         -- animation must be observed to completion before its lease is released.
         if s.traversal ~= nil and s.traversal.phase == "interacting" then
