@@ -145,7 +145,6 @@ end
 
 local function ids()
     local bridge = rawget(_G, "Bridge")
-    if type(bridge) == "table" and bridge.mp == true then return nil, nil, nil end
     local store = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
     local playerId
     if store == nil or store.dualCompanionPlayerSocialId == nil then
