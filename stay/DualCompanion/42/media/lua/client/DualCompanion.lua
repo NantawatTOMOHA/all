@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.5.0"
+D.VERSION = "0.5.1"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
@@ -15,6 +15,8 @@ D.MIN_BODY_SEPARATION = 1.15
 D.RELIEF_DISTANCE = 1.75
 D.SLOT_SIDE = 1.05
 D.SLOT_BACK = 1.15
+D.MAX_QUEUED_MOVE_TASKS = 8
+D.TASK_ARRIVAL_DISTANCE = 0.85
 
 local MARK = "DualCompanionSecondary"
 local MODE = "DualCompanionMode"
@@ -443,6 +445,95 @@ local function ownerPlayer()
     return player
 end
 
+local function updateQueuedMove(body, s, bridge)
+    local task = s.task.queue[1]
+    if type(task) ~= "table" then
+        s.task.active = nil
+        s.task.status = "idle"
+        return false
+    end
+
+    s.task.active = task.label
+    s.task.status = "moving"
+    local bx, by, bz = body:getX(), body:getY(), body:getZ()
+    if math.abs((tonumber(task.z) or bz) - bz) >= 1.0 then
+        table.remove(s.task.queue, 1)
+        s.task.active = nil
+        s.task.status = "failed-floor"
+        s.task.revision = s.task.revision + 1
+        cancelPath(body, s)
+        return true
+    end
+
+    local gx, gy = tonumber(task.x), tonumber(task.y)
+    local primary = bridge.body
+    if valid(primary) then
+        local dx, dy = gx - primary:getX(), gy - primary:getY()
+        local n = math.sqrt(dx * dx + dy * dy)
+        if n < D.SEPARATION then
+            if n < 0.01 then dx, dy, n = 1, 0, 1 end
+            local push = D.SEPARATION - n
+            gx, gy = gx + dx / n * push, gy + dy / n * push
+        end
+    end
+
+    local d = distance(bx, by, gx, gy)
+    if d <= D.TASK_ARRIVAL_DISTANCE then
+        table.remove(s.task.queue, 1)
+        s.task.active = nil
+        s.task.status = #s.task.queue > 0 and "queued" or "completed"
+        s.task.revision = s.task.revision + 1
+        cancelPath(body, s)
+        return true
+    end
+
+    pcall(function()
+        body:setVariable("WalkSpeed", 1.0)
+        body:setWalkType("Walk")
+        body:setSpeedTypeFromWalkType()
+    end)
+
+    local now = nowMs()
+    if not s.path.active and s.path.retryAt ~= nil and now < s.path.retryAt then return true end
+    local goalMoved = s.path.goalX == nil
+        or distance(gx, gy, s.path.goalX, s.path.goalY) >= D.REPATH_DISTANCE
+    if not s.path.active or goalMoved or now - s.path.lastAt >= D.REPATH_MS then
+        local pathOK = pcall(function()
+            local pf = body:getPathFindBehavior2()
+            if pf == nil then error("path behavior unavailable") end
+            pf:pathToLocationF(gx, gy, tonumber(task.z) or bz)
+        end)
+        if pathOK then
+            s.path.active = true
+            s.path.lastAt = now
+            s.path.goalX, s.path.goalY = gx, gy
+            s.path.retryAt = nil
+            pcall(function() body:setVariable("bPathfind", true) end)
+        else
+            s.path.active = false
+            s.path.retryAt = now + 1500
+            s.task.status = "path-retry"
+            return true
+        end
+    end
+
+    local updateOK, result = pcall(function()
+        local pf = body:getPathFindBehavior2()
+        if pf == nil then error("path behavior unavailable during task update") end
+        return pf:update()
+    end)
+    if not updateOK then
+        s.path.active = false
+        s.path.retryAt = now + 1500
+        s.task.status = "path-retry"
+        if D.lastTaskPathError ~= tostring(result) then
+            D.lastTaskPathError = tostring(result)
+            print("[DualCompanion] queued move task path error: " .. tostring(result))
+        end
+    end
+    return true
+end
+
 local function updateSecondary(body)
     if not valid(body) then return end
     local bridge = rawget(_G, "Bridge")
@@ -470,10 +561,19 @@ local function updateSecondary(body)
     if s.control.lastUpdateTick == tickKey then return end
     s.control.lastUpdateTick = tickKey
 
-    if s.mode ~= "follow" then
+    local hasQueuedMove = type(s.task.queue) == "table" and #s.task.queue > 0
+    if s.mode ~= "follow" and not hasQueuedMove then
         -- Finish an active climb/door/window/recovery action before stopping.
         if busy(body) then return end
         cancelPath(body, s)
+        return
+    end
+
+    -- Never take over an action-owned body. Queued movement resumes only after
+    -- the current climb/door/window/combat/recovery action yields control.
+    if busy(body) then return end
+    if hasQueuedMove then
+        updateQueuedMove(body, s, bridge)
         return
     end
 
@@ -482,9 +582,6 @@ local function updateSecondary(body)
         cancelPath(body, s)
         return
     end
-    -- Yield without cancelling/resetting PathFindBehavior2: climb, door/window,
-    -- combat and recovery states may be using the NPC's current movement/action.
-    if busy(body) then return end
 
     -- Match Stay With Me's vertical-floor guard. A follower on another floor
     -- must not continuously issue an impossible same-floor path request.
@@ -1027,6 +1124,82 @@ function D.setFormationSlot(companionSlot, formationSlot)
     local data = dataOf(target)
     if data ~= nil then data.DualCompanionFormationSlot = formationSlot end
     return true, "formation=" .. formationSlot
+end
+
+local function resolveSecondaryBody(bridge)
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table"
+            or bridge.store.dualCompanionBodyId == nil then return nil end
+    for body in pairs(registeredBodies) do
+        if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then return body end
+    end
+    local registry = rawget(_G, "BridgeCompanion")
+    if type(registry) == "table" and type(registry.bodies) == "function" then
+        local ok, bodies = pcall(registry.bodies)
+        if ok and type(bodies) == "table" then
+            for _, body in ipairs(bodies) do
+                if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then
+                    registeredBodies[body] = true
+                    return body
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- A deliberately narrow first task executor: queued same-floor movement only.
+-- It does not claim to execute Stay With Me work/jobs such as looting, farming,
+-- crafting, combat, door operation, or inventory transfers.
+function D.queueMoveTask(slot, x, y, z, label)
+    if slot ~= 2 then return false, "only companion slot 2 is managed by this addon" end
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then
+        return false, "Stay With Me persistent store unavailable"
+    end
+    if bridge.mp == true then return false, "this prototype is single-player only" end
+    local function finite(value)
+        return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
+    end
+    x, y, z = tonumber(x), tonumber(y), tonumber(z)
+    if not finite(x) or not finite(y) or not finite(z)
+            or math.abs(x) > 1000000 or math.abs(y) > 1000000
+            or z < -8 or z > 32 or z ~= math.floor(z) then
+        return false, "move task requires finite world x/y and an integer floor z"
+    end
+    local body = resolveSecondaryBody(bridge)
+    if body == nil then return false, "secondary companion is not currently loaded" end
+    if math.abs(body:getZ() - z) >= 1.0 then
+        return false, "move task must target the companion's current floor; traversal is not implemented"
+    end
+    local s = state(body)
+    if #s.task.queue >= D.MAX_QUEUED_MOVE_TASKS then
+        return false, "move task queue is full (maximum " .. tostring(D.MAX_QUEUED_MOVE_TASKS) .. ")"
+    end
+    s.task.queue[#s.task.queue + 1] = {
+        kind = "move", x = x, y = y, z = z,
+        label = type(label) == "string" and string.sub(label, 1, 48) or "Move",
+    }
+    s.task.revision = s.task.revision + 1
+    s.task.status = "queued"
+    s.mode = "follow"
+    bridge.store.dualCompanionMode = "follow"
+    local data = dataOf(body)
+    if data ~= nil then data[MODE] = "follow" end
+    return true, "queued move task (" .. tostring(#s.task.queue) .. "/" .. tostring(D.MAX_QUEUED_MOVE_TASKS) .. ")"
+end
+
+function D.cancelTasks(slot)
+    if slot ~= 2 then return false, "only companion slot 2 is managed by this addon" end
+    local bridge = rawget(_G, "Bridge")
+    local body = resolveSecondaryBody(bridge)
+    if body == nil then return false, "secondary companion is not currently loaded" end
+    local s = state(body)
+    s.task.queue = {}
+    s.task.active = nil
+    s.task.status = "cancelled"
+    s.task.revision = s.task.revision + 1
+    if not busy(body) then cancelPath(body, s) end
+    return true, "queued movement tasks cancelled"
 end
 
 function D.removeSecond()
