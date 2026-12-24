@@ -342,6 +342,33 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 context.path.active = false
                 context.path.goalX, context.path.goalY, context.path.retryAt = nil, nil, nil
             end
+            if type(context.combat) == "table" then
+                local combat = context.combat
+                local coordinator = D.WorldCoordinator
+                local ownerId = context.identity ~= nil and tostring(context.identity.persistentId)
+                    or tostring(previous.persistentId or "")
+                if combat.targetKey ~= nil and type(coordinator) == "table"
+                        and type(coordinator.release) == "function" then
+                    pcall(coordinator.release, combat.targetKey, ownerId,
+                        "combat:target", combat.targetLeaseToken)
+                end
+                combat.target = nil
+                combat.targetKind = nil
+                combat.targetPersistentId = nil
+                combat.targetGeneration = nil
+                combat.targetKey = nil
+                combat.targetLeaseToken = nil
+                combat.phase = "idle"
+                combat.status = "invalidated"
+                if type(combat.footwork) == "table" then
+                    combat.footwork.owner = nil
+                    combat.footwork.phase = "idle"
+                    combat.footwork.goal = nil
+                    combat.footwork.escape = nil
+                    combat.footwork.flee = nil
+                end
+                if type(combat.weapon) == "table" then combat.weapon.pendingShot = nil end
+            end
             if type(context.traversal) == "table" then
                 context.traversal.phase = "idle"
                 context.traversal.kind = nil
@@ -1629,6 +1656,9 @@ function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
         return false, why or "target identity changed"
     end
     local coordinator = D.WorldCoordinator
+    if type(coordinator) ~= "table" or type(coordinator.acquire) ~= "function" then
+        return false, "world coordinator unavailable"
+    end
     local ownerId = tostring(context.identity.persistentId)
     local ok, leaseStatus, leaseToken = coordinator.acquire(
         combat.targetKey, ownerId, "combat:target", Combat.LEASE_MS)
