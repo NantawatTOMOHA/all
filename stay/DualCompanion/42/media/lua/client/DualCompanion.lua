@@ -44,6 +44,15 @@ local function valid(body)
     return ok and alive == true and square ~= nil
 end
 
+local function potentiallyLive(body)
+    if body == nil then return false end
+    local dead = deathState(body)
+    if dead == true then return false end
+    if dead == nil then return true end
+    local ok, square = pcall(function() return body:getCurrentSquare() end)
+    return ok and square ~= nil
+end
+
 local function dataOf(body)
     local ok, data = pcall(function() return body:getModData() end)
     if ok and type(data) == "table" then return data end
@@ -364,13 +373,13 @@ end
 
 local function liveCompanionCount(bridge, registry)
     local found = {}
-    if valid(bridge.body) then found[bridge.body] = true end
-    for body in pairs(registeredBodies) do if valid(body) then found[body] = true end end
+    if potentiallyLive(bridge.body) then found[bridge.body] = true end
+    for body in pairs(registeredBodies) do if potentiallyLive(body) then found[body] = true end end
 
     local okBodies, bodies = pcall(registry.bodies)
     if okBodies and type(bodies) == "table" then
         for _, body in ipairs(bodies) do
-            if valid(body) then found[body] = true end
+            if potentiallyLive(body) then found[body] = true end
         end
     end
 
@@ -380,7 +389,7 @@ local function liveCompanionCount(bridge, registry)
         if list == nil then return end
         for i = 0, list:size() - 1 do
             local body = list:get(i)
-            if valid(body) then
+            if potentiallyLive(body) then
                 local ours = false
                 if type(registry.isBody) == "function" then
                     pcall(function() ours = registry.isBody(body) == true end)
@@ -874,11 +883,10 @@ local function matchesSavedSecondary(zombie, bridge)
     if zombie == nil or type(bridge) ~= "table" or type(bridge.store) ~= "table" then return false end
     local savedId = bridge.store.dualCompanionBodyId
     if savedId == nil or zombie == bridge.body then return false end
-    local registry = rawget(_G, "BridgeCompanion")
-    if type(registry) ~= "table" or type(registry.isBody) ~= "function" then return false end
-
-    local ok, isBody = pcall(registry.isBody, zombie)
-    if not ok or isBody ~= true or persistentId(zombie) ~= savedId then return false end
+    -- The exact persistent ID was captured from this secondary at spawn/register
+    -- time. It is a stronger identity check than registry membership during OnZombieCreate,
+    -- which can run before BridgeCompanion has rebuilt its transient list.
+    if persistentId(zombie) ~= savedId then return false end
 
     local data = dataOf(zombie)
     if data ~= nil then
