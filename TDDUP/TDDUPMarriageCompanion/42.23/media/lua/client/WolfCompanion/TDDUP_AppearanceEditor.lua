@@ -408,7 +408,7 @@ function Window:createChildren()
         btn:initialise(); btn:instantiate(); self:addChild(btn); self:registerSectionControl(btn)
     end
 
-    self.status=ISLabel:new(18,self.height-64,230,20,"Changes are staged; Apply writes to the NPC.",UIFont.Small,1,1,1,1,true)
+    self.status=ISLabel:new(18,self.height-64,20,"Changes are staged; Apply writes to the NPC.",UIFont.Small,1,1,1,1,true)
     self:addChild(self.status)
     self.applyMain=ISButton:new(panelX,self.height-40,130,28,"Apply to NPC",self,Window.onApply)
     self.applyMain:initialise(); self.applyMain:instantiate(); self:addChild(self.applyMain)
