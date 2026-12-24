@@ -3,6 +3,6 @@ id=StayWithMeDualCompanion
 require=Bridge
 author=Community compatibility addon
 description=Experimental second-companion spawn, follow control, and radial-menu addon for Stay With Me. Single-player only; combat/tasks are not yet independent.
-modversion=0.4.3
+modversion=0.4.5
 pzversion=42
 versionMin=42.23
