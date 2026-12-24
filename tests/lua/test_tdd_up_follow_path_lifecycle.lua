@@ -51,7 +51,7 @@ contains('reason = "recent-player-trail"',
     "Blocked formation slots must have a safe recent-trail waypoint fallback")
 contains("local leaderMovingFast = measuredLeaderSpeed >= 0.065",
     "Follow gait must respond to measured movement speed, not only run booleans")
-contains("local radius = 2.35", "The normal follow destination must preserve a non-overlapping buffer")
+contains("local radius = 1.78 + math.min(0.38, measuredSpeed * 2.0)", "Follow spacing must adapt smoothly to measured leader speed")
 contains("sq:isFree(false) == true", "Normal follow destinations must be unoccupied")
 contains("local retargetDue = (targetDrift >= 0.90", "Path retarget must require meaningful destination drift")
 contains("if moved >= 0.06 then", "Progress detection must count small genuine movement")
