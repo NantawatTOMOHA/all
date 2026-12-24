@@ -521,13 +521,19 @@ local function removeCreatedList(list)
     if not sizeOK or type(size) ~= "number" or size < 0 then return false end
 
     local bodies = {}
+    local allReadable = true
     for i = 0, size - 1 do
         local bodyOK, body = pcall(function() return list:get(i) end)
-        if not bodyOK or body == nil then return false end
-        bodies[#bodies + 1] = body
+        if not bodyOK or body == nil then
+            -- Do not abandon already-readable bodies because one Java list entry
+            -- failed. Continue collecting and clean every body we can identify.
+            allReadable = false
+        else
+            bodies[#bodies + 1] = body
+        end
     end
 
-    local allRemoved = true
+    local allRemoved = allReadable
     for _, body in ipairs(bodies) do
         if not removeBodyVerified(body) then allRemoved = false end
     end
