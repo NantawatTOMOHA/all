@@ -28,6 +28,12 @@ assert(S.recordEvent("npc:101", "npc:202", "banter", {friendship=10, trust=5}))
 assert(S.recordEvent("npc:202", "npc:101", "banter_back", {friendship=8, trust=4}))
 assert(S.recordEvent("player:0", "npc:101", "romance_farm", {romance=100}) == false, "romance must not be writable through generic event deltas")
 assert(S.recordEvent("player:0", "npc:999", "unconfigured", {friendship=10}) == false, "unknown identities must not create relationship edges")
+assert(S.recordEvent("player:0", "npc:101", "repeat_guard", {trust=1}) == true)
+assert(S.recordEvent("player:0", "npc:101", "repeat_guard", {trust=1}) == false, "same event must be rate-limited")
+for i = 1, 9 do
+    assert(S.recordEvent("player:0", "npc:101", "daily_" .. tostring(i), {trust=1}) == true)
+end
+assert(S.recordEvent("player:0", "npc:101", "daily_overflow", {trust=1}) == false, "daily event cap must prevent farming")
 assert(S.recordEvent("npc:101", "npc:202", "forbidden", {romance=10}) == false)
 assert(S.recordEvent("npc:202", "npc:101", "forbidden2", {affection=10}) == false)
 assert(S.getRelationship("npc:101", "npc:202").friendship == 50)
