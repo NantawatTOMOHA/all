@@ -1319,7 +1319,9 @@ end
 local function patchTick()
     pcall(D.installRadialIntegration)
     refreshRegistered(false)
-    if next(registeredBodies) == nil then return end
+    -- Do not gate hook installation on a live weak registration. Stay With Me
+    -- may initialize after this addon, and a saved secondary can be off-chunk;
+    -- adoption/cleanup guards must still be retried before that body is seen.
     local ok, err = pcall(D.installLifecycleGuard)
     local adoptOK, adoptErr = pcall(D.installAdoptGuard)
     local cleanupOK, cleanupErr = pcall(D.installCleanupGuards)
