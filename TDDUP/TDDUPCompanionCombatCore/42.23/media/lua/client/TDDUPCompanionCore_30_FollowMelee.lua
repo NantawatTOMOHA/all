@@ -1322,10 +1322,13 @@ local function sampleFollowLeaderMotion(st, player, tick)
         motion.speed = math.sqrt(motion.vx * motion.vx + motion.vy * motion.vy)
 
         local tx, ty = px - (tonumber(motion.lastTrailX) or px), py - (tonumber(motion.lastTrailY) or py)
-        if (tx * tx + ty * ty) >= (0.55 * 0.55) then
+        if (tx * tx + ty * ty) >= (0.50 * 0.50) then
             local trail = motion.trail or {}
             trail[#trail + 1] = { x = px, y = py, z = pz }
-            if #trail > 8 then table.remove(trail, 1) end
+            -- Stay With Me retains a longer walking history. A 40-point cap
+            -- gives TDDUP roughly 20 tiles of useful trail without unbounded
+            -- per-companion memory or per-frame sampling.
+            if #trail > 40 then table.remove(trail, 1) end
             motion.trail = trail
             motion.trailCount = #trail
             motion.lastTrailX, motion.lastTrailY = px, py
@@ -1458,11 +1461,16 @@ local function findFollowDestination(npc, player, tick)
     -- This is still a normal safe PathFindBehavior2 goal, not a teleport.
     local trail = motion and motion.trail or nil
     if trail then
-        for i = #trail, 1, -1 do
+        local trailDistance = 0
+        local previousX, previousY = px, py
+        for i = #trail, math.max(1, #trail - 39), -1 do
             local point = trail[i]
             if point and math.abs((tonumber(point.z) or pz) - pz) <= 0.1 then
-                local ddx, ddy = point.x - px, point.y - py
-                if (ddx * ddx + ddy * ddy) >= (1.55 * 1.55) then
+                local segmentX, segmentY = point.x - previousX, point.y - previousY
+                trailDistance = trailDistance + math.sqrt(segmentX * segmentX + segmentY * segmentY)
+                previousX, previousY = point.x, point.y
+                if trailDistance > 20.0 then break end
+                if trailDistance >= 1.55 then
                     local safe, sq = followDestinationSquareSafe(cell, point.x, point.y, pz, player, npc)
                     if safe and sq then
                         local destination = {
