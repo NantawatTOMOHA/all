@@ -32,3 +32,10 @@ assert(not follow:find("shouldPath and ok", 1, true),
     "Follow diagnostics must not reference removed path-selection variables")
 
 print("PASS: TDDUP Follow path update/result lifecycle, player locomotion, traversal handoff and single-owner invariants")
+
+local tickPath = "TDDUP/TDDUPCompanionCombatCore/42.23/media/lua/client/TDDUPCompanionCore_99_TickMenu.lua"
+local tickFile = assert(io.open(tickPath, "rb"), "cannot open " .. tickPath)
+local tickSource = tickFile:read("*a")
+tickFile:close()
+assert(tickSource:find("P.tickFollowPathBehavior", 1, true),
+    "Active Follow path must advance on every game tick, not only the 3-tick AI authority stride")
