@@ -39,6 +39,7 @@ local function makeBody(id, x, y)
     body.getY = function() return body.y end
     body.getZ = function() return body.z end
     body.getActionStateName = function() return body.action or "idle" end
+    body.CanSee = function(self, target) return target ~= nil and target.visible ~= false end
     body.climbOverFence = function(self, direction)
         self.lastClimbDirection = direction
         self.action = "climbfence"
@@ -102,6 +103,10 @@ local originalForeign = function(body) return body == primary end
 BridgeData = {
     owner = function() return player end,
     isFemale = function() return false end,
+    isZombie = function(target) return target ~= nil and target.kind == "zombie" end,
+    harmless = function(target) return target ~= nil and target.harmless == true end,
+    friendlyNpc = function(target) return target ~= nil and target.friendly == true end,
+    dragged = function(target) return target ~= nil and target.dragged == true end,
     foreign = originalForeign,
 }
 BridgeCompanion = {
