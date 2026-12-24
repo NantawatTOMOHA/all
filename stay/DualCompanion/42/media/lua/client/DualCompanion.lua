@@ -179,13 +179,15 @@ local function cancelPath(body, s)
 end
 
 local function busy(body)
-    local yes = false
-    pcall(function()
-        local action = tostring(body:getActionStateName())
-        yes = action == "attack" or action == "bumped" or action == "stagger"
-            or action == "onground" or action == "getup"
-    end)
-    if yes then return true end
+    local action = nil
+    local actionOK = pcall(function() action = tostring(body:getActionStateName()):lower() end)
+    -- Only take control while the NPC is in a neutral or path-follow locomotion
+    -- state. This deliberately yields to climbing, door/window, combat, hit,
+    -- recovery, sitting, vehicle, and unknown action states instead of replacing
+    -- their animation/state machine with a path request.
+    if not actionOK or action == nil or action == "" then return true end
+    if action ~= "idle" and action ~= "pathfind" and action ~= "walktoward" then return true end
+
     local blocked = false
     pcall(function() blocked = body:getVehicle() ~= nil end)
     if blocked then return true end
@@ -309,6 +311,15 @@ local function updateSecondary(body)
 
     local player = ownerPlayer()
     if not valid(player) or busy(body) then
+        cancelPath(body, s)
+        return
+    end
+
+    -- Match Stay With Me's vertical-floor guard. A follower on another floor
+    -- must not continuously issue an impossible same-floor path request.
+    local sameFloor = false
+    pcall(function() sameFloor = math.abs(player:getZ() - body:getZ()) < 1.0 end)
+    if not sameFloor then
         cancelPath(body, s)
         return
     end
