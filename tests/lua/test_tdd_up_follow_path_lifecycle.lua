@@ -17,6 +17,8 @@ contains('pathResultIs(result, "Failed")', "Follow must handle failed native pat
 contains('pathResultIs(result, "Succeeded")', "Follow must handle completed native paths")
 contains("noProgress >= 60", "Follow must retain its world-space stuck watchdog")
 contains("applyFollowLocomotion(npc, player, running)", "Follow must drive player-shell locomotion state")
+contains("if not ok then", "Failed path requests must release the running animation state")
+contains('applyFollowLocomotion(npc, player, false)', "Follow must return to neutral locomotion after path failure")
 contains('P.resetFollowPathLease(npc, "traversal-owner", false)', "Follow must yield lease metadata without cancelling traversal")
 contains('P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)', "Follow must remain neutral during traversal handoff")
 
