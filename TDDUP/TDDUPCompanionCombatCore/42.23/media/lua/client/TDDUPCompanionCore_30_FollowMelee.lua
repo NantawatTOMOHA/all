@@ -1257,7 +1257,7 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
                 local count = P.listSizeSafe(objects)
                 for i = 0, count - 1 do
                     local other = P.listGetSafe(objects, i)
-                    if other and other ~= npc and other ~= player then
+                    if other and other ~= npc then
                         local isPlayerShell = false
                         pcall(function()
                             isPlayerShell = instanceof and instanceof(other, "IsoPlayer") == true
@@ -1305,7 +1305,8 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
     local candidates = {
         { dx, dy },
         { dx * 0.7071 - dy * 0.7071, dy * 0.7071 + dx * 0.7071 },
-        { dx * 0.7071 + dy * 0.7071, dy * 0.7071 - dx * 0.7071 }
+        { dx * 0.7071 + dy * 0.7071, dy * 0.7071 - dx * 0.7071 },
+        { -dy, dx }, { dy, -dx }, { -dx, -dy }
     }
     for i = 1, #candidates do
         local tx = ax + candidates[i][1] * 1.55
@@ -1318,7 +1319,43 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
                 usable = targetSq:isSolid() ~= true and targetSq:isSolidTrans() ~= true
             end)
         end
-        if usable then return { x = tx, y = ty, z = nz, reason = "body-overlap" } end
+        if usable then
+            local occupied = false
+            -- Reject a landing point already occupied by another player shell.
+            for ox = -1, 1 do
+                for oy = -1, 1 do
+                    local checkSq = nil
+                    pcall(function()
+                        checkSq = cell:getGridSquare(math.floor(tx) + ox, math.floor(ty) + oy, math.floor(nz))
+                    end)
+                    if checkSq and checkSq.getMovingObjects then
+                        local objects = nil
+                        pcall(function() objects = checkSq:getMovingObjects() end)
+                        local count = P.listSizeSafe(objects)
+                        for j = 0, count - 1 do
+                            local other = P.listGetSafe(objects, j)
+                            if other and other ~= npc then
+                                local isPlayerShell = false
+                                pcall(function()
+                                    isPlayerShell = instanceof and instanceof(other, "IsoPlayer") == true
+                                end)
+                                if isPlayerShell then
+                                    local px, py, pz = nil, nil, nil
+                                    pcall(function() px, py, pz = other:getX(), other:getY(), other:getZ() end)
+                                    if px ~= nil and py ~= nil and pz ~= nil and math.abs(pz - nz) <= 0.1 then
+                                        local ddx, ddy = tx - px, ty - py
+                                        if (ddx * ddx + ddy * ddy) < (0.90 * 0.90) then occupied = true end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            if not occupied then
+                return { x = tx, y = ty, z = nz, reason = "body-overlap" }
+            end
+        end
     end
     return nil
 end
