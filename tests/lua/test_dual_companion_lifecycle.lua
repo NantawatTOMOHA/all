@@ -193,10 +193,27 @@ assert(Bridge.store.dualCompanionBodyId == secondaryId, "failed removal must ret
 assert(secondary.removed == false, "failed removal must not remove the body")
 secondary.getVehicle = function() return nil end
 
+-- Simulate an unloaded chunk and a recreated Java wrapper with the same saved ID.
+assert(addon.setMode(2, "wait") == true, "Wait mode must survive a chunk transition")
+for i = #world, 1, -1 do
+    if world[i] == secondary then table.remove(world, i) end
+end
+secondary.square = nil
+assert(addon.spawnSecond() == false, "an off-chunk saved identity must block duplicate spawning")
+
+local reloaded = makeBody(secondaryId, 11, 11)
+reloaded.data.notAloneBody = true
+world[#world + 1] = reloaded
+for _, fn in ipairs(callbacks.create) do fn(reloaded) end
+assert(reloaded.data.DualCompanionSecondary == true, "OnZombieCreate must restore the exact secondary marker")
+assert(reloaded.data.DualCompanionMode == "wait", "OnZombieCreate must restore the saved mode")
+assert(addon.setMode(2, "follow") == true, "recreated secondary must be controllable by its saved identity")
+
 removed, removeMessage = addon.removeSecond()
-assert(removed == true, "verified removal failed: " .. tostring(removeMessage))
+assert(removed == true, "verified removal after chunk reload failed: " .. tostring(removeMessage))
 assert(Bridge.store.dualCompanionBodyId == nil, "verified removal must clear saved identity")
-assert(secondary.removed == true, "verified removal must remove the exact secondary")
+assert(reloaded.removed == true, "verified removal must remove the recreated secondary wrapper")
+assert(secondary.removed == false, "unloaded stale Java wrapper must not be mistaken for the current body")
 assert(Bridge.body == originalPrimary, "remove must not mutate primary Bridge.body")
 
 -- Register an existing marked companion without changing the primary.
