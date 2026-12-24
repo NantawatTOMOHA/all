@@ -28,6 +28,7 @@ Reviewed against `main` at the time this prototype was extended:
 - Registry refresh now treats a failed Java `isDead()` read as unknown, not as dead. A failed ModData read also does not clear a weak registration; only a readable marker explicitly cleared by the addon releases it.
 - Companion counting is conservative: a registered body whose death state cannot be read is counted as potentially live, preventing a transient JNI read failure from allowing an accidental third companion.
 - `OnZombieCreate` re-registers only when the exact persistent outfit ID matches the ID stored for companion 2. It no longer depends on `BridgeCompanion.isBody()` being ready during the creation callback, which may run before the registry is rebuilt.
+- Follow/Wait/Stay selection, status reporting, removal, recovery, and stale-drop protection are bound to the exact saved secondary ID rather than whichever non-primary marked body happens to be enumerated first. The spawn path also fails closed if the primary liveness API cannot be read.
 
 ## What this prototype changes
 
