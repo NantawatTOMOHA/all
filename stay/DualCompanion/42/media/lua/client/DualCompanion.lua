@@ -2874,10 +2874,6 @@ function D.setFormationSlot(companionSlot, formationSlot)
     return true, "formation=" .. formationSlot
 end
 
-local function resolveSecondaryBody(bridge)
-    return resolveExactSecondary(bridge)
-end
-
 -- A deliberately narrow first task executor: queued same-floor movement only.
 -- It does not claim to execute Stay With Me work/jobs such as looting, farming,
 -- crafting, combat, door operation, or inventory transfers.
@@ -2894,7 +2890,7 @@ function D.queueMoveTask(slot, x, y, z, label)
             or z < -8 or z > 32 or z ~= math.floor(z) then
         return false, "move task requires finite world x/y and an integer floor z"
     end
-    local body, resolveError = resolveSecondaryBody(bridge)
+    local body, resolveError = resolveExactSecondary(bridge)
     if body == nil then return false, resolveError or "secondary companion is not currently loaded" end
     local floorOK, bodyZ = pcall(function() return tonumber(body:getZ()) end)
     if not floorOK or finiteNumber(bodyZ) == nil then
@@ -2930,7 +2926,7 @@ function D.cancelTasks(slot)
         return false, "Stay With Me persistent store unavailable"
     end
     if bridge.mp == true then return false, "this prototype is single-player only" end
-    local body, resolveError = resolveSecondaryBody(bridge)
+    local body, resolveError = resolveExactSecondary(bridge)
     if body == nil then return false, resolveError or "secondary companion is not currently loaded" end
     local s = state(body)
     if type(s) ~= "table" or type(s.task) ~= "table"
