@@ -39,6 +39,14 @@ local function makeBody(id, x, y)
     body.getY = function() return body.y end
     body.getZ = function() return body.z end
     body.getActionStateName = function() return body.action or "idle" end
+    body.climbOverFence = function(self, direction)
+        self.lastClimbDirection = direction
+        self.action = "climbfence"
+    end
+    body.climbThroughWindow = function(self, window)
+        self.lastClimbWindow = window
+        self.action = "climbwindow"
+    end
     body.getVehicle = function() return nil end
     body.isAsleep = function() return false end
     body.getPathFindBehavior2 = function() return path end
@@ -158,6 +166,7 @@ IsoDoor = {
     getDoubleDoorIndex = function() return -1 end,
     getGarageDoorIndex = function() return -1 end,
 }
+IsoDirections = { N = 0, E = 2, S = 4, W = 6 }
 
 for _, fn in ipairs(callbacks.tick) do fn() end
 assert(addon.lifecycleGuardInstalled == true, "lifecycle guard must install")
