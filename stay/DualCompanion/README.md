@@ -119,15 +119,19 @@ Do not use this prototype on the only copy of an important save. If a test fails
 The movement queue is transient runtime state and is not persisted across save/reload. It rejects cross-floor destinations; stairs, ladders, doors, fences, and other traversal interactions remain unimplemented. This queue is not independent Stay With Me job parity.
 
 
-## Social core foundation (added after v0.5.1 prototype)
-- Added `DualCompanionSocial.lua`, an isolated relationship-data/rules layer stored under `Bridge.store.dualCompanionSocial`.
+## Social and arbitration foundations (not full gameplay)
+- `DualCompanionSocial.lua` v2 stores relationship data under `Bridge.store.dualCompanionSocial`, migrates v1 records additively, and binds the two social slots to the exact saved primary/secondary body IDs once both are available.
 - Added `DualCompanionWorldCoordinator.lua`, a runtime-only target lease registry with owner/task validation, expiry, renew/release, and concurrent reservations for different targets.
 - Stores directed pair edges by explicit stable IDs; Companion 1 and Companion 2 player routes do not share scores.
+- Generic relationship events cannot directly write Romance; only an explicit accepted response can open the route. Pending/accepted/declined proposals cannot be spammed or reset. Shared Life additionally requires mutual close-friend trust/friendship and low tension.
 - Romance proposals require separate trust/friendship/affection thresholds and a separate explicit yes/no/later response for each companion.
 - Companion-to-companion edges reject romance, affection, and jealousy writes; the intended bond is Close Friends only.
 - Duplicate event cooldowns, per-edge daily caps, bounded values, and a speaker/target dialogue queue are included.
-- Added `COURTSHIP_GUIDE.md`, `tests/lua/test_dual_companion_social.lua`, and `tests/lua/test_dual_companion_world_coordinator.lua`.
+- Added `COURTSHIP_GUIDE.md`, `PARITY_AUDIT_B42.23.md`, and regression coverage for lifecycle/social identity binding, v1 save migration, proposal consent, close-friend gating, dialogue speaker identity, and lease ownership/expiry.
+- PR CI now parses both new Lua modules and runs the lifecycle, social, and world-coordinator test suites.
 
 **Important:** this is a data/rules foundation only. It is not yet wired to in-game relationship events, NPC response logic, UI, dialogue content/rendering, startup setup, or the independent Stay With Me combat/job/inventory systems. It must not be advertised as completed romance or full dual-companion gameplay. Run both Lua test files before treating the social core as verified.
 
 The resource coordinator is not yet called by the Stay With Me job/loot/door/chore implementations. It is a tested-by-design arbitration API foundation, not proof that live NPC tasks currently reserve targets.
+
+The upstream source audit is based on the actual Stay With Me source in `Bridge/common/media/lua`; it documents why the original combat/task/inventory/appearance/traversal modules cannot safely be duplicated by copying a diagnostic context or temporarily swapping global singleton references.
