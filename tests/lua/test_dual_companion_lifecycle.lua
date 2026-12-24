@@ -259,4 +259,16 @@ assert(addon.setMode(1, "follow") == false, "slot 1 must not be controlled by th
 assert(addon.setMode(2, "teleport") == false, "unknown mode must be rejected")
 assert(Bridge.store.dualCompanionBodyId == oldSaved, "invalid commands must not mutate saved identity")
 
+local sourceFile = assert(io.open("stay/DualCompanion/42/media/lua/client/DualCompanion.lua", "rb"), "cannot read addon source")
+local source = sourceFile:read("*a")
+sourceFile:close()
+assert(not source:find("bridge.body =", 1, true), "addon must never assign the singleton primary body")
+assert(not source:find("Bridge.body =", 1, true), "addon must never assign the singleton primary body")
+assert(not source:find("BridgeMove", 1, true), "addon must not borrow the primary movement controller")
+assert(not source:find("BridgeFight", 1, true), "addon must not borrow the primary combat controller")
+assert(not source:find("setNoClip(true)", 1, true), "addon must never enable no-clip")
+assert(not source:find("setCollidable(false)", 1, true), "addon must never disable collision")
+assert(not source:find("setBlockMovement(false)", 1, true), "addon must never bypass collision by disabling movement blocking")
+assert(not source:find("emergencyTeleport", 1, true), "addon must never teleport a companion as a follow recovery")
+
 print("PASS: Dual Companion spawn/register/follow/wait/remove, identity guards, singleton isolation and fail-closed vehicle checks")
