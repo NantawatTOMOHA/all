@@ -416,6 +416,7 @@ assert(addon.Registry.isCurrent(2, secondaryId, reloadedRecord.generation, reloa
     "current actor generation must validate")
 assert(addon.Registry.isCurrent(2, secondaryId, staleGeneration, reloaded) == false,
     "stale actor generation must not validate")
+assert(addon.setMode(2, "follow") == true, "recreated secondary must resume before path arbitration test")
 
 -- Duplicate IDs must block control instead of selecting whichever body is first.
 local duplicate = makeBody(secondaryId, 12, 12)
