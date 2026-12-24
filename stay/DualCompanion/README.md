@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.13), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.14), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -9,7 +9,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Stay With Me (mod ID: `Bridge`) enabled
 - Single-player only
 
-## v0.4.2 lifecycle hardening
+## v0.4.14 lifecycle hardening
 - Unknown Java death-state or ModData reads no longer cause a registered secondary to be silently unregistered.
 - The two-companion cap conservatively counts registered bodies whose Java state cannot currently be read, preventing a transient JNI failure from allowing a third spawn.
 - `OnZombieCreate` can recover the exact saved secondary by persistent outfit ID even before the transient `BridgeCompanion` registry has rebuilt.
@@ -20,6 +20,10 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Every failed-spawn rollback is checked against the live zombie list; if removal cannot be verified, the API reports an unverified cleanup instead of claiming the NPC was removed.
 - Cleanup/adoption protection is limited to the exact saved secondary identity, not generic markers from unrelated NPC mods. Missing foreign-body protection causes cleanup guards to fail closed.
 - Removal restores the NPC's humanized state whenever the world-list check cannot prove that removal succeeded.
+- Liveness checks require an explicit readable `isDead() == false`; an unknown death state is not treated as alive.
+- Destructive removal requires the exact persistent outfit ID to appear exactly once in the loaded zombie list before mutation, and zero times after removal.
+- `dropStale()` refuses the exact saved secondary persistent ID even if registry/world candidate enumeration temporarily misses its Java wrapper.
+- If spawn rollback cannot prove cleanup, the orphan's persistent ID is retained in the save store and the body is registered in Wait mode for recovery instead of being silently abandoned.
 - The secondary yields to non-locomotion action states (including climb, door/window, combat, hit/recovery, sitting, and unknown states) without cancelling the active path/action state, and does not issue same-floor paths while it is on a different floor from the owner.
 
 ## What this build adds
