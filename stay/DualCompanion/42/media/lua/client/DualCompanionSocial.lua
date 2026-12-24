@@ -74,6 +74,7 @@ local function root()
     end
     if type(saved.edges) ~= "table" then saved.edges = {} end
     if type(saved.dialogue) ~= "table" then saved.dialogue = {} end
+    if type(saved.dialogueQueue) ~= "table" then saved.dialogueQueue = {} end
     return saved
 end
 
@@ -237,7 +238,6 @@ function S.enqueueDialogue(speakerId, targetId, sceneKey, line)
     end
     if #saved.dialogueQueue >= S.MAX_DIALOGUE_QUEUE then return false, "dialogue queue full" end
     saved.dialogue[key] = { at = tick }
-    saved.dialogueQueue = saved.dialogueQueue or {}
     saved.dialogueQueue[#saved.dialogueQueue + 1] = {
         speakerId = speakerId, targetId = targetId, sceneKey = sceneKey, line = line, queuedAt = tick
     }
