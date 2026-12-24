@@ -2926,17 +2926,12 @@ function D.removeSecond()
     if type(registry) ~= "table" then registry = {} end
     if bridge.mp == true then return false, "this prototype is single-player only" end
     if type(bridge.unhumanize) ~= "function" then return false, "Stay With Me unhumanize API unavailable" end
-    local target = nil
-    for body in pairs(registeredBodies) do
-        if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
-    end
-    if target == nil and type(registry.bodies) == "function" then
-        local ok, bodies = pcall(registry.bodies)
-        if ok and type(bodies) == "table" then
-            for _, body in ipairs(bodies) do
-                if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
-            end
+    local target, resolveError = resolveExactSecondary(bridge)
+    if target == nil then
+        if type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
+            return false, resolveError or "secondary identity is not safely resolvable"
         end
+        return false, "registered second companion not found"
     end
     if target == nil then
         if type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
