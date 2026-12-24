@@ -189,8 +189,7 @@ local function newControllerContext(body, mode, role)
         local bridge = rawget(_G, "Bridge")
         local savedMode = type(bridge) == "table" and type(bridge.store) == "table"
             and bridge.store.dualCompanionCombatMode or nil
-        if savedMode == "defend" or savedMode == "aggressive"
-                or savedMode == "hold" or savedMode == "passive" then
+        if savedMode == "defend" or savedMode == "passive" then
             combatMode = savedMode
         end
     end
@@ -1430,7 +1429,7 @@ end
 D.Combat = D.Combat or {}
 local Combat = D.Combat
 Combat.LEASE_MS = 1800
-Combat.MODES = { defend = true, aggressive = true, hold = true, passive = true }
+Combat.MODES = { defend = true, passive = true }
 
 local function combatOwnerPlayer()
     local data = rawget(_G, "BridgeData")
