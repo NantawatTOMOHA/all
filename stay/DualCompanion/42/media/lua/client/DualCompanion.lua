@@ -3009,25 +3009,7 @@ function D.status()
     if type(bridge) == "table" then
         local registryForCount = type(registry) == "table" and registry or {}
         total = liveCompanionCount(bridge, registryForCount)
-        if type(registry) == "table" and type(registry.bodies) == "function" then
-            local ok, bodies = pcall(registry.bodies)
-            if ok and type(bodies) == "table" then
-                for _, body in ipairs(bodies) do
-                    if body ~= nil and body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then
-                        secondary = body
-                        break
-                    end
-                end
-            end
-        end
-    end
-    if secondary == nil then
-        for body in pairs(registeredBodies) do
-            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isSavedSecondary(body, bridge) then
-                secondary = body
-                break
-            end
-        end
+        secondary = resolveExactSecondary(bridge)
     end
     local savedId = type(bridge) == "table" and type(bridge.store) == "table"
         and bridge.store.dualCompanionBodyId or nil
