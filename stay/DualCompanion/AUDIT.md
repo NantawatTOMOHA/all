@@ -34,6 +34,10 @@ Reviewed against `main` at the time this prototype was extended:
 - If removal cannot be verified because the world-list read fails, the addon attempts to re-humanize the body before retaining its saved identity.
 - Removal verification now checks both the transient Java object and the persistent outfit ID across the loaded zombie list; unreadable list entries make absence unprovable and preserve the saved identity.
 - `removeSecond()` now aborts before world removal if `Bridge.unhumanize()` throws, retains the secondary registration, and attempts to restore its humanized state.
+- `valid()` now requires a readable explicit alive state (`isDead() == false`) and a loaded square; unknown JNI death-state reads no longer authorize movement or destructive operations.
+- Added a shared strict world-identity inspector. Spawn rollback and Remove require exactly one matching persistent outfit ID and the exact expected object before mutation; after removal, zero matching IDs must remain. Unreadable list entries or duplicate IDs fail closed.
+- `dropStale()` now protects the saved secondary ID directly, even when weak registration and candidate enumeration temporarily miss the body.
+- Failed spawn rollback no longer silently discards an NPC when world absence cannot be proven. It retains the persistent ID and attempts to register the orphan in Wait mode so the user can recover/remove it later.
 - The follower yields control to all non-neutral/non-path locomotion action states without cancelling the active action/path state, and pauses same-floor path requests when the owner and secondary are on different floors.
 - Adds a best-effort radial-wheel adapter for Spawn/Register/Follow/Wait/Stay/Remove/Status; it wraps the existing `BridgeRadial.topEntries` and `ringEntries` functions without editing the original Stay With Me files.
 - Adds a secondary-only hysteresis-based separation-relief goal adjustment when the bodies are already too close. It does not change primary collision flags or primary movement state. Wait/Stay lets an in-progress non-locomotion action finish before cancelling path movement.
