@@ -882,6 +882,10 @@ cell.getGridSquare = function(_, x, y, z)
 end
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).path.active == true,
+    "secondary must first establish its own active movement request")
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
 assert(addon.getControllerState(2).traversal.phase == "interacting",
     "secondary update must enter its own traversal state on a closed forward door")
 clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
