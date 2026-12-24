@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.5.4), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.5.5), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -164,3 +164,12 @@ Still incomplete: high/tall fences, smashed-window glass cleanup, ladders/stairs
 ## Combat extraction status
 
 The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton state and server protocol blockers. The addon now has an actor-local combat context and a target-ownership API (hostility/visibility checks, stable target IDs, primary-target conflict rejection, target leases, and cleanup on passive mode/identity invalidation). Only `defend` and `passive` policy flags are exposed; neither is an autonomous attack mode yet. It still does not execute attacks: `BridgeFight` owns shared melee/footwork/fatigue state, `BridgeGunfight.update` rejects non-primary bodies, shot/reload callbacks are singleton-owned, and the server currently resolves one `bodyId` per player record. Do not treat target reservation as combat parity.
+
+
+## v0.5.5 — actor-owned combat target ownership (not attack parity)
+
+- Each actor context now owns independent combat/footwork/weapon state tables.
+- Added stable target identity validation, health/death/floor/range/visibility checks, companion exclusion, primary-target conflict rejection, and target leases.
+- Target leases renew while valid, are dropped on identity changes or lease theft, and are released on passive mode, Wait/Stay, or actor invalidation.
+- Combat policy flags currently accept only `defend` and `passive`; these do not implement autonomous attacks.
+- This version still has no independent melee execution, firearm execution, hit confirmation, fatigue/footwork AI, reload state machine, or actor-aware server shot/reload protocol. See `COMBAT_EXTRACTION_MAP_B42.23.md`.
