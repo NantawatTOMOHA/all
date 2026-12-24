@@ -1217,7 +1217,7 @@ local function traversalUpdateActor(context, record)
     end
     local bx, by, bz = body:getX(), body:getY(), body:getZ()
     local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
-    if math.abs(bz - z) >= 1.0 or reach > 2.25 then
+    if tr.phase ~= "climbing" and (math.abs(bz - z) >= 1.0 or reach > 2.25) then
         traversalClear(context, "actor_moved_away", Traversal.RETRY_MS, true)
         return false
     end
