@@ -264,6 +264,7 @@ reloaded.action = "idle"
 removed, removeMessage = addon.removeSecond()
 assert(removed == true, "verified removal after chunk reload failed: " .. tostring(removeMessage))
 assert(Bridge.store.dualCompanionBodyId == nil, "verified removal must clear saved identity")
+assert(Bridge.store.dualCompanionFormationSlot == nil, "verified removal must clear stale formation settings")
 assert(reloaded.removed == true, "verified removal must remove the recreated secondary wrapper")
 assert(secondary.removed == false, "unloaded stale Java wrapper must not be mistaken for the current body")
 assert(Bridge.body == originalPrimary, "remove must not mutate primary Bridge.body")
@@ -307,6 +308,9 @@ Bridge.creating = false
 
 -- Missing/invalid modes and slot selectors must be rejected without side effects.
 local oldSaved = Bridge.store.dualCompanionBodyId
+Bridge.mp = true
+assert(addon.setFormationSlot(2, "left") == false, "formation controls must remain disabled in multiplayer")
+Bridge.mp = false
 assert(addon.setMode(1, "follow") == false, "slot 1 must not be controlled by the addon")
 assert(addon.setMode(2, "teleport") == false, "unknown mode must be rejected")
 assert(Bridge.store.dualCompanionBodyId == oldSaved, "invalid commands must not mutate saved identity")
