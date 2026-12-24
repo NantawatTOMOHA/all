@@ -914,6 +914,11 @@ function D.removeSecond()
     local vehicleOK, targetVehicle = pcall(function() return target:getVehicle() end)
     if not vehicleOK then return false, "cannot verify companion vehicle state; removal cancelled safely" end
     if targetVehicle ~= nil then return false, "second companion must exit the vehicle before removal" end
+    -- Do not unhumanize/remove a body while its action state is owned by
+    -- climbing, doors/windows, combat, recovery, sleep, or an unreadable state.
+    if busy(target) then
+        return false, "second companion is busy with a non-locomotion action; removal deferred safely"
+    end
 
     local data = dataOf(target)
     local savedId = type(bridge.store) == "table" and bridge.store.dualCompanionBodyId or nil
