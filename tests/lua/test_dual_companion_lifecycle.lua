@@ -559,7 +559,8 @@ assert(addon.Traversal.start(2, secondaryId, climbRecovered.generation,
 secondary.action = "idle"
 secondary.x, secondary.y = 11.5, 14.5
 secondary.square = worldSquare(11, 14, 0)
-addon.WorldCoordinator.release(invalidatedClimbKey, tostring(secondaryId), "traversal:window")
+addon.WorldCoordinator.release(invalidatedClimbKey, tostring(secondaryId), "traversal:window",
+    addon.WorldCoordinator._leases[invalidatedClimbKey].token)
 secondary.x, secondary.y, secondary.z = 11, 11, 0
 secondary.square = {}
 
@@ -622,14 +623,16 @@ local leaseStarted = addon.Traversal.start(
 assert(leaseStarted == true, "lease-steal test traversal must start")
 local leaseDoorKey = "door:11:12:0:lease-door"
 addon.WorldCoordinator._leases[leaseDoorKey].expiresAt = clock - 1
-local foreignLeaseOK = addon.WorldCoordinator.acquire(leaseDoorKey, "other-actor", "other-task", 5000)
-assert(foreignLeaseOK == true, "test actor must acquire an expired traversal resource")
+local foreignLeaseOK, _, foreignLeaseToken = addon.WorldCoordinator.acquire(
+    leaseDoorKey, "other-actor", "other-task", 5000)
+assert(foreignLeaseOK == true and foreignLeaseToken ~= nil,
+    "test actor must acquire an expired traversal resource")
 assert(addon.Traversal.update(2, secondaryId, traversalRecord.generation) == false,
     "secondary must cancel when another actor owns the renewed resource lease")
 local stillReserved, reservedOwner = addon.WorldCoordinator.isReserved(leaseDoorKey)
 assert(stillReserved == true and reservedOwner == "other-actor",
     "secondary cleanup must never release another actor's lease")
-addon.WorldCoordinator.release(leaseDoorKey, "other-actor", "other-task")
+addon.WorldCoordinator.release(leaseDoorKey, "other-actor", "other-task", foreignLeaseToken)
 
 assert(addon.Traversal.start(1, 1, 1, "door", door) == false,
     "primary slot must remain outside addon-owned traversal")
@@ -1174,7 +1177,9 @@ local leasedTargetB = makeCombatTarget(1022, 12.5, 10)
 BridgeZS.nearUnion = function() return javaList({ leasedTargetA, leasedTargetB }) end
 local leasedTargetKeyA = "combat-target:0:0:0:zombie:1021"
 local leasedTargetKeyB = "combat-target:0:0:0:zombie:1022"
-assert(addon.WorldCoordinator.acquire(leasedTargetKeyA, "other-owner", "combat:target", 5000) == true,
+local leasedTargetAOK, _, leasedTargetAToken = addon.WorldCoordinator.acquire(
+    leasedTargetKeyA, "other-owner", "combat:target", 5000)
+assert(leasedTargetAOK == true and leasedTargetAToken ~= nil,
     "target selection test must reserve its highest-ranked target externally")
 local foundFallbackTarget, fallbackTarget = addon.Combat.findTarget(2, 77, combatRecord.generation)
 assert(foundFallbackTarget == true and fallbackTarget == leasedTargetB,
@@ -1185,7 +1190,7 @@ assert(reservedA == true and ownerA == "other-owner" and reservedB == true and o
     "target selection must preserve foreign lease ownership and own only the fallback target")
 assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
     "fallback target lease must release")
-addon.WorldCoordinator.release(leasedTargetKeyA, "other-owner", "combat:target")
+addon.WorldCoordinator.release(leasedTargetKeyA, "other-owner", "combat:target", leasedTargetAToken)
 
 local originalZombieList = cell.getZombieList
 local oversizedZombieList = {}
@@ -1260,14 +1265,16 @@ assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, stolenTarget) 
     "lease-theft test must acquire a target")
 local stolenTargetKey = "combat-target:0:0:0:zombie:1008"
 addon.WorldCoordinator._leases[stolenTargetKey].expiresAt = clock - 1
-assert(addon.WorldCoordinator.acquire(stolenTargetKey, "other-actor", "combat:target", 1000) == true,
+local stolenLeaseOK, _, stolenLeaseToken = addon.WorldCoordinator.acquire(
+    stolenTargetKey, "other-actor", "combat:target", 1000)
+assert(stolenLeaseOK == true and stolenLeaseToken ~= nil,
     "test actor must acquire the expired combat target lease")
 assert(addon.Combat.validateTarget(2, 77, combatRecord.generation) == false,
     "secondary must drop target ownership when its lease is lost")
 local stolenReserved, stolenOwner = addon.WorldCoordinator.isReserved(stolenTargetKey)
 assert(stolenReserved == true and stolenOwner == "other-actor",
     "secondary cleanup must not release a replacement owner's target lease")
-addon.WorldCoordinator.release(stolenTargetKey, "other-actor", "combat:target")
+addon.WorldCoordinator.release(stolenTargetKey, "other-actor", "combat:target", stolenLeaseToken)
 
 local passiveTarget = makeCombatTarget(1009, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, passiveTarget) == true,
