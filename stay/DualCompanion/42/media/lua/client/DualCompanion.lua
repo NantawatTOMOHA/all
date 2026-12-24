@@ -207,6 +207,16 @@ local function state(body)
         end
         if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
         s = newControllerContext(body, mode, body == bridge.body and "primary-readonly" or "secondary")
+        local formationSlot = type(bridge) == "table" and type(bridge.store) == "table"
+            and bridge.store.dualCompanionFormationSlot or nil
+        if formationSlot == nil and data ~= nil then formationSlot = data.DualCompanionFormationSlot end
+        if formationSlot == "left" then
+            s.formation.slot, s.formation.offsetSide = "left", -D.SLOT_SIDE
+        elseif formationSlot == "rear" then
+            s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "rear", 0, D.SLOT_BACK + 0.65
+        else
+            s.formation.slot, s.formation.offsetSide = "right", D.SLOT_SIDE
+        end
         states[body] = s
     end
     return s
@@ -969,6 +979,45 @@ function D.setMode(slotOrBody, mode)
     return true, mode
 end
 
+function D.setFormationSlot(companionSlot, formationSlot)
+    if companionSlot ~= 2 then return false, "only companion slot 2 is controlled by this addon" end
+    if formationSlot ~= "left" and formationSlot ~= "right" and formationSlot ~= "rear" then
+        return false, "formation slot must be left, right, or rear"
+    end
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then
+        return false, "Stay With Me persistent store unavailable"
+    end
+    local target = nil
+    for body in pairs(registeredBodies) do
+        if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
+    end
+    if target == nil then
+        local registry = rawget(_G, "BridgeCompanion")
+        if type(registry) == "table" and type(registry.bodies) == "function" then
+            local ok, bodies = pcall(registry.bodies)
+            if ok and type(bodies) == "table" then
+                for _, body in ipairs(bodies) do
+                    if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
+                end
+            end
+        end
+    end
+    if target == nil then return false, "secondary companion is not loaded" end
+    local s = state(target)
+    if formationSlot == "left" then
+        s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "left", -D.SLOT_SIDE, D.SLOT_BACK
+    elseif formationSlot == "rear" then
+        s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "rear", 0, D.SLOT_BACK + 0.65
+    else
+        s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "right", D.SLOT_SIDE, D.SLOT_BACK
+    end
+    bridge.store.dualCompanionFormationSlot = formationSlot
+    local data = dataOf(target)
+    if data ~= nil then data.DualCompanionFormationSlot = formationSlot end
+    return true, "formation=" .. formationSlot
+end
+
 function D.removeSecond()
     local bridge = rawget(_G, "Bridge")
     local registry = rawget(_G, "BridgeCompanion")
@@ -1402,6 +1451,15 @@ function D.installRadialIntegration()
             entries[#entries + 1] = actionEntry("Stay",
                 radial.ICONS and radial.ICONS.keep,
                 function() return D.setMode(2, "stay") end)
+            entries[#entries + 1] = actionEntry("Formation: Left",
+                radial.ICONS and radial.ICONS.follow,
+                function() return D.setFormationSlot(2, "left") end)
+            entries[#entries + 1] = actionEntry("Formation: Right",
+                radial.ICONS and radial.ICONS.follow,
+                function() return D.setFormationSlot(2, "right") end)
+            entries[#entries + 1] = actionEntry("Formation: Rear",
+                radial.ICONS and radial.ICONS.follow,
+                function() return D.setFormationSlot(2, "rear") end)
             entries[#entries + 1] = actionEntry("Remove companion 2",
                 radial.ICONS and radial.ICONS.stopWork,
                 function() return D.removeSecond() end)
