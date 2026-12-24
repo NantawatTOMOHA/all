@@ -85,6 +85,6 @@ assert(S.recordEvent("player:0", "npc:101", "identity_collision", {trust=10}) ==
 assert(S.enqueueDialogue("npc:101", "npc:202", "identity_collision", "No scene.") == false,
     "duplicate configured identities must disable dialogue delivery")
 Bridge.store.dualCompanionSlot2SocialId = savedSlot2SocialId
-assert(S.recordEvent("player:0", "npc:101", "identity_restored", {trust=1}) == true,
+assert(S.recordEvent("npc:202", "player:0", "identity_restored", {trust=1}) == true,
     "restoring distinct stable identities must restore the relationship route")
 print("PASS: social graph rejects missing or colliding configured identities")
