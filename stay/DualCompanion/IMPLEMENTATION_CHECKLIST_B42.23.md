@@ -110,7 +110,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 ## 8. Social relationships and dialogue
 
 - [x] Versioned social graph v2 and additive v1 migration preserving legacy relationship edges.
-- [x] Separate directed Player↔C1 and Player↔C2 relationship records.
+- [x] Separate directed Player↔C1 and Player↔C2 relationship records, including independently stored companion-to-player response edges.
 - [x] C1↔C2 directed friendship/trust relationship records.
 - [x] Bounded relationship dimensions, event history, duplicate-event window and daily event cap.
 - [x] Generic events cannot write Romance; explicit proposal/response path is consent-gated.
