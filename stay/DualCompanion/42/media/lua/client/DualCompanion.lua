@@ -442,16 +442,22 @@ end
 local function humanizeSecondary(bridge, body)
     local previousApplied = bridge.applied
     local inventory = rawget(_G, "BridgeInventory")
-    local originalGestureReset = nil
+    local originalGestureReset, suppressedGestureReset = nil, nil
     if type(inventory) == "table" and type(inventory.gestureReset) == "function" then
         originalGestureReset = inventory.gestureReset
-        inventory.gestureReset = function() end
+        suppressedGestureReset = function() end
+        inventory.gestureReset = suppressedGestureReset
     end
 
     local ok, err = pcall(bridge.humanize, body)
 
+    -- Do not overwrite a different hook installed by another mod during humanization.
     if originalGestureReset ~= nil and inventory ~= nil then
-        pcall(function() inventory.gestureReset = originalGestureReset end)
+        pcall(function()
+            if inventory.gestureReset == suppressedGestureReset then
+                inventory.gestureReset = originalGestureReset
+            end
+        end)
     end
     bridge.applied = previousApplied
     return ok, err
