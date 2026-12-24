@@ -11,7 +11,9 @@ Purpose: concrete pre-implementation findings to prevent copying a singleton sub
 | File | Evidence | Consequence |
 |---|---|---|
 | `client/combat/BridgeFight.lua` | 3,690 lines; 699 `BridgeFight` references; `BridgeFight.update(body)` at line 2865 delegates to `BridgeMelee.update(body)` | The body argument is only a facade; actual mutable combat state is in `BridgeMelee.s` and is published back into `BridgeFight.*`. |
-| `client/combat/BridgeMelee.lua` | 2,175 lines; owns `BridgeMelee.s` with phase/target/swing/hit/approach/flee/footwork/shove state; `publishFacade` mirrors fields into `BridgeFight.*` | The real melee state machine is singleton-owned even though its entry point accepts a body. |\n| `client/combat/BridgeGunfight.lua` | 2,351 lines; 1,143 `BridgeGunfight` references; `update(body,S)` at line 1261 explicitly rejects any body other than `Bridge.body`; gun fire, target and reload behavior is split into sibling modules but mutates the same table | Secondary firearm support is structurally blocked by a primary-body guard and shared state across the whole gun lifecycle. |\n| `client/combat/BridgeGunfightTarget.lua`, `BridgeGunfightFire.lua`, `BridgeGunfightReload.lua` | 1,754 / 1,528 / 1,582 lines; all mutate shared `BridgeGunfight` state | Targeting, fire requests/results, reload, magazine care and ejection must be actor-scoped together. |
+| `client/combat/BridgeMelee.lua` | 2,175 lines; owns `BridgeMelee.s` with phase/target/swing/hit/approach/flee/footwork/shove state; `publishFacade` mirrors fields into `BridgeFight.*` | The real melee state machine is singleton-owned even though its entry point accepts a body. |
+| `client/combat/BridgeGunfight.lua` | 2,351 lines; 1,143 `BridgeGunfight` references; `update(body,S)` at line 1261 explicitly rejects any body other than `Bridge.body`; gun fire, target and reload behavior is split into sibling modules but mutates the same table | Secondary firearm support is structurally blocked by a primary-body guard and shared state across the whole gun lifecycle. |
+| `client/combat/BridgeGunfightTarget.lua`, `BridgeGunfightFire.lua`, `BridgeGunfightReload.lua` | 1,754 / 1,528 / 1,582 lines; all mutate shared `BridgeGunfight` state | Targeting, fire requests/results, reload, magazine care and ejection must be actor-scoped together. |
 | `client/combat/BridgeWeapon.lua` | 45,476 bytes / 1,392 lines; 319 `BridgeWeapon` references; cross-calls inventory, movement and gunfight | Weapon assignment/draw/put-away must be actor-scoped with the inventory transaction and combat action. |
 | `client/combat/BridgeAim.lua` | 13,051 bytes / 357 lines; 62 `BridgeAim` references; cross-calls movement and callouts | Aim calculations may be reusable, but movement/aim progression must be actor-scoped. |
 
@@ -75,7 +77,8 @@ For every function selected for extraction, record:
 ## 4. Current proof vs unknown
 
 Proven by source inspection:
-- `BridgeFight.update(body)` delegates to `BridgeMelee.update(body)`; `BridgeMelee.s` is singleton-owned and `BridgeMelee.publishFacade` mirrors it into `BridgeFight.*`.\n- `BridgeGunfight.update(body,S)` contains a hard primary-body guard at line 1264; target/fire/reload sibling modules share its state.
+- `BridgeFight.update(body)` delegates to `BridgeMelee.update(body)`; `BridgeMelee.s` is singleton-owned and `BridgeMelee.publishFacade` mirrors it into `BridgeFight.*`.
+- `BridgeGunfight.update(body,S)` contains a hard primary-body guard at line 1264; target/fire/reload sibling modules share its state.
 - `BridgeTask.start/update/cancel` are primary/singleton-bound (`start` line 3766, `cancel` line 4789, `update` line 5590).
 - `BridgeInventory.body()` defaults to `Bridge.body` (line 96).
 - `BridgeMove` has shared obstacle/path state.
