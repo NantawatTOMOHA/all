@@ -1578,23 +1578,29 @@ local function combatTargetValid(body, target, context)
     if not healthReadOK or healthValue == nil then return false, "target health unreadable" end
     if healthValue <= 0 then return false, "target has no health" end
     local killDone = false
-    pcall(function() if type(target.isOnKillDone) == "function" then killDone = target:isOnKillDone() == true end end)
+    local killReadOK = pcall(function()
+        if type(target.isOnKillDone) == "function" then killDone = target:isOnKillDone() == true end
+    end)
+    if not killReadOK then return false, "target death animation state unreadable" end
     if killDone then return false, "target death animation complete" end
 
     local square, targetX, targetY, targetZ = nil, nil, nil, nil
     local squareOK = pcall(function()
         square = target:getCurrentSquare()
-        targetX, targetY, targetZ = target:getX(), target:getY(), target:getZ()
+        targetX, targetY, targetZ = tonumber(target:getX()), tonumber(target:getY()), tonumber(target:getZ())
     end)
     if not squareOK or square == nil or targetX == nil or targetY == nil or targetZ == nil then
         return false, "target position unavailable"
     end
-    local bodyZ = nil
-    pcall(function() bodyZ = body:getZ() end)
-    if bodyZ == nil or math.abs(tonumber(bodyZ) - tonumber(targetZ)) >= 1.0 then
-        return false, "target on another floor"
+    local bodyX, bodyY, bodyZ = nil, nil, nil
+    local bodyPositionOK = pcall(function()
+        bodyX, bodyY, bodyZ = tonumber(body:getX()), tonumber(body:getY()), tonumber(body:getZ())
+    end)
+    if not bodyPositionOK or bodyX == nil or bodyY == nil or bodyZ == nil then
+        return false, "actor position unavailable"
     end
-    local dx, dy = targetX - body:getX(), targetY - body:getY()
+    if math.abs(bodyZ - targetZ) >= 1.0 then return false, "target on another floor" end
+    local dx, dy = targetX - bodyX, targetY - bodyY
     local range = tonumber(context.combat.engageRange) or 10.0
     if (dx * dx + dy * dy) > (range * range) then return false, "target out of range" end
 
