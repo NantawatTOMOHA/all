@@ -254,6 +254,30 @@ assert(reloaded.data.DualCompanionMode == "wait", "OnZombieCreate must restore t
 assert(addon.getControllerState(2).formation.slot == "rear", "formation slot must survive recreated Java wrapper recovery")
 assert(addon.setMode(2, "follow") == true, "recreated secondary must be controllable by its saved identity")
 
+-- Companion 2 has a bounded, independent movement-task queue. It uses only
+-- the secondary PathFindBehavior2 and never routes through BridgeMove.
+local queued, queueMessage = addon.queueMoveTask(2, 14, 14, 0, "test waypoint")
+assert(queued == true, "secondary move task must queue: " .. tostring(queueMessage))
+assert(addon.getControllerState(2).task.queueCount == 1, "move task must appear in secondary task snapshot")
+assert(addon.getControllerState(1).task.queueCount == 0, "secondary task must not appear in primary snapshot")
+Bridge.tick = Bridge.tick + 1
+local pathsBeforeTask = reloaded.pathCalls
+Bridge.onZombieUpdate(reloaded)
+assert(reloaded.pathCalls > pathsBeforeTask, "queued move task must issue a secondary path request")
+assert(addon.getControllerState(2).task.status == "moving", "queued move task must enter moving state")
+reloaded.x, reloaded.y = 14, 14
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).task.queueCount == 0, "arrived move task must leave the queue")
+assert(addon.getControllerState(2).task.status == "completed", "arrived move task must be marked completed")
+assert(addon.queueMoveTask(2, 20, 20, 1, "wrong floor") == false,
+    "move task must reject an unsupported floor transition")
+assert(addon.queueMoveTask(2, 0/0, 20, 0) == false, "move task must reject NaN coordinates")
+assert(addon.queueMoveTask(2, 20, 20, 0, "cancel me") == true, "second move task must queue")
+assert(addon.cancelTasks(2) == true, "secondary task cancellation must succeed")
+assert(addon.getControllerState(2).task.queueCount == 0, "cancel must empty only the secondary task queue")
+assert(addon.getControllerState(1).task.queueCount == 0, "cancel must leave primary task state untouched")
+
 reloaded.action = "climb"
 removed, removeMessage = addon.removeSecond()
 assert(removed == false, "removal must yield during a climb/action state")
