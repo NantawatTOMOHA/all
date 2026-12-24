@@ -300,8 +300,7 @@ function Window:registerSectionControl(o)
     return o
 end
 function Window:label(text,x,y)
-    local width=safe(function() return getTextManager():MeasureStringX(UIFont.Small,tostring(text)) end,math.max(20,#tostring(text)*7))
-    local o=ISLabel:new(x,y+3,math.max(20,width),20,tostring(text),1,1,1,1,UIFont.Small,true)
+    local o=ISLabel:new(x,y+3,20,tostring(text),1,1,1,1,UIFont.Small,true)
     self:addChild(o)
     return self:registerSectionControl(o)
 end
@@ -418,6 +417,7 @@ function Window:createChildren()
 
     self:refreshControls()
     self:refreshLooks()
+    self:refreshPreview()
     self:setTab("body")
 end
 function Window:setStatus(s) if self.status then self.status.name=tostring(s) end end
