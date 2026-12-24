@@ -861,6 +861,10 @@ local function emergencyTeleportNearPlayer(npc, player)
     end
 
     if moved ~= true then
+        -- Temporarily disable collision only while relocating the NPC. Restore
+        -- every movement flag even if a square update throws midway; leaving
+        -- blockMovement=false makes the companion ghost through the leader and
+        -- visually behave like one attached moving object.
         local okManual = pcall(function()
             if npc.setNoClip then npc:setNoClip(true) end
             if npc.setCollidable then npc:setCollidable(false) end
@@ -878,10 +882,11 @@ local function emergencyTeleportNearPlayer(npc, player)
             if npc.setCurrentSquare then npc:setCurrentSquare(sq) end
             if npc.setCurrentSquareFromPosition then npc:setCurrentSquareFromPosition(x, y, z) end
             if npc.ensureOnTile then npc:ensureOnTile() end
-            if npc.setNoClip then npc:setNoClip(false) end
-            if npc.setCollidable then npc:setCollidable(true) end
-            if npc.setBlockMovement then npc:setBlockMovement(false) end
         end)
+        -- Always restore normal world collision, including the error path.
+        pcall(function() if npc.setNoClip then npc:setNoClip(false) end end)
+        pcall(function() if npc.setCollidable then npc:setCollidable(true) end end)
+        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(true) end end)
         moved = okManual == true
     end
 
@@ -1026,31 +1031,10 @@ local function issueFollowPathLease(npc, player, running, brain)
             return false, "path-behavior-lost"
         end
 
-        -- PathFindBehavior2 is ticked by this single Follow owner, as in
-        -- Stay With Me's BridgeMove.goToward(). The returned status is checked;
-        -- a successful pcall alone is not treated as a successful path update.
-        local okUpdate, pathStatus = pcall(function() return behavior:update() end)
-        if not okUpdate then
-            neutralizeFollowPath(npc, "follow-path-update-exception")
-            st.followPathLease = nil
-            st.followPathCooldownUntilTick = tick + 8
-            if brain then brain.lastAction = "follow-path-update-error" end
-            return false, "path-update-exception"
-        end
-
-        if pathResultIs(pathStatus, "Failed") then
-            neutralizeFollowPath(npc, "follow-path-failed")
-            st.followPathLease = nil
-            st.followPathCooldownUntilTick = tick + 8
-            if brain then brain.lastAction = "follow-path-failed" end
-            return false, "path-failed"
-        elseif pathResultIs(pathStatus, "Succeeded") then
-            st.followPathLease = nil
-            st.followPathCooldownUntilTick = tick + 3
-            if brain then brain.lastAction = "follow-path-completed-recheck" end
-            return false, "path-completed"
-        end
-
+        -- Match Stay With Me's ownership model: submit the route with
+        -- pathToLocationF() and let the game's native movement/path task tick it.
+        -- Calling PathFindBehavior2:update() here as well double-drives a behavior
+        -- the engine already owns and can desynchronise the NPC's movement state.
         -- Replan only after real target drift and a minimum lease age. This
         -- avoids path churn while the engine is traversing doors or fences.
         if targetDrift >= 2.0 and age >= 30 then
@@ -1209,33 +1193,18 @@ function P.followPlayer(npc, brain, player)
     local targetSq = player:getSquare()
     if not targetSq then return end
 
-    local steered = false
-    local ok = false
-    if not pathOnly then
-        -- Explicitly hand ownership from PathFindBehavior2 back to manual
-        -- steering; never leave two movement sources active on one NPC.
-        if TDDUPCompanionCore.state.followPathLease then
-            P.resetFollowPathLease(npc, "handoff-path-to-manual", true)
-        end
-        steered = P.applyAISteerToward(npc, player:getX(), player:getY(), running, sprinting)
-        ok = steered
-    end
-
-    local refresh = math.max(4, math.floor(followRefreshTicks))
+    -- One native movement owner for every follow distance. Stay With Me's
+    -- BridgeMove ultimately submits PathFindBehavior2:pathToLocationF() and lets
+    -- the game movement engine drive the character; do not mix a manual Java
+    -- steering source with a second native path source on this same NPC.
+    local refresh = math.max(6, math.floor(followRefreshTicks))
     if pathOnly then refresh = math.max(6, math.floor(followPathOnlyRefreshTicks)) end
 
-    local shouldPath = pathOnly or (not steered)
-    local leaseStatus = nil
-    if shouldPath then
-        -- Release only the manual movement input owned by Follow before
-        -- transferring the actor to PathFindBehavior2.
-        releaseManualFollowLease(npc, "handoff-manual-to-path")
-        ok, leaseStatus = issueFollowPathLease(npc, player, running, brain)
-        brain.pathConfirmed = brain.pathConfirmed or ok
-    end
+    releaseManualFollowLease(npc, "native-path-owner")
+    local ok, leaseStatus = issueFollowPathLease(npc, player, running, brain)
+    brain.pathConfirmed = brain.pathConfirmed or ok
 
     brain.lastAction = pathOnly and "path-follow-far-gap"
-        or (steered and (running and "run-follow-manual" or "manual-follow"))
         or ("path-follow-" .. tostring(leaseStatus or "pending"))
 
     if (TDDUPCompanionCore.state.tick - (TDDUPCompanionCore.state.lastFollowManualLogTick or -9999)) >= 90 then
