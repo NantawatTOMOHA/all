@@ -510,16 +510,12 @@ function TDDUPCompanionCore.OnTick()
         end
     end
 
-    -- HF67G3L.6: published Steam Follow baseline restored.
-    -- Normal Follow once again enters the same CompanionAuthority lane used by
-    -- the known-good published v28hx build. The G3L.2/G3L.4 path-every-gap,
-    -- trail-anchor and hysteresis experiments are intentionally retired.
-    --
-    -- The published TDDUPCompanionCore_30_FollowMelee.lua is restored
-    -- byte-for-byte. It remains available as the legacy fallback if the Java
-    -- authority is unavailable, exactly as in the published build.
-    -- Published Steam ownership: Java CompanionAuthority owns normal Follow;
-    -- local Lua support scan may interrupt only for close protection combat.
+    -- Follow ownership is split deliberately:
+    -- the local traversal helper owns explicit door/vehicle detours, the
+    -- motion-aware Lua controller owns ordinary no-threat Follow when support
+    -- protection is active, and Java CompanionAuthority retains the combat lane.
+    -- This keeps the native IsoPlayer path owner stable without applying
+    -- Stay With Me's zombie-only animation graph to the spouse.
     if TDDUPCompanionCore.state.useCompanionAuthority == true then
         -- HF11 support role: target acquisition is a tiny local square scan owned by Lua.
         -- Java still executes the actual melee/follow mechanics, but its broad threat
