@@ -1533,6 +1533,18 @@ local function combatPrimaryOwnsTarget(target)
     return false
 end
 
+local function combatFiniteNumber(value)
+    local n = tonumber(value)
+    if n == nil or n ~= n or n == math.huge or n == -math.huge then return nil end
+    return n
+end
+
+local function combatRange(value, fallback)
+    local n = combatFiniteNumber(value)
+    if n == nil or n < 0 or n > 100 then return fallback end
+    return n
+end
+
 local function combatTargetValid(body, target, context)
     if body == nil or target == nil or target == body or combatIsCompanion(target) then
         return false, "not a hostile target"
@@ -1583,7 +1595,7 @@ local function combatTargetValid(body, target, context)
     local healthReadOK = pcall(function()
         if type(target.getHealth) == "function" then health = target:getHealth() end
     end)
-    local healthValue = tonumber(health)
+    local healthValue = combatFiniteNumber(health)
     if not healthReadOK or healthValue == nil then return false, "target health unreadable" end
     if healthValue <= 0 then return false, "target has no health" end
     local killDone = false
@@ -1596,14 +1608,14 @@ local function combatTargetValid(body, target, context)
     local square, targetX, targetY, targetZ = nil, nil, nil, nil
     local squareOK = pcall(function()
         square = target:getCurrentSquare()
-        targetX, targetY, targetZ = tonumber(target:getX()), tonumber(target:getY()), tonumber(target:getZ())
+        targetX, targetY, targetZ = combatFiniteNumber(target:getX()), combatFiniteNumber(target:getY()), combatFiniteNumber(target:getZ())
     end)
     if not squareOK or square == nil or targetX == nil or targetY == nil or targetZ == nil then
         return false, "target position unavailable"
     end
     local bodyX, bodyY, bodyZ = nil, nil, nil
     local bodyPositionOK = pcall(function()
-        bodyX, bodyY, bodyZ = tonumber(body:getX()), tonumber(body:getY()), tonumber(body:getZ())
+        bodyX, bodyY, bodyZ = combatFiniteNumber(body:getX()), combatFiniteNumber(body:getY()), combatFiniteNumber(body:getZ())
     end)
     if not bodyPositionOK or bodyX == nil or bodyY == nil or bodyZ == nil then
         return false, "actor position unavailable"
@@ -1611,19 +1623,19 @@ local function combatTargetValid(body, target, context)
     if math.abs(bodyZ - targetZ) >= 1.0 then return false, "target on another floor" end
     local selfDX, selfDY = targetX - bodyX, targetY - bodyY
     local selfDistanceSq = selfDX * selfDX + selfDY * selfDY
-    local selfRange = tonumber(context.combat.engageRange) or 10.0
+    local selfRange = combatRange(context.combat.engageRange, 10.0)
     local ownerDistanceSq = math.huge
     local player = combatOwnerPlayer()
     if player ~= nil then
         pcall(function()
-            local px, py, pz = tonumber(player:getX()), tonumber(player:getY()), tonumber(player:getZ())
+            local px, py, pz = combatFiniteNumber(player:getX()), combatFiniteNumber(player:getY()), combatFiniteNumber(player:getZ())
             if px ~= nil and py ~= nil and pz ~= nil and math.abs(pz - targetZ) < 1.0 then
                 local odx, ody = targetX - px, targetY - py
                 ownerDistanceSq = odx * odx + ody * ody
             end
         end)
     end
-    local ownerRange = tonumber(context.combat.engageOwnerRange) or 10.0
+    local ownerRange = combatRange(context.combat.engageOwnerRange, 10.0)
     if selfDistanceSq > (selfRange * selfRange)
             and ownerDistanceSq > (ownerRange * ownerRange) then
         return false, "target out of engagement range"
@@ -1776,15 +1788,15 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
     combat.lastScanAt = scanNow
 
     local bx, by, bz = nil, nil, nil
-    local bodyPosOK = pcall(function() bx, by, bz = tonumber(body:getX()), tonumber(body:getY()), tonumber(body:getZ()) end)
+    local bodyPosOK = pcall(function() bx, by, bz = combatFiniteNumber(body:getX()), combatFiniteNumber(body:getY()), combatFiniteNumber(body:getZ()) end)
     if not bodyPosOK or bx == nil or by == nil or bz == nil then return false, "actor position unavailable" end
     local player = combatOwnerPlayer()
     local px, py, pz = nil, nil, nil
     if player ~= nil then
-        pcall(function() px, py, pz = tonumber(player:getX()), tonumber(player:getY()), tonumber(player:getZ()) end)
+        pcall(function() px, py, pz = combatFiniteNumber(player:getX()), combatFiniteNumber(player:getY()), combatFiniteNumber(player:getZ()) end)
     end
-    local selfRange = tonumber(combat.engageRange) or 10.0
-    local ownerRange = tonumber(combat.engageOwnerRange) or 10.0
+    local selfRange = combatRange(combat.engageRange, 10.0)
+    local ownerRange = combatRange(combat.engageOwnerRange, 10.0)
     local maxNear = math.max(selfRange, ownerRange)
     local list, usedSpatialIndex = nil, false
     local zs = rawget(_G, "BridgeZS")
@@ -1814,7 +1826,7 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         seen[target] = true
         local valid, _, kind, targetId = combatTargetValid(body, target, context)
         if not valid then return end
-        local tx, ty = tonumber(target:getX()), tonumber(target:getY())
+        local tx, ty = combatFiniteNumber(target:getX()), combatFiniteNumber(target:getY())
         if tx == nil or ty == nil then return end
         local sdx, sdy = tx - bx, ty - by
         local dSelf = math.sqrt(sdx * sdx + sdy * sdy)
@@ -1828,7 +1840,8 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         local fight = rawget(_G, "BridgeFight")
         if type(fight) == "table" and type(fight.speedScore) == "function" then
             local ok, value = pcall(fight.speedScore, target)
-            if ok and tonumber(value) ~= nil then speedScore = tonumber(value) end
+            local numeric = ok and combatFiniteNumber(value) or nil
+            if numeric ~= nil then speedScore = numeric end
         end
         candidates[#candidates + 1] = {
             target = target, kind = kind, targetId = targetId,
