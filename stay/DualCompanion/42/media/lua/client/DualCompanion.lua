@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.8"
+D.VERSION = "0.4.9"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -95,9 +95,12 @@ local function refreshRegistered(force)
     refreshAt = now
     local bridge = rawget(_G, "Bridge")
     local registry = rawget(_G, "BridgeCompanion")
-    if type(bridge) ~= "table" or type(registry) ~= "table" or type(registry.bodies) ~= "function" then return end
-    local ok, bodies = pcall(registry.bodies)
-    if not ok or type(bodies) ~= "table" then return end
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return end
+    local bodies = {}
+    if type(registry) == "table" and type(registry.bodies) == "function" then
+        local ok, found = pcall(registry.bodies)
+        if ok and type(found) == "table" then bodies = found end
+    end
     for body in pairs(registeredBodies) do
         local dead, deathKnown = false, false
         pcall(function() dead = body:isDead() == true; deathKnown = true end)
@@ -734,20 +737,17 @@ function D.setMode(slotOrBody, mode)
         if slotOrBody ~= 2 then return false, "only companion slot 2 is managed by this addon" end
         target = nil
         local registry = rawget(_G, "BridgeCompanion")
-        if type(registry) ~= "table" or type(registry.bodies) ~= "function" then
-            return false, "Stay With Me registry unavailable"
-        end
         for body in pairs(registeredBodies) do
-            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isSavedSecondary(body, bridge) then
+            if body ~= nil and body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then
                 target = body
                 break
             end
         end
-        if target == nil then
+        if target == nil and type(registry) == "table" and type(registry.bodies) == "function" then
             local ok, bodies = pcall(registry.bodies)
             if not ok or type(bodies) ~= "table" then return false, "could not read companion registry" end
             for _, body in ipairs(bodies) do
-                if body ~= nil and (bridge == nil or body ~= bridge.body) and isSavedSecondary(body, bridge) then
+                if body ~= nil and body ~= bridge.body and isSavedSecondary(body, bridge) then
                     target = body
                     break
                 end
@@ -774,16 +774,15 @@ end
 function D.removeSecond()
     local bridge = rawget(_G, "Bridge")
     local registry = rawget(_G, "BridgeCompanion")
-    if type(bridge) ~= "table" or type(registry) ~= "table" or type(registry.bodies) ~= "function" then
-        return false, "Stay With Me registry unavailable"
-    end
+    if type(bridge) ~= "table" then return false, "Stay With Me is not ready" end
+    if type(registry) ~= "table" then registry = {} end
     if bridge.mp == true then return false, "this prototype is single-player only" end
     if type(bridge.unhumanize) ~= "function" then return false, "Stay With Me unhumanize API unavailable" end
     local target = nil
     for body in pairs(registeredBodies) do
         if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
     end
-    if target == nil then
+    if target == nil and type(registry.bodies) == "function" then
         local ok, bodies = pcall(registry.bodies)
         if ok and type(bodies) == "table" then
             for _, body in ipairs(bodies) do
