@@ -3029,7 +3029,15 @@ function D.status()
         else
             worldStatus = "duplicate-id:" .. tostring(worldCount)
         end
-        if secondary == nil then secondaryStatus = "saved-not-loaded" end
+        if secondary == nil then
+            if worldOK and worldCount > 1 then
+                secondaryStatus = "ambiguous"
+            elseif not worldOK then
+                secondaryStatus = "unverified"
+            else
+                secondaryStatus = "saved-not-loaded"
+            end
+        end
     end
     local primaryId = type(bridge) == "table" and persistentId(bridge.body) or nil
     local controller = secondary ~= nil and state(secondary) or nil
