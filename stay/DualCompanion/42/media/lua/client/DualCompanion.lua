@@ -102,7 +102,11 @@ local function refreshRegistered(force)
         local dead, deathKnown = false, false
         pcall(function() dead = body:isDead() == true; deathKnown = true end)
         if deathKnown and dead then
-            clearSavedSecond(bridge, body)
+            -- A stale Java wrapper from an unloaded chunk can report dead. Clear the
+            -- persistent slot only when the dead body still has a loaded world square.
+            local hasSquare = false
+            pcall(function() hasSquare = body:getCurrentSquare() ~= nil end)
+            if hasSquare then clearSavedSecond(bridge, body) end
             registeredBodies[body] = nil
             states[body] = nil
         else
@@ -1054,7 +1058,10 @@ function D.installLifecycleGuard()
             local dead = false
             pcall(function() dead = zombie:isDead() == true end)
             if dead then
-                clearSavedSecond(bridge, zombie)
+                -- Do not erase the saved slot from a stale/de-loaded Java object.
+                local hasSquare = false
+                pcall(function() hasSquare = zombie:getCurrentSquare() ~= nil end)
+                if hasSquare then clearSavedSecond(bridge, zombie) end
                 local data = dataOf(zombie)
                 if data ~= nil then data[MARK], data[MODE] = nil, nil end
                 registeredBodies[zombie] = nil
