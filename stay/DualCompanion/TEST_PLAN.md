@@ -1,0 +1,42 @@
+# Dual Companion B42.23 in-game validation plan
+
+This plan is required before calling the addon release-ready. Run on a **backup copy** of a Single Player save. Keep the user's normal mod stack enabled for the integration pass; do not reduce zombie counts or disable ZombieBuddy, Viewpoint, or Project A-Life to make the test pass.
+
+## Preconditions
+
+- Game build: B42.23.0 `bda9fe80f6`.
+- Single Player only.
+- Stay With Me and Dual Companion enabled.
+- Record the primary companion's identity/status before spawning the second.
+- Start in a clear, flat area with no active timed action, vehicle, sleep state, or combat.
+
+## Functional matrix
+
+| Test | Action | Expected result |
+|---|---|---|
+| Spawn | Use radial menu → Dual Companion → Spawn | Exactly one additional humanized companion appears; primary remains unchanged. |
+| Status | Use Status after spawn | Primary and secondary persistent IDs are distinct; secondary reports one world-list match. |
+| Follow | Walk, jog, sprint, turn sharply, and stop | Secondary follows without stop-start jitter; path updates do not freeze the primary. |
+| Formation | Walk in a straight line and turn in place | Secondary maintains separation; no persistent body overlap or mutual pushing. |
+| Wait | Set Companion 2 to Wait while primary remains Follow | Only the secondary stops; primary behavior is unchanged. |
+| Stay | Set Companion 2 to Stay, move away, then return | Secondary stays in place and resumes only when commanded. |
+| Action handoff | Start a timed action, climb, sit, sleep, or enter a vehicle | Secondary yields movement; it does not interrupt the action or move the player/primary. |
+| Obstacle | Try doors, windows, fences, stairs, and narrow corridors | Record any blocked route. Current build does not claim full traversal-handler parity. |
+| Save/reload | Save, exit to menu, reload the same backup | Exactly one secondary is recovered with its saved mode; no duplicate is spawned. |
+| Chunk transition | Move far enough to unload the secondary's chunk, then return | The saved identity is re-registered; no replacement duplicate appears. |
+| Secondary removal | Use Remove | Only Companion 2 is removed; primary remains controlled and its ID is unchanged. |
+| Third-body guard | Attempt another Spawn while two companions are alive | Spawn is rejected without creating or deleting a body. |
+| Primary loss/re-adoption | Only test on a disposable save | Secondary must never be promoted into the primary `Bridge.body` slot. |
+| Integration | Repeat Follow/Wait/save tests with ZombieBuddy, Viewpoint, and Project A-Life active | No repeated Lua errors, stuck movement, or unexpected NPC adoption/cleanup. |
+
+## Evidence to collect
+
+1. Record the exact game build and active mod list.
+2. Use the addon Status action before spawn, after spawn, after reload, and after removal.
+3. Save the console output and `console.txt` after each failed case.
+4. Note whether the issue occurs while walking, turning, entering an obstacle, changing mode, saving, loading, or crossing a chunk boundary.
+5. Do not merge or use the addon on the only copy of an important save until every critical row passes.
+
+## Current scope boundary
+
+The current v0.4.15 implementation is a movement-focused second follower. Independent combat, target selection, jobs/tasks, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
