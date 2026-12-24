@@ -598,6 +598,33 @@ local function unhumanizeSecondary(bridge, body)
     return ok, err
 end
 
+local function retainSecondaryForRecovery(bridge, body, mode)
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" or body == nil then
+        return false, "persistent store or body unavailable"
+    end
+    local id = persistentId(body)
+    if id == nil or id == 0 then return false, "persistent outfit ID unavailable" end
+    local existing = bridge.store.dualCompanionBodyId
+    if existing ~= nil and existing ~= id then
+        return false, "another secondary identity is already saved"
+    end
+    local data = dataOf(body)
+    if data ~= nil then
+        data[MARK] = true
+        data[MODE] = mode == "wait" and "wait" or "follow"
+    end
+    bridge.store.dualCompanionBodyId = id
+    bridge.store.dualCompanionMode = mode == "wait" and "wait" or "follow"
+    registeredBodies[body] = true
+    states[body] = nil
+    -- Best-effort reinstall. The persisted ID and weak registration remain even
+    -- when an upstream API is temporarily unavailable; OnTick retries guards.
+    if type(D.installLifecycleGuard) == "function" then pcall(D.installLifecycleGuard) end
+    if type(D.installAdoptGuard) == "function" then pcall(D.installAdoptGuard) end
+    if type(D.installCleanupGuards) == "function" then pcall(D.installCleanupGuards) end
+    return true, id
+end
+
 function D.spawnSecond()
     local bridge = rawget(_G, "Bridge")
     local registry = rawget(_G, "BridgeCompanion")
@@ -676,9 +703,14 @@ function D.spawnSecond()
     if not humanOK then
         unhumanizeSecondary(bridge, body)
         local rolledBack = removeBodyVerified(body)
-        return false, rolledBack
-            and ("humanize failed; spawned NPC rolled back: " .. tostring(humanErr))
-            or ("humanize failed and NPC cleanup could not be verified: " .. tostring(humanErr))
+        if not rolledBack then
+            local retained, retainedId = retainSecondaryForRecovery(bridge, body, "wait")
+            return false, "humanize failed; cleanup unverified; "
+                .. (retained and ("orphan retained under saved ID " .. tostring(retainedId))
+                    or ("recovery registration failed: " .. tostring(retainedId)))
+                .. ": " .. tostring(humanErr)
+        end
+        return false, "humanize failed; spawned NPC rolled back: " .. tostring(humanErr)
     end
 
     -- The original spawn pipeline applies its saved outfit after humanize. Companion 2 has no separate
@@ -694,15 +726,20 @@ function D.spawnSecond()
     if data == nil then
         unhumanizeSecondary(bridge, body)
         local rolledBack = removeBodyVerified(body)
-        return false, rolledBack and "spawned NPC modData unavailable; spawn rolled back"
-            or "spawned NPC modData unavailable; cleanup could not be verified"
+        if not rolledBack then
+            local retained, retainedId = retainSecondaryForRecovery(bridge, body, "wait")
+            return false, "spawned NPC modData unavailable; cleanup unverified; "
+                .. (retained and ("orphan retained under saved ID " .. tostring(retainedId))
+                    or ("recovery registration failed: " .. tostring(retainedId)))
+        end
+        return false, "spawned NPC modData unavailable; spawn rolled back"
     end
     local secondId = persistentId(body)
     if secondId == nil or secondId == 0 then
         unhumanizeSecondary(bridge, body)
         local rolledBack = removeBodyVerified(body)
         return false, rolledBack and "spawned NPC has no persistent outfit ID; spawn rolled back"
-            or "spawned NPC has no persistent outfit ID; cleanup could not be verified"
+            or "spawned NPC has no persistent outfit ID; cleanup unverified and cannot be safely registered"
     end
     data[MARK], data[MODE] = true, "follow"
     registeredBodies[body] = true
@@ -713,15 +750,20 @@ function D.spawnSecond()
     local adoptOK = guardOK and D.installAdoptGuard()
     local cleanupOK = adoptOK and D.installCleanupGuards()
     if not guardOK or not adoptOK or not cleanupOK then
-        data[MARK] = nil
-        registeredBodies[body] = nil
-        states[body] = nil
         unhumanizeSecondary(bridge, body)
         local rolledBack = removeBodyVerified(body)
+        if rolledBack then
+            data[MARK] = nil
+            registeredBodies[body] = nil
+            states[body] = nil
+            if type(registry.reset) == "function" then pcall(registry.reset) end
+            return false, "required lifecycle/adoption/cleanup guards unavailable; spawned NPC rolled back"
+        end
+        local retained, retainedId = retainSecondaryForRecovery(bridge, body, "wait")
         if type(registry.reset) == "function" then pcall(registry.reset) end
-        return false, rolledBack
-            and "required lifecycle/adoption/cleanup guards unavailable; spawned NPC rolled back"
-            or "required guards unavailable; spawned NPC cleanup could not be verified"
+        return false, "required guards unavailable; cleanup unverified; "
+            .. (retained and ("orphan retained under saved ID " .. tostring(retainedId))
+                or ("recovery registration failed: " .. tostring(retainedId)))
     end
 
     bridge.store.dualCompanionBodyId = secondId
