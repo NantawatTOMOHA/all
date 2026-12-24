@@ -385,6 +385,77 @@ assert(window.open == true, "window action must be verified open")
 assert(addon.WorldCoordinator.isReserved("window:11:12:0:front-window") == false,
     "completed window action must release its resource lease")
 
+local yieldDoor = {
+    kind = "door", key = "yield-door", square = doorSquare, open = false,
+    locked = false, hasKey = false,
+}
+yieldDoor.getSquare = door.getSquare
+yieldDoor.getObjectIndex = function() return 12 end
+yieldDoor.IsOpen = function(self) return self.open end
+yieldDoor.isBarricaded = door.isBarricaded
+yieldDoor.isObstructed = door.isObstructed
+yieldDoor.ToggleDoor = function(self) self.open = true end
+setDoorMetadata(yieldDoor, false, false)
+local yieldStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", yieldDoor)
+assert(yieldStarted == true, "yield test traversal must start")
+secondary.action = "attack"
+assert(addon.Traversal.update(2, secondaryId, traversalRecord.generation) == false,
+    "traversal must yield when a foreign action takes control")
+secondary.action = nil
+assert(yieldDoor.open == false, "yielded traversal must not mutate the door")
+assert(addon.WorldCoordinator.isReserved("door:11:12:0:yield-door") == false,
+    "yielded traversal must release its own lease")
+
+local movedDoor = {
+    kind = "door", key = "moved-door", square = doorSquare, open = false,
+    locked = false, hasKey = false,
+}
+movedDoor.getSquare = function(self) return self.square end
+movedDoor.getObjectIndex = function() return 13 end
+movedDoor.IsOpen = function(self) return self.open end
+movedDoor.isBarricaded = door.isBarricaded
+movedDoor.isObstructed = door.isObstructed
+movedDoor.ToggleDoor = function(self) self.open = true end
+setDoorMetadata(movedDoor, false, false)
+local movedStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", movedDoor)
+assert(movedStarted == true, "moving-target test traversal must start")
+movedDoor.square = worldSquare(12, 12, 0)
+assert(addon.Traversal.update(2, secondaryId, traversalRecord.generation) == false,
+    "traversal must cancel if the target changes square")
+assert(movedDoor.open == false, "changed target must not be toggled")
+assert(addon.WorldCoordinator.isReserved("door:11:12:0:moved-door") == false,
+    "changed target must release its lease")
+
+local leaseDoor = {
+    kind = "door", key = "lease-door", square = doorSquare, open = false,
+    locked = false, hasKey = false,
+}
+leaseDoor.getSquare = door.getSquare
+leaseDoor.getObjectIndex = function() return 14 end
+leaseDoor.IsOpen = function(self) return self.open end
+leaseDoor.isBarricaded = door.isBarricaded
+leaseDoor.isObstructed = door.isObstructed
+leaseDoor.ToggleDoor = function(self) self.open = true end
+setDoorMetadata(leaseDoor, false, false)
+local leaseStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", leaseDoor)
+assert(leaseStarted == true, "lease-steal test traversal must start")
+local leaseDoorKey = "door:11:12:0:lease-door"
+addon.WorldCoordinator._leases[leaseDoorKey].expiresAt = clock - 1
+local foreignLeaseOK = addon.WorldCoordinator.acquire(leaseDoorKey, "other-actor", "other-task", 5000)
+assert(foreignLeaseOK == true, "test actor must acquire an expired traversal resource")
+assert(addon.Traversal.update(2, secondaryId, traversalRecord.generation) == false,
+    "secondary must cancel when another actor owns the renewed resource lease")
+local stillReserved, reservedOwner = addon.WorldCoordinator.isReserved(leaseDoorKey)
+assert(stillReserved == true and reservedOwner == "other-actor",
+    "secondary cleanup must never release another actor's lease")
+addon.WorldCoordinator.release(leaseDoorKey, "other-actor", "other-task")
+
+assert(addon.Traversal.start(1, 1, 1, "door", door) == false,
+    "primary slot must remain outside addon-owned traversal")
+
 -- Action ownership is bound to persistent ID + generation + unique token.
 local actionOK, actionToken = addon.Registry.beginAction(
     2, secondaryId, staleGeneration, "job:cleanup", "cleanup", 5000)
