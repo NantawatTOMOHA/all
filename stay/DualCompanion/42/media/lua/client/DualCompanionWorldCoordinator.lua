@@ -10,8 +10,8 @@ W.MAX_LEASE_MS = 300000
 W.MAX_TARGET_KEY = 256
 W.MAX_OWNER_ID = 128
 W.MAX_TASK_ID = 128
-W._leases = W._leases or {}
-W._byOwner = W._byOwner or {}
+if type(W._leases) ~= "table" then W._leases = {} end
+if type(W._byOwner) ~= "table" then W._byOwner = {} end
 
 local function id(value, max)
     if value == nil then return nil end
@@ -31,10 +31,11 @@ end
 local function removeLease(key, lease)
     if W._leases[key] ~= lease then return false end
     W._leases[key] = nil
-    local ownerSet = W._byOwner[lease.ownerId]
+    local ownerId = type(lease) == "table" and lease.ownerId or nil
+    local ownerSet = ownerId ~= nil and W._byOwner[ownerId] or nil
     if ownerSet then
         ownerSet[key] = nil
-        if next(ownerSet) == nil then W._byOwner[lease.ownerId] = nil end
+        if next(ownerSet) == nil then W._byOwner[ownerId] = nil end
     end
     return true
 end
