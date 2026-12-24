@@ -52,7 +52,7 @@ Reviewed against `main` at the time this prototype was extended:
 - Adds a temporary `Bridge.companionBodies()` filter while `Bridge.adoptServerBody()` executes, preventing its stale-body cleanup from deleting the registered secondary.
 - Protects the exact registered/saved secondary from `Bridge.sweepStaleBodies()` and `Bridge.restartPass()` by treating it as foreign during those cleanup calls; protects ID/online-ID/near-position matches in `Bridge.dropStale()`.
 - Installs cleanup/adoption guards as early as the addon can see the original APIs, and also retries them on game start/ticks. The cleanup guards recognize the exact saved persistent outfit ID even before the weak runtime registry is rebuilt.
-- Advances the secondary's own `PathFindBehavior2:update()` and stores its own path state. It mirrors the stock guest-follow gait contract by copying the owner's `WalkSpeed` and selecting Run/Walk from owner movement and distance. It does not call or mutate `BridgeMove` or `BridgeFight.
+- Advances the secondary's own `PathFindBehavior2:update()` and stores its own path state. It mirrors the stock guest-follow gait contract by copying the owner's `WalkSpeed` and selecting Run/Walk from owner movement and distance. It does not call or mutate `BridgeMove` or `BridgeFight`.
 
 ## Known risks / incomplete requirements
 
@@ -75,11 +75,13 @@ Reviewed against `main` at the time this prototype was extended:
 | Spawn with no safe square or missing API | Clear failure before/rollback after creation | Source-guarded; runtime untested |
 | Spawn API returns zero, invalid, or multiple bodies | Remove every returned body and refuse partial registration | Source-guarded; runtime untested |
 | Register invalid/missing second body | Clear failure, no state mutation | Source-guarded; runtime untested |
-| Spawn/register valid second body | Secondary marker and independent mode are stored | Source-implemented; runtime untested |
+| Spawn/register valid second body | Secondary marker and mode are stored in ModData and the persistent save store | Source-implemented; runtime untested |
+| Radial submenu | Status, Spawn/Register, Follow, Wait, Stay, Remove actions appear in the existing wheel | Source-implemented; runtime untested |
+| Mode after chunk recovery | Saved store mode restores Wait/Stay/Follow even if body ModData is unavailable or stale | Source-implemented; runtime untested |
 | Unregistered zombie update | Original Stay With Me handler still receives it | Source-implemented; runtime untested |
 | Registered secondary update | Original singleton body handler is bypassed for that body only | Source-implemented; runtime untested |
 | Wait/stay then follow | Only secondary path controller changes | Source-implemented; runtime untested |
-| Secondary dies | Saved identity is cleared only when the exact persistent ID is readable and death is confirmed | Source-guarded; runtime untested |
+| Secondary dies | Saved identity is cleared only when the exact persistent ID matches and the dead body still has a loaded world square | Source-guarded; runtime untested |
 | Secondary unloads / Java object temporarily unavailable | Retain saved identity; do not classify unknown object state as death | Source-guarded; runtime untested |
 | Primary dies/re-adopts | Secondary survives and primary resumes normally | Not validated |
 | Combat, tasks, vehicles, doors, fences, stairs | No regression and no controller conflict | Not implemented/validated for secondary |
