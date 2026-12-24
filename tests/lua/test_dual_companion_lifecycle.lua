@@ -140,7 +140,7 @@ end
 
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanion.lua")
 local addon = DualCompanion
-assert(type(addon) == "table" and addon.VERSION == "0.4.16", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.4.17", "addon must load")
 
 for _, fn in ipairs(callbacks.tick) do fn() end
 assert(addon.lifecycleGuardInstalled == true, "lifecycle guard must install")
@@ -163,6 +163,18 @@ Bridge.onZombieUpdate(secondary)
 assert(originalUpdateCalls == beforeOriginal, "secondary update must bypass singleton primary AI")
 assert(Bridge.onZombieUpdate(primary) == nil, "primary update must still reach original handler")
 assert(originalUpdateCalls == beforeOriginal + 1, "primary update must reach original exactly once")
+
+-- Ordinary zombies must not pay a persistent-ID JNI lookup on every update.
+local unrelated = makeBody(500, 15, 15)
+local unrelatedIdReads = 0
+unrelated.getPersistentOutfitID = function()
+    unrelatedIdReads = unrelatedIdReads + 1
+    return unrelated.id
+end
+local beforeUnrelatedUpdate = originalUpdateCalls
+Bridge.onZombieUpdate(unrelated)
+assert(originalUpdateCalls == beforeUnrelatedUpdate + 1, "unregistered zombie must retain original update routing")
+assert(unrelatedIdReads == 0, "ordinary zombie update must not query persistent outfit ID")
 
 assert(addon.setMode(2, "follow") == true, "Follow mode must resume")
 Bridge.onZombieUpdate(secondary)
