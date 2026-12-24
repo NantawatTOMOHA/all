@@ -1,9 +1,11 @@
 local tick = 100000
 getTimestampMs = function() return tick end
-Bridge = { store = {} }
+Bridge = { store = { dualCompanionSocial = { version = 1, edges = { ["6:legacy7:npc:101"] = { friendship = 12, trust = 7 } }, dialogue = {} } } }
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSocial.lua")
 local S = DualCompanion.Social
 assert(S.configureIdentities("player:0", "npc:101", "npc:202"))
+assert(Bridge.store.dualCompanionSocial.version == 2, "v1 social data must migrate")
+assert(S.getRelationship("legacy", "npc:101").friendship == 12, "migration must preserve legacy edges")
 assert(S.recordEvent("player:0", "npc:101", "helped", {trust=10, friendship=15, affection=10}))
 assert(S.recordEvent("player:0", "npc:202", "helped", {trust=5, friendship=5, affection=5}))
 assert(S.getRelationship("player:0", "npc:101").friendship == 15)
@@ -16,9 +18,14 @@ assert(S.isSharedLifeUnlocked() == false)
 assert(S.recordEvent("player:0", "npc:202", "personal_talk", {trust=30, friendship=35, affection=20}))
 assert(S.proposeRomance("npc:202") == true)
 assert(S.respondRomance("npc:202", "yes") == true)
+assert(S.isSharedLifeUnlocked() == false, "shared life requires mutual close friendship too")
+assert(S.recordEvent("npc:101", "npc:202", "bond", {friendship=40, trust=20}))
+assert(S.recordEvent("npc:202", "npc:101", "bond_back", {friendship=40, trust=20}))
 assert(S.isSharedLifeUnlocked() == true)
 assert(S.recordEvent("npc:101", "npc:202", "banter", {friendship=10, trust=5}))
 assert(S.recordEvent("npc:202", "npc:101", "banter_back", {friendship=8, trust=4}))
+assert(S.recordEvent("player:0", "npc:101", "romance_farm", {romance=100}) == false, "romance must not be writable through generic event deltas")
+assert(S.recordEvent("player:0", "npc:999", "unconfigured", {friendship=10}) == false, "unknown identities must not create relationship edges")
 assert(S.recordEvent("npc:101", "npc:202", "forbidden", {romance=10}) == false)
 assert(S.recordEvent("npc:202", "npc:101", "forbidden2", {affection=10}) == false)
 assert(S.getRelationship("npc:101", "npc:202").friendship == 10)
@@ -27,4 +34,4 @@ assert(S.enqueueDialogue("npc:101", "npc:202", "friend_banter", "Nice work today
 local turn = S.popDialogue()
 assert(turn.speakerId == "npc:101" and turn.targetId == "npc:202")
 assert(S.enqueueDialogue("npc:101", "npc:202", "friend_banter", "Repeated line.") == false)
-print("PASS: independent romance routes, consent, friendship-only companion bond, and speaker-safe dialogue queue")
+print("PASS: v1 migration, independent romance routes, consent, friendship-only companion bond, mutual close-friend gate, event validation, and speaker-safe dialogue queue")
