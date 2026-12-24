@@ -17,7 +17,7 @@ local function makeBody(id, x, y)
     local body = {
         id = id, x = x or 10, y = y or 10, z = 0,
         dead = false, square = {}, data = {}, humanized = false,
-        pathCalls = 0, pathUpdates = 0, removed = false,
+        pathCalls = 0, pathUpdates = 0, pathCancels = 0, removed = false,
     }
     local path = {
         pathToLocationF = function(_, gx, gy, gz)
@@ -28,7 +28,7 @@ local function makeBody(id, x, y)
             body.pathUpdates = body.pathUpdates + 1
             return "Working"
         end,
-        cancel = function() end,
+        cancel = function() body.pathCancels = body.pathCancels + 1 end,
         reset = function() end,
     }
     body.isDead = function() return body.dead end
@@ -421,6 +421,10 @@ assert(addon.Registry.isCurrent(2, secondaryId, staleGeneration, reloaded) == fa
 local duplicate = makeBody(secondaryId, 12, 12)
 duplicate.data.notAloneBody = true
 world[#world + 1] = duplicate
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
+assert(secondary.pathCalls > 0, "secondary should have an active path before duplicate-identity test")
+local cancelsBeforeAmbiguousIdentity = secondary.pathCancels
 local ambiguousRecord, ambiguousStatus = addon.Registry.resolve(2)
 assert(ambiguousStatus == "ambiguous" and ambiguousRecord.body == nil,
     "duplicate persistent IDs must fail closed as ambiguous")
@@ -429,6 +433,8 @@ Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(secondary)
 assert(secondary.pathUpdates == pathsBeforeAmbiguousIdentity,
     "secondary movement must stop while persistent identity is ambiguous")
+assert(secondary.pathCancels > cancelsBeforeAmbiguousIdentity,
+    "identity invalidation must cancel only the secondary's active neutral path")
 table.remove(world, #world)
 local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
 assert(recoveredStatus == "loaded" and recoveredRecord.body == reloaded,
