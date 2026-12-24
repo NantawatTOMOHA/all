@@ -1045,7 +1045,82 @@ function D.installLifecycleGuard()
     return true
 end
 
+function D.installRadialIntegration()
+    if D.radialIntegrationInstalled == true then return true end
+    local radial = rawget(_G, "BridgeRadial")
+    if type(radial) ~= "table" or type(radial.topEntries) ~= "function"
+            or type(radial.ringEntries) ~= "function" then
+        return false
+    end
+
+    local originalTop = radial.topEntries
+    local originalRing = radial.ringEntries
+    local topWrapper = function(playerNum)
+        local entries = originalTop(playerNum)
+        if type(entries) ~= "table" then entries = {} end
+        local bridge = rawget(_G, "Bridge")
+        if type(bridge) == "table" and type(bridge.store) == "table" then
+            entries[#entries + 1] = {
+                label = "Companion 2",
+                icon = radial.ICONS and (radial.ICONS.keep or radial.ICONS.follow) or nil,
+                run = function() radial.showRing("dualcompanion", playerNum) end
+            }
+        end
+        return entries
+    end
+
+    local function actionEntry(label, icon, action)
+        return {
+            label = label,
+            icon = icon,
+            run = function()
+                local ok, message = action()
+                print("[DualCompanion] " .. tostring(message or (ok and "ok" or "action failed")))
+            end
+        }
+    end
+
+    local ringWrapper = function(ring, playerNum)
+        if ring ~= "dualcompanion" then return originalRing(ring, playerNum) end
+        local entries = {}
+        local bridge = rawget(_G, "Bridge")
+        local saved = type(bridge) == "table" and type(bridge.store) == "table"
+            and bridge.store.dualCompanionBodyId ~= nil
+
+        if not saved then
+            entries[#entries + 1] = actionEntry("Spawn second companion",
+                radial.ICONS and radial.ICONS.call,
+                function() return D.spawnSecond() end)
+            entries[#entries + 1] = actionEntry("Register existing companion",
+                radial.ICONS and radial.ICONS.keep,
+                function() return D.registerSecond() end)
+        else
+            entries[#entries + 1] = actionEntry("Follow",
+                radial.ICONS and radial.ICONS.follow,
+                function() return D.setMode(2, "follow") end)
+            entries[#entries + 1] = actionEntry("Wait",
+                radial.ICONS and radial.ICONS.wait,
+                function() return D.setMode(2, "wait") end)
+            entries[#entries + 1] = actionEntry("Stay",
+                radial.ICONS and radial.ICONS.keep,
+                function() return D.setMode(2, "stay") end)
+            entries[#entries + 1] = actionEntry("Remove companion 2",
+                radial.ICONS and radial.ICONS.stopWork,
+                function() return D.removeSecond() end)
+        end
+        return entries
+    end
+
+    D._radialTopOriginal, D._radialRingOriginal = originalTop, originalRing
+    D._radialTopWrapper, D._radialRingWrapper = topWrapper, ringWrapper
+    radial.topEntries = topWrapper
+    radial.ringEntries = ringWrapper
+    D.radialIntegrationInstalled = true
+    return true
+end
+
 local function patchTick()
+    pcall(D.installRadialIntegration)
     refreshRegistered(false)
     if next(registeredBodies) == nil then return end
     local ok, err = pcall(D.installLifecycleGuard)
@@ -1083,12 +1158,14 @@ end
 -- These wrappers also recognize the persistent ModData marker before the runtime registry is rebuilt.
 pcall(D.installAdoptGuard)
 pcall(D.installCleanupGuards)
+pcall(D.installRadialIntegration)
 
 if Events ~= nil then
     if Events.OnZombieCreate ~= nil then Events.OnZombieCreate.Add(onZombieCreate) end
     if Events.OnGameStart ~= nil then
         Events.OnGameStart.Add(function()
             refreshRegistered(true)
+            pcall(D.installRadialIntegration)
             patchTick()
         end)
     end
