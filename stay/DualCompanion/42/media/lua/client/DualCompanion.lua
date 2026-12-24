@@ -1799,9 +1799,9 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         end
     end
     local cell = nil
-    if list == nil then
-        pcall(function() cell = getCell() end)
-        if cell ~= nil then pcall(function() list = cell:getZombieList() end) end
+    pcall(function() cell = getCell() end)
+    if list == nil and cell ~= nil then
+        pcall(function() list = cell:getZombieList() end)
     end
     if list == nil then return false, "nearby target list unavailable" end
     if not usedSpatialIndex and combatListSize(list) > Combat.MAX_FALLBACK_SCAN then
