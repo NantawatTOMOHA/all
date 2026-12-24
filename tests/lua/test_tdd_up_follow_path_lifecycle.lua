@@ -12,7 +12,8 @@ local followEnd = assert(source:find("function P.getWeapon(npc)", followStart, t
 local follow = source:sub(followStart, followEnd - 1)
 
 contains("return behavior:update()", "Follow must advance PathFindBehavior2 like Stay With Me")
-contains("lease.lastUpdateTick ~= tick", "PathFindBehavior2 must update at most once per core tick")
+contains('if lease.lastUpdateTick == tick then return true, "already-updated" end',
+    "PathFindBehavior2 must not update twice during one core tick")
 contains('pathResultIs(result, "Failed")', "Follow must handle failed native paths")
 contains('pathResultIs(result, "Succeeded")', "Follow must handle completed native paths")
 contains("noProgress >= 60", "Follow must retain its world-space stuck watchdog")
