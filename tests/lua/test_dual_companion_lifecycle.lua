@@ -425,15 +425,21 @@ assert(addon.WorldCoordinator.isReserved("fence:11:12:0:low-fence") == true,
     "active climb must retain its obstacle lease until a safe completion point")
 assert(addon.getControllerState(2).traversal.phase == "climbing",
     "low fence action must remain owned while the engine animation runs")
-addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(addon.setMode(2, "wait") == true, "Wait mode must be accepted during an engine climb")
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
+assert(addon.getControllerState(2).traversal.phase == "climbing",
+    "Wait mode must continue observing an active engine climb")
 secondary.x, secondary.y = 11.5, 12.5
 secondary.square = worldSquare(11, 12, 0)
 secondary.action = "idle"
-addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
 assert(addon.getControllerState(2).traversal.lastResult == "completed",
     "low fence traversal must complete only after the actor crosses to the other square")
 assert(addon.WorldCoordinator.isReserved("fence:11:12:0:low-fence") == false,
     "completed low fence traversal must release its lease")
+assert(addon.setMode(2, "follow") == true, "secondary must resume Follow after climb test")
 
 local highFence = {
     key = "high-fence", square = worldSquare(11, 12, 0),
