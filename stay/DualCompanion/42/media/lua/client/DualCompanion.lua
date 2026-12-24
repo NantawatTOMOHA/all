@@ -279,6 +279,39 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
     local previous = actorRecordBySlot[slot]
     if previous ~= nil and previous.status == "loaded" then
         actorGeneration[slot] = actorGeneration[slot] + 1
+        local context = previous.context
+        if type(context) == "table" then
+            local active = context.control ~= nil and context.control.action or nil
+            if type(active) == "table" then
+                context.control.lastAction = {
+                    token = active.token, owner = active.owner, kind = active.kind,
+                    status = "invalidated", completedAt = nowMs(),
+                }
+                context.control.action = nil
+            end
+            if type(context.path) == "table" then
+                context.path.active = false
+                context.path.goalX, context.path.goalY, context.path.retryAt = nil, nil, nil
+            end
+            if type(context.traversal) == "table" then
+                context.traversal.phase = "idle"
+                context.traversal.kind = nil
+                context.traversal.actionToken = nil
+                context.traversal.leaseToken = nil
+                context.traversal.targetKey = nil
+            end
+            if type(context.task) == "table" then
+                context.task.active = nil
+                context.task.status = type(context.task.queue) == "table" and #context.task.queue > 0
+                    and "paused" or "idle"
+            end
+        end
+        if slot == 2 and previous.persistentId ~= nil then
+            local coordinator = D.WorldCoordinator
+            if type(coordinator) == "table" and type(coordinator.releaseOwner) == "function" then
+                pcall(coordinator.releaseOwner, tostring(previous.persistentId))
+            end
+        end
     end
     actorBodyBySlot[slot] = nil
     local record = {
