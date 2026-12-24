@@ -1043,12 +1043,33 @@ end
 
 function P.tickFollowPathBehavior(npc, brain)
     local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
-    local lease = st and st.followPathLease or nil
-    if not st or not lease or not npc then return false end
+    if not st or not npc then return false end
 
     local tick = tonumber(st.tick or 0) or 0
     local md = nil
     pcall(function() if npc.getModData then md = npc:getModData() end end)
+
+    -- Restore the companion's original body-blocking state after the short,
+    -- companion-only overlap escape window. This is not no-clip: collidable and
+    -- world collision remain enabled, and the leader's flags are never changed.
+    if md and md.TDDUPFollowEscapeUntilTick ~= nil then
+        local player = nil
+        pcall(function() if P.getPlayerSafe then player = P.getPlayerSafe(0) end end)
+        local separated = false
+        if player and player ~= npc then
+            pcall(function() separated = P.dist2(npc, player) >= 1.10 end)
+        end
+        if tick >= (tonumber(md.TDDUPFollowEscapeUntilTick) or tick) or separated then
+            local restoreBlock = md.TDDUPFollowEscapeRestoreBlockMovement
+            if restoreBlock == nil then restoreBlock = true end
+            pcall(function() if npc.setBlockMovement then npc:setBlockMovement(restoreBlock == true) end end)
+            md.TDDUPFollowEscapeUntilTick = nil
+            md.TDDUPFollowEscapeRestoreBlockMovement = nil
+        end
+    end
+
+    local lease = st.followPathLease
+    if not lease then return false end
     local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if md and (md.TDDUPTraversalDoorOwner == true
             or md.TDDUPTraversalAssistNativeBusy == true
@@ -1588,6 +1609,31 @@ function P.followPlayer(npc, brain, player)
     local teleportDistance = tonumber(TDDUPCompanionCore.DEFAULTS.teleportDistance or 35.0) or 35.0
     local followRefreshTicks = tonumber(TDDUPCompanionCore.DEFAULTS.pathRefreshTicks or 16) or 16
     local separationTarget = findFollowSeparationTarget(npc, player, d, followDistance)
+
+    -- If the two IsoPlayer shells are already deeply interpenetrating, briefly
+    -- release only the companion's block-movement response so the player can
+    -- move away and the companion can take its reserved escape path. Restore the
+    -- prior flag from the per-NPC ModData on the normal every-game-tick hook.
+    if d <= 0.75 and traversalMD
+            and traversalMD.TDDUPFollowEscapeUntilTick == nil then
+        local previousBlock = true
+        pcall(function()
+            if npc.isBlockMovement then previousBlock = npc:isBlockMovement() == true end
+        end)
+        local released = false
+        pcall(function()
+            if npc.setBlockMovement then
+                npc:setBlockMovement(false)
+                released = true
+            end
+        end)
+        if released then
+            traversalMD.TDDUPFollowEscapeRestoreBlockMovement = previousBlock
+            traversalMD.TDDUPFollowEscapeUntilTick = coreTick + 8
+            if P.log then P.log("Follow overlap escape: temporary companion-only block-movement release") end
+        end
+    end
+
     if separationTarget then
         -- Treat the temporary separation route as active even inside the normal
         -- follow-distance band; it is released automatically once bodies separate.
