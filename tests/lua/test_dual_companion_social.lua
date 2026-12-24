@@ -39,6 +39,7 @@ assert(S.recordEvent("npc:202", "npc:101", "forbidden2", {affection=10}) == fals
 assert(S.getRelationship("npc:101", "npc:202").friendship == 50)
 assert(S.getRelationship("npc:202", "npc:101").friendship == 48)
 assert(S.enqueueDialogue("npc:101", "npc:202", "friend_banter", "Nice work today.") == true)
+assert(S.enqueueDialogue("npc:999", "npc:202", "spoofed", "Wrong speaker.") == false, "unconfigured speaker identity must be rejected")
 local turn = S.popDialogue()
 assert(turn.speakerId == "npc:101" and turn.targetId == "npc:202")
 assert(S.enqueueDialogue("npc:101", "npc:202", "friend_banter", "Repeated line.") == false)
