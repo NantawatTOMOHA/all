@@ -562,10 +562,12 @@ local function updateSecondary(body)
     s.control.lastUpdateTick = tickKey
 
     local hasQueuedMove = type(s.task.queue) == "table" and #s.task.queue > 0
-    if s.mode ~= "follow" and not hasQueuedMove then
-        -- Finish an active climb/door/window/recovery action before stopping.
+    if s.mode ~= "follow" then
+        -- Wait/Stay pauses the task queue as well as follow movement. Finish an
+        -- action-owned state before cancelling the current path.
         if busy(body) then return end
         cancelPath(body, s)
+        s.task.status = hasQueuedMove and "paused" or s.task.status
         return
     end
 
