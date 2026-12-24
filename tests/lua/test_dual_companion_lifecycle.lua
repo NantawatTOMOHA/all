@@ -894,6 +894,39 @@ Bridge.onZombieUpdate(reloaded)
 assert(autoDoor.open == true, "secondary update must complete the door interaction")
 assert(addon.getControllerState(2).traversal.lastResult == "completed",
     "live door interaction must record a verified completion")
+
+local autoFence = {
+    key = "auto-follow-low-fence", square = doorSquare,
+}
+autoFence.getSquare = function(self) return self.square end
+autoFence.getObjectIndex = function() return 19 end
+autoFence.getProperties = function()
+    return { has = function(_, property) return property == "FenceTypeLow" end }
+end
+autoFence.isHoppable = function() return true end
+autoFence.isTallHoppable = function() return false end
+doorSquare.getObjects = function() return javaList({ autoFence }) end
+clock = clock + 201
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).path.active == true,
+    "secondary must resume pathing before detecting a fence")
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).traversal.phase == "interacting",
+    "secondary movement must detect a low fence on its path")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(reloaded.action == "climbfence",
+    "live secondary update must start the low-fence engine action")
+reloaded.x, reloaded.y = 11.5, 12.5
+reloaded.square = doorSquare
+reloaded.action = "idle"
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).traversal.lastResult == "completed",
+    "live low-fence action must complete after crossing")
 cell.getGridSquare = originalGridLookup
 clock = clock + 201
 
