@@ -1569,14 +1569,18 @@ local function combatTargetValid(body, target, context)
         if not ok or hostile ~= true then return false, "animal is not hostile" end
     end
 
-    local dead = nil
-    pcall(function() if type(target.isDead) == "function" then dead = target:isDead() end end)
+    local dead, health = nil, nil
+    local deadReadOK = pcall(function()
+        if type(target.isDead) == "function" then dead = target:isDead() end
+    end)
+    if not deadReadOK then return false, "target death state unreadable" end
     if dead == true then return false, "target is dead" end
-    local health = nil
-    pcall(function() if type(target.getHealth) == "function" then health = target:getHealth() end end)
-    if health ~= nil and tonumber(health) ~= nil and tonumber(health) <= 0 then
-        return false, "target has no health"
-    end
+    local healthReadOK = pcall(function()
+        if type(target.getHealth) == "function" then health = target:getHealth() end
+    end)
+    local healthValue = tonumber(health)
+    if not healthReadOK or healthValue == nil then return false, "target health unreadable" end
+    if healthValue <= 0 then return false, "target has no health" end
     local killDone = false
     pcall(function() if type(target.isOnKillDone) == "function" then killDone = target:isOnKillDone() == true end end)
     if killDone then return false, "target death animation complete" end
