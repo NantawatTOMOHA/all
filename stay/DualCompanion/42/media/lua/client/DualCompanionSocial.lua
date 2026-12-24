@@ -148,6 +148,10 @@ local function ids()
     local playerId = store and cleanId(store.dualCompanionPlayerSocialId) or "player:0"
     local one = store and (cleanId(store.dualCompanionSlot1SocialId) or cleanId(store.bodyId)) or nil
     local two = store and (cleanId(store.dualCompanionSlot2SocialId) or cleanId(store.dualCompanionBodyId)) or nil
+    -- Corrupt/missing save identities must not merge relationship routes.
+    if not playerId or not one or not two or playerId == one or playerId == two or one == two then
+        return nil, nil, nil
+    end
     return playerId, one, two
 end
 
