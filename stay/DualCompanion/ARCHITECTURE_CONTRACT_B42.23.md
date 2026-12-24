@@ -214,3 +214,10 @@ This implementation is a boundary for subsequent controllers. It does not yet mo
 - fail-closed lock metadata checks, secondary-inventory key lookup, and rejection of garage doors until vehicle-clearance logic exists.
 
 It intentionally does not call upstream singleton `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2, and does not disable collision or manually move/teleport the body. If identity becomes ambiguous during an engine climb, controller access is revoked while the obstacle lease is allowed to expire naturally. It does not yet implement high/tall fences, smashed-window glass cleanup, ladder/stair traversal, garage/vehicle traversal, or full route-planning parity. Those remain explicit release gates.
+
+
+## 11. Combat target ownership foundation (not attack parity)
+
+The addon now defines an actor-local combat context and a target lease API. It validates target kind/hostility, excludes companion bodies and the primary's active target, checks health/floor/range/visibility, binds the target to a stable runtime ID, and renews/releases a WorldCoordinator lease under the secondary's persistent ID. Passive mode and actor invalidation release the target lease.
+
+This layer is intentionally not connected to autonomous combat yet. It does not select targets automatically, path to them, swing, confirm hits, manage fatigue/footwork, operate weapons, fire, reload, or process shot/reload server responses. The full extraction contract remains the one in `COMBAT_EXTRACTION_MAP_B42.23.md`; PR #46 must not claim combat parity until those behaviors are implemented and tested.
