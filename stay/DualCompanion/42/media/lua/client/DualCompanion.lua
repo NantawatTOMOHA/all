@@ -1767,6 +1767,13 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
 
     local currentOK, currentTarget = Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
     if currentOK then return true, currentTarget, "current" end
+    local scanNow = nowMs()
+    local lastScanAt = tonumber(combat.lastScanAt)
+    if lastScanAt ~= nil and scanNow >= lastScanAt
+            and (scanNow - lastScanAt) < Combat.SCAN_INTERVAL_MS then
+        return false, "target scan throttled"
+    end
+    combat.lastScanAt = scanNow
 
     local bx, by, bz = nil, nil, nil
     local bodyPosOK = pcall(function() bx, by, bz = tonumber(body:getX()), tonumber(body:getY()), tonumber(body:getZ()) end)
@@ -1779,16 +1786,16 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
     local selfRange = tonumber(combat.engageRange) or 10.0
     local ownerRange = tonumber(combat.engageOwnerRange) or 10.0
     local maxNear = math.max(selfRange, ownerRange)
-    local list = nil
+    local list, usedSpatialIndex = nil, false
     local zs = rawget(_G, "BridgeZS")
     if type(zs) == "table" then
         if px ~= nil and py ~= nil and type(zs.nearUnion) == "function" then
             local ok, nearby = pcall(zs.nearUnion, bx, by, px, py, maxNear + 0.2,
                 { tag = "dual.combat" })
-            if ok then list = nearby end
+            if ok and nearby ~= nil then list, usedSpatialIndex = nearby, true end
         elseif type(zs.near) == "function" then
             local ok, nearby = pcall(zs.near, bx, by, maxNear + 0.2, { tag = "dual.combat" })
-            if ok then list = nearby end
+            if ok and nearby ~= nil then list, usedSpatialIndex = nearby, true end
         end
     end
     local cell = nil
@@ -1797,6 +1804,9 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         if cell ~= nil then pcall(function() list = cell:getZombieList() end) end
     end
     if list == nil then return false, "nearby target list unavailable" end
+    if not usedSpatialIndex and combatListSize(list) > Combat.MAX_FALLBACK_SCAN then
+        return false, "spatial target index unavailable; fallback scan cap exceeded"
+    end
 
     local candidates, seen = {}, {}
     local function addCandidate(target)
