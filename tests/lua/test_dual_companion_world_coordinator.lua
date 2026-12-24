@@ -61,3 +61,23 @@ W._leases.bad_owner = { ownerId = {}, taskId = "task:bad",
     acquiredAt = tick, expiresAt = tick + 60000, token = 99 }
 assert(W.prune() == 1, "leases with unstable owner identities must be pruned")
 print("PASS: coordinator prunes malformed ownership tokens and owner IDs")
+
+-- Corrupt secondary indexes and token counters must not strand reservations or
+-- cause a stale action token to be reused.
+local existingOK, _, existingToken = W.acquire("recover:1:1:0", "npc:recover", "task:old", 5000)
+assert(existingOK and existingToken)
+W._byOwner = "corrupt-index"
+W._nextToken = 0/0
+local recoveredOK, _, recoveredToken = W.acquire("recover:2:1:0", "npc:recover", "task:new", 5000)
+assert(recoveredOK and recoveredToken > existingToken,
+    "corrupt token counter must recover above all active lease tokens")
+assert(W.releaseOwner("npc:recover") == 2,
+    "owner cleanup must scan authoritative leases even when its index was corrupt")
+local savedLeases = W._leases
+W._leases = false
+assert(W.acquire("blocked:1:1:0", "npc:blocked", "task:blocked", 5000) == false,
+    "corrupt root lease table must reject new acquisitions")
+assert(W.isReserved("blocked:1:1:0") == true,
+    "corrupt root lease table must fail closed as unverified/reserved")
+W._leases = savedLeases
+print("PASS: coordinator recovers corrupt indexes/counters and fails closed on corrupt root state")
