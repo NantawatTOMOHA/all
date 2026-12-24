@@ -1385,6 +1385,42 @@ local function traversalFrontObject(body, context)
         local open, smashed = false, false
         pcall(function() open, smashed = window:IsOpen() == true, window:isSmashed() == true end)
         if not open and not smashed then return "window", window end
+        if open and not smashed and type(window.canClimbThrough) == "function" then
+            local canClimb = false
+            pcall(function() canClimb = window:canClimbThrough(body) == true end)
+            if canClimb then return "window_climb", window end
+        end
+    end
+
+    -- Only low, engine-hoppable fences are handled here. High/tall fences use
+    -- Stay With Me's manual collision/coordinate sequence and remain unsupported
+    -- until a separately tested actor-owned animation protocol exists.
+    local objects = nil
+    pcall(function() objects = ahead:getObjects() end)
+    if objects ~= nil then
+        local count = nil
+        pcall(function() count = objects:size() end)
+        if type(count) == "number" and count > 0 then
+            for i = 0, count - 1 do
+                local object = nil
+                pcall(function() object = objects:get(i) end)
+                if object ~= nil and type(object.getProperties) == "function" then
+                    local low, high, hoppable, tall = false, false, false, false
+                    local ok = pcall(function()
+                        local properties = object:getProperties()
+                        if properties ~= nil and type(properties.has) == "function" then
+                            low = properties:has("FenceTypeLow") == true
+                            high = properties:has("FenceTypeHigh") == true
+                        end
+                        if type(object.isHoppable) == "function" then hoppable = object:isHoppable() == true end
+                        if type(object.isTallHoppable) == "function" then tall = object:isTallHoppable() == true end
+                    end)
+                    if ok and not high and not tall and (low or hoppable) then
+                        return "fence", object
+                    end
+                end
+            end
+        end
     end
     return nil, nil
 end
