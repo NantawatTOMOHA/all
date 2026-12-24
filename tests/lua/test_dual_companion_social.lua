@@ -50,3 +50,30 @@ local turn = S.popDialogue()
 assert(turn.speakerId == "npc:101" and turn.targetId == "npc:202")
 assert(S.enqueueDialogue("npc:101", "npc:202", "friend_banter", "Repeated line.") == false)
 print("PASS: v1 migration, independent romance routes, consent, friendship-only companion bond, mutual close-friend gate, event validation, and speaker-safe dialogue queue")
+
+-- Stable IDs, finite timestamps and the transient dialogue queue must fail closed
+-- instead of accepting object addresses or throwing on corrupted values.
+assert(S.configureIdentities({}, "npc:101", "npc:202") == false,
+    "table addresses must not be accepted as social persistent identities")
+local originalClockReader, originalBridgeTick = getTimestampMs, Bridge.tick
+getTimestampMs = function() return 0/0 end
+Bridge.tick = 50
+assert(S.recordEvent("player:0", "npc:101", "social_clock_fallback", {trust=1}) == true,
+    "social time must fall back to a valid engine tick when the timestamp API is invalid")
+getTimestampMs = function() return math.huge end
+Bridge.tick = 0/0
+local clockFail, clockFailReason = S.recordEvent("player:0", "npc:101", "social_clock_fail", {trust=1})
+assert(clockFail == false and clockFailReason == "social clock unavailable",
+    "social events must fail closed when no finite clock exists")
+local dialogueClockFail = S.enqueueDialogue("npc:101", "npc:202", "clock_fail", "No clock.")
+assert(dialogueClockFail == false, "dialogue enqueue must fail closed without a finite clock")
+getTimestampMs, Bridge.tick = originalClockReader, originalBridgeTick
+S._dialogueQueue = "corrupt-queue"
+assert(S.enqueueDialogue("npc:101", "npc:202", "queue_recovery", "Queue recovered.") == true,
+    "a corrupt transient queue must be reset before enqueue")
+local recoveredTurn = S.popDialogue()
+assert(recoveredTurn ~= nil and recoveredTurn.sceneKey == "queue_recovery",
+    "queue recovery must preserve the newly validated dialogue turn")
+S._dialogueQueue = { { speakerId = {}, targetId = "npc:202", sceneKey = "bad", line = "bad", queuedAt = tick } }
+assert(S.popDialogue() == nil, "corrupt dialogue entries must be discarded before delivery")
+print("PASS: social IDs, clocks, numeric normalization and dialogue queue corruption guards")
