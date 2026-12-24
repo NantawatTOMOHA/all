@@ -273,7 +273,17 @@ assert(addon.getControllerState(2).task.status == "completed", "arrived move tas
 assert(addon.queueMoveTask(2, 20, 20, 1, "wrong floor") == false,
     "move task must reject an unsupported floor transition")
 assert(addon.queueMoveTask(2, 0/0, 20, 0) == false, "move task must reject NaN coordinates")
-assert(addon.queueMoveTask(2, 20, 20, 0, "cancel me") == true, "second move task must queue")
+assert(addon.queueMoveTask(2, 20, 20, 0, "pause me") == true, "second move task must queue")
+Bridge.tick = Bridge.tick + 1
+assert(addon.setMode(2, "wait") == true, "Wait must be accepted while a move task is queued")
+local pathsBeforePause = reloaded.pathCalls
+Bridge.onZombieUpdate(reloaded)
+assert(reloaded.pathCalls == pathsBeforePause, "Wait must pause the queued movement task")
+assert(addon.getControllerState(2).task.status == "paused", "Wait must expose paused task status")
+assert(addon.setMode(2, "follow") == true, "Follow must resume a paused movement task")
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(reloaded.pathCalls > pathsBeforePause, "Follow must resume the queued movement task")
 assert(addon.cancelTasks(2) == true, "secondary task cancellation must succeed")
 assert(addon.getControllerState(2).task.queueCount == 0, "cancel must empty only the secondary task queue")
 assert(addon.getControllerState(1).task.queueCount == 0, "cancel must leave primary task state untouched")
