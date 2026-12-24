@@ -38,8 +38,14 @@ local function clock()
     return value
 end
 
+local function ensureState()
+    if type(W._leases) ~= "table" then return false end
+    if type(W._byOwner) ~= "table" then W._byOwner = {} end
+    return true
+end
+
 local function removeLease(key, lease)
-    if W._leases[key] ~= lease then return false end
+    if not ensureState() or W._leases[key] ~= lease then return false end
     W._leases[key] = nil
     local ownerId = type(lease) == "table" and lease.ownerId or nil
     local ownerSet = ownerId ~= nil and W._byOwner[ownerId] or nil
@@ -51,6 +57,7 @@ local function removeLease(key, lease)
 end
 
 function W.prune(at)
+    if not ensureState() then return 0 end
     if at == nil then
         at = clock()
     else
@@ -74,6 +81,7 @@ function W.prune(at)
 end
 
 function W.acquire(targetKey, ownerId, taskId, durationMs)
+    if not ensureState() then return false, "coordinator lease table is corrupt" end
     targetKey, ownerId, taskId = id(targetKey, W.MAX_TARGET_KEY), id(ownerId, W.MAX_OWNER_ID), id(taskId, W.MAX_TASK_ID)
     if not targetKey or not ownerId or not taskId then return false, "invalid target, owner, or task identity" end
     durationMs = tonumber(durationMs) or W.DEFAULT_LEASE_MS
@@ -101,7 +109,20 @@ function W.acquire(targetKey, ownerId, taskId, durationMs)
         end
         return false, "target already reserved", existing.ownerId
     end
-    W._nextToken = (tonumber(W._nextToken) or 0) + 1
+    local nextToken = finite(W._nextToken) and W._nextToken or nil
+    if nextToken == nil or nextToken < 0 or nextToken ~= math.floor(nextToken) then
+        -- Recover the counter above every still-live token; never reuse an active token.
+        nextToken = 0
+        for _, active in pairs(W._leases) do
+            local activeToken = type(active) == "table" and active.token or nil
+            if not finite(activeToken) or activeToken < 1 or activeToken ~= math.floor(activeToken) then
+                return false, "active lease token is corrupt"
+            end
+            if activeToken > nextToken then nextToken = activeToken end
+        end
+    end
+    if nextToken >= 9007199254740991 then return false, "lease token space exhausted" end
+    W._nextToken = nextToken + 1
     local lease = {
         ownerId = ownerId, taskId = taskId, acquiredAt = at,
         expiresAt = at + durationMs, token = W._nextToken,
@@ -113,6 +134,7 @@ function W.acquire(targetKey, ownerId, taskId, durationMs)
 end
 
 function W.release(targetKey, ownerId, taskId, token)
+    if not ensureState() then return false, "coordinator lease table is corrupt" end
     targetKey, ownerId, taskId = id(targetKey, W.MAX_TARGET_KEY), id(ownerId, W.MAX_OWNER_ID), id(taskId, W.MAX_TASK_ID)
     if not targetKey or not ownerId or not taskId then return false, "invalid lease identity" end
     local lease = W._leases[targetKey]
@@ -124,12 +146,15 @@ function W.release(targetKey, ownerId, taskId, token)
 end
 
 function W.releaseOwner(ownerId)
+    if not ensureState() then return 0 end
     ownerId = id(ownerId, W.MAX_OWNER_ID)
     if not ownerId then return 0 end
-    local ownerSet = W._byOwner[ownerId]
-    if type(ownerSet) ~= "table" then W._byOwner[ownerId] = nil; return 0 end
+    -- Scan the authoritative lease table rather than trusting the secondary index;
+    -- a damaged/missing index must not strand an actor's reservations.
     local keys = {}
-    for key in pairs(ownerSet) do keys[#keys + 1] = key end
+    for key, lease in pairs(W._leases) do
+        if type(lease) == "table" and lease.ownerId == ownerId then keys[#keys + 1] = key end
+    end
     local count = 0
     for _, key in ipairs(keys) do
         local lease = W._leases[key]
@@ -160,6 +185,7 @@ function W.makeTargetKey(kind, x, y, z, objectId)
 end
 
 function W.isReserved(targetKey)
+    if not ensureState() then return true, nil, nil, nil end
     targetKey = id(targetKey, W.MAX_TARGET_KEY)
     if not targetKey then return false end
     local at = clock()
@@ -170,6 +196,7 @@ function W.isReserved(targetKey)
 end
 
 function W.snapshot()
+    if not ensureState() then return {} end
     local at = clock()
     if finite(at) and at >= 0 then W.prune(at) end
     local out = {}
