@@ -11,7 +11,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 
 ## v0.5.1 — bounded secondary movement-task queue
 - Adds `DualCompanion.queueMoveTask(2, x, y, z, label)` and `DualCompanion.cancelTasks(2)` for Companion 2 only.
-- Executes up to eight same-floor movement waypoints using the secondary body's own `PathFindBehavior2`; exposes queued, moving, path-retry, completed, failed-floor, and cancelled states.
+- Executes up to eight same-floor movement waypoints using the secondary body's own `PathFindBehavior2`; exposes queued, moving, path-retry, paused, completed, failed-floor, and cancelled states.
 - Rejects non-finite/out-of-range coordinates, unsupported floor changes, multiplayer use, missing/unloaded secondary bodies, and queue overflow. It yields to active non-locomotion actions and never routes through `BridgeMove`.
 - This is navigation-task execution only, not Stay With Me work/job execution.
 
