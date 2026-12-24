@@ -20,12 +20,16 @@ local function id(value, max)
     return s
 end
 
+local function finite(value)
+    return type(value) == "number" and value == value
+        and value ~= math.huge and value ~= -math.huge
+end
+
 local function clock()
-    if type(getTimestampMs) == "function" then
-        local ok, value = pcall(getTimestampMs)
-        if ok and type(value) == "number" and value >= 0 then return value end
-    end
-    return 0
+    if type(getTimestampMs) ~= "function" then return nil end
+    local ok, value = pcall(getTimestampMs)
+    if not ok or not finite(value) or value < 0 then return nil end
+    return value
 end
 
 local function removeLease(key, lease)
@@ -41,7 +45,14 @@ local function removeLease(key, lease)
 end
 
 function W.prune(at)
-    at = tonumber(at) or clock()
+    if at == nil then
+        at = clock()
+    else
+        at = tonumber(at)
+    end
+    -- Without a trustworthy monotonic timestamp, expiry cannot be established.
+    -- Keep existing leases reserved rather than expiring them at an invented time.
+    if not finite(at) or at < 0 then return 0 end
     local expired = 0
     for key, lease in pairs(W._leases) do
         local expiresAt = type(lease) == "table" and tonumber(lease.expiresAt) or nil
@@ -62,12 +73,23 @@ function W.acquire(targetKey, ownerId, taskId, durationMs)
         return false, "lease duration outside safe bounds"
     end
     local at = clock()
+    if not finite(at) or at < 0 then
+        return false, "monotonic clock unavailable; refusing a lease with unbounded lifetime"
+    end
     W.prune(at)
     local existing = W._leases[targetKey]
     if existing then
         if existing.ownerId == ownerId and existing.taskId == taskId then
-            existing.expiresAt = at + durationMs
-            return true, "renewed", existing.token
+            if not finite(existing.token) or existing.token < 1 or existing.token ~= math.floor(existing.token) then
+                removeLease(targetKey, existing)
+            else
+                existing.expiresAt = at + durationMs
+                if type(W._byOwner[ownerId]) ~= "table" then W._byOwner[ownerId] = {} end
+                W._byOwner[ownerId][targetKey] = true
+                return true, "renewed", existing.token
+            end
+        else
+            return false, "target already reserved", existing.ownerId
         end
         return false, "target already reserved", existing.ownerId
     end
@@ -129,14 +151,16 @@ end
 function W.isReserved(targetKey)
     targetKey = id(targetKey, W.MAX_TARGET_KEY)
     if not targetKey then return false end
-    W.prune(clock())
+    local at = clock()
+    if finite(at) and at >= 0 then W.prune(at) end
     local lease = W._leases[targetKey]
     if not lease then return false end
     return true, lease.ownerId, lease.taskId, lease.expiresAt
 end
 
 function W.snapshot()
-    W.prune(clock())
+    local at = clock()
+    if finite(at) and at >= 0 then W.prune(at) end
     local out = {}
     for key, lease in pairs(W._leases) do
         if type(lease) == "table" then
