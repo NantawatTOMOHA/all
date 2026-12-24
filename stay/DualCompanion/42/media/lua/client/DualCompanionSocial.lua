@@ -210,7 +210,12 @@ function S.recordEvent(fromId, toId, eventName, delta)
     -- can be written to that edge, regardless of caller or dialogue content.
     local playerId, c1, c2 = ids()
     local isCompanionPair = (fromId == c1 and toId == c2) or (fromId == c2 and toId == c1)
-    local isPlayerRoute = fromId == playerId and (toId == c1 or toId == c2)
+    -- Player relationships are directed in both directions: Player->NPC records
+    -- the player's actions, while NPC->Player records the companion's response.
+    -- Romance state remains exclusively on the Player->NPC edge and cannot be
+    -- changed through generic events in either direction.
+    local isPlayerRoute = (fromId == playerId and (toId == c1 or toId == c2))
+        or (toId == playerId and (fromId == c1 or fromId == c2))
     if not isCompanionPair and not isPlayerRoute then return false, "relationship edge is not configured" end
     if isCompanionPair and (delta.affection ~= nil or delta.jealousy ~= nil) then
         return false, "Companion-to-companion relationship is friendship-only"
