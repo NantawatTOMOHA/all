@@ -1,0 +1,218 @@
+-- Standalone Lua 5.1 lifecycle tests for Stay With Me - Dual Companion.
+-- Run from repository root: lua5.1 tests/lua/test_dual_companion_lifecycle.lua
+
+local clock = 10000
+getTimestampMs = function() return clock end
+
+local world = {}
+local nextId = 2
+local function javaList(items)
+    return {
+        size = function() return #items end,
+        get = function(_, index) return items[index + 1] end,
+    }
+end
+
+local function makeBody(id, x, y)
+    local body = {
+        id = id, x = x or 10, y = y or 10, z = 0,
+        dead = false, square = {}, data = {}, humanized = false,
+        pathCalls = 0, pathUpdates = 0, removed = false,
+    }
+    local path = {
+        pathToLocationF = function(_, gx, gy, gz)
+            body.pathCalls = body.pathCalls + 1
+            body.lastGoal = { gx, gy, gz }
+        end,
+        update = function()
+            body.pathUpdates = body.pathUpdates + 1
+            return "Working"
+        end,
+        cancel = function() end,
+        reset = function() end,
+    }
+    body.isDead = function() return body.dead end
+    body.getCurrentSquare = function() return body.square end
+    body.getModData = function() return body.data end
+    body.getPersistentOutfitID = function() return body.id end
+    body.getX = function() return body.x end
+    body.getY = function() return body.y end
+    body.getZ = function() return body.z end
+    body.getActionStateName = function() return "idle" end
+    body.getVehicle = function() return nil end
+    body.isAsleep = function() return false end
+    body.getPathFindBehavior2 = function() return path end
+    body.setPath2 = function() end
+    body.setVariable = function() end
+    body.setWalkType = function() end
+    body.setSpeedTypeFromWalkType = function() end
+    body.setDressInRandomOutfit = function() end
+    body.dressInRandomOutfit = function() end
+    body.resetModelNextFrame = function() end
+    body.removeFromSquare = function() body.square = nil end
+    body.removeFromWorld = function()
+        body.removed = true
+        for i = #world, 1, -1 do
+            if world[i] == body then table.remove(world, i) end
+        end
+    end
+    return body
+end
+
+local primary = makeBody(1, 10, 10)
+world[1] = primary
+local player = makeBody(99, 10, 10)
+player.getForwardDirection = function() return { getX = function() return 0 end, getY = function() return 1 end } end
+player.isRunning = function() return false end
+player.isSprinting = function() return false end
+player.getVariableFloat = function(_, _, default) return default or 1 end
+
+local square = {}
+local cell = {
+    getGridSquare = function() return square end,
+    getZombieList = function() return javaList(world) end,
+}
+getCell = function() return cell end
+getSpecificPlayer = function() return player end
+
+local callbacks = { create = {}, start = {}, tick = {} }
+local function event(list)
+    return { Add = function(fn) list[#list + 1] = fn end }
+end
+Events = {
+    OnZombieCreate = event(callbacks.create),
+    OnGameStart = event(callbacks.start),
+    OnTick = event(callbacks.tick),
+}
+
+local originalUpdateCalls = 0
+local originalForeign = function(body) return body == primary end
+BridgeData = {
+    owner = function() return player end,
+    isFemale = function() return false end,
+    foreign = originalForeign,
+}
+BridgeCompanion = {
+    bodies = function()
+        local out = { primary }
+        for _, body in ipairs(world) do
+            if body ~= primary and body.data.notAloneBody == true then out[#out + 1] = body end
+        end
+        return out
+    end,
+    isBody = function(body) return body == primary or body.data.notAloneBody == true end,
+    reset = function() end,
+}
+Bridge = {
+    body = primary, mp = false, tick = 1, creating = false, applied = {},
+    store = {}, alive = function() return true end,
+    standSquareOk = function() return true end,
+    humanize = function(body) body.humanized = true; body.data.notAloneBody = true end,
+    unhumanize = function(body) body.humanized = false; body.data.notAloneBody = nil end,
+    hideBody = function() end,
+    companionBodies = function()
+        local out = { { z = primary } }
+        for _, body in ipairs(world) do
+            if body ~= primary and body.data.notAloneBody == true then out[#out + 1] = { z = body } end
+        end
+        return out
+    end,
+    adoptServerBody = function() return Bridge.companionBodies() end,
+    sweepStaleBodies = function() return BridgeData.foreign(primary) end,
+    restartPass = function() return true end,
+    dropStale = function() return 1 end,
+    onZombieUpdate = function() originalUpdateCalls = originalUpdateCalls + 1 end,
+}
+BridgeRadial = {
+    ICONS = {},
+    topEntries = function() return {} end,
+    ringEntries = function() return {} end,
+    showRing = function() end,
+}
+addZombiesInOutfit = function()
+    nextId = nextId + 1
+    local body = makeBody(nextId, 11, 11)
+    world[#world + 1] = body
+    return javaList({ body })
+end
+
+local addon = dofile("stay/DualCompanion/42/media/lua/client/DualCompanion.lua")
+assert(type(addon) == "table" and addon.VERSION == "0.4.14", "addon must load")
+
+for _, fn in ipairs(callbacks.tick) do fn() end
+assert(addon.lifecycleGuardInstalled == true, "lifecycle guard must install")
+assert(addon.adoptGuardInstalled == true, "adoption guard must install")
+assert(addon.cleanupGuardsInstalled == true, "cleanup guards must install")
+
+local originalPrimary = Bridge.body
+local ok, message = addon.spawnSecond()
+assert(ok == true, "spawnSecond failed: " .. tostring(message))
+local secondaryId = Bridge.store.dualCompanionBodyId
+assert(secondaryId ~= nil and secondaryId ~= 0, "spawn must persist a nonzero secondary ID")
+assert(Bridge.body == originalPrimary, "spawn must not replace primary Bridge.body")
+local secondary
+for _, body in ipairs(world) do if body ~= primary then secondary = body end end
+assert(secondary ~= nil and secondary.humanized == true, "spawn must humanize exactly one secondary")
+
+assert(addon.setMode(2, "wait") == true, "Wait mode must persist")
+local beforeOriginal = originalUpdateCalls
+Bridge.onZombieUpdate(secondary)
+assert(originalUpdateCalls == beforeOriginal, "secondary update must bypass singleton primary AI")
+assert(Bridge.onZombieUpdate(primary) == nil, "primary update must still reach original handler")
+assert(originalUpdateCalls == beforeOriginal + 1, "primary update must reach original exactly once")
+
+assert(addon.setMode(2, "follow") == true, "Follow mode must resume")
+Bridge.onZombieUpdate(secondary)
+local updates = secondary.pathUpdates
+Bridge.onZombieUpdate(secondary)
+assert(secondary.pathUpdates == updates, "secondary path behavior must not update twice in one Bridge tick")
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
+assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advance on the next Bridge tick")
+
+local filtered = Bridge.adoptServerBody()
+assert(#filtered == 1 and filtered[1].z == primary, "adoption guard must hide only the exact secondary")
+local foreignDuringCleanup = nil
+local originalSweep = Bridge.sweepStaleBodies
+Bridge.sweepStaleBodies = function()
+    foreignDuringCleanup = BridgeData.foreign(secondary)
+    return true
+end
+assert(Bridge.sweepStaleBodies() == true, "cleanup wrapper must preserve original return")
+assert(foreignDuringCleanup == true, "cleanup wrapper must protect secondary as foreign")
+assert(BridgeData.foreign == originalForeign, "cleanup wrapper must restore foreign predicate")
+Bridge.sweepStaleBodies = originalSweep
+assert(Bridge.dropStale(secondaryId, nil, nil, nil, nil) == 0, "dropStale must protect saved secondary ID")
+
+-- Unknown vehicle state must fail closed and leave the body and saved ID intact.
+secondary.getVehicle = function() error("simulated JNI read failure") end
+local removed, removeMessage = addon.removeSecond()
+assert(removed == false, "removal must fail when vehicle state is unreadable")
+assert(Bridge.store.dualCompanionBodyId == secondaryId, "failed removal must retain saved identity")
+assert(secondary.removed == false, "failed removal must not remove the body")
+secondary.getVehicle = function() return nil end
+
+removed, removeMessage = addon.removeSecond()
+assert(removed == true, "verified removal failed: " .. tostring(removeMessage))
+assert(Bridge.store.dualCompanionBodyId == nil, "verified removal must clear saved identity")
+assert(secondary.removed == true, "verified removal must remove the exact secondary")
+assert(Bridge.body == originalPrimary, "remove must not mutate primary Bridge.body")
+
+-- Register an existing marked companion without changing the primary.
+local existing = makeBody(77, 12, 10)
+existing.data.notAloneBody = true
+existing.humanized = true
+world[#world + 1] = existing
+local registered, registerMessage = addon.registerSecond()
+assert(registered == true, "registerSecond failed: " .. tostring(registerMessage))
+assert(Bridge.store.dualCompanionBodyId == 77, "register must persist exact existing identity")
+assert(Bridge.body == originalPrimary, "register must not replace primary Bridge.body")
+assert(addon.removeSecond() == true, "registered secondary must be removable")
+
+-- Missing/invalid modes and slot selectors must be rejected without side effects.
+local oldSaved = Bridge.store.dualCompanionBodyId
+assert(addon.setMode(1, "follow") == false, "slot 1 must not be controlled by the addon")
+assert(addon.setMode(2, "teleport") == false, "unknown mode must be rejected")
+assert(Bridge.store.dualCompanionBodyId == oldSaved, "invalid commands must not mutate saved identity")
+
+print("PASS: Dual Companion spawn/register/follow/wait/remove, identity guards, singleton isolation and fail-closed vehicle checks")
