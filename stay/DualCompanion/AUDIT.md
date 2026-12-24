@@ -23,7 +23,7 @@ Reviewed against `main` at the time this prototype was extended:
 5. `common/media/lua/client/ui/BridgeRadial.lua`
    - Existing radial options are built around `Bridge.body` and shared task/combat state; there is no per-companion selection layer.
 
-## v0.4.10 follow-up audit
+## v0.4.11 follow-up audit
 
 - Registry refresh now treats a failed Java `isDead()` read as unknown, not as dead. A failed ModData read also does not clear a weak registration; only a readable marker explicitly cleared by the addon releases it.
 - Companion counting is conservative: a registered body whose death state cannot be read is counted as potentially live, preventing a transient JNI read failure from allowing an accidental third companion.
