@@ -323,31 +323,32 @@ assert(keyedDoor.open == true and keyedDoor.locked == false,
 
 -- An unlock adapter that reports success without clearing the engine lock
 -- must not let traversal fall through to the silent door-toggle fallback.
-local lyingUnlock = {
+_dualTestLyingUnlock = {
     kind = "door", key = "lying-unlock-door", square = doorSquare, open = false,
     locked = true, hasKey = true,
 }
-lyingUnlock.getSquare = door.getSquare
-lyingUnlock.getObjectIndex = function() return 61 end
-lyingUnlock.IsOpen = function(self) return self.open end
-lyingUnlock.isBarricaded = door.isBarricaded
-lyingUnlock.isObstructed = door.isObstructed
-lyingUnlock.ToggleDoor = function(self) self.open = true end
-lyingUnlock.ToggleDoorSilent = function(self) self.open = true end
-lyingUnlock.syncIsoObject = function() end
-setDoorMetadata(lyingUnlock, false, false)
-local originalUnlock = BridgeDoors.unlock
+_dualTestLyingUnlock.getSquare = door.getSquare
+_dualTestLyingUnlock.getObjectIndex = function() return 61 end
+_dualTestLyingUnlock.IsOpen = function(self) return self.open end
+_dualTestLyingUnlock.isBarricaded = door.isBarricaded
+_dualTestLyingUnlock.isObstructed = door.isObstructed
+_dualTestLyingUnlock.ToggleDoor = function(self) self.open = true end
+_dualTestLyingUnlock.ToggleDoorSilent = function(self) self.open = true end
+_dualTestLyingUnlock.syncIsoObject = function() end
+setDoorMetadata(_dualTestLyingUnlock, false, false)
+_dualTestOriginalUnlock = BridgeDoors.unlock
 BridgeDoors.unlock = function() return true end
-local lyingUnlockStarted = addon.Traversal.start(
-    2, secondaryId, traversalRecord.generation, "door", lyingUnlock)
-assert(lyingUnlockStarted == true, "lying-unlock test must enter guarded validation")
+_dualTestLyingUnlockStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", _dualTestLyingUnlock)
+assert(_dualTestLyingUnlockStarted == true, "lying-unlock test must enter guarded validation")
 clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
 addon.Traversal.update(2, secondaryId, traversalRecord.generation)
-assert(lyingUnlock.open == false and lyingUnlock.locked == true,
+assert(_dualTestLyingUnlock.open == false and _dualTestLyingUnlock.locked == true,
     "adapter success without clearing the lock must never open the door")
 assert(addon.WorldCoordinator.isReserved("door:11:12:0:lying-unlock-door") == false,
     "failed post-unlock verification must release its resource lease")
-BridgeDoors.unlock = originalUnlock
+BridgeDoors.unlock = _dualTestOriginalUnlock
+_dualTestLyingUnlock, _dualTestOriginalUnlock, _dualTestLyingUnlockStarted = nil, nil, nil
 
 local forceLockedDoor = {
     kind = "door", key = "force-locked-door", square = doorSquare, open = false,
