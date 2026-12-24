@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `38f0ec5fbab965d9626c5d02167c797f5ce163a2`.
+Last reconciled against PR #46 head `3b7081e45fd9ae23da3c4c96e6f42a549a1ad0ee`.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -88,7 +88,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] Shared world coordinator with owner/task lease, expiry, renewal, explicit release, owner cleanup and stale pruning.
 - [x] Canonical world-target keys reject invalid/fractional/NaN coordinates.
-- [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.
+- [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.\n- [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.
 - [~] Secondary bounded waypoint task executor only.
 - [ ] Full upstream job catalogue inventory and task-family migration.
 - [ ] Actor-owned job start/update/cancel/retry/timeout/interruption/death/chunk-unload lifecycle.
