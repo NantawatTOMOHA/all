@@ -1231,7 +1231,7 @@ end
 -- steer the Follow-owned path to a nearby clear point instead of disabling collision,
 -- forcing zombie bump animations, or teleporting either actor.
 local function findFollowSeparationTarget(npc, player, leaderDistance, followDistance)
-    if not npc or not player or leaderDistance > (followDistance + 1.25) then return nil end
+    if not npc or not player then return nil end
 
     local nx, ny, nz = nil, nil, nil
     pcall(function() nx, ny, nz = npc:getX(), npc:getY(), npc:getZ() end)
@@ -1316,7 +1316,14 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
         local usable = false
         if targetSq then
             pcall(function()
-                usable = targetSq:isSolid() ~= true and targetSq:isSolidTrans() ~= true
+                -- Mirror Stay With Me's free-square gate. A non-solid square can
+                -- still be occupied by a zombie, vehicle, furniture collision,
+                -- or another moving object; do not send a companion into it.
+                usable = targetSq:isSolid() ~= true
+                    and targetSq:isSolidTrans() ~= true
+                    and targetSq:isFree(false) == true
+                    and (not targetSq.isVehicleIntersecting
+                        or targetSq:isVehicleIntersecting() ~= true)
             end)
         end
         if usable then
