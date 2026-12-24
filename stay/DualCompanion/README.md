@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.16), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.17), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -9,7 +9,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Stay With Me (mod ID: `Bridge`) enabled
 - Single-player only
 
-## v0.4.16 lifecycle hardening
+## v0.4.17 lifecycle hardening
 - Unknown Java death-state or ModData reads no longer cause a registered secondary to be silently unregistered.
 - The two-companion cap conservatively counts registered bodies whose Java state cannot currently be read, preventing a transient JNI failure from allowing a third spawn.
 - `OnZombieCreate` can recover the exact saved secondary by persistent outfit ID even before the transient `BridgeCompanion` registry has rebuilt.
@@ -85,3 +85,10 @@ From the repository root, run `lua5.1 tests/lua/test_dual_companion_lifecycle.lu
 8. Repeat with the full mod stack, especially ZombieBuddy, Viewpoint, and Project A-Life.
 
 Do not use this prototype on the only copy of an important save. If a test fails, disable the addon and restore the backup. If `status()` reports `saved-not-loaded`, do not call `spawnSecond()` again; load the area containing the saved companion first.
+
+
+## v0.4.17 hot-path optimization
+
+- The secondary lifecycle wrapper no longer probes `getPersistentOutfitID()` for every unrelated zombie update. It handles only exact bodies already registered by the addon's lifecycle path.
+- Exact identity recovery remains handled by `OnZombieCreate` and the throttled world-list/registry refresh, keeping JNI identity reads out of the per-zombie update hot path.
+- A regression test instruments an unrelated zombie's persistent-ID getter and asserts zero calls while preserving the original `Bridge.onZombieUpdate` routing.
