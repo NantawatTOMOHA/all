@@ -179,7 +179,7 @@ function S.getRelationship(fromId, toId)
     if not fromId or not toId or fromId == toId then return nil, "invalid relationship identities" end
     local saved, err = root()
     if not saved then return nil, err end
-    local edge = getEdge(saved, fromId, toId, true)
+    local edge = getEdge(saved, fromId, toId, false) or newEdge()
     local copy = {}
     for k, v in pairs(edge) do
         if k ~= "eventHistory" then copy[k] = v end
