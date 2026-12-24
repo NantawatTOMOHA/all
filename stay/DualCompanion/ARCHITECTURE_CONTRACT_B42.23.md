@@ -203,14 +203,14 @@ The addon now has an initial `DualCompanion.Registry` implementation in `DualCom
 This implementation is a boundary for subsequent controllers. It does not yet move upstream combat, task, inventory, appearance or traversal state into that context. All six feature areas remain gated until their own controller implementations are extracted and tested.
 
 
-## 10. Implemented traversal slice (v0.5.3; partial parity only)
+## 10. Implemented traversal slice (v0.5.4; partial parity only)
 
-`DualCompanion.Traversal` now provides actor-pinned `start/update/cancel` entry points and a live secondary update adapter for ordinary doors, openable windows, intact-window climbing, and positively identified low fences. Each interaction has:
+`DualCompanion.Traversal` now provides actor-pinned `start/update/cancel` entry points and a live secondary update adapter for ordinary doors, openable windows, intact-window climbing (empty hands required), and positively identified low fences. Each interaction has:
 - exact slot-2 persistent ID and generation;
 - one owner-bound action token;
 - a stable object/resource key and WorldCoordinator lease;
 - loaded-square, object-key, distance, floor, primary-conflict and action-state revalidation;
-- post-interaction state verification and lease/action cleanup;
+- post-interaction state verification, engine climb completion tracking, safe Wait-mode handling, and lease/action cleanup;
 - fail-closed lock metadata checks, secondary-inventory key lookup, and rejection of garage doors until vehicle-clearance logic exists.
 
-It intentionally does not call upstream singleton `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2. It does not yet implement high/tall fences, smashed-window glass cleanup, ladder/stair traversal, garage/vehicle traversal, or full route-planning parity. Those remain explicit release gates.
+It intentionally does not call upstream singleton `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2, and does not disable collision or manually move/teleport the body. If identity becomes ambiguous during an engine climb, controller access is revoked while the obstacle lease is allowed to expire naturally. It does not yet implement high/tall fences, smashed-window glass cleanup, ladder/stair traversal, garage/vehicle traversal, or full route-planning parity. Those remain explicit release gates.
