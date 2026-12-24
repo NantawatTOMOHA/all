@@ -365,11 +365,9 @@ function ActorRegistry.resolve(slot)
             -- another candidate and risk controlling the wrong NPC.
             identityReadFailed = true
         elseif candidateId == expectedId then
-            if slot == 1 and candidate == bridge.body then
-                matches[#matches + 1] = candidate
-            elseif slot == 2 and candidate ~= bridge.body then
-                matches[#matches + 1] = candidate
-            end
+            -- Count every matching identity, including a match in the wrong slot.
+            -- A primary/secondary collision is ambiguous, never silently ignored.
+            matches[#matches + 1] = candidate
         end
     end
     if identityReadFailed then
@@ -387,6 +385,10 @@ function ActorRegistry.resolve(slot)
     end
 
     local body = matches[1]
+    if (slot == 1 and body ~= bridge.body) or (slot == 2 and body == bridge.body) then
+        return invalidateActorSlot(slot, "ambiguous",
+            "persistent identity resolves to a body owned by the other slot", expectedId), "ambiguous"
+    end
     local deadOK, dead = pcall(function() return body:isDead() end)
     if not deadOK or dead == nil then
         return invalidateActorSlot(slot, "unreadable", "companion death state unreadable", expectedId), "unreadable"
@@ -419,24 +421,29 @@ function ActorRegistry.resolve(slot)
         reason = nil,
         generation = actorGeneration[slot],
         body = body,
-        context = context,
     }
-    actorRecordBySlot[slot] = record
+    actorRecordBySlot[slot] = {
+        slot = slot, persistentId = expectedId, status = "loaded", reason = nil,
+        generation = actorGeneration[slot], body = body, context = context,
+    }
     return record, "loaded"
 end
 
 function ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
+    if slot ~= 2 then return nil, "only addon-owned slot 2 exposes a mutable actor context" end
     local record, status = ActorRegistry.resolve(slot)
     if record == nil or status ~= "loaded" then
         return nil, status or "unavailable"
     end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return nil, "actor context unavailable" end
     if expectedPersistentId ~= nil and record.persistentId ~= expectedPersistentId then
         return nil, "identity changed"
     end
     if expectedGeneration ~= nil and record.generation ~= expectedGeneration then
         return nil, "generation changed"
     end
-    return record.context, record.generation, record.persistentId
+    return internal.context, record.generation, record.persistentId
 end
 
 function ActorRegistry.isCurrent(slot, persistentIdValue, generation, body)
