@@ -1465,6 +1465,56 @@ local function followDestinationSquareSafe(cell, x, y, z, player, npc)
     return true, sq
 end
 
+-- Low-cost leader motion history inspired by Stay With Me's trail/velocity model.
+-- Sampled only on the existing Follow authority pass, not from the per-game-tick
+-- PathFindBehavior2 update hook. The fixed-size trail is bounded to eight points.
+local function sampleFollowLeaderMotion(st, player, tick)
+    if not st or not player then return nil end
+    local px, py, pz = nil, nil, nil
+    pcall(function() px, py, pz = player:getX(), player:getY(), player:getZ() end)
+    if px == nil or py == nil or pz == nil then return st.followMotion end
+
+    local motion = st.followMotion
+    if not motion or motion.z == nil or math.abs((tonumber(motion.z) or pz) - pz) > 0.1 then
+        motion = {
+            x = px, y = py, z = pz, tick = tick,
+            vx = 0, vy = 0, speed = 0,
+            trail = {}, trailCount = 0, lastTrailX = px, lastTrailY = py,
+        }
+        st.followMotion = motion
+        return motion
+    end
+
+    local elapsed = math.max(1, tick - (tonumber(motion.tick or tick) or tick))
+    local dx, dy = px - motion.x, py - motion.y
+    local moved2 = dx * dx + dy * dy
+    -- A large discontinuity is a teleport/transition, not walking velocity.
+    if moved2 > (3.5 * 3.5) then
+        motion.vx, motion.vy, motion.speed = 0, 0, 0
+        motion.trail = {}
+        motion.trailCount = 0
+        motion.lastTrailX, motion.lastTrailY = px, py
+    else
+        local ivx, ivy = dx / elapsed, dy / elapsed
+        motion.vx = (tonumber(motion.vx) or 0) * 0.58 + ivx * 0.42
+        motion.vy = (tonumber(motion.vy) or 0) * 0.58 + ivy * 0.42
+        motion.speed = math.sqrt(motion.vx * motion.vx + motion.vy * motion.vy)
+
+        local tx, ty = px - (tonumber(motion.lastTrailX) or px), py - (tonumber(motion.lastTrailY) or py)
+        if (tx * tx + ty * ty) >= (0.55 * 0.55) then
+            local trail = motion.trail or {}
+            trail[#trail + 1] = { x = px, y = py, z = pz }
+            if #trail > 8 then table.remove(trail, 1) end
+            motion.trail = trail
+            motion.trailCount = #trail
+            motion.lastTrailX, motion.lastTrailY = px, py
+        end
+    end
+
+    motion.x, motion.y, motion.z, motion.tick = px, py, pz, tick
+    return motion
+end
+
 local function findFollowDestination(npc, player, tick)
     if not npc or not player then return nil end
     local st = TDDUPCompanionCore.state
@@ -1496,59 +1546,116 @@ local function findFollowDestination(npc, player, tick)
         end
     end
 
-    -- While moving, stay behind the leader's facing direction. When stationary,
-    -- preserve the companion's current side instead of orbiting around the leader.
+    -- Prefer measured movement direction over facing direction: strafing and
+    -- turning while walking should not make the companion orbit or cut in front.
+    -- When the leader is idle, retain the companion's current side.
+    local motion = st.followMotion
     local dx, dy = nx - px, ny - py
     local length = math.sqrt(dx * dx + dy * dy)
-    local leaderMoving = false
-    pcall(function()
-        if player.isMoving then leaderMoving = player:isMoving() == true end
-        if player.isRunning and player:isRunning() then leaderMoving = true end
-        if player.isSprinting and player:isSprinting() then leaderMoving = true end
-    end)
+    local leaderMoving = motion ~= nil and (tonumber(motion.speed) or 0) >= 0.012
     if leaderMoving then
+        dx, dy = -(tonumber(motion.vx) or 0), -(tonumber(motion.vy) or 0)
+        length = math.sqrt(dx * dx + dy * dy)
+    else
+        local isMoving = false
         pcall(function()
-            local forward = player:getForwardDirection()
-            if forward then
-                dx, dy = -forward:getX(), -forward:getY()
-                length = math.sqrt(dx * dx + dy * dy)
-            end
+            if player.isMoving then isMoving = player:isMoving() == true end
+            if player.isRunning and player:isRunning() then isMoving = true end
+            if player.isSprinting and player:isSprinting() then isMoving = true end
         end)
+        if isMoving then
+            pcall(function()
+                local forward = player:getForwardDirection()
+                if forward then
+                    dx, dy = -forward:getX(), -forward:getY()
+                    length = math.sqrt(dx * dx + dy * dy)
+                end
+            end)
+        end
     end
     if length < 0.05 then dx, dy, length = 0, 1, 1 end
     dx, dy = dx / length, dy / length
+
+    -- Stay With Me keeps a close side/back formation. TDDUP uses a slightly
+    -- wider safe radius for IsoPlayer shells, expanding smoothly with measured
+    -- leader speed so a runner does not clip the companion's collision capsule.
+    local leaderRunning, leaderSprinting = false, false
+    pcall(function()
+        leaderRunning = player:isRunning() == true
+        leaderSprinting = player:isSprinting() == true
+    end)
+    local measuredSpeed = motion and (tonumber(motion.speed) or 0) or 0
+    local radius = 1.78 + math.min(0.38, measuredSpeed * 2.0)
+    if leaderRunning then radius = math.max(radius, 1.98) end
+    if leaderSprinting then radius = math.max(radius, 2.12) end
 
     local directions = {
         { dx, dy },
         { dx * 0.7071 - dy * 0.7071, dy * 0.7071 + dx * 0.7071 },
         { dx * 0.7071 + dy * 0.7071, dy * 0.7071 - dx * 0.7071 },
-        { -dy, dx }, { dy, -dx }, { -dx, -dy },
-        { -dx * 0.7071 - dy * 0.7071, -dy * 0.7071 + dx * 0.7071 },
-        { -dx * 0.7071 + dy * 0.7071, -dy * 0.7071 - dx * 0.7071 }
+        { -dy, dx }, { dy, -dx }, { -dx * 0.7071 - dy * 0.7071, -dy * 0.7071 + dx * 0.7071 },
+        { -dx * 0.7071 + dy * 0.7071, -dy * 0.7071 - dx * 0.7071 }, { -dx, -dy }
     }
-    local radius = 2.35
     local startIndex = math.floor(tonumber(st.followDestinationCursor or 1) or 1)
     if startIndex < 1 or startIndex > #directions then startIndex = 1 end
+
+    -- Score a bounded eight-slot ring rather than taking the first free square.
+    -- Behind/diagonal slots win; front slots are last-resort only. A tiny
+    -- deterministic cursor bias rotates retries without causing per-tick churn.
+    local best, bestCost = nil, nil
     for offset = 0, #directions - 1 do
         local i = ((startIndex + offset - 1) % #directions) + 1
-        local tx = px + directions[i][1] * radius
-        local ty = py + directions[i][2] * radius
+        local vx, vy = directions[i][1], directions[i][2]
+        local tx = px + vx * radius
+        local ty = py + vy * radius
         local safe, sq = followDestinationSquareSafe(cell, tx, ty, pz, player, npc)
         if safe and sq then
-            local destination = {
-                npc = npc,
-                x = sq:getX() + 0.5,
-                y = sq:getY() + 0.5,
-                z = pz,
-                playerX = px,
-                playerY = py,
-                createdTick = tick,
-                candidateIndex = i,
-                reason = "stable-follow-slot"
-            }
-            st.followDestinationCursor = i
-            st.followTargetLease = destination
-            return destination
+            local gx, gy = sq:getX() + 0.5, sq:getY() + 0.5
+            local toNpcX, toNpcY = gx - nx, gy - ny
+            local toNpc = math.sqrt(toNpcX * toNpcX + toNpcY * toNpcY)
+            local alignment = math.max(-1, math.min(1, vx * dx + vy * dy))
+            local cost = (1.0 - alignment) * 2.0 + toNpc * 0.10 + offset * 0.0005
+            if bestCost == nil or cost < bestCost then
+                bestCost = cost
+                best = {
+                    npc = npc, x = gx, y = gy, z = pz,
+                    playerX = px, playerY = py, createdTick = tick,
+                    candidateIndex = i, reason = "motion-aware-follow-slot",
+                    leaderSpeed = measuredSpeed,
+                }
+            end
+        end
+    end
+    if best then
+        st.followDestinationCursor = best.candidateIndex
+        st.followTargetLease = best
+        return best
+    end
+
+    -- If the formation ring is blocked (for example in a narrow corridor),
+    -- use a recent, already-walked trail point as a bounded waypoint fallback.
+    -- This is still a normal safe PathFindBehavior2 goal, not a teleport.
+    local trail = motion and motion.trail or nil
+    if trail then
+        for i = #trail, 1, -1 do
+            local point = trail[i]
+            if point and math.abs((tonumber(point.z) or pz) - pz) <= 0.1 then
+                local ddx, ddy = point.x - px, point.y - py
+                if (ddx * ddx + ddy * ddy) >= (1.55 * 1.55) then
+                    local safe, sq = followDestinationSquareSafe(cell, point.x, point.y, pz, player, npc)
+                    if safe and sq then
+                        local destination = {
+                            npc = npc, x = sq:getX() + 0.5, y = sq:getY() + 0.5, z = pz,
+                            playerX = px, playerY = py, createdTick = tick,
+                            candidateIndex = st.followDestinationCursor or 1,
+                            reason = "recent-player-trail",
+                            leaderSpeed = measuredSpeed,
+                        }
+                        st.followTargetLease = destination
+                        return destination
+                    end
+                end
+            end
         end
     end
 
@@ -1591,6 +1698,7 @@ function P.followPlayer(npc, brain, player)
     end
 
     local coreTick = tonumber(TDDUPCompanionCore.state.tick or 0) or 0
+    local followMotion = sampleFollowLeaderMotion(TDDUPCompanionCore.state, player, coreTick)
     local postHoldUntil = traversalMD and tonumber(traversalMD.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if postHoldUntil and coreTick <= postHoldUntil then
         releaseManualFollowLease(npc, "post-traversal-neutral-handoff")
@@ -1713,8 +1821,10 @@ function P.followPlayer(npc, brain, player)
     -- Keep the player-shell locomotion graph in sync with the route. Stay With
     -- Me's FollowWalk/FollowRun BumpType assets are zombie animation nodes and
     -- must not be forced onto TDDUP's IsoPlayer companion shell.
+    local measuredLeaderSpeed = followMotion and (tonumber(followMotion.speed) or 0) or 0
+    local leaderMovingFast = measuredLeaderSpeed >= 0.065
     local running = not separationTarget and (not playerSneaking) and (d > followRunDistance
-        or (playerRunning and d > (followDistance + movingTightBuffer))
+        or ((playerRunning or leaderMovingFast) and d > (followDistance + movingTightBuffer))
         or (playerSprinting and d > (followDistance + sprintTightBuffer)))
     local pathOnly = not separationTarget and d > followPathOnlyDistance
 
