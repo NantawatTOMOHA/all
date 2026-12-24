@@ -1494,6 +1494,10 @@ local function combatIsCompanion(target)
         if ok and yes == true then return true end
     end
     local companions = rawget(_G, "BridgeCompanion")
+    if type(companions) == "table" and type(companions.isBody) == "function" then
+        local ok, yes = pcall(companions.isBody, target)
+        if ok and yes == true then return true end
+    end
     if type(companions) == "table" and type(companions.bodies) == "function" then
         local ok, bodies = pcall(companions.bodies)
         if ok and type(bodies) == "table" then
