@@ -77,6 +77,7 @@ local function clearSavedSecond(bridge, body, confirmedId)
     if savedId == nil or id == nil or savedId ~= id then return false end
     bridge.store.dualCompanionBodyId = nil
     bridge.store.dualCompanionMode = nil
+    bridge.store.dualCompanionFormationSlot = nil
     return true
 end
 
@@ -214,7 +215,9 @@ local function state(body)
         else
             local formationSlot = type(bridge) == "table" and type(bridge.store) == "table"
                 and bridge.store.dualCompanionFormationSlot or nil
-            if formationSlot == nil and data ~= nil then formationSlot = data.DualCompanionFormationSlot end
+            if formationSlot ~= "left" and formationSlot ~= "right" and formationSlot ~= "rear" then
+                formationSlot = data ~= nil and data.DualCompanionFormationSlot or nil
+            end
             if formationSlot == "left" then
                 s.formation.slot, s.formation.offsetSide = "left", -D.SLOT_SIDE
             elseif formationSlot == "rear" then
@@ -994,6 +997,8 @@ function D.setFormationSlot(companionSlot, formationSlot)
     if type(bridge) ~= "table" or type(bridge.store) ~= "table" then
         return false, "Stay With Me persistent store unavailable"
     end
+    if bridge.mp == true then return false, "this prototype is single-player only" end
+    if bridge.store.dualCompanionBodyId == nil then return false, "secondary companion identity is not saved" end
     local target = nil
     for body in pairs(registeredBodies) do
         if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
@@ -1104,7 +1109,9 @@ function D.removeSecond()
         if data ~= nil then data[MARK], data[MODE] = nil, nil end
         return false, "body removed, but saved identity could not be safely cleared; manual recovery required"
     end
-    if data ~= nil then data[MARK], data[MODE] = nil, nil end
+    if data ~= nil then
+        data[MARK], data[MODE], data.DualCompanionFormationSlot = nil, nil, nil
+    end
     if type(registry.reset) == "function" then pcall(registry.reset) end
     print("[DualCompanion] second companion removed and verified absent from world list")
     return true, "second companion removed"
