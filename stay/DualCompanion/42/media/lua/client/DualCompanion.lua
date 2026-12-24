@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.4"
+D.VERSION = "0.4.5"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -110,7 +110,7 @@ local function refreshRegistered(force)
             -- belonging to the addon. Only a readable, explicitly cleared marker may
             -- release the weak registration.
             local data = dataOf(body)
-            if body == bridge.body or (data ~= nil and data[MARK] ~= true) then
+            if body == bridge.body or (data ~= nil and data[MARK] ~= true and not isSavedSecondary(body, bridge)) then
                 registeredBodies[body] = nil
                 states[body] = nil
             end
@@ -119,7 +119,7 @@ local function refreshRegistered(force)
     for _, body in ipairs(bodies) do
         local dead = deathState(body)
         local data = dataOf(body)
-        if body ~= bridge.body and dead ~= true and data ~= nil and data[MARK] == true then
+        if body ~= bridge.body and dead ~= true and isSavedSecondary(body, bridge) then
             registeredBodies[body] = true
         end
     end
@@ -127,7 +127,18 @@ local function refreshRegistered(force)
     -- If the weak-key reference was collected during a chunk transition, recover the
     -- companion by its persistent outfit ID without scanning ModData on every update.
     local savedId = type(bridge.store) == "table" and bridge.store.dualCompanionBodyId or nil
-    if savedId ~= nil and next(registeredBodies) == nil then
+    if savedId ~= nil then
+        -- Discard only positively identified stale references; an unreadable ID is
+        -- unknown, not proof that the object is unrelated.
+        for body in pairs(registeredBodies) do
+            local id = persistentId(body)
+            if id ~= nil and id ~= savedId then
+                registeredBodies[body] = nil
+                states[body] = nil
+            end
+        end
+        -- Recover even if a stale weak reference still exists. The saved persistent
+        -- ID, not a generic marker, is the identity authority for this addon.
         pcall(function()
             local cell = getCell()
             local list = cell ~= nil and cell:getZombieList() or nil
@@ -136,12 +147,16 @@ local function refreshRegistered(force)
                 local body = list:get(i)
                 if persistentId(body) == savedId then
                     local data = dataOf(body)
-                    if data ~= nil then
-                        data[MARK] = true
-                        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
-                            data[MODE] = "follow"
-                        end
+                    local restoredMode = type(bridge.store) == "table"
+                        and bridge.store.dualCompanionMode or nil
+                    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
+                        restoredMode = data ~= nil and data[MODE] or nil
                     end
+                    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
+                        restoredMode = "follow"
+                    end
+                    bridge.store.dualCompanionMode = restoredMode
+                    if data ~= nil then data[MARK], data[MODE] = true, restoredMode end
                     registeredBodies[body] = true
                     break
                 end
@@ -154,11 +169,11 @@ local function state(body)
     local s = states[body]
     if s == nil then
         local data = dataOf(body)
-        local mode = data ~= nil and data[MODE] or nil
+        local bridge = rawget(_G, "Bridge")
+        local mode = type(bridge) == "table" and type(bridge.store) == "table"
+            and bridge.store.dualCompanionMode or nil
         if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
-            local bridge = rawget(_G, "Bridge")
-            mode = type(bridge) == "table" and type(bridge.store) == "table"
-                and bridge.store.dualCompanionMode or "follow"
+            mode = data ~= nil and data[MODE] or "follow"
         end
         if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
         s = { mode = mode, pathActive = false, lastPathAt = 0, lastGoalX = nil, lastGoalY = nil }
@@ -297,9 +312,9 @@ local function updateSecondary(body)
 
     -- Restore the marker when ModData was temporarily unavailable during OnZombieCreate.
     local data = dataOf(body)
-    local restoredMode = data ~= nil and data[MODE] or nil
+    local restoredMode = bridge.store.dualCompanionMode
     if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
-        restoredMode = bridge.store.dualCompanionMode
+        restoredMode = data ~= nil and data[MODE] or nil
     end
     if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then restoredMode = "follow" end
     bridge.store.dualCompanionMode = restoredMode
@@ -1156,9 +1171,9 @@ local function onZombieCreate(zombie)
     if savedId == nil or persistentId(zombie) ~= savedId then return end
 
     local data = dataOf(zombie)
-    local restoredMode = data ~= nil and data[MODE] or nil
+    local restoredMode = bridge.store.dualCompanionMode
     if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
-        restoredMode = bridge.store.dualCompanionMode
+        restoredMode = data ~= nil and data[MODE] or nil
     end
     if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then restoredMode = "follow" end
     bridge.store.dualCompanionMode = restoredMode
