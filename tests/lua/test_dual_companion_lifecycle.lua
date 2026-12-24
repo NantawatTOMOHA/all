@@ -507,6 +507,7 @@ secondary.getPersistentOutfitID = savedIdReader
 local climbRecovered, climbRecoveredStatus = addon.Registry.resolve(2)
 assert(climbRecoveredStatus == "loaded" and climbRecovered.generation > traversalRecord.generation,
     "actor identity must recover with a new generation after climb")
+traversalRecord = climbRecovered
 assert(addon.Registry.validateAction(2, secondaryId, traversalRecord.generation,
     invalidatedClimbToken, "traversal:window") == false,
     "identity loss must revoke the old climb action token")
