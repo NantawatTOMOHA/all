@@ -42,6 +42,7 @@ contains("local retargetDue = (targetDrift >= 0.90", "Path retarget must require
 contains("if moved >= 0.06 then", "Progress detection must count small genuine movement")
 
 contains("TDDUPFollowEscapeUntilTick", "A stuck body overlap must have a bounded escape lease")
+contains("TDDUPFollowEscapeRetryAfterTick", "Repeated overlap recovery must be rate-limited")
 contains("npc:setBlockMovement(false)", "Only the companion may briefly release body blocking during deep overlap")
 contains("npc:setBlockMovement(restoreBlock == true)", "The companion's prior body-blocking state must be restored")
 assert(not follow:find("player:setBlockMovement", 1, true),
