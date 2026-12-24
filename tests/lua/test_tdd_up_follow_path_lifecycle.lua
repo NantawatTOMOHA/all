@@ -30,6 +30,8 @@ contains('P.resetFollowPathLease(npc, "traversal-owner", false)', "Follow must y
 contains('P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)', "Follow must remain neutral during traversal handoff")
 contains('P.resetFollowPathLease(npc, "follow-emergency-relocation", true)',
     "Emergency relocation must cancel the stale Follow destination before the next path tick")
+contains('tostring(brain.order or "") ~= tostring(lease.order)',
+    "Combat tether leases must survive non-follow orders but release when their owning order changes")
 
 assert(not follow:find("P.applyAISteerToward", 1, true),
     "Follow must not combine manual steering with the native path owner")
