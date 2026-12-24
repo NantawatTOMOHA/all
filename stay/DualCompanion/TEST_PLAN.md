@@ -39,4 +39,4 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.4.15 implementation is a movement-focused second follower. Independent combat, target selection, jobs/tasks, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+The current v0.4.16 implementation is a movement-focused second follower. Independent combat, target selection, jobs/tasks, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
