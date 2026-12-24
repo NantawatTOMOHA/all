@@ -42,7 +42,7 @@ Reviewed against `main` at the time this prototype was extended:
 
 ## Known risks / incomplete requirements
 
-- There is no second-body spawn/recruit operation. The registration API fails closed unless the registry already exposes a second live body.
+- The addon can create one secondary body through `spawnSecond()` and can register an existing secondary through `registerSecond()`. This is not a full recruit/relationship workflow and does not create an independent Stay With Me save profile.
 - No dedicated combat AI, target acquisition, task execution, inventory management, appearance persistence, or complete death/respawn handling exists for companion 2.
 - The original single-body save/restore and re-adoption flows have not been comprehensively adapted for a second body. The addon guards known stale-body removal paths but this does not prove every lifecycle path is covered.
 - Primary-left / secondary-right formation is incomplete: only the secondary right-rear goal is implemented.
@@ -59,12 +59,14 @@ Reviewed against `main` at the time this prototype was extended:
 | Second body exists in an unloaded cell | Persistent ID blocks a third spawn; status says saved-not-loaded | Source-implemented; runtime untested |
 | Second body object is recreated after chunk reload | Persistent ID match re-registers it before its normal AI update | Source-implemented; runtime untested |
 | Spawn with no safe square or missing API | Clear failure before/rollback after creation | Source-guarded; runtime untested |
+| Spawn API returns zero, invalid, or multiple bodies | Remove every returned body and refuse partial registration | Source-guarded; runtime untested |
 | Register invalid/missing second body | Clear failure, no state mutation | Source-guarded; runtime untested |
 | Spawn/register valid second body | Secondary marker and independent mode are stored | Source-implemented; runtime untested |
 | Unregistered zombie update | Original Stay With Me handler still receives it | Source-implemented; runtime untested |
 | Registered secondary update | Original singleton body handler is bypassed for that body only | Source-implemented; runtime untested |
 | Wait/stay then follow | Only secondary path controller changes | Source-implemented; runtime untested |
-| Secondary dies/unloads | Weak state is discarded and original handler receives subsequent invalid-body update | Source-implemented; runtime untested |
+| Secondary dies | Saved identity is cleared only when the exact persistent ID is readable and death is confirmed | Source-guarded; runtime untested |
+| Secondary unloads / Java object temporarily unavailable | Retain saved identity; do not classify unknown object state as death | Source-guarded; runtime untested |
 | Primary dies/re-adopts | Secondary survives and primary resumes normally | Not validated |
 | Combat, tasks, vehicles, doors, fences, stairs | No regression and no controller conflict | Not implemented/validated for secondary |
 | Save/load and chunk unload/reload | Both bodies and modes recover without duplication/loss | Not validated |
