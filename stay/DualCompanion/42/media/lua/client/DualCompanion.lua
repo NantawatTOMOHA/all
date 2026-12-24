@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.16"
+D.VERSION = "0.4.17"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -1177,26 +1177,6 @@ function D.installCleanupGuards()
     return D.cleanupGuardsInstalled
 end
 
-local function matchesSavedSecondary(zombie, bridge)
-    if zombie == nil or type(bridge) ~= "table" or type(bridge.store) ~= "table" then return false end
-    local savedId = bridge.store.dualCompanionBodyId
-    if savedId == nil or zombie == bridge.body then return false end
-    -- The exact persistent ID was captured from this secondary at spawn/register
-    -- time. It is a stronger identity check than registry membership during OnZombieCreate,
-    -- which can run before BridgeCompanion has rebuilt its transient list.
-    if persistentId(zombie) ~= savedId then return false end
-
-    local data = dataOf(zombie)
-    if data ~= nil then
-        data[MARK] = true
-        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
-            data[MODE] = "follow"
-        end
-    end
-    registeredBodies[zombie] = true
-    return true
-end
-
 function D.installLifecycleGuard()
     local bridge = rawget(_G, "Bridge")
     if type(bridge) ~= "table" or type(bridge.onZombieUpdate) ~= "function" then return false end
@@ -1210,7 +1190,9 @@ function D.installLifecycleGuard()
     -- It calls Bridge.onZombieUpdate dynamically, so wrapping this function preserves
     -- the original event/profiler chain and also covers integrations calling this API.
     local wrapper = function(zombie)
-        if registeredBodies[zombie] ~= true then matchesSavedSecondary(zombie, bridge) end
+        -- Do not query persistent IDs for every ordinary zombie update. Recovery
+        -- is handled by OnZombieCreate and the throttled world-list refresh;
+        -- the hot path must touch only bodies already registered by exact ID.
         if registeredBodies[zombie] == true and zombie ~= bridge.body then
             if valid(zombie) then
                 local ok, err = pcall(updateSecondary, zombie)
