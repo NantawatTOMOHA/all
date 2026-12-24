@@ -1780,7 +1780,9 @@ function P.followPlayer(npc, brain, player)
     local followPathOnlyRefreshTicks = followRefreshTicks
     local movingTightBuffer = 0.35
     local sprintTightBuffer = 0.25
-    -- Long-distance recovery remains path-based; never relocate/teleport the spouse.\n\n    local hasFollowPath = TDDUPCompanionCore.state.followPathLease ~= nil
+    -- Long-distance recovery remains path-based; never relocate/teleport the spouse.
+
+    local hasFollowPath = TDDUPCompanionCore.state.followPathLease ~= nil
     if not separationTarget and (d <= followStopDistance
             or (d <= followStartDistance and not hasFollowPath)) then
         -- Hysteresis prevents the controller from alternating between start and
