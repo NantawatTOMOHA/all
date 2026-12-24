@@ -22,8 +22,8 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 | Formation | Walk in a straight line and turn in place | Secondary maintains separation; no persistent body overlap or mutual pushing. |
 | Wait | Set Companion 2 to Wait while primary remains Follow | Only the secondary stops; primary behavior is unchanged. |
 | Stay | Set Companion 2 to Stay, move away, then return | Secondary stays in place and resumes only when commanded. |
-| Action handoff | Start a timed action, climb, sit, sleep, or enter a vehicle | Secondary yields movement; it does not interrupt the action or move the player/primary. |
-| Obstacle | Try doors, windows, fences, stairs, and narrow corridors | Record any blocked route. Current build does not claim full traversal-handler parity. |
+| Action handoff | Start a timed action, climb, sit, sleep, enter a vehicle, and switch to Wait during a climb | Secondary yields movement; an engine-owned climb is observed until it finishes, and its obstacle lease is not released while the animation is active. It must not interrupt a foreign action or move the player/primary. |
+| Obstacle | Approach an ordinary door, a locked/keyed door, an open intact window, a low fence, a high fence, a garage door, stairs, and narrow corridors | Ordinary door and open-window/low-fence paths may be handled by the secondary-owned traversal controller. Locked/keyed/custom locks, high fences, garage doors, stairs, and complex routes must fail safely or be recorded as unsupported; no teleport or collision disabling. |
 | Save/reload | Save, exit to menu, reload the same backup | Exactly one secondary is recovered with its saved mode; no duplicate is spawned. |
 | Chunk transition | Move far enough to unload the secondary's chunk, then return | The saved identity is re-registered; no replacement duplicate appears. |
 | Secondary removal | Use Remove | Only Companion 2 is removed; primary remains controlled and its ID is unchanged. |
@@ -41,7 +41,7 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.5.1 implementation is a movement-focused second follower with a bounded same-floor movement-waypoint queue. Independent combat, target selection, Stay With Me jobs/chores, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+The current v0.5.4 implementation is a second follower with actor-owned movement/traversal state and a combat target-ownership foundation. Independent combat, target selection, Stay With Me jobs/chores, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
 
 
 ## v0.4.17 performance regression
@@ -71,3 +71,26 @@ The current v0.5.1 implementation is a movement-focused second follower with a b
 - Reject a floor mismatch and NaN coordinates.
 - Queue and cancel a waypoint; verify the primary task snapshot remains empty and unchanged.
 - In game, verify the secondary yields to climbs, door/window actions, combat, and recovery; no task should forcibly replace an action-owned state.
+
+
+## v0.5.4 automated traversal regressions
+
+- Verify the secondary opens an ordinary door without writing to `BridgeMove`, `BridgeRoute`, or the primary timed-action state.
+- Verify a locked/keyed/custom-lock door is not bypassed and a garage door is not opened by the generic door adapter.
+- Verify an already-open intact window can be climbed through only when both hands are empty; a smashed, barricaded, or otherwise invalid window must be rejected.
+- Verify only positively identified low fences can be climbed; high fences must be rejected.
+- Verify the traversal target is revalidated before the action, the body must move across the target edge, and the lease is released only after completion.
+- Verify cancellation during an engine-owned climb does not release the lease or start another action until the climb reaches a neutral state.
+- Verify Wait/Stay continues observing an active climb and releases only the secondary's traversal lease after verified completion.
+- Simulate persistent-ID read failure during a climb; controller access must be revoked, the old action token invalidated, and the short-lived obstacle lease retained until expiry/recovery.
+- Simulate primary use of the same door/window/fence and verify the secondary yields without cancelling the primary action.
+
+## v0.5.5 automated combat-target ownership regressions
+
+- Verify each actor context has independent combat, footwork, cooldown, blacklist, and weapon sub-tables.
+- Acquire a hostile target by stable runtime identity; verify target movement within range does not change the lease key.
+- Reject companion bodies, the primary's currently assigned target, friendly/harmless/dragged targets, dead targets, invisible targets, other-floor targets, out-of-range targets, anonymous targets, and targets with unreadable health.
+- Verify a second owner cannot steal an active target lease; if a lease expires and another owner takes it, the secondary must drop its stale target state without releasing the new owner's lease.
+- Verify target identity changes release the old lease; actor identity invalidation releases the target lease; passive mode and Wait/Stay release target ownership.
+- Verify only `defend` and `passive` policy flags are accepted. These flags are not autonomous combat modes yet.
+- Do not test or claim actual attacks from this target-ownership layer. Melee, firearms, reloads, hit confirmation, fatigue, footwork, and server result routing remain gated until implemented.
