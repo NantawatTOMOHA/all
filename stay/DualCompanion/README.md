@@ -25,6 +25,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Rejects unexpected spawn results unless the game returns exactly one NPC; every returned body is rolled back on an invalid or multi-body result.
 - Does not clear the saved identity when a body is merely unavailable or its identity cannot be read. Removal keeps the saved ID/marker until the zombie list confirms that the exact body is absent; an unverified removal fails closed.
 - A right-rear follow goal, minimum spacing from the primary body, path throttling, and persistent Follow/Wait/Stay mode.
+- Owner-matched movement gait: copies the player's `WalkSpeed`, switches to Run when the player runs or the companion is far behind, and applies the walk type before advancing its path.
 - A weak-key registry to avoid scanning ModData for every zombie update.
 
 ## What it does not do yet
