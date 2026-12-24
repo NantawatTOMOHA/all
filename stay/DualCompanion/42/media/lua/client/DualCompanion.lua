@@ -4,7 +4,8 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.17"
+D.VERSION = "0.5.0"
+D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -170,6 +171,30 @@ local function refreshRegistered(force)
     end
 end
 
+local function validCombatMode(value)
+    return value == "defend" or value == "hold" or value == "aggressive" or value == "passive"
+end
+
+local function newControllerContext(body, mode)
+    -- Every subsystem owns a distinct state table. Never alias Bridge's singleton
+    -- task/fight/inventory/appearance state into this context.
+    return {
+        body = body,
+        role = "secondary",
+        mode = mode,
+        path = { active = false, lastAt = 0, goalX = nil, goalY = nil, retryAt = nil },
+        combat = { mode = "defend", targetPersistentId = nil, status = "idle", lastDecisionAt = 0 },
+        task = { queue = {}, active = nil, status = "idle", revision = 0 },
+        inventory = { revision = 0, equipped = { primary = nil, secondary = nil, clothing = {} }, snapshotAt = 0 },
+        appearance = { profileId = nil, revision = 0, dirty = false },
+        traversal = { phase = "idle", kind = nil, startedAt = 0, retryAt = 0 },
+        formation = { slot = "right", offsetSide = D.SLOT_SIDE, offsetBack = D.SLOT_BACK,
+            separationActive = false, lastGoalX = nil, lastGoalY = nil },
+        control = { owner = "dual-companion", generation = 1 },
+        lastUpdateTick = nil,
+    }
+end
+
 local function state(body)
     local s = states[body]
     if s == nil then
@@ -181,10 +206,67 @@ local function state(body)
             mode = data ~= nil and data[MODE] or "follow"
         end
         if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
-        s = { mode = mode, pathActive = false, lastPathAt = 0, lastGoalX = nil, lastGoalY = nil }
+        s = newControllerContext(body, mode)
         states[body] = s
     end
     return s
+end
+
+local function copyControllerSnapshot(context)
+    local combat, task, inventory, appearance, traversal, formation = context.combat, context.task,
+        context.inventory, context.appearance, context.traversal, context.formation
+    local queueCount = type(task.queue) == "table" and #task.queue or 0
+    local clothingCount = type(inventory.equipped.clothing) == "table" and #inventory.equipped.clothing or 0
+    return {
+        role = context.role,
+        mode = context.mode,
+        combat = { mode = combat.mode, targetPersistentId = combat.targetPersistentId,
+            status = combat.status, lastDecisionAt = combat.lastDecisionAt },
+        task = { active = task.active, status = task.status, queueCount = queueCount, revision = task.revision },
+        inventory = { revision = inventory.revision, primary = inventory.equipped.primary,
+            secondary = inventory.equipped.secondary, clothingCount = clothingCount, snapshotAt = inventory.snapshotAt },
+        appearance = { profileId = appearance.profileId, revision = appearance.revision, dirty = appearance.dirty },
+        traversal = { phase = traversal.phase, kind = traversal.kind, startedAt = traversal.startedAt, retryAt = traversal.retryAt },
+        formation = { slot = formation.slot, offsetSide = formation.offsetSide, offsetBack = formation.offsetBack,
+            separationActive = formation.separationActive, lastGoalX = formation.lastGoalX, lastGoalY = formation.lastGoalY },
+        control = { owner = context.control.owner, generation = context.control.generation },
+    }
+end
+
+function D.getControllerState(slot)
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" then return nil, "Stay With Me is not ready" end
+    local body = nil
+    if slot == 1 then
+        body = bridge.body
+    elseif slot == 2 then
+        for candidate in pairs(registeredBodies) do
+            if candidate ~= bridge.body and valid(candidate) and isSavedSecondary(candidate, bridge) then
+                body = candidate
+                break
+            end
+        end
+        if body == nil then
+            local registry = rawget(_G, "BridgeCompanion")
+            if type(registry) == "table" and type(registry.bodies) == "function" then
+                local ok, bodies = pcall(registry.bodies)
+                if ok and type(bodies) == "table" then
+                    for _, candidate in ipairs(bodies) do
+                        if candidate ~= bridge.body and valid(candidate) and isSavedSecondary(candidate, bridge) then
+                            body = candidate
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    else
+        return nil, "slot must be 1 (primary) or 2 (secondary)"
+    end
+    if body == nil then return nil, "companion body is not currently loaded" end
+    local context = state(body)
+    if slot == 1 then context.role = "primary-readonly" end
+    return copyControllerSnapshot(context)
 end
 
 local function cancelPath(body, s)
@@ -1020,9 +1102,11 @@ function D.status()
         if secondary == nil then secondaryStatus = "saved-not-loaded" end
     end
     local primaryId = type(bridge) == "table" and persistentId(bridge.body) or nil
-    return string.format("registry=%d; primaryId=%s; secondary=%s; savedId=%s; world=%s; mode=%s; lifecycle=%s; adoption=%s; cleanup=%s",
+    local controller = secondary ~= nil and state(secondary) or nil
+    local controllerStatus = controller ~= nil and "per-body" or "not-loaded"
+    return string.format("registry=%d; primaryId=%s; secondary=%s; savedId=%s; world=%s; mode=%s; controllers=%s; lifecycle=%s; adoption=%s; cleanup=%s",
         total, tostring(primaryId), secondaryStatus, tostring(savedId), worldStatus,
-        mode, D.lifecycleGuardInstalled == true and "on" or "off",
+        mode, controllerStatus, D.lifecycleGuardInstalled == true and "on" or "off",
         D.adoptGuardInstalled == true and "on" or "off",
         D.cleanupGuardsInstalled == true and "on" or "off")
 end
