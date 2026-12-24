@@ -988,14 +988,29 @@ function D.status()
             end
         end
     end
+    local savedId = type(bridge) == "table" and type(bridge.store) == "table"
+        and bridge.store.dualCompanionBodyId or nil
     local savedMode = type(bridge) == "table" and type(bridge.store) == "table"
         and bridge.store.dualCompanionMode or nil
     local mode = secondary ~= nil and state(secondary).mode or savedMode or "unregistered"
     local secondaryStatus = secondary ~= nil and "registered" or "not registered"
-    if secondary == nil and bridge ~= nil and type(bridge.store) == "table"
-            and bridge.store.dualCompanionBodyId ~= nil then secondaryStatus = "saved-not-loaded" end
-    return string.format("registry=%d; secondary=%s; mode=%s; lifecycle=%s; adoption=%s; cleanup=%s",
-        total, secondaryStatus,
+    local worldStatus = "no-saved-id"
+    if savedId ~= nil then
+        local worldOK, worldCount = inspectWorldIdentity(savedId, nil)
+        if not worldOK then
+            worldStatus = "unverified"
+        elseif worldCount == 0 then
+            worldStatus = "not-in-loaded-list"
+        elseif worldCount == 1 then
+            worldStatus = "one-match"
+        else
+            worldStatus = "duplicate-id:" .. tostring(worldCount)
+        end
+        if secondary == nil then secondaryStatus = "saved-not-loaded" end
+    end
+    local primaryId = type(bridge) == "table" and persistentId(bridge.body) or nil
+    return string.format("registry=%d; primaryId=%s; secondary=%s; savedId=%s; world=%s; mode=%s; lifecycle=%s; adoption=%s; cleanup=%s",
+        total, tostring(primaryId), secondaryStatus, tostring(savedId), worldStatus,
         mode, D.lifecycleGuardInstalled == true and "on" or "off",
         D.adoptGuardInstalled == true and "on" or "off",
         D.cleanupGuardsInstalled == true and "on" or "off")
