@@ -1206,36 +1206,36 @@ local function traversalUpdateActor(context, record)
     if type(record) ~= "table" or record.status ~= "loaded" or record.slot ~= 2
             or record.body ~= context.body or record.generation ~= tr.generation
             or context.identity == nil or context.identity.generation ~= tr.generation then
-        traversalClear(context, "invalidated", nil, false)
+        traversalClear(context, "invalidated", nil, false, tr.phase == "climbing")
         return false
     end
     local active = context.control ~= nil and context.control.action or nil
     if type(active) ~= "table" or active.token ~= tr.actionToken
             or active.owner ~= tr.taskId or active.generation ~= tr.generation
             or tonumber(active.expiresAt) == nil or tonumber(active.expiresAt) <= nowMs() then
-        traversalClear(context, "expired", Traversal.RETRY_MS, true)
+        traversalClear(context, "expired", Traversal.RETRY_MS, true, tr.phase == "climbing")
         return false
     end
     local body, object = context.body, tr.target
     local square, x, y, z = traversalObjectSquare(object)
     if square == nil or x ~= tr.targetX or y ~= tr.targetY or z ~= tr.targetZ
             or traversalObjectId(tr.resourceKind or tr.kind, object) ~= tr.objectId then
-        traversalClear(context, "target_changed", Traversal.RETRY_MS, true)
+        traversalClear(context, "target_changed", Traversal.RETRY_MS, true, tr.phase == "climbing")
         return false
     end
     if traversalPrimaryConflict(tr.kind, object, x, y, z) then
-        traversalClear(context, "primary_conflict", Traversal.RETRY_MS, true)
+        traversalClear(context, "primary_conflict", Traversal.RETRY_MS, true, tr.phase == "climbing")
         return false
     end
     local bx, by, bz = body:getX(), body:getY(), body:getZ()
     local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
     if tr.phase ~= "climbing" and (math.abs(bz - z) >= 1.0 or reach > 2.25) then
-        traversalClear(context, "actor_moved_away", Traversal.RETRY_MS, true)
+        traversalClear(context, "actor_moved_away", Traversal.RETRY_MS, true, tr.phase == "climbing")
         return false
     end
     local coordinator = D.WorldCoordinator
     if type(coordinator) ~= "table" or type(coordinator.acquire) ~= "function" then
-        traversalClear(context, "coordinator_unavailable", Traversal.RETRY_MS, true)
+        traversalClear(context, "coordinator_unavailable", Traversal.RETRY_MS, true, tr.phase == "climbing")
         return false
     end
     local leaseOK, leaseStatus, leaseToken = coordinator.acquire(
@@ -1250,7 +1250,7 @@ local function traversalUpdateActor(context, record)
         local actionName = ""
         local actionReadOK = pcall(function() actionName = tostring(body:getActionStateName()):lower() end)
         if not actionReadOK then
-            traversalClear(context, "climb_state_unreadable", Traversal.RETRY_MS, true)
+            traversalClear(context, "climb_state_unreadable", Traversal.RETRY_MS, true, true)
             return false
         end
         local expectedAction = tr.kind == "fence" and "climbfence" or "climbwindow"
@@ -1266,13 +1266,13 @@ local function traversalUpdateActor(context, record)
                 return true
             end
         elseif nowMs() - (tr.climbStartedAt or nowMs()) > 8000 then
-            traversalClear(context, "climb_timeout", Traversal.RETRY_MS, true)
+            traversalClear(context, "climb_timeout", Traversal.RETRY_MS, true, true)
             return true
         end
         local renewOK = ActorRegistry.renewAction(
             2, context.identity.persistentId, tr.generation, tr.actionToken, tr.taskId, Traversal.LEASE_MS)
         if not renewOK then
-            traversalClear(context, "climb_action_renew_failed", Traversal.RETRY_MS, true)
+            traversalClear(context, "climb_action_renew_failed", Traversal.RETRY_MS, true, true)
             return false
         end
         if nowMs() - (tr.climbStartedAt or nowMs()) > 8000 then
@@ -1350,6 +1350,17 @@ function Traversal.cancel(slot, expectedPersistentId, expectedGeneration, reason
     local tr = internal.context.traversal
     if type(tr) ~= "table" or (tr.phase ~= "interacting" and tr.phase ~= "climbing") then
         return false, "no active traversal"
+    end
+    if tr.phase == "climbing" then
+        local actionName = ""
+        local actionOK = pcall(function() actionName = tostring(record.body:getActionStateName()):lower() end)
+        if not actionOK or (actionName ~= "idle" and actionName ~= "pathfind" and actionName ~= "walktoward") then
+            return false, "engine climb animation is active; wait for a safe completion point"
+        end
+        if traversalActorMoved(internal.context, record.body) then
+            traversalClear(internal.context, "completed", 200, true)
+            return true
+        end
     end
     traversalClear(internal.context, "cancelled:" .. tostring(reason or "requested"), nil, true)
     return true
