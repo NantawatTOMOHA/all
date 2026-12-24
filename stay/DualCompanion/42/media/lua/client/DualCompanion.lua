@@ -481,38 +481,18 @@ function ActorRegistry.invalidate(slot, expectedPersistentId, expectedGeneration
 end
 
 function D.getControllerState(slot)
-    local bridge = rawget(_G, "Bridge")
-    if type(bridge) ~= "table" then return nil, "Stay With Me is not ready" end
-    local body = nil
-    if slot == 1 then
-        body = bridge.body
-    elseif slot == 2 then
-        for candidate in pairs(registeredBodies) do
-            if candidate ~= bridge.body and valid(candidate) and isSavedSecondary(candidate, bridge) then
-                body = candidate
-                break
-            end
-        end
-        if body == nil then
-            local registry = rawget(_G, "BridgeCompanion")
-            if type(registry) == "table" and type(registry.bodies) == "function" then
-                local ok, bodies = pcall(registry.bodies)
-                if ok and type(bodies) == "table" then
-                    for _, candidate in ipairs(bodies) do
-                        if candidate ~= bridge.body and valid(candidate) and isSavedSecondary(candidate, bridge) then
-                            body = candidate
-                            break
-                        end
-                    end
-                end
-            end
-        end
-    else
-        return nil, "slot must be 1 (primary) or 2 (secondary)"
+    local record, status = ActorRegistry.resolve(slot)
+    if record == nil or status ~= "loaded" then
+        local reason = record ~= nil and record.reason or status
+        return nil, tostring(status or "unavailable") .. ": " .. tostring(reason or "actor unavailable")
     end
-    if body == nil then return nil, "companion body is not currently loaded" end
-    local context = state(body)
-    return copyControllerSnapshot(context)
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then
+        return nil, "actor context unavailable"
+    end
+    -- Return a defensive diagnostic copy only. Mutable actor contexts are
+    -- available to addon controllers through Registry.getContext for slot 2.
+    return copyControllerSnapshot(internal.context)
 end
 
 local function cancelPath(body, s)
