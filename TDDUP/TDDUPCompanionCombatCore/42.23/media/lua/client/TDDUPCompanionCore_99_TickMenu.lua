@@ -571,6 +571,25 @@ function TDDUPCompanionCore.OnTick()
                 if P.once then P.once("hf93-local-nav-error", "HF93 navigation fallback: "..tostring(handled)) end
             end
         end
+
+        -- Normal no-threat Follow belongs to the motion-aware Lua controller.
+        -- Close threats were handled above by the support-combat lane, so Java
+        -- CompanionAuthority is not allowed to replace the active Follow path
+        -- with its separate default movement controller on this branch.
+        if brain.order == "follow" and supportMode
+                and TDDUPCompanionCore.state.protect == true
+                and type(P.followPlayer) == "function" then
+            local okFollow, followStatus = pcall(P.followPlayer,npc,brain,player)
+            if not okFollow then
+                if P.clearAIControls then P.clearAIControls(npc) end
+                if P.once then
+                    P.once("hf94-motion-follow-error",
+                        "Motion-aware Follow fallback guarded: "..tostring(followStatus))
+                end
+            end
+            return
+        end
+
         if perf and perf.Count then perf.Count("core.javaAuthority.calls", 1) end
         local protectOverride = nil
         if supportMode then protectOverride = false end
