@@ -71,7 +71,7 @@ Each actor needs its own state object with no nested aliases:
 combat = {
   mode = "defend",
   target = nil,
-  targetPersistentId = nil,
+  targetId = nil,
   targetGeneration = nil,
   phase = "idle",
   phaseAt = 0,
