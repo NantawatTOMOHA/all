@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.7"
+D.VERSION = "0.4.8"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -340,10 +340,13 @@ local function updateSecondary(body)
     end
 
     local player = ownerPlayer()
-    if not valid(player) or busy(body) then
+    if not valid(player) then
         cancelPath(body, s)
         return
     end
+    -- Yield without cancelling/resetting PathFindBehavior2: climb, door/window,
+    -- combat and recovery states may be using the NPC's current movement/action.
+    if busy(body) then return end
 
     -- Match Stay With Me's vertical-floor guard. A follower on another floor
     -- must not continuously issue an impossible same-floor path request.
