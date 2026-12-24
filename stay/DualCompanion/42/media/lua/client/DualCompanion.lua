@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.3"
+D.VERSION = "0.4.4"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
@@ -71,6 +71,7 @@ local function clearSavedSecond(bridge, body, confirmedId)
     local id = confirmedId ~= nil and confirmedId or persistentId(body)
     if savedId == nil or id == nil or savedId ~= id then return false end
     bridge.store.dualCompanionBodyId = nil
+    bridge.store.dualCompanionMode = nil
     return true
 end
 
@@ -153,7 +154,12 @@ local function state(body)
     local s = states[body]
     if s == nil then
         local data = dataOf(body)
-        local mode = data ~= nil and data[MODE] or "follow"
+        local mode = data ~= nil and data[MODE] or nil
+        if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
+            local bridge = rawget(_G, "Bridge")
+            mode = type(bridge) == "table" and type(bridge.store) == "table"
+                and bridge.store.dualCompanionMode or "follow"
+        end
         if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
         s = { mode = mode, pathActive = false, lastPathAt = 0, lastGoalX = nil, lastGoalY = nil }
         states[body] = s
@@ -291,14 +297,19 @@ local function updateSecondary(body)
 
     -- Restore the marker when ModData was temporarily unavailable during OnZombieCreate.
     local data = dataOf(body)
+    local restoredMode = data ~= nil and data[MODE] or nil
+    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
+        restoredMode = bridge.store.dualCompanionMode
+    end
+    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then restoredMode = "follow" end
+    bridge.store.dualCompanionMode = restoredMode
     if data ~= nil then
         data[MARK] = true
-        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
-            data[MODE] = "follow"
-        end
+        data[MODE] = restoredMode
     end
 
     local s = state(body)
+    s.mode = restoredMode
     local tickKey = tonumber(bridge.tick)
     if tickKey == nil then tickKey = nowMs() end
     if s.lastUpdateTick == tickKey then return end
@@ -629,6 +640,7 @@ function D.spawnSecond()
     end
 
     bridge.store.dualCompanionBodyId = secondId
+    bridge.store.dualCompanionMode = "follow"
     pcall(function() bridge.hideBody(body, false) end)
     print("[DualCompanion] second companion spawned and registered")
     return true, "second companion spawned; mode=follow"
@@ -683,6 +695,7 @@ function D.registerSecond()
         return false, "required lifecycle/adoption/cleanup guards unavailable; registration rolled back"
     end
     bridge.store.dualCompanionBodyId = candidateId
+    bridge.store.dualCompanionMode = data[MODE]
     return true, "second companion registered; mode=" .. tostring(data[MODE])
 end
 
@@ -729,6 +742,7 @@ function D.setMode(slotOrBody, mode)
     registeredBodies[target] = true
     local s = state(target)
     s.mode = mode
+    bridge.store.dualCompanionMode = mode
     local data = dataOf(target)
     if data ~= nil then data[MODE] = mode end
     if mode ~= "follow" then cancelPath(target, s) end
@@ -790,6 +804,7 @@ function D.removeSecond()
         local restoreOK = humanizeSecondary(bridge, target)
         if not restoreOK then print("[DualCompanion] WARNING: removal rollback could not re-humanize secondary") end
         if data ~= nil then data[MARK], data[MODE] = true, "wait" end
+        if type(bridge.store) == "table" then bridge.store.dualCompanionMode = "wait" end
         registeredBodies[target] = true
         states[target] = nil
         return false, "removal not verified; saved identity retained"
@@ -1141,11 +1156,15 @@ local function onZombieCreate(zombie)
     if savedId == nil or persistentId(zombie) ~= savedId then return end
 
     local data = dataOf(zombie)
+    local restoredMode = data ~= nil and data[MODE] or nil
+    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
+        restoredMode = bridge.store.dualCompanionMode
+    end
+    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then restoredMode = "follow" end
+    bridge.store.dualCompanionMode = restoredMode
     if data ~= nil then
         data[MARK] = true
-        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
-            data[MODE] = "follow"
-        end
+        data[MODE] = restoredMode
     end
     registeredBodies[zombie] = true
     states[zombie] = nil
