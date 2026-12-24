@@ -154,6 +154,10 @@ BridgeDoors = {
         return object.locked ~= true
     end,
 }
+IsoDoor = {
+    getDoubleDoorIndex = function() return -1 end,
+    getGarageDoorIndex = function() return -1 end,
+}
 
 for _, fn in ipairs(callbacks.tick) do fn() end
 assert(addon.lifecycleGuardInstalled == true, "lifecycle guard must install")
@@ -277,6 +281,30 @@ clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
 addon.Traversal.update(2, secondaryId, traversalRecord.generation)
 assert(keyedDoor.open == true and keyedDoor.locked == false,
     "door key check and unlock must use the secondary inventory")
+
+local garageDoor = {
+    kind = "door", key = "garage-door", square = doorSquare, open = false,
+    locked = false, hasKey = false,
+}
+garageDoor.getSquare = door.getSquare
+garageDoor.getObjectIndex = function() return 8 end
+garageDoor.IsOpen = function(self) return self.open end
+garageDoor.isBarricaded = door.isBarricaded
+garageDoor.isObstructed = door.isObstructed
+garageDoor.ToggleDoor = function(self) self.open = true end
+garageDoor.ToggleDoorSilent = function(self) self.open = true end
+garageDoor.syncIsoObject = function() end
+IsoDoor.getGarageDoorIndex = function() return 0 end
+local garageStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", garageDoor)
+assert(garageStarted == true, "garage door action may enter validation")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(garageDoor.open == false,
+    "garage door must remain untouched until vehicle-clearance logic exists")
+assert(addon.WorldCoordinator.isReserved("door:11:12:0:garage-door") == false,
+    "unsupported garage door must release its resource lease")
+IsoDoor.getGarageDoorIndex = function() return -1 end
 
 local window = {
     key = "front-window", square = doorSquare, open = false, smashed = false,
