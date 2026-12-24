@@ -1108,6 +1108,14 @@ function P.tickFollowPathBehavior(npc, brain)
         return false, "path-succeeded"
     end
 
+    -- PathFindBehavior2 may refresh action-state variables during update().
+    -- Reapply the IsoPlayer locomotion selection afterwards so the visual gait
+    -- remains aligned with the leader while the route is active.
+    local leader = nil
+    pcall(function()
+        if P.getPlayerSafe then leader = P.getPlayerSafe(0) end
+    end)
+    applyFollowLocomotion(npc, leader, lease.running == true)
     return true, tostring(result or "working")
 end
 
@@ -1121,6 +1129,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
     local lease = st.followPathLease
 
     if lease then
+        lease.running = running == true
         -- Progress is measured continuously in world coordinates, not by tile
         -- changes. A follower can move within one tile for many frames.
         local moved = math.sqrt((x - (tonumber(lease.lastX) or x)) ^ 2
@@ -1174,6 +1183,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
             lastProgressTick = tick,
             lastX = x, lastY = y,
             lastSqKey = tileKey,
+            running = running == true,
         }
         st.followPathCooldownUntilTick = nil
         return true, "issued:" .. tostring(status or "ok")
