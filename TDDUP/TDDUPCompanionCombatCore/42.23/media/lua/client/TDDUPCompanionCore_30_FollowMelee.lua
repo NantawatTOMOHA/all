@@ -896,6 +896,11 @@ local function emergencyTeleportNearPlayer(npc, player)
         pcall(function() if npc.setNoClip then npc:setNoClip(false) end end)
         pcall(function() if npc.setCollidable then npc:setCollidable(true) end end)
         pcall(function() if npc.setBlockMovement then npc:setBlockMovement(true) end end)
+        -- The relocation invalidates the previous Follow destination. Cancel
+        -- only our Follow-owned path before the next tick can advance it.
+        if P.resetFollowPathLease then
+            P.resetFollowPathLease(npc, "follow-emergency-relocation", true)
+        end
         if P.clearAIControls then P.clearAIControls(npc) end
         pcall(function() if npc.setSneaking then npc:setSneaking(false) end end)
         pcall(function() if npc.setCrawling then npc:setCrawling(false) end end)
@@ -939,11 +944,10 @@ end
 
 
 -- v28hy-perf05: Follow path lease.
--- The public Java bridge profile does not expose TDDUPCompanionManualMove, so normal
--- Follow falls back to ISPathFindAction.  Rebuilding that action every ~16 ticks can
--- leave an IsoPlayer shell running against the first square after a door/fence climb.
--- Keep one path owner alive while it is making progress; rebuild only on meaningful
--- target drift or a confirmed no-progress stall.
+-- Normal Follow uses one direct PathFindBehavior2 owner. Advance it on every game
+-- tick and retain the lease while it progresses; replan only on meaningful target
+-- drift or a confirmed no-progress stall. Traversal explicitly takes ownership
+-- and clears this lease before starting its native door/fence/window action.
 local function followTileKey(npc)
     if not npc or not npc.getSquare then return nil end
     local sq = nil
