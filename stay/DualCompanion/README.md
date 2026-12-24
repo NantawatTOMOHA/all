@@ -41,7 +41,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - It does not provide an independent combat brain, target selection, firearm/melee controller, task/job execution, inventory management, or appearance UI for companion 2. The original primary companion's combat and task systems are left untouched; companion 2 is currently a movement-only follower.
 - It does not yet implement Stay With Me's door/window/fence/ladder/vehicle obstacle handlers for companion 2. The engine pathfinder is advanced independently, but these interactions require testing and likely dedicated adapters.
 - It does not move the primary companion into a left-side formation slot.
-- A basic Companion 2 submenu is integrated into Stay With Me's radial wheel for Spawn/Register, Follow, Wait, Stay, and Remove. The menu integration is best-effort and remains subject to testing with other mods that wrap `BridgeRadial`.
+- A basic Companion 2 submenu is integrated into Stay With Me's radial wheel for Status, Spawn/Register, Follow, Wait, Stay, and Remove. The menu integration is best-effort and remains subject to testing with other mods that wrap `BridgeRadial`.
 - Combat, jobs, inventory, and appearance remain movement-prototype limitations; the radial menu does not imply those systems are independently implemented.
 - Primary death/re-adoption, save/load, chunk unload/reload, and interactions with ZombieBuddy, Viewpoint, A-Life, and other mods wrapping `OnZombieUpdate` have not been runtime-validated.
 - No successful in-game B42.23 runtime test is claimed.
