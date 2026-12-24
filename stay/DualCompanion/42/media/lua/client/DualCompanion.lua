@@ -184,13 +184,23 @@ end
 local function newControllerContext(body, mode, role)
     -- Every subsystem owns a distinct state table. Never alias Bridge's singleton
     -- task/fight/inventory/appearance state into this context.
+    local combatMode = "defend"
+    if role ~= "primary-readonly" then
+        local bridge = rawget(_G, "Bridge")
+        local savedMode = type(bridge) == "table" and type(bridge.store) == "table"
+            and bridge.store.dualCompanionCombatMode or nil
+        if savedMode == "defend" or savedMode == "aggressive"
+                or savedMode == "hold" or savedMode == "passive" then
+            combatMode = savedMode
+        end
+    end
     return {
         body = body,
         role = role or "secondary",
         mode = mode,
         path = { active = false, lastAt = 0, goalX = nil, goalY = nil, retryAt = nil },
         combat = {
-            mode = "defend", phase = "idle", status = "idle",
+            mode = combatMode, phase = "idle", status = "idle",
             target = nil, targetKind = nil, targetId = nil,
             targetGeneration = nil, targetKey = nil, targetLeaseToken = nil,
             engageRange = 10.0, fatigue = 0, crowd = 0,
@@ -1609,6 +1619,10 @@ function Combat.setMode(slot, expectedPersistentId, expectedGeneration, mode)
     local internal = actorRecordBySlot[slot]
     if internal == nil or internal.context == nil then return false, "actor context unavailable" end
     internal.context.combat.mode = mode
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) == "table" and type(bridge.store) == "table" then
+        bridge.store.dualCompanionCombatMode = mode
+    end
     if mode == "passive" then Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, "passive") end
     return true
 end
