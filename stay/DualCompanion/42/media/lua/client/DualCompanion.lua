@@ -4,12 +4,14 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.4.11"
+D.VERSION = "0.4.12"
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
 D.REPATH_DISTANCE = 0.75
 D.STOP_DISTANCE = 1.35
 D.SEPARATION = 1.45
+D.MIN_BODY_SEPARATION = 1.15
+D.RELIEF_DISTANCE = 1.75
 D.SLOT_SIDE = 1.05
 D.SLOT_BACK = 1.15
 
@@ -254,6 +256,29 @@ local function formationGoal(player, primary)
     return gx, gy, player:getZ()
 end
 
+local function relievePrimaryOverlap(body, primary, player, gx, gy)
+    if not valid(primary) then return gx, gy end
+    local bx, by = body:getX(), body:getY()
+    local px, py = primary:getX(), primary:getY()
+    local dx, dy = bx - px, by - py
+    local n = math.sqrt(dx * dx + dy * dy)
+    if n >= D.MIN_BODY_SEPARATION then return gx, gy end
+
+    -- If both companions have already converged onto the same tile, move the
+    -- secondary's destination away from the primary's actual position. Use the
+    -- owner's right vector as a deterministic fallback for an exact overlap.
+    if n < 0.01 then
+        local fx, fy = forward(player)
+        dx, dy, n = fy, -fx, 1.0
+    end
+    local push = D.RELIEF_DISTANCE - n
+    if push > 0 then
+        gx = gx + (dx / n) * push
+        gy = gy + (dy / n) * push
+    end
+    return gx, gy
+end
+
 local function findSpawnSpot(player, primary)
     if type(getCell) ~= "function" then return nil end
     local px, py, pz = math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ())
@@ -361,6 +386,7 @@ local function updateSecondary(body)
     end
 
     local gx, gy, gz = formationGoal(player, bridge.body)
+    gx, gy = relievePrimaryOverlap(body, bridge.body, player, gx, gy)
     local d = distance(body:getX(), body:getY(), gx, gy)
     if d <= D.STOP_DISTANCE then
         cancelPath(body, s)
