@@ -22,6 +22,10 @@ contains("if not ok then", "Failed path requests must release the running animat
 contains('applyFollowLocomotion(npc, player, false)', "Follow must return to neutral locomotion after path failure")
 contains('applyFollowLocomotion(npc, player, false)\n        return\n    end',
     "Follow must release the IsoPlayer run pose when it reaches its spacing band")
+contains("applyFollowLocomotion(npc, leader, lease.running == true)",
+    "Follow must reapply the selected player locomotion state after PathFindBehavior2 updates")
+contains('npc:setMoving(false)', "Follow must clear the native moving pose when a route is cancelled or completed")
+contains('npc:setVariable("bMoving", false)', "Follow must clear the animation graph moving flag on route release")
 contains('P.resetFollowPathLease(npc, "traversal-owner", false)', "Follow must yield lease metadata without cancelling traversal")
 contains('P.resetFollowPathLease(npc, "post-traversal-neutral-handoff", false)', "Follow must remain neutral during traversal handoff")
 
