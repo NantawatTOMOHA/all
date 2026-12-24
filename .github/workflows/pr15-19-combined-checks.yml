@@ -1,0 +1,47 @@
+name: PR15-19 Combined Runtime Patch Checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeTickSlice.lua'
+      - 'ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeActorRegistry.lua'
+      - 'ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua'
+      - 'ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifeCorpseAnimal.lua'
+      - 'ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua'
+      - 'ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Server.lua'
+      - 'patches/Install-PZ-PR15-19-Combined.ps1'
+      - 'tests/lua/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lua-and-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1 and PowerShell
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse changed production Lua
+        run: |
+          set -euo pipefail
+          for file in \
+            ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeTickSlice.lua \
+            ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Core/ALifeActorRegistry.lua \
+            ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua \
+            ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifeCorpseAnimal.lua \
+            ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua \
+            ProjectALifeJimmy/42/media/lua/server/ProjectALifeJimmy/Features/Residents/Server.lua; do
+            luac5.1 -p "$file"
+          done
+      - name: Runtime TickSlice overload deferral
+        run: lua5.1 tests/lua/test_alife_tick_slice_defer.lua
+      - name: CorpseAnimal spatial parity and fallback
+        run: lua5.1 tests/lua/test_alife_corpse_animal_spatial.lua
+      - name: Residents server one-pass parity
+        run: lua5.1 tests/lua/test_residents_server_shared_registry.lua
+      - name: Perception nearest-cell and ignored-target fallback
+        run: lua5.1 tests/lua/test_alife_perception_nearest_cells.lua
+      - name: Outpost actor-index epoch invalidation
+        run: lua5.1 tests/lua/test_alife_outpost_actor_index_epoch.lua
