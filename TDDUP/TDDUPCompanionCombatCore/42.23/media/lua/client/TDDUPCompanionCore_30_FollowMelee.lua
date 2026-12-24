@@ -1235,6 +1235,7 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
         end
     end
     return nil
+end
 
 -- Stable, non-overlapping Follow destination.
 -- The companion must approach a free slot behind/beside the leader, never the
