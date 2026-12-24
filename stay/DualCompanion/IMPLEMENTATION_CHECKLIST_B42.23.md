@@ -150,8 +150,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Social regression suite covers migration, directed independent edges, consent, caps, duplicate suppression, stable identity validation, clock failure, queue corruption/cooldown and multiplayer rejection.
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
-- [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks; the newest head `eeab5c0a` runtime job passed.
-- [~] Latest-head Lua syntax and Java 25 compile jobs are still running; do not call the complete workflow green until both finish.
+- [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
+- [x] Latest code head `eeab5c0a` passed all three CI jobs: Lua 5.1 syntax, Dual Companion lifecycle/social/coordinator plus exact B42.23.0 runtime/API fixture, and Java 25 compile (run `51679847705`).
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
