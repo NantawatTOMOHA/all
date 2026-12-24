@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `3b7081e45fd9ae23da3c4c96e6f42a549a1ad0ee`.
+Last reconciled against PR #46 head `7f9b71598d9d3b22146689c5e9d8a9c15c948f59`.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -39,7 +39,9 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 ## 3. Actor context and controller isolation
 
 - [x] Per-actor context shells for movement, combat, task, inventory, appearance, traversal, formation and social diagnostics.
-- [x] Defensive snapshots are returned; callers do not receive the mutable internal controller tables.\n- [x] Static dead-code sweep removed unused `validCombatMode` and `validPlayerPair` helpers; duplicate function declarations are absent across all three addon Lua modules.\n- [x] Consolidated finite-number validation into one shared helper in the main controller; the tick clock is protected with `pcall` and falls back to the engine tick rather than throwing through update hooks.
+- [x] Defensive snapshots are returned; callers do not receive the mutable internal controller tables.
+- [x] Static dead-code sweep removed unused `validCombatMode` and `validPlayerPair` helpers; duplicate function declarations are absent across all three addon Lua modules.
+- [x] Consolidated finite-number validation into one shared helper in the main controller; the tick clock is protected with `pcall` and falls back to the engine tick rather than throwing through update hooks.
 - [x] Regression tests verify primary and secondary snapshots do not alias.
 - [x] Primary update still routes to upstream handler exactly once; secondary update bypasses the singleton primary AI.
 - [x] Ordinary unregistered zombies retain original update routing without an unnecessary persistent-ID lookup.
@@ -88,7 +90,10 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] Shared world coordinator with owner/task lease, expiry, renewal, explicit release, owner cleanup and stale pruning.
 - [x] Canonical world-target keys reject invalid/fractional/NaN coordinates.
-- [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.\n- [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.\n- [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.\n- [x] Expiry pruning also removes corrupt leases with missing/non-finite/non-integer tokens or malformed owner/task identities, preventing permanently stranded reservations.
+- [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.
+- [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.
+- [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.
+- [x] Expiry pruning also removes corrupt leases with missing/non-finite/non-integer tokens or malformed owner/task identities, preventing permanently stranded reservations.
 - [~] Secondary bounded waypoint task executor only.
 - [ ] Full upstream job catalogue inventory and task-family migration.
 - [ ] Actor-owned job start/update/cancel/retry/timeout/interruption/death/chunk-unload lifecycle.
@@ -98,7 +103,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 7. Inventory, equipment and appearance
 
-- [x] B42.23 source audit completed for `BridgeInventory.lua`, `BridgeAppearance.lua`, and `BridgeOutfit.lua`; primary-body defaults, global gesture/transfer state, shared timed-action queue, and store-bound appearance pipeline are mapped in `UPSTREAM_SOURCE_INVENTORY_B42.23.md`.\n- [~] Separate diagnostic context snapshots exist.
+- [x] B42.23 source audit completed for `BridgeInventory.lua`, `BridgeAppearance.lua`, and `BridgeOutfit.lua`; primary-body defaults, global gesture/transfer state, shared timed-action queue, and store-bound appearance pipeline are mapped in `UPSTREAM_SOURCE_INVENTORY_B42.23.md`.
+- [~] Separate diagnostic context snapshots exist.
 - [ ] Per-actor inventory read/write adapter using exact source/destination body/container and stable item identity. Source audit confirms the upstream body-parameterized helpers are not safe end-to-end for slot 2.
 - [ ] Transactional remove/add with rollback and partial-failure handling.
 - [ ] Item-level and container-level reservations; duplicate item transfer prevention.
