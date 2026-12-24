@@ -162,6 +162,8 @@ assert(secondary ~= nil and secondary.humanized == true, "spawn must humanize ex
 local primaryControllers = addon.getControllerState(1)
 local secondaryControllers = addon.getControllerState(2)
 assert(primaryControllers ~= nil and primaryControllers.role == "primary-readonly", "primary context must be inspection-only")
+assert(primaryControllers.mode == "stock", "primary snapshot must not inherit secondary mode")
+assert(primaryControllers.formation.slot == "stock", "primary formation must remain stock-owned")
 assert(secondaryControllers ~= nil and secondaryControllers.role == "secondary", "secondary context must be independently owned")
 assert(primaryControllers.combat ~= secondaryControllers.combat, "combat snapshots must not alias")
 assert(primaryControllers.task ~= secondaryControllers.task, "task snapshots must not alias")
