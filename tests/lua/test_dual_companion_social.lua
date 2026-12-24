@@ -102,3 +102,14 @@ local restoredRouteOK, restoredRouteReason = S.recordEvent(
 assert(restoredRouteOK == true,
     "restoring distinct stable identities must restore the relationship route: " .. tostring(restoredRouteReason))
 print("PASS: social graph rejects missing or colliding configured identities")
+
+local originalMP = Bridge.mp
+Bridge.mp = true
+local multiplayerEvent, multiplayerReason = S.recordEvent(
+    "player:0", "npc:101", "multiplayer_guard", {trust=1})
+assert(multiplayerEvent == false and multiplayerReason == "social system is single-player only",
+    "social state writes must reject multiplayer mode")
+assert(S.enqueueDialogue("npc:101", "npc:202", "multiplayer_guard", "No MP dialogue.") == false,
+    "social dialogue must reject multiplayer mode")
+Bridge.mp = originalMP
+print("PASS: social relationship and dialogue APIs enforce the single-player boundary")
