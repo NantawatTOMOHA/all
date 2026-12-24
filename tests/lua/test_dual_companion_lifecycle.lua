@@ -181,11 +181,19 @@ assert(addon.Registry.getContext(2, secondaryId, staleGeneration + 1) == nil,
     "actor context must reject a stale generation")
 assert(addon.Registry.getContext(1) == nil,
     "primary context must remain owned by upstream Stay With Me")
+assert(addon.Registry.getContext(2) == nil,
+    "mutable context must not be exposed without a pinned identity and generation")
+assert(addon.Registry.isCurrent(2, secondaryId, nil, secondary) == false,
+    "current-body validation must require a generation token")
 
 -- Action ownership is bound to persistent ID + generation + unique token.
 local actionOK, actionToken = addon.Registry.beginAction(
     2, secondaryId, staleGeneration, "job:cleanup", "cleanup", 5000)
 assert(actionOK == true and type(actionToken) == "string", "actor action must start")
+assert(addon.Registry.beginAction(2, nil, nil, "combat", "attack", 5000) == false,
+    "action start must reject an unpinned actor identity")
+assert(addon.Registry.validateAction(2, nil, nil, actionToken, "job:cleanup") == false,
+    "action validation must reject an unpinned actor identity")
 assert(addon.Registry.validateAction(2, secondaryId, staleGeneration, actionToken, "job:cleanup") == true,
     "exact action owner must validate")
 assert(addon.Registry.beginAction(2, secondaryId, staleGeneration, "combat", "attack", 5000) == false,
