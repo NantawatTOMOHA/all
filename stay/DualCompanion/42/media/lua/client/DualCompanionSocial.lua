@@ -219,11 +219,9 @@ function S.syncIdentities()
     local bridge = rawget(_G, "Bridge")
     local store = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
     if not store then return false, "Stay With Me persistent store unavailable" end
-    local playerId = cleanId(store.dualCompanionPlayerSocialId) or "player:0"
-    local companion1Id = cleanId(store.dualCompanionSlot1SocialId) or cleanId(store.bodyId)
-    local companion2Id = cleanId(store.dualCompanionSlot2SocialId) or cleanId(store.dualCompanionBodyId)
-    if not companion1Id or not companion2Id then
-        return false, "both persistent companion identities are not available yet"
+    local playerId, companion1Id, companion2Id = ids()
+    if not playerId or not companion1Id or not companion2Id then
+        return false, "saved social identities are missing, invalid, or ambiguous"
     end
     return S.configureIdentities(playerId, companion1Id, companion2Id)
 end
