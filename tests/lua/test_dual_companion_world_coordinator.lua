@@ -45,3 +45,11 @@ assert(W.acquire("nan-clock:1:1:0", "npc:nan", "task:nan", 5000) == false,
     "NaN clock values must be rejected")
 getTimestampMs = savedClock
 print("PASS: coordinator fails closed on missing, throwing, or non-finite clocks")
+
+assert(W.acquire("unstable:1:1:0", {}, "task:unstable", 5000) == false,
+    "table addresses must not be accepted as stable owner IDs")
+assert(W.acquire("unstable:1:1:0", "npc:1", true, 5000) == false,
+    "boolean values must not be accepted as stable task IDs")
+assert(W.makeTargetKey("container", 1, 2, 0, {}) == nil,
+    "table addresses must not be accepted as stable world-object IDs")
+print("PASS: resource coordinator rejects unstable non-primitive identities")
