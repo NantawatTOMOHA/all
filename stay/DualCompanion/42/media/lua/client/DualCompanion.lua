@@ -74,6 +74,14 @@ local function clearSavedSecond(bridge, body, confirmedId)
     return true
 end
 
+local function isSavedSecondary(body, bridge)
+    if body == nil or type(bridge) ~= "table" or type(bridge.store) ~= "table" then return false end
+    local savedId = bridge.store.dualCompanionBodyId
+    if savedId == nil then return false end
+    local id = persistentId(body)
+    return id ~= nil and id == savedId
+end
+
 local function isMarked(body)
     if body == nil then return false end
     local data = dataOf(body)
@@ -640,7 +648,7 @@ function D.setMode(slotOrBody, mode)
             return false, "Stay With Me registry unavailable"
         end
         for body in pairs(registeredBodies) do
-            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isMarked(body) then
+            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isSavedSecondary(body, bridge) then
                 target = body
                 break
             end
@@ -649,7 +657,7 @@ function D.setMode(slotOrBody, mode)
             local ok, bodies = pcall(registry.bodies)
             if not ok or type(bodies) ~= "table" then return false, "could not read companion registry" end
             for _, body in ipairs(bodies) do
-                if body ~= nil and (bridge == nil or body ~= bridge.body) and isMarked(body) then
+                if body ~= nil and (bridge == nil or body ~= bridge.body) and isSavedSecondary(body, bridge) then
                     target = body
                     break
                 end
@@ -660,7 +668,7 @@ function D.setMode(slotOrBody, mode)
     if target == nil and type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
         return false, "second companion is saved but not in the loaded cell; load its area first"
     end
-    if target == nil or target == bridge.body or not isMarked(target) or not valid(target) then
+    if target == nil or target == bridge.body or not isSavedSecondary(target, bridge) or not valid(target) then
         return false, "registered second companion not found; run DualCompanion.registerSecond()"
     end
     registeredBodies[target] = true
@@ -688,7 +696,7 @@ function D.removeSecond()
         local ok, bodies = pcall(registry.bodies)
         if ok and type(bodies) == "table" then
             for _, body in ipairs(bodies) do
-                if body ~= bridge.body and valid(body) and isMarked(body) then target = body; break end
+                if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
             end
         end
     end
