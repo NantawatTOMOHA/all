@@ -215,7 +215,7 @@ local function newControllerContext(body, mode, role)
                 aimUntil = 0, nextShotAt = 0, pendingShot = nil,
                 reload = {}, magazineCare = {}, ejection = {},
             },
-            lastDecisionAt = 0,
+            lastDecisionAt = 0, lastScanAt = nil,
         },
         task = { queue = {}, active = nil, status = "idle", revision = 0 },
         inventory = { revision = 0, equipped = { primary = nil, secondary = nil, clothing = {} }, snapshotAt = 0 },
@@ -1430,6 +1430,8 @@ end
 D.Combat = D.Combat or {}
 local Combat = D.Combat
 Combat.LEASE_MS = 1800
+Combat.SCAN_INTERVAL_MS = 250
+Combat.MAX_FALLBACK_SCAN = 256
 Combat.MODES = { defend = true, passive = true }
 
 local function combatOwnerPlayer()
