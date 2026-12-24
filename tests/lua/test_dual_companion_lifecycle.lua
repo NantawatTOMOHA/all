@@ -1049,6 +1049,10 @@ assert(combatSnapshot.combat.targetId == "zombie:1001"
 local combatValid, combatTargetRef = addon.Combat.validateTarget(2, 77, combatRecord.generation)
 assert(combatValid == true and combatTargetRef == combatTargetA,
     "valid target lease must renew without changing target identity")
+combatTargetA.x = 14
+assert(addon.Combat.validateTarget(2, 77, combatRecord.generation) == true,
+    "target movement within range must preserve its stable identity lease")
+combatTargetA.x = 13
 local foreignTargetLease = addon.WorldCoordinator.acquire(
     combatKeyA, "other-actor", "combat:target", 1000)
 assert(foreignTargetLease == false, "a second actor must not steal an active target lease")
