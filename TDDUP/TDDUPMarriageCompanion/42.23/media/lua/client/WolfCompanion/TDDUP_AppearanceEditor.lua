@@ -341,7 +341,7 @@ function Window:createChildren()
     for i,b in ipairs(buttons) do local btn=ISButton:new(x+(i-1)*100,y,92,26,b[1],self,b[2]); btn:initialise(); btn:instantiate(); self:addChild(btn); self:registerSectionControl(btn) end
     self.applyMain=ISButton:new(300,self.height-42,110,28,"Apply to NPC",self,Window.onApply); self.applyMain:initialise(); self.applyMain:instantiate(); self:addChild(self.applyMain)
     self.cancelMain=ISButton:new(418,self.height-42,90,28,"Close",self,Window.onClose); self.cancelMain:initialise(); self.cancelMain:instantiate(); self:addChild(self.cancelMain)
-    self.status=self:label("Changes are staged; Apply writes to the NPC.",18,460)
+    self.status=ISLabel:new(18,463,20,"Changes are staged; Apply writes to the NPC.",1,1,1,1,UIFont.Small,true); self:addChild(self.status)
     self:refreshControls(); self:refreshLooks(); self:refreshPreview(); self:setTab("body")
 end
 function Window:setStatus(s) if self.status then self.status.name=tostring(s) end end
