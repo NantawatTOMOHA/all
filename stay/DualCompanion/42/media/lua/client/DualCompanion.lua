@@ -631,6 +631,12 @@ function D.registerSecond()
     end
     if bridge.mp == true then return false, "this prototype is single-player only" end
     if type(bridge.store) ~= "table" then return false, "Stay With Me persistent store unavailable" end
+    local primaryAlive = false
+    local aliveOK = type(bridge.alive) == "function"
+        and pcall(function() primaryAlive = bridge.alive() == true end)
+    if not aliveOK or not primaryAlive or not valid(bridge.body) then
+        return false, "primary Stay With Me companion must be alive and readable before registering companion 2"
+    end
     local count = liveCompanionCount(bridge, registry)
     if count ~= 2 then return false, "expected exactly two live companion bodies; found " .. tostring(count) end
     local ok, bodies = pcall(registry.bodies)
@@ -649,6 +655,7 @@ function D.registerSecond()
     if bridge.store.dualCompanionBodyId ~= nil and bridge.store.dualCompanionBodyId ~= candidateId then
         return false, "a different second companion ID is already saved"
     end
+    local previousMarker, previousMode = data[MARK], data[MODE]
     data[MARK] = true
     if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
         data[MODE] = "follow"
@@ -659,7 +666,7 @@ function D.registerSecond()
     local adoptOK = guardOK and D.installAdoptGuard()
     local cleanupOK = adoptOK and D.installCleanupGuards()
     if not guardOK or not adoptOK or not cleanupOK then
-        data[MARK] = nil
+        data[MARK], data[MODE] = previousMarker, previousMode
         registeredBodies[candidate] = nil
         states[candidate] = nil
         return false, "required lifecycle/adoption/cleanup guards unavailable; registration rolled back"
@@ -878,7 +885,11 @@ function D.installCleanupGuards()
         if original == D._cleanupWrappers[name] then return true end
         local wrapper = function(...)
             local originalForeign = bridgeData.foreign
-            if type(originalForeign) ~= "function" then return original(...) end
+            if type(originalForeign) ~= "function" then
+                -- Without the foreign-body predicate we cannot prove the secondary is
+                -- protected from this singleton cleanup pass. Fail closed.
+                return false
+            end
             local temporaryForeign = function(body, ...)
                 if registeredBodies[body] == true or isSavedSecondary(body, bridge) then return true end
                 return originalForeign(body, ...)
