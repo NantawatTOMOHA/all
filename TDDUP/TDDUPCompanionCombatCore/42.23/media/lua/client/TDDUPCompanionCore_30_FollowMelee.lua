@@ -1041,6 +1041,31 @@ local function applyFollowLocomotion(npc, player, running)
     end)
 end
 
+function P.restoreFollowCollisionEscape(npc)
+    if not npc then return false end
+    local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
+    local tick = st and (tonumber(st.tick or 0) or 0) or 0
+    local md = nil
+    pcall(function() if npc.getModData then md = npc:getModData() end end)
+    if not md or md.TDDUPFollowEscapeUntilTick == nil then return false end
+
+    local player = nil
+    pcall(function() if P.getPlayerSafe then player = P.getPlayerSafe(0) end end)
+    local separated = false
+    if player and player ~= npc then
+        pcall(function() separated = P.dist2(npc, player) >= 1.10 end)
+    end
+    if tick >= (tonumber(md.TDDUPFollowEscapeUntilTick) or tick) or separated then
+        local restoreBlock = md.TDDUPFollowEscapeRestoreBlockMovement
+        if restoreBlock == nil then restoreBlock = true end
+        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(restoreBlock == true) end end)
+        md.TDDUPFollowEscapeUntilTick = nil
+        md.TDDUPFollowEscapeRestoreBlockMovement = nil
+        return true
+    end
+    return false
+end
+
 function P.tickFollowPathBehavior(npc, brain)
     local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
     if not st or not npc then return false end
@@ -1048,25 +1073,7 @@ function P.tickFollowPathBehavior(npc, brain)
     local tick = tonumber(st.tick or 0) or 0
     local md = nil
     pcall(function() if npc.getModData then md = npc:getModData() end end)
-
-    -- Restore the companion's original body-blocking state after the short,
-    -- companion-only overlap escape window. No-clip and setCollidable are never
-    -- changed, and the leader's movement flags are never touched.
-    if md and md.TDDUPFollowEscapeUntilTick ~= nil then
-        local player = nil
-        pcall(function() if P.getPlayerSafe then player = P.getPlayerSafe(0) end end)
-        local separated = false
-        if player and player ~= npc then
-            pcall(function() separated = P.dist2(npc, player) >= 1.10 end)
-        end
-        if tick >= (tonumber(md.TDDUPFollowEscapeUntilTick) or tick) or separated then
-            local restoreBlock = md.TDDUPFollowEscapeRestoreBlockMovement
-            if restoreBlock == nil then restoreBlock = true end
-            pcall(function() if npc.setBlockMovement then npc:setBlockMovement(restoreBlock == true) end end)
-            md.TDDUPFollowEscapeUntilTick = nil
-            md.TDDUPFollowEscapeRestoreBlockMovement = nil
-        end
-    end
+    P.restoreFollowCollisionEscape(npc)
 
     local lease = st.followPathLease
     if not lease then return false end
