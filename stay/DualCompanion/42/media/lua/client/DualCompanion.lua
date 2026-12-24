@@ -51,13 +51,12 @@ local function persistentId(body)
 end
 
 local function clearSavedSecond(bridge, body)
-    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return end
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return false end
+    local savedId = bridge.store.dualCompanionBodyId
     local id = persistentId(body)
-    local data = dataOf(body)
-    local marked = data ~= nil and data[MARK] == true
-    if (id ~= nil and bridge.store.dualCompanionBodyId == id) or marked then
-        bridge.store.dualCompanionBodyId = nil
-    end
+    if savedId == nil or id == nil or savedId ~= id then return false end
+    bridge.store.dualCompanionBodyId = nil
+    return true
 end
 
 local function isMarked(body)
@@ -76,10 +75,13 @@ local function refreshRegistered(force)
     local ok, bodies = pcall(registry.bodies)
     if not ok or type(bodies) ~= "table" then return end
     for body in pairs(registeredBodies) do
-        local dead = true
-        pcall(function() dead = body:isDead() == true end)
-        if dead then clearSavedSecond(bridge, body) end
-        if body == bridge.body or dead or not isMarked(body) then
+        local dead, deathKnown = false, false
+        pcall(function() dead = body:isDead() == true; deathKnown = true end)
+        if deathKnown and dead then
+            clearSavedSecond(bridge, body)
+            registeredBodies[body] = nil
+            states[body] = nil
+        elseif body == bridge.body or not isMarked(body) then
             registeredBodies[body] = nil
             states[body] = nil
         end
@@ -377,8 +379,10 @@ local function humanizeSecondary(bridge, body)
 
     local ok, err = pcall(bridge.humanize, body)
 
-    if originalGestureReset ~= nil then inventory.gestureReset = originalGestureReset end
-    if previousApplied ~= nil then bridge.applied = previousApplied end
+    if originalGestureReset ~= nil and inventory ~= nil then
+        pcall(function() inventory.gestureReset = originalGestureReset end)
+    end
+    bridge.applied = previousApplied
     return ok, err
 end
 
@@ -430,11 +434,12 @@ function D.spawnSecond()
     pcall(function() if BridgeData ~= nil and BridgeData.isFemale(bridge.store) then chance = 100 end end)
 
     local list = nil
+    local previousCreating = bridge.creating
     bridge.creating = true
     local addOK, addErr = pcall(function()
         list = addZombiesInOutfit(x, y, z, 1, outfit, chance, false, false, false, false, false, false, 1)
     end)
-    bridge.creating = false
+    bridge.creating = previousCreating
     if not addOK or list == nil then
         return false, "NPC creation failed: " .. tostring(addErr or "empty result")
     end
@@ -635,21 +640,43 @@ function D.removeSecond()
     if inVehicle then return false, "second companion must exit the vehicle before removal" end
 
     local data = dataOf(target)
-    registeredBodies[target] = nil
-    states[target] = nil
+    local savedId = type(bridge.store) == "table" and bridge.store.dualCompanionBodyId or nil
+    local targetId = persistentId(target)
+    if savedId == nil or targetId == nil or savedId ~= targetId then
+        return false, "refusing removal: secondary persistent identity does not match saved identity"
+    end
+    cancelPath(target, state(target))
     unhumanizeSecondary(bridge, target)
-    local removeOK = pcall(function() target:removeFromWorld() end)
-    if not removeOK then
-        humanizeSecondary(bridge, target)
+    local removeOK = pcall(function()
+        target:removeFromWorld()
+        target:removeFromSquare()
+    end)
+    local present, verified = false, false
+    pcall(function()
+        local cell = getCell()
+        local list = cell ~= nil and cell:getZombieList() or nil
+        if list == nil then return end
+        verified = true
+        for i = 0, list:size() - 1 do
+            if list:get(i) == target then present = true; break end
+        end
+    end)
+    if not verified or present then
+        if present then
+            local restoreOK = humanizeSecondary(bridge, target)
+            if not restoreOK then print("[DualCompanion] WARNING: removal rollback could not re-humanize secondary") end
+        end
         if data ~= nil then data[MARK], data[MODE] = true, "wait" end
         registeredBodies[target] = true
-        return false, "second companion removal failed; persistent ID retained to prevent duplicate spawning"
+        states[target] = nil
+        return false, "removal not verified; saved identity retained"
     end
-    pcall(function() target:removeFromSquare() end)
+    registeredBodies[target] = nil
+    states[target] = nil
     clearSavedSecond(bridge, target)
     if data ~= nil then data[MARK], data[MODE] = nil, nil end
     if type(registry.reset) == "function" then pcall(registry.reset) end
-    print("[DualCompanion] second companion removed")
+    print("[DualCompanion] second companion removed and verified absent from world list")
     return true, "second companion removed"
 end
 
@@ -702,20 +729,21 @@ function D.installAdoptGuard()
 
     local wrapper = function(zombie, ...)
         local listFunction = bridge.companionBodies
-        bridge.companionBodies = function(...)
+        local filteredFunction = function(...)
             local list = listFunction(...)
             if type(list) ~= "table" then return list end
             local filtered = {}
             for _, record in ipairs(list) do
-                if record == nil or (registeredBodies[record.z] ~= true and not isMarked(record.z)) then
+                local body = type(record) == "table" and record.z or nil
+                if body == nil or (registeredBodies[body] ~= true and not isMarked(body)) then
                     filtered[#filtered + 1] = record
                 end
             end
             return filtered
         end
-
+        bridge.companionBodies = filteredFunction
         local results = { pcall(original, zombie, ...) }
-        bridge.companionBodies = listFunction
+        if bridge.companionBodies == filteredFunction then bridge.companionBodies = listFunction end
         if not results[1] then error(results[2], 0) end
         local unpackFn = table.unpack or unpack
         return unpackFn(results, 2)
