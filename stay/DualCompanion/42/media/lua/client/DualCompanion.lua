@@ -488,7 +488,7 @@ end
 local function unhumanizeSecondary(bridge, body)
     local previousApplied = bridge.applied
     pcall(bridge.unhumanize, body)
-    if previousApplied ~= nil then bridge.applied = previousApplied end
+    bridge.applied = previousApplied
 end
 
 function D.spawnSecond()
@@ -768,10 +768,9 @@ function D.removeSecond()
         end
     end)
     if not verified or present then
-        if present then
-            local restoreOK = humanizeSecondary(bridge, target)
-            if not restoreOK then print("[DualCompanion] WARNING: removal rollback could not re-humanize secondary") end
-        end
+        -- A failed world-list read can mean a chunk transition; absence is not proven.
+        local restoreOK = humanizeSecondary(bridge, target)
+        if not restoreOK then print("[DualCompanion] WARNING: removal rollback could not re-humanize secondary") end
         if data ~= nil then data[MARK], data[MODE] = true, "wait" end
         registeredBodies[target] = true
         states[target] = nil
@@ -844,7 +843,9 @@ function D.installAdoptGuard()
             local filtered = {}
             for _, record in ipairs(list) do
                 local body = type(record) == "table" and record.z or nil
-                if body == nil or (registeredBodies[body] ~= true and not isMarked(body)) then
+                -- Preserve only the exact secondary managed by this addon.
+                -- A generic marker can belong to another NPC/mod.
+                if body == nil or (registeredBodies[body] ~= true and not isSavedSecondary(body, bridge)) then
                     filtered[#filtered + 1] = record
                 end
             end
@@ -878,12 +879,16 @@ function D.installCleanupGuards()
         local wrapper = function(...)
             local originalForeign = bridgeData.foreign
             if type(originalForeign) ~= "function" then return original(...) end
-            bridgeData.foreign = function(body, ...)
-                if registeredBodies[body] == true or isMarked(body) then return true end
+            local temporaryForeign = function(body, ...)
+                if registeredBodies[body] == true or isSavedSecondary(body, bridge) then return true end
                 return originalForeign(body, ...)
             end
+            bridgeData.foreign = temporaryForeign
             local results = { pcall(original, ...) }
-            bridgeData.foreign = originalForeign
+            -- Do not overwrite a hook installed by another mod while cleanup ran.
+            if bridgeData.foreign == temporaryForeign then
+                bridgeData.foreign = originalForeign
+            end
             if not results[1] then error(results[2], 0) end
             local unpackFn = table.unpack or unpack
             return unpackFn(results, 2)
@@ -905,7 +910,7 @@ function D.installCleanupGuards()
                 local ok, bodies = pcall(registry.bodies)
                 if ok and type(bodies) == "table" then
                     for _, body in ipairs(bodies) do
-                        if isMarked(body) then candidates[body] = true end
+                        if registeredBodies[body] == true or isSavedSecondary(body, bridge) then candidates[body] = true end
                     end
                 end
             end
@@ -915,12 +920,12 @@ function D.installCleanupGuards()
                 if list ~= nil then
                     for i = 0, list:size() - 1 do
                         local body = list:get(i)
-                        if isMarked(body) then candidates[body] = true end
+                        if registeredBodies[body] == true or isSavedSecondary(body, bridge) then candidates[body] = true end
                     end
                 end
             end)
             for body in pairs(candidates) do
-                if valid(body) and (isMarked(body) or isSavedSecondary(body, bridge)) then
+                if valid(body) and (registeredBodies[body] == true or isSavedSecondary(body, bridge)) then
                     local bodyId, bodyOid, bx, by, bz = nil, nil, nil, nil, nil
                     pcall(function()
                         bodyId = body:getPersistentOutfitID()
