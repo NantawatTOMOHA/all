@@ -1601,9 +1601,25 @@ local function combatTargetValid(body, target, context)
         return false, "actor position unavailable"
     end
     if math.abs(bodyZ - targetZ) >= 1.0 then return false, "target on another floor" end
-    local dx, dy = targetX - bodyX, targetY - bodyY
-    local range = tonumber(context.combat.engageRange) or 10.0
-    if (dx * dx + dy * dy) > (range * range) then return false, "target out of range" end
+    local selfDX, selfDY = targetX - bodyX, targetY - bodyY
+    local selfDistanceSq = selfDX * selfDX + selfDY * selfDY
+    local selfRange = tonumber(context.combat.engageRange) or 10.0
+    local ownerDistanceSq = math.huge
+    local player = combatOwnerPlayer()
+    if player ~= nil then
+        pcall(function()
+            local px, py, pz = tonumber(player:getX()), tonumber(player:getY()), tonumber(player:getZ())
+            if px ~= nil and py ~= nil and pz ~= nil and math.abs(pz - targetZ) < 1.0 then
+                local odx, ody = targetX - px, targetY - py
+                ownerDistanceSq = odx * odx + ody * ody
+            end
+        end)
+    end
+    local ownerRange = tonumber(context.combat.engageOwnerRange) or 10.0
+    if selfDistanceSq > (selfRange * selfRange)
+            and ownerDistanceSq > (ownerRange * ownerRange) then
+        return false, "target out of engagement range"
+    end
 
     local canSee = nil
     local seeOK = pcall(function() canSee = body:CanSee(target) end)
