@@ -30,7 +30,7 @@ Reviewed against `main` at the time this prototype was extended:
 - Stores a secondary marker and Follow/Wait/Stay mode in that body's modData.
 - Stores the secondary persistent outfit ID in `Bridge.store.dualCompanionBodyId`; this is a namespaced store field and blocks a new spawn while the second body is outside the loaded cell. The ID is cleared only when the exact saved persistent outfit ID is confirmed on the body being removed or its death is observed; an unknown Java-object state is not treated as death.
 - Requires `addZombiesInOutfit` to return exactly one body. Empty, invalid, or unexpected multi-body results are rolled back by attempting to remove every returned body.
-- Removal retains the saved ID and marker until the loaded zombie list confirms that the exact secondary is absent. If the list cannot be inspected or the body remains present, removal reports failure and keeps the identity to prevent duplicate spawning.
+- Removal retains the saved ID and marker until the loaded zombie list confirms that the exact secondary is absent, then clears the store using the persistent ID captured before removal (so a removed Java object need not remain queryable). If the list cannot be inspected or the body remains present, removal reports failure and keeps the identity to prevent duplicate spawning.
 - Restores `Bridge.creating`, `Bridge.applied`, and the temporary gesture-reset hook to their prior values after guarded operations, including failure paths.
 - Uses `Events.OnZombieCreate` to re-register the body when its persistent outfit ID matches the saved secondary ID, without adding a per-zombie-update ModData scan.
 - Keeps secondary-body references in a weak-key table to avoid per-zombie ModData lookups on every zombie update.
