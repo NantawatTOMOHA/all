@@ -53,3 +53,11 @@ assert(W.acquire("unstable:1:1:0", "npc:1", true, 5000) == false,
 assert(W.makeTargetKey("container", 1, 2, 0, {}) == nil,
     "table addresses must not be accepted as stable world-object IDs")
 print("PASS: resource coordinator rejects unstable non-primitive identities")
+
+W._leases.bad_token = { ownerId = "npc:bad", taskId = "task:bad",
+    acquiredAt = tick, expiresAt = tick + 60000, token = 0/0 }
+assert(W.prune() == 1, "leases with non-finite tokens must be pruned")
+W._leases.bad_owner = { ownerId = {}, taskId = "task:bad",
+    acquiredAt = tick, expiresAt = tick + 60000, token = 99 }
+assert(W.prune() == 1, "leases with unstable owner identities must be pruned")
+print("PASS: coordinator prunes malformed ownership tokens and owner IDs")
