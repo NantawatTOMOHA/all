@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.1), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.2), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -8,6 +8,11 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Project Zomboid Build 42.23+
 - Stay With Me (mod ID: `Bridge`) enabled
 - Single-player only
+
+## v0.4.2 lifecycle hardening
+- Unknown Java death-state or ModData reads no longer cause a registered secondary to be silently unregistered.
+- The two-companion cap conservatively counts registered bodies whose Java state cannot currently be read, preventing a transient JNI failure from allowing a third spawn.
+- `OnZombieCreate` can recover the exact saved secondary by persistent outfit ID even before the transient `BridgeCompanion` registry has rebuilt.
 
 ## What this build adds
 - A separate `DualCompanion` namespace; it does not write to the original `BridgeMove` or `BridgeFight` state.
