@@ -312,6 +312,22 @@ local function updateSecondary(body)
         return
     end
 
+    -- Match the stock guest-follow movement contract: choose gait from player
+    -- movement/distance and copy the owner's WalkSpeed instead of relying on the
+    -- default zombie locomotion speed.
+    local ownerRuns = false
+    pcall(function() ownerRuns = player:isRunning() or player:isSprinting() end)
+    local ownerWalkSpeed = 1.0
+    pcall(function()
+        local value = player:getVariableFloat("WalkSpeed", 1.0)
+        if type(value) == "number" and value >= 0.3 then ownerWalkSpeed = value end
+    end)
+    pcall(function()
+        body:setVariable("WalkSpeed", ownerWalkSpeed)
+        body:setWalkType((ownerRuns or d > 5.0) and "Run" or "Walk")
+        body:setSpeedTypeFromWalkType()
+    end)
+
     local now = nowMs()
     if not s.pathActive and s.retryAt ~= nil and now < s.retryAt then return end
 
