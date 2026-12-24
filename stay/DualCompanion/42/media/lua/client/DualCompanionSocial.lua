@@ -103,8 +103,14 @@ local function root()
             if type(saved.edges) ~= "table" then saved.edges = {} end
             if type(saved.dialogue) ~= "table" then saved.dialogue = {} end
         end
-        if type(saved.edges) ~= "table" then saved.edges = {} end
-        if type(saved.dialogue) ~= "table" then saved.dialogue = {} end
+        if type(saved.edges) ~= "table" then
+            if saved.edges ~= nil and saved.edgesCorruptBackup == nil then saved.edgesCorruptBackup = saved.edges end
+            saved.edges = {}
+        end
+        if type(saved.dialogue) ~= "table" then
+            if saved.dialogue ~= nil and saved.dialogueCorruptBackup == nil then saved.dialogueCorruptBackup = saved.dialogue end
+            saved.dialogue = {}
+        end
         saved.version = S.VERSION
         saved.migration = S.VERSION
         saved.dialogueQueue = nil -- queued lines are transient; never replay stale dialogue after reload.
@@ -231,6 +237,8 @@ function S.proposeRomance(companionId)
     if not saved then return false, err end
     local edge = getEdge(saved, playerId, companionId, true)
     if edge.romanceState == "accepted" then return false, "romance already accepted" end
+    if edge.romanceState == "proposed" then return false, "a romance proposal is already pending" end
+    if edge.romanceState == "declined" then return false, "respect the previous refusal" end
     if edge.friendship < 35 or edge.trust < 25 or edge.affection < 20 then
         return false, "not ready: build friendship, trust, and affection first"
     end
