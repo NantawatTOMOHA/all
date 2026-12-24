@@ -316,6 +316,8 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 context.traversal.retryAt = 0
                 context.traversal.target = nil
                 context.traversal.targetKey = nil
+                context.traversal.target = nil
+                context.traversal.objectId = nil
                 context.traversal.targetX, context.traversal.targetY, context.traversal.targetZ = nil, nil, nil
                 context.traversal.ownerId = nil
                 context.traversal.taskId = nil
@@ -821,6 +823,7 @@ local function traversalClear(context, result, retryMs, releaseAction)
     tr.retryAt = retryMs ~= nil and (nowMs() + retryMs) or 0
     tr.targetKey = nil
     tr.target = nil
+    tr.objectId = nil
     tr.targetX, tr.targetY, tr.targetZ = nil, nil, nil
     tr.ownerId = nil
     tr.taskId = nil
@@ -984,6 +987,11 @@ local function traversalStartActor(context, record, kind, object)
     if objectId == nil then return false, "stable obstacle identity unavailable" end
     local targetKey = coordinator.makeTargetKey(kind, x, y, z, objectId)
     if targetKey == nil then return false, "invalid obstacle resource key" end
+    local bx, by, bz = body:getX(), body:getY(), body:getZ()
+    local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
+    if math.abs(bz - z) >= 1.0 or reach > 2.0 then
+        return false, "actor is not adjacent to the traversal target"
+    end
     local ownerId = tostring(context.identity.persistentId)
     local taskId = "traversal:" .. kind
     local leaseOK, leaseStatus, leaseToken = coordinator.acquire(
@@ -1005,6 +1013,7 @@ local function traversalStartActor(context, record, kind, object)
     tr.retryAt = 0
     tr.targetKey = targetKey
     tr.target = object
+    tr.objectId = objectId
     tr.ownerId = ownerId
     tr.taskId = taskId
     tr.leaseToken = leaseToken
@@ -1036,8 +1045,19 @@ local function traversalUpdateActor(context, record)
         return false
     end
     local square, x, y, z = traversalObjectSquare(object)
-    if square == nil or x ~= tr.targetX or y ~= tr.targetY or z ~= tr.targetZ then
+    if square == nil or x ~= tr.targetX or y ~= tr.targetY or z ~= tr.targetZ
+            or traversalObjectId(tr.kind, object) ~= tr.objectId then
         traversalClear(context, "target_changed", Traversal.RETRY_MS, true)
+        return false
+    end
+    if traversalPrimaryConflict(tr.kind, object, x, y, z) then
+        traversalClear(context, "primary_conflict", Traversal.RETRY_MS, true)
+        return false
+    end
+    local bx, by, bz = body:getX(), body:getY(), body:getZ()
+    local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
+    if math.abs(bz - z) >= 1.0 or reach > 2.25 then
+        traversalClear(context, "actor_moved_away", Traversal.RETRY_MS, true)
         return false
     end
     local coordinator = D.WorldCoordinator
