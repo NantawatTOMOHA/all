@@ -201,3 +201,16 @@ The addon now has an initial `DualCompanion.Registry` implementation in `DualCom
 - Registry snapshots expose diagnostics, not mutable context references.
 
 This implementation is a boundary for subsequent controllers. It does not yet move upstream combat, task, inventory, appearance or traversal state into that context. All six feature areas remain gated until their own controller implementations are extracted and tested.
+
+
+## 10. Implemented traversal slice (v0.5.3; partial parity only)
+
+`DualCompanion.Traversal` now provides actor-pinned `start/update/cancel` entry points and a live secondary update adapter for ordinary doors and openable windows. Each interaction has:
+- exact slot-2 persistent ID and generation;
+- one owner-bound action token;
+- a stable object/resource key and WorldCoordinator lease;
+- loaded-square, object-key, distance, floor, primary-conflict and action-state revalidation;
+- post-interaction state verification and lease/action cleanup;
+- fail-closed lock metadata checks, secondary-inventory key lookup, and rejection of garage doors until vehicle-clearance logic exists.
+
+It intentionally does not call upstream singleton `BridgeMove`, `BridgeRoute`, or `BridgeLadder` for slot 2. It also does not yet implement fence/window climbing, ladder/stair traversal, garage/vehicle traversal, or full route-planning parity. Those remain explicit release gates.
