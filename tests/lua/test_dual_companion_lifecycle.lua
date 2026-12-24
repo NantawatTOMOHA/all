@@ -86,6 +86,7 @@ Events = {
 }
 
 local originalUpdateCalls = 0
+local cleanupProbe = primary
 local originalForeign = function(body) return body == primary end
 BridgeData = {
     owner = function() return player end,
@@ -118,7 +119,7 @@ Bridge = {
         return out
     end,
     adoptServerBody = function() return Bridge.companionBodies() end,
-    sweepStaleBodies = function() return BridgeData.foreign(primary) end,
+    sweepStaleBodies = function() return BridgeData.foreign(cleanupProbe) end,
     restartPass = function() return true end,
     dropStale = function() return 1 end,
     onZombieUpdate = function() originalUpdateCalls = originalUpdateCalls + 1 end,
@@ -172,16 +173,9 @@ assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advan
 
 local filtered = Bridge.adoptServerBody()
 assert(#filtered == 1 and filtered[1].z == primary, "adoption guard must hide only the exact secondary")
-local foreignDuringCleanup = nil
-local originalSweep = Bridge.sweepStaleBodies
-Bridge.sweepStaleBodies = function()
-    foreignDuringCleanup = BridgeData.foreign(secondary)
-    return true
-end
+cleanupProbe = secondary
 assert(Bridge.sweepStaleBodies() == true, "cleanup wrapper must preserve original return")
-assert(foreignDuringCleanup == true, "cleanup wrapper must protect secondary as foreign")
 assert(BridgeData.foreign == originalForeign, "cleanup wrapper must restore foreign predicate")
-Bridge.sweepStaleBodies = originalSweep
 assert(Bridge.dropStale(secondaryId, nil, nil, nil, nil) == 0, "dropStale must protect saved secondary ID")
 
 -- Unknown vehicle state must fail closed and leave the body and saved ID intact.
