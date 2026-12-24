@@ -844,14 +844,30 @@ local function traversalDoorOpen(body, door)
     if not stateOK then return false, "door state unreadable" end
     if open then return true end
 
-    local barricaded, obstructed = false, false
+    local barricaded, obstructed, destroyed = false, false, false
     local checkOK = pcall(function()
         barricaded = door:isBarricaded() == true
         obstructed = door:isObstructed() == true
+        if type(door.isDestroyed) == "function" then destroyed = door:isDestroyed() == true end
     end)
     if not checkOK then return false, "door obstruction state unreadable" end
+    if destroyed then return false, "door destroyed" end
     if barricaded then return false, "door barricaded" end
     if obstructed then return false, "door obstructed" end
+
+    local forceLocked, customLocked = false, false
+    pcall(function()
+        local properties = door:getProperties()
+        forceLocked = properties ~= nil and properties:has("forceLocked") == true
+    end)
+    pcall(function()
+        local modData = type(door.hasModData) == "function" and door:hasModData()
+            and type(door.getModData) == "function" and door:getModData() or nil
+        customLocked = modData ~= nil and modData.CustomLock == true
+    end)
+    if forceLocked or customLocked then
+        return false, forceLocked and "door force-locked" or "door custom-locked"
+    end
 
     local doors = rawget(_G, "BridgeDoors")
     if type(doors) ~= "table" or type(doors.isLockedAny) ~= "function" then
