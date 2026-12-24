@@ -2751,9 +2751,17 @@ function D.registerSecond()
 
     local data = dataOf(candidate)
     if data == nil then return false, "second companion modData unavailable" end
-    local candidateId = persistentId(candidate)
-    if candidateId == nil or candidateId == 0 then return false, "second companion has no persistent outfit ID" end
-    if bridge.store.dualCompanionBodyId ~= nil and bridge.store.dualCompanionBodyId ~= candidateId then
+    local candidateIdOK, candidateId = safePersistentId(candidate)
+    if not candidateIdOK then return false, "second companion persistent outfit ID is unreadable" end
+    local primaryIdOK, primaryId = safePersistentId(bridge.body)
+    if not primaryIdOK or samePersistentId(candidateId, primaryId) then
+        return false, "second companion identity conflicts with or cannot be compared to the primary identity"
+    end
+    local identityWorldOK, identityWorldCount, exactCandidate = inspectWorldIdentity(candidateId, candidate)
+    if not identityWorldOK or identityWorldCount ~= 1 or not exactCandidate then
+        return false, "second companion identity is not uniquely verifiable in the loaded world"
+    end
+    if bridge.store.dualCompanionBodyId ~= nil and not samePersistentId(bridge.store.dualCompanionBodyId, candidateId) then
         return false, "a different second companion ID is already saved"
     end
     local previousMarker, previousMode = data[MARK], data[MODE]
