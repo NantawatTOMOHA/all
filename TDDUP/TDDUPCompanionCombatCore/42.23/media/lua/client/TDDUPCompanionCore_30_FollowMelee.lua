@@ -714,7 +714,7 @@ function P.applyAISteerToward(npc, tx, ty, running, sprinting)
     if lease then
         local x, y = npc:getX(), npc:getY()
         local moved = math.sqrt((x - (lease.x or x)) ^ 2 + (y - (lease.y or y)) ^ 2)
-        if moved >= 0.06 then
+        if moved >= 0.15 then
             lease.x, lease.y = x, y
             lease.lastProgressTick = tick
         elseif tick - (tonumber(lease.lastProgressTick or tick) or tick) >= 24 then
@@ -1156,7 +1156,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
         -- changes. A follower can move within one tile for many frames.
         local moved = math.sqrt((x - (tonumber(lease.lastX) or x)) ^ 2
             + (y - (tonumber(lease.lastY) or y)) ^ 2)
-        if moved >= 0.15 then
+        if moved >= 0.06 then
             lease.lastX, lease.lastY = x, y
             lease.lastProgressTick = tick
         end
