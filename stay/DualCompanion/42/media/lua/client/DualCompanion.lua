@@ -1076,6 +1076,8 @@ local function traversalStartActor(context, record, kind, object)
     local tr = context.traversal
     tr.phase = "interacting"
     tr.kind = kind
+    tr.lastResult = nil
+    tr.lastFailure = nil
     tr.startedAt = nowMs()
     tr.retryAt = 0
     tr.targetKey = targetKey
