@@ -89,6 +89,8 @@ local savedSlot2SocialId = Bridge.store.dualCompanionSlot2SocialId
 Bridge.store.dualCompanionSlot2SocialId = {}
 assert(S.recordEvent("player:0", "npc:101", "invalid_saved_id", {trust=10}) == false,
     "an explicitly corrupted slot ID must not fall back to a legacy identity")
+assert(S.syncIdentities() == false,
+    "identity synchronization must reject an explicitly corrupted slot ID")
 Bridge.store.dualCompanionSlot2SocialId = "npc:101"
 assert(S.recordEvent("player:0", "npc:101", "identity_collision", {trust=10}) == false,
     "duplicate configured companion identities must disable relationship writes")
