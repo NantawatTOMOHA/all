@@ -1276,6 +1276,10 @@ function P.followPlayer(npc, brain, player)
             releaseManualFollowLease(npc, "follow-band-reached")
             P.clearAIControls(npc)
         end
+        -- Also release the player-shell run pose when the follower reaches its
+        -- spacing band; clearing AIControlVars alone does not reset IsoPlayer's
+        -- native setRunning animation state.
+        applyFollowLocomotion(npc, player, false)
         return
     end
 
