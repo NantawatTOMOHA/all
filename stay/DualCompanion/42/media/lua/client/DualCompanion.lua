@@ -818,10 +818,10 @@ local function traversalClear(context, result, retryMs, releaseAction)
     if releaseAction ~= false and type(active) == "table" and active.token == tr.actionToken then
         if result == "completed" then
             pcall(ActorRegistry.finishAction, 2, identity.persistentId, identity.generation,
-                tr.actionToken, "traversal:" .. tostring(tr.kind))
+                tr.actionToken, tr.taskId)
         else
             pcall(ActorRegistry.cancelAction, 2, identity.persistentId, identity.generation,
-                tr.actionToken, "traversal:" .. tostring(tr.kind))
+                tr.actionToken, tr.taskId)
         end
     end
     traversalReleaseLease(tr)
