@@ -142,3 +142,6 @@ Do not merge this branch as a completed feature. First obtain a real second body
 - The inspection API returns copies, not internal table references.
 - The context is currently transient runtime state. Task queues, target references, inventory/equipment mutations, appearance profiles, and traversal execution are deliberately not persisted or executed yet. This avoids writing unverified object references or mutating the primary's singleton controllers.
 - No independent combat/task/inventory/appearance/traversal parity claim is made by this revision.
+
+- Formation slot controls are now wired for Companion 2 only. Values are constrained to `left`, `right`, and `rear`; the exact saved secondary identity is required. Slot choice persists in `Bridge.store.dualCompanionFormationSlot` and secondary ModData, then is restored during context construction after chunk reload.
+- Formation remains goal-based pathing plus the existing primary-overlap relief hysteresis. It is not a guarantee of collision-free motion in every building or narrow passage; in-game tests remain required.
