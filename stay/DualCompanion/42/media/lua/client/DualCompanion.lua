@@ -257,6 +257,222 @@ local function copyControllerSnapshot(context)
     }
 end
 
+-- Stable slot registry and actor-context generation contract.
+-- This registry is deliberately fail-closed: it never chooses the first matching
+-- body when identity enumeration is incomplete or duplicated.
+D.Registry = D.Registry or {}
+local ActorRegistry = D.Registry
+local actorSlots = {}
+local actorGeneration = { [1] = 0, [2] = 0 }
+local actorBodyBySlot = {}
+local actorRecordBySlot = {}
+
+local function invalidateActorSlot(slot, status, reason, persistentIdValue)
+    local previous = actorRecordBySlot[slot]
+    if previous ~= nil and previous.status == "loaded" then
+        actorGeneration[slot] = actorGeneration[slot] + 1
+    end
+    actorBodyBySlot[slot] = nil
+    local record = {
+        slot = slot,
+        persistentId = persistentIdValue,
+        status = status,
+        reason = reason,
+        generation = actorGeneration[slot],
+        body = nil,
+        context = nil,
+    }
+    actorRecordBySlot[slot] = record
+    return record
+end
+
+local function safePersistentId(body)
+    if body == nil then return false, nil end
+    local ok, id = pcall(function() return body:getPersistentOutfitID() end)
+    if not ok or id == nil or id == 0 then return false, nil end
+    return true, id
+end
+
+local function expectedSlotIdentity(bridge, slot)
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then
+        return false, nil, "persistent store unavailable"
+    end
+    if slot == 2 then
+        local id = bridge.store.dualCompanionBodyId
+        if id == nil or id == 0 then return true, nil, "slot is not configured" end
+        return true, id, nil
+    end
+    local id = bridge.store.bodyId
+    if id == nil or id == 0 then
+        local ok, liveId = safePersistentId(bridge.body)
+        if not ok then return false, nil, "primary persistent identity unavailable" end
+        id = liveId
+    end
+    return true, id, nil
+end
+
+local function enumerateCompanionBodies(bridge)
+    local registry = rawget(_G, "BridgeCompanion")
+    if type(registry) ~= "table" or type(registry.bodies) ~= "function" then
+        return false, nil, "Stay With Me body registry unavailable"
+    end
+    local ok, bodies = pcall(registry.bodies)
+    if not ok or type(bodies) ~= "table" then
+        return false, nil, "Stay With Me body registry unreadable"
+    end
+    local out, seen = {}, {}
+    local function add(body)
+        if body ~= nil and not seen[body] then
+            seen[body] = true
+            out[#out + 1] = body
+        end
+    end
+    -- Include the current primary explicitly. The companion registry may rebuild
+    -- its list during a chunk transition; this does not establish secondary identity.
+    add(bridge.body)
+    local okList = pcall(function()
+        for _, body in ipairs(bodies) do add(body) end
+    end)
+    if not okList then return false, nil, "Stay With Me body list iteration failed" end
+    return true, out, nil
+end
+
+function ActorRegistry.resolve(slot)
+    if slot ~= 1 and slot ~= 2 then return nil, "invalid slot" end
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then
+        return invalidateActorSlot(slot, "unreadable", "Stay With Me store unavailable"), "unreadable"
+    end
+    local identityOK, expectedId, identityError = expectedSlotIdentity(bridge, slot)
+    if not identityOK then
+        return invalidateActorSlot(slot, "unreadable", identityError), "unreadable"
+    end
+    if expectedId == nil then
+        return invalidateActorSlot(slot, "unconfigured", identityError or "slot not configured"), "unconfigured"
+    end
+
+    local listOK, bodies, listError = enumerateCompanionBodies(bridge)
+    if not listOK then
+        return invalidateActorSlot(slot, "unreadable", listError, expectedId), "unreadable"
+    end
+
+    local matches, identityReadFailed = {}, false
+    for i = 1, #bodies do
+        local candidate = bodies[i]
+        local idOK, candidateId = safePersistentId(candidate)
+        if not idOK then
+            -- An unreadable body means uniqueness cannot be proven. Do not select
+            -- another candidate and risk controlling the wrong NPC.
+            identityReadFailed = true
+        elseif candidateId == expectedId then
+            if slot == 1 and candidate == bridge.body then
+                matches[#matches + 1] = candidate
+            elseif slot == 2 and candidate ~= bridge.body then
+                matches[#matches + 1] = candidate
+            end
+        end
+    end
+    if identityReadFailed then
+        return invalidateActorSlot(slot, "unreadable",
+            "one or more registered companion identities could not be read; uniqueness is unproven", expectedId),
+            "unreadable"
+    end
+    if #matches > 1 then
+        return invalidateActorSlot(slot, "ambiguous", "duplicate persistent companion identity", expectedId),
+            "ambiguous"
+    end
+    if #matches == 0 then
+        return invalidateActorSlot(slot, "saved-unloaded", "saved companion is not present in the loaded registry", expectedId),
+            "saved-unloaded"
+    end
+
+    local body = matches[1]
+    local deadOK, dead = pcall(function() return body:isDead() end)
+    if not deadOK or dead == nil then
+        return invalidateActorSlot(slot, "unreadable", "companion death state unreadable", expectedId), "unreadable"
+    end
+    if dead == true then
+        return invalidateActorSlot(slot, "dead-confirmed", "exact persistent identity is confirmed dead", expectedId),
+            "dead-confirmed"
+    end
+    local squareOK, square = pcall(function() return body:getCurrentSquare() end)
+    if not squareOK or square == nil then
+        return invalidateActorSlot(slot, "unreadable", "live body has no verifiable loaded square", expectedId),
+            "unreadable"
+    end
+
+    local priorBody = actorBodyBySlot[slot]
+    if priorBody ~= body then
+        actorGeneration[slot] = actorGeneration[slot] + 1
+        actorBodyBySlot[slot] = body
+    end
+    local context = state(body)
+    context.identity = context.identity or {}
+    context.identity.slot = slot
+    context.identity.persistentId = expectedId
+    context.identity.generation = actorGeneration[slot]
+    context.control.generation = actorGeneration[slot]
+    local record = {
+        slot = slot,
+        persistentId = expectedId,
+        status = "loaded",
+        reason = nil,
+        generation = actorGeneration[slot],
+        body = body,
+        context = context,
+    }
+    actorRecordBySlot[slot] = record
+    return record, "loaded"
+end
+
+function ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
+    local record, status = ActorRegistry.resolve(slot)
+    if record == nil or status ~= "loaded" then
+        return nil, status or "unavailable"
+    end
+    if expectedPersistentId ~= nil and record.persistentId ~= expectedPersistentId then
+        return nil, "identity changed"
+    end
+    if expectedGeneration ~= nil and record.generation ~= expectedGeneration then
+        return nil, "generation changed"
+    end
+    return record.context, record.generation, record.persistentId
+end
+
+function ActorRegistry.isCurrent(slot, persistentIdValue, generation, body)
+    local record, status = ActorRegistry.resolve(slot)
+    return status == "loaded" and record.persistentId == persistentIdValue
+        and record.generation == generation and record.body == body
+end
+
+function ActorRegistry.snapshot(slot)
+    local record, status = ActorRegistry.resolve(slot)
+    if record == nil then return nil, status end
+    return {
+        slot = record.slot,
+        persistentId = record.persistentId,
+        status = record.status,
+        reason = record.reason,
+        generation = record.generation,
+    }, status
+end
+
+function ActorRegistry.invalidate(slot, expectedPersistentId, expectedGeneration)
+    if slot ~= 1 and slot ~= 2 then return false, "invalid slot" end
+    local current = actorRecordBySlot[slot]
+    if current ~= nil then
+        if expectedPersistentId ~= nil and current.persistentId ~= expectedPersistentId then
+            return false, "identity mismatch"
+        end
+        if expectedGeneration ~= nil and current.generation ~= expectedGeneration then
+            return false, "generation mismatch"
+        end
+    end
+    invalidateActorSlot(slot, "saved-unloaded", "actor context explicitly invalidated",
+        current ~= nil and current.persistentId or expectedPersistentId)
+    return true
+end
+
 function D.getControllerState(slot)
     local bridge = rawget(_G, "Bridge")
     if type(bridge) ~= "table" then return nil, "Stay With Me is not ready" end
