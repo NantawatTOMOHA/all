@@ -335,7 +335,7 @@ function Window:createChildren()
         self:entry("vsmMuscle","Body muscle (-100..100)",self.draft.vsm.muscle,x,y,w); y=y+30
     end
     self.currentSection="looks"; self:label("Saved looks for this NPC",x,y); y=y+24
-    self.looks=ISComboBox:new(x+142,y,w-142,24,nil,nil); self.looks:initialise(); self.looks:instantiate(); self:addChild(self.looks); self:registerSectionControl(self.looks); y=y+30
+    self.looks=ISComboBox:new(x+142,y,w-142,24,self,Window.onLook); self.looks:initialise(); self.looks:instantiate(); self:addChild(self.looks); self:registerSectionControl(self.looks); y=y+30
     self:entry("lookName","Preset name","",x,y,w); y=y+34
     local buttons={{"Apply",Window.onApply},{"Save Look",Window.onSave},{"Load Look",Window.onLoad},{"Delete",Window.onDelete}}
     for i,b in ipairs(buttons) do local btn=ISButton:new(x+(i-1)*100,y,92,26,b[1],self,b[2]); btn:initialise(); btn:instantiate(); self:addChild(btn); self:registerSectionControl(btn) end
@@ -455,6 +455,26 @@ function Window:onSave()
     for _,v in ipairs(looks) do if v.name==name then v.data=data; replaced=true; break end end
     if not replaced then if #looks>=A.MAX_LOOKS then self:setStatus("Maximum saved looks reached."); return end; looks[#looks+1]={name=name,data=data} end
     self:refreshLooks(); self:setStatus("Saved look: "..name)
+end
+function Window:onLook()
+    local md=actorMD(self.actor)
+    local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
+    local item=looks[self.looks.selected or 0]
+    if not item or type(item.data)~="table" then return end
+    self.draft=copyData(item.data); self.draft.makeupByCategory={}
+    local cats=makeupCatalog()
+    for _,it in ipairs(self.draft.makeup) do
+        for cat,entries in pairs(cats) do
+            for _,e in ipairs(entries) do if e.value==it then self.draft.makeupByCategory[cat]=it end end
+        end
+    end
+    if self.vsmActive and self.draft.vsm then
+        self.fields.vsmHeight:setText(tostring(self.draft.vsm.height))
+        self.fields.vsmShape:setText(tostring(self.draft.vsm.shape))
+        self.fields.vsmMuscle:setText(tostring(self.draft.vsm.muscle))
+    end
+    self:refreshControls(); self:refreshPreview()
+    self:setStatus("Loaded "..tostring(item.name).."; Apply to NPC to commit.")
 end
 function Window:onLoad()
     local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
