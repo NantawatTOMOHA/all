@@ -336,4 +336,4 @@ if Events ~= nil then
     end
 end
 
-print("[DualCompanion] Social core loaded (v" .. tostring(S.VERSION) .. ")")")
+print("[DualCompanion] Social core loaded (v" .. tostring(S.VERSION) .. ")")
