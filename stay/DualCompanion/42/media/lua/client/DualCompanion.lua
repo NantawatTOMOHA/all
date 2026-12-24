@@ -474,8 +474,11 @@ function D.spawnSecond()
     if bridge.store.dualCompanionBodyId ~= nil then
         return false, "a second companion is already saved (id " .. tostring(bridge.store.dualCompanionBodyId) .. "); load/find or remove it before spawning another"
     end
-    if type(bridge.alive) ~= "function" or not bridge.alive() or not valid(bridge.body) then
-        return false, "primary Stay With Me companion must be alive first"
+    local primaryAlive = false
+    local aliveOK = type(bridge.alive) == "function"
+        and pcall(function() primaryAlive = bridge.alive() == true end)
+    if not aliveOK or not primaryAlive or not valid(bridge.body) then
+        return false, "primary Stay With Me companion must be alive and readable first"
     end
 
     if type(registry.reset) == "function" then pcall(registry.reset) end
@@ -883,7 +886,7 @@ function D.installCleanupGuards()
                 end
             end)
             for body in pairs(candidates) do
-                if valid(body) and isMarked(body) then
+                if valid(body) and (isMarked(body) or isSavedSecondary(body, bridge)) then
                     local bodyId, bodyOid, bx, by, bz = nil, nil, nil, nil, nil
                     pcall(function()
                         bodyId = body:getPersistentOutfitID()
