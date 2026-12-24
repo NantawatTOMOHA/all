@@ -393,6 +393,22 @@ local function updateSecondary(body)
     end
 end
 
+local function removeBodyVerified(body)
+    if body == nil then return true end
+    pcall(function() body:removeFromSquare() end)
+    pcall(function() body:removeFromWorld() end)
+    local verifyOK, absent = pcall(function()
+        local cell = getCell()
+        local worldList = cell ~= nil and cell:getZombieList() or nil
+        if worldList == nil then return false end
+        for i = 0, worldList:size() - 1 do
+            if worldList:get(i) == body then return false end
+        end
+        return true
+    end)
+    return verifyOK and absent == true
+end
+
 local function removeCreatedList(list)
     if list == nil then return true end
     local sizeOK, size = pcall(function() return list:size() end)
@@ -406,22 +422,9 @@ local function removeCreatedList(list)
     end
 
     for _, body in ipairs(bodies) do
-        pcall(function() body:removeFromSquare() end)
-        pcall(function() body:removeFromWorld() end)
+        if not removeBodyVerified(body) then return false end
     end
-
-    local verifyOK, absent = pcall(function()
-        local cell = getCell()
-        local worldList = cell ~= nil and cell:getZombieList() or nil
-        if worldList == nil then return false end
-        for _, body in ipairs(bodies) do
-            for i = 0, worldList:size() - 1 do
-                if worldList:get(i) == body then return false end
-            end
-        end
-        return true
-    end)
-    return verifyOK and absent == true
+    return true
 end
 
 local function liveCompanionCount(bridge, registry)
@@ -564,9 +567,10 @@ function D.spawnSecond()
     local humanOK, humanErr = humanizeSecondary(bridge, body)
     if not humanOK then
         unhumanizeSecondary(bridge, body)
-        pcall(function() body:removeFromSquare() end)
-        pcall(function() body:removeFromWorld() end)
-        return false, "humanize failed; spawned NPC rolled back: " .. tostring(humanErr)
+        local rolledBack = removeBodyVerified(body)
+        return false, rolledBack
+            and ("humanize failed; spawned NPC rolled back: " .. tostring(humanErr))
+            or ("humanize failed and NPC cleanup could not be verified: " .. tostring(humanErr))
     end
 
     -- The original spawn pipeline applies its saved outfit after humanize. Companion 2 has no separate
@@ -581,16 +585,16 @@ function D.spawnSecond()
     local data = dataOf(body)
     if data == nil then
         unhumanizeSecondary(bridge, body)
-        pcall(function() body:removeFromSquare() end)
-        pcall(function() body:removeFromWorld() end)
-        return false, "spawned NPC modData unavailable; spawn rolled back"
+        local rolledBack = removeBodyVerified(body)
+        return false, rolledBack and "spawned NPC modData unavailable; spawn rolled back"
+            or "spawned NPC modData unavailable; cleanup could not be verified"
     end
     local secondId = persistentId(body)
     if secondId == nil or secondId == 0 then
         unhumanizeSecondary(bridge, body)
-        pcall(function() body:removeFromSquare() end)
-        pcall(function() body:removeFromWorld() end)
-        return false, "spawned NPC has no persistent outfit ID; spawn rolled back"
+        local rolledBack = removeBodyVerified(body)
+        return false, rolledBack and "spawned NPC has no persistent outfit ID; spawn rolled back"
+            or "spawned NPC has no persistent outfit ID; cleanup could not be verified"
     end
     data[MARK], data[MODE] = true, "follow"
     registeredBodies[body] = true
@@ -605,10 +609,11 @@ function D.spawnSecond()
         registeredBodies[body] = nil
         states[body] = nil
         unhumanizeSecondary(bridge, body)
-        pcall(function() body:removeFromSquare() end)
-        pcall(function() body:removeFromWorld() end)
+        local rolledBack = removeBodyVerified(body)
         if type(registry.reset) == "function" then pcall(registry.reset) end
-        return false, "required lifecycle/adoption/cleanup guards unavailable; spawned NPC rolled back"
+        return false, rolledBack
+            and "required lifecycle/adoption/cleanup guards unavailable; spawned NPC rolled back"
+            or "required guards unavailable; spawned NPC cleanup could not be verified"
     end
 
     bridge.store.dualCompanionBodyId = secondId
