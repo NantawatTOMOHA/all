@@ -117,3 +117,10 @@ Do not merge this branch as a completed feature. First obtain a real second body
 - The adoption adapter now rejects an adoption request when its candidate is the exact registered or saved secondary body. This is separate from filtering the secondary out of the stale-body list: without the candidate guard, a direct `Bridge.adoptServerBody(secondary)` call could still promote Companion 2 into the singleton `Bridge.body` slot before stale cleanup runs.
 - The guard returns before calling the original adopter, records the blocked persistent ID for diagnostics, and leaves normal primary adoption untouched.
 - The lifecycle regression harness now simulates the original adopter mutating `Bridge.body`; it verifies secondary adoption is blocked before the original function runs, while primary adoption still executes and the primary reference remains unchanged.
+
+
+## v0.4.16 safe removal handoff
+
+- `removeSecond()` now yields when the secondary reports a non-locomotion or unreadable action state. It does not call `Bridge.unhumanize`, remove the square/world body, or clear the saved ID while a climb/door/window/combat/recovery/sleep action may own the body.
+- Vehicle state retains its explicit fail-closed check and message.
+- The lifecycle harness now verifies a simulated climb prevents removal and preserves the saved persistent identity; removal succeeds only after returning to a neutral state.
