@@ -8,6 +8,12 @@ assert(Bridge.store.dualCompanionSocial.version == 2, "v1 social data must migra
 assert(S.getRelationship("legacy", "npc:101").friendship == 12, "migration must preserve legacy edges")
 assert(S.recordEvent("player:0", "npc:101", "helped", {trust=10, friendship=15, affection=10}))
 assert(S.recordEvent("player:0", "npc:202", "helped", {trust=5, friendship=5, affection=5}))
+assert(S.recordEvent("npc:101", "player:0", "companion_response", {trust=7, friendship=3, affection=4}))
+assert(S.recordEvent("npc:202", "player:0", "companion_response", {trust=2, friendship=1, affection=1}))
+assert(S.getRelationship("npc:101", "player:0").trust == 7,
+    "Companion 1 must have its own directed response edge to the player")
+assert(S.getRelationship("npc:202", "player:0").trust == 2,
+    "Companion 2 must have a separate directed response edge to the player")
 assert(S.getRelationship("player:0", "npc:101").friendship == 15)
 assert(S.getRelationship("player:0", "npc:202").friendship == 5)
 assert(S.proposeRomance("npc:101") == false)
