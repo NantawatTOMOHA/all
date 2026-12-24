@@ -17,7 +17,7 @@ contains('if lease.lastUpdateTick == tick then return true, "already-updated" en
 contains('pathResultIs(result, "Failed")', "Follow must handle failed native paths")
 contains('pathResultIs(result, "Succeeded")', "Follow must handle completed native paths")
 contains("noProgress >= 90", "Follow must retain its world-space stuck watchdog")
-contains('targetDrift >= 0.90', "Follow retarget threshold must match Stay With Me's 0.6 tile replan distance")
+contains('targetDrift >= 0.90', "Follow retarget threshold must suppress small destination jitter")
 contains('behavior:pathToLocationF(px, py, pz)', "Moving leader retargets the existing PathFindBehavior2 instead of restarting movement")
 contains('lease.targetX, lease.targetY, lease.targetZ = px, py, pz', "Successful in-place retarget must advance the stored destination")
 assert(not source:find('neutralizeFollowPath(npc, "follow-target-drift")', 1, true),
@@ -40,6 +40,12 @@ contains("local radius = 2.35", "The normal follow destination must preserve a n
 contains("sq:isFree(false) == true", "Normal follow destinations must be unoccupied")
 contains("local retargetDue = (targetDrift >= 0.90", "Path retarget must require meaningful destination drift")
 contains("if moved >= 0.06 then", "Progress detection must count small genuine movement")
+
+contains("TDDUPFollowEscapeUntilTick", "A stuck body overlap must have a bounded escape lease")
+contains("npc:setBlockMovement(false)", "Only the companion may briefly release body blocking during deep overlap")
+contains("npc:setBlockMovement(restoreBlock == true)", "The companion's prior body-blocking state must be restored")
+assert(not follow:find("player:setBlockMovement", 1, true),
+    "Follow must never alter the leader's movement collision state")
 contains("Keep the original owner token immutable", "Follow path ownership must not be overwritten before checking owner changes")
 assert(not source:find('lease.order = brain and tostring(brain.order or "") or lease.order', 1, true),
     "The current brain order must not overwrite the path's original movement owner")
