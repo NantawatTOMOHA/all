@@ -119,7 +119,12 @@ The structure above is a contract; it is not yet wired to live attacks. All obje
 
 ## 7. Current status
 
-The addon currently has only a small combat context placeholder (`mode`, `targetPersistentId`, `status`, `lastDecisionAt`). No independent melee or firearm execution is implemented. The server's single-body record and client singleton result handlers are confirmed blockers. Do not claim combat parity until the complete state machine and, where applicable, the actor-aware server protocol pass the tests above.
+The addon now has an actor-local combat context schema and a first target-ownership API:
+- target type/hostility, companion exclusion, health, floor, range, and actor visibility checks;
+- stable runtime target identity, actor generation binding, and a shared target lease;
+- primary-target conflict rejection, lease renewal/loss handling, and cleanup on passive mode or actor invalidation.
+
+This is only the target reservation/validation layer. It does not select targets automatically, approach them, swing, confirm hits, manage fatigue/footwork, fire guns, reload, or process server shot/reload responses. The server's single-body record and client singleton result handlers remain confirmed blockers. Do not claim combat parity until the complete melee/firearm state machines and, where applicable, actor-aware server protocol pass the tests above.
 
 
 ## 8. Main melee update call path (verified)
