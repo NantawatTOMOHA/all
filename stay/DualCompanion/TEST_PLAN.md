@@ -17,6 +17,8 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 | Spawn | Use radial menu → Dual Companion → Spawn | Exactly one additional humanized companion appears; primary remains unchanged. |
 | Status | Use Status after spawn | Primary and secondary persistent IDs are distinct; secondary reports one world-list match. |
 | Follow | Walk, jog, sprint, turn sharply, and stop | Secondary follows without stop-start jitter; path updates do not freeze the primary. |
+| Move task queue | Queue same-floor waypoints for Companion 2, then cancel a separate queue | Only the secondary moves; queue status advances; arrival removes the item; cancel empties only the secondary queue. Queue does not survive reload in this version. |
+| Task validation | Try NaN/out-of-range coordinates, cross-floor targets, multiplayer, and more than eight queued waypoints | Invalid requests fail without mutating the queue or primary controller. |
 | Formation | Walk in a straight line and turn in place | Secondary maintains separation; no persistent body overlap or mutual pushing. |
 | Wait | Set Companion 2 to Wait while primary remains Follow | Only the secondary stops; primary behavior is unchanged. |
 | Stay | Set Companion 2 to Stay, move away, then return | Secondary stays in place and resumes only when commanded. |
@@ -39,7 +41,7 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.4.17 implementation is a movement-focused second follower. Independent combat, target selection, jobs/tasks, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+The current v0.5.1 implementation is a movement-focused second follower with a bounded same-floor movement-waypoint queue. Independent combat, target selection, Stay With Me jobs/chores, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
 
 
 ## v0.4.17 performance regression
@@ -60,3 +62,12 @@ The current v0.4.17 implementation is a movement-focused second follower. Indepe
 
 - Verify slot 1 cannot be changed by the addon; set Companion 2 to Left, Rear, and Right; reject unknown slot names; confirm the selected slot appears in the context snapshot and persists after replacing the Java wrapper through a simulated chunk reload.
 - In game, test both companions moving through narrow doors, stairs, fences, and crowds. Formation goal offsets must never teleport either body or disable collision.
+
+
+## v0.5.1 movement task regression checks
+
+- Queue a same-floor move task and verify only Companion 2 issues a `PathFindBehavior2:pathToLocationF` request.
+- Advance the secondary to the waypoint and verify the queue becomes empty with `completed` status.
+- Reject a floor mismatch and NaN coordinates.
+- Queue and cancel a waypoint; verify the primary task snapshot remains empty and unchanged.
+- In game, verify the secondary yields to climbs, door/window actions, combat, and recovery; no task should forcibly replace an action-owned state.
