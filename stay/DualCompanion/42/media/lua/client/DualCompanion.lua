@@ -1518,13 +1518,9 @@ end
 
 local function combatPrimaryOwnsTarget(target)
     local fight = rawget(_G, "BridgeFight")
-    if type(fight) == "table" and fight.target == target and fight.state ~= nil and fight.state ~= "idle" then
-        return true
-    end
+    if type(fight) == "table" and fight.target == target then return true end
     local gun = rawget(_G, "BridgeGunfight")
-    if type(gun) == "table" and gun.target == target and gun.state ~= nil and gun.state ~= "idle" then
-        return true
-    end
+    if type(gun) == "table" and gun.target == target then return true end
     return false
 end
 
