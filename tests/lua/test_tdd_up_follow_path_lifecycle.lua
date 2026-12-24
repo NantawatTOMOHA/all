@@ -27,8 +27,13 @@ contains("targetSq:isFree(false) == true", "Separation targets must be genuinely
 contains("targetSq:isVehicleIntersecting() ~= true", "Separation targets must reject vehicle-occupied squares")
 assert(not source:find("leaderDistance > (followDistance + 1.25)", 1, true),
     "Companion-to-companion overlap must be checked even when the follower is temporarily far from the leader")
-contains('instanceof(other, "IsoPlayer")', "Separation must target player-shell companions and the leader, not zombies or world objects")
-contains('if other and other ~= npc then', "The leader must be included in overlap detection")
+contains('instanceof(other, "IsoPlayer")', "Safe landing-square occupancy must still reject player-shell actors")
+contains('if other and other ~= npc then', "Safe landing-square occupancy must still exclude the follower itself")
+contains('local pairDistance = tonumber(leaderDistance)', "Overlap recovery must use the actual commanded leader distance")
+contains('if pairDistance == nil or pairDistance > 0.85 then return nil end',
+    "Separation must be limited to deep overlap, not normal close-follow spacing")
+contains('Only the commanded leader defines the escape vector',
+    "Another IsoPlayer companion must not become a reciprocal escape target")
 contains('return { x = tx, y = ty, z = nz, reason = "body-overlap" }', "Separation must route toward a nearby safe point")
 contains("issueFollowPathLease(npc, player, running, brain, refresh, pathTarget)", "Separation must reuse the single Follow path owner")
 
@@ -85,6 +90,10 @@ assert(not separation:find("setNoClip(true)", 1, true),
     "Collision separation must never enable no-clip")
 assert(not separation:find("emergencyTeleportNearPlayer", 1, true),
     "Collision separation must use a path target, never emergency relocation")
+contains("nativeTraversalOwnsLocalFollow(npc)", "NativeTraversal local-follow must be checked as a competing movement owner")
+contains('dropFollowLeaseBookkeeping(st)', "Yielding to NativeTraversal must drop only stale Follow lease metadata")
+contains('return false, "native-local-follow-owner"', "PathFindBehavior2 pump must yield when NativeTraversal owns the companion")
+contains('brain.lastAction = "native-local-follow-owner"', "Movement-owner handoff must be diagnosable")
 contains("applyFollowLocomotion(npc, player, running)", "Follow must drive player-shell locomotion state")
 contains("if not ok then", "Failed path requests must release the running animation state")
 contains('applyFollowLocomotion(npc, player, false)', "Follow must return to neutral locomotion after path failure")
