@@ -62,9 +62,11 @@ function W.prune(at)
     local expired = 0
     for key, lease in pairs(W._leases) do
         local expiresAt = type(lease) == "table" and tonumber(lease.expiresAt) or nil
-        if expiresAt == nil or expiresAt <= at
+        local token = type(lease) == "table" and lease.token or nil
+        if expiresAt == nil or not finite(expiresAt) or expiresAt <= at
                 or id(lease.ownerId, W.MAX_OWNER_ID) == nil
-                or id(lease.taskId, W.MAX_TASK_ID) == nil then
+                or id(lease.taskId, W.MAX_TASK_ID) == nil
+                or not finite(token) or token < 1 or token ~= math.floor(token) then
             if removeLease(key, lease) then expired = expired + 1 end
         end
     end
