@@ -2777,6 +2777,30 @@ function D.registerSecond()
     return true, "second companion registered; mode=" .. tostring(data[MODE])
 end
 
+local function resolveExactSecondary(bridge)
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table"
+            or bridge.store.dualCompanionBodyId == nil then
+        return nil, "secondary identity is not configured"
+    end
+    -- The actor registry proves uniqueness across the complete companion list.
+    -- Never select the first matching wrapper: duplicate IDs or unreadable peers
+    -- make ownership ambiguous and must block every state-changing API.
+    if type(ActorRegistry) ~= "table" or type(ActorRegistry.resolve) ~= "function" then
+        return nil, "actor identity registry unavailable"
+    end
+    local record, status = ActorRegistry.resolve(2)
+    if status ~= "loaded" or type(record) ~= "table" or record.body == nil then
+        return nil, "secondary identity is " .. tostring(status or "unavailable")
+    end
+    if record.body == bridge.body
+            or not samePersistentId(record.persistentId, bridge.store.dualCompanionBodyId)
+            or not valid(record.body) then
+        return nil, "secondary identity validation failed"
+    end
+    registeredBodies[record.body] = true
+    return record.body, nil, record
+end
+
 function D.setMode(slotOrBody, mode)
     if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
         return false, "mode must be follow, wait, or stay"
@@ -2788,31 +2812,15 @@ function D.setMode(slotOrBody, mode)
     local target = slotOrBody
     if type(slotOrBody) == "number" then
         if slotOrBody ~= 2 then return false, "only companion slot 2 is managed by this addon" end
-        target = nil
-        local registry = rawget(_G, "BridgeCompanion")
-        for body in pairs(registeredBodies) do
-            if body ~= nil and body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then
-                target = body
-                break
-            end
+        local reason
+        target, reason = resolveExactSecondary(bridge)
+        if target == nil then return false, reason end
+    else
+        if target == nil or target == bridge.body or not isSavedSecondary(target, bridge) or not valid(target) then
+            return false, "registered second companion not found; run DualCompanion.registerSecond()"
         end
-        if target == nil and type(registry) == "table" and type(registry.bodies) == "function" then
-            local ok, bodies = pcall(registry.bodies)
-            if not ok or type(bodies) ~= "table" then return false, "could not read companion registry" end
-            for _, body in ipairs(bodies) do
-                if body ~= nil and body ~= bridge.body and isSavedSecondary(body, bridge) then
-                    target = body
-                    break
-                end
-            end
-        end
-    end
-
-    if target == nil and type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
-        return false, "second companion is saved but not in the loaded cell; load its area first"
-    end
-    if target == nil or target == bridge.body or not isSavedSecondary(target, bridge) or not valid(target) then
-        return false, "registered second companion not found; run DualCompanion.registerSecond()"
+        local exact, reason = resolveExactSecondary(bridge)
+        if exact == nil or exact ~= target then return false, reason or "secondary identity is ambiguous" end
     end
     registeredBodies[target] = true
     local s = state(target)
@@ -2836,22 +2844,8 @@ function D.setFormationSlot(companionSlot, formationSlot)
     end
     if bridge.mp == true then return false, "this prototype is single-player only" end
     if bridge.store.dualCompanionBodyId == nil then return false, "secondary companion identity is not saved" end
-    local target = nil
-    for body in pairs(registeredBodies) do
-        if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
-    end
-    if target == nil then
-        local registry = rawget(_G, "BridgeCompanion")
-        if type(registry) == "table" and type(registry.bodies) == "function" then
-            local ok, bodies = pcall(registry.bodies)
-            if ok and type(bodies) == "table" then
-                for _, body in ipairs(bodies) do
-                    if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then target = body; break end
-                end
-            end
-        end
-    end
-    if target == nil then return false, "secondary companion is not loaded" end
+    local target, resolveError = resolveExactSecondary(bridge)
+    if target == nil then return false, resolveError end
     local s = state(target)
     if formationSlot == "left" then
         s.formation.slot, s.formation.offsetSide, s.formation.offsetBack = "left", -D.SLOT_SIDE, D.SLOT_BACK
@@ -2867,24 +2861,7 @@ function D.setFormationSlot(companionSlot, formationSlot)
 end
 
 local function resolveSecondaryBody(bridge)
-    if type(bridge) ~= "table" or type(bridge.store) ~= "table"
-            or bridge.store.dualCompanionBodyId == nil then return nil end
-    for body in pairs(registeredBodies) do
-        if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then return body end
-    end
-    local registry = rawget(_G, "BridgeCompanion")
-    if type(registry) == "table" and type(registry.bodies) == "function" then
-        local ok, bodies = pcall(registry.bodies)
-        if ok and type(bodies) == "table" then
-            for _, body in ipairs(bodies) do
-                if body ~= bridge.body and valid(body) and isSavedSecondary(body, bridge) then
-                    registeredBodies[body] = true
-                    return body
-                end
-            end
-        end
-    end
-    return nil
+    return resolveExactSecondary(bridge)
 end
 
 -- A deliberately narrow first task executor: queued same-floor movement only.
