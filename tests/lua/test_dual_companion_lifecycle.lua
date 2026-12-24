@@ -259,6 +259,9 @@ Bridge.store.dualCompanionBodyId = originalSecondarySavedId
 local collisionRecovered, collisionRecoveredStatus = addon.Registry.resolve(2)
 assert(collisionRecoveredStatus == "loaded" and collisionRecovered.body == secondary,
     "restoring the exact secondary ID must recover its own body")
+local preUnloadActionOK, preUnloadActionToken = addon.Registry.beginAction(
+    2, secondaryId, collisionRecovered.generation, "jobs:cleanup", "clean", 5000)
+assert(preUnloadActionOK == true, "actor action must start before chunk unload")
 
 -- Each companion receives a distinct controller context. The public inspection
 -- API returns copies, not mutable references into either controller.
@@ -352,6 +355,9 @@ assert(unloadedStatus == "saved-unloaded" and unloadedRecord.body == nil,
     "unloaded identity must be retained without selecting a stale Java wrapper")
 assert(addon.Registry.getContext(2, secondaryId, staleGeneration) == nil,
     "chunk unload must invalidate the prior actor generation")
+assert(addon.Registry.validateAction(2, secondaryId, collisionRecovered.generation,
+    preUnloadActionToken, "jobs:cleanup") == false,
+    "chunk unload must invalidate active action callbacks")
 
 local reloaded = makeBody(secondaryId, 11, 11)
 reloaded.data.notAloneBody = true
@@ -364,6 +370,9 @@ assert(reloadedStatus == "loaded" and reloadedRecord.body == reloaded,
     "registry must bind the recreated wrapper by exact persistent ID")
 assert(reloadedRecord.generation > staleGeneration,
     "recreated wrapper must receive a new generation token")
+assert(addon.Registry.validateAction(2, secondaryId, collisionRecovered.generation,
+    preUnloadActionToken, "jobs:cleanup") == false,
+    "old action callback must remain invalid after wrapper recreation")
 assert(addon.Registry.isCurrent(2, secondaryId, reloadedRecord.generation, reloaded) == true,
     "current actor generation must validate")
 assert(addon.Registry.isCurrent(2, secondaryId, staleGeneration, reloaded) == false,
