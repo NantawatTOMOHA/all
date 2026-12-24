@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `918a4bb0c021dc724a47c5a714ea29d99c8c49ba`.
+Last reconciled against PR #46 head `38f0ec5fbab965d9626c5d02167c797f5ce163a2`.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -22,6 +22,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Duplicate persistent IDs resolve as `ambiguous`; unreadable IDs resolve as `unreadable`; both fail closed.
 - [x] Public secondary mode, formation, movement-task, and removal commands require exact unique actor resolution.
 - [x] Status reports duplicate identity explicitly instead of selecting an arbitrary matching wrapper.
+- [x] Status distinguishes an unreadable actor registry from a genuinely unloaded secondary.
 - [x] Spawn rejects an already-saved secondary and enforces a maximum of two live companions.
 - [x] Spawn validates primary, player, vehicle, spawn square, and upstream humanize APIs.
 - [x] Spawn creation is protected; prior `Bridge.creating` value is restored after API failure.
@@ -53,6 +54,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Bounded same-floor waypoint queue; validates finite coordinates, integer floor, range bounds, and queue capacity.
 - [x] Queue progress, arrival, cancellation, and primary/secondary task-snapshot separation are tested.
 - [x] Task enqueue fails closed on unreadable actor-floor reads; task cancellation validates single-player/store/context and advances a revision counter.
+- [x] Task tests cover unreadable floor state, repeated cancellation, and multiplayer rejection.
 - [x] Formation settings Left/Right/Rear are actor-local and persisted for slot 2.
 - [x] Ordinary door traversal has target revalidation, action delay, lease, and verified completion.
 - [x] Open intact window traversal is gated by hand state and window validity.
