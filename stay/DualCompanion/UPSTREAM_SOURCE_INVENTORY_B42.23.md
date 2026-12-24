@@ -1,7 +1,7 @@
 # Dual Companion — Upstream Source Inventory (B42.23)
 
 Audit branch: `feature/stay-with-me-dual-companion-b42-23`
-Reference tree: `Bridge/common/media/lua` at the same branch.
+Reference tree: `stay/Bridge/common` at the same branch (`modversion=0.7.8.1`, `versionMin=42.23`). The separate `Bridge/common` tree is `modversion=0.7`, `versionMin=42.21`, and is not a byte-identical source mirror; it is not the source of truth for this B42.23 audit.
 Purpose: concrete pre-implementation findings to prevent copying a singleton subsystem before its ownership and side effects are known.
 
 ## 1. Verified hard blockers
@@ -10,20 +10,20 @@ Purpose: concrete pre-implementation findings to prevent copying a singleton sub
 
 | File | Evidence | Consequence |
 |---|---|---|
-| `client/combat/BridgeFight.lua` | 3,812 lines; mutable globals initialized around lines 289–320; 831 `BridgeFight.` references; `BridgeFight.update(body)` around line 3205 reads `Bridge.store`, `BridgeFight.*`, `BridgeMove`, `BridgeGunfight` | Passing another body to update is insufficient; target, fatigue, footwork, timing, hit, blacklist and mode state remain singleton-owned. |
-| `client/combat/BridgeGunfight.lua` | 6,857 lines; 2,395 `BridgeGunfight.` references; `update(body,S)` around line 5411 explicitly rejects any body other than `Bridge.body`; global pending shot, reload, magazine-care, target, weapon, attachment, movement and animation state | Secondary firearm support is structurally blocked by an explicit primary-body guard and requires extraction of the entire gun lifecycle, not a wrapper call. |
-| `client/combat/BridgeWeapon.lua` | 45 KB; weapon assignment/draw/put-away/movement helpers read global combat and gunfight modules | Weapon state must be part of actor combat context; body-explicit leaf methods still need side-effect audit. |
-| `client/combat/BridgeAim.lua` | 13 KB; aim helpers call `BridgeMove` and shared state | Aim calculations may be reusable, but movement/aim progression must be actor-scoped. |
+| `client/combat/BridgeFight.lua` | 3,690 lines; 699 `BridgeFight` references; `BridgeFight.update(body)` at line 2865 delegates to `BridgeMelee.update(body)` | The body argument is only a facade; actual mutable combat state is in `BridgeMelee.s` and is published back into `BridgeFight.*`. |
+| `client/combat/BridgeMelee.lua` | 2,175 lines; owns `BridgeMelee.s` with phase/target/swing/hit/approach/flee/footwork/shove state; `publishFacade` mirrors fields into `BridgeFight.*` | The real melee state machine is singleton-owned even though its entry point accepts a body. |\n| `client/combat/BridgeGunfight.lua` | 2,351 lines; 1,143 `BridgeGunfight` references; `update(body,S)` at line 1261 explicitly rejects any body other than `Bridge.body`; gun fire, target and reload behavior is split into sibling modules but mutates the same table | Secondary firearm support is structurally blocked by a primary-body guard and shared state across the whole gun lifecycle. |\n| `client/combat/BridgeGunfightTarget.lua`, `BridgeGunfightFire.lua`, `BridgeGunfightReload.lua` | 1,754 / 1,528 / 1,582 lines; all mutate shared `BridgeGunfight` state | Targeting, fire requests/results, reload, magazine care and ejection must be actor-scoped together. |
+| `client/combat/BridgeWeapon.lua` | 45,476 bytes / 1,392 lines; 319 `BridgeWeapon` references; cross-calls inventory, movement and gunfight | Weapon assignment/draw/put-away must be actor-scoped with the inventory transaction and combat action. |
+| `client/combat/BridgeAim.lua` | 13,051 bytes / 357 lines; 62 `BridgeAim` references; cross-calls movement and callouts | Aim calculations may be reusable, but movement/aim progression must be actor-scoped. |
 
-Combat extraction cannot begin by cloning only `BridgeFight.target`: gun state, action callbacks, server shot result handlers, reload state, attachment state, weapon ownership, target reservations, footwork and fatigue all participate.
+Combat extraction cannot begin by cloning only `BridgeFight.target`: `BridgeMelee.s` is the actual melee singleton; gun state is split across four modules sharing `BridgeGunfight`; action callbacks, server shot result handlers, reload state, weapon ownership, target reservations, footwork and fatigue all participate.
 
 ### Jobs
 
 | File | Evidence | Consequence |
 |---|---|---|
-| `client/work/BridgeTask.lua` | 6,445 lines; 246 KB; shared `body/queue/current/phase/kind/state/jobId` and dozens of progress/cache/hand/target fields initialized around line 342; `start(kind,targets,corpseDest,opts)` around line 3728 has no actor argument; `cancel(reason)` uses `Bridge.body`; `update(body)` around line 5401 rejects `body ~= Bridge.body` and resets the singleton | No safe route to run two jobs through the existing public API. Need actor-owned job runtime and explicit task operations. |
-| `client/work/BridgeWorkSelect.lua` | 61 KB; target scanning and UI selection read task/inventory state | UI target selection must be separated from execution and bind to a slot/session ID. |
-| `client/work/BridgeChores.lua` | 132 KB; autonomous planner with shared cooldowns, home/scan/blacklist/row state and direct calls to `BridgeTask`, `BridgeFetch`, `BridgeDeposit` | Independent jobs require independent planner state too; duplicating only task queue will still cross-control chores. |
+| `client/work/BridgeTask.lua` | 6,644 lines; 255,661 bytes; shared `body/queue/current/phase/kind/state/jobId` and many progress/cache/hand/target fields; `start(kind,targets,corpseDest,opts)` at line 3766 has no actor argument; `cancel(reason)` uses `Bridge.body`; `update(body)` at line 5590 rejects `body ~= Bridge.body` and resets the singleton | No safe route to run two jobs through the existing public API. Need actor-owned job runtime and explicit task operations. |
+| `client/work/BridgeWorkSelect.lua` | 64,114 bytes / 1,707 lines; target scanning and UI selection read task/inventory state | UI target selection must be separated from execution and bind to a slot/session ID. |
+| `client/work/BridgeChores.lua` | 134,265 bytes / 3,387 lines; autonomous planner with shared cooldowns, home/scan/blacklist/row state and direct calls to `BridgeTask`, `BridgeFetch`, `BridgeDeposit` | Independent jobs require independent planner state too; duplicating only task queue will still cross-control chores. |
 | `client/movement/BridgeLadder.lua` | `BridgeTask.kinds.climbLadder` registration and shared task phase/current/queue coupling | Ladder traversal is not an isolated movement helper. |
 
 Important audit note: `BridgeTask.kinds` is initialized in BridgeTask.lua and the observed in-file registration is `climbLadder`; the full task definition catalogue is distributed across loaded Lua files and must be inventoried from the actual mod load order before porting task kinds. Do not assume the contents of this table from one file alone.
@@ -32,22 +32,22 @@ Important audit note: `BridgeTask.kinds` is initialized in BridgeTask.lua and th
 
 | File | Evidence | Consequence |
 |---|---|---|
-| `client/inventory/BridgeInventory.lua` | 6,141 lines; 224 KB; `body()` around line 84 always returns `Bridge.body`; 817 `BridgeInventory.` references; shared gesture queue/body, pending transfers, answers and UI state | Passing a secondary body to `snapshot(b)` does not make gift, gesture, equip, pending transfer or server callbacks independent. |
-| `client/inventory/BridgeEquip.lua` | 79 KB; window/drag/drop/session state and helpers read the primary companion | Equipment UI must be per-slot and cannot share a mutable window target. |
-| `client/inventory/BridgeFetch.lua` | 59 KB; fetch/pull helpers depend on `BridgeTask` and inventory caches | Job item acquisition must be actor-scoped and transactional. |
-| `client/inventory/BridgeDeposit.lua` | 69 KB; destination plans, reservations and transfer state are shared | Concurrent deposits require exclusive container/item leases and independent plans. |
-| `client/inventory/BridgeGear.lua` | 22 KB; equipment/visual helpers use primary defaults and shared weapon state | Visual/equipment updates need explicit actor ownership. |
+| `client/inventory/BridgeInventory.lua` | 6,372 lines; 235,465 bytes; `body()` at line 96 always returns `Bridge.body`; 851 `BridgeInventory` references; shared gesture queue/body, pending transfers, answers and UI state | Passing a secondary body to `snapshot(b)` does not make gift, gesture, equip, pending transfer or server callbacks independent. |
+| `client/inventory/BridgeEquip.lua` | 80,145 bytes / 2,187 lines; window/drag/drop/session state and helpers read the primary companion | Equipment UI must be per-slot and cannot share a mutable window target. |
+| `client/inventory/BridgeFetch.lua` | 60,786 bytes / 1,511 lines; fetch/pull helpers depend on `BridgeTask` and inventory caches | Job item acquisition must be actor-scoped and transactional. |
+| `client/inventory/BridgeDeposit.lua` | 70,965 bytes / 1,886 lines; destination plans, reservations and transfer state are shared | Concurrent deposits require exclusive container/item leases and independent plans. |
+| `client/inventory/BridgeGear.lua` | 22,810 bytes / 585 lines; equipment/visual helpers use primary defaults and shared weapon state | Visual/equipment updates need explicit actor ownership. |
 
 ### Movement and traversal
 
 | File | Evidence | Consequence |
 |---|---|---|
-| `client/movement/BridgeMove.lua` | 6,452 lines; 239 KB; global goal/pathing/window/obstacle/collision state initialized around line 30; `handleObstacle(body)` around line 5866 reads shared `BridgeMove.window`, timers and route state | Independent path requests do not imply independent obstacle handling. |
-| `client/movement/BridgeRoute.lua` | 206 KB; route state is used by task and movement helpers | Route progress, route owner and segment state need actor ownership. |
-| `client/movement/BridgeDoors.lua` | 51 KB; door action/blacklist helpers interact with movement/task behavior | Door leases and per-actor action state are required. |
-| `client/movement/BridgeWindow.lua` | 83 KB; window action state crosses movement/task code | Window actions must be isolated and revalidated before toggle. |
-| `client/movement/BridgeLadder.lua` | 27 KB; climb state also writes task fields | Must move climb progress out of the primary task singleton. |
-| `client/movement/BridgeCar.lua`, `BridgeDrive.lua` | 69 KB / 41 KB; vehicle lifecycle and action state | Vehicle support is a later traversal family; must not be implied by same-floor path queue. |
+| `client/movement/BridgeMove.lua` | 6,601 lines; 244,592 bytes; global goal/pathing/window/obstacle/collision state; `handleObstacle(body)` at line 6014 reads shared `BridgeMove.window`, timers and route state | Independent path requests do not imply independent obstacle handling. |
+| `client/movement/BridgeRoute.lua` | 208,301 bytes / 4,586 lines; route state is used by task and movement helpers | Route progress, route owner and segment state need actor ownership. |
+| `client/movement/BridgeDoors.lua` | 53,574 bytes / 1,436 lines; door action/blacklist helpers interact with movement/task behavior | Door leases and per-actor action state are required. |
+| `client/movement/BridgeMove.lua` | Window handling is integrated into the global obstacle pipeline (`BridgeMove.window`, `doorAct`, `pendingClimb`, `cross`); there is no separate `BridgeWindow.lua` in the B42.23 package | Window actions must be isolated and revalidated before toggle. |
+| `client/movement/BridgeLadder.lua` | 27,003 bytes / 692 lines; climb state also writes task fields | Must move climb progress out of the primary task singleton. |
+| `client/movement/BridgeCar.lua`, `BridgeDrive.lua` | 73,286 bytes / 2,104 lines; 36,499 bytes / 1,017 lines; vehicle lifecycle and action state | Vehicle support is a later traversal family; must not be implied by same-floor path queue. |
 
 ## 2. Required call-graph inventory before each port
 
@@ -75,9 +75,9 @@ For every function selected for extraction, record:
 ## 4. Current proof vs unknown
 
 Proven by source inspection:
-- `BridgeGunfight.update` contains a hard primary-body guard.
-- `BridgeTask.start/update/cancel` are primary/singleton-bound.
-- `BridgeInventory.body()` defaults to `Bridge.body`.
+- `BridgeFight.update(body)` delegates to `BridgeMelee.update(body)`; `BridgeMelee.s` is singleton-owned and `BridgeMelee.publishFacade` mirrors it into `BridgeFight.*`.\n- `BridgeGunfight.update(body,S)` contains a hard primary-body guard at line 1264; target/fire/reload sibling modules share its state.
+- `BridgeTask.start/update/cancel` are primary/singleton-bound (`start` line 3766, `cancel` line 4789, `update` line 5590).
+- `BridgeInventory.body()` defaults to `Bridge.body` (line 96).
 - `BridgeMove` has shared obstacle/path state.
 
 Not yet proven:
