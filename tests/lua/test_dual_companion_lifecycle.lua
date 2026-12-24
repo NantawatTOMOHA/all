@@ -86,6 +86,7 @@ Events = {
 }
 
 local originalUpdateCalls = 0
+local originalAdoptCalls = 0
 local cleanupProbe = primary
 local originalForeign = function(body) return body == primary end
 BridgeData = {
@@ -118,7 +119,7 @@ Bridge = {
         end
         return out
     end,
-    adoptServerBody = function() return Bridge.companionBodies() end,
+    adoptServerBody = function(zombie) originalAdoptCalls = originalAdoptCalls + 1; Bridge.body = zombie; return Bridge.companionBodies() end,
     sweepStaleBodies = function() return BridgeData.foreign(cleanupProbe) end,
     restartPass = function() return true end,
     dropStale = function() return 1 end,
@@ -172,8 +173,13 @@ Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(secondary)
 assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advance on the next Bridge tick")
 
-local filtered = Bridge.adoptServerBody()
+local adoptBefore = originalAdoptCalls
+assert(Bridge.adoptServerBody(secondary) == false, "secondary must never enter the singleton adoption pipeline")
+assert(Bridge.body == originalPrimary, "attempted secondary adoption must not replace the primary body")
+assert(originalAdoptCalls == adoptBefore, "blocked secondary adoption must not call the original adopter")
+local filtered = Bridge.adoptServerBody(primary)
 assert(#filtered == 1 and filtered[1].z == primary, "adoption guard must hide only the exact secondary")
+assert(Bridge.body == originalPrimary, "normal primary adoption must remain functional")
 cleanupProbe = secondary
 assert(Bridge.sweepStaleBodies() == true, "cleanup wrapper must preserve original return")
 assert(BridgeData.foreign == originalForeign, "cleanup wrapper must restore foreign predicate")
