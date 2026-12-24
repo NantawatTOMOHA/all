@@ -394,16 +394,34 @@ local function updateSecondary(body)
 end
 
 local function removeCreatedList(list)
-    if list == nil then return end
-    pcall(function()
-        for i = 0, list:size() - 1 do
-            local body = list:get(i)
-            if body ~= nil then
-                pcall(function() body:removeFromSquare() end)
-                pcall(function() body:removeFromWorld() end)
+    if list == nil then return true end
+    local sizeOK, size = pcall(function() return list:size() end)
+    if not sizeOK or type(size) ~= "number" or size < 0 then return false end
+
+    local bodies = {}
+    for i = 0, size - 1 do
+        local bodyOK, body = pcall(function() return list:get(i) end)
+        if not bodyOK or body == nil then return false end
+        bodies[#bodies + 1] = body
+    end
+
+    for _, body in ipairs(bodies) do
+        pcall(function() body:removeFromSquare() end)
+        pcall(function() body:removeFromWorld() end)
+    end
+
+    local verifyOK, absent = pcall(function()
+        local cell = getCell()
+        local worldList = cell ~= nil and cell:getZombieList() or nil
+        if worldList == nil then return false end
+        for _, body in ipairs(bodies) do
+            for i = 0, worldList:size() - 1 do
+                if worldList:get(i) == body then return false end
             end
         end
+        return true
     end)
+    return verifyOK and absent == true
 end
 
 local function liveCompanionCount(bridge, registry)
@@ -527,14 +545,18 @@ function D.spawnSecond()
     local size = 0
     local sizeOK = pcall(function() size = list:size() end)
     if not sizeOK or size ~= 1 then
-        removeCreatedList(list)
-        return false, "NPC creation must return exactly one body; unexpected/empty result rolled back"
+        local rolledBack = removeCreatedList(list)
+        return false, rolledBack
+            and "NPC creation must return exactly one body; unexpected/empty result rolled back"
+            or "NPC creation returned an unexpected result; cleanup could not be verified, inspect the spawn square"
     end
     local body = nil
     local getOK = pcall(function() body = list:get(0) end)
     if not getOK or not valid(body) then
-        removeCreatedList(list)
-        return false, "created NPC has no valid world square; spawn rolled back"
+        local rolledBack = removeCreatedList(list)
+        return false, rolledBack
+            and "created NPC has no valid world square; spawn rolled back"
+            or "created NPC is invalid and cleanup could not be verified; inspect the spawn square"
     end
 
     pcall(function() if BridgeVoice ~= nil and type(BridgeVoice.ensure) == "function" then BridgeVoice.ensure(body) end end)
