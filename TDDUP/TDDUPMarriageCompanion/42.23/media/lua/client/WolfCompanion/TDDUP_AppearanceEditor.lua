@@ -9,7 +9,7 @@ require "ISUI/ISUI3DModel"
 
 TDDUPAppearanceEditor = TDDUPAppearanceEditor or {}
 local A = TDDUPAppearanceEditor
-A.VERSION, A.MAX_LOOKS = "0.3.0-b42.23", 40
+A.VERSION, A.MAX_LOOKS = "0.4.0-b42.23", 40
 A.instance = A.instance or nil
 
 local function safe(fn, fallback)
@@ -65,44 +65,61 @@ end
 local function snapshot(actor)
     local v=visualOf(actor); if not v then return nil end
     local md=actorMD(actor); local old=md and md.TDDUPAppearance or {}
-    local data={
-        gender=genderOf(actor),skin=tonumber(safe(function() return v:getSkinTextureIndex() end,0)) or 0,
-        skinName=tostring(safe(function() return v:getSkinTextureName() end,"") or ""),
-        hair=tostring(safe(function() return v:getHairModel() end,"") or ""),
-        beard=tostring(safe(function() return v:getBeardModel() end,"") or ""),
+    local details=type(old.details)=="table" and old.details or {}
+    local makeup=type(old.makeup)=="table" and old.makeup or {}
+    local skin=tonumber(safe(function() return v:getSkinTextureIndex() end,0)) or 0
+    local hair=safe(function() return v:getHairModel() end,"")
+    local beard=safe(function() return v:getBeardModel() end,"")
+    local gender=genderOf(actor)
+    return {
+        gender=gender,skin=skin,skinName=skinNameFor(gender,skin),
+        hair=tostring(hair or ""),beard=tostring(beard or ""),
         hairColor=colorRead(safe(function() return v:getHairColor() end,nil)),
         beardColor=colorRead(safe(function() return v:getBeardColor() end,nil)),
-        face=tostring(old.face or ""),details=old.details or {},muscle=tonumber(old.muscle) or 0,
-        makeup=old.makeup or {},vsm=vsmDefaults(actor)
+        face=tostring(old.face or ""),details=details,muscle=tonumber(old.muscle) or 0,
+        makeup=makeup,vsm=vsmDefaults(actor)
     }
-    return data
 end
 local function copyData(d)
+    d=type(d)=="table" and d or {}
+    local hc=type(d.hairColor)=="table" and d.hairColor or {}
+    local bc=type(d.beardColor)=="table" and d.beardColor or {}
+    local details=type(d.details)=="table" and d.details or {}
+    local makeup=type(d.makeup)=="table" and d.makeup or {}
     local o={gender=d.gender=="female" and "female" or "male",skin=tonumber(d.skin) or 0,skinName=tostring(d.skinName or ""),
-        hair=tostring(d.hair or ""),beard=tostring(d.beard or ""),hairColor={r=d.hairColor.r,g=d.hairColor.g,b=d.hairColor.b},
-        beardColor={r=d.beardColor.r,g=d.beardColor.g,b=d.beardColor.b},face=tostring(d.face or ""),details={},muscle=tonumber(d.muscle) or 0,makeup={}}
-    for i,v in ipairs(d.details or {}) do o.details[i]=v end
-    for i,v in ipairs(d.makeup or {}) do o.makeup[i]=v end
+        hair=tostring(d.hair or ""),beard=tostring(d.beard or ""),hairColor={r=tonumber(hc.r) or .2,g=tonumber(hc.g) or .14,b=tonumber(hc.b) or .1},
+        beardColor={r=tonumber(bc.r) or .2,g=tonumber(bc.g) or .14,b=tonumber(bc.b) or .1},face=tostring(d.face or ""),details={},muscle=tonumber(d.muscle) or 0,makeup={}}
+    for i,v in ipairs(details) do o.details[i]=v end
+    for i,v in ipairs(makeup) do o.makeup[i]=v end
     if type(d.vsm)=="table" then o.vsm={height=tonumber(d.vsm.height) or 175,shape=tonumber(d.vsm.shape) or 0,muscle=tonumber(d.vsm.muscle) or 0,details=tostring(d.vsm.details or ""),bodyModel=tostring(d.vsm.bodyModel or "original")} end
     return o
 end
 
 local function hairCatalog(gender)
     local out,seen={},{}
-    pcall(function()
-        local mgr=HairStyles.getInstance()
-        local styles=gender=="male" and mgr:getAllMaleStyles() or mgr:getAllFemaleStyles()
-        for _,s in ipairs(javaList(styles)) do
-            local id=tostring(s:getName() or "")
-            if id~="" and not seen[id] and not s:isNoChoose() then
-                seen[id]=true
-                local key="IGUI_Hair_"..id
-                local label=safe(function() return getText(key) end,id)
-                if not label or label==key then label=id end
-                out[#out+1]={label=tostring(label),value=id}
+    local female=gender=="female"
+    local ids=safe(function() return getAllHairStyles(female) end,nil)
+    local manager=safe(function() return getHairStylesInstance() end,nil)
+    if ids and manager then
+        local count=tonumber(safe(function() return ids:size() end,0)) or 0
+        for i=0,count-1 do
+            local id=tostring(safe(function() return ids:get(i) end,"") or "")
+            if not seen[id] then
+                local style
+                if id=="" then style=true
+                elseif female then style=safe(function() return manager:FindFemaleStyle(id) end,nil)
+                else style=safe(function() return manager:FindMaleStyle(id) end,nil) end
+                local selectable=id=="" or (style and safe(function() return not style:isNoChoose() end,false))
+                if selectable then
+                    seen[id]=true
+                    local key=id=="" and "IGUI_Hair_Bald" or ("IGUI_Hair_"..id)
+                    local label=safe(function() return getText(key) end,id=="" and "Bald" or id)
+                    if not label or label==key then label=id=="" and "Bald" or id end
+                    out[#out+1]={label=tostring(label),value=id}
+                end
             end
         end
-    end)
+    end
     table.sort(out,function(a,b) return a.label<b.label end)
     return out
 end
@@ -275,76 +292,133 @@ end
 local Window=ISCollapsableWindow:derive("TDDUPAppearanceWindow")
 function Window:initialise() ISCollapsableWindow.initialise(self); self.title="TDDUP - Appearance: "..tostring(safe(function() return self.actor:getFullName() end,"NPC")) end
 function Window:registerSectionControl(o)
-    local section=self.currentSection or "body"
+    if not self.currentSection then return o end
     self.sectionControls=self.sectionControls or {}
-    self.sectionControls[section]=self.sectionControls[section] or {}
-    self.sectionControls[section][#self.sectionControls[section]+1]=o
+    self.sectionControls[self.currentSection]=self.sectionControls[self.currentSection] or {}
+    local controls=self.sectionControls[self.currentSection]
+    controls[#controls+1]=o
     return o
 end
-function Window:label(text,x,y) local o=ISLabel:new(x,y+3,20,text,1,1,1,1,UIFont.Small,true); self:addChild(o); return self:registerSectionControl(o) end
+function Window:label(text,x,y)
+    local o=ISLabel:new(x,y+3,20,tostring(text),1,1,1,1,UIFont.Small,true)
+    self:addChild(o)
+    return self:registerSectionControl(o)
+end
 function Window:combo(key,label,opts,x,y,w)
-    self:label(label,x,y); local c=ISComboBox:new(x+142,y,w-142,24,self,Window.onChanged); c:initialise(); c:instantiate()
+    self:label(label,x,y)
+    local c=ISComboBox:new(x+142,y,math.max(90,w-142),24,self,Window.onChanged)
+    c:initialise(); c:instantiate()
     for _,e in ipairs(opts or {}) do c:addOptionWithData(e.label,e.value) end
+    c.selected=(type(c.options)=="table" and #c.options>0) and 1 or 0
     self:addChild(c); self.combos[key]=c; self:registerSectionControl(c); return c
 end
 function Window:entry(key,label,value,x,y,w)
     self:label(label,x,y); local e=ISTextEntryBox:new(tostring(value or ""),x+142,y,w-142,24); e:initialise(); e:instantiate(); self:addChild(e); self.fields[key]=e; self:registerSectionControl(e); return e
 end
 function Window:createChildren()
-    ISCollapsableWindow.createChildren(self); self.combos,self.fields={},{}; self.sectionControls={}; self.tabButtons={}
+    ISCollapsableWindow.createChildren(self)
+    self.combos,self.fields={},{}
+    self.sectionControls,self.tabButtons={},{}
+    self.currentSection=nil
+
+    local panelX=260
+    local panelW=math.max(220,self.width-panelX-18)
+    local tabW=math.floor(panelW/4)
     local tabs={{"body","Body"},{"hair","Hair"},{"beard","Beard"},{"face","Face"},{"details","Details"},{"makeup","Makeup"},{"bodyshape","Shape"},{"looks","Looks"}}
-    local tx=300
-    for _,tab in ipairs(tabs) do
-        local bw=math.floor((self.width-320)/#tabs)
-        local btn=ISButton:new(tx,38,bw-3,25,tab[2],self,Window.onTab)
-        btn.tabKey=tab[1]; btn:initialise(); btn:instantiate(); self:addChild(btn); self.tabButtons[#self.tabButtons+1]=btn; tx=tx+bw
+    for i,tab in ipairs(tabs) do
+        local col=(i-1)%4
+        local row=math.floor((i-1)/4)
+        local bw=col==3 and (panelW-col*tabW) or tabW
+        local btn=ISButton:new(panelX+col*tabW,34+row*28,bw-4,25,tab[2],self,Window.onTab)
+        btn.tabKey=tab[1]; btn:initialise(); btn:instantiate()
+        self:addChild(btn); self.tabButtons[#self.tabButtons+1]=btn
     end
-    self.preview=ISUI3DModel:new(18,54,258,360); self.preview:initialise(); self.preview:instantiate(); self:addChild(self.preview)
+
+    local previewH=math.max(180,math.min(330,self.height-230))
+    self.preview=ISUI3DModel:new(18,72,220,previewH)
+    self.preview:initialise(); self.preview:instantiate(); self:addChild(self.preview)
     pcall(function() self.preview:setState("idle"); self.preview:setDirection(IsoDirections.S); self.preview:setIsometric(false) end)
-    self:label("Live preview - staged changes",18,420)
-    self.previewButton=ISButton:new(18,448,258,26,"Refresh Preview",self,Window.onPreview)
+    self:label("Live NPC preview",18,72+previewH+5)
+    self.previewButton=ISButton:new(18,72+previewH+30,220,26,"Refresh Preview",self,Window.onPreview)
     self.previewButton:initialise(); self.previewButton:instantiate(); self:addChild(self.previewButton)
-    local x,y,w=300,76,self.width-320
-    local colors=colorCatalog(); local hair=hairCatalog(self.draft.gender); local faces={{label="Default face",value=""}}
+
+    local x,y,w=panelX,100,panelW
+    local colors=colorCatalog()
+    local hair=hairCatalog(self.draft.gender)
+    local faces={{label="Default face",value=""}}
     for _,e in ipairs(spnccCatalog(self.draft.gender,"face")) do faces[#faces+1]={label=e.label,value=e.value} end
-    local details=spnccCatalog(self.draft.gender,"detail"); local makeup=makeupCatalog()
+    local details=spnccCatalog(self.draft.gender,"detail")
+    local makeup=makeupCatalog()
+
     self.currentSection="body"
-    self:combo("gender","Gender",{{label="Female",value="female"},{label="Male",value="male"}},x,y,w); y=y+30
-    self:combo("skin","Skin tone",{{label="Tone 1",value=0},{label="Tone 2",value=1},{label="Tone 3",value=2},{label="Tone 4",value=3},{label="Tone 5",value=4}},x,y,w); y=y+30
-    self:combo("muscle","Body build",{{label="Natural",value=0},{label="Lean",value=1},{label="Muscular",value=2}},x,y,w); y=y+30
-    self.currentSection="hair"; y=76; self:combo("hair","Hair style",hair,x,y,w); y=y+30
-    self:combo("hairColor","Hair colour",colors,x,y,w); y=y+30
-    self.currentSection="beard"; y=76; self:combo("beard","Beard style",beardCatalog(),x,y,w); y=y+30
-    self:combo("beardColor","Beard colour",colors,x,y,w); y=y+30
-    self.currentSection="face"; y=76; self:combo("face","Face",faces,x,y,w); y=y+30
-    self.currentSection="details"; y=76; self:combo("detail","Face/body detail",details,x,y,w)
-    self.detailAdd=ISButton:new(x+142,y,w-270,24,"Add detail",self,Window.onAddDetail); self.detailAdd:initialise(); self.detailAdd:instantiate(); self:addChild(self.detailAdd); self:registerSectionControl(self.detailAdd)
-    self.detailRemove=ISButton:new(x+w-120,y,120,24,"Remove last",self,Window.onRemoveDetail); self.detailRemove:initialise(); self.detailRemove:instantiate(); self:addChild(self.detailRemove); self:registerSectionControl(self.detailRemove); y=y+30
-    self.detailSummary=self:label("Selected details: none",x+142,y); y=y+26
-    self.currentSection="makeup"; y=76
+    self:combo("gender","Gender",{{label="Female",value="female"},{label="Male",value="male"}},x,y,w); y=y+32
+    self:combo("skin","Skin tone",{{label="Tone 1",value=0},{label="Tone 2",value=1},{label="Tone 3",value=2},{label="Tone 4",value=3},{label="Tone 5",value=4}},x,y,w); y=y+32
+    self:combo("muscle","Body build",{{label="Natural",value=0},{label="Lean",value=1},{label="Muscular",value=2}},x,y,w)
+
+    self.currentSection="hair"; y=100
+    self:combo("hair","Hair style",hair,x,y,w); y=y+32
+    self:combo("hairColor","Hair colour",colors,x,y,w)
+
+    self.currentSection="beard"; y=100
+    self:combo("beard","Beard style",beardCatalog(),x,y,w); y=y+32
+    self:combo("beardColor","Beard colour",colors,x,y,w)
+
+    self.currentSection="face"; y=100
+    self:combo("face","Face",faces,x,y,w)
+
+    self.currentSection="details"; y=100
+    self:combo("detail","Face/body detail",details,x,y,w); y=y+32
+    local actionW=math.max(80,math.floor((w-150)/2))
+    self.detailAdd=ISButton:new(x+142,y,actionW,24,"Add detail",self,Window.onAddDetail)
+    self.detailAdd:initialise(); self.detailAdd:instantiate(); self:addChild(self.detailAdd); self:registerSectionControl(self.detailAdd)
+    self.detailRemove=ISButton:new(x+150+actionW,y,math.max(80,w-150-actionW),24,"Remove last",self,Window.onRemoveDetail)
+    self.detailRemove:initialise(); self.detailRemove:instantiate(); self:addChild(self.detailRemove); self:registerSectionControl(self.detailRemove)
+    self.detailSummary=self:label("Selected details: none",x+142,y+32)
+
+    self.currentSection="makeup"; y=100
+    local labels={FullFace="Makeup - Full face",Eyes="Makeup - Eyes",EyesShadow="Makeup - Eye shadow",Lips="Makeup - Lips"}
     for _,cat in ipairs({"FullFace","Eyes","EyesShadow","Lips"}) do
-        local labels={FullFace="Makeup - Full face",Eyes="Makeup - Eyes",EyesShadow="Makeup - Eye shadow",Lips="Makeup - Lips"}
-        local opts={{label="None",value=""}}; for _,e in ipairs(makeup[cat] or {}) do opts[#opts+1]=e end
-        self:combo("makeup_"..cat,labels[cat],opts,x,y,w); y=y+30
+        local opts={{label="None",value=""}}
+        for _,e in ipairs(makeup[cat] or {}) do opts[#opts+1]=e end
+        self:combo("makeup_"..cat,labels[cat],opts,x,y,w); y=y+32
     end
-    self.currentSection="bodyshape"; y=76; self.vsmActive=self.draft.vsm~=nil
+
+    self.currentSection="bodyshape"; y=100
+    self.vsmActive=type(self.draft.vsm)=="table"
     if self.vsmActive then
-        self:label("Body shape (Size Matters)",x,y); y=y+25
-        self:entry("vsmHeight","Height (cm)",self.draft.vsm.height,x,y,w); y=y+30
-        self:entry("vsmShape","Body shape (-100..100)",self.draft.vsm.shape,x,y,w); y=y+30
-        self:entry("vsmMuscle","Body muscle (-100..100)",self.draft.vsm.muscle,x,y,w); y=y+30
+        self:label("Body shape (Size Matters)",x,y); y=y+28
+        self:entry("vsmHeight","Height (cm)",self.draft.vsm.height,x,y,w); y=y+32
+        self:entry("vsmShape","Body shape (-100..100)",self.draft.vsm.shape,x,y,w); y=y+32
+        self:entry("vsmMuscle","Body muscle (-100..100)",self.draft.vsm.muscle,x,y,w)
     else
         self:label("Size Matters body-shape integration not detected.",x,y)
     end
-    self.currentSection="looks"; y=76; self:label("Saved looks for this NPC",x,y); y=y+24
-    self.looks=ISComboBox:new(x+142,y,w-142,24,self,Window.onLook); self.looks:initialise(); self.looks:instantiate(); self:addChild(self.looks); self:registerSectionControl(self.looks); y=y+30
+
+    self.currentSection="looks"; y=100
+    self:label("Saved looks for this NPC",x,y); y=y+26
+    self.looks=ISComboBox:new(x+142,y,math.max(90,w-142),24,self,Window.onLook)
+    self.looks:initialise(); self.looks:instantiate(); self.looks.selected=0
+    self:addChild(self.looks); self:registerSectionControl(self.looks); y=y+32
     self:entry("lookName","Preset name","",x,y,w); y=y+34
     local buttons={{"Apply",Window.onApply},{"Save Look",Window.onSave},{"Load Look",Window.onLoad},{"Delete",Window.onDelete}}
-    for i,b in ipairs(buttons) do local btn=ISButton:new(x+(i-1)*100,y,92,26,b[1],self,b[2]); btn:initialise(); btn:instantiate(); self:addChild(btn); self:registerSectionControl(btn) end
-    self.applyMain=ISButton:new(300,self.height-42,110,28,"Apply to NPC",self,Window.onApply); self.applyMain:initialise(); self.applyMain:instantiate(); self:addChild(self.applyMain)
-    self.cancelMain=ISButton:new(418,self.height-42,90,28,"Close",self,Window.onClose); self.cancelMain:initialise(); self.cancelMain:instantiate(); self:addChild(self.cancelMain)
-    self.status=ISLabel:new(18,463,20,"Changes are staged; Apply writes to the NPC.",1,1,1,1,UIFont.Small,true); self:addChild(self.status)
-    self:refreshControls(); self:refreshLooks(); self:refreshPreview(); self:setTab("body")
+    local bw=math.max(80,math.floor((w-142-8)/2))
+    for i,b in ipairs(buttons) do
+        local row=math.floor((i-1)/2); local col=(i-1)%2
+        local btn=ISButton:new(x+142+col*(bw+8),y+row*30,bw,26,b[1],self,b[2])
+        btn:initialise(); btn:instantiate(); self:addChild(btn); self:registerSectionControl(btn)
+    end
+
+    self.status=ISLabel:new(18,self.height-64,230,20,"Changes are staged; Apply writes to the NPC.",1,1,1,1,UIFont.Small,true)
+    self:addChild(self.status)
+    self.applyMain=ISButton:new(panelX,self.height-40,130,28,"Apply to NPC",self,Window.onApply)
+    self.applyMain:initialise(); self.applyMain:instantiate(); self:addChild(self.applyMain)
+    self.cancelMain=ISButton:new(panelX+140,self.height-40,90,28,"Close",self,Window.onClose)
+    self.cancelMain:initialise(); self.cancelMain:instantiate(); self:addChild(self.cancelMain)
+
+    self:refreshControls()
+    self:refreshLooks()
+    self:refreshPreview()
+    self:setTab("body")
 end
 function Window:setStatus(s) if self.status then self.status.name=tostring(s) end end
 function Window:onTab(button) if button and button.tabKey then self:setTab(button.tabKey) end end
@@ -359,11 +433,16 @@ function Window:setTab(key)
 end
 function Window:readDraft()
     local d=self.draft
-    for k,c in pairs(self.combos) do local v=safe(function() return c:getSelectedData() end,nil)
+    for k,c in pairs(self.combos or {}) do
+        local v=nil
+        local selected=tonumber(c and c.selected) or 0
+        if c and type(c.options)=="table" and selected>=1 and selected<=#c.options then
+            v=safe(function() return c:getOptionData(selected) end,nil)
+        end
         if k=="gender" then d.gender=v or d.gender elseif k=="skin" then d.skin=tonumber(v) or d.skin
-        elseif k=="muscle" then d.muscle=tonumber(v) or 0 elseif k=="hair" then d.hair=v or ""
-        elseif k=="hairColor" and type(v)=="table" then d.hairColor=v elseif k=="beard" then d.beard=v or ""
-        elseif k=="beardColor" and type(v)=="table" then d.beardColor=v elseif k=="face" then d.face=v or ""
+        elseif k=="muscle" then d.muscle=tonumber(v) or d.muscle elseif k=="hair" then if v~=nil then d.hair=v end
+        elseif k=="hairColor" and type(v)=="table" then d.hairColor=v elseif k=="beard" then if v~=nil then d.beard=v end
+        elseif k=="beardColor" and type(v)=="table" then d.beardColor=v elseif k=="face" then if v~=nil then d.face=v end
         elseif string.sub(k,1,7)=="makeup_" then d.makeupByCategory=d.makeupByCategory or {}; d.makeupByCategory[string.sub(k,8)]=v or "" end
     end
     d.makeup={}
@@ -383,11 +462,14 @@ function Window:refreshControls()
         elseif k=="beardColor" then v=d.beardColor elseif k=="face" then v=d.face
         elseif string.sub(k,1,7)=="makeup_" then v=d.makeupByCategory and d.makeupByCategory[string.sub(k,8)] or "" end
         if type(c.options)=="table" then
-            for i=1,#c.options do local ov=safe(function() return c:getOptionData(i) end,nil)
+            local found=0
+            for i=1,#c.options do
+                local ov=safe(function() return c:getOptionData(i) end,nil)
                 if type(v)=="table" and type(ov)=="table" then
-                    if math.abs((v.r or 0)-(ov.r or 0))<.02 and math.abs((v.g or 0)-(ov.g or 0))<.02 and math.abs((v.b or 0)-(ov.b or 0))<.02 then c.selected=i end
-                elseif ov==v then c.selected=i end
+                    if math.abs((tonumber(v.r) or 0)-(tonumber(ov.r) or 0))<.02 and math.abs((tonumber(v.g) or 0)-(tonumber(ov.g) or 0))<.02 and math.abs((tonumber(v.b) or 0)-(tonumber(ov.b) or 0))<.02 then found=i; break end
+                elseif ov==v then found=i; break end
             end
+            c.selected=found
         end
     end
     self:refreshDetailSummary()
@@ -412,8 +494,13 @@ end
 function Window:rebuildGenderCatalogs()
     local d=self:readDraft()
     local function fill(combo,opts,keep)
-        combo:clear(); for _,e in ipairs(opts) do combo:addOptionWithData(e.label,e.value) end
-        if keep then for i=1,#combo.options do if combo:getOptionData(i)==keep then combo.selected=i end end end
+        combo:clear()
+        for _,e in ipairs(opts or {}) do combo:addOptionWithData(e.label,e.value) end
+        combo.selected=0
+        if keep~=nil then
+            for i=1,#combo.options do if combo:getOptionData(i)==keep then combo.selected=i; break end end
+        end
+        if combo.selected==0 and #combo.options>0 then combo.selected=1 end
     end
     fill(self.combos.hair,hairCatalog(d.gender),d.hair)
     d.hair=safe(function() return self.combos.hair:getSelectedData() end,d.hair) or ""
@@ -434,7 +521,7 @@ function Window:onRemoveDetail() if #self.draft.details>0 then table.remove(self
 function Window:refreshLooks()
     self.looks:clear(); local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
     for _,v in ipairs(looks) do self.looks:addOption(v.name) end
-    if #looks>0 then self.looks.selected=1 end
+    self.looks.selected=(#looks>0) and 1 or 0
 end
 function Window:onApply()
     local ok,err=applyAppearance(self.actor,copyData(self:readDraft()))
@@ -501,8 +588,14 @@ function A.open(actor)
     d.makeupByCategory={}
     local cats=makeupCatalog()
     for _,it in ipairs(d.makeup) do for cat,entries in pairs(cats) do for _,e in ipairs(entries) do if e.value==it then d.makeupByCategory[cat]=it end end end end
-    local sw,sh=1280,800; pcall(function() sw,sh=getCore():getScreenWidth(),getCore():getScreenHeight() end)
-    local w,h=980,780; local win=Window:new(math.max(10,(sw-w)/2),math.max(10,(sh-h)/2),w,h)
+    local sw,sh=1280,800
+    pcall(function() sw,sh=getCore():getScreenWidth(),getCore():getScreenHeight() end)
+    sw=math.max(544,tonumber(sw) or 1280); sh=math.max(424,tonumber(sh) or 800)
+    local w=math.min(980,sw-24)
+    local h=math.min(720,sh-24)
+    local x=math.max(0,math.floor((sw-w)/2))
+    local y=math.max(0,math.floor((sh-h)/2))
+    local win=Window:new(x,y,w,h)
     win.actor=actor; win.draft=copyData(d); win.draft.makeupByCategory=d.makeupByCategory; win.fields={}; win.combos={}
     win:initialise(); win:instantiate(); win:addToUIManager(); win:setVisible(true); A.instance=win
     return true
