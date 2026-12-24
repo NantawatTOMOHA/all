@@ -1387,6 +1387,290 @@ function Traversal.cancel(slot, expectedPersistentId, expectedGeneration, reason
     return true
 end
 
+-- Actor-owned combat target ownership. This is the first extraction layer;
+-- it deliberately does not execute attacks until the melee/firearm state machines
+-- and server response routing are independently actor-safe.
+D.Combat = D.Combat or {}
+local Combat = D.Combat
+Combat.LEASE_MS = 1800
+Combat.MODES = { defend = true, aggressive = true, hold = true, passive = true }
+
+local function combatTargetKind(target)
+    if target == nil then return nil end
+    local knox = rawget(_G, "BridgeKnoxNpc")
+    if type(knox) == "table" and type(knox.isNpc) == "function" then
+        local ok, yes = pcall(knox.isNpc, target)
+        if ok and yes == true then return "npc" end
+    end
+    local animals = rawget(_G, "BridgeAnimals")
+    if type(animals) == "table" and type(animals.isAnimal) == "function" then
+        local ok, yes = pcall(animals.isAnimal, target)
+        if ok and yes == true then return "animal" end
+    end
+    local data = rawget(_G, "BridgeData")
+    if type(data) == "table" and type(data.isZombie) == "function" then
+        local ok, yes = pcall(data.isZombie, target)
+        if ok and yes == true then return "zombie" end
+    end
+    return nil
+end
+
+local function combatTargetIdentity(target, kind)
+    local id = nil
+    if kind == "npc" then
+        local knox = rawget(_G, "BridgeKnoxNpc")
+        if type(knox) == "table" and type(knox.idOf) == "function" then
+            pcall(function() id = knox.idOf(target) end)
+        end
+    end
+    if id == nil then
+        pcall(function()
+            if type(target.getOnlineID) == "function" then id = target:getOnlineID() end
+        end)
+    end
+    if id == nil or (tonumber(id) ~= nil and tonumber(id) < 0) then
+        id = nil
+        pcall(function()
+            if type(target.getID) == "function" then id = target:getID() end
+        end)
+    end
+    if id == nil or (tonumber(id) ~= nil and tonumber(id) < 0) then return nil end
+    local value = tostring(id)
+    if value == "" or #value > 96 then return nil end
+    return kind .. ":" .. value
+end
+
+local function combatIsCompanion(target)
+    if target == nil or target == Bridge.body then return true end
+    local server = rawget(_G, "BridgeServer")
+    if type(server) == "table" and type(server.isCompanionBody) == "function" then
+        local ok, yes = pcall(server.isCompanionBody, target)
+        if ok and yes == true then return true end
+    end
+    local companions = rawget(_G, "BridgeCompanion")
+    if type(companions) == "table" and type(companions.bodies) == "function" then
+        local ok, bodies = pcall(companions.bodies)
+        if ok and type(bodies) == "table" then
+            for i = 1, #bodies do if bodies[i] == target then return true end end
+        end
+    end
+    return false
+end
+
+local function combatPrimaryOwnsTarget(target)
+    local fight = rawget(_G, "BridgeFight")
+    if type(fight) == "table" and fight.target == target and fight.state ~= nil and fight.state ~= "idle" then
+        return true
+    end
+    local gun = rawget(_G, "BridgeGunfight")
+    if type(gun) == "table" and gun.target == target and gun.state ~= nil and gun.state ~= "idle" then
+        return true
+    end
+    return false
+end
+
+local function combatTargetValid(body, target, context)
+    if body == nil or target == nil or target == body or combatIsCompanion(target) then
+        return false, "not a hostile target"
+    end
+    if combatPrimaryOwnsTarget(target) then return false, "primary already owns target" end
+    local kind = combatTargetKind(target)
+    if kind == nil then return false, "unsupported target type" end
+
+    local data = rawget(_G, "BridgeData")
+    if kind == "zombie" and type(data) == "table" then
+        for _, name in ipairs({ "harmless", "friendlyNpc", "dragged" }) do
+            if type(data[name]) == "function" then
+                local ok, yes = pcall(data[name], target)
+                if not ok then return false, "target relationship unreadable" end
+                if yes == true then return false, "friendly or unavailable target" end
+            end
+        end
+        local fight = rawget(_G, "BridgeFight")
+        local player = ownerPlayer()
+        if type(fight) == "table" and type(fight.ownerRisen) == "function" then
+            local ok, yes = pcall(fight.ownerRisen, target, player)
+            if ok and yes == true then return false, "owner reanimated target" end
+        end
+    elseif kind == "npc" then
+        local knox = rawget(_G, "BridgeKnoxNpc")
+        local player = ownerPlayer()
+        if type(knox) ~= "table" or type(knox.hostile) ~= "function" or player == nil then
+            return false, "NPC hostility API unavailable"
+        end
+        local ok, hostile = pcall(knox.hostile, target, player)
+        if not ok or hostile ~= true then return false, "NPC is not hostile" end
+    elseif kind == "animal" then
+        local animals = rawget(_G, "BridgeAnimals")
+        local player = ownerPlayer()
+        if type(animals) ~= "table" or type(animals.hostile) ~= "function" or player == nil then
+            return false, "animal hostility API unavailable"
+        end
+        local ok, hostile = pcall(animals.hostile, target, player)
+        if not ok or hostile ~= true then return false, "animal is not hostile" end
+    end
+
+    local dead = nil
+    pcall(function() if type(target.isDead) == "function" then dead = target:isDead() end end)
+    if dead == true then return false, "target is dead" end
+    local health = nil
+    pcall(function() if type(target.getHealth) == "function" then health = target:getHealth() end end)
+    if health ~= nil and tonumber(health) ~= nil and tonumber(health) <= 0 then
+        return false, "target has no health"
+    end
+    local killDone = false
+    pcall(function() if type(target.isOnKillDone) == "function" then killDone = target:isOnKillDone() == true end end)
+    if killDone then return false, "target death animation complete" end
+
+    local square, targetX, targetY, targetZ = nil, nil, nil, nil
+    local squareOK = pcall(function()
+        square = target:getCurrentSquare()
+        targetX, targetY, targetZ = target:getX(), target:getY(), target:getZ()
+    end)
+    if not squareOK or square == nil or targetX == nil or targetY == nil or targetZ == nil then
+        return false, "target position unavailable"
+    end
+    local bodyZ = nil
+    pcall(function() bodyZ = body:getZ() end)
+    if bodyZ == nil or math.abs(tonumber(bodyZ) - tonumber(targetZ)) >= 1.0 then
+        return false, "target on another floor"
+    end
+    local dx, dy = targetX - body:getX(), targetY - body:getY()
+    local range = tonumber(context.combat.engageRange) or 10.0
+    if (dx * dx + dy * dy) > (range * range) then return false, "target out of range" end
+
+    local canSee = nil
+    local seeOK = pcall(function() canSee = body:CanSee(target) end)
+    if not seeOK or canSee ~= true then return false, "target not visible to actor" end
+    local move = rawget(_G, "BridgeMove")
+    if type(move) == "table" and type(move.lineClear) == "function" then
+        local clearOK, clear = pcall(move.lineClear, body, targetX, targetY, targetZ)
+        if not clearOK or clear ~= true then return false, "line of sight blocked" end
+    end
+    local id = combatTargetIdentity(target, kind)
+    if id == nil then return false, "stable target identity unavailable" end
+    return true, nil, kind, id
+end
+
+function Combat.setMode(slot, expectedPersistentId, expectedGeneration, mode)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports combat" end
+    if Combat.MODES[mode] ~= true then return false, "invalid combat mode" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    internal.context.combat.mode = mode
+    if mode == "passive" then Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, "passive") end
+    return true
+end
+
+function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, target)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports combat" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    local context, combat = internal.context, internal.context.combat
+    if combat.mode == "passive" then return false, "combat mode is passive" end
+    local valid, why, kind, targetId = combatTargetValid(record.body, target, context)
+    if not valid then return false, why end
+    local coordinator = D.WorldCoordinator
+    if type(coordinator) ~= "table" or type(coordinator.makeTargetKey) ~= "function"
+            or type(coordinator.acquire) ~= "function" then
+        return false, "world coordinator unavailable"
+    end
+    local targetKey = coordinator.makeTargetKey("combat-target", 0, 0, 0, targetId)
+    if targetKey == nil then return false, "target resource key invalid" end
+    if combat.targetKey ~= nil and combat.targetKey ~= targetKey then
+        Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, "target_changed")
+    end
+    local ownerId = tostring(context.identity.persistentId)
+    local ok, leaseStatus, leaseToken = coordinator.acquire(
+        targetKey, ownerId, "combat:target", Combat.LEASE_MS)
+    if not ok then return false, "target_reserved:" .. tostring(leaseStatus) end
+    combat.target = target
+    combat.targetKind = kind
+    combat.targetPersistentId = targetId
+    combat.targetGeneration = record.generation
+    combat.targetKey = targetKey
+    combat.targetLeaseToken = leaseToken
+    combat.phase = "acquired"
+    combat.status = "targeted"
+    combat.lastDecisionAt = nowMs()
+    return true, targetId
+end
+
+function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports combat" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    local context, combat = internal.context, internal.context.combat
+    if combat.target == nil or combat.targetKey == nil
+            or combat.targetGeneration ~= record.generation then
+        return false, "no actor-owned target"
+    end
+    local valid, why, kind, targetId = combatTargetValid(record.body, combat.target, context)
+    if not valid or kind ~= combat.targetKind or targetId ~= combat.targetPersistentId then
+        Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, why or "target_invalid")
+        return false, why or "target identity changed"
+    end
+    local coordinator = D.WorldCoordinator
+    local ownerId = tostring(context.identity.persistentId)
+    local ok, leaseStatus, leaseToken = coordinator.acquire(
+        combat.targetKey, ownerId, "combat:target", Combat.LEASE_MS)
+    if not ok then
+        Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, "target_lease_lost")
+        return false, "target_lease_lost:" .. tostring(leaseStatus)
+    end
+    combat.targetLeaseToken = leaseToken
+    combat.lastDecisionAt = nowMs()
+    return true, combat.target
+end
+
+function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, reason)
+    if slot ~= 2 then return false, "only addon-owned slot 2 supports combat" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if not samePersistentId(record.persistentId, expectedPersistentId)
+            or record.generation ~= expectedGeneration then
+        return false, "actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
+    local combat = internal.context.combat
+    if combat.targetKey ~= nil then
+        local coordinator = D.WorldCoordinator
+        if type(coordinator) == "table" and type(coordinator.release) == "function" then
+            pcall(coordinator.release, combat.targetKey, tostring(record.persistentId),
+                "combat:target", combat.targetLeaseToken)
+        end
+    end
+    combat.target = nil
+    combat.targetKind = nil
+    combat.targetPersistentId = nil
+    combat.targetGeneration = nil
+    combat.targetKey = nil
+    combat.targetLeaseToken = nil
+    combat.phase = "idle"
+    combat.status = tostring(reason or "idle")
+    combat.lastDecisionAt = nowMs()
+    return true
+end
+
 local function traversalFrontObject(body, context)
     local current = nil
     pcall(function() current = body:getCurrentSquare() end)
