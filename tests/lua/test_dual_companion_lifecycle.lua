@@ -163,6 +163,23 @@ assert(Bridge.store.dualCompanionSlot1SocialId == "1", "social slot 1 must bind 
 assert(Bridge.store.dualCompanionSlot2SocialId == tostring(secondaryId), "social slot 2 must bind to the new secondary identity")
 assert(social.recordEvent("player:0", tostring(secondaryId), "verified_rescue", {trust=5, friendship=5}) == true, "secondary social route must accept events")
 
+-- The identity registry must resolve exact persistent IDs and expose actor
+-- contexts only while uniqueness, liveness and loaded-square checks all pass.
+local primaryRecord, primaryStatus = addon.Registry.resolve(1)
+assert(primaryStatus == "loaded" and primaryRecord.persistentId == 1 and primaryRecord.body == primary,
+    "primary identity must resolve to its exact loaded body")
+local secondaryRecord, secondaryStatus = addon.Registry.resolve(2)
+assert(secondaryStatus == "loaded" and secondaryRecord.persistentId == secondaryId
+    and secondaryRecord.body == secondary, "secondary identity must resolve to its exact loaded body")
+local staleGeneration = secondaryRecord.generation
+local actorContext, actorGeneration = addon.Registry.getContext(2, secondaryId, staleGeneration)
+assert(actorContext ~= nil and actorGeneration == staleGeneration,
+    "actor context must require the exact persistent identity and generation")
+assert(addon.Registry.getContext(2, secondaryId + 1000, staleGeneration) == nil,
+    "actor context must reject a mismatched persistent identity")
+assert(addon.Registry.getContext(2, secondaryId, staleGeneration + 1) == nil,
+    "actor context must reject a stale generation")
+
 -- Each companion receives a distinct controller context. The public inspection
 -- API returns copies, not mutable references into either controller.
 local primaryControllers = addon.getControllerState(1)
@@ -250,6 +267,11 @@ for i = #world, 1, -1 do
 end
 secondary.square = nil
 assert(addon.spawnSecond() == false, "an off-chunk saved identity must block duplicate spawning")
+local unloadedRecord, unloadedStatus = addon.Registry.resolve(2)
+assert(unloadedStatus == "saved-unloaded" and unloadedRecord.body == nil,
+    "unloaded identity must be retained without selecting a stale Java wrapper")
+assert(addon.Registry.getContext(2, secondaryId, staleGeneration) == nil,
+    "chunk unload must invalidate the prior actor generation")
 
 local reloaded = makeBody(secondaryId, 11, 11)
 reloaded.data.notAloneBody = true
@@ -257,6 +279,30 @@ world[#world + 1] = reloaded
 for _, fn in ipairs(callbacks.create) do fn(reloaded) end
 assert(reloaded.data.DualCompanionSecondary == true, "OnZombieCreate must restore the exact secondary marker")
 assert(reloaded.data.DualCompanionMode == "wait", "OnZombieCreate must restore the saved mode")
+local reloadedRecord, reloadedStatus = addon.Registry.resolve(2)
+assert(reloadedStatus == "loaded" and reloadedRecord.body == reloaded,
+    "registry must bind the recreated wrapper by exact persistent ID")
+assert(reloadedRecord.generation > staleGeneration,
+    "recreated wrapper must receive a new generation token")
+assert(addon.Registry.isCurrent(2, secondaryId, reloadedRecord.generation, reloaded) == true,
+    "current actor generation must validate")
+assert(addon.Registry.isCurrent(2, secondaryId, staleGeneration, reloaded) == false,
+    "stale actor generation must not validate")
+
+-- Duplicate IDs must block control instead of selecting whichever body is first.
+local duplicate = makeBody(secondaryId, 12, 12)
+duplicate.data.notAloneBody = true
+world[#world + 1] = duplicate
+local ambiguousRecord, ambiguousStatus = addon.Registry.resolve(2)
+assert(ambiguousStatus == "ambiguous" and ambiguousRecord.body == nil,
+    "duplicate persistent IDs must fail closed as ambiguous")
+table.remove(world, #world)
+local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
+assert(recoveredStatus == "loaded" and recoveredRecord.body == reloaded,
+    "removing the duplicate must restore exact-ID resolution")
+assert(recoveredRecord.generation > reloadedRecord.generation,
+    "recovery after ambiguity must invalidate stale controller callbacks")
+
 assert(addon.getControllerState(2).formation.slot == "rear", "formation slot must survive recreated Java wrapper recovery")
 assert(addon.setMode(2, "follow") == true, "recreated secondary must be controllable by its saved identity")
 
