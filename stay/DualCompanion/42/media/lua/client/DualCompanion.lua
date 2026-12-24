@@ -286,7 +286,15 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
     if previous ~= nil and previous.status == "loaded" then
         actorGeneration[slot] = actorGeneration[slot] + 1
         local context = previous.context
+        local keepClimbLease = false
         if type(context) == "table" then
+            local tr = context.traversal
+            if type(tr) == "table" and tr.phase == "climbing" and previous.body ~= nil then
+                local actionName = ""
+                pcall(function() actionName = tostring(previous.body:getActionStateName()):lower() end)
+                local expectedAction = tr.kind == "fence" and "climbfence" or "climbwindow"
+                keepClimbLease = actionName == expectedAction
+            end
             -- If identity becomes ambiguous while the actor is following a path,
             -- stop only that actor's own path when its current action is neutral.
             -- Never cancel combat, traversal, recovery, or a foreign timed action.
@@ -320,7 +328,6 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 context.traversal.retryAt = 0
                 context.traversal.target = nil
                 context.traversal.targetKey = nil
-                context.traversal.target = nil
                 context.traversal.objectId = nil
                 context.traversal.resourceKind = nil
                 context.traversal.targetX, context.traversal.targetY, context.traversal.targetZ = nil, nil, nil
@@ -340,7 +347,7 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                     and "paused" or "idle"
             end
         end
-        if slot == 2 and previous.persistentId ~= nil then
+        if slot == 2 and previous.persistentId ~= nil and not keepClimbLease then
             local coordinator = D.WorldCoordinator
             if type(coordinator) == "table" and type(coordinator.releaseOwner) == "function" then
                 pcall(coordinator.releaseOwner, tostring(previous.persistentId))
@@ -811,7 +818,7 @@ local function traversalReleaseLease(tr)
     end
 end
 
-local function traversalClear(context, result, retryMs, releaseAction)
+local function traversalClear(context, result, retryMs, releaseAction, keepLease)
     local tr = context.traversal
     if type(tr) ~= "table" then return end
     local identity = context.identity or {}
@@ -825,7 +832,7 @@ local function traversalClear(context, result, retryMs, releaseAction)
                 tr.actionToken, tr.taskId)
         end
     end
-    traversalReleaseLease(tr)
+    if keepLease ~= true then traversalReleaseLease(tr) end
     tr.phase = "idle"
     tr.kind = nil
     tr.startedAt = 0
