@@ -1,0 +1,72 @@
+# Dual Companion source audit (B42.23)
+
+## Audit conclusion
+
+A safe, complete two-companion implementation cannot be achieved by adding a second path-follow call to the existing addon. The original Stay With Me source has a single-body runtime model. This branch therefore remains a guarded prototype and is intentionally not merge-ready.
+
+## Confirmed single-body coupling in the original source
+
+Reviewed against `main` at the time this prototype was extended:
+
+1. `common/media/lua/shared/BridgeCompanion.lua`
+   - `BridgeCompanion.bodies()` can enumerate marked bodies, but enumeration is not a second-companion lifecycle or ownership implementation.
+2. `common/media/lua/client/core/BridgeBodyAI.lua`
+   - `Bridge.onZombieUpdate(zombie)` only drives the body referenced by `Bridge.body`.
+   - A marked body that is not `Bridge.body` is released as a stray body. This is why the addon installs a guarded event adapter for an explicitly registered secondary body.
+   - The body update pipeline references shared `BridgeMove`, `BridgeFight`, and `BridgeTask` state. Calling that pipeline for two bodies would cross-contaminate their state.
+3. `common/media/lua/client/BridgeMain.lua`
+   - `Bridge.adoptServerBody()` replaces the singleton `Bridge.body` and resets the shared movement/fight controllers.
+   - Follow pathing reads `Bridge.follow`, `Bridge.target`, and `Bridge.lastPath`.
+   - Save/restore snapshots one body's inventory, mode, position, target, and fight state.
+4. `common/media/lua/client/core/BridgeCommands.lua`
+   - Stop, follow, wait, and combat commands mutate singleton `Bridge`, `BridgeMove`, and `BridgeFight` values.
+5. `common/media/lua/client/ui/BridgeRadial.lua`
+   - Existing radial options are built around `Bridge.body` and shared task/combat state; there is no per-companion selection layer.
+
+## What this prototype changes
+
+- Adds `DualCompanion.spawnSecond()`, which creates a second body using the game's `addZombiesInOutfit` API and Stay With Me's `Bridge.humanize` setup, without assigning it to `Bridge.body`.
+- Checks for a live primary, counts live companion bodies from both the registry and loaded zombie list to enforce the two-body cap, validates a spawn square using `Bridge.standSquareOk`, and checks required APIs before spawning. It intentionally avoids `Bridge.spawnSpot()` because that helper resets the shared `BridgeRoute` planner. It removes the new body if humanization or guard installation fails. During humanization it temporarily suppresses Stay With Me's global gesture-reset call and restores the global apply-once table so the primary's action queue/gesture state is not reset.
+- Stores a secondary marker and Follow/Wait/Stay mode in that body's modData.
+- Stores the secondary persistent outfit ID in `Bridge.store.dualCompanionBodyId`; this is a namespaced store field and blocks a new spawn while the second body is outside the loaded cell. The ID is cleared when the secondary is explicitly removed or its death is observed.
+- Uses `Events.OnZombieCreate` to re-register the body when its persistent outfit ID matches the saved secondary ID, without adding a per-zombie-update ModData scan.
+- Keeps secondary-body references in a weak-key table to avoid per-zombie ModData lookups on every zombie update.
+- Wraps `Bridge.onZombieUpdate` rather than replacing the `Events.OnZombieUpdate` callback. Stay With Me's timed/profiling event handler remains registered and calls the wrapped function dynamically. Explicitly registered secondary bodies bypass the original singleton AI/release path; all unregistered zombies continue through the original function.
+- Adds a temporary `Bridge.companionBodies()` filter while `Bridge.adoptServerBody()` executes, preventing its stale-body cleanup from deleting the registered secondary.
+- Protects marked secondaries from `Bridge.sweepStaleBodies()` and `Bridge.restartPass()` by treating only the marked secondary as foreign during those cleanup calls; protects ID/online-ID/near-position matches in `Bridge.dropStale()`.
+- Installs cleanup/adoption guards as early as the addon can see the original APIs, and also retries them on game start/ticks. The cleanup guards recognize the persistent ModData marker even before the weak runtime registry is rebuilt.
+- Advances the secondary's own `PathFindBehavior2:update()` and stores its own path state. It does not call or mutate `BridgeMove` or `BridgeFight`.
+
+## Known risks / incomplete requirements
+
+- There is no second-body spawn/recruit operation. The registration API fails closed unless the registry already exposes a second live body.
+- No dedicated combat AI, target acquisition, task execution, inventory management, appearance persistence, or complete death/respawn handling exists for companion 2.
+- The original single-body save/restore and re-adoption flows have not been comprehensively adapted for a second body. The addon guards known stale-body removal paths but this does not prove every lifecycle path is covered.
+- Primary-left / secondary-right formation is incomplete: only the secondary right-rear goal is implemented.
+- No radial/context-menu UI or ordinary in-game command has been added.
+- The function adapter changes `Bridge.onZombieUpdate` while preserving the timed `Events.OnZombieUpdate` callback. Other mods that cached the old function reference can still bypass the adapter; test with the user's full mod stack (especially ZombieBuddy, Viewpoint, A-Life, and other mods wrapping this API).
+- No Build 42.23 in-game runtime test has been performed. The GitHub write/readback checks prove repository contents only, not game compatibility.
+
+## Required validation matrix
+
+| Scenario | Expected result | Status |
+|---|---|---|
+| Spawn with no live primary | Clear failure, no NPC created | Source-guarded; runtime untested |
+| Spawn when two live companions already exist | Clear failure, no third NPC created | Source-guarded; runtime untested |
+| Second body exists in an unloaded cell | Persistent ID blocks a third spawn; status says saved-not-loaded | Source-implemented; runtime untested |
+| Second body object is recreated after chunk reload | Persistent ID match re-registers it before its normal AI update | Source-implemented; runtime untested |
+| Spawn with no safe square or missing API | Clear failure before/rollback after creation | Source-guarded; runtime untested |
+| Register invalid/missing second body | Clear failure, no state mutation | Source-guarded; runtime untested |
+| Spawn/register valid second body | Secondary marker and independent mode are stored | Source-implemented; runtime untested |
+| Unregistered zombie update | Original Stay With Me handler still receives it | Source-implemented; runtime untested |
+| Registered secondary update | Original singleton body handler is bypassed for that body only | Source-implemented; runtime untested |
+| Wait/stay then follow | Only secondary path controller changes | Source-implemented; runtime untested |
+| Secondary dies/unloads | Weak state is discarded and original handler receives subsequent invalid-body update | Source-implemented; runtime untested |
+| Primary dies/re-adopts | Secondary survives and primary resumes normally | Not validated |
+| Combat, tasks, vehicles, doors, fences, stairs | No regression and no controller conflict | Not implemented/validated for secondary |
+| Save/load and chunk unload/reload | Both bodies and modes recover without duplication/loss | Not validated |
+| Full user's mod stack | No event-hook conflict or performance regression | Not validated |
+
+## Test/merge policy
+
+Do not merge this branch as a completed feature. First obtain a real second body through a supported spawn/recruit path, then test the entire matrix in B42.23 with a backed-up save. A successful static review or GitHub readback is not a substitute for runtime validation.

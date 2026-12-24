@@ -1,0 +1,57 @@
+# Stay With Me – Dual Companion (B42.23)
+
+**Status: experimental two-body prototype (v0.4.0), not a finished two-companion release.**
+
+This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
+
+## Dependency
+- Project Zomboid Build 42.23+
+- Stay With Me (mod ID: `Bridge`) enabled
+- Single-player only
+
+## What this build adds
+- A separate `DualCompanion` namespace; it does not write to the original `BridgeMove` or `BridgeFight` state.
+- A guarded second-NPC spawn path using the same game spawn API and Stay With Me's `Bridge.humanize` setup.
+- Safe spawn-square validation using Stay With Me's square validator without resetting the primary companion's shared route planner. If creation, humanization, ModData setup, or either lifecycle guard fails, the new NPC is rolled back.
+- A lifecycle adapter around `Bridge.onZombieUpdate` so an explicitly registered secondary body bypasses the original single-body handler. Stay With Me's timed `Events.OnZombieUpdate` callback itself remains untouched.
+- An adoption guard that filters the registered secondary out of the original primary-body stale-body cleanup while `Bridge.adoptServerBody()` runs.
+- A separate per-body path state. The secondary requests its own path and calls its own `PathFindBehavior2:update()` each zombie update; it does not advance the primary companion's path state.
+- Stores the secondary persistent outfit ID in a namespaced field on Stay With Me's persistent store and re-registers the body on `OnZombieCreate` when that ID returns after a chunk reload. This prevents a third spawn when companion 2 is outside the currently loaded cell; `status()` reports `saved-not-loaded` in that case.
+- A right-rear follow goal, minimum spacing from the primary body, path throttling, and persistent Follow/Wait/Stay mode.
+- A weak-key registry to avoid scanning ModData for every zombie update.
+
+## What it does not do yet
+- It does not provide an independent combat brain, target selection, firearm/melee controller, task/job execution, inventory management, or appearance UI for companion 2. The original primary companion's combat and task systems are left untouched; companion 2 is currently a movement-only follower.
+- It does not yet implement Stay With Me's door/window/fence/ladder/vehicle obstacle handlers for companion 2. The engine pathfinder is advanced independently, but these interactions require testing and likely dedicated adapters.
+- It does not move the primary companion into a left-side formation slot.
+- It has no radial/context-menu UI yet. Use the Lua API below from a trusted Lua debugger/console or another integration.
+- Primary death/re-adoption, save/load, chunk unload/reload, and interactions with ZombieBuddy, Viewpoint, A-Life, and other mods wrapping `OnZombieUpdate` have not been runtime-validated.
+- No successful in-game B42.23 runtime test is claimed.
+
+## Installation
+Place this folder in `Zomboid/mods/StayWithMeDualCompanion/42/` with `mod.info` and `media/` beneath `42/`. Enable both Stay With Me and this addon.
+
+## Lua API
+Run only after a game has loaded and Stay With Me has initialized:
+
+- `DualCompanion.status()` — registry, secondary mode, and lifecycle/adoption/stale-cleanup guard status.
+- `DualCompanion.spawnSecond()` — spawn and register a second companion beside the player. Fails closed if the primary is absent, the registry already contains two live companions, no safe square exists, or required hooks cannot be installed.
+- `DualCompanion.registerSecond()` — register an already-existing second live body exposed by Stay With Me's registry.
+- `DualCompanion.removeSecond()` — safely release and remove the registered second body; refuses while it is inside a vehicle.
+- `DualCompanion.setMode(2, "follow")` — resume following.
+- `DualCompanion.setMode(2, "wait")` — stop following at the current position.
+- `DualCompanion.setMode(2, "stay")` — same stationary behavior as wait for this prototype.
+
+The addon does not automatically spawn a second NPC on load. Call `spawnSecond()` deliberately after confirming the primary companion is present.
+
+## Required validation sequence before treating this as usable
+1. Back up the save and enable both mods.
+2. Confirm `DualCompanion.status()` reports lifecycle, adoption, and cleanup guards on after spawning.
+3. Call `DualCompanion.spawnSecond()` once; confirm the primary `Bridge.body` identity has not changed and the registry contains two live bodies.
+4. Test the second body following while the primary companion follows; test wait/follow independently.
+5. Test primary death/re-adoption and confirm the second body is not removed by stale-body cleanup.
+6. Test doors, windows, fences, stairs, cars, combat, tasks, save/load, and chunk unload/reload.
+7. Check the console for `[DualCompanion]` errors and verify the original companion still behaves normally.
+8. Repeat with the full mod stack, especially ZombieBuddy, Viewpoint, and Project A-Life.
+
+Do not use this prototype on the only copy of an important save. If a test fails, disable the addon and restore the backup. If `status()` reports `saved-not-loaded`, do not call `spawnSecond()` again; load the area containing the saved companion first.

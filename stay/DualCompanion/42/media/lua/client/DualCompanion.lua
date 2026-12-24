@@ -1,0 +1,935 @@
+-- Stay With Me - Dual Companion (B42.23)
+-- Experimental second-body addon. The primary Bridge/BridgeMove/BridgeFight state remains untouched.
+-- Companion 2 has its own spawn marker, path state, and guarded zombie-update routing.
+
+DualCompanion = DualCompanion or {}
+local D = DualCompanion
+D.VERSION = "0.4.0"
+D.MAX_COMPANIONS = 2
+D.REPATH_MS = 1250
+D.REPATH_DISTANCE = 0.75
+D.STOP_DISTANCE = 1.35
+D.SEPARATION = 1.45
+D.SLOT_SIDE = 1.05
+D.SLOT_BACK = 1.15
+
+local MARK = "DualCompanionSecondary"
+local MODE = "DualCompanionMode"
+local states = setmetatable({}, { __mode = "k" })
+local registeredBodies = setmetatable({}, { __mode = "k" })
+local refreshAt = -1e12
+
+local function nowMs()
+    if type(getTimestampMs) == "function" then return getTimestampMs() end
+    return (Bridge ~= nil and tonumber(Bridge.tick) or 0) * 16
+end
+
+local function distance(ax, ay, bx, by)
+    local dx, dy = ax - bx, ay - by
+    return math.sqrt(dx * dx + dy * dy)
+end
+
+local function valid(body)
+    if body == nil then return false end
+    local yes = false
+    pcall(function()
+        yes = not body:isDead() and body:getCurrentSquare() ~= nil
+    end)
+    return yes
+end
+
+local function dataOf(body)
+    local ok, data = pcall(function() return body:getModData() end)
+    if ok and type(data) == "table" then return data end
+    return nil
+end
+
+local function persistentId(body)
+    local id = nil
+    pcall(function() id = body:getPersistentOutfitID() end)
+    return id
+end
+
+local function clearSavedSecond(bridge, body)
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return end
+    local id = persistentId(body)
+    local data = dataOf(body)
+    local marked = data ~= nil and data[MARK] == true
+    if (id ~= nil and bridge.store.dualCompanionBodyId == id) or marked then
+        bridge.store.dualCompanionBodyId = nil
+    end
+end
+
+local function isMarked(body)
+    if body == nil then return false end
+    local data = dataOf(body)
+    return data ~= nil and data[MARK] == true
+end
+
+local function refreshRegistered(force)
+    local now = nowMs()
+    if not force and now - refreshAt < 2000 then return end
+    refreshAt = now
+    local bridge = rawget(_G, "Bridge")
+    local registry = rawget(_G, "BridgeCompanion")
+    if type(bridge) ~= "table" or type(registry) ~= "table" or type(registry.bodies) ~= "function" then return end
+    local ok, bodies = pcall(registry.bodies)
+    if not ok or type(bodies) ~= "table" then return end
+    for body in pairs(registeredBodies) do
+        local dead = true
+        pcall(function() dead = body:isDead() == true end)
+        if dead then clearSavedSecond(bridge, body) end
+        if body == bridge.body or dead or not isMarked(body) then
+            registeredBodies[body] = nil
+            states[body] = nil
+        end
+    end
+    for _, body in ipairs(bodies) do
+        local dead = true
+        pcall(function() dead = body:isDead() == true end)
+        if body ~= bridge.body and not dead and isMarked(body) then registeredBodies[body] = true end
+    end
+
+    -- If the weak-key reference was collected during a chunk transition, recover the
+    -- companion by its persistent outfit ID without scanning ModData on every update.
+    local savedId = type(bridge.store) == "table" and bridge.store.dualCompanionBodyId or nil
+    if savedId ~= nil and next(registeredBodies) == nil then
+        pcall(function()
+            local cell = getCell()
+            local list = cell ~= nil and cell:getZombieList() or nil
+            if list == nil then return end
+            for i = 0, list:size() - 1 do
+                local body = list:get(i)
+                if isMarked(body) and persistentId(body) == savedId then
+                    local data = dataOf(body)
+                    if data ~= nil then
+                        data[MARK] = true
+                        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
+                            data[MODE] = "follow"
+                        end
+                    end
+                    registeredBodies[body] = true
+                    break
+                end
+            end
+        end)
+    end
+end
+
+local function state(body)
+    local s = states[body]
+    if s == nil then
+        local data = dataOf(body)
+        local mode = data ~= nil and data[MODE] or "follow"
+        if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
+        s = { mode = mode, pathActive = false, lastPathAt = 0, lastGoalX = nil, lastGoalY = nil }
+        states[body] = s
+    end
+    return s
+end
+
+local function cancelPath(body, s)
+    if not s.pathActive then return end
+    pcall(function()
+        local pf = body:getPathFindBehavior2()
+        if pf ~= nil then
+            pf:cancel()
+            pf:reset()
+        end
+        body:setPath2(nil)
+        body:setVariable("bPathfind", false)
+        body:setVariable("bMoving", false)
+    end)
+    s.pathActive = false
+    s.lastGoalX, s.lastGoalY = nil, nil
+    s.retryAt = nil
+end
+
+local function busy(body)
+    local yes = false
+    pcall(function()
+        local action = tostring(body:getActionStateName())
+        yes = action == "attack" or action == "bumped" or action == "stagger"
+            or action == "onground" or action == "getup"
+    end)
+    if yes then return true end
+    local blocked = false
+    pcall(function() blocked = body:getVehicle() ~= nil end)
+    if blocked then return true end
+    pcall(function() blocked = body:isAsleep() == true end)
+    return blocked
+end
+
+local function forward(player)
+    local x, y = 0, 1
+    pcall(function()
+        local f = player:getForwardDirection()
+        x, y = f:getX(), f:getY()
+    end)
+    local n = math.sqrt(x * x + y * y)
+    if n < 0.001 then return 0, 1 end
+    return x / n, y / n
+end
+
+local function formationGoal(player, primary)
+    local px, py = player:getX(), player:getY()
+    local fx, fy = forward(player)
+    local rx, ry = fy, -fx
+    local gx = px + rx * D.SLOT_SIDE - fx * D.SLOT_BACK
+    local gy = py + ry * D.SLOT_SIDE - fy * D.SLOT_BACK
+
+    if valid(primary) then
+        local ax, ay = primary:getX(), primary:getY()
+        local dx, dy = gx - ax, gy - ay
+        local n = math.sqrt(dx * dx + dy * dy)
+        if n < D.SEPARATION then
+            if n < 0.01 then dx, dy, n = rx, ry, 1 end
+            local push = D.SEPARATION - n
+            gx, gy = gx + dx / n * push, gy + dy / n * push
+        end
+    end
+    return gx, gy, player:getZ()
+end
+
+local function findSpawnSpot(player, primary)
+    if type(getCell) ~= "function" then return nil end
+    local px, py, pz = math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ())
+    local cell = nil
+    pcall(function() cell = getCell() end)
+    if cell == nil then return nil end
+
+    local from = nil
+    pcall(function() from = cell:getGridSquare(px, py, pz) end)
+    local candidates = { { 1, 1 } }
+    for radius = 1, 3 do
+        local ring = {}
+        for dx = -radius, radius do
+            for dy = -radius, radius do
+                if math.max(math.abs(dx), math.abs(dy)) == radius then
+                    ring[#ring + 1] = { dx, dy }
+                end
+            end
+        end
+        table.sort(ring, function(a, b)
+            return a[1] * a[1] + a[2] * a[2] < b[1] * b[1] + b[2] * b[2]
+        end)
+        for _, offset in ipairs(ring) do candidates[#candidates + 1] = offset end
+    end
+
+    for _, offset in ipairs(candidates) do
+        local sx, sy = px + offset[1], py + offset[2]
+        local square = nil
+        pcall(function() square = cell:getGridSquare(sx, sy, pz) end)
+        local squareOK = false
+        if square ~= nil and Bridge ~= nil and type(Bridge.standSquareOk) == "function" then
+            pcall(function() squareOK = Bridge.standSquareOk(square, from) == true end)
+        end
+        if squareOK then
+            local farFromPlayer = distance(sx + 0.5, sy + 0.5, player:getX(), player:getY()) >= 1.0
+            local farFromPrimary = true
+            if valid(primary) then
+                farFromPrimary = distance(sx + 0.5, sy + 0.5, primary:getX(), primary:getY()) >= D.SEPARATION
+            end
+            if farFromPlayer and farFromPrimary then return sx, sy, pz end
+        end
+    end
+    return nil
+end
+
+local function ownerPlayer()
+    local player = nil
+    pcall(function()
+        if BridgeData ~= nil and type(BridgeData.owner) == "function" then player = BridgeData.owner() end
+    end)
+    if player == nil and type(getSpecificPlayer) == "function" then
+        pcall(function() player = getSpecificPlayer(0) end)
+    end
+    return player
+end
+
+local function updateSecondary(body)
+    if not valid(body) or not isMarked(body) then return end
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or body == bridge.body then return end
+
+    local s = state(body)
+    local tickKey = tonumber(bridge.tick)
+    if tickKey == nil then tickKey = nowMs() end
+    if s.lastUpdateTick == tickKey then return end
+    s.lastUpdateTick = tickKey
+
+    if s.mode ~= "follow" then
+        cancelPath(body, s)
+        return
+    end
+
+    local player = ownerPlayer()
+    if not valid(player) or busy(body) then
+        cancelPath(body, s)
+        return
+    end
+
+    local gx, gy, gz = formationGoal(player, bridge.body)
+    local d = distance(body:getX(), body:getY(), gx, gy)
+    if d <= D.STOP_DISTANCE then
+        cancelPath(body, s)
+        return
+    end
+
+    local now = nowMs()
+    if not s.pathActive and s.retryAt ~= nil and now < s.retryAt then return end
+
+    local goalMoved = s.lastGoalX == nil
+        or distance(gx, gy, s.lastGoalX, s.lastGoalY) >= D.REPATH_DISTANCE
+    if not s.pathActive or goalMoved or now - s.lastPathAt >= D.REPATH_MS then
+        local pathOK = pcall(function()
+            local pf = body:getPathFindBehavior2()
+            if pf == nil then error("path behavior unavailable") end
+            pf:pathToLocationF(gx, gy, gz)
+        end)
+        if pathOK then
+            s.pathActive = true
+            s.lastPathAt = now
+            s.lastGoalX, s.lastGoalY = gx, gy
+            s.retryAt = nil
+            pcall(function() body:setVariable("bPathfind", true) end)
+        else
+            s.pathActive = false
+            s.retryAt = now + 1500
+            return
+        end
+    end
+
+    -- Stay With Me's movement engine advances PathFindBehavior2 every body tick.
+    -- The secondary needs its own update call because its original singleton AI is bypassed.
+    local updateOK, result = pcall(function()
+        local pf = body:getPathFindBehavior2()
+        if pf == nil then error("path behavior unavailable during update") end
+        return pf:update()
+    end)
+    if not updateOK then
+        s.pathActive = false
+        s.retryAt = now + 1500
+        if D.lastPathError ~= tostring(result) then
+            D.lastPathError = tostring(result)
+            print("[DualCompanion] path update error: " .. tostring(result))
+        end
+        return
+    end
+
+    local failed = BehaviorResult ~= nil and result == BehaviorResult.Failed
+    local succeeded = BehaviorResult ~= nil and result == BehaviorResult.Succeeded
+    if not failed and not succeeded then
+        local resultText = tostring(result)
+        failed = resultText == "Failed"
+        succeeded = resultText == "Succeeded"
+    end
+    if failed then
+        s.pathActive = false
+        s.retryAt = now + 1500
+    elseif succeeded then
+        s.pathActive = false
+        s.retryAt = now + 200
+    end
+end
+
+local function liveCompanionCount(bridge, registry)
+    local found = {}
+    if valid(bridge.body) then found[bridge.body] = true end
+    for body in pairs(registeredBodies) do if valid(body) then found[body] = true end end
+
+    local okBodies, bodies = pcall(registry.bodies)
+    if okBodies and type(bodies) == "table" then
+        for _, body in ipairs(bodies) do
+            if valid(body) then found[body] = true end
+        end
+    end
+
+    pcall(function()
+        local cell = getCell()
+        local list = cell ~= nil and cell:getZombieList() or nil
+        if list == nil then return end
+        for i = 0, list:size() - 1 do
+            local body = list:get(i)
+            if valid(body) then
+                local ours = false
+                if type(registry.isBody) == "function" then
+                    pcall(function() ours = registry.isBody(body) == true end)
+                end
+                if ours then found[body] = true end
+            end
+        end
+    end)
+
+    local count = 0
+    for _ in pairs(found) do count = count + 1 end
+    return count
+end
+
+local function humanizeSecondary(bridge, body)
+    local previousApplied = bridge.applied
+    local inventory = rawget(_G, "BridgeInventory")
+    local originalGestureReset = nil
+    if type(inventory) == "table" and type(inventory.gestureReset) == "function" then
+        originalGestureReset = inventory.gestureReset
+        inventory.gestureReset = function() end
+    end
+
+    local ok, err = pcall(bridge.humanize, body)
+
+    if originalGestureReset ~= nil then inventory.gestureReset = originalGestureReset end
+    if previousApplied ~= nil then bridge.applied = previousApplied end
+    return ok, err
+end
+
+local function unhumanizeSecondary(bridge, body)
+    local previousApplied = bridge.applied
+    pcall(bridge.unhumanize, body)
+    if previousApplied ~= nil then bridge.applied = previousApplied end
+end
+
+function D.spawnSecond()
+    local bridge = rawget(_G, "Bridge")
+    local registry = rawget(_G, "BridgeCompanion")
+    if type(bridge) ~= "table" or type(registry) ~= "table" or type(registry.bodies) ~= "function" then
+        return false, "Stay With Me registry unavailable"
+    end
+    if bridge.mp == true then return false, "this prototype is single-player only" end
+    if type(bridge.store) ~= "table" then return false, "Stay With Me persistent store unavailable" end
+    if bridge.store.dualCompanionBodyId ~= nil then
+        return false, "a second companion is already saved (id " .. tostring(bridge.store.dualCompanionBodyId) .. "); load/find or remove it before spawning another"
+    end
+    if type(bridge.alive) ~= "function" or not bridge.alive() or not valid(bridge.body) then
+        return false, "primary Stay With Me companion must be alive first"
+    end
+
+    if type(registry.reset) == "function" then pcall(registry.reset) end
+    local count = liveCompanionCount(bridge, registry)
+    if count >= D.MAX_COMPANIONS then return false, "two live companions already exist" end
+
+    if type(addZombiesInOutfit) ~= "function" then return false, "addZombiesInOutfit is unavailable" end
+    if type(bridge.humanize) ~= "function" or type(bridge.unhumanize) ~= "function" then
+        return false, "Stay With Me humanize API unavailable"
+    end
+
+    local player = ownerPlayer()
+    if not valid(player) then return false, "owner player unavailable" end
+    local inVehicle = false
+    pcall(function() inVehicle = player:getVehicle() ~= nil end)
+    if inVehicle then return false, "exit the vehicle before spawning companion 2" end
+    local x, y, z = findSpawnSpot(player, bridge.body)
+    if x == nil then return false, "no safe spawn square with enough companion spacing found near player" end
+
+    local outfit = "Naked"
+    pcall(function()
+        if BridgeBanditsCompat ~= nil and type(BridgeBanditsCompat.outfit) == "function" then
+            outfit = BridgeBanditsCompat.outfit() or "Naked"
+        end
+    end)
+    local chance = 0
+    pcall(function() if BridgeData ~= nil and BridgeData.isFemale(bridge.store) then chance = 100 end end)
+
+    local list = nil
+    bridge.creating = true
+    local addOK, addErr = pcall(function()
+        list = addZombiesInOutfit(x, y, z, 1, outfit, chance, false, false, false, false, false, false, 1)
+    end)
+    bridge.creating = false
+    if not addOK or list == nil then
+        return false, "NPC creation failed: " .. tostring(addErr or "empty result")
+    end
+
+    local size = 0
+    local sizeOK = pcall(function() size = list:size() end)
+    if not sizeOK or size < 1 then return false, "NPC creation returned an empty list" end
+    local body = nil
+    local getOK = pcall(function() body = list:get(0) end)
+    if not getOK or not valid(body) then
+        if body ~= nil then
+            pcall(function() body:removeFromSquare() end)
+            pcall(function() body:removeFromWorld() end)
+        end
+        return false, "created NPC has no valid world square"
+    end
+
+    pcall(function() if BridgeVoice ~= nil and type(BridgeVoice.ensure) == "function" then BridgeVoice.ensure(body) end end)
+
+    local humanOK, humanErr = humanizeSecondary(bridge, body)
+    if not humanOK then
+        unhumanizeSecondary(bridge, body)
+        pcall(function() body:removeFromSquare() end)
+        pcall(function() body:removeFromWorld() end)
+        return false, "humanize failed; spawned NPC rolled back: " .. tostring(humanErr)
+    end
+
+    -- The original spawn pipeline applies its saved outfit after humanize. Companion 2 has no separate
+    -- appearance profile yet, so give it a normal random survivor outfit rather than leaving it naked.
+    pcall(function()
+        body:setDressInRandomOutfit(true)
+        body:dressInRandomOutfit()
+        body:setDressInRandomOutfit(false)
+        body:resetModelNextFrame()
+    end)
+
+    local data = dataOf(body)
+    if data == nil then
+        unhumanizeSecondary(bridge, body)
+        pcall(function() body:removeFromSquare() end)
+        pcall(function() body:removeFromWorld() end)
+        return false, "spawned NPC modData unavailable; spawn rolled back"
+    end
+    local secondId = persistentId(body)
+    if secondId == nil or secondId == 0 then
+        unhumanizeSecondary(bridge, body)
+        pcall(function() body:removeFromSquare() end)
+        pcall(function() body:removeFromWorld() end)
+        return false, "spawned NPC has no persistent outfit ID; spawn rolled back"
+    end
+    data[MARK], data[MODE] = true, "follow"
+    registeredBodies[body] = true
+    states[body] = nil
+    if type(registry.reset) == "function" then pcall(registry.reset) end
+
+    local guardOK = D.installLifecycleGuard()
+    local adoptOK = guardOK and D.installAdoptGuard()
+    local cleanupOK = adoptOK and D.installCleanupGuards()
+    if not guardOK or not adoptOK or not cleanupOK then
+        data[MARK] = nil
+        registeredBodies[body] = nil
+        states[body] = nil
+        unhumanizeSecondary(bridge, body)
+        pcall(function() body:removeFromSquare() end)
+        pcall(function() body:removeFromWorld() end)
+        if type(registry.reset) == "function" then pcall(registry.reset) end
+        return false, "required lifecycle/adoption/cleanup guards unavailable; spawned NPC rolled back"
+    end
+
+    bridge.store.dualCompanionBodyId = secondId
+    pcall(function() bridge.hideBody(body, false) end)
+    print("[DualCompanion] second companion spawned and registered")
+    return true, "second companion spawned; mode=follow"
+end
+
+function D.registerSecond()
+    local bridge = rawget(_G, "Bridge")
+    local registry = rawget(_G, "BridgeCompanion")
+    if type(bridge) ~= "table" or type(registry) ~= "table" or type(registry.bodies) ~= "function" then
+        return false, "Stay With Me registry unavailable"
+    end
+    if bridge.mp == true then return false, "this prototype is single-player only" end
+    if type(bridge.store) ~= "table" then return false, "Stay With Me persistent store unavailable" end
+    local count = liveCompanionCount(bridge, registry)
+    if count ~= 2 then return false, "expected exactly two live companion bodies; found " .. tostring(count) end
+    local ok, bodies = pcall(registry.bodies)
+    if not ok or type(bodies) ~= "table" then return false, "could not read companion registry" end
+
+    local candidate = nil
+    for _, body in ipairs(bodies) do
+        if body ~= bridge.body and valid(body) then candidate = body; break end
+    end
+    if candidate == nil then return false, "no second registered companion; this addon cannot spawn one" end
+
+    local data = dataOf(candidate)
+    if data == nil then return false, "second companion modData unavailable" end
+    local candidateId = persistentId(candidate)
+    if candidateId == nil or candidateId == 0 then return false, "second companion has no persistent outfit ID" end
+    if bridge.store.dualCompanionBodyId ~= nil and bridge.store.dualCompanionBodyId ~= candidateId then
+        return false, "a different second companion ID is already saved"
+    end
+    data[MARK] = true
+    if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
+        data[MODE] = "follow"
+    end
+    registeredBodies[candidate] = true
+    states[candidate] = nil
+    local guardOK = D.installLifecycleGuard()
+    local adoptOK = guardOK and D.installAdoptGuard()
+    local cleanupOK = adoptOK and D.installCleanupGuards()
+    if not guardOK or not adoptOK or not cleanupOK then
+        data[MARK] = nil
+        registeredBodies[candidate] = nil
+        states[candidate] = nil
+        return false, "required lifecycle/adoption/cleanup guards unavailable; registration rolled back"
+    end
+    bridge.store.dualCompanionBodyId = candidateId
+    return true, "second companion registered; mode=" .. tostring(data[MODE])
+end
+
+function D.setMode(slotOrBody, mode)
+    if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
+        return false, "mode must be follow, wait, or stay"
+    end
+
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" then return false, "Stay With Me is not ready" end
+    if bridge.mp == true then return false, "this prototype is single-player only" end
+    local target = slotOrBody
+    if type(slotOrBody) == "number" then
+        if slotOrBody ~= 2 then return false, "only companion slot 2 is managed by this addon" end
+        target = nil
+        local registry = rawget(_G, "BridgeCompanion")
+        if type(registry) ~= "table" or type(registry.bodies) ~= "function" then
+            return false, "Stay With Me registry unavailable"
+        end
+        for body in pairs(registeredBodies) do
+            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isMarked(body) then
+                target = body
+                break
+            end
+        end
+        if target == nil then
+            local ok, bodies = pcall(registry.bodies)
+            if not ok or type(bodies) ~= "table" then return false, "could not read companion registry" end
+            for _, body in ipairs(bodies) do
+                if body ~= nil and (bridge == nil or body ~= bridge.body) and isMarked(body) then
+                    target = body
+                    break
+                end
+            end
+        end
+    end
+
+    if target == nil and type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
+        return false, "second companion is saved but not in the loaded cell; load its area first"
+    end
+    if target == nil or target == bridge.body or not isMarked(target) or not valid(target) then
+        return false, "registered second companion not found; run DualCompanion.registerSecond()"
+    end
+    registeredBodies[target] = true
+    local s = state(target)
+    s.mode = mode
+    local data = dataOf(target)
+    if data ~= nil then data[MODE] = mode end
+    if mode ~= "follow" then cancelPath(target, s) end
+    return true, mode
+end
+
+function D.removeSecond()
+    local bridge = rawget(_G, "Bridge")
+    local registry = rawget(_G, "BridgeCompanion")
+    if type(bridge) ~= "table" or type(registry) ~= "table" or type(registry.bodies) ~= "function" then
+        return false, "Stay With Me registry unavailable"
+    end
+    if bridge.mp == true then return false, "this prototype is single-player only" end
+    if type(bridge.unhumanize) ~= "function" then return false, "Stay With Me unhumanize API unavailable" end
+    local target = nil
+    for body in pairs(registeredBodies) do
+        if body ~= bridge.body and valid(body) then target = body; break end
+    end
+    if target == nil then
+        local ok, bodies = pcall(registry.bodies)
+        if ok and type(bodies) == "table" then
+            for _, body in ipairs(bodies) do
+                if body ~= bridge.body and valid(body) and isMarked(body) then target = body; break end
+            end
+        end
+    end
+    if target == nil then
+        if type(bridge.store) == "table" and bridge.store.dualCompanionBodyId ~= nil then
+            return false, "second companion is saved but not in the loaded cell; load its area before removing it"
+        end
+        return false, "registered second companion not found"
+    end
+    local inVehicle = false
+    pcall(function() inVehicle = target:getVehicle() ~= nil end)
+    if inVehicle then return false, "second companion must exit the vehicle before removal" end
+
+    local data = dataOf(target)
+    registeredBodies[target] = nil
+    states[target] = nil
+    unhumanizeSecondary(bridge, target)
+    local removeOK = pcall(function() target:removeFromWorld() end)
+    if not removeOK then
+        humanizeSecondary(bridge, target)
+        if data ~= nil then data[MARK], data[MODE] = true, "wait" end
+        registeredBodies[target] = true
+        return false, "second companion removal failed; persistent ID retained to prevent duplicate spawning"
+    end
+    pcall(function() target:removeFromSquare() end)
+    clearSavedSecond(bridge, target)
+    if data ~= nil then data[MARK], data[MODE] = nil, nil end
+    if type(registry.reset) == "function" then pcall(registry.reset) end
+    print("[DualCompanion] second companion removed")
+    return true, "second companion removed"
+end
+
+function D.status()
+    local bridge = rawget(_G, "Bridge")
+    local registry = rawget(_G, "BridgeCompanion")
+    local total, secondary = 0, nil
+    if type(bridge) == "table" and type(registry) == "table" and type(registry.bodies) == "function" then
+        local ok, bodies = pcall(registry.bodies)
+        if ok and type(bodies) == "table" then
+            total = liveCompanionCount(bridge, registry)
+            for _, body in ipairs(bodies) do
+                if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isMarked(body) then
+                    secondary = body
+                    break
+                end
+            end
+        end
+    end
+    if secondary == nil then
+        for body in pairs(registeredBodies) do
+            if body ~= nil and (bridge == nil or body ~= bridge.body) and valid(body) and isMarked(body) then
+                secondary = body
+                break
+            end
+        end
+    end
+    local mode = secondary ~= nil and state(secondary).mode or "unregistered"
+    local secondaryStatus = secondary ~= nil and "registered" or "not registered"
+    if secondary == nil and bridge ~= nil and type(bridge.store) == "table"
+            and bridge.store.dualCompanionBodyId ~= nil then secondaryStatus = "saved-not-loaded" end
+    return string.format("registry=%d; secondary=%s; mode=%s; lifecycle=%s; adoption=%s; cleanup=%s",
+        total, secondaryStatus,
+        mode, D.lifecycleGuardInstalled == true and "on" or "off",
+        D.adoptGuardInstalled == true and "on" or "off",
+        D.cleanupGuardsInstalled == true and "on" or "off")
+end
+
+function D.installAdoptGuard()
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.adoptServerBody) ~= "function"
+            or type(bridge.companionBodies) ~= "function" then
+        return false
+    end
+    local original = bridge.adoptServerBody
+    if original == D._adoptWrapper then
+        D.adoptGuardInstalled = true
+        return true
+    end
+
+    local wrapper = function(zombie, ...)
+        local listFunction = bridge.companionBodies
+        bridge.companionBodies = function(...)
+            local list = listFunction(...)
+            if type(list) ~= "table" then return list end
+            local filtered = {}
+            for _, record in ipairs(list) do
+                if record == nil or (registeredBodies[record.z] ~= true and not isMarked(record.z)) then
+                    filtered[#filtered + 1] = record
+                end
+            end
+            return filtered
+        end
+
+        local results = { pcall(original, zombie, ...) }
+        bridge.companionBodies = listFunction
+        if not results[1] then error(results[2], 0) end
+        local unpackFn = table.unpack or unpack
+        return unpackFn(results, 2)
+    end
+
+    D._adoptOriginal = original
+    D._adoptWrapper = wrapper
+    bridge.adoptServerBody = wrapper
+    D.adoptGuardInstalled = true
+    return true
+end
+
+function D.installCleanupGuards()
+    local bridge = rawget(_G, "Bridge")
+    local bridgeData = rawget(_G, "BridgeData")
+    if type(bridge) ~= "table" or type(bridgeData) ~= "table" then return false end
+    D._cleanupWrappers = D._cleanupWrappers or {}
+
+    local function wrapForeignCleanup(name)
+        local original = bridge[name]
+        if type(original) ~= "function" then return false end
+        if original == D._cleanupWrappers[name] then return true end
+        local wrapper = function(...)
+            local originalForeign = bridgeData.foreign
+            if type(originalForeign) ~= "function" then return original(...) end
+            bridgeData.foreign = function(body, ...)
+                if registeredBodies[body] == true or isMarked(body) then return true end
+                return originalForeign(body, ...)
+            end
+            local results = { pcall(original, ...) }
+            bridgeData.foreign = originalForeign
+            if not results[1] then error(results[2], 0) end
+            local unpackFn = table.unpack or unpack
+            return unpackFn(results, 2)
+        end
+        bridge[name] = wrapper
+        D._cleanupWrappers[name] = wrapper
+        return true
+    end
+
+    local function wrapDropStale()
+        local original = bridge.dropStale
+        if type(original) ~= "function" then return false end
+        if original == D._cleanupWrappers.dropStale then return true end
+        local wrapper = function(id, oid, x, y, z, ...)
+            local candidates = {}
+            for body in pairs(registeredBodies) do candidates[body] = true end
+            local registry = rawget(_G, "BridgeCompanion")
+            if type(registry) == "table" and type(registry.bodies) == "function" then
+                local ok, bodies = pcall(registry.bodies)
+                if ok and type(bodies) == "table" then
+                    for _, body in ipairs(bodies) do
+                        if isMarked(body) then candidates[body] = true end
+                    end
+                end
+            end
+            pcall(function()
+                local cell = getCell()
+                local list = cell ~= nil and cell:getZombieList() or nil
+                if list ~= nil then
+                    for i = 0, list:size() - 1 do
+                        local body = list:get(i)
+                        if isMarked(body) then candidates[body] = true end
+                    end
+                end
+            end)
+            for body in pairs(candidates) do
+                if valid(body) and isMarked(body) then
+                    local bodyId, bodyOid, bx, by, bz = nil, nil, nil, nil, nil
+                    pcall(function()
+                        bodyId = body:getPersistentOutfitID()
+                        bodyOid = body:getOnlineID()
+                        bx, by, bz = body:getX(), body:getY(), body:getZ()
+                    end)
+                    if (id ~= nil and bodyId == id) or (oid ~= nil and bodyOid == oid) then
+                        return 0
+                    end
+                    if x ~= nil and y ~= nil and z ~= nil and bx ~= nil
+                            and math.abs(bz - z) < 1.0 and distance(bx, by, x, y) <= 2.0 then
+                        -- Position fallback is ambiguous near the secondary; preserve it rather than risk deleting it.
+                        return 0
+                    end
+                end
+            end
+            return original(id, oid, x, y, z, ...)
+        end
+        bridge.dropStale = wrapper
+        D._cleanupWrappers.dropStale = wrapper
+        return true
+    end
+
+    local sweepOK = wrapForeignCleanup("sweepStaleBodies")
+    local restartOK = wrapForeignCleanup("restartPass")
+    local dropOK = wrapDropStale()
+    D.cleanupGuardsInstalled = sweepOK and restartOK and dropOK
+    return D.cleanupGuardsInstalled
+end
+
+local function matchesSavedSecondary(zombie, bridge)
+    if zombie == nil or type(bridge) ~= "table" or type(bridge.store) ~= "table" then return false end
+    local savedId = bridge.store.dualCompanionBodyId
+    if savedId == nil or zombie == bridge.body then return false end
+    local registry = rawget(_G, "BridgeCompanion")
+    if type(registry) ~= "table" or type(registry.isBody) ~= "function" then return false end
+
+    local ok, isBody = pcall(registry.isBody, zombie)
+    if not ok or isBody ~= true or persistentId(zombie) ~= savedId then return false end
+
+    local data = dataOf(zombie)
+    if data ~= nil then
+        data[MARK] = true
+        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
+            data[MODE] = "follow"
+        end
+    end
+    registeredBodies[zombie] = true
+    return true
+end
+
+function D.installLifecycleGuard()
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.onZombieUpdate) ~= "function" then return false end
+    local original = bridge.onZombieUpdate
+    if original == D._lifecycleWrapper then
+        D.lifecycleGuardInstalled = true
+        return true
+    end
+
+    -- Keep Stay With Me's timed OnZombieUpdate event handler registered as-is.
+    -- It calls Bridge.onZombieUpdate dynamically, so wrapping this function preserves
+    -- the original event/profiler chain and also covers integrations calling this API.
+    local wrapper = function(zombie)
+        if registeredBodies[zombie] ~= true then matchesSavedSecondary(zombie, bridge) end
+        if registeredBodies[zombie] == true and zombie ~= bridge.body then
+            if valid(zombie) then
+                local ok, err = pcall(updateSecondary, zombie)
+                if not ok and D.lastError ~= tostring(err) then
+                    D.lastError = tostring(err)
+                    print("[DualCompanion] secondary update error: " .. tostring(err))
+                end
+                return
+            end
+            local dead = false
+            pcall(function() dead = zombie:isDead() == true end)
+            if dead then
+                clearSavedSecond(bridge, zombie)
+                local data = dataOf(zombie)
+                if data ~= nil then data[MARK], data[MODE] = nil, nil end
+                registeredBodies[zombie] = nil
+                states[zombie] = nil
+                return original(zombie)
+            end
+            -- A live body without a loaded square is likely in a chunk transition; keep its
+            -- persistent registration and do not let the singleton handler release it.
+            return
+        end
+        return original(zombie)
+    end
+
+    D._lifecycleWrapper = wrapper
+    D._lifecycleOriginal = original
+    bridge.onZombieUpdate = wrapper
+    D.lifecycleGuardInstalled = true
+    return true
+end
+
+local function patchTick()
+    refreshRegistered(false)
+    if next(registeredBodies) == nil then return end
+    local ok, err = pcall(D.installLifecycleGuard)
+    local adoptOK, adoptErr = pcall(D.installAdoptGuard)
+    local cleanupOK, cleanupErr = pcall(D.installCleanupGuards)
+    if (not ok or not adoptOK or not cleanupOK or not D.lifecycleGuardInstalled
+            or not D.adoptGuardInstalled or not D.cleanupGuardsInstalled)
+            and D.lastPatchError ~= tostring(err or adoptErr or cleanupErr or "guard unavailable") then
+        D.lastPatchError = tostring(err or adoptErr or cleanupErr or "guard unavailable")
+        print("[DualCompanion] lifecycle/adoption/cleanup patch error: " .. D.lastPatchError)
+    end
+end
+
+local function onZombieCreate(zombie)
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return end
+    local savedId = bridge.store.dualCompanionBodyId
+    if savedId == nil or persistentId(zombie) ~= savedId then return end
+
+    local data = dataOf(zombie)
+    if data ~= nil then
+        data[MARK] = true
+        if data[MODE] ~= "follow" and data[MODE] ~= "wait" and data[MODE] ~= "stay" then
+            data[MODE] = "follow"
+        end
+    end
+    registeredBodies[zombie] = true
+    states[zombie] = nil
+    pcall(D.installLifecycleGuard)
+    pcall(D.installAdoptGuard)
+    pcall(D.installCleanupGuards)
+end
+
+-- Install cleanup/adoption protection as soon as the original module APIs exist.
+-- These wrappers also recognize the persistent ModData marker before the runtime registry is rebuilt.
+pcall(D.installAdoptGuard)
+pcall(D.installCleanupGuards)
+
+if Events ~= nil then
+    if Events.OnZombieCreate ~= nil then Events.OnZombieCreate.Add(onZombieCreate) end
+    if Events.OnGameStart ~= nil then
+        Events.OnGameStart.Add(function()
+            refreshRegistered(true)
+            patchTick()
+        end)
+    end
+    if Events.OnTick ~= nil then Events.OnTick.Add(patchTick) end
+end
+
+print("[DualCompanion] loaded " .. D.VERSION .. " (experimental B42.23 addon)")
