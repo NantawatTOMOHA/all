@@ -176,12 +176,13 @@ end
 local function validDialogueTurn(turn)
     if type(turn) ~= "table" then return false end
     local speakerId, targetId = cleanId(turn.speakerId), cleanId(turn.targetId)
+    local queuedAt = finiteNumber(turn.queuedAt)
     return speakerId ~= nil and targetId ~= nil and speakerId ~= targetId
         and speakerId == turn.speakerId and targetId == turn.targetId
         and knownParticipant(speakerId) and knownParticipant(targetId)
         and type(turn.sceneKey) == "string" and #turn.sceneKey > 0 and #turn.sceneKey <= 64
         and type(turn.line) == "string" and #turn.line > 0 and #turn.line <= 500
-        and finiteNumber(turn.queuedAt) ~= nil and finiteNumber(turn.queuedAt) >= 0
+        and queuedAt ~= nil and queuedAt >= 0
 end
 
 local function dialogueQueue()
@@ -347,7 +348,8 @@ function S.enqueueDialogue(speakerId, targetId, sceneKey, line)
     if tick == nil then return false, "social clock unavailable" end
     local key = pairKey(speakerId, targetId) .. ":" .. sceneKey
     local previous = saved.dialogue[key]
-    if type(previous) == "table" and tick - (finiteNumber(previous.at) or 0) < S.DIALOGUE_COOLDOWN_MS then
+    local previousAt = type(previous) == "table" and finiteNumber(previous.at) or nil
+    if previousAt ~= nil and tick - previousAt < S.DIALOGUE_COOLDOWN_MS then
         return false, "dialogue cooldown"
     end
     local queue = dialogueQueue()
