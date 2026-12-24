@@ -13,6 +13,11 @@ assert(W.release("container:10:20:0:3", "npc:2", "loot:2", token) == false, "wro
 assert(W.release("container:10:20:0:3", "npc:1", "loot:1") == false,
     "release must require the exact lease token; owner/task alone are insufficient")
 assert(W.release("container:10:20:0:3", "npc:1", "loot:1", token) == true)
+local reacquired, _, newToken = W.acquire("container:10:20:0:3", "npc:1", "loot:1", 5000)
+assert(reacquired and newToken ~= token, "a reacquired lease must receive a fresh token")
+assert(W.release("container:10:20:0:3", "npc:1", "loot:1", token) == false,
+    "a stale token must not release a later lease with the same owner and task")
+assert(W.release("container:10:20:0:3", "npc:1", "loot:1", newToken) == true)
 assert(W.acquire("container:10:20:0:3", "npc:2", "loot:2", 5000))
 tick = tick + 6000
 assert(W.prune() == 2, "expired leases must be released")
