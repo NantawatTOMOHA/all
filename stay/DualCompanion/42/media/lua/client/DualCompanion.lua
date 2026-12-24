@@ -1386,17 +1386,36 @@ local function updateSecondary(body)
 
     local hasQueuedMove = type(s.task.queue) == "table" and #s.task.queue > 0
     if s.mode ~= "follow" then
-        -- Wait/Stay pauses the task queue as well as follow movement. Finish an
-        -- action-owned state before cancelling the current path.
+        -- Wait/Stay releases only the secondary's own traversal token and lease.
+        if s.traversal ~= nil and s.traversal.phase == "interacting" then
+            traversalClear(s, "mode_changed", nil, true)
+        end
         if busy(body) then return end
         cancelPath(body, s)
         s.task.status = hasQueuedMove and "paused" or s.task.status
         return
     end
 
+    -- Continue a secondary-owned door/window interaction before requesting a new
+    -- path. A foreign action (combat, recovery, vehicle, or another mod) wins.
+    if traversalUpdateActor(s, actorRecord) then return end
+
     -- Never take over an action-owned body. Queued movement resumes only after
-    -- the current climb/door/window/combat/recovery action yields control.
+    -- the current traversal/combat/recovery action yields control.
     if busy(body) then return end
+
+    local traversalRetryAt = tonumber(s.traversal.retryAt) or 0
+    if nowMs() >= traversalRetryAt then
+        local obstacleKind, obstacle = traversalFrontObject(body, s)
+        if obstacleKind ~= nil and obstacle ~= nil then
+            local started = traversalStartActor(s, actorRecord, obstacleKind, obstacle)
+            if started then
+                traversalUpdateActor(s, actorRecord)
+                return
+            end
+        end
+    end
+
     if hasQueuedMove then
         updateQueuedMove(body, s, bridge)
         return
