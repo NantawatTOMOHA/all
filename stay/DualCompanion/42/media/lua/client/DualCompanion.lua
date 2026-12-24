@@ -1035,6 +1035,14 @@ function D.installAdoptGuard()
     end
 
     local wrapper = function(zombie, ...)
+        -- A secondary body may appear in an adoption candidate path during
+        -- chunk recovery or stale-body reconciliation. Never let the singleton
+        -- adopter promote that exact saved identity into Bridge.body.
+        if zombie ~= nil and zombie ~= bridge.body
+                and (registeredBodies[zombie] == true or isSavedSecondary(zombie, bridge)) then
+            D.lastAdoptBlockedId = persistentId(zombie)
+            return false
+        end
         local listFunction = bridge.companionBodies
         local filteredFunction = function(...)
             local list = listFunction(...)
