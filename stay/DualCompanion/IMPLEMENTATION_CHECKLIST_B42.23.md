@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `7f9b71598d9d3b22146689c5e9d8a9c15c948f59`.
+Last reconciled against PR #46 head `f902fce6fe477822176cbcfae440208fd8c6a5d6`.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -142,7 +142,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lua 5.1 syntax parse for changed Lua files passed on the last completed static run before the latest status-test correction.
 - [x] Lifecycle regression suite covers spawn/rollback, primary isolation, registry identity, wrapper reload, generation invalidation, movement, traversal, target ownership and failure cases.
 - [x] Social regression suite covers migration, independent edges, consent, caps, duplicate suppression and dialogue queue identity.
-- [x] World coordinator regression suite covers exclusive/concurrent leases, expiry and corrupt records.
+- [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, clock failures, and malformed records.\n- [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a new lifecycle regression test (latest run pending).
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in the preceding CI run.
 - [x] Latest completed PR CI run before the newest task/registration hardening: changed-Lua syntax and all Dual Companion lifecycle/social/coordinator tests passed; B42.23.0 runtime fixture and API checks passed.
 - [~] Newer runs are queued/in progress for the task-floor/cancellation and registration identity-collision tests; do not mark them passed until the latest head finishes.
