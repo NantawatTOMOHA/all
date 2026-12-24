@@ -641,6 +641,45 @@ assert(recoveredStatus == "loaded" and recoveredRecord.body == reloaded,
 assert(recoveredRecord.generation > reloadedRecord.generation,
     "recovery after ambiguity must invalidate stale controller callbacks")
 
+-- Live secondary movement must detect and open a door without calling the
+-- primary BridgeMove/BridgeRoute singleton.
+local autoDoor = {
+    kind = "door", key = "auto-follow-door", square = doorSquare, open = false,
+    locked = false, hasKey = false,
+}
+autoDoor.getSquare = door.getSquare
+autoDoor.getObjectIndex = function() return 11 end
+autoDoor.IsOpen = function(self) return self.open end
+autoDoor.isBarricaded = door.isBarricaded
+autoDoor.isObstructed = door.isObstructed
+autoDoor.ToggleDoor = function(self, actor) self.open = true end
+autoDoor.ToggleDoorSilent = function(self) self.open = true end
+autoDoor.syncIsoObject = function() end
+setDoorMetadata(autoDoor, false, false)
+local currentSquare = worldSquare(11, 11, 0)
+currentSquare.getDoorTo = function() return autoDoor end
+reloaded.square = currentSquare
+reloaded.getForwardDirection = function()
+    return { getX = function() return 0 end, getY = function() return 1 end }
+end
+local originalGridLookup = cell.getGridSquare
+cell.getGridSquare = function(_, x, y, z)
+    if x == 11 and y == 12 then return doorSquare end
+    return square
+end
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).traversal.phase == "interacting",
+    "secondary update must enter its own traversal state on a closed forward door")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(autoDoor.open == true, "secondary update must complete the door interaction")
+assert(addon.getControllerState(2).traversal.lastResult == "completed",
+    "live door interaction must record a verified completion")
+cell.getGridSquare = originalGridLookup
+clock = clock + 201
+
 assert(addon.getControllerState(2).formation.slot == "rear", "formation slot must survive recreated Java wrapper recovery")
 assert(addon.setMode(2, "follow") == true, "recreated secondary must be controllable by its saved identity")
 
