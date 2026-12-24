@@ -1422,6 +1422,25 @@ local Combat = D.Combat
 Combat.LEASE_MS = 1800
 Combat.MODES = { defend = true, aggressive = true, hold = true, passive = true }
 
+local function combatOwnerPlayer()
+    local data = rawget(_G, "BridgeData")
+    if type(data) == "table" and type(data.owner) == "function" then
+        local ok, player = pcall(data.owner)
+        if ok and player ~= nil then return player end
+    end
+    local specific = rawget(_G, "getSpecificPlayer")
+    if type(specific) == "function" then
+        local ok, player = pcall(specific, 0)
+        if ok and player ~= nil then return player end
+    end
+    local getPlayerFn = rawget(_G, "getPlayer")
+    if type(getPlayerFn) == "function" then
+        local ok, player = pcall(getPlayerFn)
+        if ok and player ~= nil then return player end
+    end
+    return nil
+end
+
 local function combatTargetKind(target)
     if target == nil then return nil end
     local knox = rawget(_G, "BridgeKnoxNpc")
@@ -1514,14 +1533,14 @@ local function combatTargetValid(body, target, context)
             end
         end
         local fight = rawget(_G, "BridgeFight")
-        local player = ownerPlayer()
+        local player = combatOwnerPlayer()
         if type(fight) == "table" and type(fight.ownerRisen) == "function" then
             local ok, yes = pcall(fight.ownerRisen, target, player)
             if ok and yes == true then return false, "owner reanimated target" end
         end
     elseif kind == "npc" then
         local knox = rawget(_G, "BridgeKnoxNpc")
-        local player = ownerPlayer()
+        local player = combatOwnerPlayer()
         if type(knox) ~= "table" or type(knox.hostile) ~= "function" or player == nil then
             return false, "NPC hostility API unavailable"
         end
@@ -1529,7 +1548,7 @@ local function combatTargetValid(body, target, context)
         if not ok or hostile ~= true then return false, "NPC is not hostile" end
     elseif kind == "animal" then
         local animals = rawget(_G, "BridgeAnimals")
-        local player = ownerPlayer()
+        local player = combatOwnerPlayer()
         if type(animals) ~= "table" or type(animals.hostile) ~= "function" or player == nil then
             return false, "animal hostility API unavailable"
         end
