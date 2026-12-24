@@ -48,6 +48,7 @@ contains("npc:setBlockMovement(restoreBlock == true)", "The companion's prior bo
 assert(not follow:find("player:setBlockMovement", 1, true),
     "Follow must never alter the leader's movement collision state")
 contains("Keep the original owner token immutable", "Follow path ownership must not be overwritten before checking owner changes")
+contains('"noProgress=" .. tostring(noProgress)', "Follow must log low-frequency movement diagnostics for runtime root-cause analysis")
 assert(not source:find('lease.order = brain and tostring(brain.order or "") or lease.order', 1, true),
     "The current brain order must not overwrite the path's original movement owner")
 local separationStart = assert(source:find("local function findFollowSeparationTarget", 1, true))
