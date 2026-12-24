@@ -734,7 +734,7 @@ function P.applyAISteerToward(npc, tx, ty, running, sprinting)
         TDDUPCompanionManualMove,
         npc, dx, dy, running == true, sprinting == true, true
     )
-    if not okCall or status ~= true then
+    if not okCall or status == false then
         -- Release only the manual input owned by this Follow call. Do not touch
         -- the timed-action queue or cancel another module's current action.
         pcall(function()
@@ -745,7 +745,7 @@ function P.applyAISteerToward(npc, tx, ty, running, sprinting)
         local t = tick
         if t < 30 or (t % 180) == 0 then
             P.log("Manual movement bridge not acknowledged; falling back to PathFindBehavior2: "
-                .. tostring(okCall and status or status))
+                .. tostring(status))
         end
         return false
     end
