@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.4.8), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.4.9), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -15,6 +15,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - `OnZombieCreate` can recover the exact saved secondary by persistent outfit ID even before the transient `BridgeCompanion` registry has rebuilt.
 - Follow/Wait/Stay, status, removal, and stale-cleanup protection all verify the exact saved secondary ID, so another marked non-primary body cannot be selected by accident.
 - Follow/Wait/Stay mode is persisted in the Stay With Me save store as well as the NPC ModData, and the saved store mode takes precedence during chunk recovery.
+- Recovery and Follow/Wait/Stay/Remove remain available from the saved identity and weak registry even if the transient `BridgeCompanion` enumeration is temporarily unavailable.
 - A dead stale Java object from an unloaded chunk does not clear the saved secondary slot unless it still has a loaded world square. Radial action failures are caught and reported without disabling the whole Stay With Me wheel.
 - Every failed-spawn rollback is checked against the live zombie list; if removal cannot be verified, the API reports an unverified cleanup instead of claiming the NPC was removed.
 - Cleanup/adoption protection is limited to the exact saved secondary identity, not generic markers from unrelated NPC mods. Missing foreign-body protection causes cleanup guards to fail closed.
