@@ -1630,22 +1630,28 @@ function P.followPlayer(npc, brain, player)
     -- release only the companion's block-movement response so the player can
     -- move away and the companion can take its reserved escape path. Restore the
     -- prior flag from the per-NPC ModData on the normal every-game-tick hook.
+    local escapeRetryAfter = traversalMD
+        and tonumber(traversalMD.TDDUPFollowEscapeRetryAfterTick or -9999) or -9999
     if d <= 0.75 and traversalMD
-            and traversalMD.TDDUPFollowEscapeUntilTick == nil then
-        local previousBlock = true
-        pcall(function()
-            if npc.isBlockMovement then previousBlock = npc:isBlockMovement() == true end
+            and traversalMD.TDDUPFollowEscapeUntilTick == nil
+            and coreTick >= escapeRetryAfter then
+        local readOK, previousBlock = pcall(function()
+            if npc.isBlockMovement then return npc:isBlockMovement() end
+            return nil
         end)
         local released = false
-        pcall(function()
-            if npc.setBlockMovement then
-                npc:setBlockMovement(false)
-                released = true
-            end
-        end)
+        if readOK and previousBlock == true then
+            pcall(function()
+                if npc.setBlockMovement then
+                    npc:setBlockMovement(false)
+                    released = true
+                end
+            end)
+        end
         if released then
-            traversalMD.TDDUPFollowEscapeRestoreBlockMovement = previousBlock
+            traversalMD.TDDUPFollowEscapeRestoreBlockMovement = true
             traversalMD.TDDUPFollowEscapeUntilTick = coreTick + 8
+            traversalMD.TDDUPFollowEscapeRetryAfterTick = coreTick + 30
             if P.log then P.log("Follow overlap escape: temporary companion-only block-movement release") end
         end
     end
