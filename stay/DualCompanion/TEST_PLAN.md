@@ -41,7 +41,7 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.5.4 implementation is a second follower with actor-owned movement/traversal state and a combat target-ownership foundation. Independent combat, target selection, Stay With Me jobs/chores, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+The current v0.5.5 implementation is a second follower with actor-owned movement/traversal state and a combat target-ownership foundation. Independent combat, target selection, Stay With Me jobs/chores, inventory, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
 
 
 ## v0.4.17 performance regression
