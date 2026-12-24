@@ -85,12 +85,6 @@ local function isSavedSecondary(body, bridge)
     return id ~= nil and id == savedId
 end
 
-local function isMarked(body)
-    if body == nil then return false end
-    local data = dataOf(body)
-    return data ~= nil and data[MARK] == true
-end
-
 local function refreshRegistered(force)
     local now = nowMs()
     if not force and now - refreshAt < 2000 then return end
