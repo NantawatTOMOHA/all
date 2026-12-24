@@ -917,17 +917,17 @@ function P.tickFollowPathBehavior(npc, brain)
 
     -- TickMenu runs the tiny escape-restoration check once before every early
     -- return; do not duplicate that work in the path update hot path.
+    local lease = st.followPathLease
+    if not lease then return false end
+
     -- NativeTraversal's queue-backed local-follow owner has priority over the
-    -- core PathFindBehavior2 lease. Drop only stale Follow bookkeeping: never
-    -- cancel/reset the shared behavior or touch the native action queue here.
+    -- core PathFindBehavior2 lease. Probe its queue only while a competing core
+    -- lease exists; drop only stale Follow bookkeeping, never the native action.
     if nativeTraversalOwnsLocalFollow(npc) then
         dropFollowLeaseBookkeeping(st)
         if brain then brain.lastAction = "native-local-follow-owner" end
         return false, "native-local-follow-owner"
     end
-
-    local lease = st.followPathLease
-    if not lease then return false end
     local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if md and (md.TDDUPTraversalDoorOwner == true
             or md.TDDUPTraversalAssistNativeBusy == true
