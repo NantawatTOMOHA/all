@@ -315,6 +315,14 @@ function TDDUPCompanionCore.OnTick()
     local perf = rawget(_G, "WolfBondPerf")
     if perf and perf.Count then perf.Count("core.OnTick.invoke", 1) end
     TDDUPCompanionCore.state.tick = TDDUPCompanionCore.state.tick + 1
+
+    -- Restore a temporary companion-only overlap escape before any early return
+    -- (direct control or household hold) can bypass the normal path update hook.
+    local escapeNpc = TDDUPCompanionCore.state.npc
+    if escapeNpc and P and type(P.restoreFollowCollisionEscape) == "function" then
+        pcall(P.restoreFollowCollisionEscape, escapeNpc)
+    end
+
     if TDDUPCompanionCore.state.directControlActive == true then return end
     if RR and RR.Household and RR.Household.isHeld(TDDUPCompanionCore.state.npc) then return end
 
@@ -502,16 +510,12 @@ function TDDUPCompanionCore.OnTick()
         end
     end
 
-    -- HF67G3L.6: published Steam Follow baseline restored.
-    -- Normal Follow once again enters the same CompanionAuthority lane used by
-    -- the known-good published v28hx build. The G3L.2/G3L.4 path-every-gap,
-    -- trail-anchor and hysteresis experiments are intentionally retired.
-    --
-    -- The published TDDUPCompanionCore_30_FollowMelee.lua is restored
-    -- byte-for-byte. It remains available as the legacy fallback if the Java
-    -- authority is unavailable, exactly as in the published build.
-    -- Published Steam ownership: Java CompanionAuthority owns normal Follow;
-    -- local Lua support scan may interrupt only for close protection combat.
+    -- Follow ownership is split deliberately:
+    -- the local traversal helper owns explicit door/vehicle detours, the
+    -- motion-aware Lua controller owns ordinary no-threat Follow when support
+    -- protection is active, and Java CompanionAuthority retains the combat lane.
+    -- This keeps the native IsoPlayer path owner stable without applying
+    -- Stay With Me's zombie-only animation graph to the spouse.
     if TDDUPCompanionCore.state.useCompanionAuthority == true then
         -- HF11 support role: target acquisition is a tiny local square scan owned by Lua.
         -- Java still executes the actual melee/follow mechanics, but its broad threat
@@ -563,6 +567,25 @@ function TDDUPCompanionCore.OnTick()
                 if P.once then P.once("hf93-local-nav-error", "HF93 navigation fallback: "..tostring(handled)) end
             end
         end
+
+        -- Normal no-threat Follow belongs to the motion-aware Lua controller.
+        -- Close threats were handled above by the support-combat lane, so Java
+        -- CompanionAuthority is not allowed to replace the active Follow path
+        -- with its separate default movement controller on this branch.
+        if brain.order == "follow" and supportMode
+                and TDDUPCompanionCore.state.protect == true
+                and type(P.followPlayer) == "function" then
+            local okFollow, followStatus = pcall(P.followPlayer,npc,brain,player)
+            if not okFollow then
+                if P.clearAIControls then P.clearAIControls(npc) end
+                if P.once then
+                    P.once("hf94-motion-follow-error",
+                        "Motion-aware Follow fallback guarded: "..tostring(followStatus))
+                end
+            end
+            return
+        end
+
         if perf and perf.Count then perf.Count("core.javaAuthority.calls", 1) end
         local protectOverride = nil
         if supportMode then protectOverride = false end

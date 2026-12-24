@@ -760,188 +760,9 @@ function P.applyAISteerToward(npc, tx, ty, running, sprinting)
     return true
 end
 
--- v28bv: the follow tether may cross map-space boundaries when Project RV
--- Interior moves the player to map_distanciado while the spouse shell remains
--- outside, or when the player exits while the spouse shell is still inside.
--- The previous v28bu guard skipped RV contexts entirely; that prevented storms
--- but also prevented a following spouse from arriving. Keep passive RV systems
--- quiet, but let the explicit Follow emergency tether place the spouse on a
--- safe square beside the player.
-local function followSpawnSquareSafe(sq, player, npc, baseSq)
-    if not sq or not player then return false end
-    local ok, valid = pcall(function()
-        if sq:isSolid() or sq:isSolidTrans() then return false end
-        local z = sq:getZ()
-        if math.abs(z - player:getZ()) > 0.01 then return false end
-        local px, py = player:getX(), player:getY()
-        local sx, sy = sq:getX() + 0.5, sq:getY() + 0.5
-        -- Never place the spouse on the leader's own tile or body.
-        if math.max(math.abs(sq:getX() - math.floor(px)),
-            math.abs(sq:getY() - math.floor(py))) < 1 then return false end
-        local dx, dy = sx - px, sy - py
-        if (dx * dx + dy * dy) < 0.90 * 0.90 then return false end
-        if baseSq and sq.isBlockedTo and baseSq.isBlockedTo then
-            if sq:isBlockedTo(baseSq) or baseSq:isBlockedTo(sq) then return false end
-        end
-        local objects = sq:getMovingObjects()
-        if objects then
-            local count = P.listSizeSafe(objects)
-            for i = 0, count - 1 do
-                local obj = P.listGetSafe(objects, i)
-                if obj and obj ~= npc and obj ~= player then
-                    local isDead = false
-                    pcall(function() if obj.isDead then isDead = obj:isDead() == true end end)
-                    if not isDead then
-                        local ox, oy = nil, nil
-                        pcall(function() ox, oy = obj:getX(), obj:getY() end)
-                        if ox and oy then
-                            local odx, ody = sx - ox, sy - oy
-                            if (odx * odx + ody * ody) < 0.65 * 0.65 then return false end
-                        end
-                    end
-                end
-            end
-        end
-        return true
-    end)
-    return ok and valid == true
-end
-
-local function findSeparatedFollowSpawn(player, npc)
-    if not player or not player.getSquare then return nil end
-    local baseSq = player:getSquare()
-    if not baseSq then return nil end
-    local cell = nil
-    pcall(function()
-        if player.getCell then cell = player:getCell() end
-        if not cell and getCell then cell = getCell() end
-    end)
-    if not cell or not cell.getGridSquare then return nil end
-    local bx, by, bz = baseSq:getX(), baseSq:getY(), baseSq:getZ()
-    -- Search nearest rings first. Never fall back to the player's own square:
-    -- that creates overlapping bodies and can strand the follower in a push loop.
-    for radius = 1, 3 do
-        for dx = -radius, radius do
-            for dy = -radius, radius do
-                if math.max(math.abs(dx), math.abs(dy)) == radius then
-                    local candidate = nil
-                    pcall(function() candidate = cell:getGridSquare(bx + dx, by + dy, bz) end)
-                    if followSpawnSquareSafe(candidate, player, npc, baseSq) then
-                        return candidate, candidate:getX() + 0.5,
-                            candidate:getY() + 0.5, candidate:getZ()
-                    end
-                end
-            end
-        end
-    end
-    return nil
-end
-
-local function emergencyTeleportNearPlayer(npc, player)
-    if not npc or not player then return false, "missing_actor" end
-
-    local rvContext = false
-    pcall(function()
-        rvContext = TDDUPCompanionCore
-            and type(TDDUPCompanionCore.isRVInteriorContext) == "function"
-            and TDDUPCompanionCore.isRVInteriorContext(player, npc) == true
-    end)
-
-    local sq, x, y, z = findSeparatedFollowSpawn(player, npc)
-    if not sq then
-        return false, "no-separated-free-square"
-    end
-
-    local moved = false
-    if TDDUPCompanionCore and type(TDDUPCompanionCore.placeNpcOnSquareSoft) == "function" then
-        local okPlace, result = pcall(function()
-            return TDDUPCompanionCore.placeNpcOnSquareSoft(npc, sq, x, y, z)
-        end)
-        moved = okPlace == true and result == true
-    end
-
-    if moved ~= true then
-        -- Temporarily disable collision only while relocating the NPC. Restore
-        -- every movement flag even if a square update throws midway; leaving
-        -- blockMovement=false makes the companion ghost through the leader and
-        -- visually behave like one attached moving object.
-        local okManual = pcall(function()
-            if npc.setNoClip then npc:setNoClip(true) end
-            if npc.setCollidable then npc:setCollidable(false) end
-            if npc.setBlockMovement then npc:setBlockMovement(false) end
-            if npc.removeFromSquare then npc:removeFromSquare() end
-            if npc.setX then npc:setX(x) end
-            if npc.setY then npc:setY(y) end
-            if npc.setZ then npc:setZ(z) end
-            if npc.setLx then npc:setLx(x) end
-            if npc.setLy then npc:setLy(y) end
-            if npc.setLz then npc:setLz(z) end
-            if sq.AddMovingObject then sq:AddMovingObject(npc) end
-            if npc.setCurrent then npc:setCurrent(sq) end
-            if npc.setSquare then npc:setSquare(sq) end
-            if npc.setCurrentSquare then npc:setCurrentSquare(sq) end
-            if npc.setCurrentSquareFromPosition then npc:setCurrentSquareFromPosition(x, y, z) end
-            if npc.ensureOnTile then npc:ensureOnTile() end
-        end)
-        -- Always restore normal world collision, including the error path.
-        pcall(function() if npc.setNoClip then npc:setNoClip(false) end end)
-        pcall(function() if npc.setCollidable then npc:setCollidable(true) end end)
-        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(true) end end)
-        moved = okManual == true
-    end
-
-    if moved then
-        -- Normalize collision flags regardless of which relocation backend
-        -- succeeded (soft placement or the manual square-transfer fallback).
-        pcall(function() if npc.setNoClip then npc:setNoClip(false) end end)
-        pcall(function() if npc.setCollidable then npc:setCollidable(true) end end)
-        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(true) end end)
-        -- The relocation invalidates the previous Follow destination. Cancel
-        -- only our Follow-owned path before the next tick can advance it.
-        if P.resetFollowPathLease then
-            P.resetFollowPathLease(npc, "follow-emergency-relocation", true)
-        end
-        if P.clearAIControls then P.clearAIControls(npc) end
-        pcall(function() if npc.setSneaking then npc:setSneaking(false) end end)
-        pcall(function() if npc.setCrawling then npc:setCrawling(false) end end)
-        pcall(function() if npc.setRunning then npc:setRunning(false) end end)
-        pcall(function() if npc.setSprinting then npc:setSprinting(false) end end)
-        pcall(function() if player and npc.faceThisObject then npc:faceThisObject(player) end end)
-
-        pcall(function()
-            local st = TDDUPCompanionCore and TDDUPCompanionCore.state
-            if st and st.brain then
-                st.brain.order = "follow"
-                st.brain.requestedOrder = "follow"
-                st.brain.currentTask = nil
-                st.brain.path = nil
-                st.brain.pathTarget = nil
-                st.brain.relaxStatus = rvContext and "follow-emergency-teleport-rv" or "follow-emergency-teleport"
-            end
-        end)
-
-        -- A relocation is not a reason to force a full model rehydrate every
-        -- time. Only repair visible flags if the renderer actually reports damage.
-        pcall(function()
-            local repair = WolfCompanion and WolfCompanion.VisibilityRepair
-            if repair and type(repair.refreshVisibleOnly) == "function" then
-                repair.refreshVisibleOnly(npc, player, "follow-emergency-relocation")
-            end
-        end)
-
-        if P.log then
-            P.log("Follow emergency relocation separated from leader"
-                .. " npc=" .. string.format("%.2f,%.2f,%.2f", x, y, z)
-                .. " leader=" .. string.format("%.2f,%.2f,%.2f", player:getX(), player:getY(), player:getZ())
-                .. " rv=" .. tostring(rvContext))
-        end
-        return true, "moved-separated"
-    end
-
-    return false, "move_failed"
-end
-
-
+-- Long-distance Follow remains path-based. The old emergency relocation helper
+-- was intentionally removed: it used no-clip/collision toggles and moved the
+-- spouse outside the normal navigation lifecycle.
 
 -- v28hy-perf05: Follow path lease.
 -- Normal Follow uses one direct PathFindBehavior2 owner. Advance it on every game
@@ -983,6 +804,7 @@ function P.resetFollowPathLease(npc, reason, neutralize)
     st.followPathLease = nil
     st.followPathCooldownUntilTick = nil
     st.manualFollowLease = nil
+    st.followTargetLease = nil
 end
  
 local function releaseManualFollowLease(npc, reason)
@@ -1040,14 +862,43 @@ local function applyFollowLocomotion(npc, player, running)
     end)
 end
 
+function P.restoreFollowCollisionEscape(npc)
+    if not npc then return false end
+    local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
+    local tick = st and (tonumber(st.tick or 0) or 0) or 0
+    local md = nil
+    pcall(function() if npc.getModData then md = npc:getModData() end end)
+    if not md or md.TDDUPFollowEscapeUntilTick == nil then return false end
+
+    local player = nil
+    pcall(function() if P.getPlayerSafe then player = P.getPlayerSafe(0) end end)
+    local separated = false
+    if player and player ~= npc then
+        pcall(function() separated = P.dist2(npc, player) >= 1.10 end)
+    end
+    if tick >= (tonumber(md.TDDUPFollowEscapeUntilTick) or tick) or separated then
+        local restoreBlock = md.TDDUPFollowEscapeRestoreBlockMovement
+        if restoreBlock == nil then restoreBlock = true end
+        pcall(function() if npc.setBlockMovement then npc:setBlockMovement(restoreBlock == true) end end)
+        md.TDDUPFollowEscapeUntilTick = nil
+        md.TDDUPFollowEscapeRestoreBlockMovement = nil
+        return true
+    end
+    return false
+end
+
 function P.tickFollowPathBehavior(npc, brain)
     local st = TDDUPCompanionCore and TDDUPCompanionCore.state or nil
-    local lease = st and st.followPathLease or nil
-    if not st or not lease or not npc then return false end
+    if not st or not npc then return false end
 
     local tick = tonumber(st.tick or 0) or 0
     local md = nil
     pcall(function() if npc.getModData then md = npc:getModData() end end)
+
+    -- TickMenu runs the tiny escape-restoration check once before every early
+    -- return; do not duplicate that work in the path update hot path.
+    local lease = st.followPathLease
+    if not lease then return false end
     local postHoldUntil = md and tonumber(md.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if md and (md.TDDUPTraversalDoorOwner == true
             or md.TDDUPTraversalAssistNativeBusy == true
@@ -1076,6 +927,7 @@ function P.tickFollowPathBehavior(npc, brain)
     if okGet then behavior = value end
     if not behavior then
         st.followPathLease = nil
+        st.followTargetLease = nil
         st.followPathCooldownUntilTick = tick + 6
         if brain then brain.lastAction = "follow-path-behavior-lost" end
         return false, "path-behavior-lost"
@@ -1099,6 +951,10 @@ function P.tickFollowPathBehavior(npc, brain)
     if pathResultIs(result, "Failed") then
         neutralizeFollowPath(npc, "follow-path-failed")
         st.followPathLease = nil
+        st.followTargetLease = nil
+        if lease.targetIndex then
+            st.followDestinationCursor = (tonumber(lease.targetIndex) or 1) % 8 + 1
+        end
         st.followPathCooldownUntilTick = tick + 6
         if brain then brain.lastAction = "follow-path-failed" end
         return false, "path-failed"
@@ -1138,14 +994,24 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
     local tileKey = followTileKey(npc)
     local lease = st.followPathLease
 
+    if lease and brain and lease.order ~= nil
+            and tostring(brain.order or "") ~= tostring(lease.order) then
+        -- A new movement owner must not inherit or retarget Follow's old path.
+        neutralizeFollowPath(npc, "follow-owner-changed-before-retarget")
+        st.followPathLease = nil
+        st.followPathCooldownUntilTick = nil
+        lease = nil
+    end
+
     if lease then
         lease.running = running == true
-        lease.order = brain and tostring(brain.order or "") or lease.order
+        -- Keep the original owner token immutable for the life of this lease.
+        -- Updating it here used to mask Follow -> Combat/Traversal ownership changes.
         -- Progress is measured continuously in world coordinates, not by tile
         -- changes. A follower can move within one tile for many frames.
         local moved = math.sqrt((x - (tonumber(lease.lastX) or x)) ^ 2
             + (y - (tonumber(lease.lastY) or y)) ^ 2)
-        if moved >= 0.15 then
+        if moved >= 0.06 then
             lease.lastX, lease.lastY = x, y
             lease.lastProgressTick = tick
         end
@@ -1163,10 +1029,10 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
         -- the behavior here makes the IsoPlayer companion stop, restart, and
         -- visibly "walk in place" between short movement bursts.
         local refresh = math.max(6, math.floor(tonumber(refreshTicks or 15) or 15))
-        local retargetDue = (targetDrift >= 0.60 or targetFloorDrift > 0.01)
-            and age >= refresh
+        local retargetDue = (targetDrift >= 0.90 or targetFloorDrift > 0.01)
+            and age >= math.max(12, refresh)
         local lastRetargetAttempt = tonumber(lease.lastRetargetAttemptTick or -9999) or -9999
-        if retargetDue and (tick - lastRetargetAttempt) >= 3 then
+        if retargetDue and (tick - lastRetargetAttempt) >= 8 then
             lease.lastRetargetAttemptTick = tick
             local behavior = nil
             local okGet, value = pcall(function() return npc:getPathFindBehavior2() end)
@@ -1179,6 +1045,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
                     -- Retarget in-place. Do not cancel/reset the active path,
                     -- clear bMoving, or insert a cooldown between destinations.
                     lease.targetX, lease.targetY, lease.targetZ = px, py, pz
+                    lease.targetIndex = targetOverride and targetOverride.candidateIndex or lease.targetIndex
                     lease.issuedTick = tick
                     lease.lastRetargetTick = tick
                 elseif P.log then
@@ -1192,9 +1059,13 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
 
         -- Progress watchdog measures world-space movement, not tile changes.
         -- Traversal owners are handled before reaching this function.
-        if noProgress >= 60 then
+        if noProgress >= 90 then
             neutralizeFollowPath(npc, "follow-no-world-progress")
             st.followPathLease = nil
+            st.followTargetLease = nil
+            if lease.targetIndex then
+                st.followDestinationCursor = (tonumber(lease.targetIndex) or 1) % 8 + 1
+            end
             st.followPathCooldownUntilTick = tick + 8
             if brain then brain.lastAction = "follow-path-stuck-replan" end
             return false, "stuck-replan"
@@ -1218,6 +1089,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
             lastSqKey = tileKey,
             running = running == true,
             order = brain and tostring(brain.order or "") or "",
+            targetIndex = targetOverride and targetOverride.candidateIndex or nil,
         }
         st.followPathCooldownUntilTick = nil
         return true, "issued:" .. tostring(status or "ok")
@@ -1367,7 +1239,266 @@ local function findFollowSeparationTarget(npc, player, leaderDistance, followDis
     return nil
 end
 
+-- Stable, non-overlapping Follow destination.
+-- The companion must approach a free slot behind/beside the leader, never the
+-- leader's occupied square. Cache the slot so small leader movement does not
+-- trigger a new path every authority tick.
+local function followDestinationSquareSafe(cell, x, y, z, player, npc)
+    if not cell or not cell.getGridSquare then return false end
+    local sq = nil
+    pcall(function() sq = cell:getGridSquare(math.floor(x), math.floor(y), math.floor(z)) end)
+    if not sq then return false end
+
+    local safe = false
+    pcall(function()
+        safe = sq:isSolid() ~= true
+            and sq:isSolidTrans() ~= true
+            and sq:isFree(false) == true
+            and (not sq.isVehicleIntersecting or sq:isVehicleIntersecting() ~= true)
+    end)
+    if not safe then return false end
+
+    local px, py = nil, nil
+    pcall(function() px, py = player:getX(), player:getY() end)
+    if px == nil or py == nil then return false end
+    local dx, dy = (sq:getX() + 0.5) - px, (sq:getY() + 0.5) - py
+    if (dx * dx + dy * dy) < (1.45 * 1.45) then return false end
+
+    -- A free square can still be occupied by another player-shell companion.
+    local objects = nil
+    pcall(function() objects = sq:getMovingObjects() end)
+    local count = P.listSizeSafe(objects)
+    for i = 0, count - 1 do
+        local other = P.listGetSafe(objects, i)
+        if other and other ~= npc then
+            local isPlayerShell = false
+            pcall(function() isPlayerShell = instanceof and instanceof(other, "IsoPlayer") == true end)
+            if isPlayerShell then
+                local ox, oy, oz = nil, nil, nil
+                pcall(function() ox, oy, oz = other:getX(), other:getY(), other:getZ() end)
+                if ox ~= nil and oy ~= nil and oz ~= nil and math.abs(oz - z) <= 0.1 then
+                    local ddx, ddy = (sq:getX() + 0.5) - ox, (sq:getY() + 0.5) - oy
+                    if (ddx * ddx + ddy * ddy) < (1.20 * 1.20) then return false end
+                end
+            end
+        end
+    end
+    return true, sq
+end
+
+-- Low-cost leader motion history inspired by Stay With Me's trail/velocity model.
+-- Sampled only on the existing Follow authority pass, not from the per-game-tick
+-- PathFindBehavior2 update hook. The fixed-size trail is bounded to eight points.
+local function sampleFollowLeaderMotion(st, player, tick)
+    if not st or not player then return nil end
+    local px, py, pz = nil, nil, nil
+    pcall(function() px, py, pz = player:getX(), player:getY(), player:getZ() end)
+    if px == nil or py == nil or pz == nil then return st.followMotion end
+
+    local motion = st.followMotion
+    if not motion or motion.z == nil or math.abs((tonumber(motion.z) or pz) - pz) > 0.1 then
+        motion = {
+            x = px, y = py, z = pz, tick = tick,
+            vx = 0, vy = 0, speed = 0,
+            trail = {}, trailCount = 0, lastTrailX = px, lastTrailY = py,
+        }
+        st.followMotion = motion
+        return motion
+    end
+
+    local elapsed = math.max(1, tick - (tonumber(motion.tick or tick) or tick))
+    local dx, dy = px - motion.x, py - motion.y
+    local moved2 = dx * dx + dy * dy
+    -- A large discontinuity is a teleport/transition, not walking velocity.
+    if moved2 > (3.5 * 3.5) then
+        motion.vx, motion.vy, motion.speed = 0, 0, 0
+        motion.trail = {}
+        motion.trailCount = 0
+        motion.lastTrailX, motion.lastTrailY = px, py
+    else
+        local ivx, ivy = dx / elapsed, dy / elapsed
+        motion.vx = (tonumber(motion.vx) or 0) * 0.58 + ivx * 0.42
+        motion.vy = (tonumber(motion.vy) or 0) * 0.58 + ivy * 0.42
+        motion.speed = math.sqrt(motion.vx * motion.vx + motion.vy * motion.vy)
+
+        local tx, ty = px - (tonumber(motion.lastTrailX) or px), py - (tonumber(motion.lastTrailY) or py)
+        if (tx * tx + ty * ty) >= (0.50 * 0.50) then
+            local trail = motion.trail or {}
+            trail[#trail + 1] = { x = px, y = py, z = pz }
+            -- Stay With Me retains a longer walking history. A 40-point cap
+            -- gives TDDUP roughly 20 tiles of useful trail without unbounded
+            -- per-companion memory or per-frame sampling.
+            if #trail > 40 then table.remove(trail, 1) end
+            motion.trail = trail
+            motion.trailCount = #trail
+            motion.lastTrailX, motion.lastTrailY = px, py
+        end
+    end
+
+    motion.x, motion.y, motion.z, motion.tick = px, py, pz, tick
+    return motion
+end
+
+local function findFollowDestination(npc, player, tick)
+    if not npc or not player then return nil end
+    local st = TDDUPCompanionCore.state
+    local px, py, pz = nil, nil, nil
+    local nx, ny = nil, nil
+    pcall(function() px, py, pz = player:getX(), player:getY(), player:getZ() end)
+    pcall(function() nx, ny = npc:getX(), npc:getY() end)
+    if px == nil or py == nil or pz == nil or nx == nil or ny == nil then return nil end
+
+    local cell = nil
+    pcall(function()
+        if npc.getCell then cell = npc:getCell() end
+        if not cell and getCell then cell = getCell() end
+    end)
+    if not cell or not cell.getGridSquare then return nil end
+
+    local cached = st.followTargetLease
+    if cached and cached.npc == npc and math.abs((tonumber(cached.z) or pz) - pz) <= 0.01 then
+        local movedX = px - (tonumber(cached.playerX) or px)
+        local movedY = py - (tonumber(cached.playerY) or py)
+        local leaderDrift2 = movedX * movedX + movedY * movedY
+        local age = tick - (tonumber(cached.createdTick) or tick)
+        local reached = false
+        local ddx, ddy = nx - (tonumber(cached.x) or nx), ny - (tonumber(cached.y) or ny)
+        reached = (ddx * ddx + ddy * ddy) <= (0.55 * 0.55)
+        if (not reached or st.followPathLease ~= nil)
+                and leaderDrift2 < (0.90 * 0.90) and age < 45 then
+            return cached
+        end
+    end
+
+    -- Prefer measured movement direction over facing direction: strafing and
+    -- turning while walking should not make the companion orbit or cut in front.
+    -- When the leader is idle, retain the companion's current side.
+    local motion = st.followMotion
+    local dx, dy = nx - px, ny - py
+    local length = math.sqrt(dx * dx + dy * dy)
+    local leaderMoving = motion ~= nil and (tonumber(motion.speed) or 0) >= 0.012
+    if leaderMoving then
+        dx, dy = -(tonumber(motion.vx) or 0), -(tonumber(motion.vy) or 0)
+        length = math.sqrt(dx * dx + dy * dy)
+    else
+        local isMoving = false
+        pcall(function()
+            if player.isMoving then isMoving = player:isMoving() == true end
+            if player.isRunning and player:isRunning() then isMoving = true end
+            if player.isSprinting and player:isSprinting() then isMoving = true end
+        end)
+        if isMoving then
+            pcall(function()
+                local forward = player:getForwardDirection()
+                if forward then
+                    dx, dy = -forward:getX(), -forward:getY()
+                    length = math.sqrt(dx * dx + dy * dy)
+                end
+            end)
+        end
+    end
+    if length < 0.05 then dx, dy, length = 0, 1, 1 end
+    dx, dy = dx / length, dy / length
+
+    -- Stay With Me keeps a close side/back formation. TDDUP uses a slightly
+    -- wider safe radius for IsoPlayer shells, expanding smoothly with measured
+    -- leader speed so a runner does not clip the companion's collision capsule.
+    local leaderRunning, leaderSprinting = false, false
+    pcall(function()
+        leaderRunning = player:isRunning() == true
+        leaderSprinting = player:isSprinting() == true
+    end)
+    local measuredSpeed = motion and (tonumber(motion.speed) or 0) or 0
+    local radius = 1.78 + math.min(0.38, measuredSpeed * 2.0)
+    if leaderRunning then radius = math.max(radius, 1.98) end
+    if leaderSprinting then radius = math.max(radius, 2.12) end
+
+    local directions = {
+        { dx, dy },
+        { dx * 0.7071 - dy * 0.7071, dy * 0.7071 + dx * 0.7071 },
+        { dx * 0.7071 + dy * 0.7071, dy * 0.7071 - dx * 0.7071 },
+        { -dy, dx }, { dy, -dx }, { -dx * 0.7071 - dy * 0.7071, -dy * 0.7071 + dx * 0.7071 },
+        { -dx * 0.7071 + dy * 0.7071, -dy * 0.7071 - dx * 0.7071 }, { -dx, -dy }
+    }
+    local startIndex = math.floor(tonumber(st.followDestinationCursor or 1) or 1)
+    if startIndex < 1 or startIndex > #directions then startIndex = 1 end
+
+    -- Score a bounded eight-slot ring rather than taking the first free square.
+    -- Behind/diagonal slots win; front slots are last-resort only. A tiny
+    -- deterministic cursor bias rotates retries without causing per-tick churn.
+    local best, bestCost = nil, nil
+    for offset = 0, #directions - 1 do
+        local i = ((startIndex + offset - 1) % #directions) + 1
+        local vx, vy = directions[i][1], directions[i][2]
+        local tx = px + vx * radius
+        local ty = py + vy * radius
+        local safe, sq = followDestinationSquareSafe(cell, tx, ty, pz, player, npc)
+        if safe and sq then
+            local gx, gy = sq:getX() + 0.5, sq:getY() + 0.5
+            local toNpcX, toNpcY = gx - nx, gy - ny
+            local toNpc = math.sqrt(toNpcX * toNpcX + toNpcY * toNpcY)
+            local alignment = math.max(-1, math.min(1, vx * dx + vy * dy))
+            local cost = (1.0 - alignment) * 2.0 + toNpc * 0.10 + offset * 0.0005
+            if bestCost == nil or cost < bestCost then
+                bestCost = cost
+                best = {
+                    npc = npc, x = gx, y = gy, z = pz,
+                    playerX = px, playerY = py, createdTick = tick,
+                    candidateIndex = i, reason = "motion-aware-follow-slot",
+                    leaderSpeed = measuredSpeed,
+                }
+            end
+        end
+    end
+    if best then
+        st.followDestinationCursor = best.candidateIndex
+        st.followTargetLease = best
+        return best
+    end
+
+    -- If the formation ring is blocked (for example in a narrow corridor),
+    -- use a recent, already-walked trail point as a bounded waypoint fallback.
+    -- This is still a normal safe PathFindBehavior2 goal, not a teleport.
+    local trail = motion and motion.trail or nil
+    if trail then
+        local trailDistance = 0
+        local previousX, previousY = px, py
+        for i = #trail, math.max(1, #trail - 39), -1 do
+            local point = trail[i]
+            if point and math.abs((tonumber(point.z) or pz) - pz) <= 0.1 then
+                local segmentX, segmentY = point.x - previousX, point.y - previousY
+                trailDistance = trailDistance + math.sqrt(segmentX * segmentX + segmentY * segmentY)
+                previousX, previousY = point.x, point.y
+                if trailDistance > 20.0 then break end
+                if trailDistance >= 1.55 then
+                    local safe, sq = followDestinationSquareSafe(cell, point.x, point.y, pz, player, npc)
+                    if safe and sq then
+                        local destination = {
+                            npc = npc, x = sq:getX() + 0.5, y = sq:getY() + 0.5, z = pz,
+                            playerX = px, playerY = py, createdTick = tick,
+                            candidateIndex = st.followDestinationCursor or 1,
+                            reason = "recent-player-trail",
+                            leaderSpeed = measuredSpeed,
+                        }
+                        st.followTargetLease = destination
+                        return destination
+                    end
+                end
+            end
+        end
+    end
+
+    -- No safe goal: do not path into the leader's occupied tile. Retry later.
+    return nil
+end
+
 function P.followPlayer(npc, brain, player)
+    -- A bad companion reference must never turn Follow into self-control.
+    if not npc or not player or npc == player then
+        if brain then brain.lastAction = "follow-invalid-or-self-actor" end
+        return
+    end
+
     -- Follow distance must include floor separation. XY-only distance makes a
     -- companion directly above/below the leader look already close and stops pathing.
     local d = P.dist2(npc, player)
@@ -1396,6 +1527,7 @@ function P.followPlayer(npc, brain, player)
     end
 
     local coreTick = tonumber(TDDUPCompanionCore.state.tick or 0) or 0
+    local followMotion = sampleFollowLeaderMotion(TDDUPCompanionCore.state, player, coreTick)
     local postHoldUntil = traversalMD and tonumber(traversalMD.TDDUPTraversalPostFollowHoldUntilCoreTick or -9999) or -9999
     if postHoldUntil and coreTick <= postHoldUntil then
         releaseManualFollowLease(npc, "post-traversal-neutral-handoff")
@@ -1432,11 +1564,43 @@ function P.followPlayer(npc, brain, player)
     -- movement source/authority owns the practical spacing. Use the core/source
     -- defaults only, and do not expose placebo per-spouse distance settings.
     local followDistance = tonumber(TDDUPCompanionCore.DEFAULTS.followDistance or 2.70) or 2.70
+    local followStopDistance = 2.20
+    local followStartDistance = 3.00
     local followRunDistance = tonumber(TDDUPCompanionCore.DEFAULTS.followRunDistance or 3.40) or 3.40
     local followPathOnlyDistance = tonumber(TDDUPCompanionCore.DEFAULTS.followPathOnlyDistance or 6.00) or 6.00
-    local teleportDistance = tonumber(TDDUPCompanionCore.DEFAULTS.teleportDistance or 35.0) or 35.0
     local followRefreshTicks = tonumber(TDDUPCompanionCore.DEFAULTS.pathRefreshTicks or 16) or 16
     local separationTarget = findFollowSeparationTarget(npc, player, d, followDistance)
+
+    -- If the two IsoPlayer shells are already deeply interpenetrating, briefly
+    -- release only the companion's block-movement response so the player can
+    -- move away and the companion can take its reserved escape path. Restore the
+    -- prior flag from the per-NPC ModData on the normal every-game-tick hook.
+    local escapeRetryAfter = traversalMD
+        and tonumber(traversalMD.TDDUPFollowEscapeRetryAfterTick or -9999) or -9999
+    if d <= 0.75 and traversalMD
+            and traversalMD.TDDUPFollowEscapeUntilTick == nil
+            and coreTick >= escapeRetryAfter then
+        local readOK, previousBlock = pcall(function()
+            if npc.isBlockMovement then return npc:isBlockMovement() end
+            return nil
+        end)
+        local released = false
+        if readOK and previousBlock == true then
+            pcall(function()
+                if npc.setBlockMovement then
+                    npc:setBlockMovement(false)
+                    released = true
+                end
+            end)
+        end
+        if released then
+            traversalMD.TDDUPFollowEscapeRestoreBlockMovement = true
+            traversalMD.TDDUPFollowEscapeUntilTick = coreTick + 8
+            traversalMD.TDDUPFollowEscapeRetryAfterTick = coreTick + 30
+            if P.log then P.log("Follow overlap escape: temporary companion-only block-movement release") end
+        end
+    end
+
     if separationTarget then
         -- Treat the temporary separation route as active even inside the normal
         -- follow-distance band; it is released automatically once bodies separate.
@@ -1445,34 +1609,20 @@ function P.followPlayer(npc, brain, player)
     local followPathOnlyRefreshTicks = followRefreshTicks
     local movingTightBuffer = 0.35
     local sprintTightBuffer = 0.25
-    if d > teleportDistance then
-        local st = TDDUPCompanionCore.state
-        local tick = tonumber(st.tick or 0) or 0
-        local retryAt = tonumber(st.followEmergencyTeleportRetryAt or -9999) or -9999
-        if tick >= retryAt then
-            local moved, reason = emergencyTeleportNearPlayer(npc, player)
-            -- Never hammer relocation/render repair every frame. If no safe
-            -- separated square exists, keep the normal pathfinder alive instead.
-            st.followEmergencyTeleportRetryAt = tick + (moved and 300 or 120)
-            if not moved and P.log then
-                P.log("Follow emergency relocation deferred: " .. tostring(reason))
-            end
-            if moved then return end
-        end
-    end
+    -- Long-distance recovery remains path-based; never relocate/teleport the spouse.
 
-    if d <= followDistance then
-        -- Release only movement ownership held by Follow; preserve every
-        -- unrelated timed action and the combat/job controllers.
-        if TDDUPCompanionCore.state.followPathLease then
+    local hasFollowPath = TDDUPCompanionCore.state.followPathLease ~= nil
+    if not separationTarget and (d <= followStopDistance
+            or (d <= followStartDistance and not hasFollowPath)) then
+        -- Hysteresis prevents the controller from alternating between start and
+        -- stop when distance fluctuates around one threshold.
+        if hasFollowPath then
             P.resetFollowPathLease(npc, "follow-band-reached", true)
         else
             releaseManualFollowLease(npc, "follow-band-reached")
             P.clearAIControls(npc)
         end
-        -- Also release the player-shell run pose when the follower reaches its
-        -- spacing band; clearing AIControlVars alone does not reset IsoPlayer's
-        -- native setRunning animation state.
+        TDDUPCompanionCore.state.followTargetLease = nil
         applyFollowLocomotion(npc, player, false)
         return
     end
@@ -1485,8 +1635,10 @@ function P.followPlayer(npc, brain, player)
     -- Keep the player-shell locomotion graph in sync with the route. Stay With
     -- Me's FollowWalk/FollowRun BumpType assets are zombie animation nodes and
     -- must not be forced onto TDDUP's IsoPlayer companion shell.
+    local measuredLeaderSpeed = followMotion and (tonumber(followMotion.speed) or 0) or 0
+    local leaderMovingFast = measuredLeaderSpeed >= 0.065
     local running = not separationTarget and (not playerSneaking) and (d > followRunDistance
-        or (playerRunning and d > (followDistance + movingTightBuffer))
+        or ((playerRunning or leaderMovingFast) and d > (followDistance + movingTightBuffer))
         or (playerSprinting and d > (followDistance + sprintTightBuffer)))
     local pathOnly = not separationTarget and d > followPathOnlyDistance
 
@@ -1509,7 +1661,17 @@ function P.followPlayer(npc, brain, player)
 
     -- Follow owns one PathFindBehavior2 instance and advances it once per core
     -- tick, matching Stay With Me's BridgeMove.goToward update/result lifecycle.
-    local pathTarget = separationTarget or nil
+    local pathTarget = separationTarget or findFollowDestination(npc, player, coreTick)
+    if not pathTarget then
+        -- No safe, unoccupied destination was found. Keep the leader completely
+        -- independent and do not fall back to the leader's own occupied square.
+        if not TDDUPCompanionCore.state.followPathLease then
+            releaseManualFollowLease(npc, "no-safe-follow-destination")
+            applyFollowLocomotion(npc, player, false)
+        end
+        if brain then brain.lastAction = "follow-no-safe-destination" end
+        return
+    end
     local ok, leaseStatus = issueFollowPathLease(npc, player, running, brain, refresh, pathTarget)
     if not ok then
         -- A rejected/failed path must not leave the companion in a running pose
@@ -1526,15 +1688,30 @@ function P.followPlayer(npc, brain, player)
 
     if (TDDUPCompanionCore.state.tick - (TDDUPCompanionCore.state.lastFollowManualLogTick or -9999)) >= 90 then
         TDDUPCompanionCore.state.lastFollowManualLogTick = TDDUPCompanionCore.state.tick
+        local nx, ny, nz, px, py, pz = nil, nil, nil, nil, nil, nil
+        pcall(function() nx, ny, nz = npc:getX(), npc:getY(), npc:getZ() end)
+        pcall(function() px, py, pz = player:getX(), player:getY(), player:getZ() end)
+        local activeLease = TDDUPCompanionCore.state.followPathLease
+        local goal = TDDUPCompanionCore.state.followTargetLease
+        local noProgress = activeLease
+            and (coreTick - (tonumber(activeLease.lastProgressTick or coreTick) or coreTick)) or -1
         P.log("Follow catchup: d=" .. string.format("%.2f", d)
             .. " running=" .. tostring(running)
             .. " pathOnly=" .. tostring(pathOnly)
-            .. " followStop=" .. string.format("%.2f", followDistance)
+            .. " followStop=" .. string.format("%.2f", followStopDistance)
+            .. " followStart=" .. string.format("%.2f", followStartDistance)
             .. " refresh=" .. tostring(refresh)
             .. " playerRunning=" .. tostring(playerRunning)
             .. " playerSprinting=" .. tostring(playerSprinting)
             .. " path=" .. tostring(ok)
-            .. " lease=" .. tostring(leaseStatus or "none"))
+            .. " lease=" .. tostring(leaseStatus or "none")
+            .. " npc=" .. tostring(nx) .. "," .. tostring(ny) .. "," .. tostring(nz)
+            .. " player=" .. tostring(px) .. "," .. tostring(py) .. "," .. tostring(pz)
+            .. " goal=" .. tostring(goal and goal.x) .. "," .. tostring(goal and goal.y) .. "," .. tostring(goal and goal.z)
+            .. " pathResult=" .. tostring(activeLease and activeLease.lastResult or "none")
+            .. " noProgress=" .. tostring(noProgress)
+            .. " owner=" .. tostring(activeLease and activeLease.order or "none")
+            .. " escapeUntil=" .. tostring(traversalMD and traversalMD.TDDUPFollowEscapeUntilTick or "none"))
     end
 end
 

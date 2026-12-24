@@ -2503,11 +2503,20 @@ local function navVehicleContext(a)
     end
     pcall(function()
         local list=getCell():getVehicles()
+        local inspected = 0
+        local maxVehicles = 96
         if list.iterator then
             local it=list:iterator()
-            while it:hasNext() do add(it:next()) end
+            while it:hasNext() and inspected < maxVehicles do
+                inspected = inspected + 1
+                add(it:next())
+            end
         elseif list.size and list.get then
-            for i=0,list:size()-1 do add(list:get(i)) end
+            local count = math.min(list:size(), maxVehicles)
+            for i=0,count-1 do
+                inspected = inspected + 1
+                add(list:get(i))
+            end
         end
     end)
 end
@@ -2625,7 +2634,12 @@ local function navPlan(a,b)
     local tx,ty=b:getX(),b:getY()
     local queue, seen={{sq=a}}, {[squareKey(a)]=true}
     local head=1
-    while head<=#queue and head<=360 do
+    -- Hard cap the synchronous grid search. If a complex interior exceeds
+    -- this budget, the caller yields to the normal PathFindBehavior2 Follow
+    -- controller instead of monopolizing the game's main thread.
+    local maxExpandedNodes = 192
+    local maxQueuedNodes = 224
+    while head<=#queue and head<=maxExpandedNodes do
         local node=queue[head]; head=head+1
         local s=node.sq
         local dx,dy=s:getX()-tx,s:getY()-ty
@@ -2634,7 +2648,7 @@ local function navPlan(a,b)
         end
         for _,d in ipairs(navDirs) do
             local nx,ny=s:getX()+d[1],s:getY()+d[2]
-            if math.abs(nx-x)<=14 and math.abs(ny-y)<=14 and #queue<420 then
+            if math.abs(nx-x)<=12 and math.abs(ny-y)<=12 and #queue<maxQueuedNodes then
                 local n=cell:getGridSquare(nx,ny,z)
                 local k=n and squareKey(n)
                 if k and not seen[k] then
@@ -2734,18 +2748,26 @@ function TA.updateLocalFollow(npc,brain,player)
         nav.retry[npc]=now+((remaining>0.85 and not stale) and 12 or 0)
         q=navQueue(npc)
     end
-    -- Existing non-navigation timed actions belong to their original owner.
-    if not q or #q>0 then return true end
+    -- A populated action queue belongs to its existing action owner. If the
+    -- queue cannot be read, this helper has no proof that it owns movement and
+    -- must yield rather than falsely reporting that it handled Follow.
+    if not q then return false end
+    if #q>0 then return true end
     clearManualMovement(npc)
     pcall(function()
         if npc.playerMoveDir then npc.playerMoveDir.x=0; npc.playerMoveDir.y=0 end
     end)
-    if now<(nav.retry[npc] or -9999) then return true end
+    if now<(nav.retry[npc] or -9999) then
+        -- This door-only helper has no active route to own during backoff.
+        -- Yield to the normal Follow controller instead of freezing the spouse
+        -- in place for the entire retry window.
+        return false
+    end
     local step,door=navPlan(a,b)
     if not step then
         nav.retry[npc]=now+60
         if brain then brain.lastAction=vehicleLane and "hf94-vehicle-route-wait" or "hf94-local-follow-no-door-route" end
-        return true
+        return false
     end
     if door and not isDoorOpen(door) then
         attemptDoorOpen(npc,door,"hf94-route-door")
