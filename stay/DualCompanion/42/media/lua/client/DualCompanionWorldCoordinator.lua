@@ -1,0 +1,126 @@
+-- Dual Companion shared world-resource lease coordinator (B42.23).
+-- Runtime-only arbitration; leases are intentionally rebuilt after load/chunk loss.
+DualCompanion = DualCompanion or {}
+local D = DualCompanion
+local W = D.WorldCoordinator or {}
+D.WorldCoordinator = W
+W.VERSION = 1
+W.DEFAULT_LEASE_MS = 30000
+W.MAX_LEASE_MS = 300000
+W.MAX_TARGET_KEY = 256
+W.MAX_OWNER_ID = 128
+W.MAX_TASK_ID = 128
+W._leases = W._leases or {}
+W._byOwner = W._byOwner or {}
+
+local function id(value, max)
+    if value == nil then return nil end
+    local s = tostring(value)
+    if s == "" or #s > max then return nil end
+    return s
+end
+
+local function clock()
+    if type(getTimestampMs) == "function" then
+        local ok, value = pcall(getTimestampMs)
+        if ok and type(value) == "number" and value >= 0 then return value end
+    end
+    return 0
+end
+
+local function removeLease(key, lease)
+    if W._leases[key] ~= lease then return false end
+    W._leases[key] = nil
+    local ownerSet = W._byOwner[lease.ownerId]
+    if ownerSet then
+        ownerSet[key] = nil
+        if next(ownerSet) == nil then W._byOwner[lease.ownerId] = nil end
+    end
+    return true
+end
+
+function W.prune(at)
+    at = tonumber(at) or clock()
+    local expired = 0
+    for key, lease in pairs(W._leases) do
+        if type(lease) ~= "table" or tonumber(lease.expiresAt) == nil or lease.expiresAt <= at then
+            if removeLease(key, lease) then expired = expired + 1 end
+        end
+    end
+    return expired
+end
+
+function W.acquire(targetKey, ownerId, taskId, durationMs)
+    targetKey, ownerId, taskId = id(targetKey, W.MAX_TARGET_KEY), id(ownerId, W.MAX_OWNER_ID), id(taskId, W.MAX_TASK_ID)
+    if not targetKey or not ownerId or not taskId then return false, "invalid target, owner, or task identity" end
+    durationMs = tonumber(durationMs) or W.DEFAULT_LEASE_MS
+    if durationMs ~= durationMs or durationMs < 1000 or durationMs > W.MAX_LEASE_MS then
+        return false, "lease duration outside safe bounds"
+    end
+    local at = clock()
+    W.prune(at)
+    local existing = W._leases[targetKey]
+    if existing then
+        if existing.ownerId == ownerId and existing.taskId == taskId then
+            existing.expiresAt = at + durationMs
+            return true, "renewed", existing.token
+        end
+        return false, "target already reserved", existing.ownerId
+    end
+    W._nextToken = (tonumber(W._nextToken) or 0) + 1
+    local lease = {
+        ownerId = ownerId, taskId = taskId, acquiredAt = at,
+        expiresAt = at + durationMs, token = W._nextToken,
+    }
+    W._leases[targetKey] = lease
+    W._byOwner[ownerId] = W._byOwner[ownerId] or {}
+    W._byOwner[ownerId][targetKey] = true
+    return true, "acquired", lease.token
+end
+
+function W.release(targetKey, ownerId, taskId, token)
+    targetKey, ownerId, taskId = id(targetKey, W.MAX_TARGET_KEY), id(ownerId, W.MAX_OWNER_ID), id(taskId, W.MAX_TASK_ID)
+    if not targetKey or not ownerId or not taskId then return false, "invalid lease identity" end
+    local lease = W._leases[targetKey]
+    if not lease or lease.ownerId ~= ownerId or lease.taskId ~= taskId
+            or (token ~= nil and lease.token ~= token) then
+        return false, "lease ownership mismatch"
+    end
+    return removeLease(targetKey, lease)
+end
+
+function W.releaseOwner(ownerId)
+    ownerId = id(ownerId, W.MAX_OWNER_ID)
+    if not ownerId then return 0 end
+    local ownerSet = W._byOwner[ownerId]
+    if not ownerSet then return 0 end
+    local keys = {}
+    for key in pairs(ownerSet) do keys[#keys + 1] = key end
+    local count = 0
+    for _, key in ipairs(keys) do
+        local lease = W._leases[key]
+        if lease and lease.ownerId == ownerId and removeLease(key, lease) then count = count + 1 end
+    end
+    return count
+end
+
+function W.isReserved(targetKey)
+    targetKey = id(targetKey, W.MAX_TARGET_KEY)
+    if not targetKey then return false end
+    W.prune(clock())
+    local lease = W._leases[targetKey]
+    if not lease then return false end
+    return true, lease.ownerId, lease.taskId, lease.expiresAt
+end
+
+function W.snapshot()
+    W.prune(clock())
+    local out = {}
+    for key, lease in pairs(W._leases) do
+        out[#out + 1] = { targetKey=key, ownerId=lease.ownerId, taskId=lease.taskId,
+            acquiredAt=lease.acquiredAt, expiresAt=lease.expiresAt, token=lease.token }
+    end
+    return out
+end
+
+print("[DualCompanion] world-resource coordinator loaded (v" .. tostring(W.VERSION) .. ")")
