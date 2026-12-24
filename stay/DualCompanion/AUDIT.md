@@ -145,3 +145,13 @@ Do not merge this branch as a completed feature. First obtain a real second body
 
 - Formation slot controls are now wired for Companion 2 only. Values are constrained to `left`, `right`, and `rear`; the exact saved secondary identity is required. Slot choice persists in `Bridge.store.dualCompanionFormationSlot` and secondary ModData, then is restored during context construction after chunk reload.
 - Formation remains goal-based pathing plus the existing primary-overlap relief hysteresis. It is not a guarantee of collision-free motion in every building or narrow passage; in-game tests remain required.
+
+
+## v0.5.1 — secondary movement-task queue
+
+- Added a bounded queue of at most eight same-floor movement waypoints for the exact saved secondary identity. Public API: `DualCompanion.queueMoveTask(2, x, y, z, label)` and `DualCompanion.cancelTasks(2)`.
+- Queue execution uses only the secondary body's `PathFindBehavior2:pathToLocationF` and `PathFindBehavior2:update`; it does not call `BridgeMove` or write primary controller state.
+- Coordinates are checked for numeric finiteness, world bounds, and supported floor range. A floor mismatch is rejected at enqueue and a runtime floor mismatch fails the current queue item safely.
+- The executor yields to non-locomotion actions, throttles path requests, retries path API failures, marks arrival/completion, and cancels its own path when a queue item completes or the queue is cancelled.
+- The queue is transient and intentionally not serialized. It does not execute Stay With Me job/task kinds (loot, farm, chop, chores, animal care, etc.); it is navigation-task execution only, not task/job parity.
+- Automated tests cover queue isolation, path request, completion, invalid coordinates, unsupported floors, and cancellation. These are mocked lifecycle tests; in-game pathing, obstacle behavior, and save/load remain unverified.
