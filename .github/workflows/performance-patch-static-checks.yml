@@ -75,12 +75,8 @@ jobs:
           git show "ae8fcabbedabf6cb6e2cf0facb38221de650b527:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua" > "$base/Outposts/ALifeOutpostDirector.lua"
           git show "a1ea4824443adeb4db2864eaedd6e05b36f5429f:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostRegistry.lua" > "$base/Outposts/ALifeOutpostRegistry.lua"
           git show "f151febdfaa492020452087ba14e47f1d55ee842:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua" > "$base/Senses/ALifePerception.lua"
-          chat="$RUNNER_TEMP/alifechatplus-fixture"
-          git clone --no-checkout https://github.com/NantawatTOMOHA/ALifeChatPlus.git "$chat"
-          git -C "$chat" checkout 0ad2475e1104251df53b853b61dfb382cdcb122a
-          partyHudTarget="$root/456/mods/ALifeChatPlus/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua"
-          mkdir -p "$(dirname "$partyHudTarget")"
-          cp "$chat/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua" "$partyHudTarget"
+          # PartyHUD is optional; omit it from this fixture because its original
+          # Workshop baseline is not present in the current ALifeChatPlus Git history.
           pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -WorkshopRoot "$root" -DryRun
   java-build:
     name: SmartZOptimizer Java 25 compile
