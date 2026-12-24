@@ -9,7 +9,7 @@ require "ISUI/ISUI3DModel"
 
 TDDUPAppearanceEditor = TDDUPAppearanceEditor or {}
 local A = TDDUPAppearanceEditor
-A.VERSION, A.MAX_LOOKS = "0.2.0-b42.23", 40
+A.VERSION, A.MAX_LOOKS = "0.3.0-b42.23", 40
 A.instance = A.instance or nil
 
 local function safe(fn, fallback)
@@ -274,59 +274,89 @@ end
 
 local Window=ISCollapsableWindow:derive("TDDUPAppearanceWindow")
 function Window:initialise() ISCollapsableWindow.initialise(self); self.title="TDDUP - Appearance: "..tostring(safe(function() return self.actor:getFullName() end,"NPC")) end
-function Window:label(text,x,y) local o=ISLabel:new(x,y+3,20,text,1,1,1,1,UIFont.Small,true); self:addChild(o); return o end
+function Window:registerSectionControl(o)
+    local section=self.currentSection or "body"
+    self.sectionControls=self.sectionControls or {}
+    self.sectionControls[section]=self.sectionControls[section] or {}
+    self.sectionControls[section][#self.sectionControls[section]+1]=o
+    return o
+end
+function Window:label(text,x,y) local o=ISLabel:new(x,y+3,20,text,1,1,1,1,UIFont.Small,true); self:addChild(o); return self:registerSectionControl(o) end
 function Window:combo(key,label,opts,x,y,w)
     self:label(label,x,y); local c=ISComboBox:new(x+142,y,w-142,24,self,Window.onChanged); c:initialise(); c:instantiate()
     for _,e in ipairs(opts or {}) do c:addOptionWithData(e.label,e.value) end
-    self:addChild(c); self.combos[key]=c; return c
+    self:addChild(c); self.combos[key]=c; self:registerSectionControl(c); return c
 end
 function Window:entry(key,label,value,x,y,w)
-    self:label(label,x,y); local e=ISTextEntryBox:new(tostring(value or ""),x+142,y,w-142,24); e:initialise(); e:instantiate(); self:addChild(e); self.fields[key]=e; return e
+    self:label(label,x,y); local e=ISTextEntryBox:new(tostring(value or ""),x+142,y,w-142,24); e:initialise(); e:instantiate(); self:addChild(e); self.fields[key]=e; self:registerSectionControl(e); return e
 end
 function Window:createChildren()
-    ISCollapsableWindow.createChildren(self); self.combos,self.fields={},{}
+    ISCollapsableWindow.createChildren(self); self.combos,self.fields={},{}; self.sectionControls={}; self.tabButtons={}
+    local tabs={{"body","Body"},{"hair","Hair"},{"beard","Beard"},{"face","Face"},{"details","Details"},{"makeup","Makeup"},{"bodyshape","Shape"},{"looks","Looks"}}
+    local tx=300
+    for _,tab in ipairs(tabs) do
+        local bw=math.floor((self.width-320)/#tabs)
+        local btn=ISButton:new(tx,38,bw-3,25,tab[2],self,Window.onTab)
+        btn.tabKey=tab[1]; btn:initialise(); btn:instantiate(); self:addChild(btn); self.tabButtons[#self.tabButtons+1]=btn; tx=tx+bw
+    end
     self.preview=ISUI3DModel:new(18,54,258,360); self.preview:initialise(); self.preview:instantiate(); self:addChild(self.preview)
     pcall(function() self.preview:setState("idle"); self.preview:setDirection(IsoDirections.S); self.preview:setIsometric(false) end)
     self:label("Live preview - staged changes",18,420)
     self.previewButton=ISButton:new(18,448,258,26,"Refresh Preview",self,Window.onPreview)
     self.previewButton:initialise(); self.previewButton:instantiate(); self:addChild(self.previewButton)
-    local x,y,w=300,38,self.width-320
+    local x,y,w=300,76,self.width-320
     local colors=colorCatalog(); local hair=hairCatalog(self.draft.gender); local faces={{label="Default face",value=""}}
     for _,e in ipairs(spnccCatalog(self.draft.gender,"face")) do faces[#faces+1]={label=e.label,value=e.value} end
     local details=spnccCatalog(self.draft.gender,"detail"); local makeup=makeupCatalog()
+    self.currentSection="body"
     self:combo("gender","Gender",{{label="Female",value="female"},{label="Male",value="male"}},x,y,w); y=y+30
     self:combo("skin","Skin tone",{{label="Tone 1",value=0},{label="Tone 2",value=1},{label="Tone 3",value=2},{label="Tone 4",value=3},{label="Tone 5",value=4}},x,y,w); y=y+30
     self:combo("muscle","Body build",{{label="Natural",value=0},{label="Lean",value=1},{label="Muscular",value=2}},x,y,w); y=y+30
-    self:combo("hair","Hair style",hair,x,y,w); y=y+30
+    self.currentSection="hair"; y=76; self:combo("hair","Hair style",hair,x,y,w); y=y+30
     self:combo("hairColor","Hair colour",colors,x,y,w); y=y+30
-    self:combo("beard","Beard style",beardCatalog(),x,y,w); y=y+30
+    self.currentSection="beard"; y=76; self:combo("beard","Beard style",beardCatalog(),x,y,w); y=y+30
     self:combo("beardColor","Beard colour",colors,x,y,w); y=y+30
-    self:combo("face","Face",faces,x,y,w); y=y+30
-    self:combo("detail","Face/body detail",details,x,y,w)
-    self.detailAdd=ISButton:new(x+142,y,w-270,24,"Add detail",self,Window.onAddDetail); self.detailAdd:initialise(); self.detailAdd:instantiate(); self:addChild(self.detailAdd)
-    self.detailRemove=ISButton:new(x+w-120,y,120,24,"Remove last",self,Window.onRemoveDetail); self.detailRemove:initialise(); self.detailRemove:instantiate(); self:addChild(self.detailRemove); y=y+30
+    self.currentSection="face"; y=76; self:combo("face","Face",faces,x,y,w); y=y+30
+    self.currentSection="details"; y=76; self:combo("detail","Face/body detail",details,x,y,w)
+    self.detailAdd=ISButton:new(x+142,y,w-270,24,"Add detail",self,Window.onAddDetail); self.detailAdd:initialise(); self.detailAdd:instantiate(); self:addChild(self.detailAdd); self:registerSectionControl(self.detailAdd)
+    self.detailRemove=ISButton:new(x+w-120,y,120,24,"Remove last",self,Window.onRemoveDetail); self.detailRemove:initialise(); self.detailRemove:instantiate(); self:addChild(self.detailRemove); self:registerSectionControl(self.detailRemove); y=y+30
     self.detailSummary=self:label("Selected details: none",x+142,y); y=y+26
+    self.currentSection="makeup"; y=76
     for _,cat in ipairs({"FullFace","Eyes","EyesShadow","Lips"}) do
         local labels={FullFace="Makeup - Full face",Eyes="Makeup - Eyes",EyesShadow="Makeup - Eye shadow",Lips="Makeup - Lips"}
         local opts={{label="None",value=""}}; for _,e in ipairs(makeup[cat] or {}) do opts[#opts+1]=e end
         self:combo("makeup_"..cat,labels[cat],opts,x,y,w); y=y+30
     end
-    self.vsmActive=self.draft.vsm~=nil
+    self.currentSection="bodyshape"; y=76; self.vsmActive=self.draft.vsm~=nil
     if self.vsmActive then
         self:label("Body shape (Size Matters)",x,y); y=y+25
         self:entry("vsmHeight","Height (cm)",self.draft.vsm.height,x,y,w); y=y+30
         self:entry("vsmShape","Body shape (-100..100)",self.draft.vsm.shape,x,y,w); y=y+30
         self:entry("vsmMuscle","Body muscle (-100..100)",self.draft.vsm.muscle,x,y,w); y=y+30
+    else
+        self:label("Size Matters body-shape integration not detected.",x,y)
     end
-    self:label("Saved looks for this NPC",x,y); y=y+24
-    self.looks=ISComboBox:new(x+142,y,w-142,24,nil,nil); self.looks:initialise(); self.looks:instantiate(); self:addChild(self.looks); y=y+30
+    self.currentSection="looks"; y=76; self:label("Saved looks for this NPC",x,y); y=y+24
+    self.looks=ISComboBox:new(x+142,y,w-142,24,self,Window.onLook); self.looks:initialise(); self.looks:instantiate(); self:addChild(self.looks); self:registerSectionControl(self.looks); y=y+30
     self:entry("lookName","Preset name","",x,y,w); y=y+34
     local buttons={{"Apply",Window.onApply},{"Save Look",Window.onSave},{"Load Look",Window.onLoad},{"Delete",Window.onDelete}}
-    for i,b in ipairs(buttons) do local btn=ISButton:new(x+(i-1)*100,y,92,26,b[1],self,b[2]); btn:initialise(); btn:instantiate(); self:addChild(btn) end
-    self.status=self:label("Changes are staged; Apply writes to the NPC.",18,460)
-    self:refreshControls(); self:refreshLooks(); self:refreshPreview()
+    for i,b in ipairs(buttons) do local btn=ISButton:new(x+(i-1)*100,y,92,26,b[1],self,b[2]); btn:initialise(); btn:instantiate(); self:addChild(btn); self:registerSectionControl(btn) end
+    self.applyMain=ISButton:new(300,self.height-42,110,28,"Apply to NPC",self,Window.onApply); self.applyMain:initialise(); self.applyMain:instantiate(); self:addChild(self.applyMain)
+    self.cancelMain=ISButton:new(418,self.height-42,90,28,"Close",self,Window.onClose); self.cancelMain:initialise(); self.cancelMain:instantiate(); self:addChild(self.cancelMain)
+    self.status=ISLabel:new(18,463,20,"Changes are staged; Apply writes to the NPC.",1,1,1,1,UIFont.Small,true); self:addChild(self.status)
+    self:refreshControls(); self:refreshLooks(); self:refreshPreview(); self:setTab("body")
 end
 function Window:setStatus(s) if self.status then self.status.name=tostring(s) end end
+function Window:onTab(button) if button and button.tabKey then self:setTab(button.tabKey) end end
+function Window:setTab(key)
+    self.activeTab=key
+    for section,items in pairs(self.sectionControls or {}) do
+        local visible=section==key
+        for _,control in ipairs(items) do if control and control.setVisible then control:setVisible(visible) end end
+    end
+    for _,button in ipairs(self.tabButtons or {}) do if button.setEnable then button:setEnable(button.tabKey~=key) end end
+    self:refreshPreview()
+end
 function Window:readDraft()
     local d=self.draft
     for k,c in pairs(self.combos) do local v=safe(function() return c:getSelectedData() end,nil)
@@ -428,6 +458,26 @@ function Window:onSave()
     if not replaced then if #looks>=A.MAX_LOOKS then self:setStatus("Maximum saved looks reached."); return end; looks[#looks+1]={name=name,data=data} end
     self:refreshLooks(); self:setStatus("Saved look: "..name)
 end
+function Window:onLook()
+    local md=actorMD(self.actor)
+    local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
+    local item=looks[self.looks.selected or 0]
+    if not item or type(item.data)~="table" then return end
+    self.draft=copyData(item.data); self.draft.makeupByCategory={}
+    local cats=makeupCatalog()
+    for _,it in ipairs(self.draft.makeup) do
+        for cat,entries in pairs(cats) do
+            for _,e in ipairs(entries) do if e.value==it then self.draft.makeupByCategory[cat]=it end end
+        end
+    end
+    if self.vsmActive and self.draft.vsm then
+        self.fields.vsmHeight:setText(tostring(self.draft.vsm.height))
+        self.fields.vsmShape:setText(tostring(self.draft.vsm.shape))
+        self.fields.vsmMuscle:setText(tostring(self.draft.vsm.muscle))
+    end
+    self:refreshControls(); self:refreshPreview()
+    self:setStatus("Loaded "..tostring(item.name).."; Apply to NPC to commit.")
+end
 function Window:onLoad()
     local md=actorMD(self.actor); local looks=md and md.TDDUPAppearance and md.TDDUPAppearance.looks or {}
     local item=looks[self.looks.selected or 0]; if not item or type(item.data)~="table" then self:setStatus("Select a saved look."); return end
@@ -452,7 +502,7 @@ function A.open(actor)
     local cats=makeupCatalog()
     for _,it in ipairs(d.makeup) do for cat,entries in pairs(cats) do for _,e in ipairs(entries) do if e.value==it then d.makeupByCategory[cat]=it end end end end
     local sw,sh=1280,800; pcall(function() sw,sh=getCore():getScreenWidth(),getCore():getScreenHeight() end)
-    local w,h=920,760; local win=Window:new(math.max(10,(sw-w)/2),math.max(10,(sh-h)/2),w,h)
+    local w,h=980,780; local win=Window:new(math.max(10,(sw-w)/2),math.max(10,(sh-h)/2),w,h)
     win.actor=actor; win.draft=copyData(d); win.draft.makeupByCategory=d.makeupByCategory; win.fields={}; win.combos={}
     win:initialise(); win:instantiate(); win:addToUIManager(); win:setVisible(true); A.instance=win
     return true
