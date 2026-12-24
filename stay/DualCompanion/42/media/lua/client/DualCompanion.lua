@@ -312,9 +312,16 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
             if type(context.traversal) == "table" then
                 context.traversal.phase = "idle"
                 context.traversal.kind = nil
+                context.traversal.startedAt = 0
+                context.traversal.retryAt = 0
+                context.traversal.target = nil
+                context.traversal.targetKey = nil
+                context.traversal.targetX, context.traversal.targetY, context.traversal.targetZ = nil, nil, nil
+                context.traversal.ownerId = nil
+                context.traversal.taskId = nil
                 context.traversal.actionToken = nil
                 context.traversal.leaseToken = nil
-                context.traversal.targetKey = nil
+                context.traversal.generation = nil
             end
             if type(context.task) == "table" then
                 context.task.active = nil
@@ -814,6 +821,7 @@ local function traversalClear(context, result, retryMs, releaseAction)
     tr.retryAt = retryMs ~= nil and (nowMs() + retryMs) or 0
     tr.targetKey = nil
     tr.target = nil
+    tr.targetX, tr.targetY, tr.targetZ = nil, nil, nil
     tr.ownerId = nil
     tr.taskId = nil
     tr.leaseToken = nil
@@ -935,6 +943,12 @@ local function traversalStartActor(context, record, kind, object)
         return false, "actor is not loaded"
     end
     local body = record.body
+    if context.traversal ~= nil and context.traversal.phase == "interacting" then
+        return false, "actor already owns a traversal action"
+    end
+    if context.control ~= nil and type(context.control.action) == "table" then
+        return false, "actor already owns another controller action"
+    end
     if body == nil or context.body ~= body or context.identity == nil
             or context.identity.persistentId == nil or context.identity.generation ~= record.generation then
         return false, "actor identity changed"
@@ -1111,7 +1125,9 @@ local function traversalFrontObject(body, context)
     if length < 0.01 then return nil, nil end
     fx, fy = fx / length, fy / length
     local x, y, z = body:getX(), body:getY(), math.floor(body:getZ())
-    local cell = getCell()
+    local cell = nil
+    pcall(function() cell = getCell() end)
+    if cell == nil then return nil, nil end
     local ahead = nil
     pcall(function()
         local ax, ay = math.floor(x + fx * 0.8), math.floor(y + fy * 0.8)
