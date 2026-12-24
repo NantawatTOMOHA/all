@@ -92,5 +92,7 @@ The current v0.5.5 implementation is a second follower with actor-owned movement
 - Reject companion bodies, the primary's currently assigned target, friendly/harmless/dragged targets, dead targets, invisible targets, other-floor targets, out-of-range targets, anonymous targets, and targets with unreadable health.
 - Verify a second owner cannot steal an active target lease; if a lease expires and another owner takes it, the secondary must drop its stale target state without releasing the new owner's lease.
 - Verify target identity changes release the old lease; actor identity invalidation releases the target lease; passive mode and Wait/Stay release target ownership.
+- Verify explicit `Combat.findTarget` scans the actor/player spatial union, includes a threat near the player but outside actor-only range, ranks threats deterministically, and skips a higher-ranked target leased by another owner.
+- Verify target scans are throttled per actor and the non-spatial full-zombie-list fallback refuses to scan beyond the configured cap.
 - Verify only `defend` and `passive` policy flags are accepted. These flags are not autonomous combat modes yet.
 - Do not test or claim actual attacks from this target-ownership layer. Melee, firearms, reloads, hit confirmation, fatigue, footwork, and server result routing remain gated until implemented.
