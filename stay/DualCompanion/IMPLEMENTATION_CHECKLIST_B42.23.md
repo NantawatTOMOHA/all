@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `7f26b2aa6861d35ff446e34e50c2097910d06834`.
+Last reconciled against PR #46 head `918a4bb0c021dc724a47c5a714ea29d99c8c49ba`.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -27,6 +27,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Spawn creation is protected; prior `Bridge.creating` value is restored after API failure.
 - [x] Unexpected multi-body spawn results are rejected and exact returned bodies are rolled back where verifiable.
 - [x] Registration is slot-local and requires lifecycle/adoption/cleanup guards.
+- [x] Registration rejects a candidate whose persistent ID collides with the primary and verifies exactly one matching body in the loaded world before saving the slot.
 - [x] Removal requires exact identity, unique world presence, safe vehicle/action state, and verified world absence before clearing saved identity.
 - [x] Removal failure retains saved identity and attempts safe humanize recovery.
 - [x] Chunk unload/reload simulation restores exact ID with a new generation; no duplicate spawn.
@@ -51,6 +52,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Wait/Stay does not interrupt an engine-owned climb; action/lease ownership is preserved until completion.
 - [x] Bounded same-floor waypoint queue; validates finite coordinates, integer floor, range bounds, and queue capacity.
 - [x] Queue progress, arrival, cancellation, and primary/secondary task-snapshot separation are tested.
+- [x] Task enqueue fails closed on unreadable actor-floor reads; task cancellation validates single-player/store/context and advances a revision counter.
 - [x] Formation settings Left/Right/Rear are actor-local and persisted for slot 2.
 - [x] Ordinary door traversal has target revalidation, action delay, lease, and verified completion.
 - [x] Open intact window traversal is gated by hand state and window validity.
@@ -134,7 +136,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Social regression suite covers migration, independent edges, consent, caps, duplicate suppression and dialogue queue identity.
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry and corrupt records.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in the preceding CI run.
-- [x] Latest push CI run after the ambiguous-status fix: Dual Companion Lua lifecycle/social/coordinator step passed; B42.23.0 runtime fixture verification passed.
+- [x] Latest completed PR CI run before the newest task/registration hardening: changed-Lua syntax and all Dual Companion lifecycle/social/coordinator tests passed; B42.23.0 runtime fixture and API checks passed.
+- [~] Newer runs are queued/in progress for the task-floor/cancellation and registration identity-collision tests; do not mark them passed until the latest head finishes.
 - [~] Latest overall CI run was still in progress at last check; full workflow conclusion not yet confirmed.
 - [ ] Full in-game runtime test on a copied B42.23 save.
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
