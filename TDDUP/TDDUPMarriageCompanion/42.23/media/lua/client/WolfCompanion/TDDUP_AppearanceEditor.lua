@@ -218,22 +218,34 @@ local function buildPreviewDesc(d)
     return desc
 end
 local function actorOverlay(actor,itemType,texture)
-    local item=safe(function() return InventoryItemFactory.CreateItem(itemType) end,nil); if not item then return nil end
-    pcall(function() if texture~=nil and item:getVisual() then item:getVisual():setBaseTexture(texture); item:getVisual():setTextureChoice(texture) end end)
-    local loc=safe(function() return item:getBodyLocation() end,nil); if not loc then return nil end
-    local inv=safe(function() return actor:getInventory() end,nil); if inv then pcall(function() inv:AddItem(item) end) end
-    if not pcall(function() actor:setWornItem(loc,item) end) then return nil end
+    local item=safe(function() return InventoryItemFactory.CreateItem(itemType) end,nil)
+    if not item then return nil,"item creation failed: "..tostring(itemType) end
+    if texture~=nil and item.getVisual then
+        local ok,err=pcall(function() local visual=item:getVisual(); if visual then visual:setBaseTexture(texture); visual:setTextureChoice(texture) end end)
+        if not ok then return nil,"texture setup failed for "..tostring(itemType)..": "..tostring(err) end
+    end
+    local loc=safe(function() return item:getBodyLocation() end,nil)
+    if not loc then return nil,"body location unavailable for "..tostring(itemType) end
+    local inv=safe(function() return actor:getInventory() end,nil)
+    if not inv then return nil,"NPC inventory unavailable for "..tostring(itemType) end
+    local added,addErr=pcall(function() inv:AddItem(item) end)
+    if not added then return nil,"inventory add failed for "..tostring(itemType)..": "..tostring(addErr) end
+    local worn,wornErr=pcall(function() actor:setWornItem(loc,item) end)
+    if not worn then
+        pcall(function() inv:Remove(item) end)
+        return nil,"wear failed for "..tostring(itemType)..": "..tostring(wornErr)
+    end
     return {location=tostring(loc),itemType=tostring(safe(function() return item:getFullType() end,itemType))}
 end
 local function applyAppearance(actor,d)
     local v=visualOf(actor); if not v then return false,"NPC human visual unavailable" end
     local desc=safe(function() return actor:getDescriptor() end,nil)
-    if desc and desc.setFemale then pcall(function() desc:setFemale(d.gender=="female") end) end
     local visualErrors={}
     local function visualCall(fn)
         local ok,err=pcall(fn)
         if not ok then visualErrors[#visualErrors+1]=tostring(err) end
     end
+    if desc and desc.setFemale then visualCall(function() desc:setFemale(d.gender=="female") end) end
     if v.setSkinTextureIndex then visualCall(function() v:setSkinTextureIndex(math.max(0,math.floor(tonumber(d.skin) or 0))) end) end
     if v.setSkinTextureName then visualCall(function() v:setSkinTextureName(skinNameFor(d.gender,d.skin)) end) end
     if v.setHairModel then visualCall(function() v:setHairModel(d.hair or "") end) end
@@ -241,7 +253,11 @@ local function applyAppearance(actor,d)
     local hc=colorMake(d.hairColor); if hc and v.setHairColor then visualCall(function() v:setHairColor(hc) end) end
     local bc=colorMake(d.beardColor)
     if bc and v.setBeardColor then visualCall(function() v:setBeardColor(bc); if v.setNaturalBeardColor then v:setNaturalBeardColor(bc) end end) end
-    if #visualErrors>0 then print("[TDDUP Appearance] visual setter warning: "..table.concat(visualErrors,"; ")) end
+    if #visualErrors>0 then
+        local message="Appearance partially applied; visual setters failed: "..table.concat(visualErrors,"; ")
+        print("[TDDUP Appearance] "..message)
+        return false,message
+    end
     local md=actorMD(actor); if not md then return false,"NPC ModData unavailable" end
     md.TDDUPAppearance=md.TDDUPAppearance or {}
     local saved=md.TDDUPAppearance
@@ -257,22 +273,32 @@ local function applyAppearance(actor,d)
     local idx=math.floor(tonumber(d.skin) or 0)
     local face=findEntry(spnccCatalog(d.gender,"face"),d.face)
     local muscleId=muscleItemFor(d.gender)
+    local overlayErrors={}
+    local function addActorOverlay(itemType,texture)
+        local rec,err=actorOverlay(actor,itemType,texture)
+        if rec then saved.overlayItems[#saved.overlayItems+1]=rec
+        else overlayErrors[#overlayErrors+1]=tostring(err or itemType) end
+    end
     if muscleId and (tonumber(d.muscle) or 0)>0 then
-        local rec=actorOverlay(actor,muscleId,idx+((tonumber(d.muscle)==2) and 5 or 0))
-        if rec then saved.overlayItems[#saved.overlayItems+1]=rec end
+        addActorOverlay(muscleId,idx+((tonumber(d.muscle)==2) and 5 or 0))
     end
     if face and face.id then
         local tex=face.textures and face.textures[idx+1] or ((tonumber(face.textureOffset) or 0)+idx)
-        local rec=actorOverlay(actor,face.id,tex); if rec then saved.overlayItems[#saved.overlayItems+1]=rec end
+        addActorOverlay(face.id,tex)
     end
     for _,name in ipairs(d.details or {}) do
         local e=findEntry(spnccCatalog(d.gender,"detail"),name)
         if e and e.id then
             local tex=e.textures and e.textures[idx+1] or ((tonumber(e.textureOffset) or 0)+idx)
-            local rec=actorOverlay(actor,e.id,tex); if rec then saved.overlayItems[#saved.overlayItems+1]=rec end
+            addActorOverlay(e.id,tex)
         end
     end
-    for _,itemType in ipairs(d.makeup or {}) do local rec=actorOverlay(actor,itemType,nil); if rec then saved.overlayItems[#saved.overlayItems+1]=rec end end
+    for _,itemType in ipairs(d.makeup or {}) do addActorOverlay(itemType,nil) end
+    if #overlayErrors>0 then
+        local message="Appearance partially applied; clothing overlays failed: "..table.concat(overlayErrors,"; ")
+        print("[TDDUP Appearance] "..message)
+        return false,message
+    end
     saved.face=d.face or ""; saved.details={}; saved.makeup={}
     for i,x in ipairs(d.details or {}) do saved.details[i]=x end
     for i,x in ipairs(d.makeup or {}) do saved.makeup[i]=x end
