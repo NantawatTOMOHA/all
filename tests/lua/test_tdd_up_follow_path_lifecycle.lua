@@ -128,3 +128,24 @@ assert(source:find("local hasFollowPath = TDDUPCompanionCore.state.followPathLea
     "Follow hysteresis must detect an already active path lease")
 assert(not source:find("never relocate/teleport the spouse.\\n\\n    local hasFollowPath", 1, true),
     "Follow control flow must not be swallowed by a malformed line comment")
+
+local traversalPath = "TDDUP/TDDUPMarriageCompanion/42.23/media/lua/client/WolfBond/ZZZZ_WolfBond_TraversalAssistNative_Client.lua"
+local traversalFile = assert(io.open(traversalPath, "rb"), "cannot open " .. traversalPath)
+local traversalSource = traversalFile:read("*a")
+traversalFile:close()
+assert(traversalSource:find("local maxExpandedNodes = 192", 1, true),
+    "Door-only route planning must have a strict synchronous node budget")
+assert(traversalSource:find("head<=#queue and head<=maxExpandedNodes", 1, true),
+    "Door-only BFS must stop after the configured expansion budget")
+assert(traversalSource:find("local maxQueuedNodes = 224", 1, true),
+    "Door-only BFS queue growth must remain bounded")
+assert(traversalSource:find("local maxVehicles = 96", 1, true),
+    "Vehicle detour context must cap the number of inspected vehicles")
+assert(traversalSource:find("if not q then return false end", 1, true),
+    "Unreadable action queue must yield movement ownership instead of freezing Follow")
+assert(traversalSource:find("if #q>0 then return true end", 1, true),
+    "A populated timed-action queue must retain its existing action owner")
+assert(traversalSource:find('nav.retry[npc]=now+60', 1, true)
+        and traversalSource:find('return false', traversalSource:find('nav.retry[npc]=now+60', 1, true), true),
+    "Failed door-only planning must back off and yield to normal Follow")
+print("PASS: traversal route budget, queue ownership and Follow yield invariants")
