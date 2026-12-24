@@ -31,7 +31,7 @@ In the B42.23 package, `BridgeFight.update(body)` is only a facade to `BridgeMel
 - escape and flee goals, replan timers, cornered state, swing-back and flank state;
 - gun-vs-melee sector counters and shared step ownership.
 
-`BridgeFight.update(body)` is body-parameterized at its entry point, but its decisions read singleton `BridgeFight.*`, `Bridge.store`, `BridgeData.owner()`, and call `BridgeMove`, `BridgeGunfight`, `BridgeWeapon`, and `BridgeAim`. A second call with another body would overwrite the first actor's target, swing phase, fatigue, footwork and escape state.
+Although `BridgeFight.update(body)` accepts a body, the B42.23 implementation delegates to the singleton `BridgeMelee.update(body)`, which reads/writes `BridgeMelee.s` and publishes selected fields back to `BridgeFight.*`. A second update would overwrite the same melee phase, target, swing, fatigue, footwork and flee state.
 
 ### Firearms: `BridgeGunfight.lua`
 
