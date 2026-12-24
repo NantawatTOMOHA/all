@@ -1059,9 +1059,10 @@ function P.tickFollowPathBehavior(npc, brain)
         return false, "traversal-owner"
     end
 
-    -- Check traversal ownership first: an order change must never cancel a
-    -- door/fence/window action that has already taken over the character.
-    if brain and tostring(brain.order or "") ~= "follow" then
+    -- A path may also be issued by the combat tether while the companion is
+    -- guarding. Compare against the order that acquired this lease rather than
+    -- hard-coding "follow"; cancel only when the owning order actually changes.
+    if brain and lease.order ~= nil and tostring(brain.order or "") ~= tostring(lease.order) then
         neutralizeFollowPath(npc, "follow-order-changed")
         st.followPathLease = nil
         st.followPathCooldownUntilTick = nil
@@ -1134,6 +1135,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
 
     if lease then
         lease.running = running == true
+        lease.order = brain and tostring(brain.order or "") or lease.order
         -- Progress is measured continuously in world coordinates, not by tile
         -- changes. A follower can move within one tile for many frames.
         local moved = math.sqrt((x - (tonumber(lease.lastX) or x)) ^ 2
@@ -1188,6 +1190,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks)
             lastX = x, lastY = y,
             lastSqKey = tileKey,
             running = running == true,
+            order = brain and tostring(brain.order or "") or "",
         }
         st.followPathCooldownUntilTick = nil
         return true, "issued:" .. tostring(status or "ok")
