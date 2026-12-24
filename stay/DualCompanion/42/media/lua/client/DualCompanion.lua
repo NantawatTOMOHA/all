@@ -271,7 +271,6 @@ end
 -- body when identity enumeration is incomplete or duplicated.
 D.Registry = D.Registry or {}
 local ActorRegistry = D.Registry
-local actorSlots = {}
 local actorGeneration = { [1] = 0, [2] = 0 }
 local actorBodyBySlot = {}
 local actorRecordBySlot = {}
@@ -344,7 +343,7 @@ local function enumerateCompanionBodies(bridge)
     -- its list during a chunk transition; this does not establish secondary identity.
     add(bridge.body)
     local okList = pcall(function()
-        for _, body in ipairs(bodies) do add(body) end
+        for _, body in pairs(bodies) do add(body) end
     end)
     if not okList then return false, nil, "Stay With Me body list iteration failed" end
     return true, out, nil
@@ -407,8 +406,16 @@ function ActorRegistry.resolve(slot)
         return invalidateActorSlot(slot, "unreadable", "companion death state unreadable", expectedId), "unreadable"
     end
     if dead == true then
-        return invalidateActorSlot(slot, "dead-confirmed", "exact persistent identity is confirmed dead", expectedId),
-            "dead-confirmed"
+        local deadSquareOK, deadSquare = pcall(function() return body:getCurrentSquare() end)
+        if deadSquareOK and deadSquare ~= nil then
+            return invalidateActorSlot(slot, "dead-confirmed",
+                "exact persistent identity is dead in a loaded square", expectedId), "dead-confirmed"
+        end
+        -- A stale wrapper from an unloaded chunk can report dead. Without a loaded
+        -- square this is not proof of death and must not clear or replace the slot.
+        return invalidateActorSlot(slot, "saved-unloaded",
+            "stale wrapper reports dead but has no loaded square; death is unconfirmed", expectedId),
+            "saved-unloaded"
     end
     local squareOK, square = pcall(function() return body:getCurrentSquare() end)
     if not squareOK or square == nil then
