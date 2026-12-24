@@ -169,9 +169,14 @@ Bridge.onZombieUpdate(secondary)
 local updates = secondary.pathUpdates
 Bridge.onZombieUpdate(secondary)
 assert(secondary.pathUpdates == updates, "secondary path behavior must not update twice in one Bridge tick")
+secondary.action = "climb"
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(secondary)
-assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advance on the next Bridge tick")
+assert(secondary.pathUpdates == updates, "Follow must yield to a climb/action state")
+secondary.action = "idle"
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
+assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advance after the action yields")
 
 local adoptBefore = originalAdoptCalls
 assert(Bridge.adoptServerBody(secondary) == false, "secondary must never enter the singleton adoption pipeline")
