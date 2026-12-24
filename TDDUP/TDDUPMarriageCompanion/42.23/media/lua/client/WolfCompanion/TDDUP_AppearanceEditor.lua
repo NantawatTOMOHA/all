@@ -312,29 +312,31 @@ function Window:createChildren()
     self:combo("gender","Gender",{{label="Female",value="female"},{label="Male",value="male"}},x,y,w); y=y+30
     self:combo("skin","Skin tone",{{label="Tone 1",value=0},{label="Tone 2",value=1},{label="Tone 3",value=2},{label="Tone 4",value=3},{label="Tone 5",value=4}},x,y,w); y=y+30
     self:combo("muscle","Body build",{{label="Natural",value=0},{label="Lean",value=1},{label="Muscular",value=2}},x,y,w); y=y+30
-    self.currentSection="hair"; self:combo("hair","Hair style",hair,x,y,w); y=y+30
+    self.currentSection="hair"; y=76; self:combo("hair","Hair style",hair,x,y,w); y=y+30
     self:combo("hairColor","Hair colour",colors,x,y,w); y=y+30
-    self.currentSection="beard"; self:combo("beard","Beard style",beardCatalog(),x,y,w); y=y+30
+    self.currentSection="beard"; y=76; self:combo("beard","Beard style",beardCatalog(),x,y,w); y=y+30
     self:combo("beardColor","Beard colour",colors,x,y,w); y=y+30
-    self.currentSection="face"; self:combo("face","Face",faces,x,y,w); y=y+30
-    self.currentSection="details"; self:combo("detail","Face/body detail",details,x,y,w)
+    self.currentSection="face"; y=76; self:combo("face","Face",faces,x,y,w); y=y+30
+    self.currentSection="details"; y=76; self:combo("detail","Face/body detail",details,x,y,w)
     self.detailAdd=ISButton:new(x+142,y,w-270,24,"Add detail",self,Window.onAddDetail); self.detailAdd:initialise(); self.detailAdd:instantiate(); self:addChild(self.detailAdd); self:registerSectionControl(self.detailAdd)
     self.detailRemove=ISButton:new(x+w-120,y,120,24,"Remove last",self,Window.onRemoveDetail); self.detailRemove:initialise(); self.detailRemove:instantiate(); self:addChild(self.detailRemove); self:registerSectionControl(self.detailRemove); y=y+30
     self.detailSummary=self:label("Selected details: none",x+142,y); y=y+26
-    self.currentSection="makeup"
+    self.currentSection="makeup"; y=76
     for _,cat in ipairs({"FullFace","Eyes","EyesShadow","Lips"}) do
         local labels={FullFace="Makeup - Full face",Eyes="Makeup - Eyes",EyesShadow="Makeup - Eye shadow",Lips="Makeup - Lips"}
         local opts={{label="None",value=""}}; for _,e in ipairs(makeup[cat] or {}) do opts[#opts+1]=e end
         self:combo("makeup_"..cat,labels[cat],opts,x,y,w); y=y+30
     end
-    self.currentSection="bodyshape"; self.vsmActive=self.draft.vsm~=nil
+    self.currentSection="bodyshape"; y=76; self.vsmActive=self.draft.vsm~=nil
     if self.vsmActive then
         self:label("Body shape (Size Matters)",x,y); y=y+25
         self:entry("vsmHeight","Height (cm)",self.draft.vsm.height,x,y,w); y=y+30
         self:entry("vsmShape","Body shape (-100..100)",self.draft.vsm.shape,x,y,w); y=y+30
         self:entry("vsmMuscle","Body muscle (-100..100)",self.draft.vsm.muscle,x,y,w); y=y+30
+    else
+        self:label("Size Matters body-shape integration not detected.",x,y)
     end
-    self.currentSection="looks"; self:label("Saved looks for this NPC",x,y); y=y+24
+    self.currentSection="looks"; y=76; self:label("Saved looks for this NPC",x,y); y=y+24
     self.looks=ISComboBox:new(x+142,y,w-142,24,self,Window.onLook); self.looks:initialise(); self.looks:instantiate(); self:addChild(self.looks); self:registerSectionControl(self.looks); y=y+30
     self:entry("lookName","Preset name","",x,y,w); y=y+34
     local buttons={{"Apply",Window.onApply},{"Save Look",Window.onSave},{"Load Look",Window.onLoad},{"Delete",Window.onDelete}}
