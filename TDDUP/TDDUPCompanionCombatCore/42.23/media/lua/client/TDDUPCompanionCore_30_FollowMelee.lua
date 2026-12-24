@@ -1014,8 +1014,8 @@ local function applyFollowLocomotion(npc, player, running)
             walkSpeed = tonumber(player:getVariableFloat("WalkSpeed", 1.0)) or 1.0
         end
     end)
-    if walkSpeed ~= walkSpeed then walkSpeed = 1.0 end
-    walkSpeed = math.max(0.45, math.min(1.25, walkSpeed))
+    if walkSpeed ~= walkSpeed or walkSpeed < 0.30 then walkSpeed = 1.0 end
+    walkSpeed = math.max(0.30, math.min(1.50, walkSpeed))
     if running then walkSpeed = math.max(1.0, walkSpeed) end
 
     pcall(function()
