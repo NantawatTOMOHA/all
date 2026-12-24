@@ -98,12 +98,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 7. Inventory, equipment and appearance
 
-- [~] Separate diagnostic context snapshots exist.
-- [ ] Per-actor inventory read/write adapter using exact source/destination body/container and stable item identity.
+- [x] B42.23 source audit completed for `BridgeInventory.lua`, `BridgeAppearance.lua`, and `BridgeOutfit.lua`; primary-body defaults, global gesture/transfer state, shared timed-action queue, and store-bound appearance pipeline are mapped in `UPSTREAM_SOURCE_INVENTORY_B42.23.md`.\n- [~] Separate diagnostic context snapshots exist.
+- [ ] Per-actor inventory read/write adapter using exact source/destination body/container and stable item identity. Source audit confirms the upstream body-parameterized helpers are not safe end-to-end for slot 2.
 - [ ] Transactional remove/add with rollback and partial-failure handling.
 - [ ] Item-level and container-level reservations; duplicate item transfer prevention.
 - [ ] Independent equipment/attachments/weapon gestures.
-- [ ] Per-companion appearance profile, editor session, preview/cancel/apply/rollback and save/load.
+- [ ] Per-companion appearance profile, editor session, preview/cancel/apply/rollback and save/load. Source audit confirms the upstream editor candidate and store are global/primary-bound.
 - [ ] Character-creation-style appearance UI for Companion 2.
 - [ ] Tests proving one companion's appearance/equipment changes cannot mutate the other.
 
