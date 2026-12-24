@@ -188,3 +188,16 @@ Source family: `client/movement/BridgeMove.lua`, `BridgeRoute.lua`, `BridgeDoors
 ## 8. Explicit current status
 
 The current v0.5.1 addon has a secondary lifecycle/path prototype, social data rules, and a runtime resource lease coordinator. These are foundations only. The six feature areas (combat, full jobs, inventory, appearance, traversal, full formation) are not yet complete or proven in-game. This contract must be followed before declaring feature parity.
+
+
+## 9. Implemented lifecycle boundary (v0.5.2 foundation)
+
+The addon now has an initial `DualCompanion.Registry` implementation in `DualCompanion.lua`:
+- `resolve(slot)` resolves by exact saved persistent outfit ID, enumerates all returned bodies, rejects duplicates and cross-slot collisions, and fails closed on unreadable identity/death/square state.
+- A dead result is considered confirmed only when the exact body also has a loaded square. A stale wrapper reporting dead without a loaded square is treated as saved-unloaded.
+- `getContext(2, id, generation)` exposes only the addon-owned secondary mutable context. Slot 1 remains upstream-owned.
+- `isCurrent(slot, id, generation, body)` validates the current exact wrapper and generation.
+- `beginAction/validateAction/renewAction/finishAction/cancelAction` provide a bounded, actor-owned action token. Only the matching controller owner and generation may finish or renew it.
+- Registry snapshots expose diagnostics, not mutable context references.
+
+This implementation is a boundary for subsequent controllers. It does not yet move upstream combat, task, inventory, appearance or traversal state into that context. All six feature areas remain gated until their own controller implementations are extracted and tested.
