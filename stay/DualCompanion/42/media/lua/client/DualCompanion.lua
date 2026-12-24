@@ -295,6 +295,10 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
     return record
 end
 
+local function samePersistentId(a, b)
+    return a ~= nil and b ~= nil and tostring(a) == tostring(b)
+end
+
 local function safePersistentId(body)
     if body == nil then return false, nil end
     local ok, id = pcall(function() return body:getPersistentOutfitID() end)
@@ -373,7 +377,7 @@ function ActorRegistry.resolve(slot)
             -- An unreadable body means uniqueness cannot be proven. Do not select
             -- another candidate and risk controlling the wrong NPC.
             identityReadFailed = true
-        elseif candidateId == expectedId then
+        elseif samePersistentId(candidateId, expectedId) then
             -- Count every matching identity, including a match in the wrong slot.
             -- A primary/secondary collision is ambiguous, never silently ignored.
             matches[#matches + 1] = candidate
@@ -446,7 +450,7 @@ function ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration
     end
     local internal = actorRecordBySlot[slot]
     if internal == nil or internal.context == nil then return nil, "actor context unavailable" end
-    if expectedPersistentId ~= nil and record.persistentId ~= expectedPersistentId then
+    if expectedPersistentId ~= nil and not samePersistentId(record.persistentId, expectedPersistentId) then
         return nil, "identity changed"
     end
     if expectedGeneration ~= nil and record.generation ~= expectedGeneration then
@@ -457,7 +461,7 @@ end
 
 function ActorRegistry.isCurrent(slot, persistentIdValue, generation, body)
     local record, status = ActorRegistry.resolve(slot)
-    return status == "loaded" and record.persistentId == persistentIdValue
+    return status == "loaded" and samePersistentId(record.persistentId, persistentIdValue)
         and record.generation == generation and record.body == body
 end
 
@@ -587,7 +591,7 @@ function ActorRegistry.invalidate(slot, expectedPersistentId, expectedGeneration
     if slot ~= 1 and slot ~= 2 then return false, "invalid slot" end
     local current = actorRecordBySlot[slot]
     if current ~= nil then
-        if expectedPersistentId ~= nil and current.persistentId ~= expectedPersistentId then
+        if expectedPersistentId ~= nil and not samePersistentId(current.persistentId, expectedPersistentId) then
             return false, "identity mismatch"
         end
         if expectedGeneration ~= nil and current.generation ~= expectedGeneration then
