@@ -123,4 +123,4 @@ Do not merge this branch as a completed feature. First obtain a real second body
 
 - `removeSecond()` now yields when the secondary reports a non-locomotion or unreadable action state. It does not call `Bridge.unhumanize`, remove the square/world body, or clear the saved ID while a climb/door/window/combat/recovery/sleep action may own the body.
 - Vehicle state retains its explicit fail-closed check and message.
-- The lifecycle harness now verifies a simulated climb prevents removal and preserves the saved persistent identity; removal succeeds only after returning to a neutral state.
+- The lifecycle harness verifies Follow does not advance its path during a simulated climb, resumes after the action yields, and refuses removal while the climb is active. The saved persistent identity is preserved until removal succeeds in a neutral state.
