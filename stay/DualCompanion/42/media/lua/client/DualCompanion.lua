@@ -538,6 +538,7 @@ function ActorRegistry.validateAction(slot, expectedPersistentId, expectedGenera
     if expectedPersistentId == nil or not validGeneration(expectedGeneration) then
         return false, "persistent identity and positive generation are required"
     end
+    if not validActionField(owner) then return false, "action owner is required" end
     local context = ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
     if context == nil then return false, "actor identity or generation is no longer current" end
     local active = context.control.action
