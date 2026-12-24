@@ -1751,16 +1751,20 @@ function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
 end
 
 local function combatListSize(list)
-    if type(list) == "table" then return #list end
+    if type(list) == "table" and type(list.size) ~= "function" then
+        return #list
+    end
     local size = nil
     pcall(function() if type(list.size) == "function" then size = list:size() end end)
+    if size == nil and type(list) == "table" then size = #list end
     return math.max(0, math.floor(tonumber(size) or 0))
 end
 
 local function combatListGet(list, index)
-    if type(list) == "table" then return list[index + 1] end
+    if type(list) == "table" and type(list.get) ~= "function" then return list[index + 1] end
     local item = nil
     pcall(function() if type(list.get) == "function" then item = list:get(index) end end)
+    if item == nil and type(list) == "table" then item = list[index + 1] end
     return item
 end
 
