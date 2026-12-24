@@ -1858,7 +1858,7 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
     -- Preserve Stay With Me's optional animal and Knox NPC candidate sources when
     -- those modules are present; unsupported or non-hostile candidates fail closed.
     local animals = rawget(_G, "BridgeAnimals")
-    if type(animals) == "table" and animals.wanted == true and cell ~= nil then
+    if type(animals) == "table" and animals.wanted and cell ~= nil then
         local animalList = nil
         pcall(function() animalList = cell:getAnimals() end)
         if animalList ~= nil then
