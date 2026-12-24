@@ -1,0 +1,25 @@
+local tick = 10000
+getTimestampMs = function() return tick end
+DualCompanion = {}
+dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua")
+local W = DualCompanion.WorldCoordinator
+local ok, status, token = W.acquire("container:10:20:0:3", "npc:1", "loot:1", 5000)
+assert(ok and status == "acquired" and token)
+local blocked, reason, owner = W.acquire("container:10:20:0:3", "npc:2", "loot:2", 5000)
+assert(not blocked and reason == "target already reserved" and owner == "npc:1")
+local otherOK = W.acquire("container:11:20:0:3", "npc:2", "loot:3", 5000)
+assert(otherOK, "different targets must be usable concurrently")
+assert(W.release("container:10:20:0:3", "npc:2", "loot:2", token) == false, "wrong owner cannot release lease")
+assert(W.release("container:10:20:0:3", "npc:1", "loot:1", token) == true)
+assert(W.acquire("container:10:20:0:3", "npc:2", "loot:2", 5000))
+tick = tick + 6000
+assert(W.prune() == 2, "expired leases must be released")
+assert(W.isReserved("container:10:20:0:3") == false)
+assert(W.acquire("tree:5:5:0", "npc:1", "chop:1", 5000))
+assert(W.acquire("corpse:5:6:0", "npc:1", "clean:1", 5000))
+assert(W.releaseOwner("npc:1") == 2, "owner cleanup must release all its leases")
+assert(#W.snapshot() == 0)
+assert(W.acquire("door:1:2:0", "npc:1", "door:open", 5000) == true)
+assert(W.acquire("door:1:2:0", "npc:1", "door:other", 5000) == false, "same owner cannot claim same target for conflicting tasks")
+assert(W.acquire("bad", "npc:2", "task", 10) == false, "too-short lease must be rejected")
+print("PASS: dual companion resource leases, exclusivity, concurrent targets, expiry, and ownership")
