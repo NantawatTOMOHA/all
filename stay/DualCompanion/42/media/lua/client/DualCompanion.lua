@@ -974,6 +974,18 @@ local function traversalDoorOpen(body, door)
     if locked and hasKey and type(doors.unlock) == "function" then
         local unlockOK, unlocked = pcall(doors.unlock, door)
         if not unlockOK or unlocked ~= true then return false, "key unlock failed" end
+
+        -- A successful adapter return only proves that its call completed; it
+        -- does not prove the engine cleared every lock bit. Never fall through
+        -- to ToggleDoorSilent while a keyed door still reports locked.
+        local stillLocked = true
+        local lockVerifyOK = pcall(function()
+            stillLocked = doors.isLockedAny(door)
+        end)
+        if not lockVerifyOK or type(stillLocked) ~= "boolean" then
+            return false, "door lock state unreadable after key unlock"
+        end
+        if stillLocked then return false, "door remained locked after key unlock" end
     end
 
     if IsoDoor == nil or type(IsoDoor.getDoubleDoorIndex) ~= "function"
