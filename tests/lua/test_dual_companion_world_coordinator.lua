@@ -10,6 +10,8 @@ assert(not blocked and reason == "target already reserved" and owner == "npc:1")
 local otherOK = W.acquire("container:11:20:0:3", "npc:2", "loot:3", 5000)
 assert(otherOK, "different targets must be usable concurrently")
 assert(W.release("container:10:20:0:3", "npc:2", "loot:2", token) == false, "wrong owner cannot release lease")
+assert(W.release("container:10:20:0:3", "npc:1", "loot:1") == false,
+    "release must require the exact lease token; owner/task alone are insufficient")
 assert(W.release("container:10:20:0:3", "npc:1", "loot:1", token) == true)
 assert(W.acquire("container:10:20:0:3", "npc:2", "loot:2", 5000))
 tick = tick + 6000
