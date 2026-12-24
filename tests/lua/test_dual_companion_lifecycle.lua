@@ -321,6 +321,34 @@ addon.Traversal.update(2, secondaryId, traversalRecord.generation)
 assert(keyedDoor.open == true and keyedDoor.locked == false,
     "door key check and unlock must use the secondary inventory")
 
+-- An unlock adapter that reports success without clearing the engine lock
+-- must not let traversal fall through to the silent door-toggle fallback.
+local lyingUnlock = {
+    kind = "door", key = "lying-unlock-door", square = doorSquare, open = false,
+    locked = true, hasKey = true,
+}
+lyingUnlock.getSquare = door.getSquare
+lyingUnlock.getObjectIndex = function() return 61 end
+lyingUnlock.IsOpen = function(self) return self.open end
+lyingUnlock.isBarricaded = door.isBarricaded
+lyingUnlock.isObstructed = door.isObstructed
+lyingUnlock.ToggleDoor = function(self) self.open = true end
+lyingUnlock.ToggleDoorSilent = function(self) self.open = true end
+lyingUnlock.syncIsoObject = function() end
+setDoorMetadata(lyingUnlock, false, false)
+local originalUnlock = BridgeDoors.unlock
+BridgeDoors.unlock = function() return true end
+local lyingUnlockStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "door", lyingUnlock)
+assert(lyingUnlockStarted == true, "lying-unlock test must enter guarded validation")
+clock = clock + addon.Traversal.ACTION_DELAY_MS + 1
+addon.Traversal.update(2, secondaryId, traversalRecord.generation)
+assert(lyingUnlock.open == false and lyingUnlock.locked == true,
+    "adapter success without clearing the lock must never open the door")
+assert(addon.WorldCoordinator.isReserved("door:11:12:0:lying-unlock-door") == false,
+    "failed post-unlock verification must release its resource lease")
+BridgeDoors.unlock = originalUnlock
+
 local forceLockedDoor = {
     kind = "door", key = "force-locked-door", square = doorSquare, open = false,
     locked = false, hasKey = true,
