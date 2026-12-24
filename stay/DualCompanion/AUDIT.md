@@ -23,13 +23,17 @@ Reviewed against `main` at the time this prototype was extended:
 5. `common/media/lua/client/ui/BridgeRadial.lua`
    - Existing radial options are built around `Bridge.body` and shared task/combat state; there is no per-companion selection layer.
 
-## v0.4.2 follow-up audit
+## v0.4.3 follow-up audit
 
 - Registry refresh now treats a failed Java `isDead()` read as unknown, not as dead. A failed ModData read also does not clear a weak registration; only a readable marker explicitly cleared by the addon releases it.
 - Companion counting is conservative: a registered body whose death state cannot be read is counted as potentially live, preventing a transient JNI read failure from allowing an accidental third companion.
 - `OnZombieCreate` re-registers only when the exact persistent outfit ID matches the ID stored for companion 2. It no longer depends on `BridgeCompanion.isBody()` being ready during the creation callback, which may run before the registry is rebuilt.
 - Follow/Wait/Stay selection, status reporting, removal, recovery, and stale-drop protection are bound to the exact saved secondary ID rather than whichever non-primary marked body happens to be enumerated first. The spawn path also fails closed if the primary liveness API cannot be read.
 - All post-creation rollback paths verify the spawned body is absent from the live zombie list. Unexpected multi-body results attempt cleanup for every returned body even if one removal fails; an unverifiable rollback is reported as such rather than described as successful.
+- Adoption and stale-cleanup guards now protect only the exact saved secondary ID (or its already-registered runtime object), not every NPC carrying a generic marker. The temporary `BridgeData.foreign` hook is restored only if it is still this addon's hook; if the foreign predicate is unavailable, the cleanup pass fails closed.
+- If removal cannot be verified because the world-list read fails, the addon attempts to re-humanize the body before retaining its saved identity.
+- The follower yields control to all non-neutral/non-path locomotion action states and pauses same-floor path requests when the owner and secondary are on different floors.
+- Adds a best-effort radial-wheel adapter for Spawn/Register/Follow/Wait/Stay/Remove; it wraps the existing `BridgeRadial.topEntries` and `ringEntries` functions without editing the original Stay With Me files.
 
 ## What this prototype changes
 
@@ -44,8 +48,8 @@ Reviewed against `main` at the time this prototype was extended:
 - Keeps secondary-body references in a weak-key table to avoid per-zombie ModData lookups on every zombie update.
 - Wraps `Bridge.onZombieUpdate` rather than replacing the `Events.OnZombieUpdate` callback. Stay With Me's timed/profiling event handler remains registered and calls the wrapped function dynamically. Explicitly registered secondary bodies bypass the original singleton AI/release path; all unregistered zombies continue through the original function.
 - Adds a temporary `Bridge.companionBodies()` filter while `Bridge.adoptServerBody()` executes, preventing its stale-body cleanup from deleting the registered secondary.
-- Protects marked secondaries from `Bridge.sweepStaleBodies()` and `Bridge.restartPass()` by treating only the marked secondary as foreign during those cleanup calls; protects ID/online-ID/near-position matches in `Bridge.dropStale()`.
-- Installs cleanup/adoption guards as early as the addon can see the original APIs, and also retries them on game start/ticks. The cleanup guards recognize the persistent ModData marker even before the weak runtime registry is rebuilt.
+- Protects the exact registered/saved secondary from `Bridge.sweepStaleBodies()` and `Bridge.restartPass()` by treating it as foreign during those cleanup calls; protects ID/online-ID/near-position matches in `Bridge.dropStale()`.
+- Installs cleanup/adoption guards as early as the addon can see the original APIs, and also retries them on game start/ticks. The cleanup guards recognize the exact saved persistent outfit ID even before the weak runtime registry is rebuilt.
 - Advances the secondary's own `PathFindBehavior2:update()` and stores its own path state. It mirrors the stock guest-follow gait contract by copying the owner's `WalkSpeed` and selecting Run/Walk from owner movement and distance. It does not call or mutate `BridgeMove` or `BridgeFight.
 
 ## Known risks / incomplete requirements
@@ -54,7 +58,7 @@ Reviewed against `main` at the time this prototype was extended:
 - No dedicated combat AI, target acquisition, task execution, inventory management, appearance persistence, or complete death/respawn handling exists for companion 2.
 - The original single-body save/restore and re-adoption flows have not been comprehensively adapted for a second body. The addon guards known stale-body removal paths but this does not prove every lifecycle path is covered.
 - Primary-left / secondary-right formation is incomplete: only the secondary right-rear goal is implemented.
-- No radial/context-menu UI or ordinary in-game command has been added.
+- The radial integration is a thin wrapper over the existing wheel, not a standalone menu. It adds only the second-companion controls and does not make the original combat/task/appearance systems per-companion.
 - The function adapter changes `Bridge.onZombieUpdate` while preserving the timed `Events.OnZombieUpdate` callback. Other mods that cached the old function reference can still bypass the adapter; test with the user's full mod stack (especially ZombieBuddy, Viewpoint, A-Life, and other mods wrapping this API).
 - No Build 42.23 in-game runtime test has been performed. The GitHub write/readback checks prove repository contents only, not game compatibility.
 
