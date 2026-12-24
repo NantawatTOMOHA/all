@@ -1050,8 +1050,8 @@ function P.tickFollowPathBehavior(npc, brain)
     pcall(function() if npc.getModData then md = npc:getModData() end end)
 
     -- Restore the companion's original body-blocking state after the short,
-    -- companion-only overlap escape window. This is not no-clip: collidable and
-    -- world collision remain enabled, and the leader's flags are never changed.
+    -- companion-only overlap escape window. No-clip and setCollidable are never
+    -- changed, and the leader's movement flags are never touched.
     if md and md.TDDUPFollowEscapeUntilTick ~= nil then
         local player = nil
         pcall(function() if P.getPlayerSafe then player = P.getPlayerSafe(0) end end)
@@ -1098,6 +1098,7 @@ function P.tickFollowPathBehavior(npc, brain)
     if okGet then behavior = value end
     if not behavior then
         st.followPathLease = nil
+        st.followTargetLease = nil
         st.followPathCooldownUntilTick = tick + 6
         if brain then brain.lastAction = "follow-path-behavior-lost" end
         return false, "path-behavior-lost"
@@ -1121,6 +1122,10 @@ function P.tickFollowPathBehavior(npc, brain)
     if pathResultIs(result, "Failed") then
         neutralizeFollowPath(npc, "follow-path-failed")
         st.followPathLease = nil
+        st.followTargetLease = nil
+        if lease.targetIndex then
+            st.followDestinationCursor = (tonumber(lease.targetIndex) or 1) % 8 + 1
+        end
         st.followPathCooldownUntilTick = tick + 6
         if brain then brain.lastAction = "follow-path-failed" end
         return false, "path-failed"
@@ -1211,6 +1216,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
                     -- Retarget in-place. Do not cancel/reset the active path,
                     -- clear bMoving, or insert a cooldown between destinations.
                     lease.targetX, lease.targetY, lease.targetZ = px, py, pz
+                    lease.targetIndex = targetOverride and targetOverride.candidateIndex or lease.targetIndex
                     lease.issuedTick = tick
                     lease.lastRetargetTick = tick
                 elseif P.log then
@@ -1227,6 +1233,10 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
         if noProgress >= 90 then
             neutralizeFollowPath(npc, "follow-no-world-progress")
             st.followPathLease = nil
+            st.followTargetLease = nil
+            if lease.targetIndex then
+                st.followDestinationCursor = (tonumber(lease.targetIndex) or 1) % 8 + 1
+            end
             st.followPathCooldownUntilTick = tick + 8
             if brain then brain.lastAction = "follow-path-stuck-replan" end
             return false, "stuck-replan"
@@ -1250,6 +1260,7 @@ local function issueFollowPathLease(npc, player, running, brain, refreshTicks, t
             lastSqKey = tileKey,
             running = running == true,
             order = brain and tostring(brain.order or "") or "",
+            targetIndex = targetOverride and targetOverride.candidateIndex or nil,
         }
         st.followPathCooldownUntilTick = nil
         return true, "issued:" .. tostring(status or "ok")
@@ -1507,7 +1518,10 @@ local function findFollowDestination(npc, player, tick)
         { -dx * 0.7071 + dy * 0.7071, -dy * 0.7071 - dx * 0.7071 }
     }
     local radius = 2.35
-    for i = 1, #directions do
+    local startIndex = math.floor(tonumber(st.followDestinationCursor or 1) or 1)
+    if startIndex < 1 or startIndex > #directions then startIndex = 1 end
+    for offset = 0, #directions - 1 do
+        local i = ((startIndex + offset - 1) % #directions) + 1
         local tx = px + directions[i][1] * radius
         local ty = py + directions[i][2] * radius
         local safe, sq = followDestinationSquareSafe(cell, tx, ty, pz, player, npc)
@@ -1520,8 +1534,10 @@ local function findFollowDestination(npc, player, tick)
                 playerX = px,
                 playerY = py,
                 createdTick = tick,
+                candidateIndex = i,
                 reason = "stable-follow-slot"
             }
+            st.followDestinationCursor = i
             st.followTargetLease = destination
             return destination
         end
