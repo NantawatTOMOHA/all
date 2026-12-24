@@ -422,18 +422,18 @@ local duplicate = makeBody(secondaryId, 12, 12)
 duplicate.data.notAloneBody = true
 world[#world + 1] = duplicate
 Bridge.tick = Bridge.tick + 1
-Bridge.onZombieUpdate(secondary)
-assert(secondary.pathCalls > 0, "secondary should have an active path before duplicate-identity test")
-local cancelsBeforeAmbiguousIdentity = secondary.pathCancels
+Bridge.onZombieUpdate(reloaded)
+assert(reloaded.pathCalls > 0, "secondary should have an active path before duplicate-identity test")
+local cancelsBeforeAmbiguousIdentity = reloaded.pathCancels
 local ambiguousRecord, ambiguousStatus = addon.Registry.resolve(2)
 assert(ambiguousStatus == "ambiguous" and ambiguousRecord.body == nil,
     "duplicate persistent IDs must fail closed as ambiguous")
-local pathsBeforeAmbiguousIdentity = secondary.pathUpdates
+local pathsBeforeAmbiguousIdentity = reloaded.pathUpdates
 Bridge.tick = Bridge.tick + 1
-Bridge.onZombieUpdate(secondary)
-assert(secondary.pathUpdates == pathsBeforeAmbiguousIdentity,
+Bridge.onZombieUpdate(reloaded)
+assert(reloaded.pathUpdates == pathsBeforeAmbiguousIdentity,
     "secondary movement must stop while persistent identity is ambiguous")
-assert(secondary.pathCancels > cancelsBeforeAmbiguousIdentity,
+assert(reloaded.pathCancels > cancelsBeforeAmbiguousIdentity,
     "identity invalidation must cancel only the secondary's active neutral path")
 table.remove(world, #world)
 local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
