@@ -2727,8 +2727,8 @@ local function updateSecondary(body)
         if s.path.abortPending == true then
             local retryAt = s.path.retryAt
             cancelPath(body, s, true)
-            if s.path.abortPending == true then return end
             s.path.retryAt = retryAt
+            if s.path.abortPending == true then return end
         end
         cancelPath(body, s)
         s.task.status = hasQueuedMove and "paused" or s.task.status
@@ -2747,10 +2747,10 @@ local function updateSecondary(body)
     if s.path.abortPending == true then
         local retryAt = s.path.retryAt
         cancelPath(body, s, true)
-        if s.path.abortPending == true then return end
-        -- Deferred cleanup must not erase the failure backoff or create a
-        -- tight retry loop immediately after the foreign action yields.
+        -- Preserve the deadline even when cleanup itself fails and must be
+        -- retried; cancelPath clears transient path fields by design.
         s.path.retryAt = retryAt
+        if s.path.abortPending == true then return end
     end
 
     local traversalRetryAt = tonumber(s.traversal.retryAt) or 0
