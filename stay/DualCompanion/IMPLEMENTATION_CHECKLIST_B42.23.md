@@ -423,4 +423,5 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] `getControllerState(2)` now exposes a nested `task.jobs` diagnostic record with job status, queued count, active ID/kind and job revision.
 - [x] Existing waypoint fields (`task.queueCount`, `task.active`, `task.status`, `task.revision`) remain unchanged; job queue diagnostics are separate and read-only.
 - [x] Lifecycle regression asserts the initial job snapshot is idle/empty/revision 0 and remains distinct from the movement waypoint queue.
-- [ ] Push/PR CI for `c52b3aed` and `caab6f75` must pass before marking this section verified; included in the next full rerun after cleanup fix `31215ee1`.
+- [x] `getControllerState` now wraps snapshot construction in `pcall` and returns a contained diagnostic error if a corrupted actor subtable makes the defensive copy unreadable; regression corrupts/restores the task subtable and confirms the API never throws.
+- [ ] Push/PR CI for `c52b3aed`/`caab6f75` and diagnostic containment commits `2adc66ab`/`fb6f224c` must pass before marking this section verified; included in the next full rerun after cleanup fix `31215ee1`.
