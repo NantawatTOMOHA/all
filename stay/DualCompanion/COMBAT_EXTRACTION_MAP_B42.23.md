@@ -171,3 +171,10 @@ The Dual Companion target-ownership layer was tightened without introducing any 
 - Zombie hostility filtering requires readable harmless/friendlyNpc/dragged predicates and a readable ownerRisen result. Missing, throwing, or non-boolean results reject the candidate; no absent filter is silently treated as false.
 - Lifecycle regressions exercise each failure path. These changes harden target ownership only; they do not add autonomous melee/firearm execution.
 
+
+
+## 11. Latest hardening — traversal lease exception
+
+The owner-cleanup exception for an engine-owned climb now requires a structurally valid exact reservation: matching owner and token, a normalized primitive task ID, and a finite non-negative expiry. If the monotonic clock is readable, an expired lease is not preserved. If the clock is unavailable, the coordinator conservatively retains only that exact valid reservation because it cannot prove the engine climb has ended. Malformed task IDs and expired reservations are removed with the owner's other leases. Regression tests cover both cases.
+
+This is a lease-lifecycle correction only. It does not add new traversal types or claim full stairs/high-fence/vehicle parity.
