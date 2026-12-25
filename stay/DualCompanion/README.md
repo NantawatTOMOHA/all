@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.6.0), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.6.1), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -48,7 +48,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - A best-effort adapter to Stay With Me's radial wheel so the second companion can be spawned and commanded in-game without a Lua debugger.
 
 ## What it does not do yet
-- It does not provide an independent combat brain, target selection, firearm/melee controller, Stay With Me work/job execution, inventory management, or appearance UI for companion 2. The registered task executors are the bounded same-floor movement waypoint queue plus the adjacent-only `lightsOn` and `lightsOff` leaf adapters. The light adapters require Companion 2 to already be beside a readable, powered `IsoLightSwitch`; they do not provide upstream target scanning, walking, route planning, or the full opening-task behavior. The other 33 upstream task kinds remain unregistered. The original primary companion's combat and task systems are left untouched; Companion 2 still has no general Stay With Me work/chores parity.
+- It does not provide an independent combat brain, target selection, firearm/melee controller, Stay With Me work/job execution, inventory management, or appearance UI for companion 2. The registered task executors are the bounded same-floor movement waypoint queue plus the adjacent-only `lightsOn`, `lightsOff`, `openCurtains`, and `closeCurtains` leaf adapters. The light/curtain adapters require Companion 2 to already be beside a readable target and do not provide upstream target scanning, walking, route planning, or the full opening-task behavior. The other 31 upstream task kinds remain unregistered. The original primary companion's combat and task systems are left untouched; Companion 2 still has no general Stay With Me work/chores parity.
 - It does not yet implement Stay With Me's door/window/fence/ladder/vehicle obstacle handlers for companion 2. The engine pathfinder is advanced independently, but these interactions require testing and likely dedicated adapters.
 - It does not move the primary companion into a left-side formation slot.
 - A basic Companion 2 submenu is integrated into Stay With Me's radial wheel for Status, Spawn/Register, Follow, Wait, Stay, and Remove. The menu integration is best-effort and remains subject to testing with other mods that wrap `BridgeRadial`.
@@ -198,7 +198,7 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - No upstream Stay With Me task/chores handler is registered yet. This remains a lifecycle safety foundation, not work/job feature parity.
 
 
-## v0.6.0 — first actor-safe work-task leaf adapters (partial task parity)
+## v0.6.0 — first actor-safe light-switch leaf adapters (partial task parity)
 
 - Registered the upstream task kinds `lightsOn` and `lightsOff` through one shared adapter factory. The handlers are owned by Companion 2's Task Runtime and never call `BridgeTask`, `BridgeChores`, `Bridge.body`, or `BridgeRoute`.
 - Added `DualCompanion.queueLightTask(2, x, y, z, true|false)`. Coordinates must be bounded integers; desired state must be a boolean. Only slot 2 is accepted.
