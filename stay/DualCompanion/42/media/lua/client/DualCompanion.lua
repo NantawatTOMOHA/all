@@ -408,7 +408,7 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 end)
                 if neutral and hasSquare then pcall(cancelPath, pathBody, context) end
             end
-            local active = context.control ~= nil and context.control.action or nil
+            local active = type(context.control) == "table" and context.control.action or nil
             if type(active) == "table" then
                 context.control.lastAction = {
                     token = active.token, owner = active.owner, kind = active.kind,
@@ -423,7 +423,9 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
             if type(context.combat) == "table" then
                 local combat = context.combat
                 local coordinator = D.WorldCoordinator
-                local ownerId = context.identity ~= nil and tostring(context.identity.persistentId)
+                local ownerId = type(context.identity) == "table"
+                    and context.identity.persistentId ~= nil
+                    and tostring(context.identity.persistentId)
                     or tostring(previous.persistentId or "")
                 if combat.targetKey ~= nil and type(coordinator) == "table"
                         and type(coordinator.release) == "function" then
