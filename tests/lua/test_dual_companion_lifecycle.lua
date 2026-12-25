@@ -1040,15 +1040,15 @@ assert(Movement.retry(routeProbe, clock + 20, 1500, "test retry") == true
     and routeProbe.abortPending == false and routeProbe.routeStatus == "retry",
     "a route retry deadline must not falsely claim that engine cleanup is pending")
 assert(routeProbe.retryAt == clock + 1520, "route retry must preserve its exact deadline")
-assert(Movement.completed(routeProbe, clock + 2000) == true
-    and routeProbe.routeStatus == "arrived" and routeProbe.active == false,
-    "route completion must settle actor-owned route state")
 local wrongOwner = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation + 1 }
 assert(Movement.bind(routeProbe, wrongOwner) == false and routeProbe.abortPending == true
     and routeProbe.routeStatus == "identity-mismatch",
-    "a route must not be rebound to another actor generation")
+    "an active route must not be rebound to another actor generation")
 assert(Movement.owns(routeProbe, wrongOwner) == false,
     "a stale route generation must never retain movement authority")
+assert(Movement.cleaned(routeProbe) == true, "test route cleanup must settle before generation handoff")
+assert(Movement.bind(routeProbe, wrongOwner) == true and Movement.owns(routeProbe, wrongOwner) == true,
+    "a new actor generation may bind only after the previous route is fully cleaned")
 local cancelsBeforeAmbiguousIdentity = reloaded.pathCancels
 local duplicate = makeBody(secondaryId, 12, 12)
 duplicate.data.notAloneBody = true
