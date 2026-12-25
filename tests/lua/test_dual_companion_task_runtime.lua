@@ -331,12 +331,14 @@ assert(not runtimeSource:find("Bridge.body", 1, true))
 
 -- Reentrant callbacks cannot recursively advance the same actor task state.
 invalid = false
-local nestedResult
+local nestedResult, nestedEnqueueResult
 assert(RT.register("reentrant", {
     start = function() return "running" end,
     update = function()
         local ok, reason = RT.update(2, 22, 4)
         nestedResult = { ok, reason }
+        local enqueueOK, enqueueReason = RT.enqueue(2, 22, 4, "work", nil, {})
+        nestedEnqueueResult = { enqueueOK, enqueueReason }
         return "completed"
     end,
 }) == true)
@@ -346,6 +348,11 @@ assert(RT.update(2, 22, 4) == true)
 assert(nestedResult ~= nil and nestedResult[1] == false
     and nestedResult[2] == "task update is reentrant",
     "nested update must be rejected without corrupting the outer task")
+assert(nestedEnqueueResult ~= nil and nestedEnqueueResult[1] == false
+    and nestedEnqueueResult[2] == "task update is active",
+    "update callback must not enqueue work into the actor queue it is currently advancing")
+assert(#context.task.jobQueue == 0 and context.task.activeJob == nil,
+    "reentrant update callback must leave no hidden queued or active work")
 
 -- Sparse or keyed queue corruption is discarded rather than relying on Lua's
 -- undefined length operator behavior for a non-dense table.
