@@ -1219,6 +1219,34 @@ do
         "a finished melee action token must never be reusable")
 end
 
+do
+    local activeOK, activeToken = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
+    assert(activeOK == true, "target-release test must reserve a melee action")
+    assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "target_release_test") == true,
+        "releasing a target must succeed while a melee action reservation exists")
+    local snapshot = addon.getControllerState(2)
+    assert(snapshot.control.hasActiveAction == false and snapshot.combat.melee.phase == "idle",
+        "target release must close the exact melee action and prevent an orphan control.action")
+    assert(addon.WorldCoordinator.isReserved(combatKeyA) == false,
+        "target release must release the corresponding target lease")
+    assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, combatTargetA) == true,
+        "melee action expiry test must reacquire the same valid target")
+    local expOK, expToken = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
+    assert(expOK == true and expToken ~= nil, "expiry test must reserve a new melee action")
+    clock = clock + addon.Combat.MELEE_ACTION_TTL_MS + 1
+    local expiredOK, expiredReason = addon.Combat.validateMeleeAction(
+        2, 77, combatRecord.generation, expToken)
+    assert(expiredOK == false and expiredReason == "action expired",
+        "melee action must expire instead of remaining owned indefinitely")
+    snapshot = addon.getControllerState(2)
+    assert(snapshot.control.hasActiveAction == false and snapshot.combat.melee.phase == "idle",
+        "expired melee action must clear only its action state")
+    assert(addon.WorldCoordinator.isReserved(combatKeyA) == true,
+        "expiring a swing reservation must not silently discard a still-valid target lease")
+    assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "expiry_cleanup") == true,
+        "expiry test must explicitly release the still-valid target")
+end
+
 local combatSnapshot = addon.getControllerState(2)
 assert(combatSnapshot.combat.targetId == "zombie:1001"
     and combatSnapshot.combat.phase == "acquired",
