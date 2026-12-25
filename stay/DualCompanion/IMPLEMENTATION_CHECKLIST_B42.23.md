@@ -401,8 +401,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] `beginAction` refuses to create a timed action when neither clock is valid and checks deadline overflow before publishing the action.
 - [x] `validateAction` does not expire, clear, or validate an existing lock when time is unreadable; the active lock remains intact until the clock recovers or its actor is invalidated.
 - [x] `renewAction` uses the same strict clock and deadline overflow guard.
-- [x] Action expiration metadata must be a finite numeric timestamp; numeric-string expiry values are not accepted as lock authority.
+- [x] Action expiration metadata must be a finite numeric timestamp; numeric-string expiry values are not accepted as lock authority. The engine clock and `Bridge.tick` fallback must also be actual finite Lua numbers; numeric strings are rejected.
 - [x] Action token counter must be a finite, non-negative, safe integer below the precision boundary; corrupt and exhausted counters fail closed instead of coercing/resetting and risking token reuse.
 - [x] Lifecycle regressions cover both clocks unavailable, preservation of an existing action lock, successful close after clock recovery, infinite token counter, and exhausted token sequence.
+- [x] `beginAction`, `validateAction`, and action completion now fail closed if the actor's `control` context is missing/corrupt; regression verifies no exception and no lock creation.
 - [ ] Push CI runs `51770359638` (code) and `51770365118` (tests) must finish; PR CI for the final branch head must also pass before marking CI-verified.
 - [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
