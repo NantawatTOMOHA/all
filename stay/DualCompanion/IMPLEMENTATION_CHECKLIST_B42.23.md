@@ -638,3 +638,16 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] Curtain toggle depends on the audited body-explicit upstream leaf function; live engine behavior and multi-mod interaction are not yet validated in-game.
 - [ ] Confirm Push and PR-event CI on the latest v0.6.1 source/documentation head.
 - [ ] Validate light and curtain actions in a live B42.23 copied save, then repeat with ZombieBuddy + Viewpoint + Project A-Life enabled.
+
+
+## 41. Task lease safety during actor invalidation (2026-12-25)
+
+- [x] Found a cleanup race in `RT.onActorInvalidated`: it released the active job lease without invoking rollback, which could expose a target while a partially applied handler side effect remained.
+- [x] Kept the stale-wrapper rule: never invoke `handler.cancel` on a Java body that may already be unloaded.
+- [x] Changed invalidation to record only plain target/owner/task/token metadata, drop active/queued actor references, and stop renewing the active job lease without releasing it.
+- [x] The coordinator's existing 30-second lease TTL is now the recovery boundary; the next `WorldCoordinator.acquire` prunes the expired reservation before granting a new owner.
+- [x] Added regression assertions that invalidation retains the exact lease, records the metadata/status, and never invokes the handler cancellation callback on a stale actor.
+- [x] Updated README and extraction map to explain the bounded reservation tradeoff.
+- [~] The 30-second orphan-lease expiry/reacquisition behavior is covered by the real coordinator's existing TTL/prune contract; the task-runtime fake coordinator test explicitly verifies retention and manually clears its fixture because it does not implement expiry.
+- [ ] Run the full Push and PR-event CI against the final source/documentation head after this invalidation change.
+- [ ] Validate actor unload/reload during a partially applied world task in a live B42.23 copied save and the full ZombieBuddy + Viewpoint + Project A-Life stack.
