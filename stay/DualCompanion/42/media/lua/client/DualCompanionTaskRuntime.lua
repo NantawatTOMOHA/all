@@ -206,9 +206,47 @@ local function releaseLease(job, context)
     return callOK and ok == true
 end
 
+-- Handlers receive a detached job view. Runtime identity, lease and deadline
+-- fields are never shared with adapter code; only bounded plain-data state is
+-- copied back after start/update. Payload remains immutable intent.
+local function handlerJobView(job)
+    local payload, payloadError = clonePayload(job.payload)
+    if payloadError ~= nil then return nil, payloadError end
+    local state, stateError = clonePayload(job.handlerState or {})
+    if stateError ~= nil or type(state or {}) ~= "table" then
+        return nil, stateError or "handler state must be a table"
+    end
+    return {
+        id = job.id, kind = job.kind, targetKey = job.targetKey,
+        payload = payload, enqueuedAt = job.enqueuedAt, timeoutMs = job.timeoutMs,
+        startedAt = job.startedAt, deadline = job.deadline, status = job.status,
+        state = state or {},
+    }, nil
+end
+
+local function invokeHandler(handler, method, record, context, job, reason, persistState)
+    if type(handler) ~= "table" or type(handler[method]) ~= "function" then
+        return false, "task handler callback unavailable"
+    end
+    local view, viewError = handlerJobView(job)
+    if view == nil then return false, viewError end
+    local ok, result, detail = pcall(handler[method], record.body, context, view, reason)
+    if ok and persistState then
+        if type(view.state) ~= "table" then
+            return false, "handler state must remain a table"
+        end
+        local stateCopy, stateError = clonePayload(view.state)
+        if stateError ~= nil or type(stateCopy) ~= "table" then
+            return false, stateError or "handler state is invalid"
+        end
+        job.handlerState = stateCopy
+    end
+    return ok, result, detail
+end
+
 local function safeCancel(handler, record, context, job, reason)
     if type(handler) ~= "table" or type(handler.cancel) ~= "function" then return true end
-    local ok, result = pcall(handler.cancel, record.body, context, job, reason)
+    local ok, result = invokeHandler(handler, "cancel", record, context, job, reason, false)
     return ok and result ~= false
 end
 
@@ -301,7 +339,7 @@ function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, op
     local jobId = tostring(generation) .. ":job:" .. tostring(RT._nextId)
     task.jobQueue[#task.jobQueue + 1] = {
         id = jobId, kind = kind, targetKey = targetKey,
-        payload = payloadCopy, enqueuedAt = now, timeoutMs = timeout,
+        payload = payloadCopy, handlerState = {}, enqueuedAt = now, timeoutMs = timeout,
         status = "queued",
     }
     task.jobStatus = "queued"
@@ -435,8 +473,8 @@ local function updateJob(slot, persistentId, generation)
             end
         end
         if handler.validate ~= nil then
-            local validOK, validResult, validReason = pcall(
-                handler.validate, record.body, context, nextJob)
+            local validOK, validResult, validReason =
+                invokeHandler(handler, "validate", record, context, nextJob, nil, false)
             if not validOK or validResult ~= true then
                 local released = releaseLease(nextJob, context)
                 nextJob.status = "rejected"
@@ -453,8 +491,12 @@ local function updateJob(slot, persistentId, generation)
         nextJob.deadline = deadline
         task.activeJob = nextJob
         task.jobStatus = "starting"
-        local startStatus, startReason = callbackResult(pcall(
-            handler.start, record.body, context, nextJob))
+        local startCallOK, startResult, startDetail =
+            invokeHandler(handler, "start", record, context, nextJob, nil, true)
+        local startStatus, startReason = callbackResult(startCallOK, startResult)
+        if startCallOK and startDetail ~= nil and startStatus == "failed" then
+            startReason = startDetail
+        end
         if task.activeJob ~= nextJob then
             releaseLease(nextJob, context)
             return false, "task invalidated during start callback"
@@ -505,8 +547,12 @@ local function updateJob(slot, persistentId, generation)
             return false, "world resource lease lost"
         end
     end
-    local updateStatus, updateReason = callbackResult(pcall(
-        handler.update, record.body, context, active))
+    local updateCallOK, updateResult, updateDetail =
+        invokeHandler(handler, "update", record, context, active, nil, true)
+    local updateStatus, updateReason = callbackResult(updateCallOK, updateResult)
+    if updateCallOK and updateDetail ~= nil and updateStatus == "failed" then
+        updateReason = updateDetail
+    end
     if task.activeJob ~= active then return false, "task invalidated during update callback" end
     if updateStatus == "completed" then
         local finishOK = finish(task, record, context, active, "completed", nil, false)
