@@ -1335,7 +1335,8 @@ do
     local registryReadOK, registryReadReason = addon.Combat.acquireTarget(
         2, 77, combatRecord.generation, registryReadTarget)
     assert(registryReadOK == false and registryReadReason == "companion registry unreadable",
-        "secondary must fail closed when companion exclusion cannot be proven")
+        "secondary must fail closed when companion exclusion cannot be proven; got "
+            .. tostring(registryReadOK) .. " / " .. tostring(registryReadReason))
     BridgeCompanion.bodies = originalBodies
 end
 local distantTarget = makeCombatTarget(1012, 40, 10)
