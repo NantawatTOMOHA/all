@@ -1276,6 +1276,28 @@ do
 end
 
 do
+    local first = makeCombatTarget(1090, 10.5, 10)
+    local reads = 0
+    BridgeZS.nearUnion = function()
+        return {
+            size = function() return 2 end,
+            get = function(_, index)
+                reads = reads + 1
+                if index == 0 then return first end
+                error("simulated JNI list entry failure")
+            end,
+        }
+    end
+    clock = clock + addon.Combat.SCAN_INTERVAL_MS
+    local partialScan, partialReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(partialScan == false and partialReason == "target list entry unreadable",
+        "a JNI list read failure must abort the entire target scan")
+    assert(reads == 2, "the scan must stop exactly at the first unreadable list entry")
+    assert(addon.WorldCoordinator.isReserved("combat-target:0:0:0:zombie:1090") == false,
+        "a candidate from an incomplete source must never acquire a target lease")
+end
+
+do
     local malformedList = {
         size = function() return 0/0 end,
         get = function() error("invalid list must not be indexed") end,
