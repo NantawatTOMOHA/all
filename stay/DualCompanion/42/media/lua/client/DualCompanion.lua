@@ -330,6 +330,20 @@ local actorRecordBySlot = {}
 
 local cancelPath
 
+local function clearMeleeActionState(melee)
+    if type(melee) ~= "table" then return end
+    melee.phase = "idle"
+    melee.actionToken = nil
+    melee.targetId = nil
+    melee.targetGeneration = nil
+    melee.startedAt = nil
+    melee.hitConfirmed = false
+    melee.animation = nil
+    melee.swingStartAt = nil
+    melee.attackAt = nil
+    melee.swingEndAt = nil
+end
+
 local function clearCombatTargetState(combat, status)
     if type(combat) ~= "table" then return end
     combat.target = nil
@@ -340,18 +354,7 @@ local function clearCombatTargetState(combat, status)
     combat.targetLeaseToken = nil
     combat.phase = "idle"
     combat.status = tostring(status or "idle")
-    if type(combat.melee) == "table" then
-        combat.melee.phase = "idle"
-        combat.melee.actionToken = nil
-        combat.melee.targetId = nil
-        combat.melee.targetGeneration = nil
-        combat.melee.startedAt = nil
-        combat.melee.hitConfirmed = false
-        combat.melee.animation = nil
-        combat.melee.swingStartAt = nil
-        combat.melee.attackAt = nil
-        combat.melee.swingEndAt = nil
-    end
+    clearMeleeActionState(combat.melee)
     combat.lastDecisionAt = nowMs()
 end
 
@@ -2034,6 +2037,12 @@ function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, re
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     local combat = context.combat
+    if type(combat.melee) == "table" and type(combat.melee.actionToken) == "string" then
+        -- Target release must also close the exact melee action reservation; an
+        -- orphaned control.action would otherwise block traversal/jobs until TTL.
+        pcall(ActorRegistry.cancelAction, slot, expectedPersistentId, expectedGeneration,
+            combat.melee.actionToken, "combat.melee")
+    end
     if combat.targetKey ~= nil then
         local coordinator = D.WorldCoordinator
         if type(coordinator) == "table" and type(coordinator.release) == "function" then
@@ -2091,22 +2100,23 @@ function Combat.validateMeleeAction(slot, expectedPersistentId, expectedGenerati
     local actionOK, actionOrReason = ActorRegistry.validateAction(
         slot, expectedPersistentId, expectedGeneration, token, "combat.melee")
     if not actionOK then
-        clearCombatTargetState(context.combat, "melee_action_invalid:" .. tostring(actionOrReason))
+        clearMeleeActionState(melee)
+        context.combat.status = "melee_action_invalid:" .. tostring(actionOrReason)
         return false, actionOrReason
     end
     if melee.targetId ~= context.combat.targetId
             or melee.targetGeneration ~= record.generation then
         ActorRegistry.cancelAction(slot, expectedPersistentId, expectedGeneration,
             token, "combat.melee")
-        clearCombatTargetState(context.combat, "melee_target_changed")
+        clearMeleeActionState(melee)
+        context.combat.status = "melee_target_changed"
         return false, "melee target identity changed"
     end
     local targetOK, targetOrReason = Combat.validateTarget(
         slot, expectedPersistentId, expectedGeneration)
     if not targetOK then
-        ActorRegistry.cancelAction(slot, expectedPersistentId, expectedGeneration,
-            token, "combat.melee")
-        clearCombatTargetState(context.combat, "melee_target_invalid")
+        -- validateTarget releases the target and closes the action reservation.
+        clearMeleeActionState(melee)
         return false, targetOrReason
     end
     return true, targetOrReason
@@ -2120,13 +2130,7 @@ function Combat.finishMeleeAction(slot, expectedPersistentId, expectedGeneration
         slot, expectedPersistentId, expectedGeneration, token, "combat.melee")
     if not finished then return false, reason end
     local _, context = resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
-    if context ~= nil then
-        context.combat.melee.phase = "idle"
-        context.combat.melee.actionToken = nil
-        context.combat.melee.targetId = nil
-        context.combat.melee.targetGeneration = nil
-        context.combat.melee.startedAt = nil
-    end
+    if context ~= nil then clearMeleeActionState(context.combat.melee) end
     return true
 end
 
@@ -2145,16 +2149,7 @@ function Combat.cancelMeleeAction(slot, expectedPersistentId, expectedGeneration
         clearCombatTargetState(context.combat, "melee_cancel_failed")
         return false, cancelReason
     end
-    melee.phase = "idle"
-    melee.actionToken = nil
-    melee.targetId = nil
-    melee.targetGeneration = nil
-    melee.startedAt = nil
-    melee.hitConfirmed = false
-    melee.animation = nil
-    melee.swingStartAt = nil
-    melee.attackAt = nil
-    melee.swingEndAt = nil
+    clearMeleeActionState(melee)
     context.combat.status = "melee_cancelled:" .. tostring(reason or "requested")
     return true
 end
