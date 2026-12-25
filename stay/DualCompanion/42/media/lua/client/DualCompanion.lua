@@ -2146,7 +2146,10 @@ function Combat.cancelMeleeAction(slot, expectedPersistentId, expectedGeneration
     local cancelled, cancelReason = ActorRegistry.cancelAction(
         slot, expectedPersistentId, expectedGeneration, token, "combat.melee")
     if not cancelled then
-        clearCombatTargetState(context.combat, "melee_cancel_failed")
+        -- Expiry or a stale token ends this action only; keep a still-valid
+        -- target lease instead of clearing target identity without releasing it.
+        clearMeleeActionState(melee)
+        context.combat.status = "melee_cancel_failed:" .. tostring(cancelReason)
         return false, cancelReason
     end
     clearMeleeActionState(melee)
