@@ -1331,10 +1331,28 @@ local invalidationTarget = makeCombatTarget(1010, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invalidationTarget) == true,
     "identity invalidation test must acquire a target")
 local invalidationTargetKey = "combat-target:0:0:0:zombie:1010"
+local traversalLeaseKey = "window:12:11:0:window:77"
+local traversalLeaseOK, _, traversalLeaseToken = addon.WorldCoordinator.acquire(
+    traversalLeaseKey, "77", "traversal:window", 5000)
+assert(traversalLeaseOK and traversalLeaseToken ~= nil,
+    "invalidation test must own an engine traversal lease")
+local invalidationContext = addon.Registry.getContext(2, 77, combatRecord.generation)
+assert(type(invalidationContext) == "table", "invalidation test needs the actor context")
+invalidationContext.traversal.phase = "climbing"
+invalidationContext.traversal.kind = "window"
+invalidationContext.traversal.targetKey = traversalLeaseKey
+invalidationContext.traversal.leaseToken = traversalLeaseToken
+local oldActionStateName = existing.getActionStateName
+existing.getActionStateName = function() return "climbwindow" end
 assert(addon.Registry.invalidate(2, 77, combatRecord.generation) == true,
     "explicit actor invalidation must succeed")
+existing.getActionStateName = oldActionStateName
 assert(addon.WorldCoordinator.isReserved(invalidationTargetKey) == false,
     "actor invalidation must release its combat target lease")
+assert(addon.WorldCoordinator.isReserved(traversalLeaseKey) == true,
+    "actor invalidation during an engine-owned climb must preserve only its exact traversal lease")
+assert(addon.WorldCoordinator.release(traversalLeaseKey, "77", "traversal:window", traversalLeaseToken) == true,
+    "test must release the preserved traversal lease after verification")
 combatRecord, combatStatus = addon.Registry.resolve(2)
 assert(combatStatus == "loaded" and combatRecord.generation > combatGenerationBeforeInvalidation,
     "combat context must recover with a fresh actor generation")
