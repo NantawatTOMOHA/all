@@ -118,4 +118,4 @@ In-game:
 
 ## Release gate
 
-Do not merge or call the project complete until the parity inventory is implemented, all automated checks pass, and the full in-game matrix passes on a backed-up B42.23 save. The current v0.5.1 movement queue is only a prototype and is not evidence of full Stay With Me parity.
+Do not merge or call the project complete until the parity inventory is implemented, all automated checks pass, and the full in-game matrix passes on a backed-up B42.23 save. The current v0.5.6 movement and actor-owned job-lifecycle foundations are still prototypes; no upstream task handler is registered, and they are not evidence of full Stay With Me parity.
