@@ -1096,6 +1096,21 @@ do
     assert(addon.getControllerState(2).formation.lastGoalFailure == "no safe formation stand square",
         "wrong-floor lookup must produce a safe no-square diagnostic")
 
+    -- A lookup that returns a neighboring tile at the requested floor is
+    -- equally invalid; validate coordinates, not only the Z level.
+    cell.getGridSquare = function(_, x, y, z)
+        square.x, square.y, square.z = x + 1, y, z
+        return square
+    end
+    Bridge.tick = Bridge.tick + 1
+    local wrongTileOK, wrongTileError = pcall(Bridge.onZombieUpdate, secondary)
+    assert(wrongTileOK == true,
+        "wrong-tile candidate rejection must not throw: " .. tostring(wrongTileError))
+    assert(secondary.pathCalls == beforeWrongFloorCalls,
+        "formation must not route to a square returned for a neighboring tile")
+    assert(addon.getControllerState(2).formation.lastGoalFailure == "no safe formation stand square",
+        "wrong-tile lookup must produce a safe no-square diagnostic")
+
     -- The primary is only a horizontal collision constraint when it shares
     -- the owner's floor; vertically separated bodies must not block each other.
     cell.getGridSquare = originalGridLookup

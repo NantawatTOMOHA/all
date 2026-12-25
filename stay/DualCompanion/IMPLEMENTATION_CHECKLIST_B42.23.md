@@ -710,7 +710,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Candidate grid lookup now verifies the returned square's actual X/Y/Z against the requested candidate coordinates and owner floor before considering it for a route.
 - [x] Formation refuses a goal whose Z floor does not match the owner's current floor.
 - [x] Primary-companion horizontal separation is applied only when both actors share the goal floor; a different-floor primary cannot incorrectly reject every valid endpoint.
-- [x] Added regression coverage for a grid lookup returning a square from the wrong floor and for a primary on another floor.
+- [x] Added regression coverage for grid lookups returning a square from the wrong floor or neighboring tile, and for a primary on another floor.
 - [x] Existing blocked-candidate, validator-exception, exact actor identity, and recovery tests remain in the lifecycle suite.
 - [x] Updated source version, mod metadata, README, and copied-save test plan to v0.6.5.
 - [~] This hardens endpoint identity and floor correctness; it does not add moving-crowd avoidance, reciprocal movement arbitration, or shared route reservation.

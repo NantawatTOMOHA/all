@@ -202,6 +202,10 @@ jobs:
           grep -F 'getDoorTo' "$RUNNER_TEMP/IsoGridSquare.txt"
           grep -F 'getWindowTo' "$RUNNER_TEMP/IsoGridSquare.txt"
           grep -F 'getObjects' "$RUNNER_TEMP/IsoGridSquare.txt"
+          # Formation endpoint validation reads the returned square's exact tile/floor identity.
+          grep -F 'getX()' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'getY()' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'getZ()' "$RUNNER_TEMP/IsoGridSquare.txt"
           grep -F 'getDoubleDoorIndex' "$RUNNER_TEMP/IsoDoor.txt"
           grep -F 'getGarageDoorIndex' "$RUNNER_TEMP/IsoDoor.txt"
           grep -F 'toggleDoubleDoor' "$RUNNER_TEMP/IsoDoor.txt"
