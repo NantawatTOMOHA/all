@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. The latest runtime-code commit `8c2b25dc` passed all three jobs in workflow run `51758928439`; the current documentation-only head `e00c5b9b` has runtime/lifecycle success in run `51759078271`, with Lua syntax and Java 25 jobs still running. This ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. Cancellation reentrancy correction commit `3fce2b90868198049483ed579bc0c96d90433418` passed all jobs in Push run `51764982986` and PR run `51764989027` (Lua syntax/regressions, Dual Companion runtime/lifecycle, and Java 25 compile). Subsequent task-update enqueue guard commits `834342d1` and `2ecaeb22` are pending their own CI runs. This ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -368,3 +368,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] CI failure from the first guard iteration was traced to a regression assertion on the existing public reason string, not to a Lua parse error or handler lifecycle failure.
 - [x] Corrected code committed as 3fce2b90868198049483ed579bc0c96d90433418.
 - [ ] Corrected commit Push and PR workflow results pending.
+
+## 20. Update-callback queue mutation guard and upstream opening-task boundary (2026-12-25)
+
+- [x] `RT.enqueue` now rejects enqueue attempts while the same actor's `RT.update` callback is executing; this prevents an update handler from mutating the queue that the runtime is advancing.
+- [x] The rejection is distinct from cancellation-time rejection (`task update is active` vs `task cancellation is active`) and preserves the existing nested-update contract (`task update is reentrant`).
+- [x] Regression coverage makes an active update callback attempt both nested update and enqueue; both are rejected and the actor is left with no phantom active or queued job after completion.
+- [ ] Push and PR CI for code/test commits `834342d1a1e5b0f208e01b77f6946b927a2ac5a9` and `2ecaeb22d654377c253c28164f794b842e474cfd` must complete before this section is CI-verified.
+- [x] Re-audited B42.23 `BridgeTask.lua` and `tasks/BridgeTaskOpenings.lua`: `U.openingUpdate` mutates shared `BridgeTask.queue/current/phase`, `BridgeRoute.state.spot`, and `BridgeMove.forcedWalk`; `BridgeTask.openingLeave` clears shared opening state and may call `BridgeCar.finishTask`. The eight opening task kinds remain blocked from Companion 2 until their route/action/animation/callback state is actor-owned.
+- [ ] No upstream task-kind handlers are registered; the generic task runtime is still not jobs/chores parity.
+- [ ] No in-game validation or full user mod-stack test has been performed.
