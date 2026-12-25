@@ -465,8 +465,14 @@ assert(DualCompanion.WorldCoordinator._leases["tree:invalidate-pending"] == pend
     "invalidating a cleanup-pending actor must preserve the exact unrolled-back resource lease")
 assert(invalidationCancelCalls == 1,
     "actor invalidation must not retry rollback against a stale Java body")
+assert(RT.register("invalidation-recovery", {
+    validate = function() return true end,
+    start = function() return "running" end,
+    update = function() return "running" end,
+    cancel = function() return true end,
+}) == true)
 now = now + RT.LEASE_MS + 1
-assert(RT.enqueue(2, 22, 4, "work", "tree:invalidate-pending", {}) == true)
+assert(RT.enqueue(2, 22, 4, "invalidation-recovery", "tree:invalidate-pending", {}) == true)
 assert(RT.update(2, 22, 4) == true,
     "cleanup-pending orphan lease must become reusable only after coordinator TTL")
 assert(RT.cancel(2, 22, 4, nil, "pending-ttl-recovery") == true)
