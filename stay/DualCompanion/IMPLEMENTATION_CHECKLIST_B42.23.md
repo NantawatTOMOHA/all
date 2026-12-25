@@ -680,6 +680,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Primary-overlap relief validates both actor positions and the computed separation distance before changing the destination.
 - [x] Follow refuses to request or advance a route when the formation goal, separation result, secondary position, or distance is unreadable/non-finite; it records a concise diagnostic reason and relinquishes the route tick.
 - [x] Queued movement uses the same body-position sampler and reports `position-unreadable` instead of dereferencing a stale/unreadable actor.
+- [x] Traversal front-obstacle detection, climb-progress checks, and traversal update position sampling use the same protected coordinate contract; invalid reads fail closed before obstacle/path operations.
+- [x] Formation diagnostic snapshots expose `lastGoalFailure` and distinguish owner position, primary position, secondary position, invalid distance, and invalid goal failures.
 - [x] Added lifecycle regressions for throwing secondary and owner coordinate accessors; both must leave the update hook alive and must not advance PathFindBehavior2.
 - [x] Bumped source and mod metadata to `0.6.3`; README documents the guard and its scope.
 - [~] This is input validation and fail-closed route gating only. It does not provide dynamic avoidance around other zombies, wall-aware formation-slot selection, pairwise companion formation, or physical collision resolution.
