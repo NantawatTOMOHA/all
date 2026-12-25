@@ -281,6 +281,9 @@ local function copyControllerSnapshot(context)
     local combat, task, inventory, appearance, traversal, formation = context.combat, context.task,
         context.inventory, context.appearance, context.traversal, context.formation
     local queueCount = type(task.queue) == "table" and #task.queue or 0
+    local jobQueueCount = type(task.jobQueue) == "table" and #task.jobQueue or 0
+    local activeJob = type(task.activeJob) == "table" and task.activeJob or nil
+    local jobRevision = finiteNumber(task.jobRevision)
     local clothingCount = type(inventory.equipped.clothing) == "table" and #inventory.equipped.clothing or 0
     return {
         role = context.role,
@@ -296,7 +299,17 @@ local function copyControllerSnapshot(context)
                 hitConfirmed = combat.melee.hitConfirmed,
             } or nil,
         },
-        task = { active = task.active, status = task.status, queueCount = queueCount, revision = task.revision },
+        task = {
+            active = task.active, status = task.status, queueCount = queueCount, revision = task.revision,
+            jobs = {
+                status = tostring(task.jobStatus or "idle"),
+                queued = jobQueueCount,
+                activeId = activeJob ~= nil and activeJob.id or nil,
+                activeKind = activeJob ~= nil and activeJob.kind or nil,
+                revision = jobRevision ~= nil and jobRevision >= 0
+                    and jobRevision == math.floor(jobRevision) and jobRevision or 0,
+            },
+        },
         inventory = { revision = inventory.revision, primary = inventory.equipped.primary,
             secondary = inventory.equipped.secondary, clothingCount = clothingCount, snapshotAt = inventory.snapshotAt },
         appearance = { profileId = appearance.profileId, revision = appearance.revision, dirty = appearance.dirty },
