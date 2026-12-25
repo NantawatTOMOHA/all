@@ -582,6 +582,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] If rollback succeeds but lease release fails, the runtime records that rollback is settled and retries only lease release; it does not repeat a successful cancel callback.
 - [x] Unexpected cleanup exceptions no longer force-clear the active job or prematurely release its resource lease; the bounded coordinator lease TTL remains the final recovery boundary.
 - [x] Cancel-all still clears queued jobs while retaining an active job whose rollback has not succeeded.
+- [x] Added a bounded 1-second retry backoff after failed rollback or lease release so a failing adapter cannot be hammered every actor tick.
+- [x] Exact lease ownership mismatch is treated as lease loss only after handler rollback settles; the runtime never releases or modifies a replacement owner's lease.
+- [x] Regression fixtures cover explicit false and thrown cancel callbacks, backoff timing, lease-loss replacement ownership, and lease-release recovery without repeating successful rollback.
 - [x] Added regression cases for cancel failure then success, release API failure then recovery, completion cleanup failure from both start and update callbacks, and cleanup-only retry ticks.
 - [x] Updated the Task Runtime extraction map with the two-phase settlement sequence and explicit adapter requirement that cancel callbacks be idempotent and never release runtime-owned leases.
 - [x] Bumped addon metadata and Lua version to `0.5.8`; Task Runtime API version is now `2`; lifecycle version fixture is aligned.
