@@ -224,13 +224,36 @@ local function handlerJobView(job)
     }, nil
 end
 
+-- The handler gets the actor's public identity and non-task controller
+-- references, but never the live task table or mutable registry identity.
+-- Per-job progress belongs in job.state, not context.task.
+local function handlerContextView(context)
+    local view = {}
+    for key, value in pairs(context) do
+        if key ~= "identity" and key ~= "task" then view[key] = value end
+    end
+    local identity = context.identity
+    view.identity = {
+        slot = identity.slot,
+        persistentId = identity.persistentId,
+        generation = identity.generation,
+    }
+    local task = context.task
+    view.task = {
+        jobStatus = task.jobStatus,
+        jobRevision = task.jobRevision,
+    }
+    return view
+end
+
 local function invokeHandler(handler, method, record, context, job, reason, persistState)
     if type(handler) ~= "table" or type(handler[method]) ~= "function" then
         return false, "task handler callback unavailable"
     end
     local view, viewError = handlerJobView(job)
     if view == nil then return false, viewError end
-    local ok, result, detail = pcall(handler[method], record.body, context, view, reason)
+    local actorView = handlerContextView(context)
+    local ok, result, detail = pcall(handler[method], record.body, actorView, view, reason)
     if ok and persistState then
         if type(view.state) ~= "table" then
             return false, "handler state must remain a table"
