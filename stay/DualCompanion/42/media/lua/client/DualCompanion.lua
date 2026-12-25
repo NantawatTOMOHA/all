@@ -330,9 +330,11 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
         actorGeneration[slot] = actorGeneration[slot] + 1
         local context = previous.context
         local keepClimbLease = false
+        local keepTraversalKey, keepTraversalToken = nil, nil
         if type(context) == "table" then
             local tr = context.traversal
             if type(tr) == "table" and tr.phase == "climbing" and previous.body ~= nil then
+                keepTraversalKey, keepTraversalToken = tr.targetKey, tr.leaseToken
                 local actionName = ""
                 pcall(function() actionName = tostring(previous.body:getActionStateName()):lower() end)
                 local expectedAction = tr.kind == "fence" and "climbfence" or "climbwindow"
@@ -422,10 +424,8 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
             if type(coordinator) == "table" then
                 local ownerId = tostring(previous.persistentId)
                 if keepClimbLease and type(coordinator.releaseOwnerExcept) == "function" then
-                    local traversal = type(context) == "table" and context.traversal or nil
                     pcall(coordinator.releaseOwnerExcept, ownerId,
-                        type(traversal) == "table" and traversal.targetKey or nil,
-                        type(traversal) == "table" and traversal.leaseToken or nil)
+                        keepTraversalKey, keepTraversalToken)
                 elseif type(coordinator.releaseOwner) == "function" then
                     pcall(coordinator.releaseOwner, ownerId)
                 end
