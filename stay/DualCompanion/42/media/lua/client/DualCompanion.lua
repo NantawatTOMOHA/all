@@ -1848,8 +1848,13 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         seen[target] = true
         local valid, _, kind, targetId = combatTargetValid(body, target, context)
         if not valid then return end
-        local tx, ty = finiteNumber(target:getX()), finiteNumber(target:getY())
-        if tx == nil or ty == nil then return end
+        -- Target wrappers may become invalid between validation and ranking
+        -- (e.g. chunk unload/JNI teardown). Never let a second getter escape.
+        local tx, ty = nil, nil
+        local targetPositionOK = pcall(function()
+            tx, ty = finiteNumber(target:getX()), finiteNumber(target:getY())
+        end)
+        if not targetPositionOK or tx == nil or ty == nil then return end
         local sdx, sdy = tx - bx, ty - by
         local dSelf = math.sqrt(sdx * sdx + sdy * sdy)
         local dOwner = math.huge
