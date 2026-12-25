@@ -1,5 +1,11 @@
 # Stay With Me – Dual Companion (B42.23)
 
+## Locked safety requirement
+
+- **Companion 1 and Companion 2 remain immortal under the exact protection behavior supplied by Stay With Me Original.** Sim Life, combat, needs, tasks, inventory, social systems, and optional adapters must not weaken or replace that behavior.
+- The addon must not create a competing health/death system. See [`IMMORTALITY_PRESERVATION_CONTRACT_B42.23.md`](IMMORTALITY_PRESERVATION_CONTRACT_B42.23.md) for ownership, forbidden side effects, and automated/copied-save acceptance tests.
+
+
 ## v0.6.10 — route destination integrity
 - The actor-owned movement state machine now refuses to activate a route until a complete finite X/Y/Z destination has been committed.
 - Route destinations reject fractional floor coordinates and NaN floors before they reach PathFindBehavior2.
