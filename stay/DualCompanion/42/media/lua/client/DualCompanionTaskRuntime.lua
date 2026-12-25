@@ -68,6 +68,11 @@ local function actor(slot, persistentId, generation)
             or type(context.task) ~= "table" then
         return nil, nil, "actor task context unavailable"
     end
+    local identity = context.identity
+    if type(identity) ~= "table" or tostring(identity.persistentId) ~= tostring(persistentId)
+            or identity.generation ~= generation or identity.slot ~= 2 then
+        return nil, nil, "actor context identity mismatch"
+    end
     return record, context, nil
 end
 
