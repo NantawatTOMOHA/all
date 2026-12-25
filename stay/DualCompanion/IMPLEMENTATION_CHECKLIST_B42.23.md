@@ -155,7 +155,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
-- [x] Combat target regressions cover missing isDead, missing isOnKillDone, and a throwing companion registry; all three must reject target acquisition.
+- [x] Combat target regressions cover missing isDead, missing isOnKillDone, and a throwing companion identity adapter; all three must reject target acquisition.
 - [~] Secondary mode restoration now shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook (newest CI pending).
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
 - [x] Spatial target-list sizes reject NaN, infinity, negative and fractional values before iteration.
