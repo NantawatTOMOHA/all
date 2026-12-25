@@ -1531,24 +1531,40 @@ local function combatTargetIdentity(target, kind)
 end
 
 local function combatIsCompanion(target)
-    if target == nil or target == Bridge.body then return true end
+    if target == nil or target == Bridge.body then return true, nil end
+
+    -- Companion exclusion is a safety boundary, not a best-effort hint. If any
+    -- authoritative companion registry read fails, do not classify the candidate
+    -- as hostile: the target may be the other companion behind a stale JNI wrapper.
     local server = rawget(_G, "BridgeServer")
     if type(server) == "table" and type(server.isCompanionBody) == "function" then
         local ok, yes = pcall(server.isCompanionBody, target)
-        if ok and yes == true then return true end
-    end
-    local companions = rawget(_G, "BridgeCompanion")
-    if type(companions) == "table" and type(companions.isBody) == "function" then
-        local ok, yes = pcall(companions.isBody, target)
-        if ok and yes == true then return true end
-    end
-    if type(companions) == "table" and type(companions.bodies) == "function" then
-        local ok, bodies = pcall(companions.bodies)
-        if ok and type(bodies) == "table" then
-            for i = 1, #bodies do if bodies[i] == target then return true end end
+        if not ok or type(yes) ~= "boolean" then
+            return true, "companion identity unreadable"
         end
+        if yes then return true, nil end
     end
-    return false
+
+    local companions = rawget(_G, "BridgeCompanion")
+    if type(companions) ~= "table" or type(companions.bodies) ~= "function" then
+        return true, "companion registry unavailable"
+    end
+    if type(companions.isBody) == "function" then
+        local ok, yes = pcall(companions.isBody, target)
+        if not ok or type(yes) ~= "boolean" then
+            return true, "companion identity unreadable"
+        end
+        if yes then return true, nil end
+    end
+    local ok, bodies = pcall(companions.bodies)
+    if not ok or type(bodies) ~= "table" then
+        return true, "companion registry unreadable"
+    end
+    for _, body in pairs(bodies) do
+        if body == nil then return true, "companion registry contains an invalid entry" end
+        if body == target then return true, nil end
+    end
+    return false, nil
 end
 
 local function combatPrimaryOwnsTarget(target)
@@ -1566,9 +1582,12 @@ local function combatRange(value, fallback)
 end
 
 local function combatTargetValid(body, target, context)
-    if body == nil or target == nil or target == body or combatIsCompanion(target) then
+    if body == nil or target == nil or target == body then
         return false, "not a hostile target"
     end
+    local isCompanion, companionError = combatIsCompanion(target)
+    if companionError ~= nil then return false, companionError end
+    if isCompanion then return false, "not a hostile target" end
     if combatPrimaryOwnsTarget(target) then return false, "primary already owns target" end
     local kind = combatTargetKind(target)
     if kind == nil then return false, "unsupported target type" end
@@ -1609,21 +1628,27 @@ local function combatTargetValid(body, target, context)
 
     local dead, health = nil, nil
     local deadReadOK = pcall(function()
-        if type(target.isDead) == "function" then dead = target:isDead() end
+        if type(target.isDead) ~= "function" then error("target.isDead unavailable") end
+        dead = target:isDead()
     end)
-    if not deadReadOK then return false, "target death state unreadable" end
-    if dead == true then return false, "target is dead" end
+    if not deadReadOK or type(dead) ~= "boolean" then
+        return false, "target death state unreadable"
+    end
+    if dead then return false, "target is dead" end
     local healthReadOK = pcall(function()
         if type(target.getHealth) == "function" then health = target:getHealth() end
     end)
     local healthValue = finiteNumber(health)
     if not healthReadOK or healthValue == nil then return false, "target health unreadable" end
     if healthValue <= 0 then return false, "target has no health" end
-    local killDone = false
+    local killDone = nil
     local killReadOK = pcall(function()
-        if type(target.isOnKillDone) == "function" then killDone = target:isOnKillDone() == true end
+        if type(target.isOnKillDone) ~= "function" then error("target.isOnKillDone unavailable") end
+        killDone = target:isOnKillDone()
     end)
-    if not killReadOK then return false, "target death animation state unreadable" end
+    if not killReadOK or type(killDone) ~= "boolean" then
+        return false, "target death animation state unreadable"
+    end
     if killDone then return false, "target death animation complete" end
 
     local square, targetX, targetY, targetZ = nil, nil, nil, nil
