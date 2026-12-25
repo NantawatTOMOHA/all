@@ -408,6 +408,7 @@ local function updateJob(slot, persistentId, generation)
             if world == nil then
                 task.jobQueue[#task.jobQueue + 1] = nextJob
                 task.jobStatus = "coordinator-unavailable"
+                task.jobRevision = task.jobRevision + 1
                 return false, "world coordinator unavailable"
             end
             local acquireOK, claimed, leaseStatus, token = pcall(world.acquire,
@@ -415,6 +416,7 @@ local function updateJob(slot, persistentId, generation)
             if not acquireOK or not claimed then
                 task.jobQueue[#task.jobQueue + 1] = nextJob
                 task.jobStatus = "waiting-resource"
+                task.jobRevision = task.jobRevision + 1
                 return false, "target unavailable: " .. tostring(acquireOK and leaseStatus or claimed)
             end
             nextJob.leaseToken = token
