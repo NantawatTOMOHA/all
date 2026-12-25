@@ -202,7 +202,7 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 
 - Registered the upstream task kinds `lightsOn` and `lightsOff` through one shared adapter factory. The handlers are owned by Companion 2's Task Runtime and never call `BridgeTask`, `BridgeChores`, `Bridge.body`, or `BridgeRoute`.
 - Added `DualCompanion.queueLightTask(2, x, y, z, true|false)`. Coordinates must be bounded integers; desired state must be a boolean. Only slot 2 is accepted.
-- The adapter resolves an exact `IsoLightSwitch` from the requested square, verifies object liveness, readable activation/power state, actor floor and adjacent interaction distance, and checks the actual activation state after toggling.
+- The adapter resolves an exact, unambiguous `IsoLightSwitch` from the requested square, verifies object liveness, readable activation/power state, and requires Companion 2 to be alive, awake, vehicle-free, idle, on the same floor, and within adjacent interaction distance. It checks the actual activation state after toggling.
 - A shared WorldCoordinator lease is acquired before the first world mutation. Already-correct switches complete idempotently without toggling.
 - Rollback intent is copied into bounded per-job handler state before the engine toggle. If the engine partially mutates and the post-state cannot be verified, cancellation restores the original state only if the switch still has the exact state this job intended to create; it never overwrites a third-party state change.
 - Tests cover on/off verification, idempotent no-op, primary-slot rejection, numeric-string and non-boolean input rejection, foreign lease contention, partial-mutation rollback, no-power rejection, and out-of-range rejection.
