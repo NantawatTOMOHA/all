@@ -2973,26 +2973,42 @@ local function updateQueuedMove(body, s, bridge)
     -- Never dereference the primary Java wrapper directly from the secondary
     -- update tick. Chunk/JNI failures pause this task without discarding it.
     local primary = bridge.body
-    if valid(primary) then
-        local primaryX, primaryY, primaryZ = bodyPosition(primary)
-        if primaryX == nil or primaryY == nil or primaryZ == nil then
-            s.task.status = "primary-position-unreadable"
+    if primary ~= nil then
+        -- Distinguish a confirmed dead primary from an unreadable/stale wrapper.
+        -- Unknown lifecycle or square state is not permission to ignore separation.
+        local primaryDead = deathState(primary)
+        if primaryDead == nil then
+            s.task.status = "primary-state-unreadable"
             cancelPath(body, s)
             return true
         end
-        -- Horizontal separation is meaningful only on the same floor.
-        if math.floor(primaryZ) == math.floor(bz) then
-            local dx, dy = gx - primaryX, gy - primaryY
-            local n = math.sqrt(dx * dx + dy * dy)
-            if finiteNumber(n) == nil then
-                s.task.status = "invalid-primary-separation"
+        if not primaryDead then
+            local squareOK, primarySquare = pcall(function() return primary:getCurrentSquare() end)
+            if not squareOK or primarySquare == nil then
+                s.task.status = "primary-square-unreadable"
                 cancelPath(body, s)
                 return true
             end
-            if n < D.SEPARATION then
-                if n < 0.01 then dx, dy, n = 1, 0, 1 end
-                local push = D.SEPARATION - n
-                gx, gy = gx + dx / n * push, gy + dy / n * push
+            local primaryX, primaryY, primaryZ = bodyPosition(primary)
+            if primaryX == nil or primaryY == nil or primaryZ == nil then
+                s.task.status = "primary-position-unreadable"
+                cancelPath(body, s)
+                return true
+            end
+            -- Horizontal separation is meaningful only on the same floor.
+            if math.floor(primaryZ) == math.floor(bz) then
+                local dx, dy = gx - primaryX, gy - primaryY
+                local n = math.sqrt(dx * dx + dy * dy)
+                if finiteNumber(n) == nil then
+                    s.task.status = "invalid-primary-separation"
+                    cancelPath(body, s)
+                    return true
+                end
+                if n < D.SEPARATION then
+                    if n < 0.01 then dx, dy, n = 1, 0, 1 end
+                    local push = D.SEPARATION - n
+                    gx, gy = gx + dx / n * push, gy + dy / n * push
+                end
             end
         end
     end
