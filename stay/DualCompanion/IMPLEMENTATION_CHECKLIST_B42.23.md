@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. The v0.6.2/API v6 actor-owned simple door/window adapters and regression matrix passed all 3 Push jobs (run `51814410678`) and all 3 PR-event jobs (run `51814417014`) on head `61f6e9aaa6325ca2618d0fbdef55aa644791783f`. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-25. The v0.6.3 source/test/docs head `6f579c00ab245309b7669d69f135f0a8d25eaf94` passed all 3 Push jobs (run `51818189643`) and all 3 PR-event jobs (run `51818193844`): Lua 5.1 syntax/regression, B42.23 runtime/lifecycle/API, and SmartZOptimizer Java 25 compile. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -685,6 +685,6 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added lifecycle regressions for throwing secondary and owner coordinate accessors; both must leave the update hook alive and must not advance PathFindBehavior2.
 - [x] Bumped source and mod metadata to `0.6.3`; README documents the guard and its scope.
 - [~] This is input validation and fail-closed route gating only. It does not provide dynamic avoidance around other zombies, wall-aware formation-slot selection, pairwise companion formation, or physical collision resolution.
-- [ ] Run Push and PR CI on the complete v0.6.3 source/test/docs head and resolve failures.
+- [x] Push run `51818189643` and PR-event run `51818193844` both passed all 3 jobs on final v0.6.3 source/test/docs head `6f579c00ab245309b7669d69f135f0a8d25eaf94`.
 - [ ] Validate in live B42.23 when the owner crosses doors, corners, stairs, fences, vehicles, crowds, and narrow corridors; record whether collision/stutter persists.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled.
