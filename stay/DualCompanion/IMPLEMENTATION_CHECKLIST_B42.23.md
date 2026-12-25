@@ -41,7 +41,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Per-actor context shells for movement, combat, task, inventory, appearance, traversal, formation and social diagnostics.
 - [x] Defensive snapshots are returned; callers do not receive the mutable internal controller tables.
 - [x] Static dead-code/redundancy sweep removed unused `validCombatMode`/`validPlayerPair` and the no-op `resolveSecondaryBody` alias; callers use the exact identity resolver directly. Duplicate declarations and unused local helpers are absent across all three addon Lua modules.
-- [x] Consolidated finite-number validation into one shared helper in the main controller; the tick clock is protected with `pcall` and falls back to the engine tick rather than throwing through update hooks.
+- [x] Finite-number validation is guarded in both the main controller and the standalone social module. The small helper is intentionally duplicated so Social does not depend on client-controller load order; their clock policies differ (`nowMs` has a deterministic controller fallback, while Social fails closed when no clock exists). Both engine clock reads are protected with `pcall`.
 - [x] Regression tests verify primary and secondary snapshots do not alias.
 - [x] Primary update still routes to upstream handler exactly once; secondary update bypasses the singleton primary AI.
 - [x] Ordinary unregistered zombies retain original update routing without an unnecessary persistent-ID lookup.
