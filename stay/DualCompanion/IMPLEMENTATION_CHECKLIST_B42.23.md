@@ -359,7 +359,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Regression test covers a cancellation handler attempting recursive cancel, enqueue, and update; all nested operations are rejected without mutating actor task state.
 - [x] CI exposed a regression in the pre-existing nested-update reason string; the guard was corrected to preserve the established `task update is reentrant` API result while separately rejecting updates during cancellation.
 - [x] Corrected cancellation-guard code commit `3fce2b90868198049483ed579bc0c96d90433418` passed Push run `51764982986` and PR run `51764989027`.
-- [ ] This is still partial task parity: only adjacent `lightsOn`/`lightsOff` leaf actions are registered; no in-game gameplay parity is claimed.
+- [ ] This is still partial task parity: only adjacent `lightsOn`/`lightsOff`/`openCurtains`/`closeCurtains` leaf actions are registered; no in-game gameplay parity is claimed.
 
 ## 19. Cancellation/update reentrancy contract correction (2026-12-25)
 
