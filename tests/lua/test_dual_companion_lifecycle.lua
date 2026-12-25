@@ -1280,6 +1280,23 @@ assert(type(deadPrimaryGoal) == "table"
         and math.sqrt((deadPrimaryGoal[1] - primary.x)^2 + (deadPrimaryGoal[2] - primary.y)^2) >= 1.45,
     "confirmed-dead primary still present in the world must retain stand-square clearance")
 primary.dead = false
+
+-- The primary position is sampled once per Follow update and reused by goal,
+-- overlap and stand-square arbitration. This avoids repeated JNI reads and
+-- inconsistent coordinates if the primary moves between helper calls.
+local primaryCoordinateReads = 0
+local sampledPrimaryGetX = primary.getX
+primary.getX = function()
+    primaryCoordinateReads = primaryCoordinateReads + 1
+    return sampledPrimaryGetX()
+end
+Bridge.tick = Bridge.tick + 1
+local snapshotTickOK, snapshotTickError = pcall(Bridge.onZombieUpdate, secondary)
+assert(snapshotTickOK == true,
+    "single-snapshot formation update must not escape update hook: " .. tostring(snapshotTickError))
+assert(primaryCoordinateReads == 1,
+    "formation must reuse one primary coordinate snapshot per secondary update")
+primary.getX = sampledPrimaryGetX
 end
 
 local adoptBefore = originalAdoptCalls
