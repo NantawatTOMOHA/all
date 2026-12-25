@@ -187,3 +187,5 @@ The coordinator now treats the lease table as authoritative and the owner index 
 A zero-duration reservation (`expiresAt == acquiredAt`) is never retained, including when the clock cannot be read. Preservation requires a strictly positive lease interval.
 
 The canonical `validLeaseRecord` helper is used by both normal pruning and the traversal exception. This avoids duplicating identity/token/timestamp validation in two cleanup paths and keeps their acceptance criteria identical.
+
+Explicit pruning timestamps are not coerced with `tonumber`: callers must supply a finite numeric monotonic timestamp. This prevents untrusted string input from becoming expiry authority.
