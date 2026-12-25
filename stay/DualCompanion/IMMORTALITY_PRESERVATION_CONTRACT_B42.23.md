@@ -36,6 +36,21 @@ Do not write companion health, death, reanimation, or damage state as a shortcut
 - Explicit Remove Companion is an administrative removal operation, not a combat death and not a change to immortality.
 - Wait, Stay, Follow, combat interruption, task cancellation, and chunk unload must never be treated as death.
 
+## 4A. Verified B42.23 Original source behavior and addon gap
+
+The repository's bundled B42.23 Stay With Me source was inspected on the PR branch:
+
+- `stay/Bridge/common/media/lua/client/BridgeMain.lua`, `humanize(body)`: sets `setShootable(false)`, `setInvulnerable(true)`, `setGodMod(true)`, and the Original `healthBuffer()`.
+- `stay/Bridge/common/media/lua/client/core/BridgeBodyAI.lua`, `applyLook(z)`: reapplies non-shootable, invulnerable, God Mode, and the Original health buffer to companion bodies.
+- The same `BridgeBodyAI.lua` update path applies `setAvoidDamage(true)` when `Bridge.mortal` is false and calls `Bridge.keepHealth(body)` on the Original health cadence when not multiplayer and not mortal.
+- The addon lifecycle wrapper deliberately routes the registered secondary around the Original primary-singleton `Bridge.onZombieUpdate` path. Therefore calling only `Bridge.humanize(body)` at spawn is not enough to prove that the secondary continues receiving all protection maintenance.
+
+### v0.6.11 implementation
+
+The secondary actor context now owns a protection tick counter. Each secondary update reapplies the Original per-body flags (`setShootable(false)`, `setInvulnerable(true)`, `setGodMod(true)`; and `setAvoidDamage(true)` under the Original non-mortal policy). On the bounded actor-local health cadence it calls the Original `Bridge.keepHealth(body)` with the exact secondary body. No addon-side `setHealth`, kill, reanimation, or injury mutation was added.
+
+If a required protection setter fails, or the Original health-guard API is unavailable when the non-mortal health guard is due, the secondary update fails closed before advancing autonomous jobs or issuing new movement commands. This is a protection-maintenance safeguard, not proof of live in-game immortality; the copied-save tests below remain mandatory.
+
 ## 5. Required tests
 
 Automated/source-level checks:
