@@ -3,6 +3,11 @@
 **Status: experimental two-body prototype (v0.6.9), not a finished two-companion release.**
 
 ## v0.6.9 — fail-closed primary collision arbitration
+- v0.6.9 adds fail-closed formation collision arbitration: primary lifecycle, loaded-square, and finite position reads are required; unknown primary state cannot be interpreted as absence. A confirmed-dead primary with a loaded square remains a clearance constraint, and horizontal clearance is floor-aware.
+- Regression tests inject primary lifecycle, square, and coordinate JNI failures, assert no secondary path update, and verify recovery; a separate test retains clearance for a dead primary still present in the world.
+- v0.6.9 head `9f41dd68d8a94ef6bd833696cadddb6c91c1fc09` passed all 3 Push jobs (run `51831027189`) and all 3 PR-event jobs (run `51831032340`).
+- This remains endpoint arbitration only, not route-corridor collision avoidance. Live two-companion collision and full mod-stack tests remain required.
+
 - Formation now requires a readable primary lifecycle state, loaded square, and finite position before calculating or selecting a secondary stand destination.
 - A transient failure reading `isDead()`, `getCurrentSquare()`, or X/Y/Z no longer makes the primary silently disappear from collision checks; Companion 2 cancels/holds its own route and exposes the exact failure.
 - A confirmed-dead primary with a still-loaded square remains a physical clearance constraint; horizontal separation is applied only when both bodies are on the same floor.
