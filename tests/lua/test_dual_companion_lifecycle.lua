@@ -1328,6 +1328,30 @@ local missingKillApiOK, missingKillApiReason = addon.Combat.acquireTarget(
     2, 77, combatRecord.generation, missingKillApiTarget)
 assert(missingKillApiOK == false and missingKillApiReason == "target death animation state unreadable",
     "secondary must reject a target when the kill-animation API is absent")
+local invalidDeathStateTarget = makeCombatTarget(1028, 13, 10)
+invalidDeathStateTarget.isDead = function() return nil end
+local invalidDeathStateOK, invalidDeathStateReason = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, invalidDeathStateTarget)
+assert(invalidDeathStateOK == false and invalidDeathStateReason == "target death state unreadable",
+    "secondary must reject non-boolean death-state results")
+local throwingDeathStateTarget = makeCombatTarget(1029, 13, 10)
+throwingDeathStateTarget.isDead = function() error("simulated death-state JNI failure") end
+local throwingDeathStateOK, throwingDeathStateReason = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, throwingDeathStateTarget)
+assert(throwingDeathStateOK == false and throwingDeathStateReason == "target death state unreadable",
+    "secondary must catch death-state JNI failures")
+local invalidKillStateTarget = makeCombatTarget(1030, 13, 10)
+invalidKillStateTarget.isOnKillDone = function() return nil end
+local invalidKillStateOK, invalidKillStateReason = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, invalidKillStateTarget)
+assert(invalidKillStateOK == false and invalidKillStateReason == "target death animation state unreadable",
+    "secondary must reject non-boolean kill-animation state")
+local throwingKillStateTarget = makeCombatTarget(1031, 13, 10)
+throwingKillStateTarget.isOnKillDone = function() error("simulated kill-state JNI failure") end
+local throwingKillStateOK, throwingKillStateReason = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, throwingKillStateTarget)
+assert(throwingKillStateOK == false and throwingKillStateReason == "target death animation state unreadable",
+    "secondary must catch kill-animation JNI failures")
 do
     -- The optional upstream isBody helper may assume a zombie ModData shape.
     -- Combat must use the canonical enumerated body list instead of invoking it
