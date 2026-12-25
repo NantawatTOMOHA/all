@@ -732,11 +732,12 @@ local function lightFiniteInteger(value, minimum, maximum)
         and value >= minimum and value <= maximum
 end
 
-local function lightResolve(x, y, z)
+
+local function worldSquareLists(x, y, z, label)
     if not lightFiniteInteger(x, -1000000, 1000000)
             or not lightFiniteInteger(y, -1000000, 1000000)
             or not lightFiniteInteger(z, -8, 32) then
-        return nil, "invalid light coordinates"
+        return nil, "invalid " .. label .. " coordinates"
     end
     if type(getCell) ~= "function" or type(instanceof) ~= "function" then
         return nil, "world object inspection API unavailable"
@@ -744,56 +745,138 @@ local function lightResolve(x, y, z)
     local cellOK, cell = pcall(getCell)
     if not cellOK or cell == nil then return nil, "world cell unavailable" end
     local squareOK, square = pcall(function() return cell:getGridSquare(x, y, z) end)
-    if not squareOK or square == nil then return nil, "light square unavailable" end
+    if not squareOK or square == nil then return nil, label .. " square unavailable" end
 
     local lists = {}
     for _, method in ipairs({ "getObjects", "getSpecialObjects", "getWorldObjects" }) do
         local listOK, list = pcall(function() return square[method](square) end)
-        if not listOK then return nil, "light object list read failed: " .. method end
+        if not listOK then return nil, label .. " object list read failed: " .. method end
         if list ~= nil then
             local sizeOK, size = pcall(function() return list:size() end)
             if not sizeOK or not finite(size) or size < 0
                     or size ~= math.floor(size) or size > 128 then
-                return nil, "light object list is unreadable or oversized"
+                return nil, label .. " object list is unreadable or oversized"
             end
             lists[#lists + 1] = { list = list, size = size }
         end
     end
+    return lists, nil
+end
 
-    local foundObject = nil
+local function uniqueWorldObject(lists, predicate, label)
+    local found = nil
     for i = 1, #lists do
         local entry = lists[i]
         for index = 0, entry.size - 1 do
             local itemOK, object = pcall(function() return entry.list:get(index) end)
-            if not itemOK then return nil, "light object enumeration failed" end
+            if not itemOK then return nil, label .. " object enumeration failed" end
             if object ~= nil then
-                local typeOK, isLight = pcall(instanceof, object, "IsoLightSwitch")
-                if not typeOK then return nil, "light type inspection failed" end
-                if isLight == true then
-                    if foundObject ~= nil and foundObject ~= object then
-                        return nil, "multiple light switches on target square; target is ambiguous"
+                local matchOK, matches = pcall(predicate, object)
+                if not matchOK then return nil, label .. " type inspection failed" end
+                if matches == true then
+                    if found ~= nil and found ~= object then
+                        return nil, "multiple " .. label .. " targets on one square"
                     end
-                    foundObject = object
+                    found = object
                 end
             end
         end
     end
-    if foundObject == nil then return nil, "no light switch on target square" end
+    if found == nil then return nil, "no " .. label .. " on target square" end
+    return found, nil
+end
+
+local function inspectLiveObject(object, label)
     local stateOK, objectIndex, destroyed = pcall(function()
-        return foundObject:getObjectIndex(), foundObject:isDestroyed()
+        return object:getObjectIndex(), object:isDestroyed()
     end)
     if not stateOK or not finite(objectIndex) or objectIndex < 0 or destroyed ~= false then
-        return nil, "light object is stale or unreadable"
+        return false, label .. " object is stale or unreadable"
     end
-    local onOK, isOn = pcall(function() return foundObject:isActivated() end)
+    return true, nil
+end
+
+local function lightResolve(x, y, z)
+    local lists, listError = worldSquareLists(x, y, z, "light")
+    if lists == nil then return nil, listError end
+    local object, objectError = uniqueWorldObject(lists, function(candidate)
+        return instanceof(candidate, "IsoLightSwitch") == true
+    end, "light switch")
+    if object == nil then return nil, objectError end
+    local live, liveError = inspectLiveObject(object, "light")
+    if not live then return nil, liveError end
+    local onOK, isOn = pcall(function() return object:isActivated() end)
     if not onOK or type(isOn) ~= "boolean" then
         return nil, "light activation state is unreadable"
     end
-    local powerOK, canSwitch = pcall(function() return foundObject:canSwitchLight() end)
+    local powerOK, canSwitch = pcall(function() return object:canSwitchLight() end)
     if not powerOK or type(canSwitch) ~= "boolean" then
         return nil, "light power state is unreadable"
     end
-    return foundObject, isOn, canSwitch
+    return object, isOn, canSwitch
+end
+
+local function curtainResolve(x, y, z)
+    local lists, listError = worldSquareLists(x, y, z, "curtain")
+    if lists == nil then return nil, listError end
+    local found = nil
+    for i = 1, #lists do
+        local entry = lists[i]
+        for index = 0, entry.size - 1 do
+            local itemOK, candidate = pcall(function() return entry.list:get(index) end)
+            if not itemOK then return nil, "curtain object enumeration failed" end
+            if candidate ~= nil then
+                local curtainOK, isCurtain = pcall(instanceof, candidate, "IsoCurtain")
+                if not curtainOK then return nil, "curtain type inspection failed" end
+                local curtain = nil
+                if isCurtain == true then
+                    curtain = candidate
+                else
+                    local parentOK, isParent = pcall(function()
+                        return instanceof(candidate, "IsoWindow") or instanceof(candidate, "IsoDoor")
+                    end)
+                    if not parentOK then return nil, "curtain parent type inspection failed" end
+                    if isParent then
+                        local hasOK, attached = pcall(function() return candidate:HasCurtains() end)
+                        if not hasOK then return nil, "curtain parent inspection failed" end
+                        if attached ~= nil then
+                            local attachedOK, attachedIsCurtain =
+                                pcall(instanceof, attached, "IsoCurtain")
+                            if not attachedOK or attachedIsCurtain ~= true then
+                                return nil, "curtain parent returned an invalid curtain object"
+                            end
+                            curtain = attached
+                        end
+                    end
+                end
+                if curtain ~= nil then
+                    if found ~= nil and found ~= curtain then
+                        return nil, "multiple curtain targets on one square"
+                    end
+                    found = curtain
+                end
+            end
+        end
+    end
+    if found == nil then return nil, "no curtain on target square" end
+    local live, liveError = inspectLiveObject(found, "curtain")
+    if not live then return nil, liveError end
+    local doors = rawget(_G, "BridgeDoors")
+    if type(doors) ~= "table" or type(doors.curtainOpen) ~= "function"
+            or type(doors.curtainBlocked) ~= "function" then
+        return nil, "curtain state adapter unavailable"
+    end
+    local openOK, isOpen = pcall(doors.curtainOpen, found)
+    if not openOK or type(isOpen) ~= "boolean" then
+        return nil, "curtain open state is unreadable"
+    end
+    local blockedOK, blocked = pcall(doors.curtainBlocked, found)
+    if not blockedOK or blocked ~= nil then return nil, "curtain is blocked or stale" end
+    local move = rawget(_G, "BridgeMove")
+    if type(move) ~= "table" or type(move.toggleCurtain) ~= "function" then
+        return nil, "curtain toggle adapter unavailable"
+    end
+    return found, isOpen, true
 end
 
 local function lightActorInReach(body, x, y, z)
@@ -815,118 +898,144 @@ local function lightActorNeutral(body)
     return ok and action == "idle" and vehicle == nil and asleep == false and dead == false
 end
 
-local function makeLightHandler(desiredOn)
+-- One shared transaction state machine handles both lights and curtains. The
+-- object-specific resolver and toggle are injected; lifecycle/rollback logic
+-- remains single-source and cannot drift between on/off or open/close variants.
+local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredState)
     return {
         validate = function(body, _, job)
             local payload = type(job) == "table" and job.payload or nil
-            if type(payload) ~= "table" or payload.desiredOn ~= desiredOn
+            if type(payload) ~= "table" or payload.desiredState ~= desiredState
                     or not lightFiniteInteger(payload.x, -1000000, 1000000)
                     or not lightFiniteInteger(payload.y, -1000000, 1000000)
                     or not lightFiniteInteger(payload.z, -8, 32)
-                    or job.targetKey ~= ("light:" .. tostring(payload.x) .. ":"
+                    or job.targetKey ~= (prefix .. ":" .. tostring(payload.x) .. ":"
                         .. tostring(payload.y) .. ":" .. tostring(payload.z)) then
-                return false, "invalid light task payload or target key"
+                return false, "invalid " .. label .. " task payload or target key"
             end
             if not lightActorNeutral(body) then
-                return false, "light task requires a live, awake, vehicle-free idle actor"
+                return false, label .. " task requires a live, awake, vehicle-free idle actor"
             end
             if not lightActorInReach(body, payload.x, payload.y, payload.z) then
-                return false, "light switch is not within adjacent interaction range"
+                return false, label .. " is not within adjacent interaction range"
             end
-            local object, isOn, canSwitch = lightResolve(payload.x, payload.y, payload.z)
-            if object == nil then return false, isOn end
-            if isOn ~= desiredOn and canSwitch ~= true then
-                return false, "light switch has no power or cannot be toggled"
+            local object, state, canSwitch = resolve(payload.x, payload.y, payload.z)
+            if object == nil then return false, state end
+            if state ~= desiredState and canSwitch ~= true then
+                return false, label .. " cannot be toggled"
             end
             return true
         end,
         start = function(body, _, job)
             local payload = job.payload
-            local object, isOn, canSwitch = lightResolve(payload.x, payload.y, payload.z)
-            if object == nil then return false, isOn end
+            local object, state, canSwitch = resolve(payload.x, payload.y, payload.z)
+            if object == nil then return false, state end
             if not lightActorNeutral(body) then
-                return false, "actor action state changed before light interaction"
+                return false, "actor action state changed before " .. label .. " interaction"
             end
             if not lightActorInReach(body, payload.x, payload.y, payload.z) then
-                return false, "actor moved out of light interaction range"
+                return false, "actor moved out of " .. label .. " interaction range"
             end
-            if isOn == desiredOn then return "completed" end
-            if canSwitch ~= true then return false, "light switch cannot be toggled" end
+            if state == desiredState then return "completed" end
+            if canSwitch ~= true then return false, label .. " cannot be toggled" end
 
             -- Persist rollback intent before the first world mutation. If the
-            -- engine call partially mutates and then errors, cancel() can inspect
-            -- the live object and restore only a state this job actually changed.
+            -- engine partially mutates and the post-state read fails, cancel()
+            -- can restore the exact original boolean state.
             job.state.x, job.state.y, job.state.z = payload.x, payload.y, payload.z
-            job.state.originalOn = isOn
-            job.state.desiredOn = desiredOn
+            job.state.originalState = state
+            job.state.desiredState = desiredState
             job.state.changedByJob = true
-            local toggleOK = pcall(function() object:toggle() end)
-            local afterObject, afterOn = lightResolve(payload.x, payload.y, payload.z)
-            if afterObject ~= nil and afterOn == desiredOn then return "completed" end
-            return false, toggleOK and "light switch did not reach requested state"
-                or "light switch call failed and state was not verified"
+            local toggleOK, toggleResult = pcall(toggle, body, object)
+            local afterObject, afterState = resolve(payload.x, payload.y, payload.z)
+            if afterObject ~= nil and afterState == desiredState then return "completed" end
+            return false, toggleOK and (label .. " did not reach requested state")
+                or (label .. " toggle failed: " .. tostring(toggleResult))
         end,
         update = function(body, _, job)
             local state = job.state
             if type(state) ~= "table" or not lightActorNeutral(body)
                     or not lightActorInReach(body, state.x, state.y, state.z) then
-                return false, "light task actor or state became invalid"
+                return false, label .. " actor or state became invalid"
             end
-            local object, isOn = lightResolve(state.x, state.y, state.z)
-            if object ~= nil and isOn == desiredOn then return "completed" end
-            return false, "light switch state changed before completion"
+            local object, currentState = resolve(state.x, state.y, state.z)
+            if object ~= nil and currentState == desiredState then return "completed" end
+            return false, label .. " state changed before completion"
         end,
         cancel = function(body, _, job)
             local state = type(job) == "table" and job.state or nil
             if type(state) ~= "table" or state.changedByJob ~= true then return true end
-            if not lightActorNeutral(body) then return false, "actor is not neutral for light rollback" end
-            if type(state.originalOn) ~= "boolean" or type(state.desiredOn) ~= "boolean"
-                    or state.originalOn == state.desiredOn then
+            if not lightActorNeutral(body) then return false, "actor is not neutral for " .. label .. " rollback" end
+            if type(state.originalState) ~= "boolean" or type(state.desiredState) ~= "boolean"
+                    or state.originalState == state.desiredState then
                 return false
             end
-            local object, currentOn, canSwitch = lightResolve(state.x, state.y, state.z)
+            local object, currentState, canSwitch = resolve(state.x, state.y, state.z)
             if object == nil then return false end
-            if currentOn == state.originalOn then
+            if currentState == state.originalState then
                 state.changedByJob = false
                 return true
             end
-            -- Never overwrite a third-party state change. Roll back only while
-            -- the object still has the exact state this job intended to create.
-            if currentOn ~= state.desiredOn or canSwitch ~= true then return false end
-            local toggleOK = pcall(function() object:toggle() end)
-            local verifyObject, restoredOn = lightResolve(state.x, state.y, state.z)
-            if verifyObject ~= nil and restoredOn == state.originalOn then
+            if currentState ~= state.desiredState or canSwitch ~= true then return false end
+            local toggleOK = pcall(toggle, body, object)
+            local verifyObject, restoredState = resolve(state.x, state.y, state.z)
+            if verifyObject ~= nil and restoredState == state.originalState then
                 state.changedByJob = false
                 return true
             end
-            return false, toggleOK and "light rollback could not be verified"
-                or "light rollback call failed"
+            return false, toggleOK and (label .. " rollback could not be verified")
+                or (label .. " rollback call failed")
         end,
     }
 end
 
+local function toggleLightObject(_, object)
+    return object:toggle()
+end
+
+local function toggleCurtainObject(body, object)
+    local move = rawget(_G, "BridgeMove")
+    if type(move) ~= "table" or type(move.toggleCurtain) ~= "function" then return false end
+    return move.toggleCurtain(body, object) == true
+end
+
 local lightOnRegistered = RT._handlers.lightsOn ~= nil
 if not lightOnRegistered then
-    lightOnRegistered = RT.register("lightsOn", makeLightHandler(true)) == true
+    lightOnRegistered = RT.register("lightsOn",
+        makeWorldToggleHandler("light", "light", lightResolve, toggleLightObject, true)) == true
 end
 local lightOffRegistered = RT._handlers.lightsOff ~= nil
 if not lightOffRegistered then
-    lightOffRegistered = RT.register("lightsOff", makeLightHandler(false)) == true
+    lightOffRegistered = RT.register("lightsOff",
+        makeWorldToggleHandler("light", "light", lightResolve, toggleLightObject, false)) == true
 end
+local curtainOpenRegistered = RT._handlers.openCurtains ~= nil
+if not curtainOpenRegistered then
+    curtainOpenRegistered = RT.register("openCurtains",
+        makeWorldToggleHandler("curtain", "curtain", curtainResolve, toggleCurtainObject, true)) == true
+end
+local curtainCloseRegistered = RT._handlers.closeCurtains ~= nil
+if not curtainCloseRegistered then
+    curtainCloseRegistered = RT.register("closeCurtains",
+        makeWorldToggleHandler("curtain", "curtain", curtainResolve, toggleCurtainObject, false)) == true
+end
+RT.BUILTIN_WORLD_ACTION_ADAPTERS = {
+    lightsOn = lightOnRegistered, lightsOff = lightOffRegistered,
+    openCurtains = curtainOpenRegistered, closeCurtains = curtainCloseRegistered,
+}
 RT.BUILTIN_LIGHT_ADAPTERS = {
-    lightsOn = lightOnRegistered,
-    lightsOff = lightOffRegistered,
+    lightsOn = lightOnRegistered, lightsOff = lightOffRegistered,
 }
 
--- Public narrow API. Only slot 2 and exact integer world coordinates are
--- accepted; the actor identity/generation are resolved internally.
-function RT.enqueueLightTask(slot, x, y, z, turnOn)
+local function enqueueWorldToggleTask(slot, x, y, z, desiredState, prefix, onKind, offKind)
     if slot ~= 2 then return false, "only companion slot 2 is managed by this addon" end
-    if type(turnOn) ~= "boolean" then return false, "light task requires a boolean desired state" end
+    if type(desiredState) ~= "boolean" then
+        return false, prefix .. " task requires a boolean desired state"
+    end
     if not lightFiniteInteger(x, -1000000, 1000000)
             or not lightFiniteInteger(y, -1000000, 1000000)
             or not lightFiniteInteger(z, -8, 32) then
-        return false, "light task requires bounded integer world coordinates"
+        return false, prefix .. " task requires bounded integer world coordinates"
     end
     local registry = D.Registry
     if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
@@ -938,12 +1047,21 @@ function RT.enqueueLightTask(slot, x, y, z, turnOn)
     end
     local record, _, actorError = actor(slot, current.persistentId, current.generation)
     if record == nil then return false, actorError or "secondary actor unavailable" end
-    local kind = turnOn and "lightsOn" or "lightsOff"
-    if RT._handlers[kind] == nil then return false, "light task adapter unavailable" end
-    local targetKey = "light:" .. tostring(x) .. ":" .. tostring(y) .. ":" .. tostring(z)
+    local kind = desiredState and onKind or offKind
+    if RT._handlers[kind] == nil then return false, prefix .. " task adapter unavailable" end
+    local targetKey = prefix .. ":" .. tostring(x) .. ":" .. tostring(y) .. ":" .. tostring(z)
     return RT.enqueue(slot, record.persistentId, record.generation, kind, targetKey, {
-        x = x, y = y, z = z, desiredOn = turnOn,
+        x = x, y = y, z = z, desiredState = desiredState,
     })
 end
 
+function RT.enqueueLightTask(slot, x, y, z, turnOn)
+    return enqueueWorldToggleTask(slot, x, y, z, turnOn, "light", "lightsOn", "lightsOff")
+end
+
+function RT.enqueueCurtainTask(slot, x, y, z, open)
+    return enqueueWorldToggleTask(slot, x, y, z, open, "curtain", "openCurtains", "closeCurtains")
+end
+
 D.queueLightTask = RT.enqueueLightTask
+D.queueCurtainTask = RT.enqueueCurtainTask
