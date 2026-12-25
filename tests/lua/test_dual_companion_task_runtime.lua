@@ -766,6 +766,10 @@ function curtain:ToggleDoor(actorBody)
     assert(actorBody == body, "curtain action must use the exact secondary actor")
     self.open = not self.open
     self.toggles = self.toggles + 1
+    if self.failReadAfterToggle then
+        self.failReadAfterToggle = false
+        self.badReadOnce = true
+    end
 end
 BridgeDoors = {
     curtainOpen = function(object) return object:IsOpen() end,
@@ -834,7 +838,7 @@ assert(RT.update(2, 22, 4) == false and curtain.toggles == beforeAmbiguousCurtai
 -- transaction must restore and verify the original state before releasing lease.
 squareObjects = { curtain }
 curtain.open = false
-curtain.badReadOnce = true
+curtain.failReadAfterToggle = true
 local beforeCurtainRollback = curtain.toggles
 assert(RT.enqueueCurtainTask(2, 10, 10, 0, true) == true)
 assert(RT.update(2, 22, 4) == false,
