@@ -1294,6 +1294,129 @@ do
     assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
         "deferred path abort must clear stale locomotion flags")
     assert(addon.cancelTasks(2) == true, "failed path update task must be cancellable")
+
+    -- Each cleanup API is isolated: one failure must not short-circuit later
+    -- cleanup steps, and the pending abort must retry without bypassing backoff.
+    local function exerciseCleanupFailure(label, installFailure, restoreFailure, verifyFailure)
+        assert(addon.queueMoveTask(2, 24, 24, 0, label) == true,
+            label .. " task must queue")
+        local path = reloaded.getPathFindBehavior2()
+        local originalPathTo = path.pathToLocationF
+        path.pathToLocationF = function()
+            error("simulated request failure for " .. label)
+        end
+        installFailure(path, reloaded)
+        Bridge.tick = Bridge.tick + 1
+        local hookOK = pcall(Bridge.onZombieUpdate, reloaded)
+        path.pathToLocationF = originalPathTo
+        assert(hookOK and addon.getControllerState(2).movement.pathAbortPending == true,
+            label .. " failure must retain pending cleanup")
+        verifyFailure(path, reloaded)
+        restoreFailure(path, reloaded)
+        local retryAt = addon.getControllerState(2).movement.pathRetryAt
+        assert(type(retryAt) == "number" and retryAt > clock,
+            label .. " failure must preserve a future path retry deadline")
+        local callsBeforeRetry = reloaded.pathCalls
+        clock = clock + 100
+        Bridge.tick = Bridge.tick + 1
+        local retryOK = pcall(Bridge.onZombieUpdate, reloaded)
+        local snapshot = addon.getControllerState(2)
+        assert(retryOK and snapshot.movement.pathAbortPending == false,
+            label .. " cleanup must succeed on the next safe update")
+        assert(snapshot.movement.pathRetryAt == retryAt,
+            label .. " cleanup retry must preserve the original retry deadline")
+        assert(reloaded.pathCalls == callsBeforeRetry,
+            label .. " cleanup retry must not issue a new path request")
+        assert(addon.cancelTasks(2) == true, label .. " task must remain cancellable")
+        clock = clock + 1600
+    end
+
+    exerciseCleanupFailure("PathFindBehavior2 getter failure",
+        function(_, body)
+            local original = body.getPathFindBehavior2
+            local calls = 0
+            body.getPathFindBehavior2 = function(...)
+                calls = calls + 1
+                if calls == 2 then error("simulated cleanup getter failure") end
+                return original(...)
+            end
+            body._restorePathGetter = function() body.getPathFindBehavior2 = original end
+        end,
+        function(_, body) body._restorePathGetter(); body._restorePathGetter = nil end,
+        function(_, body)
+            assert(body.pathDetaches > 0,
+                "getter failure must not prevent independent path detachment")
+        end)
+
+    exerciseCleanupFailure("PathFindBehavior2 reset failure",
+        function(path)
+            local original = path.reset
+            path.reset = function() error("simulated reset failure") end
+            path._restoreReset = function() path.reset = original end
+        end,
+        function(path) path._restoreReset(); path._restoreReset = nil end,
+        function(_, body)
+            assert(body.pathDetaches > 0 and body.variables.bPathfind == false
+                and body.variables.bMoving == false,
+                "reset failure must not prevent detach or locomotion flag cleanup")
+        end)
+
+    exerciseCleanupFailure("setPath2 detach failure",
+        function(_, body)
+            local original = body.setPath2
+            local failed = false
+            body.setPath2 = function(self, value)
+                if value == nil and not failed then
+                    failed = true
+                    error("simulated path detach failure")
+                end
+                return original(self, value)
+            end
+            body._restoreSetPath2 = function() body.setPath2 = original end
+        end,
+        function(_, body) body._restoreSetPath2(); body._restoreSetPath2 = nil end,
+        function(_, body)
+            assert(body.variables.bPathfind == false and body.variables.bMoving == false,
+                "detach failure must not prevent locomotion flag cleanup")
+        end)
+
+    exerciseCleanupFailure("bPathfind flag failure",
+        function(_, body)
+            local original = body.setVariable
+            local failed = false
+            body.setVariable = function(self, name, value)
+                if name == "bPathfind" and value == false and not failed then
+                    failed = true
+                    error("simulated bPathfind flag failure")
+                end
+                return original(self, name, value)
+            end
+            body._restoreSetVariable = function() body.setVariable = original end
+        end,
+        function(_, body) body._restoreSetVariable(); body._restoreSetVariable = nil end,
+        function(_, body)
+            assert(body.variables.bMoving == false,
+                "bPathfind failure must not prevent bMoving cleanup")
+        end)
+
+    exerciseCleanupFailure("bMoving flag failure",
+        function(_, body)
+            local original = body.setVariable
+            local failed = false
+            body.setVariable = function(self, name, value)
+                if name == "bMoving" and value == false and not failed then
+                    failed = true
+                    error("simulated bMoving flag failure")
+                end
+                return original(self, name, value)
+            end
+            body._restoreSetVariable = function() body.setVariable = original end
+        end,
+        function(_, body) body._restoreSetVariable(); body._restoreSetVariable = nil end,
+        function(_, body)
+            assert(body.variables.bPathfind == false,
+                "bMoving failure must not prevent bPathfind cleanup")
+        end)
 end
 
 local revisionBeforeCancel = addon.getControllerState(2).task.revision
