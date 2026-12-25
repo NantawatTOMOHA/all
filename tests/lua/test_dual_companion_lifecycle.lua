@@ -167,7 +167,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.8", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.9", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
@@ -1221,6 +1221,52 @@ assert(secondary.pathUpdates == pathUpdatesBeforeBadOwner,
 assert(string.find(addon.getControllerState(2).formation.lastGoalFailure or "", "owner", 1, true) ~= nil,
     "formation diagnostic snapshot must expose the owner position failure")
 player.getX = originalPlayerGetX
+end
+
+do
+-- An unreadable primary lifecycle state must never be treated as permission
+-- to ignore primary-companion collision clearance during Follow.
+local originalPrimaryIsDead = primary.isDead
+local originalPrimaryGetX = primary.getX
+local beforeUnknownPrimaryLifecycle = secondary.pathUpdates
+primary.isDead = function() error("simulated primary lifecycle JNI failure during formation") end
+Bridge.tick = Bridge.tick + 1
+local unknownPrimaryLifeOK, unknownPrimaryLifeError = pcall(Bridge.onZombieUpdate, secondary)
+assert(unknownPrimaryLifeOK == true,
+    "unknown primary lifecycle during formation must not escape update hook: " .. tostring(unknownPrimaryLifeError))
+assert(secondary.pathUpdates == beforeUnknownPrimaryLifecycle,
+    "formation must not advance a path when primary lifecycle is unreadable")
+assert(addon.getControllerState(2).formation.lastGoalFailure == "primary lifecycle unreadable",
+    "formation must report unreadable primary lifecycle instead of silently ignoring it")
+primary.isDead = originalPrimaryIsDead
+
+local beforeUnknownPrimarySquare = secondary.pathUpdates
+primary.getCurrentSquare = function() error("simulated primary square JNI failure during formation") end
+Bridge.tick = Bridge.tick + 1
+local unknownPrimarySquareOK, unknownPrimarySquareError = pcall(Bridge.onZombieUpdate, secondary)
+assert(unknownPrimarySquareOK == true,
+    "unknown primary square during formation must not escape update hook: " .. tostring(unknownPrimarySquareError))
+assert(secondary.pathUpdates == beforeUnknownPrimarySquare,
+    "formation must not advance a path when primary square is unreadable")
+assert(addon.getControllerState(2).formation.lastGoalFailure == "primary square unreadable",
+    "formation must expose primary square read failure")
+primary.getCurrentSquare = function() return primary.square end
+
+local beforeUnknownPrimaryPosition = secondary.pathUpdates
+primary.getX = function() error("simulated primary coordinate JNI failure during formation") end
+Bridge.tick = Bridge.tick + 1
+local unknownPrimaryPositionOK, unknownPrimaryPositionError = pcall(Bridge.onZombieUpdate, secondary)
+assert(unknownPrimaryPositionOK == true,
+    "unknown primary coordinates during formation must not escape update hook: " .. tostring(unknownPrimaryPositionError))
+assert(secondary.pathUpdates == beforeUnknownPrimaryPosition,
+    "formation must not advance a path when primary coordinates are unreadable")
+assert(addon.getControllerState(2).formation.lastGoalFailure == "primary position unreadable",
+    "formation must expose primary coordinate read failure")
+primary.getX = originalPrimaryGetX
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
+assert(secondary.pathUpdates > beforeUnknownPrimaryPosition,
+    "formation must resume after primary lifecycle/square/coordinates recover")
 end
 
 local adoptBefore = originalAdoptCalls

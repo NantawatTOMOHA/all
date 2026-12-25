@@ -20,6 +20,7 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 | Move task queue | Queue same-floor waypoints for Companion 2, then cancel a separate queue | Only the secondary moves; queue status advances; arrival removes the item; cancel empties only the secondary queue. Queue does not survive reload in this version. |
 | Task validation | Try NaN/out-of-range coordinates, cross-floor targets, multiplayer, and more than eight queued waypoints | Invalid requests fail without mutating the queue or primary controller. |
 | Formation | Walk in a straight line and turn in place | Secondary maintains separation; no persistent body overlap or mutual pushing. |
+| Formation primary-read failure | Inject/observe unreadable primary lifecycle, square, and coordinate wrappers during a chunk transition | Secondary does not route while primary occupancy is unknown; diagnostics identify the failed read; primary route remains untouched; Follow resumes after wrapper recovery. |
 | Wait | Set Companion 2 to Wait while primary remains Follow | Only the secondary stops; primary behavior is unchanged. |
 | Stay | Set Companion 2 to Stay, move away, then return | Secondary stays in place and resumes only when commanded. |
 | Action handoff | Start a timed action, climb, sit, sleep, enter a vehicle, and switch to Wait during a climb | Secondary yields movement; an engine-owned climb is observed until it finishes, and its obstacle lease is not released while the animation is active. It must not interrupt a foreign action or move the player/primary. |

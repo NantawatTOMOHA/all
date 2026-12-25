@@ -1,6 +1,13 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.6.8), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.6.9), not a finished two-companion release.**
+
+## v0.6.9 — fail-closed primary collision arbitration
+- Formation now requires a readable primary lifecycle state, loaded square, and finite position before calculating or selecting a secondary stand destination.
+- A transient failure reading `isDead()`, `getCurrentSquare()`, or X/Y/Z no longer makes the primary silently disappear from collision checks; Companion 2 cancels/holds its own route and exposes the exact failure.
+- A confirmed-dead primary with a still-loaded square remains a physical clearance constraint; horizontal separation is applied only when both bodies are on the same floor.
+- Added failure-injection regressions for all three primary reads and recovery after the wrapper becomes readable.
+- This is endpoint arbitration, not full route-corridor collision avoidance. Live two-body collision and full mod-stack validation remain required.
 
 ## v0.6.8 — traversal-start JNI race and active-climb ownership
 - Rejects a second traversal request while Companion 2 is already interacting with an obstacle or executing an engine-owned climb.
