@@ -141,7 +141,7 @@ In the B42.23 package, `BridgeFight.update(body)` delegates directly to `BridgeM
 
 The Dual Companion target-ownership layer was tightened without introducing any upstream singleton combat calls:
 
-- Companion exclusion now treats BridgeCompanion.bodies() and optional identity adapters as authoritative safety checks. Missing, throwing, or malformed registry results reject the candidate instead of silently classifying it as hostile.
+- Companion exclusion uses BridgeCompanion.bodies() as its canonical enumeration. The optional upstream isBody helper is deliberately bypassed because some implementations assume a zombie ModData shape and may throw for animal/NPC wrappers. A present authoritative BridgeServer.isCompanionBody adapter must return a readable boolean; an exception or malformed result rejects the candidate. Missing or malformed canonical enumeration also fails closed.
 - isDead() must exist and return an explicit boolean. A missing method, JNI exception, or non-boolean result is an unreadable target state and blocks acquisition.
 - isOnKillDone() must likewise exist and return an explicit boolean; an unreadable kill-animation state is not treated as false.
 - Lifecycle regressions exercise each failure path. These changes harden target ownership only; they do not add autonomous melee/firearm execution.
