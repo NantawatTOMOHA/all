@@ -118,6 +118,25 @@ assert(malformedRemoved == 1 and malformedKept == false,
     "malformed traversal task identity must not be preserved")
 assert(W.isReserved(malformedTraversal) == false,
     "malformed traversal lease must be removed during owner cleanup")
+
+-- If the clock becomes unreadable during an engine-owned climb, preserve only
+-- the exact structurally valid traversal lease; never invent an expiry time.
+local unknownClockTraversal = "window:22:20:0:window:unknown-clock"
+local unknownClockOK, _, unknownClockToken = W.acquire(
+    unknownClockTraversal, "npc:unknown-clock", "traversal:window", 5000)
+assert(unknownClockOK and unknownClockToken ~= nil,
+    "unknown-clock regression needs a valid traversal lease")
+local previousClock = getTimestampMs
+getTimestampMs = function() error("clock lost during climb") end
+local unknownClockRemoved, unknownClockKept = W.releaseOwnerExcept(
+    "npc:unknown-clock", unknownClockTraversal, unknownClockToken)
+assert(unknownClockRemoved == 0 and unknownClockKept == true,
+    "unreadable clock must preserve the exact valid in-progress traversal lease")
+assert(W.isReserved(unknownClockTraversal) == true,
+    "unknown expiry must not expose the active traversal resource to another actor")
+getTimestampMs = previousClock
+assert(W.release(unknownClockTraversal, "npc:unknown-clock", "traversal:window", unknownClockToken),
+    "test must explicitly release the preserved traversal lease after clock recovery")
 assert(W.releaseOwner("npc:recover") == 2,
     "owner cleanup must scan authoritative leases even when its index was corrupt")
 local savedLeases = W._leases
