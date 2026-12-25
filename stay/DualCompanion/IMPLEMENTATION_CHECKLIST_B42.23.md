@@ -270,3 +270,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Distinguished `BridgeHeal` (separate healing controller), `BridgeChores` (singleton autonomous planner), and `BridgeWorkSelect` (selection/UI) from registered task-kind handlers.
 - [x] Verified that `BridgeTaskFeedPlants.lua` contains helper/update functions but no explicit kind registration in the scanned B42.23 work/task source; it is not counted as a standalone kind.
 - [ ] Full per-family call-graph and side-effect audit, followed by one actor-safe adapter at a time.
+
+
+### Duplicate-code and shared-helper audit (2026-12-25)
+
+- [x] Declaration scan: `DualCompanion.lua` 113 functions, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 20; no duplicate function declarations within any of these files.
+- [x] Exact repeated helper body: `finiteNumber` in the main controller and Social module is identical (numeric coercion + finite validation). It remains local in each module to avoid introducing a load-order dependency between the independent Lua files.
+- [x] Exact repeated helper body: strict `finite` in WorldCoordinator and TaskRuntime is identical (number-only finite validation). It remains local so either module can load and fail closed independently.
+- [x] `nowMs` in the main controller and TaskRuntime is intentionally not deduplicated: the main controller has Bridge.tick/zero fallback for movement bookkeeping, while task leases require a trustworthy monotonic timestamp and return unavailable instead of inventing time.
+- [x] `combatListSize` and `combatArraySize` remain separate intentionally: one validates Java/JNI list APIs, the other validates dense Lua arrays. Combining them would blur incompatible container contracts.
+- [x] No new duplicate of the existing waypoint queue was added: movement continues to use `task.queue`; the actor-owned job lifecycle uses `task.jobQueue` and `task.activeJob`.
