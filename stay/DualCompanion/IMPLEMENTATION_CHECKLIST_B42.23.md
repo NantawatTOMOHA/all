@@ -736,3 +736,15 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] Covers controller-side coordinate and lease failures; does not prove the upstream engine climb action cannot fail or stall.
 - [ ] Run the B42.23 copied-save traversal matrix at doors, open windows, low/high fences, stairs, chunk unload/reload, and action interruptions.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled; collect console logs and both actors action/path state.
+
+
+## 48. Queued movement primary-coordinate and target-integrity guards — v0.6.7 (2026-12-26)
+
+- [x] Validate queued X/Y/Z values again at execution time; corrupted or stale non-finite/fractional-floor targets are rejected and removed with an explicit status.
+- [x] Replace direct primary coordinate getter calls with the protected finite-coordinate sampler.
+- [x] Apply primary-companion horizontal separation only when both actors are on the same floor; different-floor primary actors do not distort the queued target.
+- [x] On transient primary coordinate/JNI failure, pause only Companion 2's queued task, cancel its own path safely, preserve the queue entry, and expose `primary-position-unreadable`.
+- [x] Add a failure-injection lifecycle regression proving no update-hook exception escapes, no route is issued while primary coordinates are unreadable, and the same queued task resumes when coordinates recover.
+- [~] Controller-side queued movement failure handling is covered by Lua regression; live engine collision and concurrent NPC movement remain unverified.
+- [ ] Run copied-save tests with both companions moving simultaneously, crossing paths, standing in doorways/stairs, and recovering from chunk unload/reload.
+- [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life active; inspect both actors' path/action ownership and confirm no primary state mutation.
