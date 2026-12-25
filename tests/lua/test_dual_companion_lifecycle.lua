@@ -1018,6 +1018,37 @@ assert(addon.setMode(2, "follow") == true, "recreated secondary must resume befo
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
 assert(reloaded.pathCalls > 0, "secondary should have an active path before duplicate-identity test")
+local routeSnapshot = addon.getControllerState(2).movement
+assert(routeSnapshot.ownerSlot == 2 and routeSnapshot.ownerGeneration == reloadedRecord.generation,
+    "live route must be bound to the exact secondary actor generation")
+assert(routeSnapshot.routeStatus == "moving" and routeSnapshot.routeRevision >= 1,
+    "successful engine path request must advance the actor-owned route state machine")
+local Movement = addon.MovementController
+local routeProbe = { active = false, abortPending = false }
+local routeOwner = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation }
+assert(Movement.bind(routeProbe, routeOwner) == true, "route controller must bind a valid actor identity")
+assert(Movement.owns(routeProbe, routeOwner) == true, "route ownership must validate exact actor generation")
+assert(Movement.setGoal(routeProbe, 10, 11, 0) == true, "route controller must accept finite world coordinates")
+assert(Movement.requested(routeProbe, clock) == true, "route controller must accept a finite request timestamp")
+assert(Movement.shouldRepath(routeProbe, 10.2, 11.1, clock + 10) == false,
+    "small goal drift inside the configured tolerance must not force a repath")
+assert(Movement.shouldRepath(routeProbe, "corrupt", 11, clock + 10) == false,
+    "invalid route goal input must fail closed instead of coercing arbitrary values")
+assert(Movement.shouldRepath(routeProbe, 12, 11, clock + 10) == true,
+    "meaningful goal movement must request a new route")
+assert(Movement.retry(routeProbe, clock + 20, 1500, "test retry") == true
+    and routeProbe.abortPending == false and routeProbe.routeStatus == "retry",
+    "a route retry deadline must not falsely claim that engine cleanup is pending")
+assert(routeProbe.retryAt == clock + 1520, "route retry must preserve its exact deadline")
+assert(Movement.completed(routeProbe, clock + 2000) == true
+    and routeProbe.routeStatus == "arrived" and routeProbe.active == false,
+    "route completion must settle actor-owned route state")
+local wrongOwner = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation + 1 }
+assert(Movement.bind(routeProbe, wrongOwner) == false and routeProbe.abortPending == true
+    and routeProbe.routeStatus == "identity-mismatch",
+    "a route must not be rebound to another actor generation")
+assert(Movement.owns(routeProbe, wrongOwner) == false,
+    "a stale route generation must never retain movement authority")
 local cancelsBeforeAmbiguousIdentity = reloaded.pathCancels
 local duplicate = makeBody(secondaryId, 12, 12)
 duplicate.data.notAloneBody = true
