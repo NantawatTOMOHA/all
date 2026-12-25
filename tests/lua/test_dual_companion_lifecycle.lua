@@ -1056,6 +1056,10 @@ assert(routeProbe.retryAt == clock + 1520, "route retry must preserve its exact 
 assert(Movement.completed(routeProbe, clock + 2000) == true
     and routeProbe.routeStatus == "arrived" and routeProbe.active == false,
     "route completion must settle actor-owned route state")
+assert(Movement.retry(routeProbe, 1e308, 1500, "precision boundary") == false
+    and routeProbe.retryAt == math.huge and routeProbe.routeStatus == "clock-unrepresentable",
+    "unrepresentable retry deadlines must block automatic retries instead of hot-looping")
+assert(Movement.cleaned(routeProbe) == true, "precision-boundary route must be explicitly settled")
 local routeProbe2 = { active = false, abortPending = false }
 local routeOwner2 = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation }
 local wrongOwner = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation + 1 }
