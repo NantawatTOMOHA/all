@@ -902,7 +902,11 @@ function D.getControllerState(slot)
     end
     -- Return a defensive diagnostic copy only. Mutable actor contexts are
     -- available to addon controllers through Registry.getContext for slot 2.
-    return copyControllerSnapshot(internal.context)
+    local snapshotOK, snapshot = pcall(copyControllerSnapshot, internal.context)
+    if not snapshotOK then
+        return nil, "actor diagnostic snapshot failed: " .. tostring(snapshot)
+    end
+    return snapshot
 end
 
 cancelPath = function(body, s)
