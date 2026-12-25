@@ -301,13 +301,15 @@ local function updateJob(slot, persistentId, generation)
             return false, "stable actor owner unavailable"
         end
         local timeout = timeoutValue(nextJob.timeoutMs)
-        local deadline = timeout ~= nil and (now + timeout) or nil
+        local deadline = timeout ~= nil and finite(nextJob.enqueuedAt)
+            and (nextJob.enqueuedAt + timeout) or nil
         if not finite(nextJob.enqueuedAt) or nextJob.enqueuedAt < 0
-                or nextJob.enqueuedAt > now or deadline == nil or not finite(deadline) then
+                or nextJob.enqueuedAt > now or deadline == nil or not finite(deadline)
+                or now >= deadline then
             nextJob.status = "rejected"
-            task.jobStatus = "invalid-task-timing"
+            task.jobStatus = "task-queue-timeout-or-invalid-timing"
             task.jobRevision = task.jobRevision + 1
-            return false, "task timing is invalid or outside monotonic clock range"
+            return false, "task expired in queue or timing is outside monotonic clock range"
         end
         nextJob.timeoutMs = timeout
         if nextJob.targetKey ~= nil then
@@ -367,7 +369,7 @@ local function updateJob(slot, persistentId, generation)
         task.jobRevision = task.jobRevision + 1
         return false, "corrupt active job cleared"
     end
-    if now >= (finite(active.deadline) and active.deadline or 0) then
+    if not finite(active.deadline) or now >= active.deadline then
         finish(task, record, context, active, "failed", "task timeout", true)
         return false, "task timeout"
     end
