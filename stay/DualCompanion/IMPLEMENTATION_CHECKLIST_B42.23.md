@@ -40,7 +40,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 
 - [x] Per-actor context shells for movement, combat, task, inventory, appearance, traversal, formation and social diagnostics.
 - [x] Defensive snapshots are returned; callers do not receive the mutable internal controller tables.
-- [x] Static dead-code/redundancy sweep removed unused `validCombatMode`/`validPlayerPair` and the no-op `resolveSecondaryBody` alias; combat APIs now share one canonical actor/context resolver instead of repeating the same identity-generation guard block; combat target reset is centralized so invalidation and normal release cannot drift apart. Duplicate declarations and unused local helpers are absent across all three addon Lua modules.
+- [x] Static dead-code/redundancy sweep removed unused `validCombatMode`/`validPlayerPair` and the no-op `resolveSecondaryBody` alias; combat APIs now share one canonical actor/context resolver instead of repeating the same identity-generation guard block; combat target reset and secondary mode restoration are centralized so invalidation/release and load/update paths cannot drift apart. ModData marker writes are protected against throwing metatables. Duplicate declarations and unused local helpers are absent across all three addon Lua modules.
 - [x] Finite-number validation is guarded in both the main controller and the standalone social module. The small helper is intentionally duplicated so Social does not depend on client-controller load order; their clock policies differ (`nowMs` has a deterministic controller fallback, while Social fails closed when no clock exists). Both engine clock reads are protected with `pcall`.
 - [x] Regression tests verify primary and secondary snapshots do not alias.
 - [x] Primary update still routes to upstream handler exactly once; secondary update bypasses the singleton primary AI.
@@ -153,6 +153,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
+- [~] Secondary mode restoration now shares one guarded helper across zombie creation and update; a regression verifies ModData marker write failures do not escape the update hook (newest CI pending).
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
 - [x] Spatial target-list sizes reject NaN, infinity, negative and fractional values before iteration.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
