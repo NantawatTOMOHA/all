@@ -806,6 +806,15 @@ local function lightActorInReach(body, x, y, z)
     return math.abs(bz - z) <= 0.75 and (dx * dx + dy * dy) <= 2.25
 end
 
+local function lightActorNeutral(body)
+    if body == nil then return false end
+    local ok, action, vehicle, asleep, dead = pcall(function()
+        return tostring(body:getActionStateName()):lower(),
+            body:getVehicle(), body:isAsleep(), body:isDead()
+    end)
+    return ok and action == "idle" and vehicle == nil and asleep == false and dead == false
+end
+
 local function makeLightHandler(desiredOn)
     return {
         validate = function(body, _, job)
@@ -817,6 +826,9 @@ local function makeLightHandler(desiredOn)
                     or job.targetKey ~= ("light:" .. tostring(payload.x) .. ":"
                         .. tostring(payload.y) .. ":" .. tostring(payload.z)) then
                 return false, "invalid light task payload or target key"
+            end
+            if not lightActorNeutral(body) then
+                return false, "light task requires a live, awake, vehicle-free idle actor"
             end
             if not lightActorInReach(body, payload.x, payload.y, payload.z) then
                 return false, "light switch is not within adjacent interaction range"
@@ -832,6 +844,9 @@ local function makeLightHandler(desiredOn)
             local payload = job.payload
             local object, isOn, canSwitch = lightResolve(payload.x, payload.y, payload.z)
             if object == nil then return false, isOn end
+            if not lightActorNeutral(body) then
+                return false, "actor action state changed before light interaction"
+            end
             if not lightActorInReach(body, payload.x, payload.y, payload.z) then
                 return false, "actor moved out of light interaction range"
             end
@@ -853,16 +868,18 @@ local function makeLightHandler(desiredOn)
         end,
         update = function(body, _, job)
             local state = job.state
-            if type(state) ~= "table" or not lightActorInReach(body, state.x, state.y, state.z) then
+            if type(state) ~= "table" or not lightActorNeutral(body)
+                    or not lightActorInReach(body, state.x, state.y, state.z) then
                 return false, "light task actor or state became invalid"
             end
             local object, isOn = lightResolve(state.x, state.y, state.z)
             if object ~= nil and isOn == desiredOn then return "completed" end
             return false, "light switch state changed before completion"
         end,
-        cancel = function(_, _, job)
+        cancel = function(body, _, job)
             local state = type(job) == "table" and job.state or nil
             if type(state) ~= "table" or state.changedByJob ~= true then return true end
+            if not lightActorNeutral(body) then return false, "actor is not neutral for light rollback" end
             if type(state.originalOn) ~= "boolean" or type(state.desiredOn) ~= "boolean"
                     or state.originalOn == state.desiredOn then
                 return false
