@@ -1307,6 +1307,31 @@ do
     assert(reads == 0, "oversized spatial-index results must be rejected before JNI candidate access")
 end
 
+-- The combined provider budget also applies across zombie, animal and
+-- Knox-NPC sources; many individually valid lists must not bypass the cap.
+do
+    local oldAnimals, oldKnox = BridgeAnimals, BridgeKnoxNpc
+    local oldGetAnimals = cell.getAnimals
+    local primaryCandidates, animalCandidates = {}, {}
+    for i = 1, addon.Combat.MAX_SOURCE_SCAN do
+        primaryCandidates[i] = {}
+        animalCandidates[i] = {}
+    end
+    BridgeZS.nearUnion = function() return javaList(primaryCandidates) end
+    BridgeAnimals = { wanted = true }
+    cell.getAnimals = function() return javaList(animalCandidates) end
+    BridgeKnoxNpc = {
+        allowMelee = function() return true end,
+        near = function() return { {} } end,
+    }
+    clock = clock + addon.Combat.SCAN_INTERVAL_MS
+    local combinedOK, combinedReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(combinedOK == false and combinedReason == "combined target scan cap exceeded",
+        "multiple individually bounded providers must still obey the combined candidate budget")
+    BridgeAnimals, BridgeKnoxNpc = oldAnimals, oldKnox
+    cell.getAnimals = oldGetAnimals
+end
+
 local originalZombieList = cell.getZombieList
 local oversizedZombieList = {}
 for i = 1, addon.Combat.MAX_FALLBACK_SCAN + 1 do oversizedZombieList[i] = {} end
