@@ -8,7 +8,7 @@ local D = DualCompanion
 local RT = D.TaskRuntime or {}
 D.TaskRuntime = RT
 
-RT.VERSION = 2
+RT.VERSION = 3
 RT.MAX_QUEUE = 8
 RT.DEFAULT_TIMEOUT_MS = 600000
 RT.MIN_TIMEOUT_MS = 1000
