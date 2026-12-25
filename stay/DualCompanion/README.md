@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.6.1), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.6.2), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -73,6 +73,8 @@ Run only after a game has loaded and Stay With Me has initialized:
 - `DualCompanion.cancelTasks(2)` — cancel the queued movement waypoints for Companion 2.
 - `DualCompanion.queueLightTask(2, x, y, z, true|false)` — enqueue one `lightsOn`/`lightsOff` action for an exact tile. Companion 2 must already be alive, awake, vehicle-free, idle, same-floor, and adjacent to a readable powered light switch.
 - `DualCompanion.queueCurtainTask(2, x, y, z, true|false)` — enqueue one `openCurtains`/`closeCurtains` action for an exact tile. Companion 2 must already be idle and adjacent; ambiguous or unreadable curtain targets are rejected.
+- `DualCompanion.queueDoorTask(2, x, y, z, true|false)` — enqueue one `openDoors`/`closeDoors` action for an exact tile. Supports only an unlocked, unobstructed, unbarricaded, simple single `IsoDoor`; double/garage doors and `IsoThumpable` are intentionally rejected.
+- `DualCompanion.queueWindowTask(2, x, y, z, true|false)` — enqueue one `openWindows`/`closeWindows` action for an exact tile. Locked/perma-locked windows cannot be opened; smashed, destroyed, and barricaded windows are rejected.
 
 The addon does not automatically spawn a second NPC on load. Call `spawnSecond()` deliberately after confirming the primary companion is present.
 
@@ -211,6 +213,14 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - This is deliberately an adjacent-only leaf action, not the complete upstream opening planner: no target discovery, pathing, obstacle traversal, speech/sound parity, or bulk queue is claimed. The other 33 upstream task kinds remain disabled until separately audited.
 
 
+## v0.6.2 — actor-owned simple door/window leaf adapters
+
+- Adds `openDoors`, `closeDoors`, `openWindows`, and `closeWindows` through the same shared world-toggle transaction and exclusive target lease used by lights/curtains.
+- Calls `IsoDoor:ToggleDoor(secondaryBody)` and `IsoWindow:ToggleWindow(secondaryBody)` directly. It never calls `BridgeMove.toggleDoor`, because that upstream helper can resolve the primary player through `BridgeData.owner()`.
+- Rejects double/garage doors, locked/barricaded/obstructed doors, smashed/destroyed/barricaded windows, locked/perma-locked windows when opening, ambiguous targets, stale objects, and unreadable state.
+- Bumps Task Runtime API to v6 and addon/mod metadata to `0.6.2`.
+- These are adjacent-only leaf operations, not room scanning, pathing, stand-square selection, multi-tile door handling, or full `BridgeTaskOpenings` parity.
+
 ## v0.6.1 — actor-safe curtain leaf adapters and shared world-toggle transactions
 
 - Added the upstream task kinds `openCurtains` and `closeCurtains`, using the same generic verified world-toggle state machine as `lightsOn` / `lightsOff`. The four kinds now share one validation, state-snapshot, postcondition, cancellation, and rollback implementation.
@@ -221,4 +231,4 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Regression coverage includes direct curtain lookup, parent-window lookup, open/close verification, already-open no-op, ambiguous target rejection, partial mutation followed by rollback, and lease settlement.
 - Task Runtime API is now v5; addon/mod metadata is `0.6.1`.
 
-This remains adjacent-only leaf behavior. It does not scan rooms, path to distant targets, reproduce upstream stand-square selection, process batches, or implement door/window traversal or the full `BridgeTaskOpenings` planner. Only 4 of 35 upstream task kinds are registered; the other 31 remain disabled.
+This remains adjacent-only leaf behavior. It does not scan rooms, path to distant targets, reproduce upstream stand-square selection, process batches, or implement door/window traversal or the full `BridgeTaskOpenings` planner. Only 8 of 35 upstream task kinds are registered; the other 27 remain disabled.
