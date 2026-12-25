@@ -201,7 +201,7 @@ local function newControllerContext(body, mode, role)
         body = body,
         role = role or "secondary",
         mode = mode,
-        path = { active = false, lastAt = 0, goalX = nil, goalY = nil, retryAt = nil },
+        path = { active = false, abortPending = false, lastAt = 0, goalX = nil, goalY = nil, retryAt = nil },
         combat = {
             mode = combatMode, phase = "idle", status = "idle",
             target = nil, targetKind = nil, targetId = nil,
@@ -910,7 +910,7 @@ function D.getControllerState(slot)
 end
 
 cancelPath = function(body, s, force)
-    if not s.path.active and not (force == true and s.path.abortPending == true) then return end
+    if not s.path.active and force ~= true then return end
 
     -- A failed path request/update can leave PathFindBehavior2 partially active.
     -- Force cleanup is allowed only while the actor is in a neutral/path locomotion
