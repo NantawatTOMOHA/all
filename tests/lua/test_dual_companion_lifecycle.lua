@@ -775,6 +775,19 @@ do
     assert(type(context.control) == "table" and context.control.action == nil,
         "recovered actor must receive a fresh action context without stale locks")
 
+    context.identity = false
+    local badIdentityRecord, badIdentityStatus = addon.Registry.resolve(2)
+    assert(badIdentityStatus == "unreadable" and badIdentityRecord.body == nil,
+        "non-table actor identity metadata must invalidate instead of being indexed")
+    local recoveredIdentityRecord, recoveredIdentityStatus = addon.Registry.resolve(2)
+    assert(recoveredIdentityStatus == "loaded"
+        and recoveredIdentityRecord.generation > traversalRecord.generation,
+        "malformed identity metadata must recover only with a fresh generation")
+    traversalRecord = recoveredIdentityRecord
+    context = addon.Registry.getContext(2, secondaryId, traversalRecord.generation)
+    assert(type(context.identity) == "table" and context.identity.slot == 2,
+        "identity recovery must rebuild the canonical actor identity table")
+
     local originalTimestampReader, originalBridgeTick = getTimestampMs, Bridge.tick
     getTimestampMs = function() return "123456" end
     Bridge.tick = "10"
