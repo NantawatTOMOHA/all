@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.6.7"
+D.VERSION = "0.6.8"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
@@ -1492,7 +1492,9 @@ local function traversalStartActor(context, record, kind, object)
         return false, "actor is not loaded"
     end
     local body = record.body
-    if context.traversal ~= nil and context.traversal.phase == "interacting" then
+    local existingTraversal = context.traversal
+    if type(existingTraversal) == "table"
+            and (existingTraversal.phase == "interacting" or existingTraversal.phase == "climbing") then
         return false, "actor already owns a traversal action"
     end
     if context.control ~= nil and type(context.control.action) == "table" then
@@ -1546,8 +1548,13 @@ local function traversalStartActor(context, record, kind, object)
     if targetKey == nil then return false, "invalid obstacle resource key" end
     local bx, by, bz = bodyPosition(body)
     if bx == nil or by == nil or bz == nil then
-        traversalClear(context, "actor_position_unreadable", Traversal.RETRY_MS, true, tr.phase == "climbing")
-        return false
+        -- No resource lease or action token has been acquired at this point.
+        -- Record the transient read failure without touching another traversal
+        -- record or attempting cleanup through an unbound local.
+        if type(context.traversal) == "table" then
+            context.traversal.lastFailure = "actor_position_unreadable"
+        end
+        return false, "actor position unreadable"
     end
     local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
     if math.abs(bz - z) >= 1.0 or reach > 2.0 then

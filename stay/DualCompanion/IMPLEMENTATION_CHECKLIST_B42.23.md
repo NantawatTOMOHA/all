@@ -761,3 +761,14 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added a spawn failure-injection test for a throwing primary coordinate getter; it verifies no identity is persisted and Bridge.body remains unchanged.
 - [~] Spawn candidate guards are covered by mocked lifecycle regression; live chunk-edge spawn behavior remains unverified.
 - [ ] Test spawn at chunk borders, occupied tiles, doors, stairs, vehicles, and multi-floor buildings in a copied B42.23 save.
+
+
+## 50. Traversal start JNI race and active-climb exclusivity — v0.6.8 (2026-12-26)
+
+- [x] Reject a second traversal start while the same actor is already interacting with an obstacle or executing an engine-owned climb; the climb action and its reservation remain actor-owned until observed completion.
+- [x] Remove an unbound-local dereference from the transient coordinate-read failure branch in `traversalStartActor`.
+- [x] A failed coordinate re-read before lease/action acquisition now records a diagnostic and returns without mutating traversal/action/lease ownership.
+- [x] Added a regression fixture where the secondary coordinate getter succeeds during obstacle detection and throws on the immediate second read during traversal start; the update hook must survive, the queued intent must remain, and no phantom traversal phase may be left behind.
+- [~] Automated coverage verifies controller-level failure containment; it does not emulate a real B42.23 JNI wrapper, engine animation scheduler, or multiplayer/network synchronization.
+- [ ] Run copied-save tests for transient coordinate/JNI failure during door, window, and fence detection while both companions are active.
+- [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled; verify both actors' path/action state and world-resource leases.

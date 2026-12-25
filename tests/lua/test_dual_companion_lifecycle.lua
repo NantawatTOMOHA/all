@@ -167,7 +167,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.7", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.8", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
@@ -1555,6 +1555,51 @@ assert(reloaded.pathCalls > pathsBeforePause, "Follow must resume the queued mov
 assert(addon.cancelTasks(2) == true, "secondary task cancellation must succeed")
 assert(addon.getControllerState(2).task.queueCount == 0, "cancel must empty only the secondary task queue")
 assert(addon.getControllerState(1).task.queueCount == 0, "cancel must leave primary task state untouched")
+
+do
+-- A coordinate accessor may succeed during obstacle detection and fail again
+-- immediately before traversal acquisition. This second read must not escape
+-- the zombie-update hook or corrupt another traversal/action lease.
+assert(addon.queueMoveTask(2, 21, 21, 0, "traversal JNI race") == true,
+    "traversal JNI race fixture must queue")
+local raceDoor = {
+    kind = "door", key = "traversal-jni-race", square = doorSquare, open = false,
+    locked = false, hasKey = false,
+}
+raceDoor.getSquare = function(self) return self.square end
+raceDoor.getObjectIndex = function() return 29 end
+raceDoor.IsOpen = function(self) return self.open end
+raceDoor.isBarricaded = function() return false end
+raceDoor.isObstructed = function() return false end
+raceDoor.ToggleDoor = function(self) self.open = true end
+raceDoor.ToggleDoorSilent = function(self) self.open = true end
+raceDoor.syncIsoObject = function() end
+setDoorMetadata(raceDoor, false, false)
+currentSquare.getDoorTo = function() return raceDoor end
+cell.getGridSquare = function() return square end
+local originalSecondaryGetX = reloaded.getX
+local secondaryXReads = 0
+reloaded.getX = function()
+    secondaryXReads = secondaryXReads + 1
+    if secondaryXReads == 2 then error("simulated transient JNI failure between obstacle probes") end
+    return reloaded.x
+end
+Bridge.tick = Bridge.tick + 1
+local traversalRaceTickOK, traversalRaceError = pcall(Bridge.onZombieUpdate, reloaded)
+assert(traversalRaceTickOK == true,
+    "transient coordinate failure during traversal start must not escape update hook: "
+        .. tostring(traversalRaceError))
+assert(addon.getControllerState(2).task.queueCount == 1,
+    "traversal coordinate failure must preserve the queued movement intent")
+assert(addon.getControllerState(2).traversal.phase == "idle",
+    "failed traversal start must not leave a phantom interacting/climbing state")
+reloaded.getX = originalSecondaryGetX
+raceDoor.open = true
+currentSquare.getDoorTo = function() return nil end
+cell.getGridSquare = originalGridLookup
+assert(addon.cancelTasks(2) == true,
+    "queued movement must remain cancellable after a traversal coordinate failure")
+end
 
 do
 -- A transient JNI failure while reading the primary must pause, not crash or
