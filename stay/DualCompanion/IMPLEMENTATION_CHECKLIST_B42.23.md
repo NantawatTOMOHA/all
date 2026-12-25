@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against implementation commit `f31911b3675f93fe545f8280cf0e8882f45f975d`; checklist update follows this implementation.
+Last reconciled against implementation commit `c257d05d666573ec3e3ac6fc42a84ab84709966c`; checklist update follows this implementation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
