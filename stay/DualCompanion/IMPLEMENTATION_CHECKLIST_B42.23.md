@@ -312,3 +312,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Latest push workflow `51762185799` is still in progress; wait for the completed result before marking these changes CI-verified.
 - [ ] No in-game run has been performed; no upstream task kind is enabled.
 
+## 11. Queue-wait timeout hardening (2026-12-25)
+
+- [x] Task timeout now starts at enqueue time and covers both resource-wait time and active execution; a task cannot wait indefinitely behind another owner's lease while occupying a queue slot.
+- [x] The active deadline is derived from the validated enqueue timestamp plus bounded timeout, with finite/monotonic checks before any target lease is acquired.
+- [x] Active execution treats a missing/non-finite deadline as a timeout failure and runs normal guarded cleanup.
+- [x] Added regression coverage for a task blocked by a foreign target lease, expiring while queued, and leaving the foreign owner's lease untouched.
+- [ ] CI for commits `e2fe0e14` and `fc488a45` is pending.
+- [ ] No task-family adapter is enabled; no in-game test has been performed.
+
