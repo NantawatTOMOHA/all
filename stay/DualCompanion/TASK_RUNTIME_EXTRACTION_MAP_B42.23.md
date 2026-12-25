@@ -1,0 +1,87 @@
+# Dual Companion — Task Runtime Extraction Map (B42.23)
+
+Source of truth: `stay/Bridge/common/media/lua/client/work` and its `tasks/` directory on repository `main`, package `Bridge` B42.23 (`modversion=0.7.8.1`, `versionMin=42.23`). This is a source-level inventory, not proof of independent task execution.
+
+## 1. Registered task-kind catalogue
+
+The current source scan found 35 explicit `BridgeTask.kinds` registrations across the core and task modules.
+
+| Task kind | Source file |
+|---|---|
+| `brushTeeth` | `tasks/BridgeTaskBrushTeeth.lua` |
+| `chopTree` | `tasks/BridgeTaskChopTree.lua` |
+| `cleanUp` | `tasks/BridgeTaskCleanUp.lua` |
+| `clearPlants` | `tasks/BridgeTaskClearPlants.lua` |
+| `deposit` | `tasks/BridgeTaskDeposit.lua` |
+| `eat` | `tasks/BridgeTaskEat.lua` |
+| `emptyFluid` | `tasks/BridgeTaskEmptyFluid.lua` |
+| `exercise` | `tasks/BridgeTaskExercise.lua` |
+| `fillWater` | `tasks/BridgeTaskFillWater.lua` |
+| `animalCare`, `tendAnimals` | `tasks/BridgeTaskHutch.lua` |
+| `lootArea` | `tasks/BridgeTaskLootArea.lua` |
+| `moveCorpses` | `tasks/BridgeTaskMoveCorpses.lua` |
+| `openDoors`, `closeDoors`, `closeWindows`, `openWindows`, `openCurtains`, `closeCurtains`, `lightsOn`, `lightsOff` | `tasks/BridgeTaskOpenings.lua` |
+| `pryDoor` | `tasks/BridgeTaskPryDoor.lua` |
+| `refuelGenerator` | `tasks/BridgeTaskRefuelGenerator.lua` |
+| `sit`, `gift`, `read`, `roam`, `lay` | `tasks/BridgeTaskSeat.lua` |
+| `shower`, `bath` | `tasks/BridgeTaskShowerBath.lua` |
+| `smashWindow` | `tasks/BridgeTaskSmashWindow.lua` |
+| `smoke` | `tasks/BridgeTaskSmoke.lua` |
+| `fillTroughs` | `tasks/BridgeTaskTroughs.lua` |
+| `washSink` | `tasks/BridgeTaskWashSink.lua` |
+| `climbLadder` | `BridgeTask.lua` registration of `BridgeLadder.kind` |
+
+`BridgeTaskFeedPlants.lua` contains plant-feed/cure helper and update functions, but the scanned B42.23 work/task sources do not assign it a standalone `BridgeTask.kinds.*` entry. It must not be advertised as a separate registered task kind without finding another registration site.
+
+Additional feature parity outside this kind table:
+- `BridgeHeal.lua` is a separate healing controller, not a `BridgeTask.kinds` handler.
+- `BridgeChores.lua` is the autonomous planner and calls `BridgeTask.start(...)`; it is not a per-companion task executor.
+- `BridgeWorkSelect.lua` supplies task target selection/UI and starts the same singleton task pipeline.
+
+## 2. Shared runtime blockers verified in source
+
+### Core task lifecycle
+
+- `BridgeTask.start(kind, targets, corpseDest, opts)` has no actor parameter. It clears shared loot/deposit state, rejects when the singleton `BridgeTask.active` is set, checks `Bridge.body`, and stores shared chore/target/job state.
+- `BridgeTask.cancel(reason)` resolves `Bridge.body`, resets the global `BridgeRoute`, invokes task leave hooks and chore callbacks, then clears the shared queue/current/phase/progress/cache fields.
+- `BridgeTask.update(body)` rejects `body ~= Bridge.body` or `BridgeTask.body ~= body` and resets the singleton. The body argument does not make this API multi-actor.
+- The singleton also owns job sequence, current target, queue, phase, target caches, animation timers, pending server operations, tool caches, rest/fatigue progress and watchdog state.
+
+### Cross-subsystem coupling examples
+
+| Source | Verified coupling | Required extraction |
+|---|---|---|
+| `BridgeTaskChopTree.lua` | Shared `BridgeTask.current/queue/phase`, `BridgeRoute.state.spot`, `BridgeFight` fatigue and shared tool/path helpers | Actor-owned chop phase, stamina/rest state, route state, tool reservation and tree lease |
+| `BridgeTaskHutch.lua` | Shared `BridgeTask.current/kind/active`, `BridgeInventory`, `BridgeDeposit`, asynchronous hutch result callback | Actor/action-token-addressed request and response, inventory/container transaction, actor-local hutch progress |
+| `BridgeTaskTroughs.lua` | Shared pending server request/result state; some operations read `Bridge.body` for owner position | Per-actor pending request ID, actor identity + generation echo, target/resource lease |
+| `BridgeTaskRefuelGenerator.lua` | Shared `BridgeTask.refuelPending` and `refuelGeneratorResult` callback | Actor-bound server request/result, exact generator and fuel item reservation |
+| `BridgeTaskLootArea.lua` | Shared loot source/destination caches and calls into `BridgeInventory` | Per-actor loot plan, item/container leases and verified transfer transaction |
+| `BridgeTaskMoveCorpses.lua` | Shared carry-corpse/progress/rest state and `BridgeFight` fatigue | Actor-owned carry state, corpse lease, verified pickup/drop and fatigue |
+| `BridgeTaskOpenings.lua` | Door/window/curtain/light handlers call shared opening helpers and global action state | Actor-local action/animation state plus exclusive world-object lease |
+| `BridgeTaskSeat.lua` | Shared seat/bed planning and sit/read/lay/gift/roam state; several helpers default to `Bridge.body` | Actor-local pose/seat reservation and speaker/recipient-specific gift/read state |
+| `BridgeTaskExercise.lua` | Shared exercise phase and writes body movement/animation state; uses upstream fatigue | Actor-local exercise clock, animation ownership, fatigue adapter and equipment rollback |
+| `BridgeTaskEat.lua`, `BridgeTaskSmoke.lua`, `BridgeTaskBrushTeeth.lua`, `BridgeTaskWashSink.lua` | Shared task completion/chore flags, inventory and timed animation/action dependencies | Actor-local item selection/transaction, needs state, timed action and cancellation rollback |
+
+The list is representative, not exhaustive. Every task family still needs a complete read/write/callback audit before an adapter is registered.
+
+## 3. Safe port order
+
+1. Keep primary `BridgeTask`/Chores untouched. Slot 2 must never call `BridgeTask.start/update/cancel`.
+2. Finish generic actor-owned task lifecycle and regression coverage (implemented in `DualCompanionTaskRuntime.lua`).
+3. Extract a minimal body-explicit leaf API for one task family, including all globals, caches, animation state, inventory operations, world mutations and async callbacks.
+4. Add target/item/container leases before the first irreversible side effect.
+5. Require precondition validation, postcondition verification, cancellation rollback and generation checks at every callback boundary.
+6. Register only that audited adapter; add copied-save integration tests before adding the next family.
+7. Port `BridgeChores` only after task adapters are actor-safe; its planner state, cooldowns, target scan, stuck watchdog and manual-stop behavior must be per actor.
+
+## 4. Runtime contract implemented in the addon
+
+`DualCompanionTaskRuntime.lua` provides:
+- Explicit handler registration (`start`, `update`, optional `validate` and `cancel`); duplicate/unknown kinds fail closed.
+- Slot-2 persistent ID + generation validation on enqueue/update/cancel/snapshot.
+- Bounded per-actor job queue and timeout; duplicate target jobs are rejected.
+- Exclusive world target lease acquired before start, renewed while running, and released with exact owner/task/token.
+- Exception/invalid-return handling, task timeout, reentrancy guard, corrupt queue/counter rejection, and invalidation cleanup.
+- The runtime is called from the secondary update loop before Follow movement; an active handler owns that actor's tick.
+
+**No upstream task handler is registered yet.** This is deliberate: none of the 35 task kinds is safe to connect until its full dependency graph is actor-owned. The generic runtime must not be mistaken for completed jobs/chores parity.
