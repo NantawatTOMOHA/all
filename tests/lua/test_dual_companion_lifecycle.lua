@@ -1129,6 +1129,17 @@ end
 local combatRecord, combatStatus = addon.Registry.resolve(2)
 assert(combatStatus == "loaded" and combatRecord.persistentId == 77,
     "combat tests require the registered secondary actor")
+do
+    local context = addon.Registry.getContext(2, 77, combatRecord.generation)
+    local savedCombatContext = context.combat
+    context.combat = false
+    local brokenFind, brokenFindReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(brokenFind == false and brokenFindReason == "actor combat context unavailable",
+        "combat APIs must fail closed when an actor context is corrupted")
+    assert(addon.Combat.setMode(2, 77, combatRecord.generation, "passive") == false,
+        "combat mode changes must reject a corrupted actor context")
+    context.combat = savedCombatContext
+end
 local combatTargetA = makeCombatTarget(1001, 13, 10)
 local combatOK, combatTargetId = addon.Combat.acquireTarget(
     2, 77, combatRecord.generation, combatTargetA)
