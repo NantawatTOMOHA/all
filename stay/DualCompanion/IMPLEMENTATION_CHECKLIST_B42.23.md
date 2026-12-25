@@ -722,3 +722,16 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] Audited function declarations in the four core Lua modules: `DualCompanion.lua` 132, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 48; 217 declarations total and no duplicate declaration names within any one module.
 - [x] Identified three helper names repeated across module boundaries: `finiteNumber`, `nowMs`, and `finite`. They remain local rather than being exported through a new shared dependency: `nowMs` has different clock-fallback contracts, and the independent module load boundaries make an eager shared helper dependency unnecessary. The pure `finiteNumber` duplicate is functionally identical but does not justify widening module coupling in this patch.
+
+
+## 47. Traversal JNI position and lease failure guards — v0.6.6 (2026-12-26)
+
+- [x] Replaced direct traversal-tick `getX()/getY()/getZ()` dereferences with the shared protected finite-coordinate sampler.
+- [x] Unreadable actor coordinates stop the traversal tick with `actor_position_unreadable`; no route, door, window, or climb operation is started from an invalid position.
+- [x] Added finite reach validation before target-range comparisons.
+- [x] Protected world-resource lease acquisition and action-lease renewal against adapter exceptions.
+- [x] Rejects missing, non-finite, or invalid lease tokens instead of advancing traversal without verified ownership.
+- [x] Added lifecycle regression injection for a throwing actor coordinate getter; verifies no exception escapes, diagnostic state is set, and the pre-climb lease is released.
+- [~] Covers controller-side coordinate and lease failures; does not prove the upstream engine climb action cannot fail or stall.
+- [ ] Run the B42.23 copied-save traversal matrix at doors, open windows, low/high fences, stairs, chunk unload/reload, and action interruptions.
+- [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled; collect console logs and both actors action/path state.
