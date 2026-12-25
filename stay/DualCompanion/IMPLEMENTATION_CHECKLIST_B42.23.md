@@ -91,6 +91,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 6. Jobs, chores and world-resource coordination
 
+- [x] B42.23 task-kind source inventory: 35 explicit registrations across the task modules and `BridgeTask.lua`; see `TASK_RUNTIME_EXTRACTION_MAP_B42.23.md` for the exact kind-to-file map and verified singleton/callback dependencies. `BridgeTaskFeedPlants.lua` is helper code in this snapshot, not a confirmed standalone registered kind.
+
 - [x] Shared world coordinator with owner/task lease, expiry, renewal, explicit release, owner cleanup and stale pruning.
 - [x] Canonical world-target keys reject invalid/fractional/NaN coordinates.
 - [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.
@@ -103,7 +105,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.
 - [x] Expiry pruning also removes corrupt leases with missing/non-finite/non-integer tokens or malformed owner/task identities, preventing permanently stranded reservations.
 - [~] Secondary bounded waypoint task executor only.
-- [ ] Full upstream job catalogue inventory and task-family migration.
+- [~] Full upstream job catalogue inventory is now mapped at the registration/file level; full per-kind dependency/side-effect audits and actor-safe task-family migration remain incomplete.
 - [ ] Actor-owned job start/update/cancel/retry/timeout/interruption/death/chunk-unload lifecycle.
 - [ ] Loot, cleaning, farming, crafting, chopping, first aid, home chores and autonomous activities.
 - [ ] Item/container/work-square reservations and verified side-effect rollback.
@@ -259,3 +261,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lease acquire/renew/release calls are protected; a failed/mismatched renewal stops the job rather than allowing work after ownership loss.
 - [x] No upstream task family has been registered. The runtime remains an isolated lifecycle layer; actual task adapters still require per-family source/dependency/side-effect audit.
 - [~] Latest CI run must pass after the fixture corrections; no green status is claimed yet.
+
+
+### B42.23 task catalogue source audit (2026-12-25)
+
+- [x] Enumerated the complete `client/work/tasks/` directory and core `BridgeTask.lua` registrations on the B42.23 package source.
+- [x] Recorded 35 explicit `BridgeTask.kinds` registrations in `TASK_RUNTIME_EXTRACTION_MAP_B42.23.md`, including the shared multi-kind opening, seat, hutch and shower modules.
+- [x] Distinguished `BridgeHeal` (separate healing controller), `BridgeChores` (singleton autonomous planner), and `BridgeWorkSelect` (selection/UI) from registered task-kind handlers.
+- [x] Verified that `BridgeTaskFeedPlants.lua` contains helper/update functions but no explicit kind registration in the scanned B42.23 work/task source; it is not counted as a standalone kind.
+- [ ] Full per-family call-graph and side-effect audit, followed by one actor-safe adapter at a time.
