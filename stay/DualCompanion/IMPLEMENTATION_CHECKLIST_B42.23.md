@@ -670,3 +670,19 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Push run `51814410678` and PR-event run `51814417014` both passed all 3 jobs on head `61f6e9aaa6325ca2618d0fbdef55aa644791783f` (Lua 5.1 syntax/regression, B42.23 runtime/lifecycle/API, SmartZOptimizer Java 25).
 - [ ] Validate single-door and window interactions, locks, rollback, actor identity, and save/chunk reload in a live B42.23 copied save.
 - [ ] Repeat live checks with ZombieBuddy + Viewpoint + Project A-Life enabled; confirm no primary-player action state or route/task state is mutated.
+
+
+## 43. Fail-closed formation position sampling — v0.6.3 (2026-12-25)
+
+- [x] Added one protected body-position sampler that reads X/Y/Z in a single protected call and rejects nil, NaN, infinity, or Java/JNI exceptions.
+- [x] Formation goal calculation now rejects unreadable owner coordinates and unreadable primary-body coordinates rather than producing a partial or invalid route.
+- [x] Formation offsets are validated as finite values and bounded before they influence a destination; malformed values fall back to the documented default slot offsets.
+- [x] Primary-overlap relief validates both actor positions and the computed separation distance before changing the destination.
+- [x] Follow refuses to request or advance a route when the formation goal, separation result, secondary position, or distance is unreadable/non-finite; it records a concise diagnostic reason and relinquishes the route tick.
+- [x] Queued movement uses the same body-position sampler and reports `position-unreadable` instead of dereferencing a stale/unreadable actor.
+- [x] Added lifecycle regressions for throwing secondary and owner coordinate accessors; both must leave the update hook alive and must not advance PathFindBehavior2.
+- [x] Bumped source and mod metadata to `0.6.3`; README documents the guard and its scope.
+- [~] This is input validation and fail-closed route gating only. It does not provide dynamic avoidance around other zombies, wall-aware formation-slot selection, pairwise companion formation, or physical collision resolution.
+- [ ] Run Push and PR CI on the complete v0.6.3 source/test/docs head and resolve failures.
+- [ ] Validate in live B42.23 when the owner crosses doors, corners, stairs, fences, vehicles, crowds, and narrow corridors; record whether collision/stutter persists.
+- [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled.
