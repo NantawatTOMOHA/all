@@ -1041,6 +1041,30 @@ Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(secondary)
 assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advance after the action yields")
 
+-- Formation must fail closed rather than throw or issue a path when either
+-- actor position becomes unreadable during a chunk/JNI transition.
+local originalSecondaryGetX = secondary.getX
+local pathUpdatesBeforeBadFormation = secondary.pathUpdates
+secondary.getX = function() error("simulated secondary position JNI failure") end
+Bridge.tick = Bridge.tick + 1
+local badFormationOK, badFormationError = pcall(Bridge.onZombieUpdate, secondary)
+assert(badFormationOK == true,
+    "unreadable secondary position must not escape the update hook: " .. tostring(badFormationError))
+assert(secondary.pathUpdates == pathUpdatesBeforeBadFormation,
+    "formation must not advance a route when the secondary position is unreadable")
+secondary.getX = originalSecondaryGetX
+
+local originalPlayerGetX = player.getX
+local pathUpdatesBeforeBadOwner = secondary.pathUpdates
+player.getX = function() error("simulated owner position JNI failure") end
+Bridge.tick = Bridge.tick + 1
+local badOwnerFormationOK, badOwnerFormationError = pcall(Bridge.onZombieUpdate, secondary)
+assert(badOwnerFormationOK == true,
+    "unreadable owner position must not escape the update hook: " .. tostring(badOwnerFormationError))
+assert(secondary.pathUpdates == pathUpdatesBeforeBadOwner,
+    "formation must not advance a route when the owner position is unreadable")
+player.getX = originalPlayerGetX
+
 local adoptBefore = originalAdoptCalls
 assert(Bridge.adoptServerBody(secondary) == false, "secondary must never enter the singleton adoption pipeline")
 assert(Bridge.body == originalPrimary, "attempted secondary adoption must not replace the primary body")
