@@ -3150,7 +3150,7 @@ end
 -- humanized bodies. Reuse the Original health guard; do not invent a second health
 -- or injury system and never write health/death state directly here.
 local function maintainOriginalProtection(bridge, body, context)
-    if type(bridge) ~= "table" or bridge.mp == true then
+    if type(bridge) ~= "table" or bridge.mp then
         return false, "original protection adapter unavailable in multiplayer"
     end
     if type(context) ~= "table" or type(context.protection) ~= "table" then
@@ -3169,7 +3169,7 @@ local function maintainOriginalProtection(bridge, body, context)
 
     -- Match BridgeBodyAI's existing mortal-policy gate. The Original's
     -- humanize/applyLook paths still set invulnerability and God Mode above.
-    if bridge.mortal ~= true then
+    if not bridge.mortal then
         ok, err = pcall(function() body:setAvoidDamage(true) end)
         if not ok then return false, "setAvoidDamage failed: " .. tostring(err) end
 
