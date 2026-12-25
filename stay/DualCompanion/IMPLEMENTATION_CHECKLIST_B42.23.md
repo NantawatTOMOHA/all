@@ -300,7 +300,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] The runtime rejects invalid enqueue timestamps, future enqueue timestamps, and finite clock values whose timeout addition overflows to infinity.
 - [x] Deadline validation occurs before target reservation, so a task with an invalid deadline cannot acquire and strand a world lease.
 - [x] Added regression coverage for unstable table-valued actor identity and monotonic deadline overflow.
-- [ ] CI for commits `48a77140` and `5236056d` must complete before this follow-up is marked green.
+- [x] Push workflow `51762167168` for commit `5236056d` completed successfully: Lua syntax, Dual Companion runtime/lifecycle tests, B42.23 API fixture, and SmartZOptimizer Java 25 compile all passed.
+- [ ] PR-event workflow `51762172169` was still in progress at the last check; do not treat the push run as the final PR check.
 - [ ] Task-family adapters, actor-owned inventory/chore planners, in-game testing, and full mod-stack validation remain incomplete.
 
 ## 10. Post-change duplicate declaration audit (2026-12-25)
@@ -318,6 +319,6 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] The active deadline is derived from the validated enqueue timestamp plus bounded timeout, with finite/monotonic checks before any target lease is acquired.
 - [x] Active execution treats a missing/non-finite deadline as a timeout failure and runs normal guarded cleanup.
 - [x] Added regression coverage for a task blocked by a foreign target lease, expiring while queued, and leaving the foreign owner's lease untouched.
-- [ ] CI for commits `e2fe0e14` and `fc488a45` is pending.
+- [ ] Queue-wait timeout changes (`e2fe0e14`, `fc488a45`) are newer than the completed run above; their push/PR workflows are queued or in progress and must pass separately.
 - [ ] No task-family adapter is enabled; no in-game test has been performed.
 
