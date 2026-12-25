@@ -1040,14 +1040,23 @@ assert(Movement.retry(routeProbe, clock + 20, 1500, "test retry") == true
     and routeProbe.abortPending == false and routeProbe.routeStatus == "retry",
     "a route retry deadline must not falsely claim that engine cleanup is pending")
 assert(routeProbe.retryAt == clock + 1520, "route retry must preserve its exact deadline")
+assert(Movement.completed(routeProbe, clock + 2000) == true
+    and routeProbe.routeStatus == "arrived" and routeProbe.active == false,
+    "route completion must settle actor-owned route state")
+local routeProbe2 = { active = false, abortPending = false }
+local routeOwner2 = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation }
 local wrongOwner = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation + 1 }
-assert(Movement.bind(routeProbe, wrongOwner) == false and routeProbe.abortPending == true
-    and routeProbe.routeStatus == "identity-mismatch",
+assert(Movement.bind(routeProbe2, routeOwner2) == true
+    and Movement.setGoal(routeProbe2, 15, 16, 0) == true
+    and Movement.requested(routeProbe2, clock + 3000) == true,
+    "second route fixture must establish an active route before identity handoff")
+assert(Movement.bind(routeProbe2, wrongOwner) == false and routeProbe2.abortPending == true
+    and routeProbe2.routeStatus == "identity-mismatch",
     "an active route must not be rebound to another actor generation")
-assert(Movement.owns(routeProbe, wrongOwner) == false,
+assert(Movement.owns(routeProbe2, wrongOwner) == false,
     "a stale route generation must never retain movement authority")
-assert(Movement.cleaned(routeProbe) == true, "test route cleanup must settle before generation handoff")
-assert(Movement.bind(routeProbe, wrongOwner) == true and Movement.owns(routeProbe, wrongOwner) == true,
+assert(Movement.cleaned(routeProbe2) == true, "test route cleanup must settle before generation handoff")
+assert(Movement.bind(routeProbe2, wrongOwner) == true and Movement.owns(routeProbe2, wrongOwner) == true,
     "a new actor generation may bind only after the previous route is fully cleaned")
 local cancelsBeforeAmbiguousIdentity = reloaded.pathCancels
 local duplicate = makeBody(secondaryId, 12, 12)
