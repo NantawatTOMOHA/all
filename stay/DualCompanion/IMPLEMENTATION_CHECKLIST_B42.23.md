@@ -507,7 +507,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Forced path cleanup now attempts each engine cleanup operation independently: retrieve PathFindBehavior2, cancel, reset, detach with setPath2(nil), clear bPathfind, and clear bMoving. A failure in one operation no longer prevents later cleanup operations from being attempted.
 - [x] Cleanup is considered successful only when every required operation completes; any failure retains abortPending and the existing deferred-retry behavior.
 - [x] Lifecycle regression fixture now counts engine path detachment and asserts that reset, detach, and both locomotion-flag clears still run when cancel() throws.
-- [ ] The new source/test commits require the latest Push and PR-event CI runs to pass; no gameplay or release-gate claim is implied.
+- [x] Integrated Push run `51800864529` passed all three jobs on source/test head `8d94e953` (Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API, SmartZOptimizer Java 25 compile).
+- [ ] Matching PR-event CI must also pass; copied-save and full mod-stack runtime validation remain outstanding.
 - [ ] Live B42.23 copied-save validation and full mod-stack validation remain outstanding.
 
 ## 34. Path cleanup failure matrix (2026-12-25)
@@ -515,5 +516,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added isolated regression scenarios for `getPathFindBehavior2()` failing during cleanup, `PathFindBehavior2:reset()` failing, `setPath2(nil)` failing, and individual locomotion-flag writes failing.
 - [x] Each scenario asserts the abort remains pending after partial cleanup, retries on a later safe update, preserves the original retry deadline, and does not issue a new path request during cleanup retry.
 - [x] Added cross-step assertions proving a failure in one cleanup operation does not prevent later independent operations.
-- [ ] Latest Push and PR-event CI for the matrix test commit must pass before marking the test suite gate complete.
+- [x] Corrected fixture isolation after CI exposed an inherited Wait mode and unexpired prior retry deadline; each matrix case now starts in Follow after the previous backoff expires.
+- [x] Integrated Push run `51800864529` passed the complete cleanup failure matrix and all three CI jobs on `8d94e953`.
+- [ ] Matching PR-event CI remains pending; live B42.23 copied-save and full mod-stack validation remain outstanding.
 - [ ] Live B42.23 copied-save and full mod-stack runtime validation remain outstanding.
