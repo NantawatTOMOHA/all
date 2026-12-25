@@ -53,11 +53,11 @@ assert(RT.enqueue(1, 22, 4, "test", nil, {}) == false, "slot 1 must never be con
 
 local originalContextId, originalContextGeneration = context.identity.persistentId, context.identity.generation
 context.identity.persistentId = 23
-assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
+assert(RT.snapshot(2, 22, 4) == nil,
     "context persistent ID must match the registry identity")
 context.identity.persistentId = originalContextId
 context.identity.generation = 5
-assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
+assert(RT.snapshot(2, 22, 4) == nil,
     "context generation must match the registry generation")
 context.identity.generation = originalContextGeneration
 
