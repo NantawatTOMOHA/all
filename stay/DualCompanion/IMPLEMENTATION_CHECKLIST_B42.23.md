@@ -303,3 +303,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] CI for commits `48a77140` and `5236056d` must complete before this follow-up is marked green.
 - [ ] Task-family adapters, actor-owned inventory/chore planners, in-game testing, and full mod-stack validation remain incomplete.
 
+## 10. Post-change duplicate declaration audit (2026-12-25)
+
+- [x] Re-scanned the four primary addon Lua modules after the latest edits: Main Controller 113 declarations, Social 23, World Coordinator 14, Task Runtime 21.
+- [x] No duplicate function declarations were found within any of the four files.
+- [x] Task Runtime's declaration count increased from 20 to 21 because the new `stableId` validator is a distinct helper; it does not duplicate an existing declaration.
+- [x] The primitive-ID normalization in Task Runtime and World Coordinator remains local by design: each module must load independently, and the validators have different contracts (Task Runtime rejects negative numeric actor IDs; coordinator IDs are general resource keys/owner/task tokens).
+- [ ] Latest push workflow `51762185799` is still in progress; wait for the completed result before marking these changes CI-verified.
+- [ ] No in-game run has been performed; no upstream task kind is enabled.
+
