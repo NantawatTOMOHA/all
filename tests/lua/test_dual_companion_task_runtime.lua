@@ -153,6 +153,21 @@ assert(context.task.jobStatus == "lease-release-failed",
     "missing lease token must not be reported as a successful release")
 DualCompanion.WorldCoordinator.acquire = realAcquire
 
+-- Validation rejection must report a failed rollback if the acquired world
+-- lease cannot be released; it must not silently look like an ordinary reject.
+local realRelease = DualCompanion.WorldCoordinator.release
+DualCompanion.WorldCoordinator.release = function() return false end
+assert(RT.enqueue(2, 22, 4, "work", "tree:validation-release", {}) == true)
+assert(RT.update(2, 22, 4) == false, "invalid task target must fail validation")
+assert(context.task.activeJob == nil)
+assert(context.task.jobStatus == "lease-release-failed",
+    "failed lease rollback after validation rejection must remain observable")
+local stranded = DualCompanion.WorldCoordinator._leases["tree:validation-release"]
+assert(type(stranded) == "table", "failed release fixture must retain the exact lease")
+DualCompanion.WorldCoordinator.release = realRelease
+assert(realRelease("tree:validation-release", stranded.owner, stranded.task, stranded.token) == true,
+    "test must explicitly clean up the deliberately stranded lease")
+
 -- A foreign actor's lease blocks activation without dropping the queued task.
 DualCompanion.WorldCoordinator._leases["tree:2"] = {
     owner = "other", task = "other-job", token = 99,
