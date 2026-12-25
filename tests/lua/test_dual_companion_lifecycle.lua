@@ -1026,10 +1026,23 @@ assert(routeSnapshot.routeStatus == "moving" and routeSnapshot.routeRevision >= 
 local Movement = addon.MovementController
 local routeProbe = { active = false, abortPending = false }
 local routeOwner = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation }
+assert(Movement.bind(routeProbe, { slot = 1, persistentId = secondaryId,
+    generation = reloadedRecord.generation }) == false,
+    "route controller must reject the primary actor slot")
+assert(Movement.bind(routeProbe, { slot = 2, persistentId = secondaryId,
+    generation = tostring(reloadedRecord.generation) }) == false,
+    "route controller must reject numeric-string actor generations")
 assert(Movement.bind(routeProbe, routeOwner) == true, "route controller must bind a valid actor identity")
 assert(Movement.owns(routeProbe, routeOwner) == true, "route ownership must validate exact actor generation")
+assert(Movement.setGoal(routeProbe, "10", 11, 0) == false,
+    "route controller must reject numeric-string world coordinates")
+assert(Movement.requested(routeProbe, tostring(clock)) == false,
+    "route controller must reject numeric-string request timestamps")
 assert(Movement.setGoal(routeProbe, 10, 11, 0) == true, "route controller must accept finite world coordinates")
 assert(Movement.requested(routeProbe, clock) == true, "route controller must accept a finite request timestamp")
+assert(Movement.retry(routeProbe, clock + 10, "1500", "invalid retry") == false
+    and routeProbe.retryAt == nil and routeProbe.active == true,
+    "route controller must reject numeric-string retry delays without changing active state")
 assert(Movement.shouldRepath(routeProbe, 10.2, 11.1, clock + 10) == false,
     "small goal drift inside the configured tolerance must not force a repath")
 assert(Movement.shouldRepath(routeProbe, "corrupt", 11, clock + 10) == false,
