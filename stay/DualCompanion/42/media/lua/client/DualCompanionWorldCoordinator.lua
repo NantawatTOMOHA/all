@@ -18,7 +18,8 @@ local function id(value, max)
     -- Resource ownership must use stable primitive IDs. tostring(table/userdata)
     -- produces process-local addresses that can alias or change after reload.
     if kind ~= "string" and kind ~= "number" then return nil end
-    if kind == "number" and (value ~= value or value == math.huge or value == -math.huge) then
+    if kind == "number" and (value ~= value or value == math.huge
+            or value == -math.huge or value < 0) then
         return nil
     end
     local s = tostring(value)
@@ -106,8 +107,11 @@ function W.acquire(targetKey, ownerId, taskId, durationMs)
     if not ensureState() then return false, "coordinator lease table is corrupt" end
     targetKey, ownerId, taskId = id(targetKey, W.MAX_TARGET_KEY), id(ownerId, W.MAX_OWNER_ID), id(taskId, W.MAX_TASK_ID)
     if not targetKey or not ownerId or not taskId then return false, "invalid target, owner, or task identity" end
-    durationMs = tonumber(durationMs) or W.DEFAULT_LEASE_MS
-    if durationMs ~= durationMs or durationMs < 1000 or durationMs > W.MAX_LEASE_MS then
+    if durationMs == nil then durationMs = W.DEFAULT_LEASE_MS end
+    -- Lease duration is an internal millisecond count, not user text. Do not
+    -- coerce numeric strings or fractional values into authority over expiry.
+    if not finite(durationMs) or durationMs < 1000 or durationMs > W.MAX_LEASE_MS
+            or durationMs ~= math.floor(durationMs) then
         return false, "lease duration outside safe bounds"
     end
     local at = clock()
