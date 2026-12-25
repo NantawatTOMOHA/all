@@ -500,3 +500,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Push workflow run `51792836748` passed the Dual Companion B42.23 runtime/lifecycle/API job on head `5e5a8df5`.
 - [x] Integrated push workflow run `51792836748` passed changed-file Lua 5.1 syntax and all regression suites, the Dual Companion B42.23 runtime/API fixture, and SmartZOptimizer Java 25 compile on code head `5e5a8df5`. The subsequent checklist-only commit does not change Lua or Java sources.
 - [ ] In-game validation remains outstanding; this is movement-path failure containment, not full Follow/traversal parity.
+
+
+## 33. Independent path cleanup step containment (2026-12-25)
+
+- [x] Forced path cleanup now attempts each engine cleanup operation independently: retrieve PathFindBehavior2, cancel, reset, detach with setPath2(nil), clear bPathfind, and clear bMoving. A failure in one operation no longer prevents later cleanup operations from being attempted.
+- [x] Cleanup is considered successful only when every required operation completes; any failure retains abortPending and the existing deferred-retry behavior.
+- [x] Lifecycle regression fixture now counts engine path detachment and asserts that reset, detach, and both locomotion-flag clears still run when cancel() throws.
+- [ ] The new source/test commits require the latest Push and PR-event CI runs to pass; no gameplay or release-gate claim is implied.
+- [ ] Live B42.23 copied-save validation and full mod-stack validation remain outstanding.
