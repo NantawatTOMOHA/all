@@ -1569,6 +1569,26 @@ assert(addon.getControllerState(2).task.status == "moving",
 assert(reloaded.pathCalls > pathsBeforePrimaryReadFailure,
     "queued move recovery must issue its secondary-owned path")
 assert(addon.cancelTasks(2) == true, "recovered failure fixture task must cancel cleanly")
+
+-- An exception while reading primary lifecycle state is also unknown, not proof
+-- that the primary can be ignored for separation purposes.
+assert(addon.queueMoveTask(2, 26, 26, 0, "primary state failure") == true,
+    "primary-state failure fixture must queue")
+local originalPrimaryIsDead = primary.isDead
+primary.isDead = function() error("simulated primary lifecycle/JNI failure") end
+Bridge.tick = Bridge.tick + 1
+local primaryStateTickOK = pcall(Bridge.onZombieUpdate, reloaded)
+assert(primaryStateTickOK == true, "primary lifecycle failure must not escape secondary update")
+assert(addon.getControllerState(2).task.status == "primary-state-unreadable",
+    "unknown primary lifecycle state must pause queued movement")
+assert(addon.getControllerState(2).task.queueCount == 1,
+    "unknown primary lifecycle state must preserve the queued task")
+primary.isDead = originalPrimaryIsDead
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).task.status == "moving",
+    "queued task must recover after primary lifecycle state becomes readable")
+assert(addon.cancelTasks(2) == true, "primary-state failure fixture task must cancel cleanly")
 end
 
 do
