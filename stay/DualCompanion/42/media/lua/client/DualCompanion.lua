@@ -2057,6 +2057,8 @@ end
 -- Actor-owned melee action reservation. This deliberately does not start an
 -- animation or apply damage; it binds the future executor to the existing
 -- per-actor action-token arbiter and exact target lease.
+-- Keep the action lease shorter than the target lease; the future swing tick must renew
+-- through Combat.renewMeleeAction(), which revalidates and renews target ownership too.
 Combat.MELEE_ACTION_TTL_MS = 1500
 
 function Combat.beginMeleeAction(slot, expectedPersistentId, expectedGeneration)
