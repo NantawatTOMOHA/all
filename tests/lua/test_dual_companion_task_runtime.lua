@@ -445,6 +445,10 @@ assert(RT.cancel(2, 22, 4, nil, "idle-settle") == true)
 assert(context.task.jobStatus == "idle" and context.task.jobRevision > staleStatusRevision,
     "cancel-all idle settlement must advance the observable task revision")
 
+-- The previous clock-overflow fixture intentionally leaves a near-maximum
+-- timestamp. Restore an ordinary monotonic time before exercising new jobs.
+now = 200000
+
 -- Handler callbacks must not receive the runtime's live job record. Mutating
 -- their detached view cannot redirect a lease release, rewrite immutable intent,
 -- or corrupt the runtime deadline/identity. Only bounded state is persisted.
