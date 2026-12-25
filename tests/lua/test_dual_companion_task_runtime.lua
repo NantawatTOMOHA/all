@@ -576,4 +576,133 @@ assert(DualCompanion.WorldCoordinator._leases["tree:detached-view"] == nil,
     "runtime must release the original exact target lease after callback mutation")
 assert(DualCompanion.WorldCoordinator._leases["tree:forged-by-update"] == nil)
 
-print("PASS: actor-owned task queue, leases, lifecycle, timeout, exception and invalidation")
+
+-- Built-in upstream lightsOn/lightsOff leaf adapters are actor-owned and only
+-- operate on an already-adjacent IsoLightSwitch. They never call BridgeTask.
+assert(RT.BUILTIN_LIGHT_ADAPTERS.lightsOn == true
+    and RT.BUILTIN_LIGHT_ADAPTERS.lightsOff == true,
+    "both audited light task kinds must register")
+body.getX = function() return 10.5 end
+body.getY = function() return 10.5 end
+body.getZ = function() return 0 end
+local function objectList(items)
+    return {
+        size = function() return #items end,
+        get = function(_, index) return items[index + 1] end,
+    }
+end
+local light = {
+    __light = true, on = false, toggles = 0, canSwitch = true,
+    badReadOnce = false,
+}
+function light:getObjectIndex() return 0 end
+function light:isDestroyed() return false end
+function light:isActivated()
+    if self.badReadOnce then self.badReadOnce = false; return nil end
+    return self.on
+end
+function light:canSwitchLight() return self.canSwitch end
+function light:toggle()
+    self.on = not self.on
+    self.toggles = self.toggles + 1
+    if self.failReadAfterToggle then
+        self.failReadAfterToggle = false
+        self.badReadOnce = true
+    end
+end
+local lightSquare = {
+    getObjects = function() return objectList({ light }) end,
+    getSpecialObjects = function() return objectList({}) end,
+    getWorldObjects = function() return objectList({}) end,
+}
+getCell = function()
+    return {
+        getGridSquare = function(_, x, y, z)
+            if x == 10 and y == 10 and z == 0 then return lightSquare end
+            return nil
+        end,
+    }
+end
+instanceof = function(object, className)
+    return className == "IsoLightSwitch" and object ~= nil and object.__light == true
+end
+
+assert(RT.enqueueLightTask(1, 10, 10, 0, true) == false,
+    "light adapter must reject primary actor slot")
+assert(RT.enqueueLightTask(2, "10", 10, 0, true) == false,
+    "light adapter must reject numeric-string coordinates")
+assert(RT.enqueueLightTask(2, 10, 10, 0, "on") == false,
+    "light adapter must require a boolean desired state")
+
+-- Normal on/off actions complete only after the engine state can be read back.
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+local lightOnOK, lightOnStatus = RT.update(2, 22, 4)
+assert(lightOnOK == true and lightOnStatus == "completed" and light.on == true,
+    "lightsOn must verify the actual engine state")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["light:10:10:0"] == nil,
+    "completed light task must release its exact target lease")
+local toggleCount = light.toggles
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == true and light.toggles == toggleCount,
+    "already-on light must complete idempotently without a second toggle")
+assert(RT.enqueueLightTask(2, 10, 10, 0, false) == true)
+local lightOffOK, lightOffStatus = RT.update(2, 22, 4)
+assert(lightOffOK == true and lightOffStatus == "completed" and light.on == false,
+    "lightsOff must verify the actual engine state")
+
+-- A foreign lease prevents the light side effect; the task waits and may run
+-- only after the exact foreign lease has been removed.
+local foreignLightLease = DualCompanion.WorldCoordinator.acquire(
+    "light:10:10:0", "foreign-light-owner", "foreign-light-task", RT.LEASE_MS)
+assert(foreignLightLease == true)
+local beforeForeignToggle = light.toggles
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeForeignToggle,
+    "foreign light lease must block the mutation")
+assert(#context.task.jobQueue == 1 and context.task.activeJob == nil)
+DualCompanion.WorldCoordinator._leases["light:10:10:0"] = nil
+assert(RT.update(2, 22, 4) == true and light.on == true,
+    "waiting light task must execute after resource ownership becomes available")
+
+-- If the engine mutates the switch but its immediate post-state read fails,
+-- start() reports failure and cancel() restores only the exact prior state.
+assert(RT.cancel(2, 22, 4, nil, "prepare-partial-light-test") == true)
+light.on = false
+light.failReadAfterToggle = true
+local beforePartialToggle = light.toggles
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false,
+    "unverified partial light mutation must fail closed")
+assert(light.toggles == beforePartialToggle + 2 and light.on == false,
+    "failed light mutation must be rolled back and verified")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["light:10:10:0"] == nil,
+    "verified light rollback must settle the active job and exact lease")
+
+-- Unpowered switches and actors outside the interaction radius are rejected
+-- before any world mutation.
+light.canSwitch = false
+local beforeNoPower = light.toggles
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
+    "unpowered light must not be toggled")
+light.canSwitch = true
+body.getX = function() return 30.5 end
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
+    "distant light target must be rejected without path teleport or mutation")
+body.getX = function() return 10.5 end
+
+-- Static boundary check: adapters may not route through the primary task
+-- singleton or mutate Bridge.body.
+local runtimeAgain = assert(io.open(
+    "stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua", "rb"))
+local runtimeTextAgain = runtimeAgain:read("*a")
+runtimeAgain:close()
+assert(not runtimeTextAgain:find("BridgeTask.start(", 1, true))
+assert(not runtimeTextAgain:find("BridgeTask.update(", 1, true))
+assert(not runtimeTextAgain:find("BridgeTask.cancel(", 1, true))
+assert(not runtimeTextAgain:find("Bridge.body", 1, true))
+
+print("PASS: actor-owned task queue, leases, lifecycle, light adapters, timeout, exception and invalidation")
