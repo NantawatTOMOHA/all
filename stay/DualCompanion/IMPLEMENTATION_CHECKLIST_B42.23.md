@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against implementation commit `c257d05d666573ec3e3ac6fc42a84ab84709966c`; checklist update follows this implementation.
+Last reconciled against PR head `74397a36637ecc74993a34b52e257e7ca6595bc4` (2026-12-25). Runtime implementation remains at the previously tested implementation baseline; the latest head change is checklist-only.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -160,7 +160,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
 - [x] Implementation commit `f31911b3` passed all three CI jobs (run `51733626638`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile.
 - [x] Implementation commit `8be0c3bb` passed all three CI jobs (run `51734261812`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile. Coverage includes the shared combat actor resolver, corrupted-context rejection, and centralized target-state cleanup.
-- [x] Implementation commit `c257d05d` passed all three CI jobs (run `51735266199`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile.
+- [x] Implementation commit `c257d05d` passed all three CI jobs (run `51735266199`): Lua 5.1 changed-file syntax/regressions, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and SmartZOptimizer Java 25 compile.
 - [x] Runtime regressions on `c257d05d` cover guarded mode restoration, ModData read/write failures, shared path request/update helpers, and injected path request/update failures.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
@@ -168,6 +168,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
 - [ ] Performance profiling with two companions under ordinary and high-zombie populations.
 - [ ] Release packaging/install/uninstall/upgrade test and final user-facing controls documentation.
+
+
+### CI scope clarification (verified against run `51735493877`)
+
+- [x] Current PR head `74397a36637e` passed all three workflow jobs: changed-file Lua 5.1 syntax/regression checks, Dual Companion B42.23 runtime/lifecycle/API-fixture checks, and SmartZOptimizer Java 25 compilation.
+- [!] The Java job restores and verifies the **B42.22.2** runtime fixture for SmartZOptimizer. Its success is not evidence of B42.23 Java/API compatibility for Dual Companion, nor does it validate melee/firearm behavior.
+- [x] The B42.23-specific job verifies the committed `bda9fe80f6` fixture and movement/world-list APIs, and runs the three Dual Companion Lua suites. These remain mocked/fixture-based checks, not an in-game test.
 
 ## 11. Release gate
 
