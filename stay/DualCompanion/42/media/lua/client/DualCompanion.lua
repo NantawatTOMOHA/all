@@ -615,7 +615,8 @@ function ActorRegistry.resolve(slot)
         actorBodyBySlot[slot] = body
     end
     local context = state(body)
-    if type(context) ~= "table" or type(context.identity) ~= "table"
+    if type(context) ~= "table"
+            or (context.identity ~= nil and type(context.identity) ~= "table")
             or type(context.control) ~= "table" then
         -- A corrupt actor control table cannot be repaired in place: doing so
         -- could silently forget an active action token. Invalidate the generation,
