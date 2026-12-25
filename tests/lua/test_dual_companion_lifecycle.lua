@@ -1222,6 +1222,9 @@ do
     assert(addon.getControllerState(2).movement.pathAbortPending == true,
         "failed engine cancellation must retain a pending abort marker")
     path.cancel = originalCancel
+    local retryAtBeforeCleanup = addon.getControllerState(2).movement.pathRetryAt
+    assert(type(retryAtBeforeCleanup) == "number" and retryAtBeforeCleanup > clock,
+        "failed path request must retain a future retry deadline")
     local pathsBeforeCleanupRetry = reloaded.pathCalls
     clock = clock + 100
     Bridge.tick = Bridge.tick + 1
@@ -1231,6 +1234,8 @@ do
         "engine path cancellation must be retried until cleanup succeeds")
     assert(addon.getControllerState(2).movement.pathAbortPending == false,
         "successful retry must clear the pending path abort marker")
+    assert(addon.getControllerState(2).movement.pathRetryAt == retryAtBeforeCleanup,
+        "deferred abort must retain the exact original retry deadline")
     assert(reloaded.pathCalls == pathsBeforeCleanupRetry,
         "cleanup retry must preserve the original path failure backoff (before="
             .. tostring(pathsBeforeCleanupRetry) .. ", after=" .. tostring(reloaded.pathCalls)
