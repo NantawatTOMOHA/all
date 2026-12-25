@@ -387,7 +387,7 @@ end
 
 
 function RT.update(slot, persistentId, generation)
-    local _, context, actorError = actor(slot, persistentId, generation)
+    local record, context, actorError = actor(slot, persistentId, generation)
     if context == nil then return false, actorError end
     local task = taskState(context)
     if task.jobUpdating == true then return false, "task update is reentrant" end
@@ -395,8 +395,29 @@ function RT.update(slot, persistentId, generation)
     local ok, result, reason = pcall(updateJob, slot, persistentId, generation)
     task.jobUpdating = nil
     if not ok then
-        task.jobStatus = "runtime-error"
-        task.jobRevision = task.jobRevision + 1
+        -- An unexpected runtime exception must not leave an active handler and
+        -- its world lease alive while the caller resumes Follow movement.
+        -- The actor was resolved immediately before this synchronous update;
+        -- cleanup is still protected because corrupted state must fail closed.
+        local cleanupOK = pcall(function()
+            local active = task.activeJob
+            if type(active) == "table" then
+                finish(task, record, context, active, "failed",
+                    "task runtime exception: " .. tostring(result), true)
+            else
+                task.jobStatus = "runtime-error"
+                task.jobRevision = task.jobRevision + 1
+            end
+        end)
+        if not cleanupOK then
+            pcall(function()
+                local active = task.activeJob
+                if type(active) == "table" then releaseLease(active, context) end
+                task.activeJob = nil
+                task.jobStatus = "runtime-error-cleanup-failed"
+                task.jobRevision = (finite(task.jobRevision) and task.jobRevision or 0) + 1
+            end)
+        end
         return false, tostring(result)
     end
     return result, reason
