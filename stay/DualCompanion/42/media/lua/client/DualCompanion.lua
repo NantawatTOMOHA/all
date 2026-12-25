@@ -684,11 +684,12 @@ end
 local function actionNowMs()
     if type(getTimestampMs) == "function" then
         local ok, value = pcall(getTimestampMs)
-        local timestamp = ok and finiteNumber(value) or nil
+        local timestamp = ok and type(value) == "number" and finiteNumber(value) or nil
         if timestamp ~= nil and timestamp >= 0 then return timestamp end
     end
     local bridge = rawget(_G, "Bridge")
-    local tick = type(bridge) == "table" and finiteNumber(bridge.tick) or nil
+    local tick = type(bridge) == "table" and type(bridge.tick) == "number"
+        and finiteNumber(bridge.tick) or nil
     if tick ~= nil and tick >= 0 then
         local timestamp = finiteNumber(tick * 16)
         if timestamp ~= nil then return timestamp end
@@ -714,6 +715,9 @@ function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneratio
     local context, generation, persistentIdValue = ActorRegistry.getContext(
         slot, expectedPersistentId, expectedGeneration)
     if context == nil then return false, generation or "actor unavailable" end
+    if type(context.control) ~= "table" then
+        return false, "actor action context unavailable"
+    end
     local now = actionNowMs()
     if now == nil then return false, "monotonic clock unavailable" end
     local expiresAt = finiteNumber(now + ttl)
@@ -762,6 +766,7 @@ function ActorRegistry.validateAction(slot, expectedPersistentId, expectedGenera
     if not validActionField(owner) then return false, "action owner is required" end
     local context = ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
     if context == nil then return false, "actor identity or generation is no longer current" end
+    if type(context.control) ~= "table" then return false, "actor action context unavailable" end
     local active = context.control.action
     if type(active) ~= "table" or active.token ~= token
         or (owner ~= nil and active.owner ~= owner) then
@@ -807,7 +812,8 @@ local function closeAction(slot, expectedPersistentId, expectedGeneration, token
         slot, expectedPersistentId, expectedGeneration, token, owner)
     if not validAction then return false, activeOrReason end
     local context = ActorRegistry.getContext(slot, expectedPersistentId, expectedGeneration)
-    if context == nil or context.control.action ~= activeOrReason then
+    if context == nil or type(context.control) ~= "table"
+            or context.control.action ~= activeOrReason then
         return false, "action changed during completion"
     end
     context.control.lastAction = {
