@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26. v0.6.9 code/test head `7566771939ddaded4f61f41041d6ba85acc825cc` passed all 3 Push jobs (run `51831705136`) and all 3 PR-event jobs (run `51831709430`): Lua 5.1 syntax/regressions, B42.23 Runtime/Lifecycle/API, and SmartZOptimizer Java 25 compile. The Java job is a separate repository gate, not gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26 against PR #46 head `b4c546f7fa5918877851640c48f735d37fd26698` (v0.6.10). Both Push run `51833658179` and PR-event run `51833664053` passed all 3 jobs: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API checks, and SmartZOptimizer Java 25 compile. The Java job is a separate repository gate, not Dual Companion gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -794,3 +794,14 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] This hardens the secondary actor-owned route state machine only; it does not inspect the engine's internal route corridor or arbitrate moving-body intersections.
 - [ ] Implement and validate corridor-level collision avoidance without touching the primary's PathFindBehavior2 or route state.
 - [ ] Verify in a copied B42.23 save with two companions, dynamic zombies/NPCs, doors, stairs, chunk boundaries, ZombieBuddy, Viewpoint, and Project A-Life enabled.
+
+
+## 53. v0.6.10 CI and progress-metric reconciliation — 2026-12-26
+
+- [x] Verified PR #46 head is `b4c546f7fa5918877851640c48f735d37fd26698`; PR remains Open / Draft / Not merged.
+- [x] Verified Push run `51833658179`: all three jobs succeeded (Lua 5.1 syntax/regressions, B42.23 runtime/lifecycle/API, SmartZOptimizer Java 25 compile).
+- [x] Verified PR-event run `51833664053`: all three jobs succeeded for the same three gates.
+- [x] Recounted the complete checkbox ledger from this file: 444 done, 30 partial, 96 open; 570 total. Checklist completion is `444 / 570 = 77.89%` (77.9% rounded to one decimal).
+- [x] Kept checklist completion separate from estimated feature parity (~30%); the latter is a qualitative capability estimate, not a ratio derived from checkbox counts.
+- [~] The ledger is automated-test evidence only. No live B42.23 gameplay session, copied-save test, or complete ZombieBuddy + Viewpoint + Project A-Life integration run is evidenced by these CI jobs.
+- [ ] Corridor-level dynamic-body arbitration, complete combat, remaining task adapters, inventory/equipment, appearance, full traversal, social UI/event wiring, and full save/integration parity remain release blockers.
