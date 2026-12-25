@@ -1407,43 +1407,39 @@ local function traversalUpdateActor(context, record)
     return true
 end
 
-function Traversal.start(slot, expectedPersistentId, expectedGeneration, kind, object)
-    if slot ~= 2 then return false, "only addon-owned slot 2 supports traversal" end
+local function resolveSecondaryActor(slot, expectedPersistentId, expectedGeneration, system)
+    system = tostring(system or "controller")
+    if slot ~= 2 then return nil, nil, "only addon-owned slot 2 supports " .. system end
     local record, status = ActorRegistry.resolve(slot)
-    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
+    if status ~= "loaded" or record == nil then return nil, nil, status or "actor unavailable" end
     if not samePersistentId(record.persistentId, expectedPersistentId)
             or record.generation ~= expectedGeneration then
-        return false, "actor identity or generation changed"
+        return nil, nil, "actor identity or generation changed"
     end
     local internal = actorRecordBySlot[slot]
-    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
-    return traversalStartActor(internal.context, record, kind, object)
+    if internal == nil or internal.context == nil then return nil, nil, "actor context unavailable" end
+    return record, internal.context, nil
+end
+
+function Traversal.start(slot, expectedPersistentId, expectedGeneration, kind, object)
+    local record, context, actorError =
+        resolveSecondaryActor(slot, expectedPersistentId, expectedGeneration, "traversal")
+    if record == nil then return false, actorError end
+    return traversalStartActor(context, record, kind, object)
 end
 
 function Traversal.update(slot, expectedPersistentId, expectedGeneration)
-    if slot ~= 2 then return false, "only addon-owned slot 2 supports traversal" end
-    local record, status = ActorRegistry.resolve(slot)
-    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
-    if not samePersistentId(record.persistentId, expectedPersistentId)
-            or record.generation ~= expectedGeneration then
-        return false, "actor identity or generation changed"
-    end
-    local internal = actorRecordBySlot[slot]
-    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
-    return traversalUpdateActor(internal.context, record)
+    local record, context, actorError =
+        resolveSecondaryActor(slot, expectedPersistentId, expectedGeneration, "traversal")
+    if record == nil then return false, actorError end
+    return traversalUpdateActor(context, record)
 end
 
 function Traversal.cancel(slot, expectedPersistentId, expectedGeneration, reason)
-    if slot ~= 2 then return false, "only addon-owned slot 2 supports traversal" end
-    local record, status = ActorRegistry.resolve(slot)
-    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
-    if not samePersistentId(record.persistentId, expectedPersistentId)
-            or record.generation ~= expectedGeneration then
-        return false, "actor identity or generation changed"
-    end
-    local internal = actorRecordBySlot[slot]
-    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
-    local tr = internal.context.traversal
+    local record, context, actorError =
+        resolveSecondaryActor(slot, expectedPersistentId, expectedGeneration, "traversal")
+    if record == nil then return false, actorError end
+    local tr = context.traversal
     if type(tr) ~= "table" or (tr.phase ~= "interacting" and tr.phase ~= "climbing") then
         return false, "no active traversal"
     end
@@ -1453,12 +1449,12 @@ function Traversal.cancel(slot, expectedPersistentId, expectedGeneration, reason
         if not actionOK or (actionName ~= "idle" and actionName ~= "pathfind" and actionName ~= "walktoward") then
             return false, "engine climb animation is active; wait for a safe completion point"
         end
-        if traversalActorMoved(internal.context, record.body) then
-            traversalClear(internal.context, "completed", 200, true)
+        if traversalActorMoved(context, record.body) then
+            traversalClear(context, "completed", 200, true)
             return true
         end
     end
-    traversalClear(internal.context, "cancelled:" .. tostring(reason or "requested"), nil, true)
+    traversalClear(context, "cancelled:" .. tostring(reason or "requested"), nil, true)
     return true
 end
 
@@ -1683,20 +1679,9 @@ local function combatTargetValid(body, target, context)
 end
 
 local function resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
-    if slot ~= 2 then return nil, nil, "only addon-owned slot 2 supports combat" end
-    local record, status = ActorRegistry.resolve(slot)
-    if status ~= "loaded" or record == nil then
-        return nil, nil, status or "actor unavailable"
-    end
-    if not samePersistentId(record.persistentId, expectedPersistentId)
-            or record.generation ~= expectedGeneration then
-        return nil, nil, "actor identity or generation changed"
-    end
-    local internal = actorRecordBySlot[slot]
-    if internal == nil or internal.context == nil then
-        return nil, nil, "actor context unavailable"
-    end
-    local context = internal.context
+    local record, context, actorError =
+        resolveSecondaryActor(slot, expectedPersistentId, expectedGeneration, "combat")
+    if record == nil then return nil, nil, actorError end
     if type(context.combat) ~= "table" then
         return nil, nil, "actor combat context unavailable"
     end
