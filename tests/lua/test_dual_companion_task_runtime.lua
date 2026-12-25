@@ -394,7 +394,8 @@ DualCompanion.WorldCoordinator._leases["tree:6"] = {
     owner = "foreign-owner", task = "foreign-task", token = originalLease.token + 1,
 }
 assert(RT.update(2, 22, 4) == false, "stolen job lease must stop execution")
-assert(context.task.activeJob == nil)
+assert(context.task.activeJob == nil and context.task.jobStatus == "failed",
+    "a job whose lease was stolen must settle as failed after handler rollback")
 assert(DualCompanion.WorldCoordinator._leases["tree:6"].owner == "foreign-owner",
     "cleanup must not release a replacement lease owned by another actor")
 DualCompanion.WorldCoordinator._leases["tree:6"] = nil
