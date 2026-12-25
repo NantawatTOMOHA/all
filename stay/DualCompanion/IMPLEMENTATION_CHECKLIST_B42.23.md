@@ -152,9 +152,10 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Social regression suite covers migration, directed independent edges, consent, caps, duplicate suppression, stable identity validation, clock failure, queue corruption/cooldown and multiplayer rejection.
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
+- [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
-- [~] Implementation commits `00b97fbb`, `f8447021`, `96440c1b`, and `edec00f5` add traversal-lease isolation and transient combat-target protection; newest-head CI is pending.
+- [~] Implementation commits `00b97fbb`, `f8447021`, `96440c1b`, `edec00f5`, and `ed5188fc` add traversal-lease isolation and combat-target fail-closed guards; newest-head CI is pending.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
