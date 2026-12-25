@@ -176,24 +176,41 @@ end
 local function normalizeProfile(profile, id)
     if type(profile) ~= "table" then return newProfile(id) end
     if cleanId(profile.actorId) ~= id then return newProfile(id) end
+    local defaults = newProfile(id)
     if type(profile.personality) ~= "table" then profile.personality = {} end
     for _, trait in ipairs(TRAITS) do
-        profile.personality[trait] = clamp(profile.personality[trait], 0, 100)
+        if profile.personality[trait] == nil then
+            profile.personality[trait] = defaults.personality[trait]
+        else
+            profile.personality[trait] = clamp(profile.personality[trait], 0, 100)
+        end
     end
     if type(profile.mood) ~= "table" then profile.mood = {} end
     if not MOODS[profile.mood.current] then profile.mood.current = "neutral" end
     profile.mood.intensity = clamp(profile.mood.intensity, 0, 100)
     profile.mood.changedAt = finite(profile.mood.changedAt) and profile.mood.changedAt or nowMs()
     profile.mood.untilAt = finite(profile.mood.untilAt) and profile.mood.untilAt or 0
+    if profile.mood.untilAt > 0 and nowMs() >= profile.mood.untilAt then
+        profile.mood.current, profile.mood.intensity = "neutral", 0
+        profile.mood.changedAt, profile.mood.untilAt = nowMs(), 0
+    end
     if type(profile.needs) ~= "table" then profile.needs = {} end
     for _, need in ipairs({"energy","social","fun","hunger","hygiene","stress","order"}) do
-        profile.needs[need] = clamp(profile.needs[need], 0, 100)
+        if profile.needs[need] == nil then profile.needs[need] = defaults.needs[need]
+        else profile.needs[need] = clamp(profile.needs[need], 0, 100) end
     end
     if type(profile.hobbies) ~= "table" then profile.hobbies = {} end
-    if not ACTIVITIES[profile.hobbies.primary] then profile.hobbies.primary = "reading" end
+    if not ACTIVITIES[profile.hobbies.primary] then profile.hobbies.primary = defaults.hobbies.primary end
     if type(profile.hobbies.likes) ~= "table" then profile.hobbies.likes = {} end
     if type(profile.hobbies.dislikes) ~= "table" then profile.hobbies.dislikes = {} end
     if type(profile.hobbies.affinity) ~= "table" then profile.hobbies.affinity = {} end
+    for key, value in pairs(profile.hobbies.affinity) do
+        if type(key) ~= "string" or not ACTIVITIES[key] or not finite(value) then
+            profile.hobbies.affinity[key] = nil
+        else
+            profile.hobbies.affinity[key] = clamp(value, 0, 100)
+        end
+    end
     for key, value in pairs(profile.hobbies.likes) do
         if type(key) ~= "string" or value ~= true or not ACTIVITIES[key] then profile.hobbies.likes[key] = nil end
     end
@@ -223,7 +240,13 @@ local function ensureProfile(slot)
         profile = newProfile(id)
         root.profiles[id] = profile
     else
-        profile = normalizeProfile(profile, id)
+        if type(profile) == "table" and cleanId(profile.actorId) ~= id then
+            local backupKey = id .. ":corrupt-profile"
+            if root.profiles[backupKey] == nil then root.profiles[backupKey] = copy(profile) end
+            profile = newProfile(id)
+        else
+            profile = normalizeProfile(profile, id)
+        end
         root.profiles[id] = profile
     end
     return profile, nil, id
