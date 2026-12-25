@@ -1126,6 +1126,17 @@ local function makeCombatTarget(id, x, y)
     target.isOnKillDone = function() return false end
     return target
 end
+do
+    local originalGetModData = existing.getModData
+    existing.getModData = function()
+        return setmetatable({}, { __newindex = function() error("simulated ModData write failure") end })
+    end
+    local modeRestoreOK, modeRestoreError = pcall(Bridge.onZombieUpdate, existing)
+    assert(modeRestoreOK,
+        "a failing ModData marker write must not throw through the secondary update hook")
+    existing.getModData = originalGetModData
+end
+
 local combatRecord, combatStatus = addon.Registry.resolve(2)
 assert(combatStatus == "loaded" and combatRecord.persistentId == 77,
     "combat tests require the registered secondary actor")
