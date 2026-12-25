@@ -175,6 +175,6 @@ The Dual Companion target-ownership layer was tightened without introducing any 
 
 ## 11. Latest hardening — traversal lease exception
 
-The owner-cleanup exception for an engine-owned climb now requires a structurally valid exact reservation: matching owner and token, a normalized primitive task ID, and a finite non-negative expiry. If the monotonic clock is readable, an expired lease is not preserved. If the clock is unavailable, the coordinator conservatively retains only that exact valid reservation because it cannot prove the engine climb has ended. Malformed task IDs and expired reservations are removed with the owner's other leases. Regression tests cover both cases.
+The owner-cleanup exception for an engine-owned climb now requires a structurally valid exact reservation: matching owner and token, a normalized primitive task ID, a finite non-negative acquisition timestamp, and a finite expiry no earlier than acquisition. If the monotonic clock is readable, an expired lease is not preserved. If the clock is unavailable, the coordinator conservatively retains only that exact valid reservation because it cannot prove the engine climb has ended. Malformed task IDs and expired reservations are removed with the owner's other leases. Regression tests cover expired leases, malformed task/acquisition metadata, and clock loss during an active climb.
 
 This is a lease-lifecycle correction only. It does not add new traversal types or claim full stairs/high-fence/vehicle parity.
