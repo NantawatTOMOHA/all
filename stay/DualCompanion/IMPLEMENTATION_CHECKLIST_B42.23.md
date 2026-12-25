@@ -156,8 +156,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Spatial target-list sizes reject NaN, infinity, negative and fractional values before iteration.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
-- [x] Implementation commit `f31911b3` passed the Dual Companion B42.23 runtime/lifecycle regression job, including traversal-lease isolation, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
-- [~] The matching Lua 5.1 syntax and Java 25 compile jobs are still running; the complete workflow is not yet green for this newest implementation.
+- [x] Implementation commit `f31911b3` passed all three CI jobs (run `51733626638`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile.
+- [x] The runtime/lifecycle job explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
