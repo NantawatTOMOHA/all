@@ -50,6 +50,17 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local RT = DualCompanion.TaskRuntime
 
 assert(RT.enqueue(1, 22, 4, "test", nil, {}) == false, "slot 1 must never be controlled")
+
+local originalContextId, originalContextGeneration = context.identity.persistentId, context.identity.generation
+context.identity.persistentId = 23
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
+    "context persistent ID must match the registry identity")
+context.identity.persistentId = originalContextId
+context.identity.generation = 5
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
+    "context generation must match the registry generation")
+context.identity.generation = originalContextGeneration
+
 assert(RT.enqueue(2, 22, 4, "missing", nil, {}) == false, "unregistered task kinds fail closed")
 assert(RT.register("bad kind", { start = function() end, update = function() end }) == false)
 assert(RT.register("bad", { start = function() end }) == false)
