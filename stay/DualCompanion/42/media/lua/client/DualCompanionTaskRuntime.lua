@@ -369,7 +369,10 @@ local function updateJob(slot, persistentId, generation)
 
     if active == nil then
         if #task.jobQueue == 0 then
-            if task.jobStatus ~= "idle" then task.jobStatus = "idle" end
+            if task.jobStatus ~= "idle" then
+                task.jobStatus = "idle"
+                task.jobRevision = task.jobRevision + 1
+            end
             return false, "idle"
         end
         local nextJob = table.remove(task.jobQueue, 1)
