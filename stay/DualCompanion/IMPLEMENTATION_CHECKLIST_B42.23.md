@@ -478,3 +478,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Push and PR validation for commits `bbf4c4e9`, `cc17b401`, and fixture correction `ecbf6fb0` must complete successfully before this section is CI-verified.
 - [ ] The coordinator strict-input tests from section 29 and this completion-path regression must pass together on the integrated branch head.
 - [ ] No task kind from the upstream 35-kind catalogue is registered by this safety patch; in-game and full-mod-stack tests remain release gates.
+
+
+## 31. Strict world target coordinate identity (2026-12-25)
+
+- [x] `WorldCoordinator.makeTargetKey` now accepts only finite numeric coordinates supplied by engine square APIs; numeric strings and booleans are rejected instead of being coerced into a different target identity.
+- [x] Coordinates outside the IEEE-754 exact-integer range are rejected before key construction, preventing two distinct world locations from collapsing to the same rounded numeric key.
+- [x] Regression tests cover numeric-string values in each coordinate position, boolean coordinates, and values beyond the exact integer boundary; valid integer square keys and existing fractional/NaN rejection remain covered.
+- [ ] Push and PR Lua 5.1 syntax/regression plus B42.23 fixture jobs must pass on the integrated branch head.
+- [ ] This change hardens resource identity only; it does not register upstream task handlers or establish in-game task parity.
