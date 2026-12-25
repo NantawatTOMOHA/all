@@ -104,7 +104,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.
 - [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.
 - [x] Expiry pruning also removes corrupt leases with missing/non-finite/non-integer tokens or malformed owner/task identities, preventing permanently stranded reservations.
-- [~] Secondary bounded waypoint executor plus generic actor-owned job lifecycle runtime; the first two upstream leaf kinds (`lightsOn`/`lightsOff`) are now registered, but the other 33 kinds remain unregistered.
+- [~] Secondary bounded waypoint executor plus generic actor-owned job lifecycle runtime; the first four upstream leaf kinds (`lightsOn`/`lightsOff`/`openCurtains`/`closeCurtains`) are now registered, but the other 31 kinds remain unregistered.
 - [~] Full upstream job catalogue inventory is now mapped at the registration/file level; full per-kind dependency/side-effect audits and actor-safe task-family migration remain incomplete.
 - [~] Generic job start/update/cancel/timeout/resource-contention retry and actor-invalidation cleanup are implemented and regression-tested; per-family retry/interruption semantics and live death/chunk-unload job behavior still need in-game validation.
 - [ ] Loot, cleaning, farming, crafting, chopping, first aid, home chores and autonomous activities.
