@@ -71,6 +71,8 @@ Run only after a game has loaded and Stay With Me has initialized:
 - `DualCompanion.setMode(2, "stay")` — same stationary behavior as wait for this prototype.
 - `DualCompanion.queueMoveTask(2, x, y, z, label)` — queue a same-floor movement waypoint for Companion 2 (maximum eight).
 - `DualCompanion.cancelTasks(2)` — cancel the queued movement waypoints for Companion 2.
+- `DualCompanion.queueLightTask(2, x, y, z, true|false)` — enqueue one `lightsOn`/`lightsOff` action for an exact tile. Companion 2 must already be alive, awake, vehicle-free, idle, same-floor, and adjacent to a readable powered light switch.
+- `DualCompanion.queueCurtainTask(2, x, y, z, true|false)` — enqueue one `openCurtains`/`closeCurtains` action for an exact tile. Companion 2 must already be idle and adjacent; ambiguous or unreadable curtain targets are rejected.
 
 The addon does not automatically spawn a second NPC on load. Call `spawnSecond()` deliberately after confirming the primary companion is present.
 
