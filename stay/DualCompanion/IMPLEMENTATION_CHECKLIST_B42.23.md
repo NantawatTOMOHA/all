@@ -232,3 +232,6 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Zero-duration traversal reservations are rejected even when the clock is unavailable; preservation requires `expiresAt > acquiredAt`.
 
 - [x] Extracted a single canonical `validLeaseRecord` validator shared by pruning and traversal-preservation logic so the two cleanup paths cannot drift into accepting different lease metadata. This is an intentional deduplication of validation logic.
+
+- [x] Explicit `WorldCoordinator.prune(at)` timestamps now require finite numeric values; numeric strings are rejected rather than coerced. Regression coverage confirms invalid explicit timestamps cannot expire a valid lease.
+- [~] CI for strict timestamp validation commit `8e2fbcfd` and the latest branch head is pending.
