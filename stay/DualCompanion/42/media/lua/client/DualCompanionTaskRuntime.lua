@@ -191,8 +191,13 @@ local function coordinator()
     return value
 end
 
+local function validLeaseToken(token)
+    return finite(token) and token >= 1 and token == math.floor(token)
+end
+
 local function releaseLease(job, context)
-    if type(job) ~= "table" or job.targetKey == nil or job.leaseToken == nil then return true end
+    if type(job) ~= "table" or job.targetKey == nil then return true end
+    if not validLeaseToken(job.leaseToken) then return false end
     local world = coordinator()
     local owner = ownerId(context)
     if world == nil or owner == nil then return false end
@@ -388,6 +393,13 @@ local function updateJob(slot, persistentId, generation)
                 return false, "target unavailable: " .. tostring(acquireOK and leaseStatus or claimed)
             end
             nextJob.leaseToken = token
+            if not validLeaseToken(token) then
+                local released = releaseLease(nextJob, context)
+                nextJob.status = "rejected"
+                task.jobStatus = released and "invalid-lease-token" or "lease-release-failed"
+                task.jobRevision = task.jobRevision + 1
+                return false, "coordinator returned an invalid lease token"
+            end
         end
         if handler.validate ~= nil then
             local validOK, validResult, validReason = pcall(
