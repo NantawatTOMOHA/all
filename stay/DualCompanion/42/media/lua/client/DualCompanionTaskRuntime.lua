@@ -326,7 +326,9 @@ function RT.cancel(slot, persistentId, generation, jobId, reason)
             task.jobQueue = {}
             task.jobRevision = task.jobRevision + 1
         end
-        task.jobStatus = activeResult and "idle" or "lease-release-failed"
+        if activeResult then task.jobStatus = "idle" end
+        -- Preserve the precise cleanup failure set by finish(); do not collapse
+        -- a failed handler rollback into the unrelated lease-release status.
         return activeResult, "cancelled"
     end
     for i = #task.jobQueue, 1, -1 do
