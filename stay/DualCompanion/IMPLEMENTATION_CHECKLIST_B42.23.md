@@ -349,3 +349,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Lua 5.1 changed-file syntax/regression job and SmartZOptimizer Java 25 compile job for commit d44ffe52e3663907d2f09eba87162cad38a4dad4 were still running at checklist update time.
 - [ ] No real Stay With Me task-kind handlers are registered; this change improves the safe lifecycle boundary, not upstream jobs/chores parity.
 - [ ] No in-game test or full user mod-stack test has been performed.
+
+## 14. Task cancellation callback reentrancy guard (2026-12-25)
+
+- [x] RT.cancel rejects nested cancellation while an actor cancellation callback is active.
+- [x] RT.enqueue rejects new jobs while cancel-all is running, preventing callbacks from repopulating a queue that is being cleared.
+- [x] Cancellation callback execution and queue mutation are protected by a cancellation guard that is cleared after protected execution.
+- [x] Unexpected cancellation-runtime exceptions return an explicit failure status rather than leaving the guard permanently set.
+- [x] Regression test covers a cancellation handler attempting both recursive cancel and enqueue; neither nested operation may mutate actor task state.
+- [ ] Push and PR CI for commit b93e459ec21891218aaeb8e1cb363d71ec2165a3 must complete before marking this section CI-verified.
+- [ ] This is runtime hardening only; no upstream task-kind handler is registered and no in-game gameplay parity is claimed.
