@@ -1316,6 +1316,7 @@ local deadTarget = makeCombatTarget(1011, 13, 10)
 deadTarget.dead = true
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, deadTarget) == false,
     "secondary must reject dead targets")
+do
 local missingDeathApiTarget = makeCombatTarget(1019, 13, 10)
 missingDeathApiTarget.isDead = nil
 local missingDeathApiOK, missingDeathApiReason = addon.Combat.acquireTarget(
@@ -1352,6 +1353,7 @@ local throwingKillStateOK, throwingKillStateReason = addon.Combat.acquireTarget(
     2, 77, combatRecord.generation, throwingKillStateTarget)
 assert(throwingKillStateOK == false and throwingKillStateReason == "target death animation state unreadable",
     "secondary must catch kill-animation JNI failures")
+end
 do
     -- The optional upstream isBody helper may assume a zombie ModData shape.
     -- Combat must use the canonical enumerated body list instead of invoking it
