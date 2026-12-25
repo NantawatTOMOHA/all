@@ -215,6 +215,28 @@ assert(addon.Registry.getContext(1) == nil,
     "primary context must remain owned by upstream Stay With Me")
 assert(addon.Registry.getContext(2) == nil,
     "mutable context must not be exposed without a pinned identity and generation")
+
+-- The public cancelTasks command must cancel both movement waypoints and the
+-- actor-owned job runtime, using the exact loaded slot-2 identity/generation.
+local cancelledByPublicCommand = 0
+assert(addon.TaskRuntime.register("public-cancel-probe", {
+    start = function() return "running" end,
+    update = function() return "running" end,
+    cancel = function() cancelledByPublicCommand = cancelledByPublicCommand + 1; return true end,
+}) == true)
+assert(addon.TaskRuntime.enqueue(2, secondaryRecord.persistentId, secondaryRecord.generation,
+    "public-cancel-probe", nil, {}) == true)
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == true)
+assert(addon.queueMoveTask(2, secondary:getX() + 5, secondary:getY(), secondary:getZ(), "cancel-probe") == true)
+local beforeCancelContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(beforeCancelContext.task.queue[1] ~= nil and beforeCancelContext.task.activeJob ~= nil)
+local publicCancelOK = addon.cancelTasks(2)
+assert(publicCancelOK == true, "public cancelTasks must cancel both task systems")
+local afterCancelContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(afterCancelContext.task.queue[1] == nil and afterCancelContext.task.activeJob == nil,
+    "public cancelTasks must clear movement and actor-owned queues")
+assert(cancelledByPublicCommand == 1, "public cancelTasks must invoke the active handler rollback exactly once")
+
 assert(addon.Registry.isCurrent(2, secondaryId, nil, secondary) == false,
     "current-body validation must require a generation token")
 
