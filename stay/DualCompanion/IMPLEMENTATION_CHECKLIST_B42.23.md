@@ -571,3 +571,20 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Live in-game B42.23 pathing, obstacle traversal, and two-companion collision/formation tests remain outstanding.
 - [ ] Full copied-save and complete ZombieBuddy + Viewpoint + Project A-Life mod-stack runtime validation remain release gates.
 - [~] Automated lifecycle and API fixtures cover the new route controller, but they do not replace a live Project Zomboid engine session.
+
+
+## 38. Task Runtime two-phase rollback and lease settlement (2026-12-25)
+
+- [x] Found a lifecycle safety defect: the previous `finish()` cleared `activeJob` and attempted lease release even when a handler's cancellation/rollback callback failed.
+- [x] Changed cleanup into two phases: handler rollback must settle first; exact owner/task/token lease release must then succeed before the active job is cleared.
+- [x] A failed or throwing cancel callback leaves the job in `cleanup-pending`, retains its exact world lease, and blocks normal handler updates.
+- [x] Cleanup retry runs before timeout checks, lease renewal, or handler update, so a pending rollback cannot accidentally resume ordinary work.
+- [x] If rollback succeeds but lease release fails, the runtime records that rollback is settled and retries only lease release; it does not repeat a successful cancel callback.
+- [x] Unexpected cleanup exceptions no longer force-clear the active job or prematurely release its resource lease; the bounded coordinator lease TTL remains the final recovery boundary.
+- [x] Cancel-all still clears queued jobs while retaining an active job whose rollback has not succeeded.
+- [x] Added regression cases for cancel failure then success, release API failure then recovery, completion cleanup failure from both start and update callbacks, and cleanup-only retry ticks.
+- [x] Updated the Task Runtime extraction map with the two-phase settlement sequence and explicit adapter requirement that cancel callbacks be idempotent and never release runtime-owned leases.
+- [x] Bumped addon metadata and Lua version to `0.5.8`; Task Runtime API version is now `2`; lifecycle version fixture is aligned.
+- [ ] Confirm both Push and PR-event CI pass on the latest code and documentation head after all regression fixture changes.
+- [ ] Validate the cleanup behavior in a live B42.23 session and a copied save with ZombieBuddy + Viewpoint + Project A-Life enabled.
+- [~] Automated regression fixtures now exercise rollback and lease-release recovery, but a live engine session and full mod-stack validation are still required before calling the runtime production-ready.
