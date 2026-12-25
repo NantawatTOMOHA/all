@@ -2137,6 +2137,48 @@ local function ownerPlayer()
     return player
 end
 
+local function requestActorPath(body, s, gx, gy, gz, now, purpose)
+    local ok = pcall(function()
+        local pf = body:getPathFindBehavior2()
+        if pf == nil then error("path behavior unavailable") end
+        pf:pathToLocationF(gx, gy, gz)
+    end)
+    if ok then
+        s.path.active = true
+        s.path.lastAt = now
+        s.path.goalX, s.path.goalY = gx, gy
+        s.path.retryAt = nil
+        pcall(function() body:setVariable("bPathfind", true) end)
+        return true
+    end
+    s.path.active = false
+    s.path.retryAt = now + 1500
+    if purpose == "task" then s.task.status = "path-retry" end
+    return false
+end
+
+local function advanceActorPath(body, s, now, purpose)
+    local ok, result = pcall(function()
+        local pf = body:getPathFindBehavior2()
+        if pf == nil then error("path behavior unavailable during update") end
+        return pf:update()
+    end)
+    if ok then return true, result end
+    s.path.active = false
+    s.path.retryAt = now + 1500
+    local key = purpose == "task" and "lastTaskPathError" or "lastPathError"
+    if D[key] ~= tostring(result) then
+        D[key] = tostring(result)
+        if purpose == "task" then
+            print("[DualCompanion] queued move task path error: " .. tostring(result))
+        else
+            print("[DualCompanion] path update error: " .. tostring(result))
+        end
+    end
+    if purpose == "task" then s.task.status = "path-retry" end
+    return false, result
+end
+
 local function updateQueuedMove(body, s, bridge)
     local task = s.task.queue[1]
     if type(task) ~= "table" then
@@ -2190,39 +2232,12 @@ local function updateQueuedMove(body, s, bridge)
     local goalMoved = s.path.goalX == nil
         or distance(gx, gy, s.path.goalX, s.path.goalY) >= D.REPATH_DISTANCE
     if not s.path.active or goalMoved or now - s.path.lastAt >= D.REPATH_MS then
-        local pathOK = pcall(function()
-            local pf = body:getPathFindBehavior2()
-            if pf == nil then error("path behavior unavailable") end
-            pf:pathToLocationF(gx, gy, tonumber(task.z) or bz)
-        end)
-        if pathOK then
-            s.path.active = true
-            s.path.lastAt = now
-            s.path.goalX, s.path.goalY = gx, gy
-            s.path.retryAt = nil
-            pcall(function() body:setVariable("bPathfind", true) end)
-        else
-            s.path.active = false
-            s.path.retryAt = now + 1500
-            s.task.status = "path-retry"
+        if not requestActorPath(body, s, gx, gy, tonumber(task.z) or bz, now, "task") then
             return true
         end
     end
 
-    local updateOK, result = pcall(function()
-        local pf = body:getPathFindBehavior2()
-        if pf == nil then error("path behavior unavailable during task update") end
-        return pf:update()
-    end)
-    if not updateOK then
-        s.path.active = false
-        s.path.retryAt = now + 1500
-        s.task.status = "path-retry"
-        if D.lastTaskPathError ~= tostring(result) then
-            D.lastTaskPathError = tostring(result)
-            print("[DualCompanion] queued move task path error: " .. tostring(result))
-        end
-    end
+    advanceActorPath(body, s, now, "task")
     return true
 end
 
@@ -2388,40 +2403,13 @@ local function updateSecondary(body)
     local goalMoved = s.path.goalX == nil
         or distance(gx, gy, s.path.goalX, s.path.goalY) >= D.REPATH_DISTANCE
     if not s.path.active or goalMoved or now - s.path.lastAt >= D.REPATH_MS then
-        local pathOK = pcall(function()
-            local pf = body:getPathFindBehavior2()
-            if pf == nil then error("path behavior unavailable") end
-            pf:pathToLocationF(gx, gy, gz)
-        end)
-        if pathOK then
-            s.path.active = true
-            s.path.lastAt = now
-            s.path.goalX, s.path.goalY = gx, gy
-            s.path.retryAt = nil
-            pcall(function() body:setVariable("bPathfind", true) end)
-        else
-            s.path.active = false
-            s.path.retryAt = now + 1500
-            return
-        end
+        if not requestActorPath(body, s, gx, gy, gz, now, "follow") then return end
     end
 
     -- Stay With Me's movement engine advances PathFindBehavior2 every body tick.
     -- The secondary needs its own update call because its original singleton AI is bypassed.
-    local updateOK, result = pcall(function()
-        local pf = body:getPathFindBehavior2()
-        if pf == nil then error("path behavior unavailable during update") end
-        return pf:update()
-    end)
-    if not updateOK then
-        s.path.active = false
-        s.path.retryAt = now + 1500
-        if D.lastPathError ~= tostring(result) then
-            D.lastPathError = tostring(result)
-            print("[DualCompanion] path update error: " .. tostring(result))
-        end
-        return
-    end
+    local updateOK, result = advanceActorPath(body, s, now, "follow")
+    if not updateOK then return end
 
     local failed = BehaviorResult ~= nil and result == BehaviorResult.Failed
     local succeeded = BehaviorResult ~= nil and result == BehaviorResult.Succeeded
