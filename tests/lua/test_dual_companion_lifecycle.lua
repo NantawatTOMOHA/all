@@ -1071,6 +1071,18 @@ assert(Movement.owns(routeProbe2, wrongOwner) == false,
 assert(Movement.cleaned(routeProbe2) == true, "test route cleanup must settle before generation handoff")
 assert(Movement.bind(routeProbe2, wrongOwner) == true and Movement.owns(routeProbe2, wrongOwner) == true,
     "a new actor generation may bind only after the previous route is fully cleaned")
+local deferredRoute = { active = false, abortPending = false }
+assert(Movement.bind(deferredRoute, wrongOwner) == true
+    and Movement.setGoal(deferredRoute, 18, 19, 0) == true
+    and Movement.requested(deferredRoute, clock + 4000) == true,
+    "deferred route fixture must establish a valid route")
+assert(Movement.deferAbort(deferredRoute) == true
+    and deferredRoute.active == false and deferredRoute.abortPending == true
+    and deferredRoute.routeStatus == "aborting" and deferredRoute.retryAt == nil,
+    "deferred cleanup must clear route intent but retain an explicit abort lease")
+assert(Movement.cleaned(deferredRoute) == true and deferredRoute.abortPending == false
+    and deferredRoute.routeStatus == "idle",
+    "only confirmed cleanup may clear the deferred abort state")
 local cancelsBeforeAmbiguousIdentity = reloaded.pathCancels
 local duplicate = makeBody(secondaryId, 12, 12)
 duplicate.data.notAloneBody = true
