@@ -1053,13 +1053,22 @@ assert(Movement.retry(routeProbe, clock + 20, 1500, "test retry") == true
     and routeProbe.abortPending == false and routeProbe.routeStatus == "retry",
     "a route retry deadline must not falsely claim that engine cleanup is pending")
 assert(routeProbe.retryAt == clock + 1520, "route retry must preserve its exact deadline")
-assert(Movement.completed(routeProbe, clock + 2000) == true
+assert(Movement.completed(routeProbe, clock + 2000, 200) == true
     and routeProbe.routeStatus == "arrived" and routeProbe.active == false,
     "route completion must settle actor-owned route state")
 assert(Movement.retry(routeProbe, 1e308, 1500, "precision boundary") == false
     and routeProbe.retryAt == math.huge and routeProbe.routeStatus == "clock-unrepresentable",
     "unrepresentable retry deadlines must block automatic retries instead of hot-looping")
 assert(Movement.cleaned(routeProbe) == true, "precision-boundary route must be explicitly settled")
+assert(Movement.completed(routeProbe, 1e308, 200) == false,
+    "completion must reject an unbound route after cleanup")
+assert(Movement.bind(routeProbe, routeOwner) == true
+    and Movement.setGoal(routeProbe, 10, 11, 0) == true
+    and Movement.requested(routeProbe, clock + 2500) == true,
+    "completion precision test must establish a fresh bound route")
+assert(Movement.completed(routeProbe, 1e308, 200) == true
+    and routeProbe.retryAt == math.huge and routeProbe.routeStatus == "clock-unrepresentable",
+    "unrepresentable arrival backoff must block repeated path requests")
 local routeProbe2 = { active = false, abortPending = false }
 local routeOwner2 = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation }
 local wrongOwner = { slot = 2, persistentId = secondaryId, generation = reloadedRecord.generation + 1 }
