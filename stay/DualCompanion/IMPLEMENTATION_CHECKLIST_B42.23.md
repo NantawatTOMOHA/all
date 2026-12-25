@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. Cancellation reentrancy correction commit `3fce2b90868198049483ed579bc0c96d90433418` passed all jobs in Push run `51764982986` and PR run `51764989027` (Lua syntax/regressions, Dual Companion runtime/lifecycle, and Java 25 compile). Subsequent task-update enqueue guard commits `834342d1` and `2ecaeb22` are pending their own CI runs. This ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. Cancellation reentrancy, update-callback enqueue rejection, resource-wait revision, and the checklist audit are recorded below. The update-callback guard commits `834342d1`/`2ecaeb22` and resource-wait revision commits `2abc6697`/`62e36ec3` passed their applicable Push/PR CI runs. Completed-to-idle revision commits `73a63640`/`19fde742` are still undergoing final CI at this reconciliation. This ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -374,7 +374,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] `RT.enqueue` now rejects enqueue attempts while the same actor's `RT.update` callback is executing; this prevents an update handler from mutating the queue that the runtime is advancing.
 - [x] The rejection is distinct from cancellation-time rejection (`task update is active` vs `task cancellation is active`) and preserves the existing nested-update contract (`task update is reentrant`).
 - [x] Regression coverage makes an active update callback attempt both nested update and enqueue; both are rejected and the actor is left with no phantom active or queued job after completion.
-- [ ] Push and PR CI for code/test commits `834342d1a1e5b0f208e01b77f6946b927a2ac5a9` and `2ecaeb22d654377c253c28164f794b842e474cfd` must complete before this section is CI-verified.
+- [x] Push CI for `834342d1a1e5b0f208e01b77f6946b927a2ac5a9` passed run `51765955129`; Push and PR CI for `2ecaeb22d654377c253c28164f794b842e474cfd` passed runs `51765960282` and `51765966743`. The documentation-only follow-up also passed Push and PR CI in `51765989779` and `51765995085`.
 - [x] Re-audited B42.23 `BridgeTask.lua` and `tasks/BridgeTaskOpenings.lua`: `U.openingUpdate` mutates shared `BridgeTask.queue/current/phase`, `BridgeRoute.state.spot`, and `BridgeMove.forcedWalk`; `BridgeTask.openingLeave` clears shared opening state and may call `BridgeCar.finishTask`. The eight opening task kinds remain blocked from Companion 2 until their route/action/animation/callback state is actor-owned.
 - [ ] No upstream task-kind handlers are registered; the generic task runtime is still not jobs/chores parity.
 - [ ] No in-game validation or full user mod-stack test has been performed.
@@ -384,7 +384,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] TaskRuntime now increments `jobRevision` when a job is requeued because the world coordinator is unavailable or its target lease is held by another owner.
 - [x] This makes the snapshot revision reflect a queue/status transition instead of silently changing `jobStatus` while retaining the previous revision.
 - [x] Regression test captures the revision before a foreign-lease wait and asserts it advances while the job remains queued and the foreign lease remains untouched.
-- [ ] Push and PR CI for code/test commits `2abc66978446eba1c24c8123f69ff039c4180197` and `62e36ec39b23f624170886fbc8f1cab951b5ea81` must complete before this section is CI-verified.
+- [x] Push CI for `2abc66978446eba1c24c8123f69ff039c4180197` passed run `51766129988`; Push and PR CI for `62e36ec39b23f624170886fbc8f1cab951b5ea81` passed runs `51766135660` and `51766138235`.
 - [ ] No task-family adapter or real in-game task execution has been enabled.
 
 ## 22. Observable revision on completed-to-idle transition (2026-12-25)
