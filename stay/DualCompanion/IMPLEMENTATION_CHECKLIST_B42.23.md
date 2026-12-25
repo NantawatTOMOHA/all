@@ -217,3 +217,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Commit `d6cb644d` passed the Dual Companion B42.23 runtime/lifecycle job in workflow run `51755318962`, including Lua lifecycle regression execution and exact B42.23.0 fixture/API checks. The changed-file Lua syntax and unrelated SmartZOptimizer Java 25 jobs were still running at reconciliation.
 - [x] Earlier commit `f71fc454` passed all three workflow jobs in run `51755236560`; this includes the expired-lease, malformed-task and clock-loss regression cases, before the later acquisition-timestamp validation was added.
 - [~] Final changed-file Lua syntax and SmartZOptimizer Java 25 job status for run `51755318962` remains pending at this checklist update; the Java job uses B42.22.2 and is unrelated to Dual Companion B42.23 runtime validation.
+
+
+### Latest coordinator corruption hardening (2026-12-25)
+
+- [x] Lease pruning now validates the authoritative target key, normalized owner/task IDs, finite numeric acquisition and expiry timestamps, timestamp ordering, expiry against the monotonic clock, and integer token before retaining a record.
+- [x] Numeric-string expiry metadata is rejected rather than silently coerced.
+- [x] Corrupt per-owner secondary-index entries are discarded during lease removal; the authoritative lease table remains the source of truth and cleanup does not throw because an index value is malformed.
+- [x] Regression cases cover NaN acquisition time, string expiry metadata, and a non-table per-owner index entry.
+- [~] Workflow validation for commits `bd979095` and `1cb41e46` is pending. Do not count this hardening as tested until the latest workflow completes.
