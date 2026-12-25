@@ -409,16 +409,25 @@ assert(RT.update(2, 22, 4) == false, "unreadable clock must stop task progressio
 assert(#context.task.jobQueue == beforeQueue, "clock failure must not consume queued tasks")
 getTimestampMs = function() return now end
 
--- Actor invalidation drops stale work and releases only its job lease, without
--- invoking cancel on a Java wrapper that may no longer be valid.
+-- Actor invalidation must not call cancel on a stale Java wrapper or release
+-- a lease while the handler's side effects may still require rollback. The
+-- coordinator TTL is the safe recovery boundary after the actor stops renewing.
 assert(RT.enqueue(2, 22, 4, "work", "tree:4", {}) == true)
 assert(RT.update(2, 22, 4) == true)
 local cancelsBeforeInvalidation = cancelled
 assert(RT.onActorInvalidated(2, context) == true)
 assert(context.task.activeJob == nil and #context.task.jobQueue == 0)
-assert(DualCompanion.WorldCoordinator._leases["tree:4"] == nil)
+assert(context.task.jobStatus == "actor-invalidated-lease-retained")
+assert(type(context.task.invalidatedLease) == "table"
+    and context.task.invalidatedLease.targetKey == "tree:4"
+    and context.task.invalidatedLease.token ~= nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:4"] ~= nil,
+    "actor invalidation must retain the active lease until its bounded coordinator TTL")
 assert(cancelled == cancelsBeforeInvalidation,
     "invalidation must not call handler.cancel on a stale actor")
+-- This fake coordinator does not implement expiry pruning; remove the fixture
+-- explicitly after proving that invalidation itself never releases it.
+DualCompanion.WorldCoordinator._leases["tree:4"] = nil
 invalid = true
 assert(RT.update(2, 22, 4) == false, "stale generation must not execute a handler")
 assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
