@@ -158,6 +158,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Combat target regressions cover missing, throwing and non-boolean isDead/isOnKillDone results; optional isBody helper failure falls back to canonical enumeration; authoritative server companion-check failure rejects acquisition.
 - [~] Secondary mode restoration now shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook (newest CI pending).
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
+- [x] Runtime implementation commit `d3e2596a` passed the Dual Companion B42.23 runtime/lifecycle job in workflow run `51742492251`, including Lua 5.1 lifecycle/social/world-coordinator tests and exact B42.23 runtime/API fixture checks. Other jobs in that workflow were still running at checklist reconciliation.
 - [x] Spatial target-list sizes reject NaN, infinity, negative and fractional values before iteration.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
