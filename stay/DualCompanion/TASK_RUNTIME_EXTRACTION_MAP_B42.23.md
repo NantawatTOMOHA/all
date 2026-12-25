@@ -84,7 +84,7 @@ The list is representative, not exhaustive. Every task family still needs a comp
 - Exception/invalid-return handling, task timeout, reentrancy guard, corrupt queue/counter rejection, and invalidation cleanup.
 - The runtime is called from the secondary update loop before Follow movement; an active handler owns that actor's tick.
 
-**No upstream task handler is registered yet.** This is deliberate: none of the 35 task kinds is safe to connect until its full dependency graph is actor-owned. The generic runtime must not be mistaken for completed jobs/chores parity.
+**Only two of the 35 upstream task kinds are registered:** `lightsOn` and `lightsOff`, through the adjacent-only leaf adapter documented below. The other 33 kinds remain unregistered. The generic runtime and these two narrow handlers must not be mistaken for completed jobs/chores parity.
 
 
 ## 5. Two-phase cancellation and lease settlement (2026-12-25)
@@ -111,3 +111,22 @@ Regression coverage:
 - coordinator release throws/returns false after rollback succeeds: active job and lease remain; retry releases the lease without repeating the already-successful cancel callback.
 - start-completed and update-completed jobs whose lease release fails remain in cleanup-pending and are finalized by a later cleanup-only tick.
 - queue clearing remains independent: cancel-all removes queued jobs while retaining a failed active rollback for safe retry.
+
+
+## 6. First actor-safe task adapters: `lightsOn` and `lightsOff` (v0.6.0)
+
+Source: `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskOpenings.lua`. Upstream maps these two kinds to `U.lightUpdate(body, "open"|"close")`, which enters the shared `U.openingUpdate` planner. That planner owns `BridgeTask.queue/current/phase`, route state, and shared stand/path helpers; it is not called by the addon.
+
+The addon implements a deliberately smaller leaf operation:
+
+- `DualCompanion.queueLightTask(2, x, y, z, desiredOn)` accepts only slot 2, bounded integer tile coordinates, and a strict boolean desired state.
+- One shared factory registers both kind names, avoiding two independent implementations of the same object-resolution, verification, and rollback logic.
+- The handler resolves an `IsoLightSwitch` only from the exact target square's object/special/world-object lists. Enumeration is capped at 128 entries per list; unreadable lists, missing Java APIs, stale objects, non-boolean activation/power state, or missing switch methods fail closed.
+- Validation requires a readable actor position, same floor, and adjacent interaction radius. The handler does not teleport or request a path; out-of-range work is rejected before mutation.
+- The WorldCoordinator lease is acquired by Task Runtime before validation/start and is held until the task has completed or rollback has settled.
+- Start snapshots the original activation state in the detached per-job state before calling `IsoLightSwitch:toggle()`; success requires a fresh readable post-state equal to the requested state.
+- If the toggle partially mutates but the post-state cannot be read, `cancel` attempts rollback only when the live state still equals the state this job intended to create. If another actor/mod has changed the switch to a third state, cleanup refuses to overwrite it and retains the active job/lease for retry.
+- If the object unloads, becomes stale, loses power, or cannot be inspected during rollback, cleanup remains pending rather than claiming success.
+- Tests cover strict input, slot isolation, on/off state verification, already-correct no-op, foreign lease contention, partial-mutation rollback, no-power rejection, and distance rejection.
+
+Scope limit: this is a direct adjacent switch operation, not upstream planner parity. It does not scan a room for switches, walk to targets, select stand squares, handle doors/windows/curtains, preserve upstream sound/speech behavior, or batch multiple targets. The other 33 upstream task kinds remain disabled. The adapter is a first verified leaf from which later world-action adapters can be designed; it is not a reason to bulk-register the remaining kinds.
