@@ -187,7 +187,7 @@ Source family: `client/movement/BridgeMove.lua`, `BridgeRoute.lua`, `BridgeDoors
 
 ## 8. Explicit current status
 
-The current v0.5.1 addon has a secondary lifecycle/path prototype, social data rules, and a runtime resource lease coordinator. These are foundations only. The six feature areas (combat, full jobs, inventory, appearance, traversal, full formation) are not yet complete or proven in-game. This contract must be followed before declaring feature parity.
+The current v0.5.6 addon has a secondary lifecycle/path prototype, social data rules, a runtime resource lease coordinator, actor-owned traversal state, combat target-ownership foundations, and a generic actor-owned job lifecycle runtime. These are foundations only: no upstream job-kind handler is registered, melee/firearm execution is not enabled, and inventory/appearance parity remains absent. Combat, full jobs, inventory, appearance, full traversal and full formation are not complete or proven in-game. This contract must be followed before declaring feature parity.
 
 
 ## 9. Implemented lifecycle boundary (v0.5.2 foundation)
