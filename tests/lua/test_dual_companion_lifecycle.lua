@@ -1678,6 +1678,8 @@ assert(passiveActionOK == true and passiveActionToken ~= nil,
     "passive mode transition test must own an active melee reservation")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "passive") == true,
     "passive combat mode must be accepted")
+assert(addon.Combat.beginMeleeAction(2, 77, combatRecord.generation) == false,
+    "passive mode must not reserve a new melee action")
 assert(Bridge.store.dualCompanionCombatMode == "passive",
     "secondary combat mode must persist in its own store key")
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, makeCombatTarget(1014, 13, 10)) == false,
