@@ -56,6 +56,10 @@ context.identity.persistentId = 23
 assert(RT.snapshot(2, 22, 4) == nil,
     "context persistent ID must match the registry identity")
 context.identity.persistentId = originalContextId
+context.identity.persistentId = {}
+assert(RT.snapshot(2, 22, 4) == nil,
+    "table-address persistent IDs must be rejected as unstable actor identities")
+context.identity.persistentId = originalContextId
 context.identity.generation = 5
 assert(RT.snapshot(2, 22, 4) == nil,
     "context generation must match the registry generation")
@@ -253,5 +257,15 @@ RT._nextId = 0/0
 assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
     "corrupt task sequence must not generate an ID")
 RT._nextId = 0
+
+-- Finite-but-near-maximum monotonic timestamps can overflow when a timeout is
+-- added. Such a job must be rejected before acquiring a world lease or starting.
+now = 1.7976931348623157e308
+assert(RT.enqueue(2, 22, 4, "work", "tree:clock-overflow", {}) == true)
+assert(RT.update(2, 22, 4) == false,
+    "deadline overflow must reject the task instead of creating an infinite lease")
+assert(context.task.activeJob == nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:clock-overflow"] == nil,
+    "deadline overflow must not reserve a world target")
 
 print("PASS: actor-owned task queue, leases, lifecycle, timeout, exception and invalidation")
