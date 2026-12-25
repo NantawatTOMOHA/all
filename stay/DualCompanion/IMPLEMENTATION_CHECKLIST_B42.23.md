@@ -78,7 +78,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Target scan is throttled; every source (spatial index, world-list fallback, animals and Knox NPCs) has a bounded read cap, plus a combined candidate cap; oversized sources fail closed before candidate access.
 - [x] Wait/Stay, passive mode, identity invalidation and target loss release secondary target ownership.
 - [x] Only `defend` and `passive` policy flags are accepted.
-- [~] Actor-owned melee action reservation uses the shared Registry action-token arbiter; begin/validate/renew/finish/cancel, wrong-token isolation, TTL expiry, stale-token recovery, target-identity loss, passive-mode cancellation, target-release cleanup and actor-generation invalidation are regression-tested. It reserves a future action only; it does not play an attack animation or apply damage.
+- [~] Actor-owned melee action reservation uses the shared Registry action-token arbiter; begin/validate/renew/finish/cancel, wrong-token isolation, TTL expiry/recovery, target-identity loss, passive-mode cancellation, target-release cleanup and actor-generation invalidation are regression-tested. A guard requires the action TTL to be shorter than the target lease TTL. It reserves a future action only; it does not play an attack animation or apply damage.
 - [ ] Autonomous melee attack execution, swing timing, hit confirmation, damage/reaction, shove, recovery, fatigue and escape/footwork.
 - [ ] Independent weapon selection, hand/equipment synchronization and melee fallback.
 - [ ] Independent firearm target/aim/line-of-fire/friendly-fire/standoff/reposition.
@@ -159,7 +159,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] Combat candidate enumeration now fails closed on unreadable JNI `size()`/`get(index)` calls and malformed/sparse Knox arrays; Regression cases are added for primary-list entry failure, animal-list entry failure, NaN size and sparse Knox arrays. Final CI for these newest cases is pending.
 - [~] Static source assertions now prohibit calls to `BridgeMelee`, `BridgeGunfight`, `BridgeFight.hitTarget`, and `BridgeFight.shoveResolve` from the addon runtime; final CI is pending.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
-- [~] Melee action-token lifecycle tests cover duplicate reservation, wrong token, renew, finish, cancel, TTL expiry/recovery, target identity loss, passive mode, target-release cleanup and actor invalidation; no hit executor is enabled.
+- [~] Melee action-token lifecycle tests cover duplicate reservation, wrong token, renew, finish, cancel, invalid TTL configuration, TTL expiry/recovery, target identity loss, passive mode, target-release cleanup and actor invalidation; no hit executor is enabled.
 - [x] Combat target regressions cover missing, throwing and non-boolean isDead/isOnKillDone results; optional isBody helper failure falls back to canonical enumeration; authoritative server companion-check failure rejects acquisition.
 - [x] Secondary mode restoration shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook.
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
@@ -176,6 +176,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Implementation commit `74eb37e4` passed the Dual Companion B42.23 runtime/lifecycle job in run `51753648358`, covering the melee action reservation, renewal, finish/cancel, expiry, target-release cleanup and actor invalidation tests. The initial run `51753478568` failed on a test-fixture ordering assertion; the fixture was corrected to reacquire its target after cleanup, then the B42.23 job passed.
 - [x] Commits `bc63ee9a` and `ec4bd1db` add automatic stale-action recovery in `beginMeleeAction`; all three jobs passed on the tested head in run `51753746947`.
 - [~] Commits `81e8bc6d` and `f2b8afca` add target-identity-loss and passive-mode cancellation regressions. The latest complete PR workflow `51754019601` was queued at this checklist update.
+- [~] Commits `d6538efc`, `25f02884`, and `58036148` add runtime validation of the action-vs-target TTL invariant and its regression; workflow run `51754198660` was queued at this checklist update.
 - [~] Melee source audit now traces `beginSwing` → `swingTick` → `BridgeFight.hitTarget` and records the shared fatigue/crowd/reaction/kill-credit dependencies. No unsafe singleton melee call was added; actor-owned hit execution remains unimplemented.
 - [x] Runtime regressions on `c257d05d` cover guarded mode restoration, ModData read/write failures, shared path request/update helpers, and injected path request/update failures.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
