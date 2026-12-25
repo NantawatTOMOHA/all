@@ -933,25 +933,39 @@ cancelPath = function(body, s, force)
         canReset = actionOK and (action == "idle" or action == "pathfind" or action == "walktoward")
     end
     if canReset then
-        local cleanupOK, cleanupError = pcall(function()
-            local pf = body:getPathFindBehavior2()
-            if pf ~= nil then
-                pf:cancel()
-                pf:reset()
+        -- Cleanup steps are independent best-effort operations. In particular,
+        -- a throwing cancel() must not prevent reset(), setPath2(nil), or clearing
+        -- locomotion flags. We still retain abortPending unless every required
+        -- operation succeeds, because partial cleanup is not proof of a stopped path.
+        local failures = {}
+        local function attemptCleanupStep(label, callback)
+            local stepOK, stepError = pcall(callback)
+            if not stepOK then
+                failures[#failures + 1] = label .. ": " .. tostring(stepError)
             end
-            body:setPath2(nil)
-            body:setVariable("bPathfind", false)
-            body:setVariable("bMoving", false)
+        end
+        local pf = nil
+        attemptCleanupStep("getPathFindBehavior2", function()
+            pf = body:getPathFindBehavior2()
         end)
+        if pf ~= nil then
+            attemptCleanupStep("PathFindBehavior2.cancel", function() pf:cancel() end)
+            attemptCleanupStep("PathFindBehavior2.reset", function() pf:reset() end)
+        end
+        attemptCleanupStep("setPath2", function() body:setPath2(nil) end)
+        attemptCleanupStep("bPathfind=false", function() body:setVariable("bPathfind", false) end)
+        attemptCleanupStep("bMoving=false", function() body:setVariable("bMoving", false) end)
+        local cleanupOK = #failures == 0
+        local cleanupError = table.concat(failures, " | ")
         if cleanupOK then
             s.path.abortPending = false
         else
-            -- A failed cancel/reset is not proof that the engine path stopped.
-            -- Retain the marker and retry after the next safe actor update.
+            -- A failed cancel/reset/path detach/flag write is not proof that the
+            -- engine path stopped. Retry the complete idempotent cleanup later.
             s.path.abortPending = true
-            if D.lastPathAbortError ~= tostring(cleanupError) then
-                D.lastPathAbortError = tostring(cleanupError)
-                print("[DualCompanion] secondary path cleanup error: " .. tostring(cleanupError))
+            if D.lastPathAbortError ~= cleanupError then
+                D.lastPathAbortError = cleanupError
+                print("[DualCompanion] secondary path cleanup error: " .. cleanupError)
             end
         end
     else
