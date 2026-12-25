@@ -29,6 +29,15 @@ local function nowMs()
     return value
 end
 
+local function stableId(value, max)
+    local kind = type(value)
+    if kind ~= "string" and kind ~= "number" then return nil end
+    if kind == "number" and (not finite(value) or value < 0) then return nil end
+    local text = tostring(value)
+    if text == "" or #text > max then return nil end
+    return text
+end
+
 local function validText(value, max)
     return type(value) == "string" and #value > 0 and #value <= max
         and value:match("^[%w_:%-%.]+$") ~= nil
@@ -43,7 +52,8 @@ local function timeoutValue(value)
 end
 
 local function actor(slot, persistentId, generation)
-    if slot ~= 2 or persistentId == nil or not finite(generation)
+    local stablePersistentId = stableId(persistentId, 128)
+    if slot ~= 2 or stablePersistentId == nil or not finite(generation)
             or generation < 1 or generation ~= math.floor(generation) then
         return nil, nil, "invalid secondary actor identity"
     end
@@ -57,19 +67,19 @@ local function actor(slot, persistentId, generation)
     if status ~= "loaded" or type(record) ~= "table" or record.body == nil then
         return nil, nil, "actor is not loaded"
     end
-    if tostring(record.persistentId) ~= tostring(persistentId)
+    if stableId(record.persistentId, 128) ~= stablePersistentId
             or record.generation ~= generation then
         return nil, nil, "actor identity or generation changed"
     end
     local contextOK, context, contextGeneration, contextId =
         pcall(registry.getContext, slot, persistentId, generation)
     if not contextOK or type(context) ~= "table" or contextGeneration ~= generation
-            or tostring(contextId) ~= tostring(persistentId)
+            or stableId(contextId, 128) ~= stablePersistentId
             or type(context.task) ~= "table" then
         return nil, nil, "actor task context unavailable"
     end
     local identity = context.identity
-    if type(identity) ~= "table" or tostring(identity.persistentId) ~= tostring(persistentId)
+    if type(identity) ~= "table" or stableId(identity.persistentId, 128) ~= stablePersistentId
             or identity.generation ~= generation or identity.slot ~= 2 then
         return nil, nil, "actor context identity mismatch"
     end
@@ -111,10 +121,8 @@ end
 
 local function ownerId(context)
     local identity = context.identity
-    if type(identity) ~= "table" or identity.persistentId == nil then return nil end
-    local value = tostring(identity.persistentId)
-    if value == "" or #value > 128 then return nil end
-    return value
+    if type(identity) ~= "table" then return nil end
+    return stableId(identity.persistentId, 128)
 end
 
 local function coordinator()
@@ -292,6 +300,16 @@ local function updateJob(slot, persistentId, generation)
             task.jobRevision = task.jobRevision + 1
             return false, "stable actor owner unavailable"
         end
+        local timeout = timeoutValue(nextJob.timeoutMs)
+        local deadline = timeout ~= nil and (now + timeout) or nil
+        if not finite(nextJob.enqueuedAt) or nextJob.enqueuedAt < 0
+                or nextJob.enqueuedAt > now or deadline == nil or not finite(deadline) then
+            nextJob.status = "rejected"
+            task.jobStatus = "invalid-task-timing"
+            task.jobRevision = task.jobRevision + 1
+            return false, "task timing is invalid or outside monotonic clock range"
+        end
+        nextJob.timeoutMs = timeout
         if nextJob.targetKey ~= nil then
             local world = coordinator()
             if world == nil then
@@ -320,7 +338,7 @@ local function updateJob(slot, persistentId, generation)
             end
         end
         nextJob.startedAt = now
-        nextJob.deadline = now + nextJob.timeoutMs
+        nextJob.deadline = deadline
         task.activeJob = nextJob
         task.jobStatus = "starting"
         local startStatus, startReason = callbackResult(pcall(
