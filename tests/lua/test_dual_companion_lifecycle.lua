@@ -1041,6 +1041,7 @@ Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(secondary)
 assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advance after the action yields")
 
+do
 -- Formation must fail closed rather than throw or issue a path when either
 -- actor position becomes unreadable during a chunk/JNI transition.
 local originalSecondaryGetX = secondary.getX
@@ -1064,6 +1065,7 @@ assert(badOwnerFormationOK == true,
 assert(secondary.pathUpdates == pathUpdatesBeforeBadOwner,
     "formation must not advance a route when the owner position is unreadable")
 player.getX = originalPlayerGetX
+end
 
 local adoptBefore = originalAdoptCalls
 assert(Bridge.adoptServerBody(secondary) == false, "secondary must never enter the singleton adoption pipeline")
