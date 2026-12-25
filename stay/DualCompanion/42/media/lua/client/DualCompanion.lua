@@ -325,6 +325,10 @@ local function copyControllerSnapshot(context)
             pathRetryAt = finiteNumber(path.retryAt),
             pathGoalX = finiteNumber(path.goalX),
             pathGoalY = finiteNumber(path.goalY),
+            routeStatus = tostring(path.routeStatus or (path.active == true and "moving" or "idle")),
+            routeRevision = finiteNumber(path.routeRevision) or 0,
+            ownerSlot = path.ownerSlot,
+            ownerGeneration = finiteNumber(path.ownerGeneration),
         },
         formation = { slot = formation.slot, offsetSide = formation.offsetSide, offsetBack = formation.offsetBack,
             separationActive = formation.separationActive, lastGoalX = formation.lastGoalX, lastGoalY = formation.lastGoalY },
@@ -918,6 +922,119 @@ function D.getControllerState(slot)
     return snapshot
 end
 
+-- Actor-owned route state contract. Engine PathFindBehavior2 calls remain in this
+-- controller file, but every route is bound to one immutable actor identity and
+-- all request/retry/result transitions go through this small state machine.
+D.MovementController = D.MovementController or {}
+local Movement = D.MovementController
+Movement.VERSION = 1
+
+local function movementOwnerValid(owner)
+    if type(owner) ~= "table" or owner.slot ~= 2 then return false end
+    local id = owner.persistentId
+    local idOK = (type(id) == "string" and id ~= "")
+        or (type(id) == "number" and finiteNumber(id) ~= nil)
+    local generation = finiteNumber(owner.generation)
+    return idOK and generation ~= nil and generation >= 0
+        and generation == math.floor(generation)
+end
+
+function Movement.bind(path, owner)
+    if type(path) ~= "table" or not movementOwnerValid(owner) then
+        return false, "invalid actor route identity"
+    end
+    local previousId, previousGeneration = path.ownerPersistentId, path.ownerGeneration
+    if previousId ~= nil or previousGeneration ~= nil then
+        if previousId ~= owner.persistentId or previousGeneration ~= owner.generation
+                or path.ownerSlot ~= owner.slot then
+            path.active = false
+            path.abortPending = true
+            path.routeStatus = "identity-mismatch"
+            return false, "route belongs to a different actor generation"
+        end
+    else
+        path.ownerSlot = owner.slot
+        path.ownerPersistentId = owner.persistentId
+        path.ownerGeneration = owner.generation
+        path.routeStatus = path.active == true and "moving" or "idle"
+        path.routeRevision = 0
+    end
+    return true
+end
+
+function Movement.owns(path, owner)
+    return type(path) == "table" and movementOwnerValid(owner)
+        and path.ownerSlot == owner.slot
+        and path.ownerPersistentId == owner.persistentId
+        and path.ownerGeneration == owner.generation
+end
+
+function Movement.setGoal(path, gx, gy, gz)
+    if type(path) ~= "table" then return false end
+    gx, gy, gz = finiteNumber(gx), finiteNumber(gy), finiteNumber(gz)
+    if gx == nil or gy == nil or gz == nil then return false end
+    path.goalX, path.goalY, path.goalZ = gx, gy, gz
+    return true
+end
+
+function Movement.shouldRepath(path, gx, gy, now)
+    if type(path) ~= "table" then return false end
+    now = finiteNumber(now)
+    gx, gy = finiteNumber(gx), finiteNumber(gy)
+    if now == nil or gx == nil or gy == nil then return false end
+    local lastAt = finiteNumber(path.lastAt)
+    if path.active ~= true or path.goalX == nil or path.goalY == nil or lastAt == nil then
+        return true
+    end
+    return distance(gx, gy, path.goalX, path.goalY) >= D.REPATH_DISTANCE
+        or now < lastAt or now - lastAt >= D.REPATH_MS
+end
+
+function Movement.requested(path, now)
+    if type(path) ~= "table" then return false end
+    now = finiteNumber(now)
+    if now == nil then return false end
+    path.active = true
+    path.abortPending = false
+    path.lastAt = now
+    path.retryAt = nil
+    path.routeStatus = "moving"
+    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    return true
+end
+
+function Movement.retry(path, now, delay, reason)
+    if type(path) ~= "table" then return false end
+    now, delay = finiteNumber(now), finiteNumber(delay)
+    if now == nil or delay == nil or delay < 0 then return false end
+    path.active = false
+    path.abortPending = true
+    path.retryAt = now + delay
+    path.routeStatus = "retry"
+    path.lastFailure = tostring(reason or "path operation failed")
+    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    return true
+end
+
+function Movement.cleaned(path)
+    if type(path) ~= "table" then return false end
+    path.active = false
+    path.abortPending = false
+    path.goalX, path.goalY, path.goalZ = nil, nil, nil
+    path.routeStatus = "idle"
+    return true
+end
+
+function Movement.completed(path, retryAt)
+    if type(path) ~= "table" then return false end
+    path.active = false
+    path.abortPending = false
+    path.retryAt = finiteNumber(retryAt)
+    path.routeStatus = "arrived"
+    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    return true
+end
+
 cancelPath = function(body, s, force)
     if not s.path.active and force ~= true then return end
 
@@ -958,11 +1075,12 @@ cancelPath = function(body, s, force)
         local cleanupOK = #failures == 0
         local cleanupError = table.concat(failures, " | ")
         if cleanupOK then
-            s.path.abortPending = false
+            Movement.cleaned(s.path)
         else
             -- A failed cancel/reset/path detach/flag write is not proof that the
             -- engine path stopped. Retry the complete idempotent cleanup later.
             s.path.abortPending = true
+            s.path.routeStatus = "aborting"
             if D.lastPathAbortError ~= cleanupError then
                 D.lastPathAbortError = cleanupError
                 print("[DualCompanion] secondary path cleanup error: " .. cleanupError)
@@ -2543,17 +2661,19 @@ local function requestActorPath(body, s, gx, gy, gz, now, purpose)
         pf:pathToLocationF(gx, gy, gz)
     end)
     if ok then
-        s.path.active = true
-        s.path.lastAt = now
-        s.path.goalX, s.path.goalY = gx, gy
-        s.path.retryAt = nil
+        if not Movement.setGoal(s.path, gx, gy, gz)
+                or not Movement.requested(s.path, now) then
+            cancelPath(body, s, true)
+            Movement.retry(s.path, now, 1500, "invalid route request state")
+            return false
+        end
         pcall(function() body:setVariable("bPathfind", true) end)
         return true
     end
     -- pathToLocationF may fail after partially mutating the engine path object.
     -- Clear that partial request now, or defer cleanup until the actor is neutral.
     cancelPath(body, s, true)
-    s.path.retryAt = now + 1500
+    Movement.retry(s.path, now, 1500, "path request failed")
     if purpose == "task" then s.task.status = "path-retry" end
     return false
 end
@@ -2567,7 +2687,7 @@ local function advanceActorPath(body, s, now, purpose)
     if ok then return true, result end
     -- update() may throw after the engine has retained a live path request.
     cancelPath(body, s, true)
-    s.path.retryAt = now + 1500
+    Movement.retry(s.path, now, 1500, result)
     local key = purpose == "task" and "lastTaskPathError" or "lastPathError"
     if D[key] ~= tostring(result) then
         D[key] = tostring(result)
@@ -2631,9 +2751,7 @@ local function updateQueuedMove(body, s, bridge)
 
     local now = nowMs()
     if not s.path.active and s.path.retryAt ~= nil and now < s.path.retryAt then return true end
-    local goalMoved = s.path.goalX == nil
-        or distance(gx, gy, s.path.goalX, s.path.goalY) >= D.REPATH_DISTANCE
-    if not s.path.active or goalMoved or now - s.path.lastAt >= D.REPATH_MS then
+    if Movement.shouldRepath(s.path, gx, gy, now) then
         if not requestActorPath(body, s, gx, gy, tonumber(task.z) or bz, now, "task") then
             return true
         end
@@ -2702,6 +2820,20 @@ local function updateSecondary(body)
     if restoredMode == nil then return end
 
     local s = internalActor.context
+    local routeOwner = {
+        slot = 2, persistentId = actorRecord.persistentId, generation = actorRecord.generation,
+    }
+    local routeBound, routeBindError = Movement.bind(s.path, routeOwner)
+    if not routeBound then
+        if D.lastRouteIdentityError ~= tostring(routeBindError) then
+            D.lastRouteIdentityError = tostring(routeBindError)
+            print("[DualCompanion] route identity guard: " .. tostring(routeBindError))
+        end
+        -- Do not issue new movement commands against a route from another actor
+        -- generation. Existing cleanup remains deferred until a neutral action.
+        if not busy(body) then cancelPath(body, s, true) end
+        return
+    end
     s.mode = restoredMode
     local tickKey = tonumber(bridge.tick)
     if tickKey == nil then tickKey = nowMs() end
@@ -2834,9 +2966,7 @@ local function updateSecondary(body)
     local now = nowMs()
     if not s.path.active and s.path.retryAt ~= nil and now < s.path.retryAt then return end
 
-    local goalMoved = s.path.goalX == nil
-        or distance(gx, gy, s.path.goalX, s.path.goalY) >= D.REPATH_DISTANCE
-    if not s.path.active or goalMoved or now - s.path.lastAt >= D.REPATH_MS then
+    if Movement.shouldRepath(s.path, gx, gy, now) then
         if not requestActorPath(body, s, gx, gy, gz, now, "follow") then return end
     end
 
@@ -2856,8 +2986,7 @@ local function updateSecondary(body)
         cancelPath(body, s, true)
         s.path.retryAt = now + 1500
     elseif succeeded then
-        s.path.active = false
-        s.path.retryAt = now + 200
+        Movement.completed(s.path, now + 200)
     end
 end
 
