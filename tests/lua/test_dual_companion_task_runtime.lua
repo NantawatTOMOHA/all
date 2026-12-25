@@ -72,12 +72,16 @@ assert(RT.register("bad", { start = function() end }) == false)
 local started, updated, cancelled = 0, 0, 0
 assert(RT.register("work", {
     validate = function(actorBody, actorContext, job)
-        return actorBody == body and actorContext == context
+        return actorBody == body and actorContext ~= context
+            and actorContext.identity.persistentId == context.identity.persistentId
+            and actorContext.task ~= context.task
             and (job.targetKey == nil or job.targetKey == "tree:1" or job.targetKey == "tree:2"
                 or job.targetKey == "tree:4" or job.targetKey == "tree:6")
     end,
     start = function(actorBody, actorContext, job)
-        assert(actorBody == body and actorContext == context)
+        assert(actorBody == body and actorContext ~= context)
+        assert(actorContext.identity.persistentId == context.identity.persistentId)
+        assert(actorContext.task ~= context.task)
         started = started + 1
         return "running"
     end,
@@ -467,6 +471,10 @@ assert(RT.register("detached-view", {
         job.deadline = 0
         job.payload.value = "forged-by-start"
         job.state.count = (job.state.count or 0) + 1
+        actorContext.identity.persistentId = "forged-context-id"
+        actorContext.task.activeJob = nil
+        actorContext.task.jobQueue = {}
+        actorContext.task.jobRevision = -999
         return "running"
     end,
     update = function(_, _, job)
@@ -485,6 +493,10 @@ assert(RT.update(2, 22, 4) == true, "detached-view task should start")
 local detachedActive = context.task.activeJob
 assert(detachedActive.targetKey == "tree:detached-view")
 assert(detachedActive.payload.value == "original")
+assert(context.identity.persistentId == 22,
+    "handler context must not mutate the registry-bound actor identity")
+assert(context.task.activeJob == detachedActive and context.task.jobRevision >= 0,
+    "handler context must not mutate Task Runtime's live queue or active-job state")
 assert(detachedActive.leaseToken ~= 999999 and detachedActive.deadline > now)
 assert(DualCompanion.WorldCoordinator._leases["tree:detached-view"] ~= nil)
 assert(DualCompanion.WorldCoordinator._leases["tree:forged-by-start"] == nil)
