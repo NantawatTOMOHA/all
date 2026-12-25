@@ -173,6 +173,28 @@ assert(DualCompanion.WorldCoordinator._leases["tree:2"] == nil,
     "cancel must release the exact active lease")
 
 
+
+-- Cancellation hooks must not recursively cancel or enqueue into the same actor
+-- while cancel-all is still rolling back and clearing its queue.
+local nestedCancelResult, nestedEnqueueResult
+assert(RT.register("cancel-reentrant", {
+    start = function() return "running" end,
+    update = function() return "running" end,
+    cancel = function()
+        nestedCancelResult = RT.cancel(2, 22, 4, nil, "nested")
+        nestedEnqueueResult = RT.enqueue(2, 22, 4, "work", nil, {})
+        return true
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "cancel-reentrant", "tree:cancel-reentrant", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == true)
+assert(RT.cancel(2, 22, 4, nil, "user") == true)
+assert(nestedCancelResult == false, "nested cancellation must be rejected")
+assert(nestedEnqueueResult == false, "enqueue during cancellation must be rejected")
+assert(context.task.activeJob == nil and #context.task.jobQueue == 0,
+    "reentrant callbacks must not leave active or queued jobs")
+
 -- Cancellation rollback failure must be visible to the caller even though the
 -- runtime clears its active reference and still attempts exact lease release.
 assert(RT.register("cancel-fails", {
