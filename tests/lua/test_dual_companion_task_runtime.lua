@@ -29,6 +29,10 @@ DualCompanion = {
         _next = 0,
         acquire = function(key, owner, task, ttl)
             local existing = DualCompanion.WorldCoordinator._leases[key]
+            if existing and existing.expires <= now then
+                DualCompanion.WorldCoordinator._leases[key] = nil
+                existing = nil
+            end
             if existing and (existing.owner ~= owner or existing.task ~= task) then
                 return false, "target already reserved"
             end
@@ -425,9 +429,17 @@ assert(DualCompanion.WorldCoordinator._leases["tree:4"] ~= nil,
     "actor invalidation must retain the active lease until its bounded coordinator TTL")
 assert(cancelled == cancelsBeforeInvalidation,
     "invalidation must not call handler.cancel on a stale actor")
--- This fake coordinator does not implement expiry pruning; remove the fixture
--- explicitly after proving that invalidation itself never releases it.
-DualCompanion.WorldCoordinator._leases["tree:4"] = nil
+local retainedInvalidationLease = DualCompanion.WorldCoordinator._leases["tree:4"]
+now = now + RT.LEASE_MS + 1
+assert(RT.enqueue(2, 22, 4, "work", "tree:4", {}) == true)
+assert(RT.update(2, 22, 4) == true,
+    "a new actor task may acquire the target after the orphaned lease TTL expires")
+local reacquiredInvalidationLease = DualCompanion.WorldCoordinator._leases["tree:4"]
+assert(reacquiredInvalidationLease ~= nil
+    and reacquiredInvalidationLease.token ~= retainedInvalidationLease.token,
+    "expired invalidation lease must be pruned before a new owner token is issued")
+assert(RT.cancel(2, 22, 4, nil, "invalidation-ttl-recovery") == true,
+    "test must release the newly acquired lease after TTL recovery")
 invalid = true
 assert(RT.update(2, 22, 4) == false, "stale generation must not execute a handler")
 assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
