@@ -98,6 +98,10 @@ The runtime now enforces this order:
 3. Once rollback succeeds, persist `cleanupNeedsCancel=false`. If lease release fails, retry only the lease release; do not invoke a successful cancel callback a second time.
 4. Clear `activeJob` only after both rollback (when required) and exact owner/task/token lease release have succeeded.
 
+Cleanup retries use a 1-second monotonic backoff after callback or coordinator failures; this prevents per-frame retry storms. Explicit user cancellation may request an immediate retry, but ordinary actor ticks respect the deadline.
+
+If the coordinator explicitly reports `lease ownership mismatch`, the runtime treats its old lease as lost only after handler rollback succeeds. It clears its stale token and never touches the replacement owner's lease. Coordinator exceptions/corrupt-state errors remain retryable and retain the active job.
+
 The update loop checks pending cleanup before timeout handling, lease renewal, or handler update, so ordinary work cannot run while cleanup is incomplete. Unexpected cleanup exceptions no longer force-clear the active job or prematurely release its lease; the coordinator's bounded lease TTL remains the final recovery boundary if the runtime itself cannot complete cleanup.
 
 Adapter contract: `cancel` callbacks must be idempotent because a failed/throwing rollback may be retried. They must verify the actor generation and only undo side effects owned by that job. They must not release a resource lease themselves; the runtime owns the exact lease token and release order.
