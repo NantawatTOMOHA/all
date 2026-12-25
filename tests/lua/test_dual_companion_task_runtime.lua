@@ -304,6 +304,33 @@ assert(cancelFailAttempts == 2 and context.task.activeJob == nil,
 assert(DualCompanion.WorldCoordinator._leases["tree:cancel-fails"] == nil,
     "failed rollback lease must release only after rollback succeeds")
 
+-- A throwing cancel callback follows the same retry/backoff path as an explicit
+-- false result; the active lease must remain held until rollback succeeds.
+local throwingCancelAttempts = 0
+assert(RT.register("cancel-throws-once", {
+    start = function() return "running" end,
+    update = function() error("ordinary update must not run during cleanup") end,
+    cancel = function()
+        throwingCancelAttempts = throwingCancelAttempts + 1
+        if throwingCancelAttempts == 1 then error("injected cancel exception") end
+        return true
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "cancel-throws-once", "tree:cancel-throws", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+assert(RT.cancel(2, 22, 4, nil, "throwing-cancel") == false)
+assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending == true
+    and DualCompanion.WorldCoordinator._leases["tree:cancel-throws"] ~= nil,
+    "throwing cancel must retain active job and lease")
+assert(RT.update(2, 22, 4) == false and throwingCancelAttempts == 1,
+    "throwing cancel retry must observe backoff")
+now = now + RT.CLEANUP_RETRY_MS
+assert(RT.update(2, 22, 4) == false and throwingCancelAttempts == 2,
+    "throwing cancel must be retried after backoff")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["tree:cancel-throws"] == nil,
+    "successful cancel retry must release its exact lease")
+
 -- Handler exceptions and malformed callback return values fail closed and clean up.
 assert(RT.register("throws", {
     start = function() error("injected start failure") end,
