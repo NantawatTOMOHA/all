@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26. v0.6.6 code/test head `d5c23855cfa292f1e543f470e206a00b7314da64` passed all 3 Push jobs (run `51823754817`) and all 3 PR-event jobs (run `51823760205`): Lua 5.1 syntax/regressions, B42.23 runtime/lifecycle/API, and SmartZOptimizer Java 25 compile. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26. v0.6.7 head `28a744ff3ee0f3447a4f06cd4beafa7f8680c5e0` contains queued-movement and spawn-coordinate failure guards plus lifecycle failure-injection tests. Push run `51826775896` and PR run `51826781195` are queued; do not treat v0.6.7 as CI-passed until both complete. Prior v0.6.6 CI passed all 3 jobs on Push and PR events. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
