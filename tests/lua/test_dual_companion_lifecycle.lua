@@ -1237,12 +1237,14 @@ do
         "deferred path cleanup must be visible in the defensive movement snapshot")
     path.update = originalUpdate
     reloaded.action = "idle"
+    assert(addon.setMode(2, "wait") == true,
+        "Wait mode must remain available while deferred path cleanup is pending")
     local pathsBeforeDeferredAbort = reloaded.pathCalls
     clock = clock + 100
     Bridge.tick = Bridge.tick + 1
     local deferredAbortHookOK = pcall(Bridge.onZombieUpdate, reloaded)
     assert(deferredAbortHookOK and reloaded.pathCancels > cancelsBeforeUpdateFailure,
-        "deferred path abort must be applied once the actor returns to a neutral state")
+        "Wait mode must apply deferred path abort once the actor returns to a neutral state")
     assert(addon.getControllerState(2).movement.pathAbortPending == false,
         "successful deferred cleanup must clear its pending marker")
     assert(reloaded.pathCalls == pathsBeforeDeferredAbort,
