@@ -1201,18 +1201,38 @@ do
     assert(addon.queueMoveTask(2, 22.5, 22.5, 0, "partial path request failure") == true,
         "partial path request test task must queue")
     local path = reloaded.getPathFindBehavior2()
-    local originalPathTo = path.pathToLocationF
+    local originalPathTo, originalCancel = path.pathToLocationF, path.cancel
     local cancelsBeforePartial, resetsBeforePartial = reloaded.pathCancels, reloaded.pathResets
+    local cleanupAttempts = 0
     path.pathToLocationF = function()
         reloaded.pathCalls = reloaded.pathCalls + 1
         error("simulated path request failed after partial mutation")
+    end
+    path.cancel = function()
+        cleanupAttempts = cleanupAttempts + 1
+        if cleanupAttempts == 1 then error("simulated engine cancel failure") end
+        return originalCancel()
     end
     Bridge.tick = Bridge.tick + 1
     local partialRequestHookOK = pcall(Bridge.onZombieUpdate, reloaded)
     path.pathToLocationF = originalPathTo
     assert(partialRequestHookOK, "partial path request failure must not escape the update hook")
-    assert(reloaded.pathCancels > cancelsBeforePartial and reloaded.pathResets > resetsBeforePartial,
-        "partial path request failure must cancel and reset the engine path")
+    assert(cleanupAttempts == 1 and reloaded.pathCancels == cancelsBeforePartial,
+        "failed engine cancellation must not be reported as successful cleanup")
+    assert(addon.getControllerState(2).movement.pathAbortPending == true,
+        "failed engine cancellation must retain a pending abort marker")
+    path.cancel = originalCancel
+    local pathsBeforeCleanupRetry = reloaded.pathCalls
+    clock = clock + 100
+    Bridge.tick = Bridge.tick + 1
+    local cleanupRetryHookOK = pcall(Bridge.onZombieUpdate, reloaded)
+    assert(cleanupRetryHookOK and reloaded.pathCancels > cancelsBeforePartial
+        and reloaded.pathResets > resetsBeforePartial,
+        "engine path cancellation must be retried until cleanup succeeds")
+    assert(addon.getControllerState(2).movement.pathAbortPending == false,
+        "successful retry must clear the pending path abort marker")
+    assert(reloaded.pathCalls == pathsBeforeCleanupRetry,
+        "cleanup retry must preserve the original path failure backoff")
     assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
         "partial path request cleanup must clear only secondary locomotion flags")
     assert(addon.cancelTasks(2) == true, "partial path request task must be cancellable")
