@@ -758,6 +758,31 @@ do
     context.control.nextActionToken = originalCounter
 end
 
+-- Corrupt actor action state and coercible clock strings must fail closed.
+do
+    local context = addon.Registry.getContext(2, secondaryId, traversalRecord.generation)
+    local originalControl = context.control
+    context.control = nil
+    local noControlOK, noControlReason = addon.Registry.beginAction(
+        2, secondaryId, traversalRecord.generation, "context:missing", "guard_test", 5000)
+    assert(noControlOK == false and noControlReason == "actor action context unavailable",
+        "missing actor action context must not throw or create a lock")
+    local noControlValidateOK, noControlValidateReason = addon.Registry.validateAction(
+        2, secondaryId, traversalRecord.generation, "forged", "context:missing")
+    assert(noControlValidateOK == false and noControlValidateReason == "actor action context unavailable",
+        "action validation must fail closed when actor control state is corrupt")
+    context.control = originalControl
+
+    local originalTimestampReader, originalBridgeTick = getTimestampMs, Bridge.tick
+    getTimestampMs = function() return "123456" end
+    Bridge.tick = "10"
+    local stringClockOK, stringClockReason = addon.Registry.beginAction(
+        2, secondaryId, traversalRecord.generation, "clock:string", "guard_test", 5000)
+    assert(stringClockOK == false and stringClockReason == "monotonic clock unavailable",
+        "numeric strings must not be accepted as monotonic clock authority")
+    getTimestampMs, Bridge.tick = originalTimestampReader, originalBridgeTick
+end
+
 -- A JNI identity read failure must block control instead of guessing.
 local originalSecondaryIdReader = secondary.getPersistentOutfitID
 secondary.getPersistentOutfitID = function() error("simulated identity JNI failure") end
