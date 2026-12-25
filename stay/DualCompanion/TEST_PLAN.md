@@ -172,3 +172,11 @@ Automated checks in `tests/lua/test_dual_companion_lifecycle.lua` verify:
 - These controller checks do not establish live collision avoidance; run the two-companion crossing/doorway/stair/chunk-transition matrix in a copied B42.23 save.
 
 - Inject throwing primary death-state and current-square getters; unknown lifecycle/square state must pause the secondary task, preserve its queue entry, and resume only after the primary wrapper becomes readable.
+
+
+## v0.6.7 spawn-position failure matrix
+
+- Inject a throwing primary coordinate getter before spawn; spawn must abort before NPC creation, leave the saved secondary identity unset, and preserve Bridge.body.
+- Inject unreadable owner coordinates, origin square lookup failure, candidate square coordinate mismatch, and stand-square validator exceptions; no candidate may be accepted from an unverified tile.
+- Verify primary/owner floor differences do not apply horizontal separation across floors.
+- Repeat at chunk boundaries and with the complete ZombieBuddy + Viewpoint + Project A-Life stack in a copied save.
