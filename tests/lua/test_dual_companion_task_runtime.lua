@@ -262,7 +262,10 @@ DualCompanion.WorldCoordinator._leases["tree:wait-timeout"] = {
     owner = "foreign-owner", task = "foreign-task", token = 900, expires = now + 50000,
 }
 assert(RT.enqueue(2, 22, 4, "work", "tree:wait-timeout", {}, { timeoutMs = 1000 }) == true)
+local waitRevision = context.task.jobRevision
 assert(RT.update(2, 22, 4) == false, "foreign lease should keep the job queued")
+assert(context.task.jobRevision > waitRevision,
+    "resource-wait requeue/status transitions must advance the observable task revision")
 assert(#context.task.jobQueue == 1 and context.task.activeJob == nil)
 now = now + 1001
 assert(RT.update(2, 22, 4) == false, "queue-wait timeout must discard an expired job")
