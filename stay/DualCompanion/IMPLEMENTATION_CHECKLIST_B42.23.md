@@ -611,7 +611,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Cleanup remains pending if the switch becomes stale/unreadable or rollback cannot be verified; runtime retains the active job/lease rather than claiming success.
 - [x] Regression tests cover on/off, no-op, slot/input validation, foreign lease contention, partial mutation and rollback, no-power rejection, and out-of-range rejection.
 - [x] Updated README and task extraction map with exact scope limits; no full opening planner, walking, target scan, doors/windows/curtains, sound/speech, or bulk-task parity is claimed.
-- [x] Bumped addon/mod metadata to `0.6.0`, Task Runtime API to `4`, and lifecycle version fixture.
+- [x] Bumped addon/mod metadata to `0.6.0`, Task Runtime API to `4`, and lifecycle version fixture (historical; superseded by section 40).
 - [~] The two light handlers are adjacent-only leaf actions; upstream target discovery, route planning, stand selection, and full multi-target behavior remain unimplemented.
 - [~] Only 2 of 35 upstream registered task kinds are enabled; the other 33 require separate dependency audits and actor-safe adapters.
 - [ ] Confirm Push and PR-event CI on the latest v0.6.0 source/documentation head.
