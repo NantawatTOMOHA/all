@@ -1,6 +1,12 @@
+## v0.6.6 — traversal JNI/lease failure guards
+- Traversal lifecycle ticks use the protected X/Y/Z sampler; unreadable or non-finite positions fail closed with a diagnostic result.
+- Resource lease acquisition and action-lease renewal are protected against adapter exceptions; invalid lease tokens cannot be treated as a successful reservation.
+- Regression coverage injects a coordinate/JNI exception during a traversal update and verifies the hook survives and the pre-climb lease is released.
+- Live copied-save validation remains required.
+
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.6.5), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.6.6), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
