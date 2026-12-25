@@ -1544,6 +1544,31 @@ assert(addon.cancelTasks(2) == true, "secondary task cancellation must succeed")
 assert(addon.getControllerState(2).task.queueCount == 0, "cancel must empty only the secondary task queue")
 assert(addon.getControllerState(1).task.queueCount == 0, "cancel must leave primary task state untouched")
 
+-- A transient JNI failure while reading the primary must pause, not crash or
+-- discard, the secondary's queued move. Recovery must resume the same task.
+assert(addon.queueMoveTask(2, 25, 25, 0, "primary position failure") == true,
+    "primary-position failure fixture must queue")
+local originalPrimaryGetX = primary.getX
+primary.getX = function() error("simulated primary JNI coordinate failure") end
+local pathsBeforePrimaryReadFailure = reloaded.pathCalls
+Bridge.tick = Bridge.tick + 1
+local primaryReadTickOK, primaryReadTickResult = pcall(Bridge.onZombieUpdate, reloaded)
+assert(primaryReadTickOK == true, "primary coordinate JNI failure must not escape the secondary update hook")
+assert(addon.getControllerState(2).task.status == "primary-position-unreadable",
+    "secondary task must expose unreadable primary position diagnostics")
+assert(addon.getControllerState(2).task.queueCount == 1,
+    "temporary primary coordinate failure must preserve the queued move")
+assert(reloaded.pathCalls == pathsBeforePrimaryReadFailure,
+    "secondary must not issue a route while primary separation cannot be verified")
+primary.getX = originalPrimaryGetX
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(addon.getControllerState(2).task.status == "moving",
+    "queued move must resume after primary coordinates become readable")
+assert(reloaded.pathCalls > pathsBeforePrimaryReadFailure,
+    "queued move recovery must issue its secondary-owned path")
+assert(addon.cancelTasks(2) == true, "recovered failure fixture task must cancel cleanly")
+
 do
     assert(addon.queueMoveTask(2, 22, 22, 0, "path request failure") == true,
         "path request failure test task must queue")
