@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR #46 head `eeab5c0a34baac04b34d052142c7f902dc5be8c0`.
+Last reconciled against implementation commit `edec00f52883b1b0eb6baae9e5c321ac899f1527`; checklist update follows this implementation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -93,6 +93,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Tests cover exclusive same-target ownership, concurrent distinct targets, expiry, wrong-owner release and corrupt leases.
 - [x] Release requires the exact finite lease token; stale tokens cannot release a later lease with the same owner/task.
 - [x] Owner cleanup scans the authoritative lease table, so a corrupt secondary index cannot strand reservations.
+- [x] Actor invalidation during an engine-owned climb preserves only the exact traversal lease token and releases unrelated combat/job leases.
+- [x] Stale or malformed keep-tokens preserve no lease; cleanup fails closed to full owner release.
 - [x] Corrupt token counters recover above active tokens without reuse; corrupt root tables fail closed.
 - [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.
 - [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.
@@ -148,10 +150,11 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] Lifecycle regression suite covers spawn/rollback, primary isolation, registry identity, wrapper reload, generation invalidation, movement, traversal, target ownership and failure cases.
 - [x] Social regression suite covers migration, directed independent edges, consent, caps, duplicate suppression, stable identity validation, clock failure, queue corruption/cooldown and multiplayer rejection.
-- [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, clock failures, corrupt roots/indexes/counters and malformed records.
+- [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
+- [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
-- [x] Latest code head `eeab5c0a` passed all three CI jobs: Lua 5.1 syntax, Dual Companion lifecycle/social/coordinator plus exact B42.23.0 runtime/API fixture, and Java 25 compile (run `51679847705`).
+- [~] Implementation commits `00b97fbb`, `f8447021`, `96440c1b`, and `edec00f5` add traversal-lease isolation and transient combat-target protection; newest-head CI is pending.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
 - [ ] In-game verification with ZombieBuddy + Viewpoint + Project A-Life and full active mod list.
