@@ -940,12 +940,25 @@ D.MovementController = D.MovementController or {}
 Movement = D.MovementController
 Movement.VERSION = 1
 
+local function movementFinite(value)
+    if type(value) ~= "number" then return nil end
+    return finiteNumber(value)
+end
+
+local function movementRevision(path)
+    local value = movementFinite(path.routeRevision)
+    if value == nil or value < 0 or value ~= math.floor(value) or value >= 9007199254740991 then
+        return 1
+    end
+    return value + 1
+end
+
 local function movementOwnerValid(owner)
     if type(owner) ~= "table" or owner.slot ~= 2 then return false end
     local id = owner.persistentId
     local idOK = (type(id) == "string" and id ~= "")
-        or (type(id) == "number" and finiteNumber(id) ~= nil)
-    local generation = finiteNumber(owner.generation)
+        or (type(id) == "number" and movementFinite(id) ~= nil)
+    local generation = movementFinite(owner.generation)
     return idOK and generation ~= nil and generation >= 0
         and generation == math.floor(generation)
 end
@@ -970,7 +983,7 @@ function Movement.bind(path, owner)
                 path.goalX, path.goalY, path.goalZ = nil, nil, nil
                 path.retryAt = nil
                 path.routeStatus = "idle"
-                path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+                path.routeRevision = movementRevision(path)
                 return true
             end
             path.active = false
@@ -997,7 +1010,7 @@ end
 
 function Movement.setGoal(path, gx, gy, gz)
     if type(path) ~= "table" then return false end
-    gx, gy, gz = finiteNumber(gx), finiteNumber(gy), finiteNumber(gz)
+    gx, gy, gz = movementFinite(gx), movementFinite(gy), movementFinite(gz)
     if gx == nil or gy == nil or gz == nil then return false end
     path.goalX, path.goalY, path.goalZ = gx, gy, gz
     return true
@@ -1005,14 +1018,14 @@ end
 
 function Movement.shouldRepath(path, gx, gy, now)
     if type(path) ~= "table" then return false end
-    now = finiteNumber(now)
-    gx, gy = finiteNumber(gx), finiteNumber(gy)
+    now = movementFinite(now)
+    gx, gy = movementFinite(gx), movementFinite(gy)
     if now == nil or gx == nil or gy == nil then return false end
-    local lastAt = finiteNumber(path.lastAt)
+    local lastAt = movementFinite(path.lastAt)
     if path.active ~= true or path.goalX == nil or path.goalY == nil or lastAt == nil then
         return true
     end
-    local oldX, oldY = finiteNumber(path.goalX), finiteNumber(path.goalY)
+    local oldX, oldY = movementFinite(path.goalX), movementFinite(path.goalY)
     if oldX == nil or oldY == nil then return true end
     return distance(gx, gy, oldX, oldY) >= D.REPATH_DISTANCE
         or now < lastAt or now - lastAt >= D.REPATH_MS
@@ -1020,28 +1033,28 @@ end
 
 function Movement.requested(path, now)
     if type(path) ~= "table" then return false end
-    now = finiteNumber(now)
+    now = movementFinite(now)
     if now == nil then return false end
     path.active = true
     path.abortPending = false
     path.lastAt = now
     path.retryAt = nil
     path.routeStatus = "moving"
-    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    path.routeRevision = movementRevision(path)
     return true
 end
 
 function Movement.retry(path, now, delay, reason)
     if type(path) ~= "table" then return false end
-    now, delay = finiteNumber(now), finiteNumber(delay)
+    now, delay = movementFinite(now), movementFinite(delay)
     if now == nil or delay == nil or delay < 0 then return false end
     path.active = false
     local deadline = now + delay
-    if finiteNumber(deadline) == nil or deadline <= now then return false end
+    if movementFinite(deadline) == nil or deadline <= now then return false end
     path.retryAt = deadline
     path.routeStatus = path.abortPending == true and "aborting" or "retry"
     path.lastFailure = tostring(reason or "path operation failed")
-    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    path.routeRevision = movementRevision(path)
     return true
 end
 
@@ -1052,7 +1065,7 @@ function Movement.deferAbort(path)
     path.goalX, path.goalY, path.goalZ = nil, nil, nil
     path.retryAt = nil
     path.routeStatus = "aborting"
-    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    path.routeRevision = movementRevision(path)
     return true
 end
 
@@ -1063,7 +1076,7 @@ function Movement.cleaned(path)
     path.goalX, path.goalY, path.goalZ = nil, nil, nil
     path.retryAt = nil
     path.routeStatus = "idle"
-    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    path.routeRevision = movementRevision(path)
     return true
 end
 
@@ -1071,9 +1084,9 @@ function Movement.completed(path, retryAt)
     if type(path) ~= "table" then return false end
     path.active = false
     path.abortPending = false
-    path.retryAt = finiteNumber(retryAt)
+    path.retryAt = movementFinite(retryAt)
     path.routeStatus = "arrived"
-    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+    path.routeRevision = movementRevision(path)
     return true
 end
 
