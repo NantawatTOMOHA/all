@@ -228,3 +228,5 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] Workflow validation for commits `bd979095` and `1cb41e46` is pending. Do not count this hardening as tested until the latest workflow completes.
 
 - [x] Zero-duration traversal reservations are rejected even when the clock is unavailable; preservation requires `expiresAt > acquiredAt`.
+
+- [x] Extracted a single canonical `validLeaseRecord` validator shared by pruning and traversal-preservation logic so the two cleanup paths cannot drift into accepting different lease metadata. This is an intentional deduplication of validation logic.
