@@ -116,7 +116,11 @@ assert(okBlocked == false and context.task.jobQueue[1].targetKey == "tree:2",
     "contended job remains queued for retry")
 DualCompanion.WorldCoordinator._leases["tree:2"] = nil
 assert(RT.update(2, 22, 4) == true, "queued job should start after lease becomes available")
+assert(RT.enqueue(2, 22, 4, "work", "tree:1", {}) == true,
+    "a second job should remain queued behind the active job")
 assert(RT.cancel(2, 22, 4, nil, "user") == true)
+assert(context.task.activeJob == nil and #context.task.jobQueue == 0,
+    "cancel without an ID must cancel the active job and clear queued jobs")
 assert(cancelled == 1, "active handler cancellation must run exactly once")
 assert(DualCompanion.WorldCoordinator._leases["tree:2"] == nil,
     "cancel must release the exact active lease")
