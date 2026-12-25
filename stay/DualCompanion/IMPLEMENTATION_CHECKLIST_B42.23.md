@@ -283,3 +283,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 
 - [x] Final cancellation semantics hardened: an unqualified cancel clears active + queued work; a job-ID cancel remains scoped to that exact job. If exact lease release fails, the failure status is not overwritten by an idle status.
+
+## 8. Follow-up hardening — 2026-12-25
+
+- [x] Task Runtime outer exception boundary now attempts to fail the active job, invoke its guarded cancellation hook, and release only its exact actor/task/token lease before returning control to the movement loop.
+- [x] If normal exception cleanup itself throws, a second protected cleanup path clears the active job and attempts exact lease release; status records `runtime-error-cleanup-failed` rather than pretending success.
+- [x] Added a regression case for an upstream adapter `update` callback throwing while holding a target lease; expected result is failed task, cleared active job, and released exact lease.
+- [ ] The new commit's GitHub Actions runs are queued; do not mark the new test green until both branch and PR runs complete.
+- [ ] No upstream task handler is registered. The first task-family adapter remains blocked pending complete leaf-helper, animation, inventory, movement, world-mutation, and cancellation dependency audit.
+- [ ] No in-game validation has been performed for this follow-up.
+
