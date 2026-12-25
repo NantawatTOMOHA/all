@@ -127,7 +127,7 @@ assert(RT.enqueue(2, 22, 4, "invalid-result", nil, {}) == true)
 assert(RT.update(2, 22, 4) == false, "unknown handler results must not be treated as success")
 
 -- Timeout and invalid clock must not run arbitrary handler code.
-assert(RT.enqueue(2, 22, 4, "work", nil, {}, { timeoutMs = 1000 }) == true)
+assert(RT.enqueue(2, 22, 4, "work", "tree:5", {}, { timeoutMs = 1000 }) == true)
 assert(RT.update(2, 22, 4) == true)
 now = now + 1001
 assert(RT.update(2, 22, 4) == false, "expired task must stop")
@@ -156,6 +156,7 @@ assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
 
 
 -- Reentrant callbacks cannot recursively advance the same actor task state.
+invalid = false
 local nestedResult
 assert(RT.register("reentrant", {
     start = function() return "running" end,
