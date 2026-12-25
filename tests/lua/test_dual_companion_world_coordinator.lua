@@ -78,6 +78,20 @@ W._nextToken = 0/0
 local recoveredOK, _, recoveredToken = W.acquire("recover:2:1:0", "npc:recover", "task:new", 5000)
 assert(recoveredOK and recoveredToken > existingToken,
     "corrupt token counter must recover above all active lease tokens")
+local keptTraversal, otherCombat = "window:10:10:0:window:4", "combat:0:0:0:zombie:4"
+local traversalOK, _, traversalToken = W.acquire(keptTraversal, "npc:climber", "traversal:window", 5000)
+assert(traversalOK and traversalToken ~= nil, "climber traversal lease must be acquired")
+assert(W.acquire(otherCombat, "npc:climber", "combat:target", 5000) == true,
+    "same actor must be able to own an independent combat lease")
+local removedCount, keptExact = W.releaseOwnerExcept("npc:climber", keptTraversal, traversalToken)
+assert(removedCount == 1 and keptExact == true,
+    "owner cleanup must preserve only the exact active traversal token")
+assert(W.isReserved(keptTraversal) == true and W.isReserved(otherCombat) == false,
+    "unrelated owner leases must be released while the exact climb lease remains")
+assert(W.releaseOwnerExcept("npc:climber", keptTraversal, traversalToken + 1) == 1,
+    "a stale traversal token must not be preserved")
+assert(W.isReserved(keptTraversal) == false,
+    "stale keep token must result in full owner cleanup")
 assert(W.releaseOwner("npc:recover") == 2,
     "owner cleanup must scan authoritative leases even when its index was corrupt")
 local savedLeases = W._leases
