@@ -153,14 +153,14 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
-- [~] Secondary mode restoration now shares one guarded helper across zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook (newest CI pending).
+- [~] Secondary mode restoration now shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook (newest CI pending).
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
 - [x] Spatial target-list sizes reject NaN, infinity, negative and fractional values before iteration.
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
 - [x] Implementation commit `f31911b3` passed all three CI jobs (run `51733626638`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile.
 - [x] Implementation commit `8be0c3bb` passed all three CI jobs (run `51734261812`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile. Coverage includes the shared combat actor resolver, corrupted-context rejection, and centralized target-state cleanup.
-- [~] Guarded secondary mode restoration and its ModData-write-failure regression are newer than `8be0c3bb` and await the newest full CI run.
+- [~] Guarded secondary mode restoration, ModData read/write-failure regressions, shared path request/update helpers, and path-failure regressions are newer than `8be0c3bb` and await the newest full CI run.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
