@@ -443,4 +443,5 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Updated `ARCHITECTURE_CONTRACT_B42.23.md` current baseline from v0.5.1 to v0.5.6 and described the newer lifecycle/traversal/combat/job foundations without claiming feature parity.
 - [x] Updated `FULL_DUAL_COMPANION_SPEC.md` current branch status to v0.5.6 while preserving its full-release design contract.
 - [x] Updated `PARITY_AUDIT_B42.23.md` audit basis from v0.5.1 to v0.5.6; historical version subsections remain unchanged.
+- [x] Updated the full-release specification's final warning so it no longer describes the current branch as v0.5.1; it now correctly names the v0.5.6 movement/job-lifecycle foundations and their no-handler boundary.
 - [ ] Documentation-only commits `f95efded`/`277c3688`/`e0fd1fd9`/`439c5f86` and this checklist update require latest Push/PR workflow completion.
