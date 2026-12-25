@@ -419,7 +419,18 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                     neutral = action == "idle" or action == "pathfind" or action == "walktoward"
                     hasSquare = pathBody:getCurrentSquare() ~= nil
                 end)
-                if neutral and hasSquare then pcall(cancelPath, pathBody, context) end
+                if neutral and hasSquare then
+                    local cleanupOK = pcall(cancelPath, pathBody, context)
+                    if not cleanupOK or context.path.abortPending == true then
+                        context.path.abortPending = true
+                        context.path.routeStatus = "aborting"
+                    end
+                else
+                    -- Identity invalidation cannot silently forget an engine route
+                    -- merely because a foreign action currently owns the actor.
+                    context.path.abortPending = true
+                    context.path.routeStatus = "aborting"
+                end
             end
             local active = type(context.control) == "table" and context.control.action or nil
             if type(active) == "table" then
@@ -947,6 +958,19 @@ function Movement.bind(path, owner)
     if previousId ~= nil or previousGeneration ~= nil then
         if previousId ~= owner.persistentId or previousGeneration ~= owner.generation
                 or path.ownerSlot ~= owner.slot then
+            -- A new generation may inherit the same Lua context after an
+            -- ambiguity/chunk transition. Rebind only after the old engine route
+            -- is proven inactive and all deferred cleanup has completed.
+            if path.active ~= true and path.abortPending ~= true then
+                path.ownerSlot = owner.slot
+                path.ownerPersistentId = owner.persistentId
+                path.ownerGeneration = owner.generation
+                path.goalX, path.goalY, path.goalZ = nil, nil, nil
+                path.retryAt = nil
+                path.routeStatus = "idle"
+                path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
+                return true
+            end
             path.active = false
             path.abortPending = true
             path.routeStatus = "identity-mismatch"
