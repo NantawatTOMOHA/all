@@ -167,7 +167,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.5", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.6", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
