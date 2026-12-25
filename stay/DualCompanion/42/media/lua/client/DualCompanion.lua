@@ -1798,14 +1798,18 @@ end
 
 local function combatListSize(list)
     if type(list) == "table" and type(list.size) ~= "function" then
-        return #list
+        return #list, true
     end
-    local size = nil
-    pcall(function() if type(list.size) == "function" then size = list:size() end end)
-    if size == nil and type(list) == "table" then size = #list end
+    local ok, size = pcall(function()
+        if type(list.size) ~= "function" then error("list size API unavailable") end
+        return list:size()
+    end)
+    if not ok then return 0, false end
     local numeric = finiteNumber(size)
-    if numeric == nil or numeric < 0 or numeric ~= math.floor(numeric) then return 0 end
-    return numeric
+    if numeric == nil or numeric < 0 or numeric ~= math.floor(numeric) then
+        return 0, false
+    end
+    return numeric, true
 end
 
 local function combatListGet(list, index)
@@ -1870,7 +1874,8 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         pcall(function() list = cell:getZombieList() end)
     end
     if list == nil then return false, "nearby target list unavailable" end
-    local primaryListSize = combatListSize(list)
+    local primaryListSize, primarySizeReadable = combatListSize(list)
+    if not primarySizeReadable then return false, "target list size unreadable" end
     if primaryListSize > Combat.MAX_SOURCE_SCAN then
         if usedSpatialIndex then
             return false, "spatial target scan cap exceeded"
@@ -1932,7 +1937,8 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         local animalList = nil
         pcall(function() animalList = cell:getAnimals() end)
         if animalList ~= nil then
-            local animalCount = combatListSize(animalList)
+            local animalCount, animalSizeReadable = combatListSize(animalList)
+            if not animalSizeReadable then return false, "animal target list size unreadable" end
             if animalCount > Combat.MAX_SOURCE_SCAN then
                 return false, "animal target scan cap exceeded"
             end
