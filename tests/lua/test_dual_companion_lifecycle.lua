@@ -1194,6 +1194,14 @@ do
     reloaded.getPathFindBehavior2 = originalGetPath
     assert(addon.cancelTasks(2) == true, "failed path request task must be cancellable")
     clock = clock + 1600
+    -- Clear the first API-failure abort in a neutral Wait state before injecting
+    -- a separate partial pathToLocationF failure below.
+    assert(addon.setMode(2, "wait") == true, "Wait must accept pending path-abort cleanup")
+    Bridge.tick = Bridge.tick + 1
+    Bridge.onZombieUpdate(reloaded)
+    assert(addon.getControllerState(2).movement.pathAbortPending == false,
+        "the first path API failure must be fully cleaned before the next scenario")
+    assert(addon.setMode(2, "follow") == true, "Follow must resume after path cleanup")
 
     -- A pathToLocationF implementation may mutate engine state and then throw.
     -- The addon must cancel/reset that partial request instead of only clearing
