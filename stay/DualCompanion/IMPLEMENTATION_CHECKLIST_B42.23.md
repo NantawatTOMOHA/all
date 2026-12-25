@@ -104,7 +104,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.
 - [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.
 - [x] Expiry pruning also removes corrupt leases with missing/non-finite/non-integer tokens or malformed owner/task identities, preventing permanently stranded reservations.
-- [~] Secondary bounded waypoint executor plus generic actor-owned job lifecycle runtime; no upstream task-kind handler is registered yet.
+- [~] Secondary bounded waypoint executor plus generic actor-owned job lifecycle runtime; the first two upstream leaf kinds (`lightsOn`/`lightsOff`) are now registered, but the other 33 kinds remain unregistered.
 - [~] Full upstream job catalogue inventory is now mapped at the registration/file level; full per-kind dependency/side-effect audits and actor-safe task-family migration remain incomplete.
 - [~] Generic job start/update/cancel/timeout/resource-contention retry and actor-invalidation cleanup are implemented and regression-tested; per-family retry/interruption semantics and live death/chunk-unload job behavior still need in-game validation.
 - [ ] Loot, cleaning, farming, crafting, chopping, first aid, home chores and autonomous activities.
@@ -359,7 +359,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Regression test covers a cancellation handler attempting recursive cancel, enqueue, and update; all nested operations are rejected without mutating actor task state.
 - [x] CI exposed a regression in the pre-existing nested-update reason string; the guard was corrected to preserve the established `task update is reentrant` API result while separately rejecting updates during cancellation.
 - [x] Corrected cancellation-guard code commit `3fce2b90868198049483ed579bc0c96d90433418` passed Push run `51764982986` and PR run `51764989027`.
-- [ ] This is runtime hardening only; no upstream task-kind handler is registered and no in-game gameplay parity is claimed.
+- [ ] This is still partial task parity: only adjacent `lightsOn`/`lightsOff` leaf actions are registered; no in-game gameplay parity is claimed.
 
 ## 19. Cancellation/update reentrancy contract correction (2026-12-25)
 
@@ -476,7 +476,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added separate regression handlers for immediate and deferred completion. Each test forces exact lease release to fail, verifies the runtime does not report success, checks the stranded lease remains observable, then restores the real release function and cleans up the exact owner/task/token fixture.
 - [x] The first CI attempt exposed a regression-fixture mismatch: Task Runtime tests use a deliberately small fake coordinator with `owner`/`task` fields, not the production coordinator's `ownerId`/`taskId` schema. Corrected both new cleanup assertions to match the fixture contract in `ecbf6fb0`; production coordinator tests separately assert its normalized `ownerId`/`taskId` record shape.
 - [x] Integrated push workflow run `51792836748` passed the Lua 5.1 suite, including Task Runtime completion cleanup regressions and World Coordinator strict-input regressions, plus B42.23 runtime/API and Java 25 jobs.
-- [ ] No task kind from the upstream 35-kind catalogue is registered by this safety patch; in-game and full-mod-stack tests remain release gates.
+- [ ] No upstream task kind beyond adjacent `lightsOn`/`lightsOff` is registered by this safety patch; in-game and full-mod-stack tests remain release gates.
 
 
 ## 31. Strict world target coordinate identity (2026-12-25)
@@ -591,7 +591,28 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Reconciled the README version/status and documented the new two-phase cleanup, mandatory rollback callback, retry backoff, and no-job-parity limitation.
 - [x] Added regression cases for cancel failure then success, release API failure then recovery, completion cleanup failure from both start and update callbacks, and cleanup-only retry ticks.
 - [x] Updated the Task Runtime extraction map with the two-phase settlement sequence and explicit adapter requirement that cancel callbacks be idempotent and never release runtime-owned leases.
-- [x] Bumped addon metadata and Lua version to `0.5.8`; Task Runtime API version is now `2`; lifecycle version fixture is aligned.
+- [x] Historical intermediate release `0.5.8` / Task Runtime API v2 was superseded by `0.5.9` / API v3 and then `0.6.0` / API v4; the current version is recorded in section 39.
 - [x] Latest documented head `62a3566f` passed Push run `51808698343` and PR-event run `51808704209`, each with all three jobs successful (Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API, and SmartZOptimizer Java 25 compile).
 - [ ] Validate the cleanup behavior in a live B42.23 session and a copied save with ZombieBuddy + Viewpoint + Project A-Life enabled.
 - [~] Automated regression fixtures now exercise rollback and lease-release recovery, but a live engine session and full mod-stack validation are still required before calling the runtime production-ready.
+
+
+## 39. First actor-safe work-task leaf adapters — lightsOn / lightsOff (2026-12-25)
+
+- [x] Audited the upstream source for `BridgeTask.kinds.lightsOn` and `lightsOff`; confirmed both route through the shared singleton `U.openingUpdate` and did not reuse that planner.
+- [x] Added one shared light-switch adapter factory and registered only the two exact upstream kind names in Task Runtime API v4.
+- [x] Added public `DualCompanion.queueLightTask(2, x, y, z, desiredOn)`; strict slot-2, integer-coordinate, and boolean contracts reject invalid inputs.
+- [x] Resolved only exact-square `IsoLightSwitch` objects and bounded each Java object-list scan to 128 entries; unreadable APIs, stale objects, malformed lists, or unknown activation/power state fail closed.
+- [x] Added same-floor and adjacent-distance validation; the adapter does not teleport, request an unverified path, or mutate a distant switch.
+- [x] Uses the runtime-owned exact WorldCoordinator lease before any handler side effect; foreign lease ownership prevents mutation and leaves the job queued.
+- [x] Already-correct switches complete idempotently without a second toggle.
+- [x] Captures the original state in detached per-job handler state before toggling; verifies the live engine state after the call.
+- [x] If a switch partially mutates but post-state inspection fails, cancellation restores the original state only if the current state still equals the job's intended state; third-party changes are never overwritten.
+- [x] Cleanup remains pending if the switch becomes stale/unreadable or rollback cannot be verified; runtime retains the active job/lease rather than claiming success.
+- [x] Regression tests cover on/off, no-op, slot/input validation, foreign lease contention, partial mutation and rollback, no-power rejection, and out-of-range rejection.
+- [x] Updated README and task extraction map with exact scope limits; no full opening planner, walking, target scan, doors/windows/curtains, sound/speech, or bulk-task parity is claimed.
+- [x] Bumped addon/mod metadata to `0.6.0`, Task Runtime API to `4`, and lifecycle version fixture.
+- [~] The two light handlers are adjacent-only leaf actions; upstream target discovery, route planning, stand selection, and full multi-target behavior remain unimplemented.
+- [~] Only 2 of 35 upstream registered task kinds are enabled; the other 33 require separate dependency audits and actor-safe adapters.
+- [ ] Confirm Push and PR-event CI on the latest v0.6.0 source/documentation head.
+- [ ] Validate both light tasks and cleanup behavior in a live B42.23 copied save, then repeat with ZombieBuddy + Viewpoint + Project A-Life enabled.
