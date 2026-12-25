@@ -224,5 +224,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lease pruning now validates the authoritative target key, normalized owner/task IDs, finite numeric acquisition and expiry timestamps, timestamp ordering, expiry against the monotonic clock, and integer token before retaining a record.
 - [x] Numeric-string expiry metadata is rejected rather than silently coerced.
 - [x] Corrupt per-owner secondary-index entries are discarded during lease removal; the authoritative lease table remains the source of truth and cleanup does not throw because an index value is malformed.
-- [x] Regression cases cover NaN acquisition time, string expiry metadata, and a non-table per-owner index entry.
+- [x] Regression cases cover NaN acquisition time, string expiry metadata, a zero-duration traversal lease during clock loss, and a non-table per-owner index entry.
 - [~] Workflow validation for commits `bd979095` and `1cb41e46` is pending. Do not count this hardening as tested until the latest workflow completes.
+
+- [x] Zero-duration traversal reservations are rejected even when the clock is unavailable; preservation requires `expiresAt > acquiredAt`.
