@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.6.2), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.6.3), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -212,6 +212,14 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Tests cover on/off verification, idempotent no-op, primary-slot rejection, numeric-string and non-boolean input rejection, foreign lease contention, partial-mutation rollback, no-power rejection, and out-of-range rejection.
 - This is deliberately an adjacent-only leaf action, not the complete upstream opening planner: no target discovery, pathing, obstacle traversal, speech/sound parity, or bulk queue is claimed. The other 33 upstream task kinds remain disabled until separately audited.
 
+
+## v0.6.3 — fail-closed formation position sampling
+
+- Follow formation now reads owner, primary, and secondary coordinates through one protected finite-number sampler.
+- Non-finite offsets, failed JNI coordinate reads, invalid separation distance, or unavailable actor positions stop the current route tick and preserve actor ownership rather than throwing from the zombie update hook or issuing a path to an invalid coordinate.
+- Queued movement uses the same protected body-position sampler and enters `position-unreadable` instead of dereferencing a stale body.
+- Regression tests inject throwing coordinate accessors on both Companion 2 and the owner and assert the update hook remains safe and does not advance the path.
+- This is a fail-closed guard, not dynamic collision avoidance or a completed formation controller.
 
 ## v0.6.2 — actor-owned simple door/window leaf adapters
 
