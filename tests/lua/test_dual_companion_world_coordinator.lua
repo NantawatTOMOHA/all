@@ -197,3 +197,14 @@ assert(W.release("index:1:1:0", "npc:corrupt-index-entry", "task:index", indexed
 assert(W.isReserved("index:1:1:0") == false,
     "lease release must succeed even when the secondary owner index entry is corrupt")
 print("PASS: per-owner index corruption cannot interrupt lease cleanup")
+
+local strictTimeOK, _, strictTimeToken = W.acquire(
+    "strict-time:1:1:0", "npc:strict-time", "task:strict-time", 5000)
+assert(strictTimeOK and strictTimeToken)
+assert(W.prune(tostring(tick + 100000)) == 0,
+    "explicit numeric-string timestamps must not be coerced into lease-expiry authority")
+assert(W.isReserved("strict-time:1:1:0") == true,
+    "invalid explicit prune timestamp must not expire a valid lease")
+assert(W.release("strict-time:1:1:0", "npc:strict-time", "task:strict-time", strictTimeToken),
+    "strict timestamp test must release its lease cleanly")
+print("PASS: explicit prune timestamps require a finite numeric value")
