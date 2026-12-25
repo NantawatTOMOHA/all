@@ -2826,13 +2826,34 @@ end
 
 local function findSpawnSpot(player, primary)
     if type(getCell) ~= "function" then return nil end
-    local px, py, pz = math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ())
+    -- Snapshot owner coordinates once. Never let a JNI failure escape a spawn
+    -- attempt or produce a candidate from partially read coordinates.
+    local playerX, playerY, playerZ = bodyPosition(player)
+    if playerX == nil or playerY == nil or playerZ == nil then return nil end
+    local px, py, pz = math.floor(playerX), math.floor(playerY), math.floor(playerZ)
     local cell = nil
-    pcall(function() cell = getCell() end)
-    if cell == nil then return nil end
+    local cellOK = pcall(function() cell = getCell() end)
+    if not cellOK or cell == nil then return nil end
 
     local from = nil
-    pcall(function() from = cell:getGridSquare(px, py, pz) end)
+    local fromOK = pcall(function() from = cell:getGridSquare(px, py, pz) end)
+    if not fromOK or from == nil then return nil end
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.standSquareOk) ~= "function" then return nil end
+
+    local primaryX, primaryY, primaryZ
+    if primary ~= nil then
+        local primaryDead = deathState(primary)
+        if primaryDead == nil then return nil end
+        if not primaryDead then
+            local squareOK, primarySquare = pcall(function() return primary:getCurrentSquare() end)
+            if not squareOK or primarySquare == nil then return nil end
+            primaryX, primaryY, primaryZ = bodyPosition(primary)
+            if primaryX == nil or primaryY == nil or primaryZ == nil then return nil end
+        end
+    end
+    local primaryOnSpawnFloor = primaryZ ~= nil and math.floor(primaryZ) == pz
+
     local candidates = { { 1, 1 } }
     for radius = 1, 3 do
         local ring = {}
@@ -2852,18 +2873,24 @@ local function findSpawnSpot(player, primary)
     for _, offset in ipairs(candidates) do
         local sx, sy = px + offset[1], py + offset[2]
         local square = nil
-        pcall(function() square = cell:getGridSquare(sx, sy, pz) end)
-        local squareOK = false
-        if square ~= nil and Bridge ~= nil and type(Bridge.standSquareOk) == "function" then
-            pcall(function() squareOK = Bridge.standSquareOk(square, from) == true end)
-        end
-        if squareOK then
-            local farFromPlayer = distance(sx + 0.5, sy + 0.5, player:getX(), player:getY()) >= 1.0
-            local farFromPrimary = true
-            if valid(primary) then
-                farFromPrimary = distance(sx + 0.5, sy + 0.5, primary:getX(), primary:getY()) >= D.SEPARATION
+        local squareOK = pcall(function() square = cell:getGridSquare(sx, sy, pz) end)
+        if squareOK and square ~= nil then
+            local coordOK, squareX, squareY, squareZ = pcall(function()
+                return square:getX(), square:getY(), square:getZ()
+            end)
+            local exactSquare = coordOK and finiteNumber(squareX) ~= nil
+                and finiteNumber(squareY) ~= nil and finiteNumber(squareZ) ~= nil
+                and squareX == sx and squareY == sy and math.floor(squareZ) == pz
+            if exactSquare then
+                local standOK, allowed = pcall(bridge.standSquareOk, square, from)
+                if standOK and allowed == true then
+                    local tx, ty = sx + 0.5, sy + 0.5
+                    local farFromPlayer = distance(tx, ty, playerX, playerY) >= 1.0
+                    local farFromPrimary = not primaryOnSpawnFloor
+                        or distance(tx, ty, primaryX, primaryY) >= D.SEPARATION
+                    if farFromPlayer and farFromPrimary then return sx, sy, pz end
+                end
             end
-            if farFromPlayer and farFromPrimary then return sx, sy, pz end
         end
     end
     return nil
