@@ -1294,6 +1294,9 @@ do
     assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
         "deferred path abort must clear stale locomotion flags")
     assert(addon.cancelTasks(2) == true, "failed path update task must be cancellable")
+    -- The update-failure scenario has its own retry deadline; let that backoff
+    -- expire before exercising fresh, independent cleanup-failure fixtures.
+    clock = clock + 1600
 
     -- The preceding foreign-action scenario deliberately leaves the actor in
     -- Wait. Restore Follow before injecting fresh path requests in this matrix.
