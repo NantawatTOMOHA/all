@@ -1135,6 +1135,16 @@ do
     assert(modeRestoreOK,
         "a failing ModData marker write must not throw through the secondary update hook")
     existing.getModData = originalGetModData
+    local savedMode = Bridge.store.dualCompanionMode
+    Bridge.store.dualCompanionMode = nil
+    existing.getModData = function()
+        return setmetatable({}, { __index = function() error("simulated ModData read failure") end })
+    end
+    local modeReadOK = pcall(Bridge.onZombieUpdate, existing)
+    assert(modeReadOK,
+        "a failing ModData mode read must not throw through the secondary update hook")
+    existing.getModData = originalGetModData
+    Bridge.store.dualCompanionMode = savedMode
 end
 
 local combatRecord, combatStatus = addon.Registry.resolve(2)
