@@ -1212,7 +1212,8 @@ do
         "partial path request test task must queue")
     local path = reloaded.getPathFindBehavior2()
     local originalPathTo, originalCancel = path.pathToLocationF, path.cancel
-    local cancelsBeforePartial, resetsBeforePartial = reloaded.pathCancels, reloaded.pathResets
+    local cancelsBeforePartial, resetsBeforePartial, detachesBeforePartial =
+        reloaded.pathCancels, reloaded.pathResets, reloaded.pathDetaches
     local cleanupAttempts = 0
     path.pathToLocationF = function()
         reloaded.pathCalls = reloaded.pathCalls + 1
@@ -1229,7 +1230,7 @@ do
     assert(partialRequestHookOK, "partial path request failure must not escape the update hook")
     assert(cleanupAttempts == 1 and reloaded.pathCancels == cancelsBeforePartial,
         "failed engine cancellation must not be reported as successful cleanup")
-    assert(reloaded.pathResets > resetsBeforePartial and reloaded.pathDetaches > 0,
+    assert(reloaded.pathResets > resetsBeforePartial and reloaded.pathDetaches > detachesBeforePartial,
         "a throwing cancel must not short-circuit reset or engine path detachment")
     assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
         "a throwing cancel must not short-circuit stale locomotion-flag cleanup")
