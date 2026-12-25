@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26. Baseline v0.6.4 head `8f6ed778810d299086ca5c31a3d07a529556273a` passed all 3 Push jobs (run `51820287002`) and all 3 PR-event jobs (run `51820291935`). The v0.6.5 exact-floor candidate validation change is pending its own Push/PR CI. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26. v0.6.5 head `08ec483316d98c4ca31cb64c13a084dfe83731a2` passed all 3 Push jobs (run `51821811395`) and all 3 PR-event jobs (run `51821821678`): Lua 5.1 syntax/regressions, B42.23 runtime/lifecycle/API, and SmartZOptimizer Java 25 compile. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -716,3 +716,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] This hardens endpoint identity and floor correctness; it does not add moving-crowd avoidance, reciprocal movement arbitration, or shared route reservation.
 - [ ] Validate stair transitions and multi-floor Follow in a live B42.23 copied save.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled; inspect both companion route/action states.
+
+
+## 46. Source declaration and helper duplication audit — v0.6.5 (2026-12-26)
+
+- [x] Audited function declarations in the four core Lua modules: `DualCompanion.lua` 132, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 48; 217 declarations total and no duplicate declaration names within any one module.
+- [x] Identified three helper names repeated across module boundaries: `finiteNumber`, `nowMs`, and `finite`. They remain local rather than being exported through a new shared dependency: `nowMs` has different clock-fallback contracts, and the independent module load boundaries make an eager shared helper dependency unnecessary. The pure `finiteNumber` duplicate is functionally identical but does not justify widening module coupling in this patch.
