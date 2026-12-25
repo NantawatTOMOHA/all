@@ -636,7 +636,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Bumped Task Runtime API to `5`, addon/mod metadata to `0.6.1`, and lifecycle version fixture.
 - [~] Four task kinds are adjacent-only leaf actions; full upstream room scan, pathing, stand selection, batching, sound/speech, and opening planner parity remain incomplete.
 - [~] Curtain toggle depends on the audited body-explicit upstream leaf function; live engine behavior and multi-mod interaction are not yet validated in-game.
-- [ ] Confirm Push and PR-event CI on the latest v0.6.1 source/documentation head.
+- [x] Push run `51812213283` and PR-event run `51812217926` both passed all 3 jobs on source/test head `fd4872815f0c6cd4e19197b128574dfd8692eb67` (Lua 5.1 syntax/regression, B42.23 runtime/lifecycle/API, SmartZOptimizer Java 25).
 - [ ] Validate light and curtain actions in a live B42.23 copied save, then repeat with ZombieBuddy + Viewpoint + Project A-Life enabled.
 
 
@@ -649,5 +649,5 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added regression assertions that invalidation retains the exact lease, records the metadata/status, and never invokes the handler cancellation callback on a stale actor.
 - [x] Updated README and extraction map to explain the bounded reservation tradeoff.
 - [~] The 30-second orphan-lease expiry/reacquisition behavior is covered by the real coordinator's existing TTL/prune contract; the task-runtime fake coordinator test explicitly verifies retention and manually clears its fixture because it does not implement expiry.
-- [ ] Run the full Push and PR-event CI against the final source/documentation head after this invalidation change.
+- [x] Push run `51812213283` and PR-event run `51812217926` both passed all 3 jobs on source/test head `fd4872815f0c6cd4e19197b128574dfd8692eb67`, including actor-invalidation lease-retention/TTL regression tests.
 - [ ] Validate actor unload/reload during a partially applied world task in a live B42.23 copied save and the full ZombieBuddy + Viewpoint + Project A-Life stack.
