@@ -170,3 +170,5 @@ Automated checks in `tests/lua/test_dual_companion_lifecycle.lua` verify:
 - Corrupt queued X/Y/Z values after enqueue and verify they fail closed at execution time rather than reaching PathFindBehavior2.
 - Place primary and secondary on different floors; verify primary horizontal separation does not distort the secondary task destination.
 - These controller checks do not establish live collision avoidance; run the two-companion crossing/doorway/stair/chunk-transition matrix in a copied B42.23 save.
+
+- Inject throwing primary death-state and current-square getters; unknown lifecycle/square state must pause the secondary task, preserve its queue entry, and resume only after the primary wrapper becomes readable.
