@@ -56,7 +56,7 @@ DualCompanion = {
 }
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local RT = DualCompanion.TaskRuntime
-assert(RT.VERSION == 5, "Task Runtime API must be version 5")
+assert(RT.VERSION == 6, "Task Runtime API must be version 6")
 
 assert(RT.enqueue(1, 22, 4, "test", nil, {}) == false, "slot 1 must never be controlled")
 
@@ -834,12 +834,17 @@ end
 BridgeDoors = {
     curtainOpen = function(object) return object:IsOpen() end,
     curtainBlocked = function(object) return object:isDestroyed() and "gone" or nil end,
+    isLockedAny = function(object) return object.locked == true end,
+    canOpen = function(object, fromSquare)
+        return fromSquare ~= nil and object.canOpen ~= false
+    end,
 }
 BridgeMove = {
     toggleCurtain = function(actorBody, object)
         object:ToggleDoor(actorBody)
         return true
     end,
+    toggleDoor = function() error("unsafe primary-owner door helper must never be called") end,
 }
 local function isTestInstance(object, className)
     if className == "IsoLightSwitch" then return object ~= nil and object.__light == true end
@@ -908,10 +913,164 @@ assert(curtain.toggles == beforeCurtainRollback + 2 and curtain.open == false,
 assert(context.task.activeJob == nil
     and DualCompanion.WorldCoordinator._leases["curtain:10:10:0"] == nil,
     "verified curtain rollback must settle its exact resource lease")
-squareObjects = { light }
-instanceof = function(object, className)
-    return className == "IsoLightSwitch" and object ~= nil and object.__light == true
+-- Door/window adapters are intentionally narrow leaf operations. They use
+-- ToggleDoor(body)/ToggleWindow(body) with the exact secondary actor and never
+-- call BridgeMove.toggleDoor (which can select BridgeData.owner()).
+body.getCurrentSquare = function() return lightSquare end
+IsoDoor = {
+    getDoubleDoorIndex = function(object) return object.doubleIndex or -1 end,
+    getGarageDoorIndex = function(object) return object.garageIndex or -1 end,
+}
+assert(RT.BUILTIN_DOOR_WINDOW_ADAPTERS.openDoors == true
+    and RT.BUILTIN_DOOR_WINDOW_ADAPTERS.closeDoors == true
+    and RT.BUILTIN_DOOR_WINDOW_ADAPTERS.openWindows == true
+    and RT.BUILTIN_DOOR_WINDOW_ADAPTERS.closeWindows == true,
+    "all four simple door/window task kinds must register")
+
+local door = {
+    __door = true, open = false, toggles = 0, canOpen = true,
+    locked = false, doubleIndex = -1, garageIndex = -1,
+}
+function door:getObjectIndex() return 0 end
+function door:isDestroyed() return false end
+function door:IsOpen() return self.open end
+function door:isObstructed() return false end
+function door:isBarricaded() return false end
+function door:ToggleDoor(actorBody)
+    assert(actorBody == body, "door interaction must use the exact secondary actor")
+    self.open = not self.open
+    self.toggles = self.toggles + 1
+    if self.failReadAfterToggle then self.failReadAfterToggle = false; self.badReadOnce = true end
 end
+local originalDoorIsOpen = door.IsOpen
+door.IsOpen = function(self)
+    if self.badReadOnce then self.badReadOnce = false; return nil end
+    return originalDoorIsOpen(self)
+end
+squareObjects = { door }
+assert(RT.enqueueDoorTask(1, 10, 10, 0, true) == false,
+    "door adapter must reject primary slot")
+assert(RT.enqueueDoorTask(2, "10", 10, 0, true) == false,
+    "door adapter must reject numeric-string coordinates")
+assert(RT.enqueueDoorTask(2, 10, 10, 0, 1) == false,
+    "door adapter must require boolean desired state")
+assert(DualCompanion.queueDoorTask == RT.enqueueDoorTask,
+    "public door API must expose the actor-owned runtime entry point")
+assert(RT.enqueueDoorTask(2, 10, 10, 0, true) == true)
+local doorOpenOK, doorOpenStatus = RT.update(2, 22, 4)
+assert(doorOpenOK == true and doorOpenStatus == "completed" and door.open == true,
+    "openDoors must verify the actual door state")
+assert(RT.enqueueDoorTask(2, 10, 10, 0, false) == true)
+local doorCloseOK, doorCloseStatus = RT.update(2, 22, 4)
+assert(doorCloseOK == true and doorCloseStatus == "completed" and door.open == false,
+    "closeDoors must verify the actual door state")
+local beforeLockedDoor = door.toggles
+door.locked = true
+assert(RT.enqueueDoorTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and door.toggles == beforeLockedDoor,
+    "locked doors must be rejected without mutation")
+door.locked = false
+door.doubleIndex = 0
+assert(RT.enqueueDoorTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and door.toggles == beforeLockedDoor,
+    "double doors must be rejected until their multi-tile controller exists")
+door.doubleIndex = -1
+door.failReadAfterToggle = true
+local beforeDoorRollback = door.toggles
+assert(RT.enqueueDoorTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and door.open == false
+    and door.toggles == beforeDoorRollback + 2,
+    "unverified partial door mutation must rollback with the exact secondary actor")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["door:10:10:0"] == nil,
+    "door rollback must settle the exact resource lease")
+local secondDoor = {
+    __door = true, open = false, doubleIndex = -1, garageIndex = -1,
+    getObjectIndex = function() return 0 end, isDestroyed = function() return false end,
+    IsOpen = function() return false end, isObstructed = function() return false end,
+    isBarricaded = function() return false end,
+    ToggleDoor = function() error("ambiguous door must never be toggled") end,
+}
+squareObjects = { door, secondDoor }
+local beforeAmbiguousDoor = door.toggles
+assert(RT.enqueueDoorTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and door.toggles == beforeAmbiguousDoor,
+    "multiple doors on one tile must fail closed")
+
+local window = {
+    __window = true, open = false, toggles = 0,
+    locked = false, permanentlyLocked = false, barricaded = false, smashed = false,
+}
+function window:getObjectIndex() return 0 end
+function window:isDestroyed() return false end
+function window:IsOpen() return self.open end
+function window:isSmashed() return self.smashed end
+function window:isBarricaded() return self.barricaded end
+function window:isLocked() return self.locked end
+function window:isPermaLocked() return self.permanentlyLocked end
+function window:ToggleWindow(actorBody)
+    assert(actorBody == body, "window interaction must use the exact secondary actor")
+    self.open = not self.open
+    self.toggles = self.toggles + 1
+    if self.failReadAfterToggle then self.failReadAfterToggle = false; self.badReadOnce = true end
+end
+local originalWindowIsOpen = window.IsOpen
+window.IsOpen = function(self)
+    if self.badReadOnce then self.badReadOnce = false; return nil end
+    return originalWindowIsOpen(self)
+end
+squareObjects = { window }
+assert(RT.enqueueWindowTask(2, 10, 10, 0, true) == true)
+local windowOpenOK, windowOpenStatus = RT.update(2, 22, 4)
+assert(windowOpenOK == true and windowOpenStatus == "completed" and window.open == true,
+    "openWindows must verify the actual window state")
+assert(RT.enqueueWindowTask(2, 10, 10, 0, false) == true)
+local windowCloseOK, windowCloseStatus = RT.update(2, 22, 4)
+assert(windowCloseOK == true and windowCloseStatus == "completed" and window.open == false,
+    "closeWindows must verify the actual window state")
+local beforeLockedWindow = window.toggles
+window.locked = true
+assert(RT.enqueueWindowTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and window.toggles == beforeLockedWindow,
+    "locked windows must not be opened")
+window.locked = false
+window.permanentlyLocked = true
+assert(RT.enqueueWindowTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and window.toggles == beforeLockedWindow,
+    "permanently locked windows must not be opened")
+window.permanentlyLocked = false
+window.barricaded = true
+assert(RT.enqueueWindowTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and window.toggles == beforeLockedWindow,
+    "barricaded windows must not be toggled")
+window.barricaded = false
+window.smashed = true
+assert(RT.enqueueWindowTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and window.toggles == beforeLockedWindow,
+    "smashed windows must not be toggled")
+window.smashed = false
+window.failReadAfterToggle = true
+local beforeWindowRollback = window.toggles
+assert(RT.enqueueWindowTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and window.open == false
+    and window.toggles == beforeWindowRollback + 2,
+    "unverified partial window mutation must rollback with the exact secondary actor")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["window:10:10:0"] == nil,
+    "window rollback must settle the exact resource lease")
+local secondWindow = {
+    __window = true, open = false,
+    getObjectIndex = function() return 0 end, isDestroyed = function() return false end,
+    IsOpen = function() return false end, isSmashed = function() return false end,
+    isBarricaded = function() return false end, isLocked = function() return false end,
+    isPermaLocked = function() return false end,
+    ToggleWindow = function() error("ambiguous window must never be toggled") end,
+}
+squareObjects = { window, secondWindow }
+local beforeAmbiguousWindow = window.toggles
+assert(RT.enqueueWindowTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and window.toggles == beforeAmbiguousWindow,
+    "multiple windows on one tile must fail closed")
 
 -- Static boundary check: adapters may not route through the primary task
 -- singleton or mutate Bridge.body.
@@ -923,5 +1082,7 @@ assert(not runtimeTextAgain:find("BridgeTask.start(", 1, true))
 assert(not runtimeTextAgain:find("BridgeTask.update(", 1, true))
 assert(not runtimeTextAgain:find("BridgeTask.cancel(", 1, true))
 assert(not runtimeTextAgain:find("Bridge.body", 1, true))
+assert(not runtimeTextAgain:find("BridgeMove.toggleDoor(", 1, true))
+assert(not runtimeTextAgain:find("BridgeData.owner(", 1, true))
 
-print("PASS: actor-owned task queue, leases, lifecycle, light/curtain adapters, timeout, exception and invalidation")
+print("PASS: actor-owned task queue, leases, lifecycle, light/curtain/door/window adapters, timeout, exception and invalidation")
