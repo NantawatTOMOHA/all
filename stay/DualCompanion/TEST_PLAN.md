@@ -154,3 +154,10 @@ Automated checks in `tests/lua/test_dual_companion_lifecycle.lua` verify:
 - A primary companion on another floor does not impose a false horizontal separation constraint on the secondary's destination.
 - Wrong-floor candidates never reach PathFindBehavior2; restoring a valid grid lookup permits Follow to resume.
 - Re-run the live copied-save matrix at stairs, landings, door thresholds, multi-level buildings, vehicles, walls, corners, and narrow corridors. The automated fixture does not replace an engine session.
+
+
+## v0.6.6 traversal failure-injection regression
+
+- Automated lifecycle coverage injects a throwing `getX()` during traversal update and verifies the call does not throw, records `actor_position_unreadable`, and releases the pre-climb resource lease.
+- In a copied B42.23 save, repeat during chunk unload and target changes; confirm an active engine climb retains its lease until the engine returns to a neutral action state.
+- Confirm unreadable coordinates never cause a door/window toggle, climb start, or route request.
