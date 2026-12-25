@@ -1,5 +1,11 @@
 # Stay With Me – Dual Companion (B42.23)
 
+## v0.6.12 — Sim Life profile and decision foundation
+- Added a persistent profile per companion identity with stable personality traits, a personal primary hobby, likes/dislikes, mood with expiry, simulated needs, habits, activity history, and bounded personal memories.
+- Activity selection evaluates personality, personal preferences, needs, mood, time of day, indoor/outdoor context, weather, recent repetition, and safety.
+- Profiles are keyed by the exact saved persistent companion ID; reads return detached snapshots and A/B data never aliases.
+- This is the Sim Life data/decision foundation. It does not yet autonomously execute chores, animations, social scenes, or survival actions; those require actor-owned task and activity adapters.
+
 ## v0.6.11 — Original immortality protection preserved
 - Companion 2 now reapplies the exact Stay With Me protection flags to its own actor because its independent update intentionally bypasses the primary singleton update.
 - The periodic health repair reuses `Bridge.keepHealth(body)`; the addon does not introduce a second health/injury system or write health/death state itself.
