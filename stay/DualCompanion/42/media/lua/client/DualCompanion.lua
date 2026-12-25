@@ -342,7 +342,8 @@ local function copyControllerSnapshot(context)
             ownerGeneration = finiteNumber(path.ownerGeneration),
         },
         formation = { slot = formation.slot, offsetSide = formation.offsetSide, offsetBack = formation.offsetBack,
-            separationActive = formation.separationActive, lastGoalX = formation.lastGoalX, lastGoalY = formation.lastGoalY },
+            separationActive = formation.separationActive, lastGoalX = formation.lastGoalX, lastGoalY = formation.lastGoalY,
+            lastGoalFailure = formation.lastGoalFailure },
         control = {
             owner = context.control.owner,
             generation = context.control.generation,
