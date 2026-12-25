@@ -245,7 +245,17 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] A world-resource lease is acquired before a target-bound job starts, renewed while it runs, and released only with the exact owner/task/token tuple.
 - [x] Handler validation, start, update and cancellation are protected against exceptions and invalid return values. Failures stop the job and attempt exact lease cleanup.
 - [x] Actor invalidation drops active/queued task references and releases only the active job lease; it deliberately does not call a cancellation callback with a potentially stale Java wrapper and does not release unrelated combat/traversal leases.
-- [x] Regression tests cover slot ownership, unknown/duplicate handlers, target contention/retry, duplicate target rejection, start exceptions, invalid callback results, timeout, clock failure, cancellation, exact lease release and stale-generation invalidation.
+- [x] Regression tests cover slot ownership, unknown/duplicate handlers, target contention/retry, duplicate target rejection, start exceptions, invalid callback results, timeout, clock failure, cancellation, exact lease release, stale-generation invalidation, reentrant update rejection, malformed sparse queues and corrupt task-ID counters.
 - [ ] No upstream job family is registered yet. This runtime is a safe execution boundary, not proof that chopping, looting, cleaning, farming, chores, first aid, inventory transfer or other Stay With Me jobs work for Companion 2.
-- [ ] The runtime is not yet wired into the secondary tick loop; wiring is gated on the first fully audited actor-safe task adapter so it cannot conflict with the existing movement waypoint queue or upstream timed actions.
-- [ ] CI for the new runtime and regression suite is pending; do not mark the latest head green until its workflow run completes.
+- [x] Secondary tick loop invokes the actor-owned runtime before follow/path movement; a running handler owns that actor's tick and the upstream `BridgeTask` singleton is never called. Existing waypoint queue remains a separate `task.queue` path; the job runtime uses `task.jobQueue`/`task.activeJob`.
+- [~] CI for the latest task-runtime hardening and corrected regression fixture is pending. Earlier CI attempts exposed test-fixture assumptions (target validator and timeout target); those fixtures were corrected. Do not mark the latest head green until its own workflow run completes.
+
+
+### Task runtime integration and defensive audit (2026-12-25)
+
+- [x] Secondary update loop calls `TaskRuntime.update(slot, persistentId, generation)` only after exact registry resolution and per-tick deduplication; an active/started task yields the tick before Follow movement to prevent two controllers from steering the same actor.
+- [x] Actor invalidation calls `TaskRuntime.onActorInvalidated` before generic task state cleanup. It releases only the active job's exact lease and drops stale payload references without invoking callbacks on an unloaded Java wrapper.
+- [x] Runtime rejects sparse/non-array queue structures, non-finite or non-integer task revision/sequence metadata, stale actor generation, missing handler, malformed callback result, callback exception, task timeout, clock failure and reentrant update.
+- [x] Lease acquire/renew/release calls are protected; a failed/mismatched renewal stops the job rather than allowing work after ownership loss.
+- [x] No upstream task family has been registered. The runtime remains an isolated lifecycle layer; actual task adapters still require per-family source/dependency/side-effect audit.
+- [~] Latest CI run must pass after the fixture corrections; no green status is claimed yet.
