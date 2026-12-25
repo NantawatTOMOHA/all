@@ -476,7 +476,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added separate regression handlers for immediate and deferred completion. Each test forces exact lease release to fail, verifies the runtime does not report success, checks the stranded lease remains observable, then restores the real release function and cleans up the exact owner/task/token fixture.
 - [x] The first CI attempt exposed a regression-fixture mismatch: Task Runtime tests use a deliberately small fake coordinator with `owner`/`task` fields, not the production coordinator's `ownerId`/`taskId` schema. Corrected both new cleanup assertions to match the fixture contract in `ecbf6fb0`; production coordinator tests separately assert its normalized `ownerId`/`taskId` record shape.
 - [x] Integrated push workflow run `51792836748` passed the Lua 5.1 suite, including Task Runtime completion cleanup regressions and World Coordinator strict-input regressions, plus B42.23 runtime/API and Java 25 jobs.
-- [ ] No upstream task kind beyond adjacent `lightsOn`/`lightsOff` is registered by this safety patch; in-game and full-mod-stack tests remain release gates.
+- [ ] No upstream task kind beyond adjacent `lightsOn`/`lightsOff`/`openCurtains`/`closeCurtains` is registered by this safety patch; in-game and full-mod-stack tests remain release gates.
 
 
 ## 31. Strict world target coordinate identity (2026-12-25)
