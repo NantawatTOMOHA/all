@@ -7,6 +7,7 @@
 - Primary actor coordinates are read through the protected finite sampler, and horizontal separation is applied only on the same floor.
 - If primary coordinates become unreadable during a secondary move, only the secondary path is paused; the queued task is preserved and resumes after recovery.
 - A lifecycle failure-injection regression covers JNI failure, no route emission, queue preservation, and recovery.
+- Spawn placement also snapshots protected actor coordinates, verifies exact candidate-square identity, and aborts if primary state/coordinates are unreadable.
 - Live two-companion collision and full mod-stack validation remain required.
 
 ## v0.6.6 — traversal JNI/lease failure guards
