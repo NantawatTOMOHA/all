@@ -761,17 +761,19 @@ end
 -- Corrupt actor action state and coercible clock strings must fail closed.
 do
     local context = addon.Registry.getContext(2, secondaryId, traversalRecord.generation)
-    local originalControl = context.control
     context.control = nil
+    local corruptGeneration = traversalRecord.generation
     local noControlOK, noControlReason = addon.Registry.beginAction(
-        2, secondaryId, traversalRecord.generation, "context:missing", "guard_test", 5000)
-    assert(noControlOK == false and noControlReason == "actor action context unavailable",
-        "missing actor action context must not throw or create a lock")
-    local noControlValidateOK, noControlValidateReason = addon.Registry.validateAction(
-        2, secondaryId, traversalRecord.generation, "forged", "context:missing")
-    assert(noControlValidateOK == false and noControlValidateReason == "actor action context unavailable",
-        "action validation must fail closed when actor control state is corrupt")
-    context.control = originalControl
+        2, secondaryId, corruptGeneration, "context:missing", "guard_test", 5000)
+    assert(noControlOK == false and noControlReason == "actor is not loaded",
+        "corrupt actor control context must invalidate safely instead of throwing")
+    local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
+    assert(recoveredStatus == "loaded" and recoveredRecord.generation > corruptGeneration,
+        "corrupt actor control context must recover only under a fresh generation")
+    traversalRecord = recoveredRecord
+    context = addon.Registry.getContext(2, secondaryId, traversalRecord.generation)
+    assert(type(context.control) == "table" and context.control.action == nil,
+        "recovered actor must receive a fresh action context without stale locks")
 
     local originalTimestampReader, originalBridgeTick = getTimestampMs, Bridge.tick
     getTimestampMs = function() return "123456" end
