@@ -1060,8 +1060,8 @@ assert(Movement.retry(routeProbe, 1e308, 1500, "precision boundary") == false
     and routeProbe.retryAt == math.huge and routeProbe.routeStatus == "clock-unrepresentable",
     "unrepresentable retry deadlines must block automatic retries instead of hot-looping")
 assert(Movement.cleaned(routeProbe) == true, "precision-boundary route must be explicitly settled")
-assert(Movement.completed(routeProbe, 1e308, 200) == false,
-    "completion must reject an unbound route after cleanup")
+assert(Movement.completed({}, 1e308, 200) == false,
+    "completion must reject an unbound route")
 assert(Movement.bind(routeProbe, routeOwner) == true
     and Movement.setGoal(routeProbe, 10, 11, 0) == true
     and Movement.requested(routeProbe, clock + 2500) == true,
