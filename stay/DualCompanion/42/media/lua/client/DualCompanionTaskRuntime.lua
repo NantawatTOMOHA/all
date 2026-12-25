@@ -14,6 +14,7 @@ RT.DEFAULT_TIMEOUT_MS = 600000
 RT.MIN_TIMEOUT_MS = 1000
 RT.MAX_TIMEOUT_MS = 3600000
 RT.LEASE_MS = 30000
+RT.CLEANUP_RETRY_MS = 1000
 RT.MAX_PAYLOAD_DEPTH = 6
 RT.MAX_PAYLOAD_NODES = 128
 RT.MAX_PAYLOAD_STRING = 512
@@ -285,6 +286,16 @@ local function safeCancel(handler, record, context, job, reason)
     return ok and result ~= false
 end
 
+local function scheduleCleanupRetry(job)
+    local at = nowMs()
+    if at == nil then
+        job.cleanupRetryAt = nil
+        return
+    end
+    local deadline = at + RT.CLEANUP_RETRY_MS
+    job.cleanupRetryAt = finite(deadline) and deadline > at and deadline or nil
+end
+
 local function finish(task, record, context, job, status, reason, callCancel)
     -- Cleanup is a two-phase operation: settle the handler first, then release
     -- its exclusive world lease. Never clear activeJob or unlock the target
@@ -299,6 +310,7 @@ local function finish(task, record, context, job, status, reason, callCancel)
         local handler = RT._handlers[job.kind]
         if not safeCancel(handler, record, context, job, job.cleanupReason) then
             job.cleanupPending = true
+            scheduleCleanupRetry(job)
             job.status = "cleanup-pending"
             task.activeJob = job
             task.jobStatus = "cancel-callback-failed"
@@ -312,6 +324,7 @@ local function finish(task, record, context, job, status, reason, callCancel)
 
     if not releaseLease(job, context) then
         job.cleanupPending = true
+        scheduleCleanupRetry(job)
         job.status = "cleanup-pending"
         task.activeJob = job
         task.jobStatus = "lease-release-failed"
@@ -321,6 +334,7 @@ local function finish(task, record, context, job, status, reason, callCancel)
 
     job.cleanupPending = nil
     job.cleanupNeedsCancel = nil
+    job.cleanupRetryAt = nil
     job.status = job.cleanupTerminalStatus or status
     job.reason = job.cleanupReason
     job.finishedAt = nowMs()
@@ -580,6 +594,9 @@ local function updateJob(slot, persistentId, generation)
     end
 
     if type(active) == "table" and active.cleanupPending == true then
+        if finite(active.cleanupRetryAt) and now < active.cleanupRetryAt then
+            return false, "cleanup retry deferred"
+        end
         local cleanupStatus = active.cleanupTerminalStatus or "cancelled"
         local cleanupReason = active.cleanupReason
         local cleanupNeedsCancel = active.cleanupNeedsCancel == true
