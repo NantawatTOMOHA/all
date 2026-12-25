@@ -176,6 +176,7 @@ function W.releaseOwnerExcept(ownerId, keepTargetKey, keepToken)
     local keepLease = keepValid and W._leases[keepTargetKey] or nil
     local now = clock()
     local expiry = type(keepLease) == "table" and keepLease.expiresAt or nil
+    local acquiredAt = type(keepLease) == "table" and keepLease.acquiredAt or nil
     local taskId = type(keepLease) == "table" and keepLease.taskId or nil
     local keepLeaseReadable = type(keepLease) == "table"
         and keepLease.ownerId == ownerId
@@ -183,7 +184,8 @@ function W.releaseOwnerExcept(ownerId, keepTargetKey, keepToken)
         and type(taskId) == "string" and id(taskId, W.MAX_TASK_ID) ~= nil
         and finite(keepLease.token) and keepLease.token == keepToken
         and keepLease.token >= 1 and keepLease.token == math.floor(keepLease.token)
-        and finite(expiry) and expiry >= 0
+        and finite(acquiredAt) and acquiredAt >= 0
+        and finite(expiry) and expiry >= acquiredAt
     -- Preserve only a structurally valid, exact traversal reservation. If the clock
     -- is readable, an expired lease is not active and must not survive owner cleanup.
     -- If the clock is unavailable, expiry is unknown: retain this exact reservation
