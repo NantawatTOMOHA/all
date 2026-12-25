@@ -1544,7 +1544,11 @@ local function traversalStartActor(context, record, kind, object)
     if objectId == nil then return false, "stable obstacle identity unavailable" end
     local targetKey = coordinator.makeTargetKey(resourceKind, x, y, z, objectId)
     if targetKey == nil then return false, "invalid obstacle resource key" end
-    local bx, by, bz = body:getX(), body:getY(), body:getZ()
+    local bx, by, bz = bodyPosition(body)
+    if bx == nil or by == nil or bz == nil then
+        traversalClear(context, "actor_position_unreadable", Traversal.RETRY_MS, true, tr.phase == "climbing")
+        return false
+    end
     local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
     if math.abs(bz - z) >= 1.0 or reach > 2.0 then
         return false, "actor is not adjacent to the traversal target"
@@ -1664,7 +1668,8 @@ end
 
 local function traversalActorMoved(context, body)
     local tr = context.traversal
-    local x, y, z = body:getX(), body:getY(), body:getZ()
+    local x, y, z = bodyPosition(body)
+    if x == nil or y == nil or z == nil then return false end
     local dx, dy = x - tr.startX, y - tr.startY
     local movedDistanceSq = dx * dx + dy * dy
     if movedDistanceSq < 0.36 then return false end
@@ -2559,20 +2564,23 @@ local function traversalFrontObject(body, context)
     local current = nil
     pcall(function() current = body:getCurrentSquare() end)
     if current == nil or type(getCell) ~= "function" then return nil, nil end
+    local bx, by, bz = bodyPosition(body)
+    if bx == nil or by == nil or bz == nil then return nil, nil end
     local fx, fy = nil, nil
     pcall(function()
         local direction = body:getForwardDirection()
         if direction ~= nil then fx, fy = direction:getX(), direction:getY() end
     end)
-    if type(fx) ~= "number" or type(fy) ~= "number" or (math.abs(fx) + math.abs(fy)) < 0.01 then
-        local gx, gy = context.path.goalX, context.path.goalY
-        if type(gx) ~= "number" or type(gy) ~= "number" then return nil, nil end
-        fx, fy = gx - body:getX(), gy - body:getY()
+    fx, fy = finiteNumber(fx), finiteNumber(fy)
+    if fx == nil or fy == nil or (math.abs(fx) + math.abs(fy)) < 0.01 then
+        local gx, gy = finiteNumber(context.path.goalX), finiteNumber(context.path.goalY)
+        if gx == nil or gy == nil then return nil, nil end
+        fx, fy = gx - bx, gy - by
     end
     local length = math.sqrt(fx * fx + fy * fy)
-    if length < 0.01 then return nil, nil end
+    if finiteNumber(length) == nil or length < 0.01 then return nil, nil end
     fx, fy = fx / length, fy / length
-    local z = math.floor(body:getZ())
+    local z = math.floor(bz)
     local cell = nil
     pcall(function() cell = getCell() end)
     if cell == nil then return nil, nil end
