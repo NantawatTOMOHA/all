@@ -3,6 +3,6 @@ id=StayWithMeDualCompanion
 require=Bridge
 author=Community compatibility addon
 description=Experimental second-companion addon for Stay With Me. Secondary movement, fail-closed exact-floor formation selection, protected traversal and queued-movement coordinate/lease guards, and actor-owned adjacent light, curtain, simple single-door, and window leaf tasks are experimental; full upstream job/chores parity, independent combat, inventory, appearance, and full traversal remain incomplete. Double/garage doors and multiplayer are unsupported. Single-player only.
-modversion=0.6.6
+modversion=0.6.7
 pzversion=42
 versionMin=42.23
