@@ -932,7 +932,7 @@ local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredSta
             if not lightActorInReach(body, payload.x, payload.y, payload.z) then
                 return false, label .. " is not within adjacent interaction range"
             end
-            local object, state, canSwitch = resolve(payload.x, payload.y, payload.z)
+            local object, state, canSwitch = resolve(payload.x, payload.y, payload.z, body)
             if object == nil then return false, state end
             if state ~= desiredState and canSwitch ~= true then
                 return false, label .. " cannot be toggled"
@@ -971,7 +971,7 @@ local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredSta
                     or not lightActorInReach(body, state.x, state.y, state.z) then
                 return false, label .. " actor or state became invalid"
             end
-            local object, currentState = resolve(state.x, state.y, state.z)
+            local object, currentState = resolve(state.x, state.y, state.z, body)
             if object ~= nil and currentState == desiredState then return "completed" end
             return false, label .. " state changed before completion"
         end,
@@ -1045,7 +1045,7 @@ RT.BUILTIN_LIGHT_ADAPTERS = {
 -- BridgeData.owner() (the primary player) for the interaction actor. Double and
 -- garage doors are excluded because their static engine toggles have no actor
 -- parameter and their multi-tile/vehicle semantics need a separate controller.
-local function doorResolve(x, y, z)
+local function doorResolve(x, y, z, body)
     local lists, listError = worldSquareLists(x, y, z, "door")
     if lists == nil then return nil, listError end
     local object, objectError = uniqueWorldObject(lists, function(candidate)
@@ -1091,9 +1091,7 @@ local function doorResolve(x, y, z)
     if not lockOK or type(locked) ~= "boolean" then return nil, "door lock state is unreadable" end
     if locked then return nil, "locked doors are not handled by the leaf adapter" end
     local bodyOK, actorSquare = pcall(function()
-        local registry = D.Registry
-        local record = registry and registry.resolve and select(1, registry.resolve(2))
-        return record and record.body and record.body:getCurrentSquare() or nil
+        return body ~= nil and body:getCurrentSquare() or nil
     end)
     if not bodyOK or actorSquare == nil then return nil, "secondary actor square unavailable" end
     local canOpenOK, canOpen = pcall(doors.canOpen, object, actorSquare)
@@ -1140,6 +1138,35 @@ local function toggleWindowForActor(body, object)
     return toggleMethod(object, body)
 end
 
+local doorOpenRegistered = RT._handlers.openDoors ~= nil
+if not doorOpenRegistered then
+    doorOpenRegistered = RT.register("openDoors",
+        makeWorldToggleHandler("door", "door", doorResolve, toggleDoorForActor, true)) == true
+end
+local doorCloseRegistered = RT._handlers.closeDoors ~= nil
+if not doorCloseRegistered then
+    doorCloseRegistered = RT.register("closeDoors",
+        makeWorldToggleHandler("door", "door", doorResolve, toggleDoorForActor, false)) == true
+end
+local windowOpenRegistered = RT._handlers.openWindows ~= nil
+if not windowOpenRegistered then
+    windowOpenRegistered = RT.register("openWindows",
+        makeWorldToggleHandler("window", "window", windowResolve, toggleWindowForActor, true)) == true
+end
+local windowCloseRegistered = RT._handlers.closeWindows ~= nil
+if not windowCloseRegistered then
+    windowCloseRegistered = RT.register("closeWindows",
+        makeWorldToggleHandler("window", "window", windowResolve, toggleWindowForActor, false)) == true
+end
+RT.BUILTIN_DOOR_WINDOW_ADAPTERS = {
+    openDoors = doorOpenRegistered, closeDoors = doorCloseRegistered,
+    openWindows = windowOpenRegistered, closeWindows = windowCloseRegistered,
+}
+RT.BUILTIN_WORLD_ACTION_ADAPTERS.openDoors = doorOpenRegistered
+RT.BUILTIN_WORLD_ACTION_ADAPTERS.closeDoors = doorCloseRegistered
+RT.BUILTIN_WORLD_ACTION_ADAPTERS.openWindows = windowOpenRegistered
+RT.BUILTIN_WORLD_ACTION_ADAPTERS.closeWindows = windowCloseRegistered
+
 local function enqueueWorldToggleTask(slot, x, y, z, desiredState, prefix, onKind, offKind)
     if slot ~= 2 then return false, "only companion slot 2 is managed by this addon" end
     if type(desiredState) ~= "boolean" then
@@ -1176,5 +1203,15 @@ function RT.enqueueCurtainTask(slot, x, y, z, open)
     return enqueueWorldToggleTask(slot, x, y, z, open, "curtain", "openCurtains", "closeCurtains")
 end
 
+function RT.enqueueDoorTask(slot, x, y, z, open)
+    return enqueueWorldToggleTask(slot, x, y, z, open, "door", "openDoors", "closeDoors")
+end
+
+function RT.enqueueWindowTask(slot, x, y, z, open)
+    return enqueueWorldToggleTask(slot, x, y, z, open, "window", "openWindows", "closeWindows")
+end
+
 D.queueLightTask = RT.enqueueLightTask
 D.queueCurtainTask = RT.enqueueCurtainTask
+D.queueDoorTask = RT.enqueueDoorTask
+D.queueWindowTask = RT.enqueueWindowTask
