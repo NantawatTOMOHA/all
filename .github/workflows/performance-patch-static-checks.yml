@@ -139,6 +139,7 @@ jobs:
             tests/lua/test_dual_companion_lifecycle.lua
             tests/lua/test_dual_companion_social.lua
             tests/lua/test_dual_companion_world_coordinator.lua
+            tests/lua/test_dual_companion_task_runtime.lua
             pz42.23/projectzomboid.jar
           sparse-checkout-cone-mode: false
       - name: Install Lua 5.1
@@ -151,9 +152,11 @@ jobs:
           luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanion.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionSocial.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua
           lua5.1 tests/lua/test_dual_companion_lifecycle.lua
           lua5.1 tests/lua/test_dual_companion_social.lua
           lua5.1 tests/lua/test_dual_companion_world_coordinator.lua
+          lua5.1 tests/lua/test_dual_companion_task_runtime.lua
       - name: Set up Java 25 for runtime inspection
         uses: actions/setup-java@v4
         with:
