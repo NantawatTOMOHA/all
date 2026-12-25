@@ -2149,7 +2149,7 @@ function Combat.renewMeleeAction(slot, expectedPersistentId, expectedGeneration,
     if not validAction then return false, targetOrReason end
     local renewed, expiresAt = ActorRegistry.renewAction(
         slot, expectedPersistentId, expectedGeneration, token,
-        "combat.melee", Combat.MELEE_ACTION_TTL_MS)
+        "combat.melee", actionTTL)
     if not renewed then return false, expiresAt end
     return true, expiresAt, targetOrReason
 end
