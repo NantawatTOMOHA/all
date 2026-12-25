@@ -2734,7 +2734,7 @@ local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
     local bx, by, bz = bodyPosition(body)
     local px, py, pz, primaryError = formationPrimaryPosition(primary)
     if bx == nil or by == nil or bz == nil or px == nil or py == nil or pz == nil then
-        return nil, nil, primaryError or "formation actor position unreadable"
+        return nil, nil, primaryError or "secondary position unreadable during formation"
     end
     if math.floor(bz) ~= math.floor(pz) then
         s.formation.separationActive = false
