@@ -4468,6 +4468,15 @@ if Events ~= nil then
         Events.OnGameStart.Add(function()
             refreshRegistered(true)
             pcall(D.installRadialIntegration)
+            local simLife = D.SimLife
+            if type(simLife) == "table" and type(simLife.initializeSavedProfiles) == "function" then
+                local lifeOK, initialized, detail = pcall(simLife.initializeSavedProfiles)
+                if not lifeOK then
+                    print("[DualCompanion] Sim Life profile initialization failed: " .. tostring(initialized))
+                elseif initialized == false then
+                    print("[DualCompanion] Sim Life profiles deferred: " .. tostring(detail))
+                end
+            end
             patchTick()
         end)
     end
