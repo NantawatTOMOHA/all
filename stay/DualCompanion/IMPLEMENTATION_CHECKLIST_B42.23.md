@@ -175,7 +175,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Release packaging/install/uninstall/upgrade test and final user-facing controls documentation.
 
 
-### CI scope clarification (latest PR head `98bc6e99ba8a`, run `51749742832`)
+### CI scope clarification (latest tested implementation commit `98bc6e99ba8a`, run `51749742832`)
 
 - [x] The Dual Companion B42.23 runtime/lifecycle job passed on head `98bc6e99ba8a`, including Lua 5.1 parsing, the full lifecycle regression suite (including the new spatial-source and combined-candidate scan caps), the exact `bda9fe80f6` runtime fixture, and movement/world-list API checks.
 - [~] The changed-PR-files Lua regression job and SmartZOptimizer Java 25 job were still in progress at this reconciliation; do not describe the entire workflow as green until both finish.
