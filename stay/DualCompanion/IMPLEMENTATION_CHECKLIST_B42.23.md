@@ -417,6 +417,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] `RT.cancel(..., nil, ...)` now increments `jobRevision` when it changes a non-idle, empty task state to `idle`; the snapshot can no longer silently change status at the same revision.
 - [x] Regression seeds a stale non-idle status with no queued/active job, calls cancel-all, and asserts both `idle` and a strictly newer revision.
 - [x] Integrated cancel-all revision code/test commits `7320d00a1340cbf9666abe441d07710572882777` and `b7af215b82b339a459826949ce5d9973547416d5` passed all three Push CI jobs in run `51771436163`.
+- [x] PR/merge workflow for the integrated cancel-all change passed all three jobs in run `51771624124`.
 
 ## 25. Actor-owned job diagnostics in controller snapshot (2026-12-25)
 
@@ -425,6 +426,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lifecycle regression asserts the initial job snapshot is idle/empty/revision 0 and remains distinct from the movement waypoint queue.
 - [x] `getControllerState` now wraps snapshot construction in `pcall` and returns a contained diagnostic error if a corrupted actor subtable makes the defensive copy unreadable; regression corrupts/restores the task subtable and confirms the API never throws.
 - [x] Push CI for job snapshot commits `c52b3aed`/`caab6f75` and diagnostic containment commits `2adc66ab`/`fb6f224c` passed all three jobs on integrated head `35cfa6ed` in run `51771504277`.
+- [x] PR/merge workflow passed all three jobs, including the lifecycle snapshot corruption regression, in run `51771624124`.
 
 ## 26. Cross-module helper overlap audit (2026-12-25)
 
@@ -433,3 +435,4 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] The two `nowMs` functions are intentionally not equivalent: Controller has a guarded `Bridge.tick` fallback for movement/diagnostic scheduling, while TaskRuntime requires `getTimestampMs` and rejects missing time before enqueue/update. Action locks have their own stricter `actionNowMs` contract and reject non-numeric clock values.
 - [x] No duplicate global function declarations and no duplicate declarations within any module were found. Current counts: Controller 115, Social 23, WorldCoordinator 14, TaskRuntime 24 (176 total).
 - [ ] Keep local helper duplication under review if a deterministic shared module-load contract is later introduced; do not centralize by adding a load-order dependency now.
+- [x] The audit/checklist revision itself was included in the PR/merge workflow that passed all three jobs in run `51771624124`.
