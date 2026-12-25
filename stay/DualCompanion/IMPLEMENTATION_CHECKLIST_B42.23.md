@@ -585,6 +585,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added a bounded 1-second retry backoff after failed rollback or lease release so a failing adapter cannot be hammered every actor tick.
 - [x] Exact lease ownership mismatch is treated as lease loss only after handler rollback settles; the runtime never releases or modifies a replacement owner's lease.
 - [x] Regression fixtures cover explicit false and thrown cancel callbacks, backoff timing, lease-loss replacement ownership, and lease-release recovery without repeating successful rollback.
+- [x] Made `cancel` a mandatory registration callback; a handler without an explicit rollback implementation is rejected before it can enter the queue.
+- [x] Added a regression assertion for missing-cancel handler registration and aligned all test handlers with the required rollback contract.
+- [x] Bumped Task Runtime API version to `3` and addon/mod metadata to `0.5.9`.
 - [x] Added regression cases for cancel failure then success, release API failure then recovery, completion cleanup failure from both start and update callbacks, and cleanup-only retry ticks.
 - [x] Updated the Task Runtime extraction map with the two-phase settlement sequence and explicit adapter requirement that cancel callbacks be idempotent and never release runtime-owned leases.
 - [x] Bumped addon metadata and Lua version to `0.5.8`; Task Runtime API version is now `2`; lifecycle version fixture is aligned.
