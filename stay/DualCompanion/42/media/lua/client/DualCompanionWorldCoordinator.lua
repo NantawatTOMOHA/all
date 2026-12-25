@@ -192,7 +192,7 @@ function W.releaseOwnerExcept(ownerId, keepTargetKey, keepToken)
         and finite(keepLease.token) and keepLease.token == keepToken
         and keepLease.token >= 1 and keepLease.token == math.floor(keepLease.token)
         and finite(acquiredAt) and acquiredAt >= 0
-        and finite(expiry) and expiry >= acquiredAt
+        and finite(expiry) and expiry > acquiredAt
     -- Preserve only a structurally valid, exact traversal reservation. If the clock
     -- is readable, an expired lease is not active and must not survive owner cleanup.
     -- If the clock is unavailable, expiry is unknown: retain this exact reservation
