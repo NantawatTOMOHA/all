@@ -1053,6 +1053,8 @@ assert(badFormationOK == true,
     "unreadable secondary position must not escape the update hook: " .. tostring(badFormationError))
 assert(secondary.pathUpdates == pathUpdatesBeforeBadFormation,
     "formation must not advance a route when the secondary position is unreadable")
+assert(string.find(addon.getControllerState(2).formation.lastGoalFailure or "", "secondary", 1, true) ~= nil,
+    "formation diagnostic snapshot must expose the secondary position failure")
 secondary.getX = originalSecondaryGetX
 
 local originalPlayerGetX = player.getX
@@ -1064,6 +1066,8 @@ assert(badOwnerFormationOK == true,
     "unreadable owner position must not escape the update hook: " .. tostring(badOwnerFormationError))
 assert(secondary.pathUpdates == pathUpdatesBeforeBadOwner,
     "formation must not advance a route when the owner position is unreadable")
+assert(string.find(addon.getControllerState(2).formation.lastGoalFailure or "", "owner", 1, true) ~= nil,
+    "formation diagnostic snapshot must expose the owner position failure")
 player.getX = originalPlayerGetX
 end
 
