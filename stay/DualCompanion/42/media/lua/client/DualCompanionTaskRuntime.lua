@@ -742,10 +742,8 @@ local function lightResolve(x, y, z)
         return nil, "world object inspection API unavailable"
     end
     local cellOK, cell = pcall(getCell)
-    if not cellOK or cell == nil or type(cell.getGridSquare) ~= "function" then
-        return nil, "world cell unavailable"
-    end
-    local squareOK, square = pcall(cell.getGridSquare, cell, x, y, z)
+    if not cellOK or cell == nil then return nil, "world cell unavailable" end
+    local squareOK, square = pcall(function() return cell:getGridSquare(x, y, z) end)
     if not squareOK or square == nil then return nil, "light square unavailable" end
 
     local lists = {}
@@ -908,19 +906,15 @@ function RT.enqueueLightTask(slot, x, y, z, turnOn)
             or not lightFiniteInteger(z, -8, 32) then
         return false, "light task requires bounded integer world coordinates"
     end
-    local record, _, actorError = actor(slot,
-        (function()
-            local registry = D.Registry
-            if type(registry) ~= "table" or type(registry.resolve) ~= "function" then return nil end
-            local ok, current = pcall(registry.resolve, slot)
-            return ok and type(current) == "table" and current.persistentId or nil
-        end)(),
-        (function()
-            local registry = D.Registry
-            if type(registry) ~= "table" or type(registry.resolve) ~= "function" then return nil end
-            local ok, current = pcall(registry.resolve, slot)
-            return ok and type(current) == "table" and current.generation or nil
-        end)())
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
+        return false, "actor registry unavailable"
+    end
+    local resolveOK, current, status = pcall(registry.resolve, slot)
+    if not resolveOK or status ~= "loaded" or type(current) ~= "table" then
+        return false, "secondary actor is not loaded"
+    end
+    local record, _, actorError = actor(slot, current.persistentId, current.generation)
     if record == nil then return false, actorError or "secondary actor unavailable" end
     local kind = turnOn and "lightsOn" or "lightsOff"
     if RT._handlers[kind] == nil then return false, "light task adapter unavailable" end
