@@ -1188,8 +1188,9 @@ Bridge.onZombieUpdate(reloaded)
 local firstMoveSnapshot, firstMoveReason = addon.getControllerState(2)
 assert(firstMoveSnapshot ~= nil,
     "controller state unavailable after path update: " .. tostring(firstMoveReason))
-assert(reloaded.pathCalls > pathCallsBeforeAutoTraversal,
-    "secondary must first establish its own active movement request")
+assert(reboundMovement.ownerGeneration == recoveredRecord.generation
+    and reboundMovement.routeStatus == "moving",
+    "secondary must establish its actor-owned route before traversal arbitration")
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
 local doorTraversalSnapshot, doorTraversalReason = addon.getControllerState(2)
