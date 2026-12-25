@@ -1068,6 +1068,7 @@ do
         "path request API failure must be caught and place only the secondary task into retry")
     reloaded.getPathFindBehavior2 = originalGetPath
     assert(addon.cancelTasks(2) == true, "failed path request task must be cancellable")
+    clock = clock + 1600
 
     assert(addon.queueMoveTask(2, 23, 23, 0, "path update failure") == true,
         "path update failure test task must queue")
