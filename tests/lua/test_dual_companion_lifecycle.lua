@@ -1316,6 +1316,28 @@ local deadTarget = makeCombatTarget(1011, 13, 10)
 deadTarget.dead = true
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, deadTarget) == false,
     "secondary must reject dead targets")
+local missingDeathApiTarget = makeCombatTarget(1019, 13, 10)
+missingDeathApiTarget.isDead = nil
+local missingDeathApiOK, missingDeathApiReason = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, missingDeathApiTarget)
+assert(missingDeathApiOK == false and missingDeathApiReason == "target death state unreadable",
+    "secondary must reject a target when the death-state API is absent")
+local missingKillApiTarget = makeCombatTarget(1025, 13, 10)
+missingKillApiTarget.isOnKillDone = nil
+local missingKillApiOK, missingKillApiReason = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, missingKillApiTarget)
+assert(missingKillApiOK == false and missingKillApiReason == "target death animation state unreadable",
+    "secondary must reject a target when the kill-animation API is absent")
+do
+    local originalBodies = BridgeCompanion.bodies
+    BridgeCompanion.bodies = function() error("simulated companion registry JNI failure") end
+    local registryReadTarget = makeCombatTarget(1026, 13, 10)
+    local registryReadOK, registryReadReason = addon.Combat.acquireTarget(
+        2, 77, combatRecord.generation, registryReadTarget)
+    assert(registryReadOK == false and registryReadReason == "companion registry unreadable",
+        "secondary must fail closed when companion exclusion cannot be proven")
+    BridgeCompanion.bodies = originalBodies
+end
 local distantTarget = makeCombatTarget(1012, 40, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, distantTarget) == false,
     "secondary must reject targets outside its configured engagement range")
