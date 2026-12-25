@@ -348,6 +348,10 @@ assert(RT.register("reentrant", {
 assert(RT.enqueue(2, 22, 4, "reentrant", nil, {}) == true)
 assert(RT.update(2, 22, 4) == true)
 assert(RT.update(2, 22, 4) == true)
+local completedRevision = context.task.jobRevision
+assert(RT.update(2, 22, 4) == false, "completed task should settle to idle on the next tick")
+assert(context.task.jobRevision > completedRevision,
+    "completed-to-idle status transition must advance the observable task revision")
 assert(nestedResult ~= nil and nestedResult[1] == false
     and nestedResult[2] == "task update is reentrant",
     "nested update must be rejected without corrupting the outer task")
