@@ -1121,14 +1121,14 @@ assert(reloaded.pathUpdates == pathsBeforeAmbiguousIdentity,
     "secondary movement must stop while persistent identity is ambiguous")
 assert(reloaded.pathCancels == cancelsBeforeAmbiguousIdentity,
     "identity invalidation must not cancel a foreign attack action")
-assert(addon.getControllerState(2).movement.pathAbortPending == true,
-    "identity invalidation during a foreign action must retain deferred route cleanup")
 table.remove(world, #world)
 local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
 assert(recoveredStatus == "loaded" and recoveredRecord.body == reloaded,
     "removing the duplicate must restore exact-ID resolution")
 assert(recoveredRecord.generation > reloadedRecord.generation,
     "recovery after ambiguity must invalidate stale controller callbacks")
+assert(addon.getControllerState(2).movement.pathAbortPending == true,
+    "identity invalidation during a foreign action must retain deferred route cleanup")
 local originalResolveForStatus = addon.Registry.resolve
 addon.Registry.resolve = function() return nil, "unreadable" end
 local unreadableStatusText = addon.status()
