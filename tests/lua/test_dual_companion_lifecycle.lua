@@ -1198,6 +1198,24 @@ assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == tru
 addon.WorldCoordinator.release(leasedTargetKeyA, "other-owner", "combat:target", leasedTargetAToken)
 end
 
+do
+    local transient = makeCombatTarget(1023, 10.25, 10)
+    local stable = makeCombatTarget(1024, 11.25, 10)
+    local originalGetX, reads = transient.getX, 0
+    transient.getX = function(self)
+        reads = reads + 1
+        if reads > 1 then error("simulated JNI target invalidation") end
+        return originalGetX(self)
+    end
+    BridgeZS.nearUnion = function() return javaList({ transient, stable }) end
+    clock = clock + addon.Combat.SCAN_INTERVAL_MS
+    local transientSafe, transientTarget = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(transientSafe == true and transientTarget == stable,
+        "target getter failure between validation and ranking must skip only that candidate")
+    assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
+        "fallback candidate lease must release after transient wrapper failure")
+end
+
 local originalZombieList = cell.getZombieList
 local oversizedZombieList = {}
 for i = 1, addon.Combat.MAX_FALLBACK_SCAN + 1 do oversizedZombieList[i] = {} end
