@@ -29,6 +29,14 @@ assert(#W.snapshot() == 0)
 local canonical = W.makeTargetKey("container", 12, 34, 0, "cabinet:7")
 assert(canonical == "container:12:34:0:cabinet:7")
 assert(W.makeTargetKey("container", 12.5, 34, 0, "cabinet:7") == nil, "fractional square coordinates must be rejected")
+assert(W.makeTargetKey("container", "12", 34, 0, "cabinet:7") == nil,
+    "numeric-string coordinates must be rejected instead of coerced")
+assert(W.makeTargetKey("container", 12, "34", 0, "cabinet:7") == nil,
+    "every coordinate component must have the engine numeric type")
+assert(W.makeTargetKey("container", true, 34, 0, "cabinet:7") == nil,
+    "boolean coordinates must be rejected")
+assert(W.makeTargetKey("container", 9007199254740992, 34, 0, "cabinet:7") == nil,
+    "coordinates outside the exact integer range must be rejected")
 assert(W.makeTargetKey("container", 12, 34, 0/0, "cabinet:7") == nil, "NaN coordinates must be rejected")
 assert(W.acquire("door:1:2:0", "npc:1", "door:open", 5000) == true)
 assert(W.acquire("door:1:2:0", "npc:1", "door:other", 5000) == false, "same owner cannot claim same target for conflicting tasks")
