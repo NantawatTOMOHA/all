@@ -324,6 +324,19 @@ local actorRecordBySlot = {}
 
 local cancelPath
 
+local function clearCombatTargetState(combat, status)
+    if type(combat) ~= "table" then return end
+    combat.target = nil
+    combat.targetKind = nil
+    combat.targetId = nil
+    combat.targetGeneration = nil
+    combat.targetKey = nil
+    combat.targetLeaseToken = nil
+    combat.phase = "idle"
+    combat.status = tostring(status or "idle")
+    combat.lastDecisionAt = nowMs()
+end
+
 local function invalidateActorSlot(slot, status, reason, persistentIdValue)
     local previous = actorRecordBySlot[slot]
     if previous ~= nil and previous.status == "loaded" then
@@ -376,14 +389,7 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                     pcall(coordinator.release, combat.targetKey, ownerId,
                         "combat:target", combat.targetLeaseToken)
                 end
-                combat.target = nil
-                combat.targetKind = nil
-                combat.targetId = nil
-                combat.targetGeneration = nil
-                combat.targetKey = nil
-                combat.targetLeaseToken = nil
-                combat.phase = "idle"
-                combat.status = "invalidated"
+                clearCombatTargetState(combat, "invalidated")
                 if type(combat.footwork) == "table" then
                     combat.footwork.owner = nil
                     combat.footwork.phase = "idle"
@@ -1935,15 +1941,7 @@ function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, re
                 "combat:target", combat.targetLeaseToken)
         end
     end
-    combat.target = nil
-    combat.targetKind = nil
-    combat.targetId = nil
-    combat.targetGeneration = nil
-    combat.targetKey = nil
-    combat.targetLeaseToken = nil
-    combat.phase = "idle"
-    combat.status = tostring(reason or "idle")
-    combat.lastDecisionAt = nowMs()
+    clearCombatTargetState(combat, reason)
     return true
 end
 
