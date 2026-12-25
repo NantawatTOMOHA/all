@@ -2709,6 +2709,9 @@ assert(addon.lastProtectionError == nil,
 -- primary hobbies are generated once from the stable saved identity, not rerolled
 -- when a profile is read again after load.
 local simLife = assert(DualCompanion.SimLife)
+local simInitOK, simInitCount = simLife.initializeSavedProfiles()
+assert(simInitOK == true and simInitCount == 2,
+    "game-start profile initialization must bind only the two saved companion identities")
 local simOneOK = simLife.ensure(1)
 local simTwoOK = simLife.ensure(2)
 assert(simOneOK == true and simTwoOK == true, "both companion Sim Life profiles must initialize")
