@@ -7,6 +7,10 @@ local context = {
     task = { queue = {}, active = nil, status = "idle", revision = 0 },
 }
 local body = { id = 22 }
+body.getActionStateName = function() return body.action or "idle" end
+body.getVehicle = function() return body.vehicle end
+body.isAsleep = function() return body.asleep == true end
+body.isDead = function() return body.dead == true end
 local record = { slot = 2, persistentId = 22, generation = 4, status = "loaded", body = body }
 local invalid = false
 DualCompanion = {
@@ -717,6 +721,26 @@ assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
 assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
     "unpowered light must not be toggled")
 light.canSwitch = true
+body.action = "climbwindow"
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
+    "light task must yield to an active climb/foreign action")
+body.action = nil
+body.vehicle = {}
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
+    "light task must reject an actor inside a vehicle")
+body.vehicle = nil
+body.asleep = true
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
+    "light task must reject a sleeping actor")
+body.asleep = nil
+body.dead = true
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
+    "light task must reject a dead actor")
+body.dead = nil
 body.getX = function() return 30.5 end
 assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
 assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
