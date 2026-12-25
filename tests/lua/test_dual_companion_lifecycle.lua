@@ -1216,6 +1216,18 @@ do
         "fallback candidate lease must release after transient wrapper failure")
 end
 
+do
+    local malformedList = {
+        size = function() return 0/0 end,
+        get = function() error("invalid list must not be indexed") end,
+    }
+    BridgeZS.nearUnion = function() return malformedList end
+    clock = clock + addon.Combat.SCAN_INTERVAL_MS
+    local malformedScan, malformedReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(malformedScan == false and malformedReason == "no available hostile target",
+        "non-finite spatial list sizes must be treated as empty without crashing")
+end
+
 local originalZombieList = cell.getZombieList
 local oversizedZombieList = {}
 for i = 1, addon.Combat.MAX_FALLBACK_SCAN + 1 do oversizedZombieList[i] = {} end
