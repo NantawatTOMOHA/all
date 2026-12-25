@@ -17,7 +17,7 @@ local function makeBody(id, x, y)
     local body = {
         id = id, x = x or 10, y = y or 10, z = 0,
         dead = false, square = {}, data = {}, humanized = false,
-        pathCalls = 0, pathUpdates = 0, pathCancels = 0, pathResets = 0, variables = {}, removed = false,
+        pathCalls = 0, pathUpdates = 0, pathCancels = 0, pathResets = 0, pathDetaches = 0, variables = {}, removed = false,
     }
     local path = {
         pathToLocationF = function(_, gx, gy, gz)
@@ -53,7 +53,9 @@ local function makeBody(id, x, y)
     body.getSecondaryHandItem = function() return nil end
     body.isAsleep = function() return false end
     body.getPathFindBehavior2 = function() return path end
-    body.setPath2 = function() end
+    body.setPath2 = function(_, pathValue)
+        if pathValue == nil then body.pathDetaches = body.pathDetaches + 1 end
+    end
     body.setVariable = function(_, name, value) body.variables[name] = value end
     body.setWalkType = function() end
     body.setSpeedTypeFromWalkType = function() end
@@ -1227,6 +1229,10 @@ do
     assert(partialRequestHookOK, "partial path request failure must not escape the update hook")
     assert(cleanupAttempts == 1 and reloaded.pathCancels == cancelsBeforePartial,
         "failed engine cancellation must not be reported as successful cleanup")
+    assert(reloaded.pathResets > resetsBeforePartial and reloaded.pathDetaches > 0,
+        "a throwing cancel must not short-circuit reset or engine path detachment")
+    assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
+        "a throwing cancel must not short-circuit stale locomotion-flag cleanup")
     assert(addon.getControllerState(2).movement.pathAbortPending == true,
         "failed engine cancellation must retain a pending abort marker")
     path.cancel = originalCancel
