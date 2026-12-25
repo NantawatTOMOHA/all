@@ -73,7 +73,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Stable target identity and actor-generation-bound target ownership.
 - [x] Target validation covers hostility, companion exclusion, primary-target conflict, health/death, floor, range, visibility, and identity readability.
 - [x] Companion exclusion fails closed if the authoritative companion registry or identity adapter is missing, throws, or returns a non-boolean result.
-- [x] Target death and kill-animation state require explicit boolean API results; missing/invalid APIs cannot be interpreted as a living attackable target.
+- [x] Target death and kill-animation state require explicit boolean API results; missing/invalid APIs cannot be interpreted as a living attackable target. Zombie targets also require all friendly/dragged filters and owner-reanimation state to return explicit booleans.
 - [x] Shared target lease prevents two companions claiming the same hostile; lease renewal/loss and safe owner-only release are covered.
 - [x] Target scan is throttled; spatial index is preferred; oversized fallback scan is rejected.
 - [x] Wait/Stay, passive mode, identity invalidation and target loss release secondary target ownership.
