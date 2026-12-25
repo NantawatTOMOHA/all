@@ -404,7 +404,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Action expiration metadata must be a finite numeric timestamp; numeric-string expiry values are not accepted as lock authority. The engine clock and `Bridge.tick` fallback must also be actual finite Lua numbers; numeric strings are rejected.
 - [x] Action token counter must be a finite, non-negative, safe integer below the precision boundary; corrupt and exhausted counters fail closed instead of coercing/resetting and risking token reuse.
 - [x] Lifecycle regressions cover both clocks unavailable, preservation of an existing action lock, successful close after clock recovery, infinite token counter, and exhausted token sequence.
-- [x] `beginAction`, `validateAction`, and action completion now fail closed if the actor's `control` context is missing/corrupt; regression verifies no exception and no lock creation.
+- [x] Registry resolution detects a missing/corrupt actor `identity` or `control` table before dereferencing it, invalidates the old generation, releases only that actor's owned resources, drops the corrupt weak context, and rebuilds a fresh context on the next exact-identity resolution. Regression verifies no exception and generation-safe recovery.
 - [x] The initial run `51770365118` exposed a test expectation mismatch at the exhausted-counter boundary; code now treats the exact threshold as exhausted (not corrupt) in `8cd144d0`. This was a regression-test contract issue, not a Lua syntax error.
 - [ ] Corrected-head Push run `51770537125` and final PR CI must finish before marking CI-verified.
 - [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
+- [ ] Corrected action-context invalidation commits `27864caf`/`2884f55b`/`85220cee` require Push and PR CI before this item is CI-verified.
