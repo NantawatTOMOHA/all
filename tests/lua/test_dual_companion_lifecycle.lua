@@ -288,6 +288,10 @@ assert(rollbackContext.task.activeJob ~= nil
 local stillReserved, stillOwner = addon.WorldCoordinator.isReserved(rollbackTarget)
 assert(stillReserved == true and stillOwner == tostring(secondaryRecord.persistentId),
     "failed rollback must not release the exclusive target lease")
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == false
+    and rollbackAttempts == 1,
+    "cleanup retry backoff must prevent per-frame rollback callback spam")
+clock = clock + addon.TaskRuntime.CLEANUP_RETRY_MS
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == false,
     "cleanup retry tick must not advance ordinary task work")
 local settledContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
@@ -325,6 +329,10 @@ assert(releaseCancelAttempts == 1 and releasePendingContext.task.activeJob ~= ni
 local releaseStillReserved = addon.WorldCoordinator.isReserved(releaseTarget)
 assert(releaseStillReserved == true, "failed lease release must retain the resource reservation")
 addon.WorldCoordinator.release = originalLeaseRelease
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == false
+    and releaseCancelAttempts == 1,
+    "lease cleanup retry must respect backoff and never repeat settled rollback")
+clock = clock + addon.TaskRuntime.CLEANUP_RETRY_MS
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == false,
     "lease-only cleanup retry must not run task update")
 local releaseSettledContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
