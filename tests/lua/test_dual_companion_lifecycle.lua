@@ -190,6 +190,18 @@ assert(addon.adoptGuardInstalled == true, "adoption guard must install")
 assert(addon.cleanupGuardsInstalled == true, "cleanup guards must install")
 
 local originalPrimary = Bridge.body
+do
+    local originalPrimaryGetX = primary.getX
+    primary.getX = function() error("simulated spawn primary coordinate JNI failure") end
+    local spawnWithUnreadablePrimary, spawnFailureMessage = addon.spawnSecond()
+    assert(spawnWithUnreadablePrimary == false,
+        "spawn must fail closed when primary coordinates cannot be read")
+    assert(Bridge.store.dualCompanionBodyId == nil,
+        "failed spawn position validation must not persist a secondary identity")
+    assert(Bridge.body == originalPrimary,
+        "failed spawn position validation must not mutate the primary body")
+    primary.getX = originalPrimaryGetX
+end
 local ok, message = addon.spawnSecond()
 assert(ok == true, "spawnSecond failed: " .. tostring(message))
 local secondaryId = Bridge.store.dualCompanionBodyId
