@@ -130,3 +130,21 @@ The addon implements a deliberately smaller leaf operation:
 - Tests cover strict input, slot isolation, on/off state verification, already-correct no-op, foreign lease contention, partial-mutation rollback, no-power rejection, and distance rejection.
 
 Scope limit: this is a direct adjacent switch operation, not upstream planner parity. It does not scan a room for switches, walk to targets, select stand squares, handle doors/windows/curtains, preserve upstream sound/speech behavior, or batch multiple targets. The other 33 upstream task kinds remain disabled. The adapter is a first verified leaf from which later world-action adapters can be designed; it is not a reason to bulk-register the remaining kinds.
+
+
+## 7. Curtain leaf adapters: `openCurtains` and `closeCurtains` (v0.6.1)
+
+Upstream source: `BridgeTaskOpenings.lua` registers these kinds through `U.curtainUpdate(body, mode)`. That enters the same shared `U.openingUpdate` planner as doors, windows, and lights, including the singleton task queue/current/phase and route/stand state. The addon does not call that planner.
+
+The actor-safe leaf implementation:
+
+- Registers `openCurtains` and `closeCurtains` through the same `makeWorldToggleHandler` factory used by the two light kinds. Validation, detached state snapshots, actual-state verification, and rollback are not separately reimplemented for curtains.
+- Exposes `DualCompanion.queueCurtainTask(2, x, y, z, desiredOpen)`; the generic enqueue boundary enforces slot 2, bounded integer coordinates, strict boolean state, exact actor ID/generation, and a canonical `curtain:x:y:z` lease key.
+- Resolves either a direct `IsoCurtain` on the exact square or a curtain returned by the exact `IsoWindow` / `IsoDoor` parent's `HasCurtains()`. Distinct multiple candidates are rejected as ambiguous.
+- Requires `BridgeDoors.curtainOpen` and `curtainBlocked` to return readable state. Stale object index, destroyed object, missing state adapter, missing toggle API, or unknown state fails closed.
+- Calls only the body-explicit `BridgeMove.toggleCurtain(body, curtain)` leaf function. Source inspection shows this function toggles the supplied curtain with the supplied body and does not read/swap `Bridge.body` or mutate `BridgeTask` / `BridgeRoute` state. The full opening planner is not called.
+- Requires Companion 2 to be alive, awake, vehicle-free, idle, same-floor, and adjacent to the target. It never teleports or requests an unverified path.
+- Uses the shared world-toggle transaction: snapshot the original boolean state before mutation; verify the new state; if verification fails, rollback only to the original state and verify before releasing the exact lease.
+- Tests cover direct curtain object lookup, parent-window lookup, open/close, idempotent no-op, multiple-curtain ambiguity, partial mutation rollback, and exact lease cleanup.
+
+Scope limit: no curtain room scan, distant pathing, stand-square selection, batch planner, sound/speech parity, or shared upstream chore state is implemented. The four registered leaf kinds are not full `BridgeTaskOpenings` parity.
