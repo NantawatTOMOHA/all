@@ -1262,6 +1262,13 @@ local unreadableHealthTarget = makeCombatTarget(1017, 13, 10)
 unreadableHealthTarget.getHealth = nil
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, unreadableHealthTarget) == false,
     "secondary must fail closed when target health cannot be verified")
+local unreadableOwnerStateTarget = makeCombatTarget(1018, 13, 10)
+BridgeFight = { ownerRisen = function() error("simulated owner state API failure") end }
+local ownerStateOK, ownerStateReason = addon.Combat.acquireTarget(
+    2, 77, combatRecord.generation, unreadableOwnerStateTarget)
+assert(ownerStateOK == false and ownerStateReason == "owner reanimation state unreadable",
+    "secondary must reject zombie targets when owner reanimation state cannot be verified")
+BridgeFight = nil
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "teleport") == false,
     "combat controller must reject unknown modes")
 local blockedTarget = makeCombatTarget(1005, 13, 10)
