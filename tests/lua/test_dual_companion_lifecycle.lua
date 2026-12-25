@@ -221,30 +221,6 @@ local secondary
 for _, body in ipairs(world) do if body ~= primary then secondary = body end end
 assert(secondary ~= nil and secondary.humanized == true, "spawn must humanize exactly one secondary")
 
--- Companion 2 bypasses the Original primary-singleton update. Its actor-owned
--- update must therefore reapply Stay With Me's existing protection to this exact
--- body and reuse Bridge.keepHealth rather than introducing a competing health system.
-Bridge.tick = Bridge.tick + 1
-Bridge.onZombieUpdate(secondary)
-assert(secondary.protection.shootable == false,
-    "secondary protection must preserve the Original non-shootable flag")
-assert(secondary.protection.invulnerable == true,
-    "secondary protection must preserve the Original invulnerability flag")
-assert(secondary.protection.godMode == true,
-    "secondary protection must preserve the Original God Mode flag")
-assert(secondary.protection.avoidDamage == true,
-    "secondary protection must preserve the Original avoid-damage flag")
-local protectionRecord = addon.Registry.resolve(2)
-local protectionContext = addon.Registry.getContext(2, secondaryId, protectionRecord.generation)
-assert(protectionContext ~= nil and protectionContext.protection.ticks == 1,
-    "secondary protection cadence must be actor-local")
-secondary.hp = 10
-for _ = 1, 4 do
-    Bridge.tick = Bridge.tick + 1
-    Bridge.onZombieUpdate(secondary)
-end
-assert(Bridge.keepHealthCalls == 1 and secondary.hp == 100,
-    "secondary must reuse Stay With Me Bridge.keepHealth on its own bounded cadence")
 assert(social.syncIdentities() == true, "social graph must bind both exact saved companion identities")
 assert(Bridge.store.dualCompanionSlot1SocialId == "1", "social slot 1 must bind to the existing primary identity")
 assert(Bridge.store.dualCompanionSlot2SocialId == tostring(secondaryId), "social slot 2 must bind to the new secondary identity")
@@ -2682,6 +2658,47 @@ assert(combatStatus == "loaded" and combatRecord.generation > combatGenerationBe
 BridgeMove, BridgeFight, BridgeGunfight = oldMove, oldFight, oldGunfight
 
 end)()
+
+-- Secondary immortality/protection regression. Run after the other controller
+-- diagnostics so this actor tick cannot change their initial-state assertions.
+local protectionRecord, protectionStatus = addon.Registry.resolve(2)
+assert(protectionStatus == "loaded" and protectionRecord.body == existing,
+    "protection test must resolve the exact secondary after generation recovery")
+local protectionContext = addon.Registry.getContext(2, protectionRecord.persistentId, protectionRecord.generation)
+assert(protectionContext ~= nil and type(protectionContext.protection) == "table",
+    "secondary must own a dedicated protection context")
+protectionContext.protection.ticks = 4 -- next actor tick is the health-guard boundary
+Bridge.keepHealthCalls = 0
+existing.hp = 10
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(existing)
+assert(existing.protection.shootable == false,
+    "secondary protection must preserve the Original non-shootable flag")
+assert(existing.protection.invulnerable == true,
+    "secondary protection must preserve the Original invulnerability flag")
+assert(existing.protection.godMode == true,
+    "secondary protection must preserve the Original God Mode flag")
+assert(existing.protection.avoidDamage == true,
+    "secondary protection must preserve the Original avoid-damage flag")
+assert(protectionContext.protection.ticks == 5,
+    "secondary protection cadence must be actor-local")
+assert(Bridge.keepHealthCalls == 1 and existing.hp == 100,
+    "secondary must reuse Stay With Me Bridge.keepHealth on its bounded cadence")
+
+-- If a required Original protection setter fails, the secondary must not advance
+-- jobs/follow movement. Restore the API and verify the next actor tick recovers.
+local originalSetInvulnerable = existing.setInvulnerable
+existing.setInvulnerable = function() error("simulated invulnerability setter failure") end
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(existing)
+assert(type(addon.lastProtectionError) == "string"
+    and addon.lastProtectionError:find("setInvulnerable failed", 1, true) ~= nil,
+    "protection API failure must be diagnosed and fail closed")
+existing.setInvulnerable = originalSetInvulnerable
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(existing)
+assert(addon.lastProtectionError == nil,
+    "secondary update must recover after the Original protection API is restored")
 
 assert(addon.removeSecond() == true, "registered secondary must be removable")
 
