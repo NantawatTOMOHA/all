@@ -218,6 +218,8 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Follow formation now reads owner, primary, and secondary coordinates through one protected finite-number sampler.
 - Non-finite offsets, failed JNI coordinate reads, invalid separation distance, or unavailable actor positions stop the current route tick and preserve actor ownership rather than throwing from the zombie update hook or issuing a path to an invalid coordinate.
 - Queued movement uses the same protected body-position sampler and enters `position-unreadable` instead of dereferencing a stale body.
+- Forward obstacle detection and traversal progress sampling also use the protected position read; stale coordinates cannot escape into the zombie update hook or feed an invalid forward-vector fallback.
+- Controller snapshots expose `formation.lastGoalFailure` with a specific owner/primary/secondary/goal failure reason for diagnosis.
 - Regression tests inject throwing coordinate accessors on both Companion 2 and the owner and assert the update hook remains safe and does not advance the path.
 - This is a fail-closed guard, not dynamic collision avoidance or a completed formation controller.
 
