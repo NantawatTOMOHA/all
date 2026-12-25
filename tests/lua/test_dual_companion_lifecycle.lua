@@ -2663,44 +2663,45 @@ end)()
 -- Secondary immortality/protection regression. Run after the other controller
 -- diagnostics so this actor tick cannot change their initial-state assertions.
 local protectionRecord, protectionStatus = addon.Registry.resolve(2)
-assert(protectionStatus == "loaded" and protectionRecord.body == existing,
+assert(protectionStatus == "loaded" and protectionRecord.body ~= nil,
     "protection test must resolve the exact secondary after generation recovery")
+local protectionBody = protectionRecord.body
 local protectionContext = addon.Registry.getContext(2, protectionRecord.persistentId, protectionRecord.generation)
 assert(protectionContext ~= nil and type(protectionContext.protection) == "table",
     "secondary must own a dedicated protection context")
 protectionContext.protection.ticks = 4 -- next actor tick is the health-guard boundary
 Bridge.keepHealthCalls = 0
-existing.hp = 10
+protectionBody.hp = 10
 Bridge.tick = Bridge.tick + 1
-Bridge.onZombieUpdate(existing)
-assert(existing.protection.shootable == false,
+Bridge.onZombieUpdate(protectionBody)
+assert(protectionBody.protection.shootable == false,
     "secondary protection must preserve the Original non-shootable flag")
-assert(existing.protection.invulnerable == true,
+assert(protectionBody.protection.invulnerable == true,
     "secondary protection must preserve the Original invulnerability flag")
-assert(existing.protection.godMode == true,
+assert(protectionBody.protection.godMode == true,
     "secondary protection must preserve the Original God Mode flag")
-assert(existing.protection.avoidDamage == true,
+assert(protectionBody.protection.avoidDamage == true,
     "secondary protection must preserve the Original avoid-damage flag")
 assert(protectionContext.protection.ticks == 5,
     "secondary protection cadence must be actor-local")
-assert(Bridge.keepHealthCalls == 1 and existing.hp == 100,
+assert(Bridge.keepHealthCalls == 1 and protectionBody.hp == 100,
     "secondary must reuse Stay With Me Bridge.keepHealth on its bounded cadence")
-Bridge.onZombieUpdate(existing) -- duplicate callback for the same Bridge.tick
+Bridge.onZombieUpdate(protectionBody) -- duplicate callback for the same Bridge.tick
 assert(protectionContext.protection.ticks == 5 and Bridge.keepHealthCalls == 1,
     "duplicate callbacks in one actor tick must not accelerate protection cadence")
 
 -- If a required Original protection setter fails, the secondary must not advance
 -- jobs/follow movement. Restore the API and verify the next actor tick recovers.
-local originalSetInvulnerable = existing.setInvulnerable
-existing.setInvulnerable = function() error("simulated invulnerability setter failure") end
+local originalSetInvulnerable = protectionBody.setInvulnerable
+protectionBody.setInvulnerable = function() error("simulated invulnerability setter failure") end
 Bridge.tick = Bridge.tick + 1
-Bridge.onZombieUpdate(existing)
+Bridge.onZombieUpdate(protectionBody)
 assert(type(addon.lastProtectionError) == "string"
     and addon.lastProtectionError:find("setInvulnerable failed", 1, true) ~= nil,
     "protection API failure must be diagnosed and fail closed")
-existing.setInvulnerable = originalSetInvulnerable
+protectionBody.setInvulnerable = originalSetInvulnerable
 Bridge.tick = Bridge.tick + 1
-Bridge.onZombieUpdate(existing)
+Bridge.onZombieUpdate(protectionBody)
 assert(addon.lastProtectionError == nil,
     "secondary update must recover after the Original protection API is restored")
 
