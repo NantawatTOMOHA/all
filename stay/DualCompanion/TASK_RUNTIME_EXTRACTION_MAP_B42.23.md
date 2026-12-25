@@ -85,3 +85,25 @@ The list is representative, not exhaustive. Every task family still needs a comp
 - The runtime is called from the secondary update loop before Follow movement; an active handler owns that actor's tick.
 
 **No upstream task handler is registered yet.** This is deliberate: none of the 35 task kinds is safe to connect until its full dependency graph is actor-owned. The generic runtime must not be mistaken for completed jobs/chores parity.
+
+
+## 5. Two-phase cancellation and lease settlement (2026-12-25)
+
+A follow-up lifecycle audit found that the first runtime implementation cleared `activeJob` and attempted lease release even when a handler's `cancel` callback returned false or threw. That could expose a world target while the handler still had unrolled-back side effects.
+
+The runtime now enforces this order:
+
+1. Mark the job as `cleanup-pending` and retain it as the actor's active job.
+2. Invoke the handler's idempotent `cancel` callback. If it fails, retain the exact lease and retry on a later actor update.
+3. Once rollback succeeds, persist `cleanupNeedsCancel=false`. If lease release fails, retry only the lease release; do not invoke a successful cancel callback a second time.
+4. Clear `activeJob` only after both rollback (when required) and exact owner/task/token lease release have succeeded.
+
+The update loop checks pending cleanup before timeout handling, lease renewal, or handler update, so ordinary work cannot run while cleanup is incomplete. Unexpected cleanup exceptions no longer force-clear the active job or prematurely release its lease; the coordinator's bounded lease TTL remains the final recovery boundary if the runtime itself cannot complete cleanup.
+
+Adapter contract: `cancel` callbacks must be idempotent because a failed/throwing rollback may be retried. They must verify the actor generation and only undo side effects owned by that job. They must not release a resource lease themselves; the runtime owns the exact lease token and release order.
+
+Regression coverage:
+- cancel callback returns false once, then succeeds: active job and target lease remain during failure; retry invokes no normal update and releases only after rollback succeeds.
+- coordinator release throws/returns false after rollback succeeds: active job and lease remain; retry releases the lease without repeating the already-successful cancel callback.
+- start-completed and update-completed jobs whose lease release fails remain in cleanup-pending and are finalized by a later cleanup-only tick.
+- queue clearing remains independent: cancel-all removes queued jobs while retaining a failed active rollback for safe retry.
