@@ -52,6 +52,7 @@ DualCompanion = {
 }
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local RT = DualCompanion.TaskRuntime
+assert(RT.VERSION == 5, "Task Runtime API must be version 5")
 
 assert(RT.enqueue(1, 22, 4, "test", nil, {}) == false, "slot 1 must never be controlled")
 
