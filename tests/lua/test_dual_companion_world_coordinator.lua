@@ -51,6 +51,21 @@ getTimestampMs = function() return 0/0 end
 assert(W.acquire("nan-clock:1:1:0", "npc:nan", "task:nan", 5000) == false,
     "NaN clock values must be rejected")
 getTimestampMs = savedClock
+
+-- A finite but enormous clock can no longer represent a positive lease duration:
+-- adding 5 seconds rounds back to the same IEEE-754 value. Reject it before
+-- publishing a lease that would be expired immediately on the next prune.
+local savedTick = tick
+tick = 1e308
+local beforePrecisionBoundary = #W.snapshot()
+local noDeadline, noDeadlineReason = W.acquire(
+    "precision-clock:1:1:0", "npc:precision", "task:precision", 5000)
+assert(noDeadline == false and noDeadlineReason:find("deadline", 1, true),
+    "lease acquisition must reject deadlines that do not advance the monotonic clock")
+assert(#W.snapshot() == beforePrecisionBoundary,
+    "unrepresentable lease deadline must not publish a reservation")
+tick = savedTick
+print("PASS: coordinator rejects clock values that cannot represent a future lease deadline")
 print("PASS: coordinator fails closed on missing, throwing, or non-finite clocks")
 
 assert(W.acquire("unstable:1:1:0", {}, "task:unstable", 5000) == false,
