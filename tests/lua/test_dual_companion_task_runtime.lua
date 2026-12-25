@@ -135,6 +135,21 @@ assert(RT.enqueue(2, 22, 4, "throws", "tree:3", {}) == true)
 assert(RT.update(2, 22, 4) == false)
 assert(DualCompanion.WorldCoordinator._leases["tree:3"] == nil)
 
+-- Update callback exceptions must terminate the active job and release its
+-- exact lease instead of leaving a dead handler holding a world resource.
+assert(RT.register("throws-update", {
+    start = function() return "running" end,
+    update = function() error("injected update failure") end,
+    cancel = function() return true end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "throws-update", "tree:update-error", {}) == true)
+assert(RT.update(2, 22, 4) == true, "throwing-update job should start")
+assert(context.task.activeJob ~= nil)
+assert(RT.update(2, 22, 4) == false, "update exception must fail the job")
+assert(context.task.activeJob == nil, "update exception must clear active job")
+assert(DualCompanion.WorldCoordinator._leases["tree:update-error"] == nil,
+    "update exception must release its exact target lease")
+
 assert(RT.register("invalid-result", {
     start = function() return "maybe" end,
     update = function() return true end,
