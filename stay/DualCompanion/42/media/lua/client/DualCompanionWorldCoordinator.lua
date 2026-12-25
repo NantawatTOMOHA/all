@@ -174,8 +174,21 @@ function W.releaseOwnerExcept(ownerId, keepTargetKey, keepToken)
     local keepValid = ownerId ~= nil and keepTargetKey ~= nil
         and finite(keepToken) and keepToken >= 1 and keepToken == math.floor(keepToken)
     local keepLease = keepValid and W._leases[keepTargetKey] or nil
-    local kept = type(keepLease) == "table" and keepLease.ownerId == ownerId
+    local now = clock()
+    local expiry = type(keepLease) == "table" and keepLease.expiresAt or nil
+    local taskId = type(keepLease) == "table" and keepLease.taskId or nil
+    local keepLeaseReadable = type(keepLease) == "table"
+        and keepLease.ownerId == ownerId
+        and id(keepLease.ownerId, W.MAX_OWNER_ID) == ownerId
+        and type(taskId) == "string" and id(taskId, W.MAX_TASK_ID) ~= nil
         and finite(keepLease.token) and keepLease.token == keepToken
+        and keepLease.token >= 1 and keepLease.token == math.floor(keepLease.token)
+        and finite(expiry) and expiry >= 0
+    -- Preserve only a structurally valid, exact traversal reservation. If the clock
+    -- is readable, an expired lease is not active and must not survive owner cleanup.
+    -- If the clock is unavailable, expiry is unknown: retain this exact reservation
+    -- conservatively rather than risk allowing another actor into an active climb.
+    local kept = keepLeaseReadable and (not finite(now) or now < expiry)
     if not ownerId then return 0, false end
     local keys = {}
     for key, lease in pairs(W._leases) do
