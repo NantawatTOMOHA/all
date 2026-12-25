@@ -8,7 +8,7 @@ local D = DualCompanion
 local RT = D.TaskRuntime or {}
 D.TaskRuntime = RT
 
-RT.VERSION = 5
+RT.VERSION = 6
 RT.MAX_QUEUE = 8
 RT.DEFAULT_TIMEOUT_MS = 600000
 RT.MIN_TIMEOUT_MS = 1000
@@ -1039,6 +1039,106 @@ RT.BUILTIN_WORLD_ACTION_ADAPTERS = {
 RT.BUILTIN_LIGHT_ADAPTERS = {
     lightsOn = lightOnRegistered, lightsOff = lightOffRegistered,
 }
+
+-- Door/window adapters deliberately use the supplied secondary body directly.
+-- BridgeMove.toggleDoor is not safe here: its upstream implementation may read
+-- BridgeData.owner() (the primary player) for the interaction actor. Double and
+-- garage doors are excluded because their static engine toggles have no actor
+-- parameter and their multi-tile/vehicle semantics need a separate controller.
+local function doorResolve(x, y, z)
+    local lists, listError = worldSquareLists(x, y, z, "door")
+    if lists == nil then return nil, listError end
+    local object, objectError = uniqueWorldObject(lists, function(candidate)
+        return instanceof(candidate, "IsoDoor") == true
+    end, "simple door")
+    if object == nil then return nil, objectError end
+    local live, liveError = inspectLiveObject(object, "door")
+    if not live then return nil, liveError end
+
+    local isoDoor = rawget(_G, "IsoDoor")
+    if type(isoDoor) ~= "table" or type(isoDoor.getDoubleDoorIndex) ~= "function"
+            or type(isoDoor.getGarageDoorIndex) ~= "function" then
+        return nil, "door kind inspection API unavailable"
+    end
+    local kindOK, doubleIndex, garageIndex = pcall(function()
+        return isoDoor.getDoubleDoorIndex(object), isoDoor.getGarageDoorIndex(object)
+    end)
+    if not kindOK or not finite(doubleIndex) or not finite(garageIndex) then
+        return nil, "door kind is unreadable"
+    end
+    if doubleIndex ~= -1 or garageIndex ~= -1 then
+        return nil, "double and garage doors require the dedicated traversal controller"
+    end
+
+    local stateOK, isOpen, destroyed, obstructed, barricaded =
+        pcall(function()
+            return object:IsOpen(), object:isDestroyed(), object:isObstructed(), object:isBarricaded()
+        end)
+    if not stateOK or type(isOpen) ~= "boolean" or type(destroyed) ~= "boolean"
+            or type(obstructed) ~= "boolean" or type(barricaded) ~= "boolean" then
+        return nil, "door state is unreadable"
+    end
+    if destroyed then return nil, "door is destroyed" end
+    if obstructed then return nil, "door is obstructed" end
+    if barricaded then return nil, "barricaded doors are not handled by the leaf adapter" end
+
+    local doors = rawget(_G, "BridgeDoors")
+    if type(doors) ~= "table" or type(doors.isLockedAny) ~= "function"
+            or type(doors.canOpen) ~= "function" then
+        return nil, "door safety adapter unavailable"
+    end
+    local lockOK, locked = pcall(doors.isLockedAny, object)
+    if not lockOK or type(locked) ~= "boolean" then return nil, "door lock state is unreadable" end
+    if locked then return nil, "locked doors are not handled by the leaf adapter" end
+    local bodyOK, actorSquare = pcall(function()
+        local registry = D.Registry
+        local record = registry and registry.resolve and select(1, registry.resolve(2))
+        return record and record.body and record.body:getCurrentSquare() or nil
+    end)
+    if not bodyOK or actorSquare == nil then return nil, "secondary actor square unavailable" end
+    local canOpenOK, canOpen = pcall(doors.canOpen, object, actorSquare)
+    if not canOpenOK or canOpen ~= true then return nil, "door cannot be safely opened" end
+    return object, isOpen, true
+end
+
+local function windowResolve(x, y, z)
+    local lists, listError = worldSquareLists(x, y, z, "window")
+    if lists == nil then return nil, listError end
+    local object, objectError = uniqueWorldObject(lists, function(candidate)
+        return instanceof(candidate, "IsoWindow") == true
+    end, "window")
+    if object == nil then return nil, objectError end
+    local live, liveError = inspectLiveObject(object, "window")
+    if not live then return nil, liveError end
+    local stateOK, isOpen, destroyed, smashed, barricaded, locked, permanentlyLocked =
+        pcall(function()
+            return object:IsOpen(), object:isDestroyed(), object:isSmashed(),
+                object:isBarricaded(), object:isLocked(), object:isPermaLocked()
+        end)
+    if not stateOK or type(isOpen) ~= "boolean" or type(destroyed) ~= "boolean"
+            or type(smashed) ~= "boolean" or type(barricaded) ~= "boolean"
+            or type(locked) ~= "boolean" or type(permanentlyLocked) ~= "boolean" then
+        return nil, "window state is unreadable"
+    end
+    if destroyed or smashed then return nil, "destroyed or smashed windows are not handled" end
+    if barricaded then return nil, "barricaded windows are not handled by the leaf adapter" end
+    local canToggle = isOpen or (not locked and not permanentlyLocked)
+    return object, isOpen, canToggle
+end
+
+local function toggleDoorForActor(body, object)
+    if body == nil or object == nil then return false end
+    local toggleMethod = object.ToggleDoor
+    if type(toggleMethod) ~= "function" then return false end
+    return toggleMethod(object, body)
+end
+
+local function toggleWindowForActor(body, object)
+    if body == nil or object == nil then return false end
+    local toggleMethod = object.ToggleWindow
+    if type(toggleMethod) ~= "function" then return false end
+    return toggleMethod(object, body)
+end
 
 local function enqueueWorldToggleTask(slot, x, y, z, desiredState, prefix, onKind, offKind)
     if slot ~= 2 then return false, "only companion slot 2 is managed by this addon" end
