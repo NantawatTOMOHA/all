@@ -688,3 +688,17 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Push run `51818189643` and PR-event run `51818193844` both passed all 3 jobs on final v0.6.3 source/test/docs head `6f579c00ab245309b7669d69f135f0a8d25eaf94`.
 - [ ] Validate in live B42.23 when the owner crosses doors, corners, stairs, fences, vehicles, crowds, and narrow corridors; record whether collision/stutter persists.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled.
+
+
+## 44. Bounded collision-aware formation stand selection — v0.6.4 (2026-12-26)
+
+- [x] Added a single bounded (13-candidate maximum) formation endpoint selector using the existing B42.23 Stay With Me Bridge.standSquareOk validator; it does not add a second path planner or modify the primary route.
+- [x] Candidate squares are checked on the owner's floor and scored deterministically by distance from the requested formation point.
+- [x] Candidate endpoints preserve minimum clearance from the player and primary companion; blocked/unreadable candidates are rejected.
+- [x] If no safe endpoint can be verified, Companion 2 cancels/yields its route tick and records no safe formation stand square rather than repeatedly pushing into an occupied tile.
+- [x] Missing cell/origin/validator, JNI exceptions, malformed coordinates, and unreadable player/primary positions fail closed.
+- [x] Regression tests cover endpoint separation, all-candidates-blocked, throwing stand-square validator, and recovery after the validator becomes readable.
+- [x] No collision disabling, no-clip, teleport, Bridge.body swap, or primary path mutation was introduced.
+- [~] This is bounded endpoint selection, not dynamic local avoidance, reciprocal velocity avoidance, pairwise path reservation, or a complete collision controller. Moving crowds can still block a selected route after planning.
+- [ ] Validate Follow and recovery in a live B42.23 copied save at walls, corners, doors, stairs, vehicles, dense zombie crowds, and narrow corridors.
+- [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled.

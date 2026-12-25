@@ -161,7 +161,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.3", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.4", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
@@ -1040,6 +1040,41 @@ secondary.action = "idle"
 Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(secondary)
 assert(secondary.pathUpdates == updates + 1, "secondary path behavior must advance after the action yields")
+
+
+-- Formation endpoint selection must use the engine stand-square validator and
+-- maintain clearance from both the owner and the primary companion.
+do
+    local goal = secondary.lastGoal
+    assert(type(goal) == "table", "Follow must establish a formation destination")
+    local ownerDistance = math.sqrt((goal[1] - player.x)^2 + (goal[2] - player.y)^2)
+    local primaryDistance = math.sqrt((goal[1] - primary.x)^2 + (goal[2] - primary.y)^2)
+    assert(ownerDistance >= 1.0, "formation goal must not overlap the player")
+    assert(primaryDistance >= 1.70, "formation goal must preserve primary-companion clearance")
+    local originalStandValidator = Bridge.standSquareOk
+    local beforeBlockedCalls = secondary.pathCalls
+    Bridge.standSquareOk = function() return false end
+    Bridge.tick = Bridge.tick + 1
+    local blockedOK, blockedError = pcall(Bridge.onZombieUpdate, secondary)
+    assert(blockedOK == true, "blocked formation candidate scan must not throw: " .. tostring(blockedError))
+    assert(secondary.pathCalls == beforeBlockedCalls,
+        "formation must not request a path when every stand square is rejected")
+    assert(addon.getControllerState(2).formation.lastGoalFailure == "no safe formation stand square",
+        "formation diagnostics must expose the no-safe-square condition")
+    Bridge.standSquareOk = function() error("simulated stand-square JNI failure") end
+    Bridge.tick = Bridge.tick + 1
+    local unreadableOK, unreadableError = pcall(Bridge.onZombieUpdate, secondary)
+    assert(unreadableOK == true,
+        "throwing stand-square validation must not escape the update hook: " .. tostring(unreadableError))
+    assert(secondary.pathCalls == beforeBlockedCalls,
+        "unreadable stand-square validation must not issue a path")
+    Bridge.standSquareOk = originalStandValidator
+    Bridge.tick = Bridge.tick + 1
+    Bridge.onZombieUpdate(secondary)
+    assert(secondary.pathCalls > beforeBlockedCalls,
+        "Follow must recover when the engine stand-square validator becomes readable")
+end
+
 
 do
 -- Formation must fail closed rather than throw or issue a path when either

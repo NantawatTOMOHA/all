@@ -131,3 +131,16 @@ Additional v0.6.3 traversal guard:
 - During a path tick, make the secondary coordinate getters throw while its forward direction is unavailable; verify obstacle probing returns no target and the update hook remains alive.
 - During climb progress, make the coordinate getters temporarily unreadable; verify no false completion is recorded and the traversal lease/action cleanup follows the normal retry path.
 - Inspect `getControllerState(2).formation.lastGoalFailure` after owner/primary/secondary position failures and confirm it identifies the correct failure source.
+
+
+## v0.6.4 formation stand-square regression checks
+
+Automated coverage is in tests/lua/test_dual_companion_lifecycle.lua. On a copied B42.23 save:
+
+- Verify Follow selects a nearby stand square accepted by Bridge.standSquareOk and preserves at least one tile of owner clearance plus the configured primary-companion separation.
+- Block every candidate through the validator; verify no new route is requested and formation.lastGoalFailure reports no safe formation stand square.
+- Make the validator throw during a chunk/JNI transition; verify the update hook remains alive and no route is issued.
+- Restore the validator and verify Follow recovers without respawn, duplicate route ownership, or primary route changes.
+- Repeat at walls, corners, doors, stairs, vehicles, dense crowds, and narrow corridors with ZombieBuddy, Viewpoint, and Project A-Life enabled.
+
+This remains endpoint selection, not continuous collision avoidance. Observe moving NPCs and zombies crossing the chosen route separately.

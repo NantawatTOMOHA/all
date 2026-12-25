@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.6.3"
+D.VERSION = "0.6.4"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
@@ -2726,6 +2726,73 @@ local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
     return gx, gy
 end
 
+-- Select a bounded, engine-approved stand square for the secondary's formation
+-- goal. This is endpoint arbitration only: PathFindBehavior2 still owns the
+-- route, and no collision flags, teleport, or primary route state are changed.
+local function resolveFormationStandGoal(body, player, primary, gx, gy, gz)
+    if finiteNumber(gx) == nil or finiteNumber(gy) == nil
+            or finiteNumber(gz) == nil or gz ~= math.floor(gz) then
+        return nil, nil, nil, "formation stand goal is invalid"
+    end
+    local cell = nil
+    local cellOK = pcall(function()
+        if type(getCell) ~= "function" then error("cell API unavailable") end
+        cell = getCell()
+    end)
+    if not cellOK or cell == nil then return nil, nil, nil, "formation cell unavailable" end
+    local from = nil
+    local fromOK = pcall(function() from = body:getCurrentSquare() end)
+    if not fromOK or from == nil then return nil, nil, nil, "secondary stand origin unavailable" end
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or type(bridge.standSquareOk) ~= "function" then
+        return nil, nil, nil, "stand-square validator unavailable"
+    end
+    local ownerX, ownerY = bodyPosition(player)
+    if ownerX == nil or ownerY == nil then
+        return nil, nil, nil, "owner position unreadable during stand selection"
+    end
+    local primaryX, primaryY
+    if valid(primary) then
+        primaryX, primaryY = bodyPosition(primary)
+        if primaryX == nil or primaryY == nil then
+            return nil, nil, nil, "primary position unreadable during stand selection"
+        end
+    end
+    local offsets = {
+        { 0, 0 },
+        { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 },
+        { 1, -1 }, { 1, 1 }, { -1, 1 }, { -1, -1 },
+        { 0, -2 }, { 2, 0 }, { 0, 2 }, { -2, 0 },
+    }
+    local baseX, baseY = math.floor(gx), math.floor(gy)
+    local bestX, bestY, bestScore = nil, nil, nil
+    for i = 1, #offsets do
+        local sx, sy = baseX + offsets[i][1], baseY + offsets[i][2]
+        local square = nil
+        local squareOK = pcall(function() square = cell:getGridSquare(sx, sy, gz) end)
+        if squareOK and square ~= nil then
+            local standOK, allowed = pcall(bridge.standSquareOk, square, from)
+            if standOK and allowed == true then
+                local tx, ty = sx + 0.5, sy + 0.5
+                local ownerDistance = distance(tx, ty, ownerX, ownerY)
+                local primaryDistance = primaryX ~= nil
+                    and distance(tx, ty, primaryX, primaryY) or math.huge
+                if finiteNumber(ownerDistance) ~= nil and finiteNumber(primaryDistance) ~= nil
+                        and ownerDistance >= 1.0
+                        and (primaryX == nil or primaryDistance >= D.SEPARATION) then
+                    local dx, dy = tx - gx, ty - gy
+                    local score = dx * dx + dy * dy
+                    if finiteNumber(score) ~= nil and (bestScore == nil or score < bestScore) then
+                        bestX, bestY, bestScore = tx, ty, score
+                    end
+                end
+            end
+        end
+    end
+    if bestX == nil then return nil, nil, nil, "no safe formation stand square" end
+    return bestX, bestY, gz
+end
+
 local function findSpawnSpot(player, primary)
     if type(getCell) ~= "function" then return nil end
     local px, py, pz = math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ())
@@ -3075,6 +3142,13 @@ local function updateSecondary(body)
     gx, gy = relievePrimaryOverlap(body, bridge.body, player, gx, gy, s)
     if gx == nil or gy == nil then
         s.formation.lastGoalFailure = "secondary/primary body position is unreadable"
+        cancelPath(body, s)
+        return
+    end
+    local standError
+    gx, gy, gz, standError = resolveFormationStandGoal(body, player, bridge.body, gx, gy, gz)
+    if gx == nil or gy == nil or gz == nil then
+        s.formation.lastGoalFailure = standError or "safe formation stand square unavailable"
         cancelPath(body, s)
         return
     end

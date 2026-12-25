@@ -242,3 +242,12 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Task Runtime API is now v5; addon/mod metadata is `0.6.1`.
 
 This remains adjacent-only leaf behavior. It does not scan rooms, path to distant targets, reproduce upstream stand-square selection, process batches, or implement door/window traversal or the full `BridgeTaskOpenings` planner. Only 8 of 35 upstream task kinds are registered; the other 27 remain disabled.
+
+
+## v0.6.4 — bounded collision-aware formation stand selection
+
+- Follow now resolves its desired endpoint against the existing Stay With Me Bridge.standSquareOk validator using a maximum of 13 deterministic nearby candidates.
+- Candidate endpoints are checked for minimum clearance from the owner and primary companion. If no safe square can be proven, Companion 2 yields the route tick and records a diagnostic instead of pathing into an occupied/blocked endpoint.
+- The selector is endpoint-only: the secondary's own PathFindBehavior2 remains the sole route executor. No upstream primary route/task state, collision flags, or actor identity is changed.
+- Regression coverage includes owner/primary clearance, all-candidates-blocked, throwing JNI validator, and recovery when validation becomes available.
+- This reduces endpoint overlap risk; it is not full dynamic collision avoidance or a guarantee against moving crowds, tight corridors, or multi-body path contention.
