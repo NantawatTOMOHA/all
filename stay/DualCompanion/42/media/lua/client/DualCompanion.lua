@@ -3223,15 +3223,32 @@ function D.cancelTasks(slot)
             or type(s.task.queue) ~= "table" or type(s.task.revision) ~= "number" then
         return false, "secondary task controller is unavailable or corrupt"
     end
-    -- Advance the task revision before clearing state. The current waypoint
-    -- executor is synchronous; consumers can use this revision to detect that
-    -- the task snapshot was cancelled rather than treating it as unchanged.
+    local actorRecord, actorStatus = ActorRegistry.resolve(2)
+    if actorStatus ~= "loaded" or type(actorRecord) ~= "table" or actorRecord.body ~= body then
+        return false, "secondary actor identity changed; task cancellation refused"
+    end
+    local runtime = D.TaskRuntime
+    local runtimeCancelOK, runtimeCancelReason = true, nil
+    if type(runtime) == "table" and type(runtime.cancel) == "function" then
+        local callOK, cancelled, reason = pcall(runtime.cancel, 2,
+            actorRecord.persistentId, actorRecord.generation, nil, "user")
+        if not callOK or cancelled ~= true then
+            runtimeCancelOK = false
+            runtimeCancelReason = callOK and reason or cancelled
+        end
+    end
+    -- Clear the movement queue even if an actor-owned handler reports a failed
+    -- rollback. The return value still exposes that partial cleanup honestly.
     s.task.revision = s.task.revision + 1
     s.task.queue = {}
     s.task.active = nil
-    s.task.status = "cancelled"
+    s.task.status = runtimeCancelOK and "cancelled" or "cancelled-with-job-cleanup-error"
     if not busy(body) then cancelPath(body, s) end
-    return true, "queued movement tasks cancelled"
+    if not runtimeCancelOK then
+        return false, "movement tasks cancelled; actor-owned job cleanup failed: "
+            .. tostring(runtimeCancelReason or "unknown cancellation error")
+    end
+    return true, "movement and actor-owned tasks cancelled"
 end
 
 function D.removeSecond()
