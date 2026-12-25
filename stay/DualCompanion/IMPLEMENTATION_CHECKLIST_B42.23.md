@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled after combat target-validation hardening on 2026-12-25. Current PR head is tracked by GitHub; this ledger distinguishes code/test changes from in-game validation.
+Last reconciled after combat candidate-scan bounds hardening on 2026-12-25. Current PR head is tracked by GitHub; this ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -75,7 +75,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Companion exclusion fails closed if the authoritative companion registry or identity adapter is missing, throws, or returns a non-boolean result.
 - [x] Target death and kill-animation state require explicit boolean API results; missing/invalid APIs cannot be interpreted as a living attackable target. Zombie targets also require all friendly/dragged filters and owner-reanimation state to return explicit booleans.
 - [x] Shared target lease prevents two companions claiming the same hostile; lease renewal/loss and safe owner-only release are covered.
-- [x] Target scan is throttled; spatial index is preferred; oversized fallback scan is rejected.
+- [x] Target scan is throttled; every source (spatial index, world-list fallback, animals and Knox NPCs) has a bounded read cap, plus a combined candidate cap; oversized sources fail closed before candidate access.
 - [x] Wait/Stay, passive mode, identity invalidation and target loss release secondary target ownership.
 - [x] Only `defend` and `passive` policy flags are accepted.
 - [ ] Autonomous melee attack execution, swing timing, hit confirmation, damage/reaction, shove, recovery, fatigue and escape/footwork.
@@ -154,6 +154,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Social regression suite covers migration, directed independent edges, consent, caps, duplicate suppression, stable identity validation, clock failure, queue corruption/cooldown and multiplayer rejection.
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
+- [x] Spatial-index, fallback, animal and Knox NPC source sizes are bounded before iteration; the combined candidate count is bounded across providers. Regression verifies an oversized spatial provider is rejected before any JNI-backed `get(index)` call.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
 - [x] Combat target regressions cover missing, throwing and non-boolean isDead/isOnKillDone results; optional isBody helper failure falls back to canonical enumeration; authoritative server companion-check failure rejects acquisition.
 - [~] Secondary mode restoration now shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook (newest CI pending).
