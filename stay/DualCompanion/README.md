@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.5.6), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.5.9), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -185,3 +185,14 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Added `TASK_RUNTIME_EXTRACTION_MAP_B42.23.md`, which maps 35 explicit upstream task-kind registrations and documents the shared task/chore/async callback dependencies that must be extracted before enabling each handler.
 
 **Important:** no upstream task kind is registered with this runtime yet. It is an execution boundary, not a working chop/loot/clean/farm/animal-care/deposit/needs/chores implementation. The original Stay With Me job catalogue remains unavailable to Companion 2 until each task family has an actor-safe adapter and copied-save validation. Check the PR's latest CI run before relying on this version; mocked tests do not substitute for an in-game B42.23 test with the full mod stack.
+
+
+## v0.5.9 — retryable task rollback and lease settlement (not job parity)
+
+- Task Runtime API v3 requires every registered task handler to implement `start`, `update`, and `cancel`; a handler without explicit rollback is rejected before enqueue.
+- Cancellation is two-phase: the handler rollback must succeed before the runtime releases its exact world-resource lease and clears the active job.
+- Failed or throwing rollback keeps the active job and lease in `cleanup-pending`; ordinary task updates are blocked until cleanup settles.
+- Cleanup retries use a bounded 1-second monotonic backoff. If rollback succeeds but lease release fails, the runtime retries only lease release and never repeats the already-successful rollback.
+- If the exact lease has been lost or replaced, the runtime settles the job only after rollback and never releases another owner's replacement lease.
+- Regression tests cover false/throwing rollback callbacks, retry backoff, coordinator release failure/recovery, lost lease ownership, and completion cleanup.
+- No upstream Stay With Me task/chores handler is registered yet. This remains a lifecycle safety foundation, not work/job feature parity.
