@@ -207,3 +207,16 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Rollback intent is copied into bounded per-job handler state before the engine toggle. If the engine partially mutates and the post-state cannot be verified, cancellation restores the original state only if the switch still has the exact state this job intended to create; it never overwrites a third-party state change.
 - Tests cover on/off verification, idempotent no-op, primary-slot rejection, numeric-string and non-boolean input rejection, foreign lease contention, partial-mutation rollback, no-power rejection, and out-of-range rejection.
 - This is deliberately an adjacent-only leaf action, not the complete upstream opening planner: no target discovery, pathing, obstacle traversal, speech/sound parity, or bulk queue is claimed. The other 33 upstream task kinds remain disabled until separately audited.
+
+
+## v0.6.1 — actor-safe curtain leaf adapters and shared world-toggle transactions
+
+- Added the upstream task kinds `openCurtains` and `closeCurtains`, using the same generic verified world-toggle state machine as `lightsOn` / `lightsOff`. The four kinds now share one validation, state-snapshot, postcondition, cancellation, and rollback implementation.
+- Added `DualCompanion.queueCurtainTask(2, x, y, z, true|false)`. It accepts only slot 2, bounded integer tile coordinates, and a strict boolean desired state.
+- Curtain lookup supports an exact `IsoCurtain` object or the exact curtain returned by a parent `IsoWindow` / `IsoDoor` object's `HasCurtains()`. Multiple distinct curtains on one target square are rejected as ambiguous.
+- The adapter uses `BridgeMove.toggleCurtain(body, curtain)` only as a body-explicit leaf toggle. That function is inspected as not reading or swapping `Bridge.body` and does not write the primary route/task state. The addon's task runtime still owns the exact world-resource lease.
+- Both light and curtain actions require a live, awake, vehicle-free Companion 2 in the neutral `idle` action state, at the same floor and adjacent to the target. Unknown or foreign action states fail closed.
+- Regression coverage includes direct curtain lookup, parent-window lookup, open/close verification, already-open no-op, ambiguous target rejection, partial mutation followed by rollback, and lease settlement.
+- Task Runtime API is now v5; addon/mod metadata is `0.6.1`.
+
+This remains adjacent-only leaf behavior. It does not scan rooms, path to distant targets, reproduce upstream stand-square selection, process batches, or implement door/window traversal or the full `BridgeTaskOpenings` planner. Only 4 of 35 upstream task kinds are registered; the other 31 remain disabled.
