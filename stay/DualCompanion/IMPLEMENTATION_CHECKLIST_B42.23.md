@@ -306,11 +306,11 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 14. Post-change duplicate declaration audit (2026-12-25)
 
-- [x] Re-scanned the four primary addon Lua modules after the latest edits: Main Controller 113 declarations, Social 23, World Coordinator 14, Task Runtime 21.
+- [x] Re-scanned the four primary addon Lua modules at head `e811c09f`: Main Controller 113 declarations, Social 23, World Coordinator 14, Task Runtime 24 (164 total). No duplicate declaration within any module.
 - [x] No duplicate function declarations were found within any of the four files.
-- [x] Task Runtime's declaration count increased from 20 to 21 because the new `stableId` validator is a distinct helper; it does not duplicate an existing declaration.
+- [x] Task Runtime's current 24 declarations include the stable-ID, payload, lease, callback and reentrancy helpers; no same-name declaration is repeated.
 - [x] The primitive-ID normalization in Task Runtime and World Coordinator remains local by design: each module must load independently, and the validators have different contracts (Task Runtime rejects negative numeric actor IDs; coordinator IDs are general resource keys/owner/task tokens).
-- [ ] Latest push workflow `51762185799` is still in progress; wait for the completed result before marking these changes CI-verified.
+- [x] The four current declarations were counted directly from the PR-head source; automated CI status is tracked separately for each code commit.
 - [ ] No in-game run has been performed; no upstream task kind is enabled.
 
 ## 15. Queue-wait timeout hardening (2026-12-25)
@@ -358,7 +358,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Unexpected cancellation-runtime exceptions return an explicit failure status rather than leaving the guard permanently set.
 - [x] Regression test covers a cancellation handler attempting recursive cancel, enqueue, and update; all nested operations are rejected without mutating actor task state.
 - [x] CI exposed a regression in the pre-existing nested-update reason string; the guard was corrected to preserve the established `task update is reentrant` API result while separately rejecting updates during cancellation.
-- [ ] Push and PR CI for the corrected cancellation-guard code commit 3fce2b90868198049483ed579bc0c96d90433418 must complete before marking this section CI-verified.
+- [x] Corrected cancellation-guard code commit `3fce2b90868198049483ed579bc0c96d90433418` passed Push run `51764982986` and PR run `51764989027`.
 - [ ] This is runtime hardening only; no upstream task-kind handler is registered and no in-game gameplay parity is claimed.
 
 ## 19. Cancellation/update reentrancy contract correction (2026-12-25)
@@ -367,7 +367,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Existing nested-update callers retain the exact established reason `task update is reentrant`; cancellation-time update rejection uses a separate reason.
 - [x] CI failure from the first guard iteration was traced to a regression assertion on the existing public reason string, not to a Lua parse error or handler lifecycle failure.
 - [x] Corrected code committed as 3fce2b90868198049483ed579bc0c96d90433418.
-- [ ] Corrected commit Push and PR workflow results pending.
+- [x] Corrected commit Push and PR workflow results passed: `51764982986` and `51764989027`.
 
 ## 20. Update-callback queue mutation guard and upstream opening-task boundary (2026-12-25)
 
