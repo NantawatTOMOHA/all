@@ -1217,6 +1217,20 @@ do
         "valid melee action reservation must finish through the shared action arbiter")
     assert(addon.Combat.validateMeleeAction(2, 77, combatRecord.generation, actionToken) == false,
         "a finished melee action token must never be reusable")
+    local cancelOK, cancelToken = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
+    assert(cancelOK == true and cancelToken ~= nil, "cancellation test must reserve an action")
+    assert(addon.Combat.validateMeleeAction(2, 77, combatRecord.generation, "wrong-token") == false,
+        "a mismatched action token must not validate")
+    assert(addon.getControllerState(2).control.hasActiveAction == true,
+        "a wrong token must not clear another action's ownership")
+    assert(addon.Combat.cancelMeleeAction(
+        2, 77, combatRecord.generation, cancelToken, "test_interrupt") == true,
+        "the exact actor-owned melee token must be cancellable")
+    local cancelledSnapshot = addon.getControllerState(2)
+    assert(cancelledSnapshot.control.hasActiveAction == false
+        and cancelledSnapshot.control.lastActionStatus == "cancelled"
+        and cancelledSnapshot.combat.melee.phase == "idle",
+        "melee cancellation must close and record only its exact action")
 end
 
 do
