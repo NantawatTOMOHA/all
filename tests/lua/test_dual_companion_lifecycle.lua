@@ -1139,7 +1139,7 @@ BridgeFight, BridgeGunfight = nil, nil
 local function makeCombatTarget(id, x, y)
     local target = {
         kind = "zombie", id = id, x = x, y = y, z = 0,
-        health = 100, dead = false, visible = true,
+        health = 100, dead = false, visible = true, data = {},
     }
     target.getOnlineID = function(self) return self.id end
     target.getX = function(self) return self.x end
