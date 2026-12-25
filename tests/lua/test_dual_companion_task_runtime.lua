@@ -463,7 +463,7 @@ assert(RT.register("detached-view", {
         job.payload.value = "forged-by-validate"
         return true
     end,
-    start = function(_, _, job)
+    start = function(_, actorContext, job)
         assert(job.targetKey == "tree:detached-view")
         assert(job.payload.value == "original")
         job.targetKey = "tree:forged-by-start"
