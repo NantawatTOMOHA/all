@@ -961,7 +961,9 @@ function Movement.bind(path, owner)
             -- A new generation may inherit the same Lua context after an
             -- ambiguity/chunk transition. Rebind only after the old engine route
             -- is proven inactive and all deferred cleanup has completed.
-            if path.active ~= true and path.abortPending ~= true then
+            local routeQuiescent = path.routeStatus == "idle"
+                or path.routeStatus == "arrived" or path.routeStatus == "retry"
+            if path.active ~= true and path.abortPending ~= true and routeQuiescent then
                 path.ownerSlot = owner.slot
                 path.ownerPersistentId = owner.persistentId
                 path.ownerGeneration = owner.generation
