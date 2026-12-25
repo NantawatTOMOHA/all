@@ -1329,6 +1329,36 @@ do
     assert(reads == 0, "oversized spatial-index results must be rejected before JNI candidate access")
 end
 
+-- Animal and Knox providers are independent JNI/Lua sources; malformed
+-- sizes, unreadable entries and sparse arrays must not be treated as empty.
+do
+    local oldAnimals, oldGetAnimals, oldKnox = BridgeAnimals, cell.getAnimals, BridgeKnoxNpc
+    BridgeZS.nearUnion = function() return javaList({}) end
+    BridgeAnimals = { wanted = true }
+    cell.getAnimals = function()
+        return {
+            size = function() return 1 end,
+            get = function() error("simulated animal JNI entry failure") end,
+        }
+    end
+    clock = clock + addon.Combat.SCAN_INTERVAL_MS
+    local animalOK, animalReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(animalOK == false and animalReason == "animal target list entry unreadable",
+        "an unreadable animal candidate must abort the complete scan")
+
+    BridgeAnimals, cell.getAnimals = oldAnimals, oldGetAnimals
+    BridgeKnoxNpc = {
+        allowMelee = function() return true end,
+        near = function() return { [1] = {}, [3] = {} } end,
+    }
+    clock = clock + addon.Combat.SCAN_INTERVAL_MS
+    local sparseOK, sparseReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(sparseOK == false and sparseReason == "NPC target list malformed",
+        "sparse Knox NPC arrays must fail closed rather than use an undefined length")
+
+    BridgeKnoxNpc = oldKnox
+end
+
 -- The combined provider budget also applies across zombie, animal and
 -- Knox-NPC sources; many individually valid lists must not bypass the cap.
 do
