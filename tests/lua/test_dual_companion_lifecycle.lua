@@ -1305,8 +1305,8 @@ do
     BridgeZS.nearUnion = function() return malformedList end
     clock = clock + addon.Combat.SCAN_INTERVAL_MS
     local malformedScan, malformedReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
-    assert(malformedScan == false and malformedReason == "no available hostile target",
-        "non-finite spatial list sizes must be treated as empty without crashing")
+    assert(malformedScan == false and malformedReason == "target list size unreadable",
+        "non-finite spatial list sizes must fail closed instead of being treated as an empty source")
 end
 
 -- Spatial-index results are untrusted too: cap them before reading any
