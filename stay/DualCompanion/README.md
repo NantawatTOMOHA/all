@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.5.5), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.5.6), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -174,3 +174,14 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Target leases renew while valid, are dropped on identity changes or lease theft, and are released on passive mode, Wait/Stay, or actor invalidation.
 - Combat policy flags currently accept only `defend` and `passive`; these do not implement autonomous attacks and target selection is not yet wired to a combat tick.
 - This version still has no independent melee execution, firearm execution, hit confirmation, fatigue/footwork AI, reload state machine, or actor-aware server shot/reload protocol. See `COMBAT_EXTRACTION_MAP_B42.23.md`.
+
+
+## v0.5.6 — actor-owned task lifecycle boundary (not job parity)
+
+- Added `DualCompanionTaskRuntime.lua`, a separate job lifecycle controller for slot 2. It validates the exact persistent ID and generation, uses its own bounded `jobQueue/activeJob` state, and never calls or swaps the upstream `BridgeTask`, `BridgeChores`, `Bridge.body`, or `BridgeRoute` singleton.
+- The secondary tick loop gives an active registered job handler control of that actor's tick before Follow movement. Actor invalidation releases only the exact job lease and discards stale task references without invoking callbacks on a possibly unloaded Java wrapper.
+- Target-bound jobs acquire an exclusive WorldCoordinator lease before starting, renew it while active, and release it with the exact owner/task/token tuple. Callback exceptions, invalid results, timeout, reentrancy, corrupt queues and stale generations fail closed.
+- Added `tests/lua/test_dual_companion_task_runtime.lua` and included it in the PR's Lua 5.1 and B42.23 fixture workflow.
+- Added `TASK_RUNTIME_EXTRACTION_MAP_B42.23.md`, which maps 35 explicit upstream task-kind registrations and documents the shared task/chore/async callback dependencies that must be extracted before enabling each handler.
+
+**Important:** no upstream task kind is registered with this runtime yet. It is an execution boundary, not a working chop/loot/clean/farm/animal-care/deposit/needs/chores implementation. The original Stay With Me job catalogue remains unavailable to Companion 2 until each task family has an actor-safe adapter and copied-save validation. Check the PR's latest CI run before relying on this version; mocked tests do not substitute for an in-game B42.23 test with the full mod stack.
