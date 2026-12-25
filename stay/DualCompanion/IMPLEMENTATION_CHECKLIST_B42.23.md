@@ -175,11 +175,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Release packaging/install/uninstall/upgrade test and final user-facing controls documentation.
 
 
-### CI scope clarification (verified against run `51735493877`)
+### CI scope clarification (latest PR head `98bc6e99ba8a`, run `51749742832`)
 
-- [x] Current PR head `74397a36637e` passed all three workflow jobs: changed-file Lua 5.1 syntax/regression checks, Dual Companion B42.23 runtime/lifecycle/API-fixture checks, and SmartZOptimizer Java 25 compilation.
-- [!] The Java job restores and verifies the **B42.22.2** runtime fixture for SmartZOptimizer. Its success is not evidence of B42.23 Java/API compatibility for Dual Companion, nor does it validate melee/firearm behavior.
-- [x] The B42.23-specific job verifies the committed `bda9fe80f6` fixture and movement/world-list APIs, and runs the three Dual Companion Lua suites. These remain mocked/fixture-based checks, not an in-game test.
+- [x] The Dual Companion B42.23 runtime/lifecycle job passed on head `98bc6e99ba8a`, including Lua 5.1 parsing, the full lifecycle regression suite (including the new spatial-source and combined-candidate scan caps), the exact `bda9fe80f6` runtime fixture, and movement/world-list API checks.
+- [~] The changed-PR-files Lua regression job and SmartZOptimizer Java 25 job were still in progress at this reconciliation; do not describe the entire workflow as green until both finish.
+- [!] The SmartZOptimizer Java job restores and verifies the **B42.22.2** runtime fixture. Its success is not evidence of B42.23 Java/API compatibility for Dual Companion, nor does it validate melee/firearm behavior.
+- [x] The B42.23-specific checks are fixture/mock-based and do not substitute for in-game validation with the user's full mod stack.
 
 ## 11. Release gate
 
