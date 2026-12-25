@@ -417,10 +417,18 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                     and "paused" or "idle"
             end
         end
-        if slot == 2 and previous.persistentId ~= nil and not keepClimbLease then
+        if slot == 2 and previous.persistentId ~= nil then
             local coordinator = D.WorldCoordinator
-            if type(coordinator) == "table" and type(coordinator.releaseOwner) == "function" then
-                pcall(coordinator.releaseOwner, tostring(previous.persistentId))
+            if type(coordinator) == "table" then
+                local ownerId = tostring(previous.persistentId)
+                if keepClimbLease and type(coordinator.releaseOwnerExcept) == "function" then
+                    local traversal = type(context) == "table" and context.traversal or nil
+                    pcall(coordinator.releaseOwnerExcept, ownerId,
+                        type(traversal) == "table" and traversal.targetKey or nil,
+                        type(traversal) == "table" and traversal.leaseToken or nil)
+                elseif type(coordinator.releaseOwner) == "function" then
+                    pcall(coordinator.releaseOwner, ownerId)
+                end
             end
         end
     end
