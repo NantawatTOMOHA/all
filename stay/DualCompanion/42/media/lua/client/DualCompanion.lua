@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.5.5"
+D.VERSION = "0.5.6"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
@@ -366,6 +366,13 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
         local keepClimbLease = false
         local keepTraversalKey, keepTraversalToken = nil, nil
         if type(context) == "table" then
+            -- Drop actor-owned job references and release only the active job lease.
+            -- The task runtime must never call cancel on a stale Java body wrapper.
+            local taskRuntime = D.TaskRuntime
+            if slot == 2 and type(taskRuntime) == "table"
+                    and type(taskRuntime.onActorInvalidated) == "function" then
+                pcall(taskRuntime.onActorInvalidated, slot, context)
+            end
             local tr = context.traversal
             if type(tr) == "table" and tr.phase == "climbing" and previous.body ~= nil then
                 keepTraversalKey, keepTraversalToken = tr.targetKey, tr.leaseToken
@@ -2564,6 +2571,22 @@ local function updateSecondary(body)
     if tickKey == nil then tickKey = nowMs() end
     if s.control.lastUpdateTick == tickKey then return end
     s.control.lastUpdateTick = tickKey
+
+    -- Actor-owned job handlers run before follow movement. A running job owns this
+    -- actor's tick; the upstream BridgeTask singleton is never called for slot 2.
+    local taskRuntime = D.TaskRuntime
+    if type(taskRuntime) == "table" and type(taskRuntime.update) == "function" then
+        local taskOK, taskAdvanced, taskStatus = pcall(
+            taskRuntime.update, 2, actorRecord.persistentId, actorRecord.generation)
+        if not taskOK then
+            if D.lastTaskRuntimeError ~= tostring(taskAdvanced) then
+                D.lastTaskRuntimeError = tostring(taskAdvanced)
+                print("[DualCompanion] actor task runtime error: " .. tostring(taskAdvanced))
+            end
+        elseif taskAdvanced == true then
+            return
+        end
+    end
 
     local hasQueuedMove = type(s.task.queue) == "table" and #s.task.queue > 0
     if s.mode ~= "follow" then
