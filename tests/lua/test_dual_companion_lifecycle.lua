@@ -1305,6 +1305,26 @@ assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == tru
 assert(addon.WorldCoordinator.isReserved(combatKeyA) == false,
     "released combat target lease must become available")
 
+do
+    local changingMeleeTarget = makeCombatTarget(1091, 13, 10)
+    assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, changingMeleeTarget) == true,
+        "target-loss action test must acquire a stable target")
+    local actionOK, actionToken = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
+    assert(actionOK == true and actionToken ~= nil,
+        "target-loss action test must reserve a melee action")
+    local oldTargetKey = "combat-target:0:0:0:zombie:1091"
+    changingMeleeTarget.id = 1092
+    local stillValid, invalidReason = addon.Combat.validateMeleeAction(
+        2, 77, combatRecord.generation, actionToken)
+    assert(stillValid == false,
+        "a target identity change during a melee reservation must invalidate the action")
+    local snapshot = addon.getControllerState(2)
+    assert(snapshot.control.hasActiveAction == false and snapshot.combat.melee.phase == "idle",
+        "target identity loss must close the matching melee action token")
+    assert(addon.WorldCoordinator.isReserved(oldTargetKey) == false,
+        "target identity loss must release the original target lease")
+end
+
 -- Target selection scans the spatial index around both the actor and player,
 -- ranks threats per actor policy, and skips a target leased by another owner.
 existing.x, existing.y, existing.z = 12, 10, 0
