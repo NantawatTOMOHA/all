@@ -565,6 +565,9 @@ assert(window.open == true, "window action must be verified open")
 assert(addon.WorldCoordinator.isReserved("window:11:12:0:front-window") == false,
     "completed window action must release its resource lease")
 
+-- Keep this fixture in a separate Lua function to avoid exhausting the
+-- lifecycle test chunk's 200-register local-variable limit.
+;(function()
 -- A JNI coordinate failure during traversal must not escape the update hook.
 local unreadablePositionWindow = {
     key = "unreadable-position-window", square = doorSquare,
@@ -589,6 +592,7 @@ assert(addon.getControllerState(2).traversal.lastResult == "actor_position_unrea
 assert(addon.WorldCoordinator.isReserved("window:11:12:0:unreadable-position-window") == false,
     "pre-climb position failure must release only its own traversal lease")
 secondary.getX = originalSecondaryGetX
+end)()
 
 -- Low fences and intact open windows use engine-owned climb actions. The addon
 -- only tracks identity, lease, action state and completion; it never disables
