@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled against PR head `74397a36637ecc74993a34b52e257e7ca6595bc4` (2026-12-25). Runtime implementation remains at the previously tested implementation baseline; the latest head change is checklist-only.
+Last reconciled after combat target-validation hardening on 2026-12-25. Current PR head is tracked by GitHub; this ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -72,6 +72,8 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Independent combat/footwork/weapon context tables (diagnostic/state isolation only).
 - [x] Stable target identity and actor-generation-bound target ownership.
 - [x] Target validation covers hostility, companion exclusion, primary-target conflict, health/death, floor, range, visibility, and identity readability.
+- [x] Companion exclusion fails closed if the authoritative companion registry or identity adapter is missing, throws, or returns a non-boolean result.
+- [x] Target death and kill-animation state require explicit boolean API results; missing/invalid APIs cannot be interpreted as a living attackable target.
 - [x] Shared target lease prevents two companions claiming the same hostile; lease renewal/loss and safe owner-only release are covered.
 - [x] Target scan is throttled; spatial index is preferred; oversized fallback scan is rejected.
 - [x] Wait/Stay, passive mode, identity invalidation and target loss release secondary target ownership.
@@ -153,6 +155,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
+- [x] Combat target regressions cover missing isDead, missing isOnKillDone, and a throwing companion registry; all three must reject target acquisition.
 - [~] Secondary mode restoration now shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook (newest CI pending).
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
 - [x] Spatial target-list sizes reject NaN, infinity, negative and fractional values before iteration.
