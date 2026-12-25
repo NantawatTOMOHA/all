@@ -231,7 +231,7 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 - Cleanup retries use a bounded 1-second monotonic backoff. If rollback succeeds but lease release fails, the runtime retries only lease release and never repeats the already-successful rollback.
 - If the exact lease has been lost or replaced, the runtime settles the job only after rollback and never releases another owner's replacement lease.
 - Regression tests cover false/throwing rollback callbacks, retry backoff, coordinator release failure/recovery, lost lease ownership, and completion cleanup.
-- No upstream Stay With Me task/chores handler is registered yet. This remains a lifecycle safety foundation, not work/job feature parity.
+- Eight adjacent-only actor-safe world-toggle leaf handlers are registered (`lightsOn`, `lightsOff`, `openCurtains`, `closeCurtains`, `openDoors`, `closeDoors`, `openWindows`, `closeWindows`). They are not full Stay With Me chore parity: they require an already-adjacent target and do not provide room scanning, autonomous navigation, full animations, or the other 27 upstream task kinds.
 
 
 ## v0.6.0 — first actor-safe light-switch leaf adapters (partial task parity)
