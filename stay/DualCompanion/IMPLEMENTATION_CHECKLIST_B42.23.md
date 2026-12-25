@@ -353,9 +353,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 ## 14. Task cancellation callback reentrancy guard (2026-12-25)
 
 - [x] RT.cancel rejects nested cancellation while an actor cancellation callback is active.
-- [x] RT.enqueue rejects new jobs while cancel-all is running, preventing callbacks from repopulating a queue that is being cleared.
+- [x] RT.enqueue rejects new jobs and RT.update rejects nested execution while cancel-all is running, preventing callbacks from repopulating or advancing a queue being cleared.
 - [x] Cancellation callback execution and queue mutation are protected by a cancellation guard that is cleared after protected execution.
 - [x] Unexpected cancellation-runtime exceptions return an explicit failure status rather than leaving the guard permanently set.
-- [x] Regression test covers a cancellation handler attempting both recursive cancel and enqueue; neither nested operation may mutate actor task state.
-- [ ] Push and PR CI for commit b93e459ec21891218aaeb8e1cb363d71ec2165a3 must complete before marking this section CI-verified.
+- [x] Regression test covers a cancellation handler attempting recursive cancel, enqueue, and update; all nested operations are rejected without mutating actor task state.
+- [ ] Push and PR CI for the latest cancellation-guard commits must complete before marking this section CI-verified.
 - [ ] This is runtime hardening only; no upstream task-kind handler is registered and no in-game gameplay parity is claimed.
