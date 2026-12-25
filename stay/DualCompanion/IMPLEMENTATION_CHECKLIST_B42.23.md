@@ -616,3 +616,25 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] Only 4 of 35 upstream registered task kinds are enabled; the other 31 require separate dependency audits and actor-safe adapters.
 - [ ] Confirm Push and PR-event CI on the latest v0.6.0 source/documentation head.
 - [ ] Validate both light tasks and cleanup behavior in a live B42.23 copied save, then repeat with ZombieBuddy + Viewpoint + Project A-Life enabled.
+
+
+## 40. Shared actor-safe world-toggle runtime and curtain adapters — v0.6.1 (2026-12-25)
+
+- [x] Refactored the light-specific duplicated handler logic into one `makeWorldToggleHandler` transaction factory shared by lights and curtains; on/off and open/close variants no longer maintain separate rollback implementations.
+- [x] Extracted common exact-square object-list enumeration with per-list size caps, protected getters, strict finite coordinate validation, and common live-object inspection.
+- [x] Multiple distinct light or curtain candidates on one target square now fail closed as ambiguous instead of selecting the first Java-list entry.
+- [x] A throwing/unreadable object-list getter now fails closed instead of being silently skipped.
+- [x] Added `curtainResolve` for exact `IsoCurtain` lookup and parent `IsoWindow`/`IsoDoor` `HasCurtains()` lookup; malformed or ambiguous attached curtain references are rejected.
+- [x] Registered upstream `openCurtains` and `closeCurtains` through the shared world-toggle factory; the primary `BridgeTask.U.openingUpdate` planner is not called.
+- [x] Added `DualCompanion.queueCurtainTask(2, x, y, z, desiredOpen)` with the same strict slot, coordinate, boolean, identity, generation, and target-lease contracts as the light API.
+- [x] Curtain toggles call the body-explicit `BridgeMove.toggleCurtain(body, curtain)` leaf function only; the function was source-inspected for absence of `Bridge.body` substitution and shared primary task/route writes.
+- [x] Shared actor readiness guard requires exact `idle`, alive, awake, vehicle-free, same-floor, adjacent actor state for light/curtain mutations and rollback.
+- [x] Added tests for curtain direct-object lookup, parent-window lookup, open/close postcondition, already-correct no-op, ambiguous curtain candidates, partial-mutation rollback, and lease settlement.
+- [x] Added tests for light multiple-candidate ambiguity, unreadable object-list failure, and foreign-action/vehicle/sleep/death rejection.
+- [x] Consolidated common world-toggle state, exact original-state snapshot, post-state verification, and rollback in one factory; the two action families cannot drift into separate cancellation semantics.
+- [x] Updated README, task extraction map, and mod description; clarified that only four of 35 upstream task kinds are enabled and 31 remain disabled.
+- [x] Bumped Task Runtime API to `5`, addon/mod metadata to `0.6.1`, and lifecycle version fixture.
+- [~] Four task kinds are adjacent-only leaf actions; full upstream room scan, pathing, stand selection, batching, sound/speech, and opening planner parity remain incomplete.
+- [~] Curtain toggle depends on the audited body-explicit upstream leaf function; live engine behavior and multi-mod interaction are not yet validated in-game.
+- [ ] Confirm Push and PR-event CI on the latest v0.6.1 source/documentation head.
+- [ ] Validate light and curtain actions in a live B42.23 copied save, then repeat with ZombieBuddy + Viewpoint + Project A-Life enabled.
