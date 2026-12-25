@@ -745,6 +745,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Apply primary-companion horizontal separation only when both actors are on the same floor; different-floor primary actors do not distort the queued target.
 - [x] On transient primary coordinate/JNI failure, pause only Companion 2's queued task, cancel its own path safely, preserve the queue entry, and expose `primary-position-unreadable`.
 - [x] Add a failure-injection lifecycle regression proving no update-hook exception escapes, no route is issued while primary coordinates are unreadable, and the same queued task resumes when coordinates recover.
+- [x] Treat unreadable primary death/lifecycle state or current-square state as unknown; pause and preserve the secondary task rather than interpreting an invalid wrapper as an absent primary.
+- [x] Add failure injection for a throwing primary lifecycle getter and verify safe pause, queue preservation, and recovery.
 - [~] Controller-side queued movement failure handling is covered by Lua regression; live engine collision and concurrent NPC movement remain unverified.
 - [ ] Run copied-save tests with both companions moving simultaneously, crossing paths, standing in doorways/stairs, and recovering from chunk unload/reload.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life active; inspect both actors' path/action ownership and confirm no primary state mutation.
