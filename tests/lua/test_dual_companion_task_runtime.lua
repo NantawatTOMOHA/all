@@ -440,6 +440,37 @@ assert(reacquiredInvalidationLease ~= nil
     "expired invalidation lease must be pruned before a new owner token is issued")
 assert(RT.cancel(2, 22, 4, nil, "invalidation-ttl-recovery") == true,
     "test must release the newly acquired lease after TTL recovery")
+
+-- If rollback is already pending when the actor unloads, invalidation must
+-- still retain the resource lease; it must not convert a failed rollback into
+-- an immediately available target.
+local invalidationCancelCalls = 0
+assert(RT.register("invalidation-pending", {
+    start = function() return "running" end,
+    update = function() return "running" end,
+    cancel = function()
+        invalidationCancelCalls = invalidationCancelCalls + 1
+        return false
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "invalidation-pending", "tree:invalidate-pending", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+assert(RT.cancel(2, 22, 4, nil, "rollback-pending") == false)
+assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending == true)
+local pendingLease = DualCompanion.WorldCoordinator._leases["tree:invalidate-pending"]
+assert(pendingLease ~= nil and invalidationCancelCalls == 1)
+assert(RT.onActorInvalidated(2, context) == true)
+assert(DualCompanion.WorldCoordinator._leases["tree:invalidate-pending"] == pendingLease
+    and context.task.jobStatus == "actor-invalidated-lease-retained",
+    "invalidating a cleanup-pending actor must preserve the exact unrolled-back resource lease")
+assert(invalidationCancelCalls == 1,
+    "actor invalidation must not retry rollback against a stale Java body")
+now = now + RT.LEASE_MS + 1
+assert(RT.enqueue(2, 22, 4, "work", "tree:invalidate-pending", {}) == true)
+assert(RT.update(2, 22, 4) == true,
+    "cleanup-pending orphan lease must become reusable only after coordinator TTL")
+assert(RT.cancel(2, 22, 4, nil, "pending-ttl-recovery") == true)
+
 invalid = true
 assert(RT.update(2, 22, 4) == false, "stale generation must not execute a handler")
 assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
