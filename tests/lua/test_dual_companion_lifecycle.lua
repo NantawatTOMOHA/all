@@ -213,6 +213,15 @@ assert(type(initialControllerState.task.jobs) == "table"
     and initialControllerState.task.jobs.queued == 0
     and initialControllerState.task.jobs.revision == 0,
     "controller diagnostics must expose the separate actor-owned job queue without merging waypoint queue state")
+local savedTaskContext = actorContext.task
+actorContext.task = false
+local corruptSnapshot, corruptSnapshotReason = addon.getControllerState(2)
+assert(corruptSnapshot == nil
+    and tostring(corruptSnapshotReason):find("actor diagnostic snapshot failed", 1, true) ~= nil,
+    "malformed actor diagnostics must return a contained error instead of throwing")
+actorContext.task = savedTaskContext
+assert(addon.getControllerState(2) ~= nil,
+    "diagnostic snapshots must recover when the actor context is restored")
 assert(addon.Registry.getContext(2, secondaryId + 1000, staleGeneration) == nil,
     "actor context must reject a mismatched persistent identity")
 assert(addon.Registry.getContext(2, secondaryId, staleGeneration + 1) == nil,
