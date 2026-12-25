@@ -160,7 +160,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
 - [x] Implementation commit `f31911b3` passed all three CI jobs (run `51733626638`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile.
 - [x] Implementation commit `8be0c3bb` passed all three CI jobs (run `51734261812`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile. Coverage includes the shared combat actor resolver, corrupted-context rejection, and centralized target-state cleanup.
-- [~] Guarded secondary mode restoration, ModData read/write-failure regressions, shared path request/update helpers, and path-failure regressions are newer than `8be0c3bb` and await the newest full CI run.
+- [x] Implementation commit `c257d05d` passed the Dual Companion B42.23 runtime/lifecycle regression job, including guarded mode restoration, ModData read/write failures, shared path request/update helpers, and injected path request/update failures.
+- [~] Lua 5.1 changed-file syntax and Java 25 compile for the `c257d05d` implementation are still running; the full workflow is not green until both finish.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
