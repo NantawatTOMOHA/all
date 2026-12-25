@@ -1809,11 +1809,18 @@ local function combatListSize(list)
 end
 
 local function combatListGet(list, index)
-    if type(list) == "table" and type(list.get) ~= "function" then return list[index + 1] end
-    local item = nil
-    pcall(function() if type(list.get) == "function" then item = list:get(index) end end)
-    if item == nil and type(list) == "table" then item = list[index + 1] end
-    return item
+    if type(list) == "table" and type(list.get) ~= "function" then
+        return list[index + 1], true
+    end
+    -- JNI-backed list access can fail after size() succeeded (chunk unload or
+    -- wrapper invalidation). A failed read makes the whole source incomplete;
+    -- never silently fall back to a Lua index or rank a partial candidate set.
+    local ok, item = pcall(function()
+        if type(list.get) ~= "function" then error("list getter unavailable") end
+        return list:get(index)
+    end)
+    if not ok then return nil, false end
+    return item, true
 end
 
 function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
@@ -1911,7 +1918,12 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         }
     end
 
-    for i = 0, combatListSize(list) - 1 do addCandidate(combatListGet(list, i)) end
+    for i = 0, primaryListSize - 1 do
+        local candidate, readable = combatListGet(list, i)
+        if not readable then return false, "target list entry unreadable" end
+        addCandidate(candidate)
+        if scanOverflow then return false, "combined target scan cap exceeded" end
+    end
 
     -- Preserve Stay With Me's optional animal and Knox NPC candidate sources when
     -- those modules are present; unsupported or non-hostile candidates fail closed.
@@ -1925,7 +1937,9 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
                 return false, "animal target scan cap exceeded"
             end
             for i = 0, animalCount - 1 do
-                addCandidate(combatListGet(animalList, i))
+                local candidate, readable = combatListGet(animalList, i)
+                if not readable then return false, "animal target list entry unreadable" end
+                addCandidate(candidate)
                 if scanOverflow then return false, "combined target scan cap exceeded" end
             end
         end
