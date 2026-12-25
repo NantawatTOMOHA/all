@@ -591,7 +591,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Reconciled the README version/status and documented the new two-phase cleanup, mandatory rollback callback, retry backoff, and no-job-parity limitation.
 - [x] Added regression cases for cancel failure then success, release API failure then recovery, completion cleanup failure from both start and update callbacks, and cleanup-only retry ticks.
 - [x] Updated the Task Runtime extraction map with the two-phase settlement sequence and explicit adapter requirement that cancel callbacks be idempotent and never release runtime-owned leases.
-- [x] Historical intermediate release `0.5.8` / Task Runtime API v2 was superseded by `0.5.9` / API v3 and then `0.6.0` / API v4; the current version is recorded in section 39.
+- [x] Historical intermediate releases `0.5.8` / Task Runtime API v2, `0.5.9` / API v3, and `0.6.0` / API v4 are superseded by `0.6.1` / API v5; the current version is recorded in section 40.
 - [x] Latest documented head `62a3566f` passed Push run `51808698343` and PR-event run `51808704209`, each with all three jobs successful (Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API, and SmartZOptimizer Java 25 compile).
 - [ ] Validate the cleanup behavior in a live B42.23 session and a copied save with ZombieBuddy + Viewpoint + Project A-Life enabled.
 - [~] Automated regression fixtures now exercise rollback and lease-release recovery, but a live engine session and full mod-stack validation are still required before calling the runtime production-ready.
