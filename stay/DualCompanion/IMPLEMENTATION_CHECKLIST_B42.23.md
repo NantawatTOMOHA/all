@@ -235,3 +235,17 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] Explicit `WorldCoordinator.prune(at)` timestamps now require finite numeric values; numeric strings are rejected rather than coerced. Regression coverage confirms invalid explicit timestamps cannot expire a valid lease.
 - [~] CI for strict timestamp validation commit `8e2fbcfd` and the latest branch head is pending.
+
+
+### Actor-owned job lifecycle foundation (2026-12-25)
+
+- [x] Added `DualCompanionTaskRuntime.lua` as a separate actor-owned job lifecycle boundary. It does not call or swap upstream `BridgeTask`, `BridgeChores`, `Bridge.body`, or their singleton state.
+- [x] Task handlers must be explicitly registered with start/update functions; unknown kinds and duplicate registrations are rejected.
+- [x] Queue entries bind to slot 2 persistent identity + generation, have bounded queue size and timeout, and reject duplicate target work for the same actor.
+- [x] A world-resource lease is acquired before a target-bound job starts, renewed while it runs, and released only with the exact owner/task/token tuple.
+- [x] Handler validation, start, update and cancellation are protected against exceptions and invalid return values. Failures stop the job and attempt exact lease cleanup.
+- [x] Actor invalidation drops active/queued task references and releases only the active job lease; it deliberately does not call a cancellation callback with a potentially stale Java wrapper and does not release unrelated combat/traversal leases.
+- [x] Regression tests cover slot ownership, unknown/duplicate handlers, target contention/retry, duplicate target rejection, start exceptions, invalid callback results, timeout, clock failure, cancellation, exact lease release and stale-generation invalidation.
+- [ ] No upstream job family is registered yet. This runtime is a safe execution boundary, not proof that chopping, looting, cleaning, farming, chores, first aid, inventory transfer or other Stay With Me jobs work for Companion 2.
+- [ ] The runtime is not yet wired into the secondary tick loop; wiring is gated on the first fully audited actor-safe task adapter so it cannot conflict with the existing movement waypoint queue or upstream timed actions.
+- [ ] CI for the new runtime and regression suite is pending; do not mark the latest head green until its workflow run completes.
