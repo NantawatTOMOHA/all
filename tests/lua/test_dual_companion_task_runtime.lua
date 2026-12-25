@@ -445,4 +445,50 @@ assert(RT.cancel(2, 22, 4, nil, "idle-settle") == true)
 assert(context.task.jobStatus == "idle" and context.task.jobRevision > staleStatusRevision,
     "cancel-all idle settlement must advance the observable task revision")
 
+-- Handler callbacks must not receive the runtime's live job record. Mutating
+-- their detached view cannot redirect a lease release, rewrite immutable intent,
+-- or corrupt the runtime deadline/identity. Only bounded state is persisted.
+local handlerSeenState = 0
+assert(RT.register("detached-view", {
+    validate = function(_, _, job)
+        job.targetKey = "tree:forged-by-validate"
+        job.payload.value = "forged-by-validate"
+        return true
+    end,
+    start = function(_, _, job)
+        assert(job.targetKey == "tree:detached-view")
+        assert(job.payload.value == "original")
+        job.targetKey = "tree:forged-by-start"
+        job.leaseToken = 999999
+        job.deadline = 0
+        job.payload.value = "forged-by-start"
+        job.state.count = (job.state.count or 0) + 1
+        return "running"
+    end,
+    update = function(_, _, job)
+        assert(job.targetKey == "tree:detached-view")
+        assert(job.payload.value == "original")
+        assert(job.state.count == 1, "handler state must persist between callbacks")
+        job.targetKey = "tree:forged-by-update"
+        job.state.count = job.state.count + 1
+        handlerSeenState = job.state.count
+        return "completed"
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "detached-view", "tree:detached-view",
+    { value = "original" }) == true)
+assert(RT.update(2, 22, 4) == true, "detached-view task should start")
+local detachedActive = context.task.activeJob
+assert(detachedActive.targetKey == "tree:detached-view")
+assert(detachedActive.payload.value == "original")
+assert(detachedActive.leaseToken ~= 999999 and detachedActive.deadline > now)
+assert(DualCompanion.WorldCoordinator._leases["tree:detached-view"] ~= nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:forged-by-start"] == nil)
+assert(RT.update(2, 22, 4) == true, "detached-view task should complete")
+assert(handlerSeenState == 2)
+assert(context.task.activeJob == nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:detached-view"] == nil,
+    "runtime must release the original exact target lease after callback mutation")
+assert(DualCompanion.WorldCoordinator._leases["tree:forged-by-update"] == nil)
+
 print("PASS: actor-owned task queue, leases, lifecycle, timeout, exception and invalidation")
