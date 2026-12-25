@@ -92,6 +92,32 @@ assert(W.releaseOwnerExcept("npc:climber", keptTraversal, traversalToken + 1) ==
     "a stale traversal token must not be preserved")
 assert(W.isReserved(keptTraversal) == false,
     "stale keep token must result in full owner cleanup")
+
+-- Owner invalidation must not preserve an already-expired traversal reservation.
+local expiredTraversal = "window:20:20:0:window:expired"
+local expiredOK, _, expiredToken = W.acquire(
+    expiredTraversal, "npc:expired-climber", "traversal:window", 1000)
+assert(expiredOK and expiredToken ~= nil, "expired-lease regression needs a valid reservation")
+tick = tick + 1001
+local expiredRemoved, expiredKept = W.releaseOwnerExcept(
+    "npc:expired-climber", expiredTraversal, expiredToken)
+assert(expiredRemoved == 1 and expiredKept == false,
+    "expired traversal lease must be released, not preserved during owner invalidation")
+assert(W.isReserved(expiredTraversal) == false,
+    "expired traversal lease must no longer block another actor")
+
+-- A malformed task identity cannot qualify for the traversal exception.
+local malformedTraversal = "window:21:20:0:window:malformed"
+W._leases[malformedTraversal] = {
+    ownerId = "npc:malformed-climber", taskId = {}, acquiredAt = tick,
+    expiresAt = tick + 5000, token = 9001,
+}
+local malformedRemoved, malformedKept = W.releaseOwnerExcept(
+    "npc:malformed-climber", malformedTraversal, 9001)
+assert(malformedRemoved == 1 and malformedKept == false,
+    "malformed traversal task identity must not be preserved")
+assert(W.isReserved(malformedTraversal) == false,
+    "malformed traversal lease must be removed during owner cleanup")
 assert(W.releaseOwner("npc:recover") == 2,
     "owner cleanup must scan authoritative leases even when its index was corrupt")
 local savedLeases = W._leases
