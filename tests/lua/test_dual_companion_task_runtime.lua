@@ -193,7 +193,7 @@ DualCompanion.WorldCoordinator.release = realRelease
 assert(RT.update(2, 22, 4) == false,
     "completed start cleanup retry must settle without invoking the handler again")
 assert(context.task.activeJob == nil
-    and DualCompanion.WorldCoordinator.isReserved("tree:complete-at-start") == false)
+    and DualCompanion.WorldCoordinator._leases["tree:complete-at-start"] == nil)
 
 assert(RT.register("complete-at-update", {
     validate = function() return true end,
@@ -216,7 +216,7 @@ DualCompanion.WorldCoordinator.release = realReleaseForUpdate
 assert(RT.update(2, 22, 4) == false,
     "completed update cleanup retry must not invoke update again")
 assert(context.task.activeJob == nil
-    and DualCompanion.WorldCoordinator.isReserved("tree:complete-at-update") == false)
+    and DualCompanion.WorldCoordinator._leases["tree:complete-at-update"] == nil)
 
 
 -- A foreign actor's lease blocks activation without dropping the queued task.
