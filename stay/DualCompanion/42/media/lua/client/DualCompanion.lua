@@ -2949,7 +2949,19 @@ local function updateQueuedMove(body, s, bridge)
         cancelPath(body, s)
         return true
     end
-    if math.abs((tonumber(task.z) or bz) - bz) >= 1.0 then
+    -- Queue entries are persistent Lua tables and may be stale/corrupt after
+    -- reload or an external mod mutation. Validate every coordinate at use time.
+    local gx, gy = finiteNumber(task.x), finiteNumber(task.y)
+    local taskZ = task.z == nil and bz or finiteNumber(task.z)
+    if gx == nil or gy == nil or taskZ == nil or taskZ ~= math.floor(taskZ) then
+        table.remove(s.task.queue, 1)
+        s.task.active = nil
+        s.task.status = "failed-invalid-target"
+        s.task.revision = s.task.revision + 1
+        cancelPath(body, s)
+        return true
+    end
+    if math.abs(taskZ - bz) >= 1.0 then
         table.remove(s.task.queue, 1)
         s.task.active = nil
         s.task.status = "failed-floor"
@@ -2958,16 +2970,36 @@ local function updateQueuedMove(body, s, bridge)
         return true
     end
 
-    local gx, gy = tonumber(task.x), tonumber(task.y)
+    -- Never dereference the primary Java wrapper directly from the secondary
+    -- update tick. Chunk/JNI failures pause this task without discarding it.
     local primary = bridge.body
     if valid(primary) then
-        local dx, dy = gx - primary:getX(), gy - primary:getY()
-        local n = math.sqrt(dx * dx + dy * dy)
-        if n < D.SEPARATION then
-            if n < 0.01 then dx, dy, n = 1, 0, 1 end
-            local push = D.SEPARATION - n
-            gx, gy = gx + dx / n * push, gy + dy / n * push
+        local primaryX, primaryY, primaryZ = bodyPosition(primary)
+        if primaryX == nil or primaryY == nil or primaryZ == nil then
+            s.task.status = "primary-position-unreadable"
+            cancelPath(body, s)
+            return true
         end
+        -- Horizontal separation is meaningful only on the same floor.
+        if math.floor(primaryZ) == math.floor(bz) then
+            local dx, dy = gx - primaryX, gy - primaryY
+            local n = math.sqrt(dx * dx + dy * dy)
+            if finiteNumber(n) == nil then
+                s.task.status = "invalid-primary-separation"
+                cancelPath(body, s)
+                return true
+            end
+            if n < D.SEPARATION then
+                if n < 0.01 then dx, dy, n = 1, 0, 1 end
+                local push = D.SEPARATION - n
+                gx, gy = gx + dx / n * push, gy + dy / n * push
+            end
+        end
+    end
+    if finiteNumber(gx) == nil or finiteNumber(gy) == nil then
+        s.task.status = "invalid-adjusted-target"
+        cancelPath(body, s)
+        return true
     end
 
     local d = distance(bx, by, gx, gy)
