@@ -715,6 +715,49 @@ assert(addon.Registry.finishAction(2, secondaryId, traversalRecord.generation,
 getTimestampMs, Bridge.tick = originalTimestampReader, originalBridgeTick
 end
 
+-- Action leases must fail closed when both monotonic clocks are unavailable.
+do
+    local originalTimestampReader, originalBridgeTick = getTimestampMs, Bridge.tick
+    local heldOK, heldToken = addon.Registry.beginAction(
+        2, secondaryId, traversalRecord.generation, "clock:strict", "guard_test", 5000)
+    assert(heldOK == true, "strict-clock test must acquire its initial action")
+    getTimestampMs = function() error("simulated unavailable timestamp API") end
+    Bridge.tick = nil
+    local noClockOK, noClockReason = addon.Registry.beginAction(
+        2, secondaryId, traversalRecord.generation, "clock:missing", "guard_test", 5000)
+    assert(noClockOK == false and noClockReason == "monotonic clock unavailable",
+        "action acquisition must fail closed without either monotonic clock")
+    local validateOK, validateReason = addon.Registry.validateAction(
+        2, secondaryId, traversalRecord.generation, heldToken, "clock:strict")
+    assert(validateOK == false and validateReason == "monotonic clock unavailable",
+        "action validation must not treat a missing clock as time zero")
+    assert(addon.getControllerState(2).control.hasActiveAction == true,
+        "unreadable time must not silently expire or erase an existing action lock")
+    getTimestampMs, Bridge.tick = originalTimestampReader, originalBridgeTick
+    assert(addon.Registry.finishAction(2, secondaryId, traversalRecord.generation,
+        heldToken, "clock:strict") == true,
+        "the exact action owner must be able to close the preserved lock after clock recovery")
+end
+
+-- Corrupt or exhausted action token counters must not be coerced/reset into reuse.
+do
+    local context = addon.Registry.getContext(2, secondaryId, traversalRecord.generation)
+    local originalCounter = context.control.nextActionToken
+    context.control.nextActionToken = 1 / 0
+    local badCounterOK, badCounterReason = addon.Registry.beginAction(
+        2, secondaryId, traversalRecord.generation, "counter:bad", "guard_test", 5000)
+    assert(badCounterOK == false and badCounterReason == "action token counter is corrupt",
+        "non-finite action token counters must fail closed")
+    assert(context.control.action == nil,
+        "counter corruption must not create an action with a reused token")
+    context.control.nextActionToken = 9007199254740000
+    local exhaustedOK, exhaustedReason = addon.Registry.beginAction(
+        2, secondaryId, traversalRecord.generation, "counter:full", "guard_test", 5000)
+    assert(exhaustedOK == false and exhaustedReason == "action token space exhausted",
+        "exhausted action token space must not lose integer precision or reuse tokens")
+    context.control.nextActionToken = originalCounter
+end
+
 -- A JNI identity read failure must block control instead of guessing.
 local originalSecondaryIdReader = secondary.getPersistentOutfitID
 secondary.getPersistentOutfitID = function() error("simulated identity JNI failure") end
