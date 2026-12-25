@@ -161,3 +161,12 @@ Automated checks in `tests/lua/test_dual_companion_lifecycle.lua` verify:
 - Automated lifecycle coverage injects a throwing `getX()` during traversal update and verifies the call does not throw, records `actor_position_unreadable`, and releases the pre-climb resource lease.
 - In a copied B42.23 save, repeat during chunk unload and target changes; confirm an active engine climb retains its lease until the engine returns to a neutral action state.
 - Confirm unreadable coordinates never cause a door/window toggle, climb start, or route request.
+
+
+## v0.6.7 queued movement integrity regression
+
+- Inject a throwing primary coordinate getter during Companion 2 queued movement; the update hook must remain alive, the secondary path must not advance, and the queued task must remain present.
+- Restore primary coordinates; the same queued task must resume with a Companion-2-owned path.
+- Corrupt queued X/Y/Z values after enqueue and verify they fail closed at execution time rather than reaching PathFindBehavior2.
+- Place primary and secondary on different floors; verify primary horizontal separation does not distort the secondary task destination.
+- These controller checks do not establish live collision avoidance; run the two-companion crossing/doorway/stair/chunk-transition matrix in a copied B42.23 save.
