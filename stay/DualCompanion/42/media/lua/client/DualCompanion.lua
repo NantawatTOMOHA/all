@@ -986,7 +986,9 @@ function Movement.shouldRepath(path, gx, gy, now)
     if path.active ~= true or path.goalX == nil or path.goalY == nil or lastAt == nil then
         return true
     end
-    return distance(gx, gy, path.goalX, path.goalY) >= D.REPATH_DISTANCE
+    local oldX, oldY = finiteNumber(path.goalX), finiteNumber(path.goalY)
+    if oldX == nil or oldY == nil then return true end
+    return distance(gx, gy, oldX, oldY) >= D.REPATH_DISTANCE
         or now < lastAt or now - lastAt >= D.REPATH_MS
 end
 
@@ -1008,9 +1010,10 @@ function Movement.retry(path, now, delay, reason)
     now, delay = finiteNumber(now), finiteNumber(delay)
     if now == nil or delay == nil or delay < 0 then return false end
     path.active = false
-    path.abortPending = true
-    path.retryAt = now + delay
-    path.routeStatus = "retry"
+    local deadline = now + delay
+    if finiteNumber(deadline) == nil or deadline <= now then return false end
+    path.retryAt = deadline
+    path.routeStatus = path.abortPending == true and "aborting" or "retry"
     path.lastFailure = tostring(reason or "path operation failed")
     path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
     return true
