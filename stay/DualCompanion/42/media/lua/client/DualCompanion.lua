@@ -1784,7 +1784,9 @@ local function combatListSize(list)
     local size = nil
     pcall(function() if type(list.size) == "function" then size = list:size() end end)
     if size == nil and type(list) == "table" then size = #list end
-    return math.max(0, math.floor(tonumber(size) or 0))
+    local numeric = finiteNumber(size)
+    if numeric == nil or numeric < 0 or numeric ~= math.floor(numeric) then return 0 end
+    return numeric
 end
 
 local function combatListGet(list, index)
