@@ -507,9 +507,8 @@ function RT.update(slot, persistentId, generation)
     local record, context, actorError = actor(slot, persistentId, generation)
     if context == nil then return false, actorError end
     local task = taskState(context)
-    if task.jobUpdating == true or task.jobCancelling == true then
-        return false, "task update is reentrant or cancellation is active"
-    end
+    if task.jobUpdating == true then return false, "task update is reentrant" end
+    if task.jobCancelling == true then return false, "task cancellation is active" end
     task.jobUpdating = true
     local ok, result, reason = pcall(updateJob, slot, persistentId, generation)
     task.jobUpdating = nil
