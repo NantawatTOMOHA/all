@@ -86,9 +86,9 @@ function W.prune(at)
     if not ensureState() then return 0 end
     if at == nil then
         at = clock()
-    else
-        at = tonumber(at)
     end
+    -- Explicit timestamps are trusted only when callers supply a finite number;
+    -- numeric strings must not be coerced into authority over lease expiry.
     -- Without a trustworthy monotonic timestamp, expiry cannot be established.
     -- Keep existing leases reserved rather than expiring them at an invented time.
     if not finite(at) or at < 0 then return 0 end
