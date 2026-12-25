@@ -1,6 +1,6 @@
 # Dual Companion — Full Two-NPC Architecture and Acceptance Contract
 
-Status: design contract for the full release. The current v0.5.1 branch is only an experimental second follower and does not satisfy this contract.
+Status: design contract for the full release. The current v0.5.6 branch is still an experimental second follower with partial actor-owned foundations and does not satisfy this contract.
 
 ## User-visible outcome
 
