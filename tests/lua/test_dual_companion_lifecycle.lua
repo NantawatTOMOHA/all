@@ -296,6 +296,43 @@ assert(rollbackAttempts == 2 and settledContext.task.activeJob == nil,
 assert(addon.WorldCoordinator.isReserved(rollbackTarget) == false,
     "resource lease must release only after rollback succeeds")
 
+-- If rollback succeeds but the coordinator release API fails, the runtime
+-- retries only lease release; it must not repeat an already-settled cancel.
+local releaseCancelAttempts = 0
+local releaseTarget = "task:release-retry-probe:13:12:0"
+assert(addon.TaskRuntime.register("release-retry-probe", {
+    start = function() return "running" end,
+    update = function() error("update must not run while lease cleanup is pending") end,
+    cancel = function() releaseCancelAttempts = releaseCancelAttempts + 1; return true end,
+}) == true)
+assert(addon.TaskRuntime.enqueue(2, secondaryRecord.persistentId, secondaryRecord.generation,
+    "release-retry-probe", releaseTarget, {}) == true)
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == true,
+    "lease-release probe must start")
+local originalLeaseRelease = addon.WorldCoordinator.release
+addon.WorldCoordinator.release = function(targetKey, ownerId, taskId, token)
+    if targetKey == releaseTarget then error("simulated coordinator release failure") end
+    return originalLeaseRelease(targetKey, ownerId, taskId, token)
+end
+assert(addon.TaskRuntime.cancel(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, nil, "test-release") == false,
+    "failed lease release must remain pending")
+local releasePendingContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(releaseCancelAttempts == 1 and releasePendingContext.task.activeJob ~= nil
+    and releasePendingContext.task.activeJob.cleanupPending == true
+    and releasePendingContext.task.activeJob.cleanupNeedsCancel == false,
+    "successful rollback must be remembered while lease release is pending")
+local releaseStillReserved = addon.WorldCoordinator.isReserved(releaseTarget)
+assert(releaseStillReserved == true, "failed lease release must retain the resource reservation")
+addon.WorldCoordinator.release = originalLeaseRelease
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == false,
+    "lease-only cleanup retry must not run task update")
+local releaseSettledContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(releaseCancelAttempts == 1 and releaseSettledContext.task.activeJob == nil,
+    "lease retry must not repeat the successful handler rollback")
+assert(addon.WorldCoordinator.isReserved(releaseTarget) == false,
+    "lease must release after the coordinator becomes available")
+
 assert(addon.Registry.isCurrent(2, secondaryId, nil, secondary) == false,
     "current-body validation must require a generation token")
 
