@@ -275,6 +275,7 @@ function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, op
     if now == nil then return false, "monotonic clock unavailable" end
 
     local task = taskState(context)
+    if task.jobCancelling == true then return false, "task cancellation is active" end
     if ownerId(context) == nil then return false, "stable actor owner unavailable" end
     if #task.jobQueue >= RT.MAX_QUEUE then return false, "task queue full" end
     if type(task.activeJob) == "table" and targetKey ~= nil
@@ -311,36 +312,50 @@ function RT.cancel(slot, persistentId, generation, jobId, reason)
     local record, context, actorError = actor(slot, persistentId, generation)
     if record == nil then return false, actorError end
     local task = taskState(context)
-    if task.jobUpdating == true then return false, "task callback is active" end
+    if task.jobUpdating == true or task.jobCancelling == true then
+        return false, "task callback is active"
+    end
     reason = validText(reason or "user", 64) and (reason or "user") or "cancelled"
-    local activeResult = true
-    if type(task.activeJob) == "table"
-            and (jobId == nil or task.activeJob.id == jobId) then
-        local active = task.activeJob
-        activeResult = finish(task, record, context, active, "cancelled", reason, true)
-        if jobId ~= nil then return activeResult end
-    end
-    if type(task.jobQueue) ~= "table" then return false, "task queue is corrupt" end
-    if jobId == nil then
-        if #task.jobQueue > 0 then
-            task.jobQueue = {}
-            task.jobRevision = task.jobRevision + 1
+    -- Cancellation hooks are external callbacks. Block recursive cancel and
+    -- enqueue attempts until the active rollback and queue mutation are complete.
+    task.jobCancelling = true
+    local callOK, result, detail = pcall(function()
+        local activeResult = true
+        if type(task.activeJob) == "table"
+                and (jobId == nil or task.activeJob.id == jobId) then
+            local active = task.activeJob
+            activeResult = finish(task, record, context, active, "cancelled", reason, true)
+            if jobId ~= nil then return activeResult end
         end
-        if activeResult then task.jobStatus = "idle" end
-        -- Preserve the precise cleanup failure set by finish(); do not collapse
-        -- a failed handler rollback into the unrelated lease-release status.
-        return activeResult, "cancelled"
-    end
-    for i = #task.jobQueue, 1, -1 do
-        local queued = task.jobQueue[i]
-        if type(queued) == "table" and queued.id == jobId then
-            table.remove(task.jobQueue, i)
-            task.jobRevision = task.jobRevision + 1
-            task.jobStatus = #task.jobQueue > 0 and "queued" or "idle"
-            return true
+        if type(task.jobQueue) ~= "table" then return false, "task queue is corrupt" end
+        if jobId == nil then
+            if #task.jobQueue > 0 then
+                task.jobQueue = {}
+                task.jobRevision = task.jobRevision + 1
+            end
+            if activeResult then task.jobStatus = "idle" end
+            -- Preserve the precise cleanup failure set by finish(); do not collapse
+            -- a failed handler rollback into the unrelated lease-release status.
+            return activeResult, "cancelled"
         end
+        for i = #task.jobQueue, 1, -1 do
+            local queued = task.jobQueue[i]
+            if type(queued) == "table" and queued.id == jobId then
+                table.remove(task.jobQueue, i)
+                task.jobRevision = task.jobRevision + 1
+                task.jobStatus = #task.jobQueue > 0 and "queued" or "idle"
+                return true
+            end
+        end
+        return false, "job not found"
+    end)
+    task.jobCancelling = nil
+    if not callOK then
+        task.jobStatus = "cancel-runtime-error"
+        task.jobRevision = task.jobRevision + 1
+        return false, tostring(result)
     end
-    return false, "job not found"
+    return result, detail
 end
 
 local function updateJob(slot, persistentId, generation)
