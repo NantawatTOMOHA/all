@@ -157,7 +157,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Spatial-index, fallback, animal and Knox NPC source sizes are bounded before iteration; the combined candidate count is bounded across providers. Regression verifies an oversized spatial provider is rejected before any JNI-backed `get(index)` call.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
 - [x] Combat target regressions cover missing, throwing and non-boolean isDead/isOnKillDone results; optional isBody helper failure falls back to canonical enumeration; authoritative server companion-check failure rejects acquisition.
-- [~] Secondary mode restoration now shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook (newest CI pending).
+- [x] Secondary mode restoration shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook.
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
 - [x] Runtime implementation commit `d3e2596a` passed the Dual Companion B42.23 runtime/lifecycle job in workflow run `51742492251`, including Lua 5.1 lifecycle/social/world-coordinator tests and exact B42.23 runtime/API fixture checks. Other jobs in that workflow were still running at checklist reconciliation.
 - [x] Spatial target-list sizes reject NaN, infinity, negative and fractional values before iteration.
@@ -166,6 +166,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Implementation commit `f31911b3` passed all three CI jobs (run `51733626638`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile.
 - [x] Implementation commit `8be0c3bb` passed all three CI jobs (run `51734261812`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile. Coverage includes the shared combat actor resolver, corrupted-context rejection, and centralized target-state cleanup.
 - [x] Implementation commit `c257d05d` passed all three CI jobs (run `51735266199`): Lua 5.1 changed-file syntax/regressions, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and SmartZOptimizer Java 25 compile.
+- [x] Implementation commit `98bc6e99ba8a` passed all three CI jobs (run `51749742832`): changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle and exact API fixture checks, and SmartZOptimizer Java 25 compile. This commit adds bounded per-source and aggregate combat candidate scanning.
 - [x] Runtime regressions on `c257d05d` cover guarded mode restoration, ModData read/write failures, shared path request/update helpers, and injected path request/update failures.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
