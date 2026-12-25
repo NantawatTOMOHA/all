@@ -80,7 +80,7 @@ Before using this on an important save, follow [`TEST_PLAN.md`](TEST_PLAN.md) on
 
 ## Automated regression checks
 
-From the repository root, run `lua5.1 tests/lua/test_dual_companion_lifecycle.lua`. The PR CI also checks the Lua syntax and inspects the B42.23.0 runtime fixture at `pz42.23/projectzomboid.jar`. Passing these checks validates the mocked lifecycle contract and inspected API surface only; it does not prove in-game movement or compatibility with other mods.
+From the repository root, run all four suites: `lua5.1 tests/lua/test_dual_companion_lifecycle.lua`, `lua5.1 tests/lua/test_dual_companion_social.lua`, `lua5.1 tests/lua/test_dual_companion_world_coordinator.lua`, and `lua5.1 tests/lua/test_dual_companion_task_runtime.lua`. The PR CI parses the Lua 5.1 sources and inspects the B42.23.0 runtime fixture at `pz42.23/projectzomboid.jar`. Passing these checks validates mocked lifecycle/lease/task contracts and the inspected API surface only; it does not prove in-game movement, task-family parity, or compatibility with other mods.
 
 ## Required validation sequence before treating this as usable
 1. Back up the save and enable both mods.
