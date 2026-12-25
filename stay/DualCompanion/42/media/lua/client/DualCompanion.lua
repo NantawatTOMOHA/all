@@ -615,7 +615,17 @@ function ActorRegistry.resolve(slot)
         actorBodyBySlot[slot] = body
     end
     local context = state(body)
-    context.identity = context.identity or {}
+    if type(context) ~= "table" or type(context.identity) ~= "table"
+            or type(context.control) ~= "table" then
+        -- A corrupt actor control table cannot be repaired in place: doing so
+        -- could silently forget an active action token. Invalidate the generation,
+        -- release only this actor's owned resources, and rebuild a fresh context
+        -- on the next exact-identity resolution.
+        local invalidRecord = invalidateActorSlot(slot, "unreadable",
+            "actor identity or control context is corrupt", expectedId)
+        states[body] = nil
+        return invalidRecord, "unreadable"
+    end
     context.identity.slot = slot
     context.identity.persistentId = expectedId
     context.identity.generation = actorGeneration[slot]
