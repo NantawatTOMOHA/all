@@ -1712,10 +1712,10 @@ function Combat.setMode(slot, expectedPersistentId, expectedGeneration, mode)
 end
 
 function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, target)
-    local combat = context.combat
     local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
+    local combat = context.combat
     if combat.mode == "passive" then return false, "combat mode is passive" end
     local valid, why, kind, targetId = combatTargetValid(record.body, target, context)
     if not valid then return false, why end
@@ -1751,10 +1751,10 @@ function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, ta
 end
 
 function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
-    local combat = context.combat
     local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
+    local combat = context.combat
     if combat.target == nil or combat.targetKey == nil
             or combat.targetGeneration ~= record.generation then
         return false, "no actor-owned target"
@@ -1801,10 +1801,10 @@ local function combatListGet(list, index)
 end
 
 function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
-    local combat = context.combat
     local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
+    local combat = context.combat
     local body = record.body
     if combat.mode == "passive" then return false, "combat mode is passive" end
 
@@ -1924,10 +1924,10 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
 end
 
 function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, reason)
-    local combat = context.combat
     local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
+    local combat = context.combat
     if combat.targetKey ~= nil then
         local coordinator = D.WorldCoordinator
         if type(coordinator) == "table" and type(coordinator.release) == "function" then
