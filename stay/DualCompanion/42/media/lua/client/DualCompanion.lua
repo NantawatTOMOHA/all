@@ -933,7 +933,7 @@ cancelPath = function(body, s, force)
         canReset = actionOK and (action == "idle" or action == "pathfind" or action == "walktoward")
     end
     if canReset then
-        pcall(function()
+        local cleanupOK, cleanupError = pcall(function()
             local pf = body:getPathFindBehavior2()
             if pf ~= nil then
                 pf:cancel()
@@ -943,7 +943,17 @@ cancelPath = function(body, s, force)
             body:setVariable("bPathfind", false)
             body:setVariable("bMoving", false)
         end)
-        s.path.abortPending = false
+        if cleanupOK then
+            s.path.abortPending = false
+        else
+            -- A failed cancel/reset is not proof that the engine path stopped.
+            -- Retain the marker and retry after the next safe actor update.
+            s.path.abortPending = true
+            if D.lastPathAbortError ~= tostring(cleanupError) then
+                D.lastPathAbortError = tostring(cleanupError)
+                print("[DualCompanion] secondary path cleanup error: " .. tostring(cleanupError))
+            end
+        end
     else
         -- Keep a deferred cleanup marker. updateSecondary retries it only after
         -- busy() confirms the actor has yielded its current action.
