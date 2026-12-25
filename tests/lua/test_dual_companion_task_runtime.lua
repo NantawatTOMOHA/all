@@ -385,4 +385,11 @@ assert(context.task.activeJob == nil)
 assert(DualCompanion.WorldCoordinator._leases["tree:clock-overflow"] == nil,
     "deadline overflow must not reserve a world target")
 
+-- Cancel-all must publish a revision when it settles a non-idle empty queue.
+context.task.jobStatus = "stale-status"
+local staleStatusRevision = context.task.jobRevision
+assert(RT.cancel(2, 22, 4, nil, "idle-settle") == true)
+assert(context.task.jobStatus == "idle" and context.task.jobRevision > staleStatusRevision,
+    "cancel-all idle settlement must advance the observable task revision")
+
 print("PASS: actor-owned task queue, leases, lifecycle, timeout, exception and invalidation")
