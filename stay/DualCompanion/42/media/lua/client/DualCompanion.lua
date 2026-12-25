@@ -699,7 +699,7 @@ end
 
 local function validActionCounter(value)
     return type(value) == "number" and finiteNumber(value) ~= nil
-        and value >= 0 and value == math.floor(value) and value < 9007199254740000
+        and value >= 0 and value == math.floor(value) and value <= 9007199254740000
 end
 
 function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneration, owner, kind, ttlMs)
