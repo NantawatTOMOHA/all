@@ -614,8 +614,9 @@ function light:toggle()
         self.badReadOnce = true
     end
 end
+local squareObjects = { light }
 local lightSquare = {
-    getObjects = function() return objectList({ light }) end,
+    getObjects = function() return objectList(squareObjects) end,
     getSpecialObjects = function() return objectList({}) end,
     getWorldObjects = function() return objectList({}) end,
 }
@@ -747,6 +748,107 @@ assert(RT.update(2, 22, 4) == false and light.toggles == beforeNoPower,
     "distant light target must be rejected without path teleport or mutation")
 body.getX = function() return 10.5 end
 
+-- Curtain leaf adapters share the same transaction/rollback state machine.
+-- Both direct IsoCurtain objects and parent-window HasCurtains() lookup work.
+assert(RT.BUILTIN_WORLD_ACTION_ADAPTERS.openCurtains == true
+    and RT.BUILTIN_WORLD_ACTION_ADAPTERS.closeCurtains == true,
+    "both curtain task kinds must register")
+local curtain = {
+    __curtain = true, open = false, toggles = 0, badReadOnce = false,
+}
+function curtain:getObjectIndex() return 0 end
+function curtain:isDestroyed() return false end
+function curtain:IsOpen()
+    if self.badReadOnce then self.badReadOnce = false; return nil end
+    return self.open
+end
+function curtain:ToggleDoor(actorBody)
+    assert(actorBody == body, "curtain action must use the exact secondary actor")
+    self.open = not self.open
+    self.toggles = self.toggles + 1
+end
+BridgeDoors = {
+    curtainOpen = function(object) return object:IsOpen() end,
+    curtainBlocked = function(object) return object:isDestroyed() and "gone" or nil end,
+}
+BridgeMove = {
+    toggleCurtain = function(actorBody, object)
+        object:ToggleDoor(actorBody)
+        return true
+    end,
+}
+local function isTestInstance(object, className)
+    if className == "IsoLightSwitch" then return object ~= nil and object.__light == true end
+    if className == "IsoCurtain" then return object ~= nil and object.__curtain == true end
+    if className == "IsoWindow" then return object ~= nil and object.__window == true end
+    if className == "IsoDoor" then return object ~= nil and object.__door == true end
+    return false
+end
+instanceof = isTestInstance
+squareObjects = { curtain }
+assert(RT.enqueueCurtainTask(1, 10, 10, 0, true) == false,
+    "curtain adapter must reject primary slot")
+assert(RT.enqueueCurtainTask(2, "10", 10, 0, true) == false,
+    "curtain adapter must reject numeric-string coordinates")
+assert(RT.enqueueCurtainTask(2, 10, 10, 0, 1) == false,
+    "curtain adapter must require a boolean desired state")
+assert(DualCompanion.queueCurtainTask == RT.enqueueCurtainTask,
+    "public addon API must expose the exact curtain enqueue entry point")
+assert(RT.enqueueCurtainTask(2, 10, 10, 0, true) == true)
+local curtainOpenOK, curtainOpenStatus = RT.update(2, 22, 4)
+assert(curtainOpenOK == true and curtainOpenStatus == "completed" and curtain.open == true,
+    "openCurtains must verify the actual curtain state")
+local curtainToggleCount = curtain.toggles
+assert(RT.enqueueCurtainTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == true and curtain.toggles == curtainToggleCount,
+    "already-open curtain must complete idempotently")
+assert(RT.enqueueCurtainTask(2, 10, 10, 0, false) == true)
+local curtainCloseOK, curtainCloseStatus = RT.update(2, 22, 4)
+assert(curtainCloseOK == true and curtainCloseStatus == "completed" and curtain.open == false,
+    "closeCurtains must verify the actual curtain state")
+
+-- Parent-window lookup must resolve the exact attached curtain and reject
+-- ambiguous multiple curtains instead of picking by Java-list iteration order.
+local parent = {
+    __window = true,
+    HasCurtains = function() return curtain end,
+}
+squareObjects = { parent }
+assert(RT.enqueueCurtainTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == true and curtain.open == true,
+    "curtain adapter must resolve a curtain attached to an IsoWindow")
+local otherCurtain = {
+    __curtain = true, open = false,
+    getObjectIndex = function() return 0 end,
+    isDestroyed = function() return false end,
+    IsOpen = function() return false end,
+    ToggleDoor = function() error("ambiguous curtain must never be toggled") end,
+}
+squareObjects = { curtain, otherCurtain }
+local beforeAmbiguousCurtain = curtain.toggles
+assert(RT.enqueueCurtainTask(2, 10, 10, 0, false) == true)
+assert(RT.update(2, 22, 4) == false and curtain.toggles == beforeAmbiguousCurtain,
+    "multiple curtains on one square must fail closed")
+
+-- If a curtain toggles but its immediate state read fails, the shared handler
+-- transaction must restore and verify the original state before releasing lease.
+squareObjects = { curtain }
+curtain.open = false
+curtain.badReadOnce = true
+local beforeCurtainRollback = curtain.toggles
+assert(RT.enqueueCurtainTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false,
+    "unverified curtain mutation must fail closed")
+assert(curtain.toggles == beforeCurtainRollback + 2 and curtain.open == false,
+    "failed curtain mutation must roll back and verify the original state")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["curtain:10:10:0"] == nil,
+    "verified curtain rollback must settle its exact resource lease")
+squareObjects = { light }
+instanceof = function(object, className)
+    return className == "IsoLightSwitch" and object ~= nil and object.__light == true
+end
+
 -- Static boundary check: adapters may not route through the primary task
 -- singleton or mutate Bridge.body.
 local runtimeAgain = assert(io.open(
@@ -758,4 +860,4 @@ assert(not runtimeTextAgain:find("BridgeTask.update(", 1, true))
 assert(not runtimeTextAgain:find("BridgeTask.cancel(", 1, true))
 assert(not runtimeTextAgain:find("Bridge.body", 1, true))
 
-print("PASS: actor-owned task queue, leases, lifecycle, light adapters, timeout, exception and invalidation")
+print("PASS: actor-owned task queue, leases, lifecycle, light/curtain adapters, timeout, exception and invalidation")
