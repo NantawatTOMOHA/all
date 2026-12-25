@@ -14,6 +14,10 @@ RT.DEFAULT_TIMEOUT_MS = 600000
 RT.MIN_TIMEOUT_MS = 1000
 RT.MAX_TIMEOUT_MS = 3600000
 RT.LEASE_MS = 30000
+RT.MAX_PAYLOAD_DEPTH = 6
+RT.MAX_PAYLOAD_NODES = 128
+RT.MAX_PAYLOAD_STRING = 512
+RT.MAX_PAYLOAD_KEY = 128
 RT._handlers = type(RT._handlers) == "table" and RT._handlers or {}
 RT._nextId = type(RT._nextId) == "number" and RT._nextId or 0
 
@@ -41,6 +45,61 @@ end
 local function validText(value, max)
     return type(value) == "string" and #value > 0 and #value <= max
         and value:match("^[%w_:%-%.]+$") ~= nil
+end
+
+
+-- Snapshot caller-owned payloads before enqueue. Handlers receive plain data,
+-- never a live reference that external code can mutate after validation.
+local function clonePayload(value)
+    if value == nil then return nil, nil end
+    if type(value) ~= "table" then return nil, "task payload must be a table" end
+    local seen, nodes = {}, 0
+    local function clone(item, depth)
+        local kind = type(item)
+        nodes = nodes + 1
+        if nodes > RT.MAX_PAYLOAD_NODES then return nil, "task payload exceeds node limit" end
+        if kind == "nil" or kind == "boolean" then return item, nil end
+        if kind == "number" then
+            if not finite(item) then return nil, "task payload contains a non-finite number" end
+            return item, nil
+        end
+        if kind == "string" then
+            if #item > RT.MAX_PAYLOAD_STRING then return nil, "task payload string is too long" end
+            return item, nil
+        end
+        if kind ~= "table" then return nil, "task payload contains an unsupported value" end
+        if depth >= RT.MAX_PAYLOAD_DEPTH then return nil, "task payload is too deeply nested" end
+        if getmetatable(item) ~= nil then return nil, "task payload metatables are not allowed" end
+        if seen[item] then return nil, "task payload contains a cycle" end
+        seen[item] = true
+        local copy = {}
+        for key, child in pairs(item) do
+            local keyType = type(key)
+            if keyType == "string" then
+                if #key == 0 or #key > RT.MAX_PAYLOAD_KEY then
+                    seen[item] = nil
+                    return nil, "task payload contains an invalid key"
+                end
+            elseif keyType == "number" then
+                if not finite(key) then
+                    seen[item] = nil
+                    return nil, "task payload contains a non-finite key"
+                end
+            else
+                seen[item] = nil
+                return nil, "task payload keys must be strings or finite numbers"
+            end
+            local copied, err = clone(child, depth + 1)
+            if err ~= nil then
+                seen[item] = nil
+                return nil, err
+            end
+            copy[key] = copied
+        end
+        seen[item] = nil
+        return copy, nil
+    end
+    return clone(value, 0)
 end
 
 local function timeoutValue(value)
@@ -195,6 +254,8 @@ function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, op
         return false, "invalid task target key"
     end
     if payload ~= nil and type(payload) ~= "table" then return false, "task payload must be a table" end
+    local payloadCopy, payloadError = clonePayload(payload)
+    if payloadError ~= nil then return false, payloadError end
     if options ~= nil and type(options) ~= "table" then return false, "task options must be a table" end
     local timeout = timeoutValue(options ~= nil and options.timeoutMs or nil)
     if timeout == nil then return false, "task timeout outside safe bounds" end
@@ -226,7 +287,7 @@ function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, op
     local jobId = tostring(generation) .. ":job:" .. tostring(RT._nextId)
     task.jobQueue[#task.jobQueue + 1] = {
         id = jobId, kind = kind, targetKey = targetKey,
-        payload = payload, enqueuedAt = now, timeoutMs = timeout,
+        payload = payloadCopy, enqueuedAt = now, timeoutMs = timeout,
         status = "queued",
     }
     task.jobStatus = "queued"
