@@ -1001,15 +1001,25 @@ function Movement.bind(path, owner)
     return true
 end
 
+local function movementBound(path)
+    if type(path) ~= "table" or path.ownerSlot ~= 2 then return false end
+    local id = path.ownerPersistentId
+    local idOK = (type(id) == "string" and id ~= "")
+        or (type(id) == "number" and movementFinite(id) ~= nil)
+    local generation = movementFinite(path.ownerGeneration)
+    return idOK and generation ~= nil and generation >= 0
+        and generation == math.floor(generation)
+end
+
 function Movement.owns(path, owner)
-    return type(path) == "table" and movementOwnerValid(owner)
+    return movementBound(path) and movementOwnerValid(owner)
         and path.ownerSlot == owner.slot
         and path.ownerPersistentId == owner.persistentId
         and path.ownerGeneration == owner.generation
 end
 
 function Movement.setGoal(path, gx, gy, gz)
-    if type(path) ~= "table" then return false end
+    if not movementBound(path) or path.abortPending == true then return false end
     gx, gy, gz = movementFinite(gx), movementFinite(gy), movementFinite(gz)
     if gx == nil or gy == nil or gz == nil then return false end
     path.goalX, path.goalY, path.goalZ = gx, gy, gz
@@ -1032,7 +1042,7 @@ function Movement.shouldRepath(path, gx, gy, now)
 end
 
 function Movement.requested(path, now)
-    if type(path) ~= "table" then return false end
+    if not movementBound(path) or path.abortPending == true then return false end
     now = movementFinite(now)
     if now == nil then return false end
     path.active = true
@@ -1045,7 +1055,7 @@ function Movement.requested(path, now)
 end
 
 function Movement.retry(path, now, delay, reason)
-    if type(path) ~= "table" then return false end
+    if not movementBound(path) then return false end
     now, delay = movementFinite(now), movementFinite(delay)
     if now == nil or delay == nil or delay < 0 then return false end
     path.active = false
@@ -1088,12 +1098,21 @@ function Movement.cleaned(path)
     return true
 end
 
-function Movement.completed(path, retryAt)
-    if type(path) ~= "table" then return false end
+function Movement.completed(path, now, delay)
+    if not movementBound(path) or path.abortPending == true then return false end
+    now, delay = movementFinite(now), movementFinite(delay)
+    if now == nil or delay == nil or delay < 0 then return false end
+    local deadline = now + delay
     path.active = false
     path.abortPending = false
-    path.retryAt = movementFinite(retryAt)
-    path.routeStatus = "arrived"
+    if movementFinite(deadline) == nil or deadline <= now then
+        path.retryAt = math.huge
+        path.routeStatus = "clock-unrepresentable"
+        path.lastFailure = "arrival retry deadline cannot advance the monotonic clock"
+    else
+        path.retryAt = deadline
+        path.routeStatus = "arrived"
+    end
     path.routeRevision = movementRevision(path)
     return true
 end
@@ -3045,7 +3064,7 @@ local function updateSecondary(body)
         cancelPath(body, s, true)
         Movement.retry(s.path, now, 1500, "path behavior reported failure")
     elseif succeeded then
-        Movement.completed(s.path, now + 200)
+        Movement.completed(s.path, now, 200)
     end
 end
 
