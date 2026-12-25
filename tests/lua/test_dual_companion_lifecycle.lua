@@ -565,6 +565,31 @@ assert(window.open == true, "window action must be verified open")
 assert(addon.WorldCoordinator.isReserved("window:11:12:0:front-window") == false,
     "completed window action must release its resource lease")
 
+-- A JNI coordinate failure during traversal must not escape the update hook.
+local unreadablePositionWindow = {
+    key = "unreadable-position-window", square = doorSquare,
+    open = true, smashed = false,
+}
+unreadablePositionWindow.getSquare = function(self) return self.square end
+unreadablePositionWindow.getObjectIndex = function() return 31 end
+unreadablePositionWindow.IsOpen = function(self) return self.open end
+unreadablePositionWindow.isSmashed = function(self) return self.smashed end
+unreadablePositionWindow.canClimbThrough = function() return true end
+local unreadableStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "window_climb", unreadablePositionWindow)
+assert(unreadableStarted == true, "position-failure traversal fixture must start")
+local originalSecondaryGetX = secondary.getX
+secondary.getX = function() error("simulated JNI coordinate failure") end
+local unreadableUpdateOK, unreadableUpdateResult = pcall(
+    addon.Traversal.update, 2, secondaryId, traversalRecord.generation)
+assert(unreadableUpdateOK == true and unreadableUpdateResult == false,
+    "unreadable traversal coordinates must fail closed without escaping the update hook")
+assert(addon.getControllerState(2).traversal.lastResult == "actor_position_unreadable",
+    "traversal diagnostics must identify the unreadable actor position")
+assert(addon.WorldCoordinator.isReserved("window:11:12:0:unreadable-position-window") == false,
+    "pre-climb position failure must release only its own traversal lease")
+secondary.getX = originalSecondaryGetX
+
 -- Low fences and intact open windows use engine-owned climb actions. The addon
 -- only tracks identity, lease, action state and completion; it never disables
 -- collision or teleports the body.
