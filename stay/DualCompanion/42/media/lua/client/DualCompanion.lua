@@ -354,6 +354,7 @@ local actorBodyBySlot = {}
 local actorRecordBySlot = {}
 
 local cancelPath
+local Movement
 
 local function clearMeleeActionState(melee)
     if type(melee) ~= "table" then return end
@@ -936,7 +937,7 @@ end
 -- controller file, but every route is bound to one immutable actor identity and
 -- all request/retry/result transitions go through this small state machine.
 D.MovementController = D.MovementController or {}
-local Movement = D.MovementController
+Movement = D.MovementController
 Movement.VERSION = 1
 
 local function movementOwnerValid(owner)
