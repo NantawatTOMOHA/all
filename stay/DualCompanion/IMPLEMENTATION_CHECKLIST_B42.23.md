@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled after actor-owned melee action reservation and TTL hardening on 2026-12-25. Current PR head is tracked by GitHub; this ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. The latest runtime-code commit `8c2b25dc` passed all three jobs in workflow run `51758928439`; the current documentation-only head `e00c5b9b` has runtime/lifecycle success in run `51759078271`, with Lua syntax and Java 25 jobs still running. This ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -158,8 +158,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] World coordinator regression suite covers exclusive/concurrent leases, expiry, invalid IDs/keys, exact-token release, stale-token rejection, exact traversal-lease preservation during owner cleanup, clock failures, corrupt roots/indexes/counters and malformed records.
 - [x] Combat target scanning guards target wrappers that become invalid between validation and candidate ranking; the candidate is skipped without aborting the scan.
 - [x] Spatial-index, fallback, animal and Knox NPC source sizes are bounded before iteration; the combined candidate count is bounded across providers. Regression verifies an oversized spatial provider is rejected before any JNI-backed `get(index)` call.
-- [~] Combat candidate enumeration now fails closed on unreadable JNI `size()`/`get(index)` calls and malformed/sparse Knox arrays; Regression cases are added for primary-list entry failure, animal-list entry failure, NaN size and sparse Knox arrays. Final CI for these newest cases is pending.
-- [~] Static source assertions now prohibit calls to `BridgeMelee`, `BridgeGunfight`, `BridgeFight.hitTarget`, and `BridgeFight.shoveResolve` from the addon runtime; final CI is pending.
+- [x] Combat candidate enumeration fails closed on unreadable JNI `size()`/`get(index)` calls and malformed/sparse Knox arrays; regression cases for primary-list entry failure, animal-list entry failure, NaN size and sparse Knox arrays passed the latest runtime/lifecycle job in run `51758928439`.
+- [x] Static source assertions prohibit calls to `BridgeMelee`, `BridgeGunfight`, `BridgeFight.hitTarget`, and `BridgeFight.shoveResolve` from the addon runtime; latest runtime/lifecycle job passed in run `51758928439`.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
 - [~] Melee action-token lifecycle tests cover duplicate reservation, wrong token, renew, finish, cancel, invalid TTL configuration, TTL expiry/recovery, target identity loss, passive mode, target-release cleanup and actor invalidation; no hit executor is enabled.
 - [x] Combat target regressions cover missing, throwing and non-boolean isDead/isOnKillDone results; optional isBody helper failure falls back to canonical enumeration; authoritative server companion-check failure rejects acquisition.
@@ -174,13 +174,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Implementation commit `c257d05d` passed all three CI jobs (run `51735266199`): Lua 5.1 changed-file syntax/regressions, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and SmartZOptimizer Java 25 compile.
 - [x] Implementation commit `98bc6e99ba8a` passed all three CI jobs (run `51749742832`): changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle and exact API fixture checks, and SmartZOptimizer Java 25 compile. This commit adds bounded per-source and aggregate combat candidate scanning.
 - [~] Commits `39240c71`, `e9afdc0b`, and `3f5a3ce6` add fail-closed JNI list-size/entry handling, dense Knox array validation, and static guards against invoking upstream singleton combat execution; the B42.23 runtime/lifecycle job passed in run `51752952054`.
-- [~] Commits `ffbf0204`, `27522778`, `eef5c67f`, `af4f9867`, `78b478af`, `22e8c64b`, `f630cb5d`, `2067795d`, and `9a527bd5` add the actor-owned melee action reservation, target-validated renewal, expiry/cleanup and generation invalidation tests. Workflow run `51753478568` was queued at this checklist update.
+- [x] Historical note: commits `ffbf0204`, `27522778`, `eef5c67f`, `af4f9867`, `78b478af`, `22e8c64b`, `f630cb5d`, `2067795d`, and `9a527bd5` add actor-owned melee action reservation and renewal; subsequent full runtime CI is recorded at run `51758928439`.
 - [x] Implementation commit `74eb37e4` passed the Dual Companion B42.23 runtime/lifecycle job in run `51753648358`, covering the melee action reservation, renewal, finish/cancel, expiry, target-release cleanup and actor invalidation tests. The initial run `51753478568` failed on a test-fixture ordering assertion; the fixture was corrected to reacquire its target after cleanup, then the B42.23 job passed.
 - [x] Commits `bc63ee9a` and `ec4bd1db` add automatic stale-action recovery in `beginMeleeAction`; all three jobs passed on the tested head in run `51753746947`.
 - [x] Commits `81e8bc6d`, `f2b8afca`, and `4338bf84` add target-identity-loss, passive-mode cancellation, and passive-mode rejection of new melee reservations; all three workflow jobs passed in run `51754097883`.
 - [x] Implementation commit `58036148` passed the Dual Companion B42.23 runtime/lifecycle job and changed-PR-files Lua syntax/regression job in run `51754198660`, including TTL misconfiguration regression.
-- [~] SmartZOptimizer Java 25 compile in run `51754198660` was still in progress at reconciliation; it uses the B42.22.2 fixture and is unrelated to Dual Companion B42.23 combat validation.
-- [~] Commits `d6538efc`, `25f02884`, and `58036148` add runtime validation of the action-vs-target TTL invariant and its regression; workflow run `51754198660` was queued at this checklist update.
+- [x] Historical run `51754198660` Java 25 status was superseded by the all-green Java job in run `51758928439`; Java compilation is unrelated to Dual Companion B42.23 gameplay validation.
+- [x] Commits `d6538efc`, `25f02884`, and `58036148` add runtime validation of the action-vs-target TTL invariant; their later full runtime CI is included in run `51758928439`.
 - [~] Melee source audit now traces `beginSwing` → `swingTick` → `BridgeFight.hitTarget` and records the shared fatigue/crowd/reaction/kill-credit dependencies. No unsafe singleton melee call was added; actor-owned hit execution remains unimplemented.
 - [x] Runtime regressions on `c257d05d` cover guarded mode restoration, ModData read/write failures, shared path request/update helpers, and injected path request/update failures.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
@@ -218,7 +218,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Regression cases cover expired traversal leases, malformed task identities/acquisition timestamps, and clock loss during an engine-owned climb. The clock-loss case confirms that only the exact valid traversal lease is retained and can be released after clock recovery.
 - [x] Commit `d6cb644d` passed the Dual Companion B42.23 runtime/lifecycle job in workflow run `51755318962`, including Lua lifecycle regression execution and exact B42.23.0 fixture/API checks. The changed-file Lua syntax and unrelated SmartZOptimizer Java 25 jobs were still running at reconciliation.
 - [x] Earlier commit `f71fc454` passed all three workflow jobs in run `51755236560`; this includes the expired-lease, malformed-task and clock-loss regression cases, before the later acquisition-timestamp validation was added.
-- [~] Final changed-file Lua syntax and SmartZOptimizer Java 25 job status for run `51755318962` remains pending at this checklist update; the Java job uses B42.22.2 and is unrelated to Dual Companion B42.23 runtime validation.
+- [x] Historical pending syntax/Java status for run `51755318962` is superseded by the all-green syntax and Java jobs in run `51758928439`.
 
 
 ### Latest coordinator corruption hardening (2026-12-25)
@@ -229,14 +229,14 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Regression cases cover NaN acquisition time, string expiry metadata, a zero-duration traversal lease during clock loss, and a non-table per-owner index entry.
 - [x] Commit `1cb41e46` passed all three workflow jobs in run `51756444677`: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixtures, and SmartZOptimizer Java 25 compile.
 - [x] The zero-duration traversal regression on commit `fd41ffd6` passed the Dual Companion B42.23 runtime/lifecycle job in run `51756519415`; Lua syntax and Java 25 jobs were still in progress at reconciliation.
-- [~] The canonical shared-validator refactor on commit `a6b2ecb4` and documentation updates on the latest head are queued for CI. Do not mark the latest head green until its own workflow completes.
+- [x] The canonical shared-validator refactor is included in subsequent all-green runtime/lifecycle CI run `51758928439`.
 
 - [x] Zero-duration traversal reservations are rejected even when the clock is unavailable; preservation requires `expiresAt > acquiredAt`.
 
 - [x] Extracted a single canonical `validLeaseRecord` validator shared by pruning and traversal-preservation logic so the two cleanup paths cannot drift into accepting different lease metadata. This is an intentional deduplication of validation logic.
 
 - [x] Explicit `WorldCoordinator.prune(at)` timestamps now require finite numeric values; numeric strings are rejected rather than coerced. Regression coverage confirms invalid explicit timestamps cannot expire a valid lease.
-- [~] CI for strict timestamp validation commit `8e2fbcfd` and the latest branch head is pending.
+- [x] Strict timestamp validation is included in subsequent all-green runtime/lifecycle CI run `51758928439`.
 
 
 ### Actor-owned job lifecycle foundation (2026-12-25)
@@ -250,7 +250,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Regression tests cover slot ownership, unknown/duplicate handlers, target contention/retry, duplicate target rejection, start exceptions, invalid callback results, timeout, clock failure, cancellation, exact lease release, stale-generation invalidation, reentrant update rejection, malformed sparse queues, corrupt task-ID counters, stolen-lease preservation and cancel-all semantics.
 - [ ] No upstream job family is registered yet. This runtime is a safe execution boundary, not proof that chopping, looting, cleaning, farming, chores, first aid, inventory transfer or other Stay With Me jobs work for Companion 2.
 - [x] Secondary tick loop invokes the actor-owned runtime before follow/path movement; a running handler owns that actor's tick and the upstream `BridgeTask` singleton is never called. Existing waypoint queue remains a separate `task.queue` path; the job runtime uses `task.jobQueue`/`task.activeJob`.
-- [~] CI for the latest task-runtime hardening and corrected regression fixture is pending. Earlier CI attempts exposed test-fixture assumptions (target validator and timeout target); those fixtures were corrected. Do not mark the latest head green until its own workflow run completes.
+- [x] Task-runtime hardening and corrected regression fixture passed all three jobs in run `51758928439`. Earlier failed runs exposed test-fixture assumptions (target validator, timeout target and actor slot identity); those were corrected and rerun.
 
 
 ### Task runtime integration and defensive audit (2026-12-25)
@@ -260,7 +260,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Runtime rejects sparse/non-array queue structures, non-finite or non-integer task revision/sequence metadata, stale actor generation, missing handler, malformed callback result, callback exception, task timeout, clock failure and reentrant update.
 - [x] Lease acquire/renew/release calls are protected; a failed/mismatched renewal stops the job rather than allowing work after ownership loss.
 - [x] No upstream task family has been registered. The runtime remains an isolated lifecycle layer; actual task adapters still require per-family source/dependency/side-effect audit.
-- [~] Latest CI run must pass after the fixture corrections; no green status is claimed yet.
+- [x] Runtime-code CI passed all three jobs in run `51758928439`; the current documentation-only head is being rechecked in run `51759078271`.
 
 
 ### B42.23 task catalogue source audit (2026-12-25)
