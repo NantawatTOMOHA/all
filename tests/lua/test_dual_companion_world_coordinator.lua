@@ -119,6 +119,18 @@ assert(malformedRemoved == 1 and malformedKept == false,
 assert(W.isReserved(malformedTraversal) == false,
     "malformed traversal lease must be removed during owner cleanup")
 
+local malformedTimeTraversal = "window:21:21:0:window:bad-time"
+W._leases[malformedTimeTraversal] = {
+    ownerId = "npc:bad-time", taskId = "traversal:window",
+    acquiredAt = 0/0, expiresAt = tick + 5000, token = 9002,
+}
+local malformedTimeRemoved, malformedTimeKept = W.releaseOwnerExcept(
+    "npc:bad-time", malformedTimeTraversal, 9002)
+assert(malformedTimeRemoved == 1 and malformedTimeKept == false,
+    "non-finite acquisition timestamp must not qualify for traversal preservation")
+assert(W.isReserved(malformedTimeTraversal) == false,
+    "malformed acquisition timestamp must not leave a stale traversal reservation")
+
 -- If the clock becomes unreadable during an engine-owned climb, preserve only
 -- the exact structurally valid traversal lease; never invent an expiry time.
 local unknownClockTraversal = "window:22:20:0:window:unknown-clock"
