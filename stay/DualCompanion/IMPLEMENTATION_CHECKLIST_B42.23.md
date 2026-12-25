@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. The prior cancellation/update/revision hardening commits have passed their applicable Push/PR CI runs. Strict action-lease clock/token hardening was added in `411274ec`, `3d4edbf6`, `0b1584bd`, `b84e2436`, and `8cd144d0`; earlier runs exposed a boundary-case regression assertion (`counter is corrupt` vs `space exhausted`), corrected in `8cd144d0`. Current Push run `51770537125` is the first full rerun on the corrected code head; PR head checks are pending. This ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. Strict action-lease clock/token guards, corrupted-context invalidation and bootstrap recovery passed all three CI jobs on implementation head `e7f2a666` in Push run `51771109228` (Lua syntax/regressions, Dual Companion B42.23 runtime/lifecycle and SmartZOptimizer Java 25 compile). That run includes the identity-bootstrap correction and full lifecycle recovery tests. Subsequent cancel-all revision and job-diagnostics changes are on current head `8eea0869` and await Push/PR CI in run `51771285436`. This ledger distinguishes code/test changes from in-game validation.
 Action-lease clock and token-sequence hardening commits `411274ec` and `3d4edbf6` have been pushed; their CI runs `51770359638` and `51770365118` are queued. No in-game claim is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
@@ -409,17 +409,17 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Corrected-head Push run `51770537125` and final PR CI must finish before marking CI-verified.
 - [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
 - [x] CI exposed that a fresh context intentionally starts with `identity=nil`; the registry now creates that table after rejecting malformed non-table values (`ed5bde5e`), preserving first-load bootstrap while still invalidating corrupt contexts.
-- [ ] Action-context invalidation and bootstrap commits `27864caf`/`2884f55b`/`85220cee`/`58edab7d`/`ed5bde5e`/`af28bf4a` require Push and PR CI before this item is CI-verified.
+- [x] Action-context invalidation and bootstrap commits `27864caf`/`2884f55b`/`85220cee`/`58edab7d`/`ed5bde5e`/`af28bf4a` passed all three CI jobs on integrated head `e7f2a666` in run `51771109228`.
 
 ## 24. Cancel-all idle settlement revision (2026-12-25)
 
 - [x] `RT.cancel(..., nil, ...)` now increments `jobRevision` when it changes a non-idle, empty task state to `idle`; the snapshot can no longer silently change status at the same revision.
 - [x] Regression seeds a stale non-idle status with no queued/active job, calls cancel-all, and asserts both `idle` and a strictly newer revision.
-- [ ] Push/PR CI for `7320d00a1340cbf9666abe441d07710572882777` and `b7af215b82b339a459826949ce5d9973547416d5` must pass before marking verified.
+- [ ] Push/PR CI for `7320d00a1340cbf9666abe441d07710572882777` and `b7af215b82b339a459826949ce5d9973547416d5` must pass before marking verified; these changes are included in current run `51771285436`.
 
 ## 25. Actor-owned job diagnostics in controller snapshot (2026-12-25)
 
 - [x] `getControllerState(2)` now exposes a nested `task.jobs` diagnostic record with job status, queued count, active ID/kind and job revision.
 - [x] Existing waypoint fields (`task.queueCount`, `task.active`, `task.status`, `task.revision`) remain unchanged; job queue diagnostics are separate and read-only.
 - [x] Lifecycle regression asserts the initial job snapshot is idle/empty/revision 0 and remains distinct from the movement waypoint queue.
-- [ ] Push/PR CI for `c52b3aed` and `caab6f75` must pass before marking this section verified.
+- [ ] Push/PR CI for `c52b3aed` and `caab6f75` must pass before marking this section verified; included in current run `51771285436`.
