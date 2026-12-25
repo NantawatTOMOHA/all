@@ -29,7 +29,7 @@ DualCompanion = {
         _next = 0,
         acquire = function(key, owner, task, ttl)
             local existing = DualCompanion.WorldCoordinator._leases[key]
-            if existing and existing.expires <= now then
+            if existing and type(existing.expires) == "number" and existing.expires <= now then
                 DualCompanion.WorldCoordinator._leases[key] = nil
                 existing = nil
             end
