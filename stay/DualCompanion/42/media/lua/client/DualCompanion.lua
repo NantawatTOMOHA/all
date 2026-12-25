@@ -2066,11 +2066,16 @@ function Combat.beginMeleeAction(slot, expectedPersistentId, expectedGeneration)
     local combat = context.combat
     if combat.mode == "passive" then return false, "combat mode is passive" end
     if type(combat.melee) ~= "table" then return false, "melee context unavailable" end
+    local melee = combat.melee
+    if melee.actionToken ~= nil then
+        local existingValid = Combat.validateMeleeAction(
+            slot, expectedPersistentId, expectedGeneration, melee.actionToken)
+        if existingValid then return false, "melee action already active" end
+        if melee.actionToken ~= nil then return false, "melee action cleanup incomplete" end
+    end
     local targetOK, targetOrReason = Combat.validateTarget(
         slot, expectedPersistentId, expectedGeneration)
     if not targetOK then return false, targetOrReason end
-    local melee = combat.melee
-    if melee.actionToken ~= nil then return false, "melee action already active" end
     local actionOK, token = ActorRegistry.beginAction(
         slot, expectedPersistentId, expectedGeneration,
         "combat.melee", "melee-swing", Combat.MELEE_ACTION_TTL_MS)
