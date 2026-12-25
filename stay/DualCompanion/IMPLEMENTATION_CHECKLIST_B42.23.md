@@ -1,6 +1,7 @@
 # Dual Companion B42.23 — Implementation Checklist
 
 Last reconciled 2026-12-25. Cancellation reentrancy, update-callback enqueue rejection, resource-wait revision, and completed-to-idle revision changes have passed their applicable Push/PR CI runs: `73a63640` passed Push run `51766243981`; `19fde742` passed Push run `51766250980` and PR run `51766248415`. The current checklist-only head is being rechecked separately. This ledger distinguishes code/test changes from in-game validation.
+Action-lease clock and token-sequence hardening commits `411274ec` and `3d4edbf6` have been pushed; their CI runs `51770359638` and `51770365118` are queued. No in-game claim is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -393,3 +394,15 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Regression coverage asserts the completed-to-idle transition changes the observable revision while leaving no active job.
 - [x] Push CI for `73a63640386227e09d67a382c6aca8b8a7c62c33` passed run `51766243981`; Push and PR CI for `19fde7421f79f70081f870c4b2d315b96337d966` passed runs `51766250980` and `51766248415`.
 - [ ] No upstream task-kind handler is registered; no in-game task execution has been validated.
+
+## 23. Strict action-lease clock and monotonic token sequence (2026-12-25)
+
+- [x] Added a strict action-lease clock resolver: use the engine monotonic timestamp, then a validated `Bridge.tick` fallback; return unavailable rather than inventing time zero.
+- [x] `beginAction` refuses to create a timed action when neither clock is valid and checks deadline overflow before publishing the action.
+- [x] `validateAction` does not expire, clear, or validate an existing lock when time is unreadable; the active lock remains intact until the clock recovers or its actor is invalidated.
+- [x] `renewAction` uses the same strict clock and deadline overflow guard.
+- [x] Action expiration metadata must be a finite numeric timestamp; numeric-string expiry values are not accepted as lock authority.
+- [x] Action token counter must be a finite, non-negative, safe integer below the precision boundary; corrupt and exhausted counters fail closed instead of coercing/resetting and risking token reuse.
+- [x] Lifecycle regressions cover both clocks unavailable, preservation of an existing action lock, successful close after clock recovery, infinite token counter, and exhausted token sequence.
+- [ ] Push CI runs `51770359638` (code) and `51770365118` (tests) must finish; PR CI for the final branch head must also pass before marking CI-verified.
+- [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
