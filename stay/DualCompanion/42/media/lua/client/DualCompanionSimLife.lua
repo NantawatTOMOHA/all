@@ -1,0 +1,410 @@
+-- Stay With Me - Dual Companion: Sim Life data/decision core (B42.23)
+-- Persistent, actor-local life profiles. This module does not execute engine actions,
+-- alter vanilla moodles/health, or replace Stay With Me activities.
+DualCompanion = DualCompanion or {}
+local D = DualCompanion
+local SL = D.SimLife or {}
+D.SimLife = SL
+
+SL.VERSION = 1
+SL.MAX_MEMORIES = 48
+SL.MAX_RECENT_ACTIVITIES = 8
+SL.MAX_ACTIVITY_KEY = 48
+SL.MAX_MEMORY_TEXT = 120
+SL.DEFAULT_NEED = 70
+
+local TRAITS = {
+    "sociable", "introverted", "active", "relaxed", "organized",
+    "curious", "creative", "caring", "independent", "competitive",
+}
+local MOODS = {
+    happy=true, sad=true, stressed=true, bored=true, tired=true,
+    angry=true, relaxed=true, excited=true, neutral=true,
+}
+local ACTIVITIES = {
+    cooking=true, reading=true, gardening=true, exercise=true, crafting=true,
+    music=true, watching_tv=true, collecting=true, fishing=true, animal_care=true,
+    conversation=true, shared_meal=true, resting=true, cleaning=true,
+}
+local HOBBY_LIST = {
+    "cooking", "reading", "gardening", "exercise", "crafting",
+    "music", "watching_tv", "collecting", "fishing", "animal_care",
+}
+local ACTIVITY_MOOD = {
+    cooking="happy", reading="relaxed", gardening="relaxed", exercise="excited",
+    crafting="happy", music="happy", watching_tv="relaxed", collecting="curious",
+    fishing="relaxed", animal_care="happy", conversation="happy",
+    shared_meal="happy", resting="relaxed", cleaning="neutral",
+}
+local ACTIVITY_NEEDS = {
+    cooking={hunger=8, fun=2}, reading={fun=6, rest=-1},
+    gardening={fun=4, stress=-3}, exercise={energy=-8, fun=5, stress=-2},
+    crafting={fun=6, stress=-2}, music={fun=7, stress=-3},
+    watching_tv={fun=5, energy=2}, collecting={fun=5},
+    fishing={fun=5, stress=-3}, animal_care={social=4, fun=3},
+    conversation={social=9, fun=2}, shared_meal={social=6, hunger=8},
+    resting={energy=12, stress=-5}, cleaning={order=8, energy=-2},
+}
+
+local function finite(value)
+    return type(value) == "number" and value == value
+        and value ~= math.huge and value ~= -math.huge
+end
+
+local function clamp(value, low, high)
+    if not finite(value) then return low end
+    if value < low then return low end
+    if value > high then return high end
+    return math.floor(value + 0.5)
+end
+
+local function cleanId(value)
+    local kind = type(value)
+    if kind ~= "string" and kind ~= "number" then return nil end
+    if kind == "number" and not finite(value) then return nil end
+    local text = tostring(value)
+    if text == "" or #text > 128 then return nil end
+    return text
+end
+
+local function nowMs()
+    if type(getTimestampMs) == "function" then
+        local ok, value = pcall(getTimestampMs)
+        if ok and finite(value) and value >= 0 then return value end
+    end
+    local bridge = rawget(_G, "Bridge")
+    local tick = type(bridge) == "table" and tonumber(bridge.tick) or nil
+    if finite(tick) and tick >= 0 then return tick * 16 end
+    return 0
+end
+
+local function hash(text)
+    local value = 5381
+    for i = 1, #text do
+        value = (value * 33 + string.byte(text, i)) % 2147483647
+    end
+    return value
+end
+
+local function copy(value, depth, seen)
+    if type(value) ~= "table" then return value end
+    depth = depth or 0
+    seen = seen or {}
+    if depth > 8 or seen[value] then return nil end
+    seen[value] = true
+    local out = {}
+    for key, child in pairs(value) do
+        local keyType = type(key)
+        if keyType == "string" or (keyType == "number" and finite(key)) then
+            out[key] = copy(child, depth + 1, seen)
+        end
+    end
+    seen[value] = nil
+    return out
+end
+
+local function storeRoot()
+    local bridge = rawget(_G, "Bridge")
+    if type(bridge) ~= "table" or bridge.mp == true or type(bridge.store) ~= "table" then
+        return nil, "Stay With Me single-player store unavailable"
+    end
+    local root = bridge.store.dualCompanionSimLife
+    if root == nil then
+        root = {version=SL.VERSION, profiles={}}
+        bridge.store.dualCompanionSimLife = root
+    elseif type(root) ~= "table" then
+        if bridge.store.dualCompanionSimLifeCorruptBackup == nil then
+            bridge.store.dualCompanionSimLifeCorruptBackup = root
+        end
+        root = {version=SL.VERSION, profiles={}}
+        bridge.store.dualCompanionSimLife = root
+    end
+    local version = tonumber(root.version) or 0
+    if version > SL.VERSION then return nil, "Sim Life save schema is newer than this addon" end
+    if type(root.profiles) ~= "table" then
+        if root.profiles ~= nil and root.profilesCorruptBackup == nil then
+            root.profilesCorruptBackup = root.profiles
+        end
+        root.profiles = {}
+    end
+    root.version = SL.VERSION
+    return root
+end
+
+local function actorId(slot)
+    if slot ~= 1 and slot ~= 2 then return nil end
+    local bridge = rawget(_G, "Bridge")
+    local saved = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
+    if saved == nil then return nil end
+    local id = slot == 1 and saved.bodyId or saved.dualCompanionBodyId
+    return cleanId(id)
+end
+
+local function newProfile(id)
+    local personality = {}
+    for index, trait in ipairs(TRAITS) do
+        personality[trait] = 20 + (hash(id .. ":" .. trait .. ":" .. tostring(index)) % 61)
+    end
+    local hobby, best = HOBBY_LIST[1], -1
+    local scores = {
+        cooking=20 + personality.organized*.22 + personality.caring*.16 + personality.creative*.08,
+        reading=20 + personality.curious*.24 + personality.introverted*.18,
+        gardening=20 + personality.organized*.16 + personality.caring*.18 + personality.relaxed*.10,
+        exercise=20 + personality.active*.32 + personality.competitive*.14,
+        crafting=20 + personality.creative*.34 + personality.organized*.10,
+        music=20 + personality.creative*.24 + personality.sociable*.14,
+        watching_tv=20 + personality.relaxed*.24 + personality.introverted*.10,
+        collecting=20 + personality.curious*.22 + personality.organized*.10,
+        fishing=20 + personality.relaxed*.20 + personality.curious*.18,
+        animal_care=20 + personality.caring*.32 + personality.sociable*.10,
+    }
+    for _, candidate in ipairs(HOBBY_LIST) do
+        local score = scores[candidate] + (hash(id .. ":hobby:" .. candidate) % 100) / 100
+        if score > best then hobby, best = candidate, score end
+    end
+    return {
+        schema=SL.VERSION, actorId=id, personality=personality,
+        mood={current="neutral", intensity=0, changedAt=nowMs(), untilAt=0},
+        needs={energy=SL.DEFAULT_NEED, social=SL.DEFAULT_NEED, fun=SL.DEFAULT_NEED,
+            hunger=SL.DEFAULT_NEED, hygiene=SL.DEFAULT_NEED, stress=20, order=50},
+        hobbies={primary=hobby, likes={[hobby]=true}, dislikes={}, affinity={[hobby]=10}},
+        habits={}, activityCounts={}, recentActivities={}, memories={},
+        totalActivities=0, createdAt=nowMs(), updatedAt=nowMs(),
+    }
+end
+
+local function normalizeProfile(profile, id)
+    if type(profile) ~= "table" then return newProfile(id) end
+    if cleanId(profile.actorId) ~= id then return newProfile(id) end
+    if type(profile.personality) ~= "table" then profile.personality = {} end
+    for _, trait in ipairs(TRAITS) do
+        profile.personality[trait] = clamp(profile.personality[trait], 0, 100)
+    end
+    if type(profile.mood) ~= "table" then profile.mood = {} end
+    if not MOODS[profile.mood.current] then profile.mood.current = "neutral" end
+    profile.mood.intensity = clamp(profile.mood.intensity, 0, 100)
+    profile.mood.changedAt = finite(profile.mood.changedAt) and profile.mood.changedAt or nowMs()
+    profile.mood.untilAt = finite(profile.mood.untilAt) and profile.mood.untilAt or 0
+    if type(profile.needs) ~= "table" then profile.needs = {} end
+    for _, need in ipairs({"energy","social","fun","hunger","hygiene","stress","order"}) do
+        profile.needs[need] = clamp(profile.needs[need], 0, 100)
+    end
+    if type(profile.hobbies) ~= "table" then profile.hobbies = {} end
+    if not ACTIVITIES[profile.hobbies.primary] then profile.hobbies.primary = "reading" end
+    if type(profile.hobbies.likes) ~= "table" then profile.hobbies.likes = {} end
+    if type(profile.hobbies.dislikes) ~= "table" then profile.hobbies.dislikes = {} end
+    if type(profile.hobbies.affinity) ~= "table" then profile.hobbies.affinity = {} end
+    for key, value in pairs(profile.hobbies.likes) do
+        if type(key) ~= "string" or value ~= true or not ACTIVITIES[key] then profile.hobbies.likes[key] = nil end
+    end
+    for key, value in pairs(profile.hobbies.dislikes) do
+        if type(key) ~= "string" or value ~= true or not ACTIVITIES[key] then profile.hobbies.dislikes[key] = nil end
+    end
+    if type(profile.habits) ~= "table" then profile.habits = {} end
+    if type(profile.activityCounts) ~= "table" then profile.activityCounts = {} end
+    if type(profile.recentActivities) ~= "table" then profile.recentActivities = {} end
+    while #profile.recentActivities > SL.MAX_RECENT_ACTIVITIES do table.remove(profile.recentActivities, 1) end
+    if type(profile.memories) ~= "table" then profile.memories = {} end
+    while #profile.memories > SL.MAX_MEMORIES do table.remove(profile.memories, 1) end
+    profile.totalActivities = clamp(profile.totalActivities, 0, 2147483647)
+    profile.createdAt = finite(profile.createdAt) and profile.createdAt or nowMs()
+    profile.updatedAt = finite(profile.updatedAt) and profile.updatedAt or nowMs()
+    profile.schema = SL.VERSION
+    return profile
+end
+
+local function ensureProfile(slot)
+    local id = actorId(slot)
+    if id == nil then return nil, "companion persistent identity unavailable" end
+    local root, err = storeRoot()
+    if root == nil then return nil, err end
+    local profile = root.profiles[id]
+    if profile == nil then
+        profile = newProfile(id)
+        root.profiles[id] = profile
+    else
+        profile = normalizeProfile(profile, id)
+        root.profiles[id] = profile
+    end
+    return profile, nil, id
+end
+
+function SL.ensure(slot)
+    local profile, err, id = ensureProfile(slot)
+    if profile == nil then return false, err end
+    return true, {slot=slot, actorId=id, schema=profile.schema, hobby=profile.hobbies.primary}
+end
+
+function SL.getProfile(slot)
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return nil, err end
+    return copy(profile)
+end
+
+function SL.setMood(slot, mood, intensity, durationMs, reason)
+    if not MOODS[mood] then return false, "unknown mood" end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return false, err end
+    local duration = durationMs == nil and 0 or durationMs
+    if not finite(duration) or duration < 0 or duration > 86400000 then
+        return false, "invalid mood duration"
+    end
+    profile.mood.current = mood
+    profile.mood.intensity = clamp(intensity or 50, 0, 100)
+    profile.mood.changedAt = nowMs()
+    profile.mood.untilAt = duration > 0 and (profile.mood.changedAt + duration) or 0
+    profile.updatedAt = nowMs()
+    local text = type(reason) == "string" and reason:sub(1, SL.MAX_MEMORY_TEXT) or "mood_changed"
+    profile.memories[#profile.memories + 1] = {
+        at=profile.updatedAt, kind="mood", mood=mood, intensity=profile.mood.intensity, reason=text,
+    }
+    while #profile.memories > SL.MAX_MEMORIES do table.remove(profile.memories, 1) end
+    return true
+end
+
+function SL.setPreference(slot, activity, preference)
+    if not ACTIVITIES[activity] then return false, "unknown activity" end
+    if preference ~= "like" and preference ~= "dislike" and preference ~= "neutral" then
+        return false, "preference must be like, dislike, or neutral"
+    end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return false, err end
+    profile.hobbies.likes[activity] = preference == "like" and true or nil
+    profile.hobbies.dislikes[activity] = preference == "dislike" and true or nil
+    profile.hobbies.affinity[activity] = clamp(profile.hobbies.affinity[activity], 0, 100)
+    profile.updatedAt = nowMs()
+    return true
+end
+
+function SL.recordActivity(slot, activity, outcome, note)
+    if not ACTIVITIES[activity] then return false, "unknown activity" end
+    if outcome ~= "completed" and outcome ~= "interrupted" and outcome ~= "failed" and outcome ~= "declined" then
+        return false, "invalid activity outcome"
+    end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return false, err end
+    local at = nowMs()
+    local count = clamp(profile.activityCounts[activity], 0, 2147483647)
+    profile.activityCounts[activity] = count + 1
+    profile.totalActivities = clamp(profile.totalActivities + 1, 0, 2147483647)
+    if outcome == "completed" then
+        local habit = profile.habits[activity]
+        if type(habit) ~= "table" then habit = {count=0, strength=0, lastAt=0} end
+        habit.count = clamp(habit.count, 0, 2147483647) + 1
+        habit.strength = clamp(habit.strength + 2, 0, 100)
+        habit.lastAt = at
+        profile.habits[activity] = habit
+        profile.hobbies.affinity[activity] = clamp((profile.hobbies.affinity[activity] or 0) + 2, 0, 100)
+        if activity == profile.hobbies.primary then
+            profile.needs.fun = clamp(profile.needs.fun + 5, 0, 100)
+        end
+        local deltas = ACTIVITY_NEEDS[activity] or {}
+        for need, delta in pairs(deltas) do
+            if profile.needs[need] ~= nil then profile.needs[need] = clamp(profile.needs[need] + delta, 0, 100) end
+        end
+        if ACTIVITY_MOOD[activity] ~= nil then
+            profile.mood.current = ACTIVITY_MOOD[activity]
+            profile.mood.intensity = clamp(profile.mood.intensity + 5, 0, 100)
+            profile.mood.changedAt = at
+            profile.mood.untilAt = at + 180000
+        end
+    elseif outcome == "failed" then
+        profile.needs.stress = clamp(profile.needs.stress + 4, 0, 100)
+    end
+    profile.recentActivities[#profile.recentActivities + 1] = activity
+    while #profile.recentActivities > SL.MAX_RECENT_ACTIVITIES do table.remove(profile.recentActivities, 1) end
+    profile.memories[#profile.memories + 1] = {
+        at=at, kind="activity", activity=activity, outcome=outcome,
+        note=type(note) == "string" and note:sub(1, SL.MAX_MEMORY_TEXT) or nil,
+        mood=profile.mood.current,
+    }
+    while #profile.memories > SL.MAX_MEMORIES do table.remove(profile.memories, 1) end
+    profile.updatedAt = at
+    return true
+end
+
+local function isAvailable(available, activity)
+    if type(available) ~= "table" then return true end
+    if available[activity] == true then return true end
+    for _, value in ipairs(available) do if value == activity then return true end end
+    return false
+end
+
+function SL.chooseActivity(slot, context)
+    if context ~= nil and type(context) ~= "table" then return nil, "context must be a table" end
+    context = context or {}
+    if context.safe == false then return {activity="seek_safety", score=1000, reason="unsafe_location"} end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return nil, err end
+    local p, n = profile.personality, profile.needs
+    local hour = finite(context.hour) and math.floor(context.hour) or 12
+    local indoor = context.indoor == true
+    local rain = context.weather == "rain" or context.weather == "storm"
+    local candidates = {}
+    for activity in pairs(ACTIVITIES) do
+        if isAvailable(context.available, activity) then
+            local score, reasons = 20, {}
+            local function add(amount, reason)
+                score = score + amount
+                if amount >= 5 then reasons[#reasons + 1] = reason end
+            end
+            if activity == "conversation" or activity == "shared_meal" then add((p.sociable - 50) * .22, "sociable") end
+            if activity == "reading" or activity == "watching_tv" then add((p.introverted - 50) * .16, "introverted") end
+            if activity == "exercise" then add((p.active - 50) * .30, "active") end
+            if activity == "resting" or activity == "fishing" then add((p.relaxed - 50) * .18, "relaxed") end
+            if activity == "cleaning" or activity == "cooking" then add((p.organized - 50) * .18, "organized") end
+            if activity == "collecting" or activity == "reading" then add((p.curious - 50) * .18, "curious") end
+            if activity == "crafting" or activity == "music" then add((p.creative - 50) * .18, "creative") end
+            if activity == "animal_care" or activity == "cooking" then add((p.caring - 50) * .16, "caring") end
+            if activity == "gardening" or activity == "collecting" then add((p.independent - 50) * .12, "independent") end
+            if activity == "exercise" or activity == "collecting" then add((p.competitive - 50) * .12, "competitive") end
+            if activity == profile.hobbies.primary then add(16, "personal_hobby") end
+            if profile.hobbies.likes[activity] then add(24, "liked_activity") end
+            if profile.hobbies.dislikes[activity] then add(-40, "disliked_activity") end
+            if n.energy < 30 then
+                if activity == "resting" or activity == "watching_tv" or activity == "reading" then add(22, "low_energy") end
+                if activity == "exercise" then add(-35, "low_energy") end
+            end
+            if n.social < 30 and (activity == "conversation" or activity == "shared_meal" or activity == "animal_care") then add(20, "social_need") end
+            if n.fun < 30 and activity ~= "cleaning" then add(14, "fun_need") end
+            if n.stress > 65 and (activity == "resting" or activity == "music" or activity == "fishing" or activity == "reading") then add(18, "stress_relief") end
+            if indoor and (activity == "gardening" or activity == "fishing" or activity == "exercise") then add(-8, "indoors") end
+            if rain and (activity == "gardening" or activity == "fishing") then add(-18, "weather") end
+            if hour >= 22 or hour < 6 then
+                if activity == "resting" or activity == "reading" or activity == "watching_tv" then add(12, "night_routine") end
+                if activity == "exercise" or activity == "gardening" then add(-12, "night_routine") end
+            elseif hour >= 7 and hour <= 10 and activity == "cooking" then add(8, "morning_routine") end
+            for index = math.max(1, #profile.recentActivities - 2), #profile.recentActivities do
+                if profile.recentActivities[index] == activity then add(-8, "recently_repeated") end
+            end
+            local habit = profile.habits[activity]
+            if type(habit) == "table" then add(math.min(10, clamp(habit.strength, 0, 100) * .10), "habit") end
+            score = math.max(0, score)
+            candidates[#candidates + 1] = {
+                activity=activity, score=score, reasons=reasons,
+                tie=(hash(tostring(profile.actorId) .. ":" .. activity .. ":" .. tostring(math.floor(nowMs()/60000))) % 1000),
+            }
+        end
+    end
+    table.sort(candidates, function(a,b)
+        if a.score ~= b.score then return a.score > b.score end
+        if a.tie ~= b.tie then return a.tie < b.tie end
+        return a.activity < b.activity
+    end)
+    local chosen = candidates[1]
+    if chosen == nil then return nil, "no available activity" end
+    local reason = #chosen.reasons > 0 and table.concat(chosen.reasons, ",") or "personality_and_context"
+    return {activity=chosen.activity, score=chosen.score, reason=reason, actorId=profile.actorId}
+end
+
+function SL.getStatus(slot)
+    local profile, err, id = ensureProfile(slot)
+    if profile == nil then return nil, err end
+    return {
+        slot=slot, actorId=id, schema=profile.schema, hobby=profile.hobbies.primary,
+        mood=profile.mood.current, intensity=profile.mood.intensity,
+        totalActivities=profile.totalActivities, memories=#profile.memories,
+    }
+end
+
+print("[DualCompanion] Sim Life core loaded (v" .. tostring(SL.VERSION) .. ")")
