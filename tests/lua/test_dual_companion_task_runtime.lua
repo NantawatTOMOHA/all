@@ -58,7 +58,8 @@ local started, updated, cancelled = 0, 0, 0
 assert(RT.register("work", {
     validate = function(actorBody, actorContext, job)
         return actorBody == body and actorContext == context
-            and (job.targetKey == nil or job.targetKey == "tree:1" or job.targetKey == "tree:2" or job.targetKey == "tree:6")
+            and (job.targetKey == nil or job.targetKey == "tree:1" or job.targetKey == "tree:2"
+                or job.targetKey == "tree:4" or job.targetKey == "tree:6")
     end,
     start = function(actorBody, actorContext, job)
         assert(actorBody == body and actorContext == context)
