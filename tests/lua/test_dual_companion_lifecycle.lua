@@ -1135,7 +1135,7 @@ assert(Bridge.body == originalPrimary, "register must not replace primary Bridge
 -- shared lease. It does not call the upstream singleton melee or gun controller.
 local oldMove, oldFight, oldGunfight = BridgeMove, BridgeFight, BridgeGunfight
 BridgeMove = { lineClear = function() return true end }
-BridgeFight, BridgeGunfight = nil, nil
+BridgeFight, BridgeGunfight = { ownerRisen = function() return false end }, nil
 local function makeCombatTarget(id, x, y)
     local target = {
         kind = "zombie", id = id, x = x, y = y, z = 0,
@@ -1300,10 +1300,10 @@ cell.getZombieList = originalZombieList
 BridgeZS = oldZS
 
 local primaryOwnedTarget = makeCombatTarget(1002, 13, 10)
-BridgeFight = { target = primaryOwnedTarget, state = "attack" }
+BridgeFight = { target = primaryOwnedTarget, state = "attack", ownerRisen = function() return false end }
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, primaryOwnedTarget) == false,
     "secondary must not steal a target currently owned by primary combat")
-BridgeFight = nil
+BridgeFight = { ownerRisen = function() return false end }
 local friendlyTarget = makeCombatTarget(1003, 13, 10)
 friendlyTarget.friendly = true
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, friendlyTarget) == false,
@@ -1396,13 +1396,33 @@ local unreadableHealthTarget = makeCombatTarget(1017, 13, 10)
 unreadableHealthTarget.getHealth = nil
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, unreadableHealthTarget) == false,
     "secondary must fail closed when target health cannot be verified")
+local missingOwnerStateTarget = makeCombatTarget(1032, 13, 10)
+do
+    local savedFight = BridgeFight
+    BridgeFight = {}
+    local missingOwnerStateOK, missingOwnerStateReason = addon.Combat.acquireTarget(
+        2, 77, combatRecord.generation, missingOwnerStateTarget)
+    assert(missingOwnerStateOK == false and missingOwnerStateReason == "owner reanimation state unreadable",
+        "secondary must reject zombie targets when owner reanimation API is missing")
+    BridgeFight = savedFight
+end
+local missingRelationshipTarget = makeCombatTarget(1033, 13, 10)
+do
+    local savedFriendlyCheck = BridgeData.friendlyNpc
+    BridgeData.friendlyNpc = nil
+    local missingRelationshipOK, missingRelationshipReason = addon.Combat.acquireTarget(
+        2, 77, combatRecord.generation, missingRelationshipTarget)
+    assert(missingRelationshipOK == false and missingRelationshipReason == "target relationship API unavailable",
+        "secondary must reject zombie targets when a friendly-state filter is missing")
+    BridgeData.friendlyNpc = savedFriendlyCheck
+end
 local unreadableOwnerStateTarget = makeCombatTarget(1018, 13, 10)
 BridgeFight = { ownerRisen = function() error("simulated owner state API failure") end }
 local ownerStateOK, ownerStateReason = addon.Combat.acquireTarget(
     2, 77, combatRecord.generation, unreadableOwnerStateTarget)
 assert(ownerStateOK == false and ownerStateReason == "owner reanimation state unreadable",
     "secondary must reject zombie targets when owner reanimation state cannot be verified")
-BridgeFight = nil
+BridgeFight = { ownerRisen = function() return false end }
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "teleport") == false,
     "combat controller must reject unknown modes")
 local blockedTarget = makeCombatTarget(1005, 13, 10)
