@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. The action-lease, corrupt-context recovery, cancel-all revision, job diagnostics, and helper-audit implementation passed all three Push jobs on head `849c8cd0` in run `51771726558`; the PR/merge workflow on head `28826b13` passed all three jobs in run `51771624124`. The later documentation version/status reconciliation (`TEST_PLAN`, architecture contract, full spec, parity audit and this checklist) is running in Push run `51772085579` and PR/merge run `51772092290`; the latest Push run's B42.23 runtime/lifecycle job has passed while Lua/Java jobs remain pending. No in-game claim is implied. This ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. The v0.6.2/API v6 actor-owned simple door/window adapters and regression matrix are implemented on the current PR head; latest Push and PR CI will be recorded after the final docs commit. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -613,7 +613,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Updated README and task extraction map with exact scope limits; no full opening planner, walking, target scan, doors/windows/curtains, sound/speech, or bulk-task parity is claimed.
 - [x] Bumped addon/mod metadata to `0.6.0`, Task Runtime API to `4`, and lifecycle version fixture (historical; superseded by section 40).
 - [~] The two light handlers are adjacent-only leaf actions; upstream target discovery, route planning, stand selection, and full multi-target behavior remain unimplemented.
-- [~] Only 4 of 35 upstream registered task kinds are enabled; the other 31 require separate dependency audits and actor-safe adapters.
+- [~] Only 8 of 35 upstream registered task kinds are enabled; the other 27 require separate dependency audits and actor-safe adapters.
 - [x] v0.6.0 source/documentation CI gate was superseded by the stricter v0.6.1/API v5 CI gate recorded in section 40.
 - [ ] Validate both light tasks and cleanup behavior in a live B42.23 copied save, then repeat with ZombieBuddy + Viewpoint + Project A-Life enabled.
 
@@ -651,3 +651,22 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] The 30-second orphan-lease expiry/reacquisition behavior is covered by the real coordinator's existing TTL/prune contract; the task-runtime fake coordinator test explicitly verifies retention and manually clears its fixture because it does not implement expiry.
 - [x] Push run `51812213283` and PR-event run `51812217926` both passed all 3 jobs on source/test head `fd4872815f0c6cd4e19197b128574dfd8692eb67`, including actor-invalidation lease-retention/TTL regression tests.
 - [ ] Validate actor unload/reload during a partially applied world task in a live B42.23 copied save and the full ZombieBuddy + Viewpoint + Project A-Life stack.
+
+
+## 42. Actor-owned simple door/window leaf adapters — v0.6.2 (2026-12-25)
+
+- [x] Audited the B42.23 upstream `BridgeMove.toggleDoor` implementation and rejected it for Companion 2 because its actor/sound path can resolve `BridgeData.owner()`, i.e. the primary player.
+- [x] Added exact-square bounded object resolution for simple `IsoDoor` and `IsoWindow` targets, reusing the existing capped list reader, ambiguity rejection, stale-object checks, strict coordinates, and shared transaction factory.
+- [x] Registered `openDoors` and `closeDoors` for ordinary single `IsoDoor` only; locked, barricaded, obstructed, destroyed, double, garage, and unreadable targets fail closed.
+- [x] Door mutation calls `ToggleDoor(secondaryBody)` directly and verifies the actual open state; no `BridgeMove.toggleDoor`, `BridgeData.owner()`, `BridgeTask`, or primary body substitution is used.
+- [x] Registered `openWindows` and `closeWindows` for exact `IsoWindow` targets; smashed, destroyed, barricaded, locked/perma-locked opening, and unreadable targets fail closed.
+- [x] Window mutation calls `ToggleWindow(secondaryBody)` directly and verifies the actual open state.
+- [x] Reused `makeWorldToggleHandler` for all eight leaf actions; no separate door/window rollback state machine was introduced.
+- [x] Passed the exact body through validation, start, postcondition, update, cancellation, and rollback resolution.
+- [x] Added regression tests for slot/coordinate/boolean validation, exact secondary-body identity, open/close, locked and special-door rejection, locked/perma-locked/barricaded/smashed window rejection, ambiguous targets, partial mutation rollback, and exact lease settlement.
+- [x] Bumped Task Runtime API to `6`, addon source version to `0.6.2`, mod metadata to `0.6.2`, and lifecycle version assertion.
+- [x] Updated README and extraction map to distinguish eight narrow leaf kinds from full upstream opening planner parity.
+- [~] The door/window actions are adjacent-only; they do not scan rooms, path to targets, choose stand squares, animate the upstream opening chore, handle double/garage doors, or implement door memory/close-after-walk-away.
+- [ ] Run Push and PR CI on the final v0.6.2 source/test/docs head and resolve any failures.
+- [ ] Validate single-door and window interactions, locks, rollback, actor identity, and save/chunk reload in a live B42.23 copied save.
+- [ ] Repeat live checks with ZombieBuddy + Viewpoint + Project A-Life enabled; confirm no primary-player action state or route/task state is mutated.
