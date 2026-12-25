@@ -131,6 +131,21 @@ assert(malformedTimeRemoved == 1 and malformedTimeKept == false,
 assert(W.isReserved(malformedTimeTraversal) == false,
     "malformed acquisition timestamp must not leave a stale traversal reservation")
 
+local zeroDurationTraversal = "window:21:22:0:window:zero-duration"
+W._leases[zeroDurationTraversal] = {
+    ownerId = "npc:zero-duration", taskId = "traversal:window",
+    acquiredAt = tick, expiresAt = tick, token = 9003,
+}
+local savedZeroClock = getTimestampMs
+getTimestampMs = function() error("clock unavailable for zero-duration lease") end
+local zeroDurationRemoved, zeroDurationKept = W.releaseOwnerExcept(
+    "npc:zero-duration", zeroDurationTraversal, 9003)
+assert(zeroDurationRemoved == 1 and zeroDurationKept == false,
+    "zero-duration lease must never be preserved when expiry cannot be checked")
+getTimestampMs = savedZeroClock
+assert(W.isReserved(zeroDurationTraversal) == false,
+    "zero-duration lease must not remain reserved")
+
 -- If the clock becomes unreadable during an engine-owned climb, preserve only
 -- the exact structurally valid traversal lease; never invent an expiry time.
 local unknownClockTraversal = "window:22:20:0:window:unknown-clock"
