@@ -168,6 +168,21 @@ now = now + 1001
 assert(RT.update(2, 22, 4) == false, "expired task must stop")
 assert(context.task.activeJob == nil)
 
+-- The timeout budget includes time spent waiting for another actor's resource
+-- lease; a permanently blocked target must not occupy a queue slot forever.
+DualCompanion.WorldCoordinator._leases["tree:wait-timeout"] = {
+    owner = "foreign-owner", task = "foreign-task", token = 900, expires = now + 50000,
+}
+assert(RT.enqueue(2, 22, 4, "work", "tree:wait-timeout", {}, { timeoutMs = 1000 }) == true)
+assert(RT.update(2, 22, 4) == false, "foreign lease should keep the job queued")
+assert(#context.task.jobQueue == 1 and context.task.activeJob == nil)
+now = now + 1001
+assert(RT.update(2, 22, 4) == false, "queue-wait timeout must discard an expired job")
+assert(#context.task.jobQueue == 0 and context.task.activeJob == nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:wait-timeout"].owner == "foreign-owner",
+    "expired waiting job must not release another actor's lease")
+DualCompanion.WorldCoordinator._leases["tree:wait-timeout"] = nil
+
 local beforeQueue = #context.task.jobQueue
 getTimestampMs = function() error("clock failure") end
 assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false, "unreadable clock must reject enqueue")
