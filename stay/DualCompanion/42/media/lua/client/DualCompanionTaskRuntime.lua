@@ -357,14 +357,15 @@ end
 function RT.register(kind, handler)
     if not validText(kind, 64) or type(handler) ~= "table"
             or type(rawget(handler, "start")) ~= "function"
-            or type(rawget(handler, "update")) ~= "function" then
-        return false, "handler requires a valid kind, start, and update functions"
+            or type(rawget(handler, "update")) ~= "function"
+            or type(rawget(handler, "cancel")) ~= "function" then
+        return false, "handler requires a valid kind, start, update, and cancel functions"
     end
     if rawget(RT._handlers, kind) ~= nil then return false, "task handler already registered" end
     RT._handlers[kind] = {
         start = rawget(handler, "start"),
         update = rawget(handler, "update"),
-        cancel = type(rawget(handler, "cancel")) == "function" and rawget(handler, "cancel") or nil,
+        cancel = rawget(handler, "cancel"),
         validate = type(rawget(handler, "validate")) == "function" and rawget(handler, "validate") or nil,
     }
     return true
