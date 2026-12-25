@@ -190,6 +190,9 @@ assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending =
 local startStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-start"]
 assert(type(startStranded) == "table")
 DualCompanion.WorldCoordinator.release = realRelease
+assert(RT.update(2, 22, 4) == false and context.task.activeJob ~= nil,
+    "completed start cleanup must respect its retry backoff")
+now = now + RT.CLEANUP_RETRY_MS
 assert(RT.update(2, 22, 4) == false,
     "completed start cleanup retry must settle without invoking the handler again")
 assert(context.task.activeJob == nil
@@ -213,6 +216,9 @@ assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending =
 updateStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-update"]
 assert(type(updateStranded) == "table")
 DualCompanion.WorldCoordinator.release = realReleaseForUpdate
+assert(RT.update(2, 22, 4) == false and context.task.activeJob ~= nil,
+    "completed update cleanup must respect its retry backoff")
+now = now + RT.CLEANUP_RETRY_MS
 assert(RT.update(2, 22, 4) == false,
     "completed update cleanup retry must not invoke update again")
 assert(context.task.activeJob == nil
@@ -288,6 +294,9 @@ assert(context.task.jobStatus == "cancel-callback-failed",
     "failed rollback status must remain visible while its lease is retained")
 assert(type(DualCompanion.WorldCoordinator._leases["tree:cancel-fails"]) == "table",
     "failed rollback must retain the exact world lease")
+assert(RT.update(2, 22, 4) == false and cancelFailAttempts == 1,
+    "cleanup retry backoff must prevent per-frame rollback callback spam")
+now = now + RT.CLEANUP_RETRY_MS
 assert(RT.update(2, 22, 4) == false,
     "retry tick must settle rollback without advancing ordinary task work")
 assert(cancelFailAttempts == 2 and context.task.activeJob == nil,
