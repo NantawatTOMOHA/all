@@ -56,6 +56,18 @@ Client command payloads currently do not identify the firing body:
 
 `BridgeWeapon` and `BridgeAim` are not stateless helpers. Their own tables and cross-calls to inventory, movement, task and gunfight state must be classified function-by-function. Body-explicit arguments do not make shared weapon assignment, hand synchronization, aim progression or movement callbacks independent.
 
+## 2A. Melee hit-execution blockers (verified at function level)
+
+The source-level call graph was inspected before any secondary hit call was added:
+
+- `BridgeMelee.beginSwing(body,t,opts)` writes `BridgeMelee.s` fields and calls `publishFacade`; it also uses global `BridgeMove.stopPath`, global pose ownership and the shared `BridgeFight` facade. It is not safe to call for slot 2.
+- `BridgeMelee.swingTick(body,red,mode,S,now)` reads and mutates `BridgeMelee.s.pub`, `BridgeMelee.s.phase`, and global swing timing. At the hit moment it calls `BridgeFight.hitTarget` or `BridgeFight.shoveResolve`.
+- `BridgeFight.hitTarget` is body-explicit but not actor-pure. It reads/writes `BridgeFight.fatigue`, `BridgeFight.crowd`, `BridgeFight.lastReaction`, `BridgeFight.lastHeadSound`; it derives victim reaction from `BridgeMelee.s.pub.anim`; it calls shared `BridgeFight.confirmKill`, `BridgeMelee.clearShoveStreak`, and the shared fatigue/damage helpers. Two actors can therefore cross-contaminate hit reactions, fatigue, animation selection, shove state and diagnostics.
+- `BridgeFight.weapon(body)`, `attackAnims`, and `weaponReach` contain body/item-explicit portions, but they do not provide a complete actor-owned attack transaction. `critRoll`, `swingFrames`, `tire`, `computeSwing`, and shove resolution depend on global skills/profile/fatigue/diagnostic state.
+- The secondary implementation must not call `BridgeMelee.beginSwing`, `BridgeMelee.swingTick`, `BridgeFight.hitTarget`, `BridgeFight.shoveResolve`, `BridgeFight.update`, or `BridgeFight.reset` until the dependent formulas, reaction context, kill-credit side effects, fatigue/skill updates and action cleanup have been ported behind actor-owned interfaces.
+
+The current addon therefore intentionally stops at target ownership and safe candidate discovery. A target lease is not permission to apply damage. The next implementation unit is an actor-owned `MeleeHitContext` (actor identity + generation + target identity + action token + fatigue/crowd snapshot + animation/reaction metadata), followed by independently tested damage and hit-confirmation helpers. Do not copy the 2,175-line singleton module wholesale and do not temporarily swap any global tables.
+
 ## 3. Server-authority blocker (confirmed)
 
 The B42.23 server file `stay/Bridge/common/media/lua/server/BridgeServer.lua` has a single companion body per player record:
