@@ -386,3 +386,10 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Regression test captures the revision before a foreign-lease wait and asserts it advances while the job remains queued and the foreign lease remains untouched.
 - [ ] Push and PR CI for code/test commits `2abc66978446eba1c24c8123f69ff039c4180197` and `62e36ec39b23f624170886fbc8f1cab951b5ea81` must complete before this section is CI-verified.
 - [ ] No task-family adapter or real in-game task execution has been enabled.
+
+## 22. Observable revision on completed-to-idle transition (2026-12-25)
+
+- [x] When the last active job completes and the next update settles the actor task status from `completed` to `idle`, TaskRuntime now increments `jobRevision`.
+- [x] Regression coverage asserts the completed-to-idle transition changes the observable revision while leaving no active job.
+- [ ] Push and PR CI for code/test commits `73a63640386227e09d67a382c6aca8b8a7c62c33` and `19fde7421f79f70081f870c4b2d315b96337d966` must complete before this section is CI-verified.
+- [ ] No upstream task-kind handler is registered; no in-game task execution has been validated.
