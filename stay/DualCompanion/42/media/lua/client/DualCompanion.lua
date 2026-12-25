@@ -2061,12 +2061,24 @@ end
 -- through Combat.renewMeleeAction(), which revalidates and renews target ownership too.
 Combat.MELEE_ACTION_TTL_MS = 1500
 
+local function meleeActionTTL()
+    local actionTTL = finiteNumber(Combat.MELEE_ACTION_TTL_MS)
+    local targetTTL = finiteNumber(Combat.LEASE_MS)
+    if actionTTL == nil or targetTTL == nil or actionTTL < 250
+            or actionTTL > 60000 or targetTTL < 250 or actionTTL >= targetTTL then
+        return nil
+    end
+    return math.floor(actionTTL)
+end
+
 function Combat.beginMeleeAction(slot, expectedPersistentId, expectedGeneration)
     local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     local combat = context.combat
     if combat.mode == "passive" then return false, "combat mode is passive" end
+    local actionTTL = meleeActionTTL()
+    if actionTTL == nil then return false, "invalid melee action/target lease timing" end
     if type(combat.melee) ~= "table" then return false, "melee context unavailable" end
     local melee = combat.melee
     if melee.actionToken ~= nil then
@@ -2080,7 +2092,7 @@ function Combat.beginMeleeAction(slot, expectedPersistentId, expectedGeneration)
     if not targetOK then return false, targetOrReason end
     local actionOK, token = ActorRegistry.beginAction(
         slot, expectedPersistentId, expectedGeneration,
-        "combat.melee", "melee-swing", Combat.MELEE_ACTION_TTL_MS)
+        "combat.melee", "melee-swing", actionTTL)
     if not actionOK then return false, token end
     melee.phase = "reserved"
     melee.actionToken = token
@@ -2130,6 +2142,8 @@ function Combat.validateMeleeAction(slot, expectedPersistentId, expectedGenerati
 end
 
 function Combat.renewMeleeAction(slot, expectedPersistentId, expectedGeneration, token)
+    local actionTTL = meleeActionTTL()
+    if actionTTL == nil then return false, "invalid melee action/target lease timing" end
     local validAction, targetOrReason = Combat.validateMeleeAction(
         slot, expectedPersistentId, expectedGeneration, token)
     if not validAction then return false, targetOrReason end
