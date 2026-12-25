@@ -33,6 +33,13 @@ assert(W.makeTargetKey("container", 12, 34, 0/0, "cabinet:7") == nil, "NaN coord
 assert(W.acquire("door:1:2:0", "npc:1", "door:open", 5000) == true)
 assert(W.acquire("door:1:2:0", "npc:1", "door:other", 5000) == false, "same owner cannot claim same target for conflicting tasks")
 assert(W.acquire("bad", "npc:2", "task", 10) == false, "too-short lease must be rejected")
+assert(W.acquire("negative-owner", -1, "task", 5000) == false,
+    "negative numeric owner IDs must be rejected consistently with the actor runtime")
+assert(W.acquire("string-duration", "npc:duration", "task:duration", "5000") == false,
+    "lease durations must be numeric values, not coerced numeric strings")
+assert(W.acquire("fraction-duration", "npc:fraction", "task:fraction", 5000.5) == false,
+    "lease durations must be integral millisecond counts")
+
 W._leases.corrupt = { ownerId = "npc:9", taskId = "bad", expiresAt = "not-a-number" }
 assert(W.prune() == 1, "corrupt lease records must be pruned without type errors")
 print("PASS: dual companion resource leases, exclusivity, concurrent targets, expiry, and ownership")
