@@ -699,12 +699,25 @@ function RT.onActorInvalidated(slot, context)
     if slot ~= 2 or type(context) ~= "table" or type(context.task) ~= "table" then return false end
     local task = context.task
     local active = task.activeJob
-    -- Do not invoke handler.cancel with a stale Java wrapper. Release only the
-    -- exact job lease; traversal/combat leases belong to their own controllers.
-    if type(active) == "table" then releaseLease(active, context) end
+    local retainedLease = false
+    if type(active) == "table" and active.targetKey ~= nil then
+        -- A stale Java body must never receive handler.cancel. But releasing its
+        -- world lease here would be equally unsafe: the handler may have changed
+        -- the world and still require rollback. Stop renewing the exact lease and
+        -- let the coordinator's bounded TTL expire it; the next acquire prunes it.
+        task.invalidatedLease = {
+            targetKey = type(active.targetKey) == "string" and active.targetKey or nil,
+            ownerId = ownerId(context),
+            taskId = type(active.id) == "string" and active.id or nil,
+            token = validLeaseToken(active.leaseToken) and active.leaseToken or nil,
+            retainedAt = nowMs(),
+            expiresByCoordinatorTTL = true,
+        }
+        retainedLease = true
+    end
     task.activeJob = nil
     task.jobQueue = {}
-    task.jobStatus = "actor-invalidated"
+    task.jobStatus = retainedLease and "actor-invalidated-lease-retained" or "actor-invalidated"
     task.jobRevision = (finite(task.jobRevision) and task.jobRevision or 0) + 1
     return true
 end
