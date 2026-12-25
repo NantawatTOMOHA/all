@@ -2241,6 +2241,35 @@ local function updateQueuedMove(body, s, bridge)
     return true
 end
 
+local function restoreSecondaryMode(bridge, body)
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return nil, nil end
+    local data = dataOf(body)
+    local mode = bridge.store.dualCompanionMode
+    if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
+        mode = data ~= nil and data[MODE] or nil
+    end
+    if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
+    local storeOK, storeError = pcall(function() bridge.store.dualCompanionMode = mode end)
+    if not storeOK then
+        if D.lastModeRestoreError ~= tostring(storeError) then
+            D.lastModeRestoreError = tostring(storeError)
+            print("[DualCompanion] saved mode restore failed: " .. tostring(storeError))
+        end
+        return nil, data
+    end
+    if data ~= nil then
+        local dataOK, dataError = pcall(function()
+            data[MARK] = true
+            data[MODE] = mode
+        end)
+        if not dataOK and D.lastModeRestoreError ~= tostring(dataError) then
+            D.lastModeRestoreError = tostring(dataError)
+            print("[DualCompanion] ModData mode marker write failed: " .. tostring(dataError))
+        end
+    end
+    return mode, data
+end
+
 local function updateSecondary(body)
     if not valid(body) then return end
     local bridge = rawget(_G, "Bridge")
@@ -2258,17 +2287,8 @@ local function updateSecondary(body)
         or internalActor.generation ~= actorRecord.generation then return end
 
     -- Restore the marker when ModData was temporarily unavailable during OnZombieCreate.
-    local data = dataOf(body)
-    local restoredMode = bridge.store.dualCompanionMode
-    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
-        restoredMode = data ~= nil and data[MODE] or nil
-    end
-    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then restoredMode = "follow" end
-    bridge.store.dualCompanionMode = restoredMode
-    if data ~= nil then
-        data[MARK] = true
-        data[MODE] = restoredMode
-    end
+    local restoredMode, data = restoreSecondaryMode(bridge, body)
+    if restoredMode == nil then return end
 
     local s = internalActor.context
     s.mode = restoredMode
@@ -3417,17 +3437,8 @@ local function onZombieCreate(zombie)
     local savedId = bridge.store.dualCompanionBodyId
     if savedId == nil or persistentId(zombie) ~= savedId then return end
 
-    local data = dataOf(zombie)
-    local restoredMode = bridge.store.dualCompanionMode
-    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
-        restoredMode = data ~= nil and data[MODE] or nil
-    end
-    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then restoredMode = "follow" end
-    bridge.store.dualCompanionMode = restoredMode
-    if data ~= nil then
-        data[MARK] = true
-        data[MODE] = restoredMode
-    end
+    local restoredMode = restoreSecondaryMode(bridge, zombie)
+    if restoredMode == nil then return end
     registeredBodies[zombie] = true
     states[zombie] = nil
     pcall(D.installLifecycleGuard)
