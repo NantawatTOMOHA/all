@@ -209,6 +209,15 @@ local function newControllerContext(body, mode, role)
             engageRange = 10.0, engageOwnerRange = 10.0, rank = "player",
             fatigue = 0, crowd = 0,
             cooldowns = {}, blacklist = {},
+            -- A melee action reservation is actor-owned, but it is not an attack
+            -- executor. Animation and damage remain disabled until their upstream
+            -- singleton dependencies are ported behind isolated adapters.
+            melee = {
+                phase = "idle", actionToken = nil, targetId = nil,
+                targetGeneration = nil, startedAt = nil,
+                hitConfirmed = false, animation = nil,
+                swingStartAt = nil, attackAt = nil, swingEndAt = nil,
+            },
             footwork = {
                 owner = nil, phase = "idle", goal = nil,
                 startedAt = 0, retryAt = 0, stallAt = 0,
@@ -281,6 +290,11 @@ local function copyControllerSnapshot(context)
             targetId = combat.targetId,
             fatigue = combat.fatigue, crowd = combat.crowd, rank = combat.rank,
             lastDecisionAt = combat.lastDecisionAt,
+            melee = type(combat.melee) == "table" and {
+                phase = combat.melee.phase, actionToken = combat.melee.actionToken,
+                targetId = combat.melee.targetId, targetGeneration = combat.melee.targetGeneration,
+                hitConfirmed = combat.melee.hitConfirmed,
+            } or nil,
         },
         task = { active = task.active, status = task.status, queueCount = queueCount, revision = task.revision },
         inventory = { revision = inventory.revision, primary = inventory.equipped.primary,
@@ -326,6 +340,18 @@ local function clearCombatTargetState(combat, status)
     combat.targetLeaseToken = nil
     combat.phase = "idle"
     combat.status = tostring(status or "idle")
+    if type(combat.melee) == "table" then
+        combat.melee.phase = "idle"
+        combat.melee.actionToken = nil
+        combat.melee.targetId = nil
+        combat.melee.targetGeneration = nil
+        combat.melee.startedAt = nil
+        combat.melee.hitConfirmed = false
+        combat.melee.animation = nil
+        combat.melee.swingStartAt = nil
+        combat.melee.attackAt = nil
+        combat.melee.swingEndAt = nil
+    end
     combat.lastDecisionAt = nowMs()
 end
 
@@ -2016,6 +2042,120 @@ function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, re
         end
     end
     clearCombatTargetState(combat, reason)
+    return true
+end
+
+-- Actor-owned melee action reservation. This deliberately does not start an
+-- animation or apply damage; it binds the future executor to the existing
+-- per-actor action-token arbiter and exact target lease.
+Combat.MELEE_ACTION_TTL_MS = 2500
+
+function Combat.beginMeleeAction(slot, expectedPersistentId, expectedGeneration)
+    local record, context, actorError =
+        resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
+    if record == nil then return false, actorError end
+    local combat = context.combat
+    if combat.mode == "passive" then return false, "combat mode is passive" end
+    if type(combat.melee) ~= "table" then return false, "melee context unavailable" end
+    local targetOK, targetOrReason = Combat.validateTarget(
+        slot, expectedPersistentId, expectedGeneration)
+    if not targetOK then return false, targetOrReason end
+    local melee = combat.melee
+    if melee.actionToken ~= nil then return false, "melee action already active" end
+    local actionOK, token = ActorRegistry.beginAction(
+        slot, expectedPersistentId, expectedGeneration,
+        "combat.melee", "melee-swing", Combat.MELEE_ACTION_TTL_MS)
+    if not actionOK then return false, token end
+    melee.phase = "reserved"
+    melee.actionToken = token
+    melee.targetId = combat.targetId
+    melee.targetGeneration = record.generation
+    melee.startedAt = nowMs()
+    melee.hitConfirmed = false
+    melee.animation = nil
+    melee.swingStartAt = nil
+    melee.attackAt = nil
+    melee.swingEndAt = nil
+    return true, token, targetOrReason
+end
+
+function Combat.validateMeleeAction(slot, expectedPersistentId, expectedGeneration, token)
+    local record, context, actorError =
+        resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
+    if record == nil then return false, actorError end
+    local melee = context.combat.melee
+    if type(melee) ~= "table" or type(token) ~= "string"
+            or melee.actionToken ~= token then
+        return false, "melee action token mismatch"
+    end
+    local actionOK, actionOrReason = ActorRegistry.validateAction(
+        slot, expectedPersistentId, expectedGeneration, token, "combat.melee")
+    if not actionOK then
+        clearCombatTargetState(context.combat, "melee_action_invalid:" .. tostring(actionOrReason))
+        return false, actionOrReason
+    end
+    if melee.targetId ~= context.combat.targetId
+            or melee.targetGeneration ~= record.generation then
+        ActorRegistry.cancelAction(slot, expectedPersistentId, expectedGeneration,
+            token, "combat.melee")
+        clearCombatTargetState(context.combat, "melee_target_changed")
+        return false, "melee target identity changed"
+    end
+    local targetOK, targetOrReason = Combat.validateTarget(
+        slot, expectedPersistentId, expectedGeneration)
+    if not targetOK then
+        ActorRegistry.cancelAction(slot, expectedPersistentId, expectedGeneration,
+            token, "combat.melee")
+        clearCombatTargetState(context.combat, "melee_target_invalid")
+        return false, targetOrReason
+    end
+    return true, targetOrReason
+end
+
+function Combat.finishMeleeAction(slot, expectedPersistentId, expectedGeneration, token)
+    local validAction, targetOrReason = Combat.validateMeleeAction(
+        slot, expectedPersistentId, expectedGeneration, token)
+    if not validAction then return false, targetOrReason end
+    local finished, reason = ActorRegistry.finishAction(
+        slot, expectedPersistentId, expectedGeneration, token, "combat.melee")
+    if not finished then return false, reason end
+    local _, context = resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
+    if context ~= nil then
+        context.combat.melee.phase = "idle"
+        context.combat.melee.actionToken = nil
+        context.combat.melee.targetId = nil
+        context.combat.melee.targetGeneration = nil
+        context.combat.melee.startedAt = nil
+    end
+    return true
+end
+
+function Combat.cancelMeleeAction(slot, expectedPersistentId, expectedGeneration, token, reason)
+    local record, context, actorError =
+        resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
+    if record == nil then return false, actorError end
+    local melee = context.combat.melee
+    if type(melee) ~= "table" or type(token) ~= "string"
+            or melee.actionToken ~= token then
+        return false, "melee action token mismatch"
+    end
+    local cancelled, cancelReason = ActorRegistry.cancelAction(
+        slot, expectedPersistentId, expectedGeneration, token, "combat.melee")
+    if not cancelled then
+        clearCombatTargetState(context.combat, "melee_cancel_failed")
+        return false, cancelReason
+    end
+    melee.phase = "idle"
+    melee.actionToken = nil
+    melee.targetId = nil
+    melee.targetGeneration = nil
+    melee.startedAt = nil
+    melee.hitConfirmed = false
+    melee.animation = nil
+    melee.swingStartAt = nil
+    melee.attackAt = nil
+    melee.swingEndAt = nil
+    context.combat.status = "melee_cancelled:" .. tostring(reason or "requested")
     return true
 end
 
