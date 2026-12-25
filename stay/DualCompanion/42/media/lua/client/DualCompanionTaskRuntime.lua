@@ -274,23 +274,50 @@ local function safeCancel(handler, record, context, job, reason)
 end
 
 local function finish(task, record, context, job, status, reason, callCancel)
-    local handler = RT._handlers[job.kind]
-    local cancelOK = true
-    if callCancel then cancelOK = safeCancel(handler, record, context, job, reason) end
-    local leaseOK = releaseLease(job, context)
-    job.status = status
-    job.reason = reason
-    job.finishedAt = nowMs()
-    task.activeJob = nil
-    if not cancelOK then
-        task.jobStatus = "cancel-callback-failed"
-    elseif not leaseOK then
-        task.jobStatus = "lease-release-failed"
-    else
-        task.jobStatus = status
+    -- Cleanup is a two-phase operation: settle the handler first, then release
+    -- its exclusive world lease. Never clear activeJob or unlock the target
+    -- while rollback is still failing.
+    if job.cleanupPending ~= true then
+        job.cleanupTerminalStatus = status
+        job.cleanupReason = reason
+        job.cleanupNeedsCancel = callCancel == true
     end
+
+    if job.cleanupNeedsCancel == true then
+        local handler = RT._handlers[job.kind]
+        if not safeCancel(handler, record, context, job, job.cleanupReason) then
+            job.cleanupPending = true
+            job.status = "cleanup-pending"
+            task.activeJob = job
+            task.jobStatus = "cancel-callback-failed"
+            task.jobRevision = task.jobRevision + 1
+            return false
+        end
+        -- A successful rollback is not repeated if lease release subsequently
+        -- fails. Handler cancel callbacks must be idempotent for crash recovery.
+        job.cleanupNeedsCancel = false
+    end
+
+    if not releaseLease(job, context) then
+        job.cleanupPending = true
+        job.status = "cleanup-pending"
+        task.activeJob = job
+        task.jobStatus = "lease-release-failed"
+        task.jobRevision = task.jobRevision + 1
+        return false
+    end
+
+    job.cleanupPending = nil
+    job.cleanupNeedsCancel = nil
+    job.status = job.cleanupTerminalStatus or status
+    job.reason = job.cleanupReason
+    job.finishedAt = nowMs()
+    job.cleanupTerminalStatus = nil
+    job.cleanupReason = nil
+    task.activeJob = nil
+    task.jobStatus = job.status
     task.jobRevision = task.jobRevision + 1
-    return cancelOK and leaseOK
+    return true
 end
 
 local function callbackResult(ok, result)
@@ -540,6 +567,15 @@ local function updateJob(slot, persistentId, generation)
         return true, "started"
     end
 
+    if type(active) == "table" and active.cleanupPending == true then
+        local cleanupStatus = active.cleanupTerminalStatus or "cancelled"
+        local cleanupReason = active.cleanupReason
+        local cleanupNeedsCancel = active.cleanupNeedsCancel == true
+        local settled = finish(task, record, context, active,
+            cleanupStatus, cleanupReason, cleanupNeedsCancel)
+        return false, settled and cleanupStatus or (task.jobStatus or "cleanup pending")
+    end
+
     if type(active) ~= "table" or not validText(active.id, 128)
             or not validText(active.kind, 64) then
         task.activeJob = nil
@@ -616,11 +652,11 @@ function RT.update(slot, persistentId, generation)
             end
         end)
         if not cleanupOK then
+            -- Preserve the active record and its lease if even the cleanup
+            -- coordinator throws. The lease TTL is the final recovery boundary;
+            -- dropping the record here could expose a still-mutating resource.
             pcall(function()
-                local active = task.activeJob
-                if type(active) == "table" then releaseLease(active, context) end
-                task.activeJob = nil
-                task.jobStatus = "runtime-error-cleanup-failed"
+                task.jobStatus = "runtime-error-cleanup-pending"
                 task.jobRevision = (finite(task.jobRevision) and task.jobRevision or 0) + 1
             end)
         end
