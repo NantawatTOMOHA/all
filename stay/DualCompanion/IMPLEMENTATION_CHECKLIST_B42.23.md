@@ -784,3 +784,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Sample primary lifecycle/square/finite X/Y/Z once per secondary Follow update and reuse the same snapshot for formation goal, overlap relief, and stand-square selection; regression test asserts exactly one primary X read per update.
 - [ ] Run copied-save two-companion overlap and chunk-transition tests with real B42.23 Java wrappers.
 - [ ] Repeat formation/collision checks with ZombieBuddy, Viewpoint, and Project A-Life enabled; verify primary path ownership remains unchanged.
+
+
+## 52. Route destination integrity — v0.6.10 (2026-12-26)
+
+- [x] `Movement.setGoal` rejects fractional floor coordinates and non-finite X/Y/Z before mutating route state.
+- [x] `Movement.requested` refuses to publish an active route unless a complete finite destination with an integer floor was committed first.
+- [x] Regression tests verify missing destination, fractional floor, NaN floor, and the unchanged valid route request/retry/completion path.
+- [~] This hardens the secondary actor-owned route state machine only; it does not inspect the engine's internal route corridor or arbitrate moving-body intersections.
+- [ ] Implement and validate corridor-level collision avoidance without touching the primary's PathFindBehavior2 or route state.
+- [ ] Verify in a copied B42.23 save with two companions, dynamic zombies/NPCs, doors, stairs, chunk boundaries, ZombieBuddy, Viewpoint, and Project A-Life enabled.

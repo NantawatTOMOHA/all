@@ -181,3 +181,14 @@ Automated checks in `tests/lua/test_dual_companion_lifecycle.lua` verify:
 - Inject unreadable owner coordinates, origin square lookup failure, candidate square coordinate mismatch, and stand-square validator exceptions; no candidate may be accepted from an unverified tile.
 - Verify primary/owner floor differences do not apply horizontal separation across floors.
 - Repeat at chunk boundaries and with the complete ZombieBuddy + Viewpoint + Project A-Life stack in a copied save.
+
+
+## v0.6.10 route destination integrity
+
+Automated coverage in `tests/lua/test_dual_companion_lifecycle.lua` verifies:
+
+- A route cannot transition to `moving` before a finite X/Y and integer Z destination has been committed.
+- Fractional and NaN floor coordinates are rejected by the actor-owned route state machine.
+- A valid goal can still be committed and requested, and existing retry/completion semantics remain intact.
+
+On a copied B42.23 save, repeat Follow and queued-move tests on flat ground, stairs, and multi-floor buildings. This is state-machine validation only; PathFindBehavior2 still owns the actual route and corridor-level collision avoidance remains unimplemented.

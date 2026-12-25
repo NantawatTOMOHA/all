@@ -1375,6 +1375,12 @@ assert(Movement.bind(routeProbe, { slot = 2, persistentId = secondaryId,
     "route controller must reject numeric-string actor generations")
 assert(Movement.bind(routeProbe, routeOwner) == true, "route controller must bind a valid actor identity")
 assert(Movement.owns(routeProbe, routeOwner) == true, "route ownership must validate exact actor generation")
+assert(Movement.requested(routeProbe, clock) == false and routeProbe.active == false,
+    "route controller must not activate an engine route before a destination is committed")
+assert(Movement.setGoal(routeProbe, 10, 11, 0.5) == false,
+    "route controller must reject fractional floor coordinates")
+assert(Movement.setGoal(routeProbe, 10, 11, 0 / 0) == false,
+    "route controller must reject NaN floor coordinates")
 assert(Movement.setGoal(routeProbe, "10", 11, 0) == false,
     "route controller must reject numeric-string world coordinates")
 assert(Movement.requested(routeProbe, tostring(clock)) == false,

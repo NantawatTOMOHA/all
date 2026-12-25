@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.6.9"
+D.VERSION = "0.6.10"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
@@ -1033,7 +1033,10 @@ end
 function Movement.setGoal(path, gx, gy, gz)
     if not movementBound(path) or path.abortPending == true then return false end
     gx, gy, gz = movementFinite(gx), movementFinite(gy), movementFinite(gz)
-    if gx == nil or gy == nil or gz == nil then return false end
+    -- PathFindBehavior2 destinations must identify one exact integer floor.
+    -- Fractional/NaN floors can otherwise survive as a seemingly valid route
+    -- and fail later inside the engine path update.
+    if gx == nil or gy == nil or gz == nil or gz ~= math.floor(gz) then return false end
     path.goalX, path.goalY, path.goalZ = gx, gy, gz
     return true
 end
@@ -1057,6 +1060,11 @@ function Movement.requested(path, now)
     if not movementBound(path) or path.abortPending == true then return false end
     now = movementFinite(now)
     if now == nil then return false end
+    -- Never mark an engine route active unless a complete, validated destination
+    -- was committed first. This catches context corruption between setGoal()
+    -- and requested(), before callers publish bPathfind=true.
+    local gx, gy, gz = movementFinite(path.goalX), movementFinite(path.goalY), movementFinite(path.goalZ)
+    if gx == nil or gy == nil or gz == nil or gz ~= math.floor(gz) then return false end
     path.active = true
     path.abortPending = false
     path.lastAt = now
