@@ -1544,6 +1544,7 @@ assert(addon.cancelTasks(2) == true, "secondary task cancellation must succeed")
 assert(addon.getControllerState(2).task.queueCount == 0, "cancel must empty only the secondary task queue")
 assert(addon.getControllerState(1).task.queueCount == 0, "cancel must leave primary task state untouched")
 
+do
 -- A transient JNI failure while reading the primary must pause, not crash or
 -- discard, the secondary's queued move. Recovery must resume the same task.
 assert(addon.queueMoveTask(2, 25, 25, 0, "primary position failure") == true,
@@ -1568,6 +1569,7 @@ assert(addon.getControllerState(2).task.status == "moving",
 assert(reloaded.pathCalls > pathsBeforePrimaryReadFailure,
     "queued move recovery must issue its secondary-owned path")
 assert(addon.cancelTasks(2) == true, "recovered failure fixture task must cancel cleanly")
+end
 
 do
     assert(addon.queueMoveTask(2, 22, 22, 0, "path request failure") == true,
