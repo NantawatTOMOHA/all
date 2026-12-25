@@ -39,7 +39,7 @@ DualCompanion = {
         release = function(key, owner, task, token)
             local lease = DualCompanion.WorldCoordinator._leases[key]
             if not lease or lease.owner ~= owner or lease.task ~= task or lease.token ~= token then
-                return false
+                return false, "lease ownership mismatch"
             end
             DualCompanion.WorldCoordinator._leases[key] = nil
             return true
