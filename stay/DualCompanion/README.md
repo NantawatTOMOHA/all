@@ -2,6 +2,13 @@
 
 **Status: experimental two-body prototype (v0.6.6), not a finished two-companion release.**
 
+## v0.6.7 — queued movement primary-coordinate guards
+- Queued move targets are revalidated at execution time; malformed/stale coordinates fail closed with an explicit status.
+- Primary actor coordinates are read through the protected finite sampler, and horizontal separation is applied only on the same floor.
+- If primary coordinates become unreadable during a secondary move, only the secondary path is paused; the queued task is preserved and resumes after recovery.
+- A lifecycle failure-injection regression covers JNI failure, no route emission, queue preservation, and recovery.
+- Live two-companion collision and full mod-stack validation remain required.
+
 ## v0.6.6 — traversal JNI/lease failure guards
 - Traversal lifecycle ticks use the protected X/Y/Z sampler; unreadable or non-finite positions fail closed with a diagnostic result.
 - Resource lease acquisition and action-lease renewal are protected against adapter exceptions; invalid lease tokens cannot be treated as a successful reservation.
