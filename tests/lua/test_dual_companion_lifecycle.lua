@@ -2705,6 +2705,24 @@ Bridge.onZombieUpdate(protectionBody)
 assert(addon.lastProtectionError == nil,
     "secondary update must recover after the Original protection API is restored")
 
+-- Preserve the Original mortal-policy gate exactly: the core humanized protection
+-- flags remain, while avoid-damage/periodic health repair follow Bridge.mortal.
+Bridge.mortal = true
+protectionBody.protection.avoidDamage = nil
+Bridge.keepHealthCalls = 0
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(protectionBody)
+assert(protectionBody.protection.invulnerable == true
+    and protectionBody.protection.godMode == true
+    and protectionBody.protection.avoidDamage == nil
+    and Bridge.keepHealthCalls == 0,
+    "secondary protection must mirror the Original Bridge.mortal policy")
+Bridge.mortal = false
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(protectionBody)
+assert(protectionBody.protection.avoidDamage == true,
+    "non-mortal policy must restore the Original avoid-damage guard")
+
 -- Sim Life profiles are persistent and strictly actor-local. Personality and
 -- primary hobbies are generated once from the stable saved identity, not rerolled
 -- when a profile is read again after load.
