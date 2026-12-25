@@ -258,6 +258,44 @@ assert(afterCancelContext.task.queue[1] == nil and afterCancelContext.task.activ
     "public cancelTasks must clear movement and actor-owned queues")
 assert(cancelledByPublicCommand == 1, "public cancelTasks must invoke the active handler rollback exactly once")
 
+-- A failed handler rollback must retain both the active job and its exact
+-- resource lease. The next actor tick retries rollback before any new work.
+local rollbackAttempts = 0
+local rollbackTarget = "task:rollback-probe:12:12:0"
+assert(addon.TaskRuntime.register("cancel-retry-lease-probe", {
+    start = function() return "running" end,
+    update = function() error("update must not run while cleanup is pending") end,
+    cancel = function()
+        rollbackAttempts = rollbackAttempts + 1
+        return rollbackAttempts > 1
+    end,
+}) == true)
+assert(addon.TaskRuntime.enqueue(2, secondaryRecord.persistentId, secondaryRecord.generation,
+    "cancel-retry-lease-probe", rollbackTarget, {}) == true)
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == true,
+    "rollback probe must start and acquire its target lease")
+local rollbackLeaseHeld = addon.WorldCoordinator.isReserved(rollbackTarget)
+assert(rollbackLeaseHeld == true, "active rollback probe must hold its world lease")
+local rollbackCancelOK = addon.TaskRuntime.cancel(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, nil, "test-rollback")
+assert(rollbackCancelOK == false and rollbackAttempts == 1,
+    "failed cancellation must report pending cleanup")
+local rollbackContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(rollbackContext.task.activeJob ~= nil
+    and rollbackContext.task.activeJob.cleanupPending == true
+    and rollbackContext.task.activeJob.cleanupNeedsCancel == true,
+    "failed rollback must retain the active job as cleanup-pending")
+local stillReserved, stillOwner = addon.WorldCoordinator.isReserved(rollbackTarget)
+assert(stillReserved == true and stillOwner == tostring(secondaryRecord.persistentId),
+    "failed rollback must not release the exclusive target lease")
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation) == false,
+    "cleanup retry tick must not advance ordinary task work")
+local settledContext = addon.Registry.getContext(2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(rollbackAttempts == 2 and settledContext.task.activeJob == nil,
+    "successful rollback retry must clear the active job exactly once")
+assert(addon.WorldCoordinator.isReserved(rollbackTarget) == false,
+    "resource lease must release only after rollback succeeds")
+
 assert(addon.Registry.isCurrent(2, secondaryId, nil, secondary) == false,
     "current-body validation must require a generation token")
 
