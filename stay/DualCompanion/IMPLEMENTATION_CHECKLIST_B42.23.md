@@ -732,6 +732,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Protected world-resource lease acquisition and action-lease renewal against adapter exceptions.
 - [x] Rejects missing, non-finite, or invalid lease tokens instead of advancing traversal without verified ownership.
 - [x] Added lifecycle regression injection for a throwing actor coordinate getter; verifies no exception escapes, diagnostic state is set, and the pre-climb lease is released.
+- [x] Added a second failure-injection case where the world coordinator's lease-acquisition adapter throws; verifies the traversal hook survives, records `coordinator_error`, and releases the exact previously owned lease.
 - [~] Covers controller-side coordinate and lease failures; does not prove the upstream engine climb action cannot fail or stall.
 - [ ] Run the B42.23 copied-save traversal matrix at doors, open windows, low/high fences, stairs, chunk unload/reload, and action interruptions.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled; collect console logs and both actors action/path state.
