@@ -408,7 +408,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] The initial run `51770365118` exposed a test expectation mismatch at the exhausted-counter boundary; code now treats the exact threshold as exhausted (not corrupt) in `8cd144d0`. This was a regression-test contract issue, not a Lua syntax error.
 - [ ] Corrected-head Push run `51770537125` and final PR CI must finish before marking CI-verified.
 - [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
-- [ ] Corrected action-context invalidation commits `27864caf`/`2884f55b`/`85220cee` and bootstrap correction `58edab7d` require Push and PR CI before this item is CI-verified.
+- [x] CI exposed that a fresh context intentionally starts with `identity=nil`; the registry now creates that table after rejecting malformed non-table values (`ed5bde5e`), preserving first-load bootstrap while still invalidating corrupt contexts.
+- [ ] Action-context invalidation and bootstrap commits `27864caf`/`2884f55b`/`85220cee`/`58edab7d`/`ed5bde5e` require Push and PR CI before this item is CI-verified.
 
 ## 24. Cancel-all idle settlement revision (2026-12-25)
 
