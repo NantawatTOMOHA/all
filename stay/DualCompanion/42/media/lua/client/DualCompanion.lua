@@ -1099,7 +1099,7 @@ function Movement.cleaned(path)
 end
 
 function Movement.completed(path, now, delay)
-    if not movementBound(path) or path.abortPending == true then return false end
+    if not movementBound(path) or path.active ~= true or path.abortPending == true then return false end
     now, delay = movementFinite(now), movementFinite(delay)
     if now == nil or delay == nil or delay < 0 then return false end
     local deadline = now + delay
