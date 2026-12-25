@@ -465,7 +465,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] World-resource owner/task/target identity normalization now rejects negative numeric IDs as well as NaN and infinities; this matches Task Runtime's stable actor identity contract and prevents invalid numeric owners from being normalized into strings.
 - [x] Lease duration no longer coerces arbitrary values through `tonumber`. The coordinator accepts only finite integer millisecond values within its existing 1,000–300,000 ms bounds (or the documented default when omitted).
 - [x] Added regressions for negative numeric owner ID, numeric-string duration, and fractional duration; existing valid integer duration calls remain unchanged.
-- [ ] Push and PR validation for code/test commits `2cc5c70c` and `0c61cbcb` must complete successfully before this section is considered CI-verified.
+- [x] Integrated push workflow run `51792836748` passed the Lua 5.1 syntax/regression suite, Dual Companion B42.23 runtime/lifecycle/API fixture, and Java 25 compile on code head `5e5a8df5`; this includes the strict coordinator changes from this section.
 - [ ] In-game validation remains outstanding; this hardening does not add any upstream task handlers or change primary Companion behavior.
 
 
@@ -475,8 +475,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Both completion paths now propagate cleanup failure as a failed update result while preserving the explicit `lease-release-failed` task status and clearing the completed active-job reference.
 - [x] Added separate regression handlers for immediate and deferred completion. Each test forces exact lease release to fail, verifies the runtime does not report success, checks the stranded lease remains observable, then restores the real release function and cleans up the exact owner/task/token fixture.
 - [x] The first CI attempt exposed a regression-fixture mismatch: Task Runtime tests use a deliberately small fake coordinator with `owner`/`task` fields, not the production coordinator's `ownerId`/`taskId` schema. Corrected both new cleanup assertions to match the fixture contract in `ecbf6fb0`; production coordinator tests separately assert its normalized `ownerId`/`taskId` record shape.
-- [ ] Push and PR validation for commits `bbf4c4e9`, `cc17b401`, and fixture correction `ecbf6fb0` must complete successfully before this section is CI-verified.
-- [ ] The coordinator strict-input tests from section 29 and this completion-path regression must pass together on the integrated branch head.
+- [x] Integrated push workflow run `51792836748` passed the Lua 5.1 suite, including Task Runtime completion cleanup regressions and World Coordinator strict-input regressions, plus B42.23 runtime/API and Java 25 jobs.
 - [ ] No task kind from the upstream 35-kind catalogue is registered by this safety patch; in-game and full-mod-stack tests remain release gates.
 
 
@@ -486,7 +485,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Coordinates outside the IEEE-754 exact-integer range are rejected before key construction, preventing two distinct world locations from collapsing to the same rounded numeric key.
 - [x] Regression tests cover numeric-string values in each coordinate position, boolean coordinates, and values beyond the exact integer boundary; valid integer square keys and existing fractional/NaN rejection remain covered.
 - [x] PR-event workflow run `51783984051` passed all three jobs on integrated head `e6948277`: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture checks, and SmartZOptimizer Java 25 compile.
-- [ ] Push workflow run `51783979916` passed the Dual Companion runtime/lifecycle/API job but its unrelated Workshop installer fixture download failed with external CDN HTTP 503 after all changed Lua files and regression steps had passed. Retry Push validation when the CDN fixture endpoint recovers.
+- [x] The earlier Push run `51783979916` had a transient Workshop CDN HTTP 503, but the later integrated Push run `51792836748` passed all three jobs, including the exact Workshop fixture validation; no outstanding CDN retry remains for this change.
 - [ ] This change hardens resource identity only; it does not register upstream task handlers or establish in-game task parity.
 
 
@@ -499,5 +498,5 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Wait/Stay mode and actor invalidation now account for pending path aborts; the diagnostic snapshot exposes path-active, abort-pending, retry deadline and goal coordinates without exposing mutable context.
 - [x] Regression tests cover a path request API failure, a partially mutating `pathToLocationF` failure, cleanup failure followed by successful retry, path update failure during a foreign action, Wait-mode cleanup, and preservation of the exact retry deadline.
 - [x] Push workflow run `51792836748` passed the Dual Companion B42.23 runtime/lifecycle/API job on head `5e5a8df5`.
-- [ ] Changed-file Lua 5.1 syntax/regression and Java 25 compile jobs must complete successfully on the integrated head.
+- [x] Integrated push workflow run `51792836748` passed changed-file Lua 5.1 syntax and all regression suites, the Dual Companion B42.23 runtime/API fixture, and SmartZOptimizer Java 25 compile on code head `5e5a8df5`. The subsequent checklist-only commit does not change Lua or Java sources.
 - [ ] In-game validation remains outstanding; this is movement-path failure containment, not full Follow/traversal parity.
