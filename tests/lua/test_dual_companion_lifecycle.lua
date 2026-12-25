@@ -1329,15 +1329,17 @@ local missingKillApiOK, missingKillApiReason = addon.Combat.acquireTarget(
 assert(missingKillApiOK == false and missingKillApiReason == "target death animation state unreadable",
     "secondary must reject a target when the kill-animation API is absent")
 do
-    local originalBodies = BridgeCompanion.bodies
-    BridgeCompanion.bodies = function() error("simulated companion registry JNI failure") end
+    -- Keep the actor registry's bodies() enumeration readable so this test reaches
+    -- the combat exclusion adapter rather than failing earlier during actor resolve.
+    local originalIsBody = BridgeCompanion.isBody
+    BridgeCompanion.isBody = function() error("simulated companion identity JNI failure") end
     local registryReadTarget = makeCombatTarget(1026, 13, 10)
     local registryReadOK, registryReadReason = addon.Combat.acquireTarget(
         2, 77, combatRecord.generation, registryReadTarget)
-    assert(registryReadOK == false and registryReadReason == "companion registry unreadable",
+    assert(registryReadOK == false and registryReadReason == "companion identity unreadable",
         "secondary must fail closed when companion exclusion cannot be proven; got "
             .. tostring(registryReadOK) .. " / " .. tostring(registryReadReason))
-    BridgeCompanion.bodies = originalBodies
+    BridgeCompanion.isBody = originalIsBody
 end
 local distantTarget = makeCombatTarget(1012, 40, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, distantTarget) == false,
