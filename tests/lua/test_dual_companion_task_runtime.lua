@@ -184,7 +184,7 @@ assert(context.task.activeJob == nil and context.task.jobStatus == "lease-releas
 local startStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-start"]
 assert(type(startStranded) == "table")
 DualCompanion.WorldCoordinator.release = realRelease
-assert(realRelease("tree:complete-at-start", startStranded.ownerId, startStranded.taskId, startStranded.token))
+assert(realRelease("tree:complete-at-start", startStranded.owner, startStranded.task, startStranded.token))
 
 assert(RT.register("complete-at-update", {
     validate = function() return true end,
@@ -202,8 +202,8 @@ assert(context.task.activeJob == nil and context.task.jobStatus == "lease-releas
 updateStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-update"]
 assert(type(updateStranded) == "table")
 DualCompanion.WorldCoordinator.release = realReleaseForUpdate
-assert(realReleaseForUpdate("tree:complete-at-update", updateStranded.ownerId,
-    updateStranded.taskId, updateStranded.token))
+assert(realReleaseForUpdate("tree:complete-at-update", updateStranded.owner,
+    updateStranded.task, updateStranded.token))
 
 
 -- A foreign actor's lease blocks activation without dropping the queued task.
