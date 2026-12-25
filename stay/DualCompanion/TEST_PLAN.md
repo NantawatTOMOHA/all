@@ -41,7 +41,7 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.5.6 implementation is an experimental second follower with actor-owned movement/traversal state, combat target ownership/selection foundations, an actor-owned job lifecycle boundary, and defensive social/resource coordination. It does not execute melee/firearm attacks or run target selection from an autonomous combat tick. No upstream task-kind handler is registered; Stay With Me jobs/chores, inventory mutation, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+The current v0.6.6 implementation is an experimental second follower with actor-owned movement, bounded endpoint formation selection, traversal state and failure guards, combat target-ownership foundations, an actor-owned job lifecycle boundary, and defensive social/resource coordination. Eight of 35 Task Kinds have actor-owned handlers, limited to adjacent light, curtain, simple single-door, and window leaf actions; these do not navigate to targets or provide full upstream task parity. The addon does not execute melee/firearm attacks or run autonomous combat target selection. Full Stay With Me jobs/chores, inventory mutation, appearance persistence/UI, dynamic crowd avoidance, and complete traversal-handler parity remain incomplete. A passing automated test does not imply those features exist or that the addon has passed live gameplay validation.
 
 
 ## v0.4.17 performance regression
