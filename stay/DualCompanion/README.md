@@ -48,7 +48,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - A best-effort adapter to Stay With Me's radial wheel so the second companion can be spawned and commanded in-game without a Lua debugger.
 
 ## What it does not do yet
-- It does not provide an independent combat brain, target selection, firearm/melee controller, Stay With Me work/job execution, inventory management, or appearance UI for companion 2. The only task executor is the bounded same-floor movement queue. The original primary companion's combat and task systems are left untouched; companion 2 is currently a movement-only follower.
+- It does not provide an independent combat brain, target selection, firearm/melee controller, Stay With Me work/job execution, inventory management, or appearance UI for companion 2. The only currently registered task executor is the bounded same-floor movement waypoint queue. v0.5.6 adds an actor-owned job lifecycle boundary, but no upstream job-kind handler is registered yet. The original primary companion's combat and task systems are left untouched; Companion 2 still has no Stay With Me work/chores parity.
 - It does not yet implement Stay With Me's door/window/fence/ladder/vehicle obstacle handlers for companion 2. The engine pathfinder is advanced independently, but these interactions require testing and likely dedicated adapters.
 - It does not move the primary companion into a left-side formation slot.
 - A basic Companion 2 submenu is integrated into Stay With Me's radial wheel for Status, Spawn/Register, Follow, Wait, Stay, and Remove. The menu integration is best-effort and remains subject to testing with other mods that wrap `BridgeRadial`.
