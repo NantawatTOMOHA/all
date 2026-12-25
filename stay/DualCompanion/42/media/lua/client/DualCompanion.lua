@@ -909,18 +909,37 @@ function D.getControllerState(slot)
     return snapshot
 end
 
-cancelPath = function(body, s)
-    if not s.path.active then return end
-    pcall(function()
-        local pf = body:getPathFindBehavior2()
-        if pf ~= nil then
-            pf:cancel()
-            pf:reset()
-        end
-        body:setPath2(nil)
-        body:setVariable("bPathfind", false)
-        body:setVariable("bMoving", false)
-    end)
+cancelPath = function(body, s, force)
+    if not s.path.active and not (force == true and s.path.abortPending == true) then return end
+
+    -- A failed path request/update can leave PathFindBehavior2 partially active.
+    -- Force cleanup is allowed only while the actor is in a neutral/path locomotion
+    -- state; never cancel an unrelated timed action or a foreign mod's animation.
+    local canReset = true
+    if force == true then
+        local action = nil
+        local actionOK = pcall(function()
+            action = tostring(body:getActionStateName()):lower()
+        end)
+        canReset = actionOK and (action == "idle" or action == "pathfind" or action == "walktoward")
+    end
+    if canReset then
+        pcall(function()
+            local pf = body:getPathFindBehavior2()
+            if pf ~= nil then
+                pf:cancel()
+                pf:reset()
+            end
+            body:setPath2(nil)
+            body:setVariable("bPathfind", false)
+            body:setVariable("bMoving", false)
+        end)
+        s.path.abortPending = false
+    else
+        -- Keep a deferred cleanup marker. updateSecondary retries it only after
+        -- busy() confirms the actor has yielded its current action.
+        s.path.abortPending = true
+    end
     s.path.active = false
     s.path.goalX, s.path.goalY = nil, nil
     s.path.retryAt = nil
@@ -2498,7 +2517,9 @@ local function requestActorPath(body, s, gx, gy, gz, now, purpose)
         pcall(function() body:setVariable("bPathfind", true) end)
         return true
     end
-    s.path.active = false
+    -- pathToLocationF may fail after partially mutating the engine path object.
+    -- Clear that partial request now, or defer cleanup until the actor is neutral.
+    cancelPath(body, s, true)
     s.path.retryAt = now + 1500
     if purpose == "task" then s.task.status = "path-retry" end
     return false
@@ -2511,7 +2532,8 @@ local function advanceActorPath(body, s, now, purpose)
         return pf:update()
     end)
     if ok then return true, result end
-    s.path.active = false
+    -- update() may throw after the engine has retained a live path request.
+    cancelPath(body, s, true)
     s.path.retryAt = now + 1500
     local key = purpose == "task" and "lastTaskPathError" or "lastPathError"
     if D[key] ~= tostring(result) then
@@ -2696,6 +2718,12 @@ local function updateSecondary(body)
     -- the current traversal/combat/recovery action yields control.
     if busy(body) then return end
 
+    -- Retry a deferred engine-path abort only after the actor is neutral.
+    if s.path.abortPending == true then
+        cancelPath(body, s, true)
+        if s.path.abortPending == true then return end
+    end
+
     local traversalRetryAt = tonumber(s.traversal.retryAt) or 0
     local traversalNeeded = s.path.active == true or hasQueuedMove == true
     pcall(function()
@@ -2782,7 +2810,7 @@ local function updateSecondary(body)
         succeeded = resultText == "Succeeded"
     end
     if failed then
-        s.path.active = false
+        cancelPath(body, s, true)
         s.path.retryAt = now + 1500
     elseif succeeded then
         s.path.active = false
