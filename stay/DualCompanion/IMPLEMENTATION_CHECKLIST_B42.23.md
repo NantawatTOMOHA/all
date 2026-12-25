@@ -322,3 +322,17 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Queue-wait timeout changes (`e2fe0e14`, `fc488a45`) are newer than the completed run above; their push/PR workflows are queued or in progress and must pass separately.
 - [ ] No task-family adapter is enabled; no in-game test has been performed.
 
+
+## 12. Task payload isolation and lease-token validation (2026-12-25)
+
+- [x] Enqueue snapshots caller-owned payload tables; later mutation of the original payload cannot change queued job data.
+- [x] Payload validator accepts only bounded plain data: finite numbers, booleans, bounded strings, and nested tables with string/finite-number keys.
+- [x] Payloads with cycles, metatables, functions/unsupported values, non-finite numbers, excessive nesting, or excessive node count are rejected before queue mutation.
+- [x] Target lease release now requires a finite positive integer token; a missing token is no longer treated as successful cleanup.
+- [x] A coordinator that reports acquisition success but returns an invalid token cannot start the handler; cleanup status records failure rather than claiming the resource was released.
+- [x] Regression tests cover payload snapshot isolation, cyclic/metatable/function/non-finite/deep/wide payload rejection, and invalid lease-token handling.
+- [x] Static declaration scan after these edits: DualCompanion.lua 114, DualCompanionSocial.lua 23, DualCompanionWorldCoordinator.lua 14, DualCompanionTaskRuntime.lua 24; no duplicate function declarations within any scanned module.
+- [x] Runtime/lifecycle test job passed on code commit e58be2c38dfe8cd70eda2e68c03d937546c9bf92 in Push run 51762796967 and PR run 51762800498.
+- [ ] Lua 5.1 syntax and SmartZOptimizer Java 25 compile jobs for those runs were still in progress at checklist update time; do not mark the full CI set green until both complete.
+- [ ] No upstream Stay With Me task-kind handler has been registered; no task/chores parity claim is made.
+- [ ] No in-game validation has been performed.
