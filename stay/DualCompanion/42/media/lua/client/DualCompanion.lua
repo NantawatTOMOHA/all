@@ -1174,6 +1174,24 @@ cancelPath = function(body, s, force)
     end
 end
 
+local function retryPendingPathAbort(body, s)
+    if type(s) ~= "table" or type(s.path) ~= "table" then return false end
+    if s.path.abortPending ~= true then return true end
+    local retryAt = s.path.retryAt
+    local cleanupOK, cleanupError = pcall(cancelPath, body, s, true)
+    if not cleanupOK then
+        Movement.deferAbort(s.path)
+        if D.lastPathAbortError ~= tostring(cleanupError) then
+            D.lastPathAbortError = tostring(cleanupError)
+            print("[DualCompanion] deferred path cleanup error: " .. tostring(cleanupError))
+        end
+    end
+    -- cancelPath clears transient route state. Preserve the exact failure
+    -- backoff across both successful and failed cleanup attempts.
+    s.path.retryAt = retryAt
+    return cleanupOK and s.path.abortPending ~= true
+end
+
 local function busy(body)
     local action = nil
     local actionOK = pcall(function() action = tostring(body:getActionStateName()):lower() end)
@@ -2954,12 +2972,7 @@ local function updateSecondary(body)
             traversalUpdateActor(s, actorRecord)
         end
         if busy(body) then return end
-        if s.path.abortPending == true then
-            local retryAt = s.path.retryAt
-            cancelPath(body, s, true)
-            s.path.retryAt = retryAt
-            if s.path.abortPending == true then return end
-        end
+        if not retryPendingPathAbort(body, s) then return end
         cancelPath(body, s)
         s.task.status = hasQueuedMove and "paused" or s.task.status
         return
@@ -2974,14 +2987,7 @@ local function updateSecondary(body)
     if busy(body) then return end
 
     -- Retry a deferred engine-path abort only after the actor is neutral.
-    if s.path.abortPending == true then
-        local retryAt = s.path.retryAt
-        cancelPath(body, s, true)
-        -- Preserve the deadline even when cleanup itself fails and must be
-        -- retried; cancelPath clears transient path fields by design.
-        s.path.retryAt = retryAt
-        if s.path.abortPending == true then return end
-    end
+    if not retryPendingPathAbort(body, s) then return end
 
     local traversalRetryAt = tonumber(s.traversal.retryAt) or 0
     local traversalNeeded = s.path.active == true or hasQueuedMove == true
