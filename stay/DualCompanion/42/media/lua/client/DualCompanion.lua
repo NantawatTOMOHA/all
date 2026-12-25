@@ -1677,32 +1677,32 @@ local function combatTargetValid(body, target, context)
 end
 
 local function resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
-    if slot ~= 2 then return nil, nil, nil, nil, "only addon-owned slot 2 supports combat" end
+    if slot ~= 2 then return nil, nil, nil, "only addon-owned slot 2 supports combat" end
     local record, status = ActorRegistry.resolve(slot)
     if status ~= "loaded" or record == nil then
-        return nil, nil, nil, nil, status or "actor unavailable"
+        return nil, nil, nil, status or "actor unavailable"
     end
     if not samePersistentId(record.persistentId, expectedPersistentId)
             or record.generation ~= expectedGeneration then
-        return nil, nil, nil, nil, "actor identity or generation changed"
+        return nil, nil, nil, "actor identity or generation changed"
     end
     local internal = actorRecordBySlot[slot]
     if internal == nil or internal.context == nil then
-        return nil, nil, nil, nil, "actor context unavailable"
+        return nil, nil, nil, "actor context unavailable"
     end
     local context = internal.context
     if type(context.combat) ~= "table" then
-        return nil, nil, nil, nil, "actor combat context unavailable"
+        return nil, nil, nil, "actor combat context unavailable"
     end
-    return record, internal, context, context.combat, nil
+    return record, context, context.combat, nil
 end
 
 function Combat.setMode(slot, expectedPersistentId, expectedGeneration, mode)
     if Combat.MODES[mode] ~= true then return false, "invalid combat mode" end
-    local record, internal, context, combat, actorError =
+    local record, context, combat, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
-    internal.context.combat.mode = mode
+    context.combat.mode = mode
     local bridge = rawget(_G, "Bridge")
     if type(bridge) == "table" and type(bridge.store) == "table" then
         bridge.store.dualCompanionCombatMode = mode
@@ -1750,16 +1750,9 @@ function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, ta
 end
 
 function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
-    if slot ~= 2 then return false, "only addon-owned slot 2 supports combat" end
-    local record, status = ActorRegistry.resolve(slot)
-    if status ~= "loaded" or record == nil then return false, status or "actor unavailable" end
-    if not samePersistentId(record.persistentId, expectedPersistentId)
-            or record.generation ~= expectedGeneration then
-        return false, "actor identity or generation changed"
-    end
-    local internal = actorRecordBySlot[slot]
-    if internal == nil or internal.context == nil then return false, "actor context unavailable" end
-    local context, combat = internal.context, internal.context.combat
+    local record, context, combat, actorError =
+        resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
+    if record == nil then return false, actorError end
     if combat.target == nil or combat.targetKey == nil
             or combat.targetGeneration ~= record.generation then
         return false, "no actor-owned target"
