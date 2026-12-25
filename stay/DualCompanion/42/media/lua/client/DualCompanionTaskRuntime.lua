@@ -214,15 +214,22 @@ end
 
 local function finish(task, record, context, job, status, reason, callCancel)
     local handler = RT._handlers[job.kind]
-    if callCancel then safeCancel(handler, record, context, job, reason) end
+    local cancelOK = true
+    if callCancel then cancelOK = safeCancel(handler, record, context, job, reason) end
     local leaseOK = releaseLease(job, context)
     job.status = status
     job.reason = reason
     job.finishedAt = nowMs()
     task.activeJob = nil
-    task.jobStatus = leaseOK and status or "lease-release-failed"
+    if not cancelOK then
+        task.jobStatus = "cancel-callback-failed"
+    elseif not leaseOK then
+        task.jobStatus = "lease-release-failed"
+    else
+        task.jobStatus = status
+    end
     task.jobRevision = task.jobRevision + 1
-    return leaseOK
+    return cancelOK and leaseOK
 end
 
 local function callbackResult(ok, result)
