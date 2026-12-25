@@ -1672,6 +1672,10 @@ end
 local passiveTarget = makeCombatTarget(1009, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, passiveTarget) == true,
     "passive mode test must acquire a target first")
+local passiveActionOK, passiveActionToken = addon.Combat.beginMeleeAction(
+    2, 77, combatRecord.generation)
+assert(passiveActionOK == true and passiveActionToken ~= nil,
+    "passive mode transition test must own an active melee reservation")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "passive") == true,
     "passive combat mode must be accepted")
 assert(Bridge.store.dualCompanionCombatMode == "passive",
@@ -1680,6 +1684,10 @@ assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, makeCombatTarg
     "passive combat mode must not acquire a new target")
 assert(addon.WorldCoordinator.isReserved("combat-target:0:0:0:zombie:1009") == false,
     "switching to passive mode must release target ownership")
+local passiveSnapshot = addon.getControllerState(2)
+assert(passiveSnapshot.control.hasActiveAction == false
+    and passiveSnapshot.combat.melee.phase == "idle",
+    "switching to passive must cancel the actor-owned melee action as well as its target lease")
 assert(addon.Combat.setMode(2, 77, combatRecord.generation, "defend") == true,
     "secondary must return to defend mode")
 assert(Bridge.store.dualCompanionCombatMode == "defend",
