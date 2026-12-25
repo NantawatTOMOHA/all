@@ -941,7 +941,7 @@ local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredSta
         end,
         start = function(body, _, job)
             local payload = job.payload
-            local object, state, canSwitch = resolve(payload.x, payload.y, payload.z)
+            local object, state, canSwitch = resolve(payload.x, payload.y, payload.z, body)
             if object == nil then return false, state end
             if not lightActorNeutral(body) then
                 return false, "actor action state changed before " .. label .. " interaction"
@@ -983,7 +983,7 @@ local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredSta
                     or state.originalState == state.desiredState then
                 return false
             end
-            local object, currentState, canSwitch = resolve(state.x, state.y, state.z)
+            local object, currentState, canSwitch = resolve(state.x, state.y, state.z, body)
             if object == nil then return false end
             if currentState == state.originalState then
                 state.changedByJob = false
@@ -1042,7 +1042,7 @@ RT.BUILTIN_LIGHT_ADAPTERS = {
 
 -- Door/window adapters deliberately use the supplied secondary body directly.
 -- BridgeMove.toggleDoor is not safe here: its upstream implementation may read
--- BridgeData.owner() (the primary player) for the interaction actor. Double and
+-- the primary-player owner helper for the interaction actor. Double and
 -- garage doors are excluded because their static engine toggles have no actor
 -- parameter and their multi-tile/vehicle semantics need a separate controller.
 local function doorResolve(x, y, z, body)
