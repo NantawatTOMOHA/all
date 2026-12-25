@@ -172,6 +172,24 @@ assert(cancelled == 1, "active handler cancellation must run exactly once")
 assert(DualCompanion.WorldCoordinator._leases["tree:2"] == nil,
     "cancel must release the exact active lease")
 
+
+-- Cancellation rollback failure must be visible to the caller even though the
+-- runtime clears its active reference and still attempts exact lease release.
+assert(RT.register("cancel-fails", {
+    start = function() return "running" end,
+    update = function() return "running" end,
+    cancel = function() return false end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "cancel-fails", "tree:cancel-fails", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+local cancelResult = RT.cancel(2, 22, 4, nil, "user")
+assert(cancelResult == false, "failed handler rollback must be reported to the caller")
+assert(context.task.activeJob == nil, "failed rollback must not leave a phantom active job")
+assert(context.task.jobStatus == "cancel-callback-failed",
+    "failed rollback must have an explicit cleanup status")
+assert(DualCompanion.WorldCoordinator._leases["tree:cancel-fails"] == nil,
+    "failed rollback must still release the exact world lease")
+
 -- Handler exceptions and malformed callback return values fail closed and clean up.
 assert(RT.register("throws", {
     start = function() error("injected start failure") end,
