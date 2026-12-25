@@ -1053,6 +1053,10 @@ assert(Movement.retry(routeProbe, clock + 20, 1500, "test retry") == true
     and routeProbe.abortPending == false and routeProbe.routeStatus == "retry",
     "a route retry deadline must not falsely claim that engine cleanup is pending")
 assert(routeProbe.retryAt == clock + 1520, "route retry must preserve its exact deadline")
+assert(Movement.completed(routeProbe, clock + 2000, 200) == false,
+    "a retrying inactive route cannot be marked completed")
+assert(Movement.requested(routeProbe, clock + 1600) == true,
+    "a retrying route must be re-requested before it can complete")
 assert(Movement.completed(routeProbe, clock + 2000, 200) == true
     and routeProbe.routeStatus == "arrived" and routeProbe.active == false,
     "route completion must settle actor-owned route state")
