@@ -1198,6 +1198,15 @@ local combatReserved, combatOwner = addon.WorldCoordinator.isReserved(combatKeyA
 assert(combatReserved == true and combatOwner == "77",
     "combat target lease must be owned by the exact secondary persistent ID")
 do
+    local originalMeleeTTL = addon.Combat.MELEE_ACTION_TTL_MS
+    addon.Combat.MELEE_ACTION_TTL_MS = addon.Combat.LEASE_MS
+    local invalidTimingOK, invalidTimingReason = addon.Combat.beginMeleeAction(
+        2, 77, combatRecord.generation)
+    assert(invalidTimingOK == false
+        and invalidTimingReason == "invalid melee action/target lease timing",
+        "melee action TTL must remain shorter than the target lease TTL")
+    addon.Combat.MELEE_ACTION_TTL_MS = originalMeleeTTL
+
     local beginOK, actionToken = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
     assert(beginOK == true and type(actionToken) == "string",
         "melee action must reserve an actor-owned token against the current target")
