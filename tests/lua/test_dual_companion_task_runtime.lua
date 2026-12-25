@@ -93,6 +93,36 @@ assert(RT.register("work", {
 assert(RT.register("work", { start = function() end, update = function() end }) == false,
     "duplicate handler registration must not replace a live handler")
 
+
+-- Enqueued payloads are bounded, plain-data snapshots rather than caller-owned
+-- tables. Mutating the original object after enqueue must not alter queued work.
+local callerPayload = { tool = "axe", options = { quality = 2 } }
+assert(RT.enqueue(2, 22, 4, "work", nil, callerPayload) == true)
+local queuedPayload = context.task.jobQueue[1].payload
+callerPayload.tool = "changed"
+callerPayload.options.quality = 99
+assert(queuedPayload.tool == "axe" and queuedPayload.options.quality == 2,
+    "queued payload must be isolated from later caller mutation")
+assert(RT.cancel(2, 22, 4, nil, "payload-test") == true)
+
+local cyclicPayload = {}
+cyclicPayload.self = cyclicPayload
+assert(RT.enqueue(2, 22, 4, "work", nil, cyclicPayload) == false,
+    "cyclic payloads must be rejected")
+assert(RT.enqueue(2, 22, 4, "work", nil, setmetatable({}, {})) == false,
+    "metatable payloads must be rejected")
+assert(RT.enqueue(2, 22, 4, "work", nil, { callback = function() end }) == false,
+    "function values must be rejected")
+assert(RT.enqueue(2, 22, 4, "work", nil, { value = 0/0 }) == false,
+    "non-finite payload numbers must be rejected")
+local deepPayload = { a = { b = { c = { d = { e = { f = { g = true } } } } } } }
+assert(RT.enqueue(2, 22, 4, "work", nil, deepPayload) == false,
+    "over-depth payloads must be rejected")
+local widePayload = {}
+for i = 1, RT.MAX_PAYLOAD_NODES do widePayload[i] = i end
+assert(RT.enqueue(2, 22, 4, "work", nil, widePayload) == false,
+    "oversized payloads must be rejected")
+
 assert(RT.enqueue(2, 22, 4, "work", "tree:1", { tool = "axe" }) == true)
 assert(RT.enqueue(2, 22, 4, "work", "tree:1", {}) == false,
     "same actor must not queue duplicate work on the same target")
