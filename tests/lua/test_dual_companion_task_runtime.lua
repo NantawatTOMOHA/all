@@ -416,7 +416,8 @@ getTimestampMs = function() return now end
 -- Actor invalidation must not call cancel on a stale Java wrapper or release
 -- a lease while the handler's side effects may still require rollback. The
 -- coordinator TTL is the safe recovery boundary after the actor stops renewing.
-assert(RT.enqueue(2, 22, 4, "work", "tree:4", {}) == true)
+local invalidationEnqueueOK, invalidationEnqueueReason = RT.enqueue(2, 22, 4, "work", "tree:4", {})
+assert(invalidationEnqueueOK == true, "actor invalidation setup enqueue failed: " .. tostring(invalidationEnqueueReason))
 assert(RT.update(2, 22, 4) == true)
 local cancelsBeforeInvalidation = cancelled
 assert(RT.onActorInvalidated(2, context) == true)
