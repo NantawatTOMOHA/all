@@ -438,9 +438,13 @@ local function updateJob(slot, persistentId, generation)
             local validOK, validResult, validReason = pcall(
                 handler.validate, record.body, context, nextJob)
             if not validOK or validResult ~= true then
-                releaseLease(nextJob, context)
+                local released = releaseLease(nextJob, context)
                 nextJob.status = "rejected"
-                task.jobStatus = "validation-failed"
+                -- Validation rejection is not a clean rollback if the acquired
+                -- world-object lease could not be released. Keep that failure
+                -- visible so callers never mistake a stranded lease for a safe
+                -- validation-only rejection.
+                task.jobStatus = released and "validation-failed" or "lease-release-failed"
                 task.jobRevision = task.jobRevision + 1
                 return false, validOK and (validReason or "task validation rejected") or tostring(validResult)
             end
