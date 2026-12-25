@@ -1287,6 +1287,26 @@ do
         "non-finite spatial list sizes must be treated as empty without crashing")
 end
 
+-- Spatial-index results are untrusted too: cap them before reading any
+-- JNI-backed entries, not just the full-world fallback list.
+do
+    local reads = 0
+    BridgeZS.nearUnion = function()
+        return {
+            size = function() return addon.Combat.MAX_SOURCE_SCAN + 1 end,
+            get = function()
+                reads = reads + 1
+                error("oversized spatial source must not be read")
+            end,
+        }
+    end
+    clock = clock + addon.Combat.SCAN_INTERVAL_MS
+    local oversizedSpatial, spatialReason = addon.Combat.findTarget(2, 77, combatRecord.generation)
+    assert(oversizedSpatial == false and spatialReason == "spatial target scan cap exceeded",
+        "oversized spatial-index results must fail closed")
+    assert(reads == 0, "oversized spatial-index results must be rejected before JNI candidate access")
+end
+
 local originalZombieList = cell.getZombieList
 local oversizedZombieList = {}
 for i = 1, addon.Combat.MAX_FALLBACK_SCAN + 1 do oversizedZombieList[i] = {} end
