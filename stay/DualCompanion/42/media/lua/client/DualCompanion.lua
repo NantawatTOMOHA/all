@@ -17,6 +17,7 @@ D.SLOT_SIDE = 1.05
 D.SLOT_BACK = 1.15
 D.MAX_QUEUED_MOVE_TASKS = 8
 D.TASK_ARRIVAL_DISTANCE = 0.85
+D.PROTECTION_HEALTH_INTERVAL = 10
 
 local MARK = "DualCompanionSecondary"
 local MODE = "DualCompanionMode"
@@ -249,6 +250,8 @@ local function newControllerContext(body, mode, role)
             separationActive = false, lastGoalX = nil, lastGoalY = nil },
         control = { owner = "dual-companion", generation = 1, action = nil, nextActionToken = 0,
             lastAction = nil },
+        -- Protection cadence/state belongs to this exact actor, never a shared singleton.
+        protection = { ticks = 0, lastError = nil },
         lastUpdateTick = nil,
     }
 end
@@ -3141,6 +3144,48 @@ restoreSecondaryMode = function(bridge, body)
     return mode
 end
 
+-- Companion 2 bypasses the Original single-body AI update so its actor-local
+-- movement/task controller cannot mutate Bridge.body's singleton state. That also
+-- means it must explicitly retain the protection that Stay With Me applies to its
+-- humanized bodies. Reuse the Original health guard; do not invent a second health
+-- or injury system and never write health/death state directly here.
+local function maintainOriginalProtection(bridge, body, context)
+    if type(bridge) ~= "table" or bridge.mp == true then
+        return false, "original protection adapter unavailable in multiplayer"
+    end
+    if type(context) ~= "table" or type(context.protection) ~= "table" then
+        return false, "actor protection context unavailable"
+    end
+
+    local protection = context.protection
+    protection.ticks = (tonumber(protection.ticks) or 0) + 1
+
+    local ok, err = pcall(function() body:setShootable(false) end)
+    if not ok then return false, "setShootable failed: " .. tostring(err) end
+    ok, err = pcall(function() body:setInvulnerable(true) end)
+    if not ok then return false, "setInvulnerable failed: " .. tostring(err) end
+    ok, err = pcall(function() body:setGodMod(true) end)
+    if not ok then return false, "setGodMod failed: " .. tostring(err) end
+
+    -- Match BridgeBodyAI's existing mortal-policy gate. The Original's
+    -- humanize/applyLook paths still set invulnerability and God Mode above.
+    if bridge.mortal ~= true then
+        ok, err = pcall(function() body:setAvoidDamage(true) end)
+        if not ok then return false, "setAvoidDamage failed: " .. tostring(err) end
+
+        if protection.ticks % D.PROTECTION_HEALTH_INTERVAL == 5 then
+            if type(bridge.keepHealth) ~= "function" then
+                return false, "Stay With Me Bridge.keepHealth API unavailable"
+            end
+            ok, err = pcall(bridge.keepHealth, body)
+            if not ok then return false, "Bridge.keepHealth failed: " .. tostring(err) end
+        end
+    end
+
+    protection.lastError = nil
+    return true
+end
+
 local function updateSecondary(body)
     if not valid(body) then return end
     local bridge = rawget(_G, "Bridge")
@@ -3162,6 +3207,24 @@ local function updateSecondary(body)
     if restoredMode == nil then return end
 
     local s = internalActor.context
+
+    -- This actor deliberately bypasses Bridge.onZombieUpdate's primary singleton
+    -- pipeline. Reapply the exact Original protection flags to this body and reuse
+    -- Bridge.keepHealth(body) on an actor-local cadence. If the protection API fails,
+    -- do not advance autonomous jobs or issue new movement commands.
+    local protected, protectionError = maintainOriginalProtection(bridge, body, s)
+    if not protected then
+        s.protection.lastError = tostring(protectionError)
+        if D.lastProtectionError ~= tostring(protectionError) then
+            D.lastProtectionError = tostring(protectionError)
+            print("[DualCompanion] Original protection guard blocked secondary update: "
+                .. tostring(protectionError))
+        end
+        if not busy(body) then cancelPath(body, s) end
+        return
+    end
+    D.lastProtectionError = nil
+
     local routeOwner = {
         slot = 2, persistentId = actorRecord.persistentId, generation = actorRecord.generation,
     }
