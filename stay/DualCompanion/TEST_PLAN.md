@@ -144,3 +144,13 @@ Automated coverage is in tests/lua/test_dual_companion_lifecycle.lua. On a copie
 - Repeat at walls, corners, doors, stairs, vehicles, dense crowds, and narrow corridors with ZombieBuddy, Viewpoint, and Project A-Life enabled.
 
 This remains endpoint selection, not continuous collision avoidance. Observe moving NPCs and zombies crossing the chosen route separately.
+
+
+## v0.6.5 formation floor and square-identity checks
+
+Automated checks in `tests/lua/test_dual_companion_lifecycle.lua` verify:
+
+- Candidate `getGridSquare(x,y,z)` results must report the exact requested X/Y and the owner's floor; mismatched/stale square objects are rejected.
+- A primary companion on another floor does not impose a false horizontal separation constraint on the secondary's destination.
+- Wrong-floor candidates never reach PathFindBehavior2; restoring a valid grid lookup permits Follow to resume.
+- Re-run the live copied-save matrix at stairs, landings, door thresholds, multi-level buildings, vehicles, walls, corners, and narrow corridors. The automated fixture does not replace an engine session.

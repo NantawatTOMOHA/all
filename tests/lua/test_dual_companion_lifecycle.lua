@@ -80,9 +80,15 @@ player.isRunning = function() return false end
 player.isSprinting = function() return false end
 player.getVariableFloat = function(_, _, default) return default or 1 end
 
-local square = {}
+local square = { x = 0, y = 0, z = 0 }
+square.getX = function(self) return self.x end
+square.getY = function(self) return self.y end
+square.getZ = function(self) return self.z end
 local cell = {
-    getGridSquare = function() return square end,
+    getGridSquare = function(_, x, y, z)
+        square.x, square.y, square.z = x, y, z
+        return square
+    end,
     getZombieList = function() return javaList(world) end,
 }
 getCell = function() return cell end
@@ -161,7 +167,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.4", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.5", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
@@ -1073,6 +1079,35 @@ do
     Bridge.onZombieUpdate(secondary)
     assert(secondary.pathCalls > beforeBlockedCalls,
         "Follow must recover when the engine stand-square validator becomes readable")
+
+    -- A faulty/stale grid lookup must not accept a square from another floor.
+    local beforeWrongFloorCalls = secondary.pathCalls
+    local originalGridLookup = cell.getGridSquare
+    cell.getGridSquare = function(_, x, y, z)
+        square.x, square.y, square.z = x, y, z + 1
+        return square
+    end
+    Bridge.tick = Bridge.tick + 1
+    local wrongFloorOK, wrongFloorError = pcall(Bridge.onZombieUpdate, secondary)
+    assert(wrongFloorOK == true,
+        "wrong-floor candidate rejection must not throw: " .. tostring(wrongFloorError))
+    assert(secondary.pathCalls == beforeWrongFloorCalls,
+        "formation must not route to a grid square returned from another floor")
+    assert(addon.getControllerState(2).formation.lastGoalFailure == "no safe formation stand square",
+        "wrong-floor lookup must produce a safe no-square diagnostic")
+
+    -- The primary is only a horizontal collision constraint when it shares
+    -- the owner's floor; vertically separated bodies must not block each other.
+    cell.getGridSquare = originalGridLookup
+    local originalPrimaryZ = primary.z
+    primary.z = 1
+    Bridge.tick = Bridge.tick + 1
+    local otherFloorOK, otherFloorError = pcall(Bridge.onZombieUpdate, secondary)
+    assert(otherFloorOK == true,
+        "different-floor primary handling must not throw: " .. tostring(otherFloorError))
+    assert(secondary.pathCalls > beforeWrongFloorCalls,
+        "a primary on another floor must not block a valid formation square")
+    primary.z = originalPrimaryZ
 end
 
 

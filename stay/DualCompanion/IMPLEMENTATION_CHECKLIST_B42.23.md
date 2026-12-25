@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. The v0.6.3 source/test/docs head `6f579c00ab245309b7669d69f135f0a8d25eaf94` passed all 3 Push jobs (run `51818189643`) and all 3 PR-event jobs (run `51818193844`): Lua 5.1 syntax/regression, B42.23 runtime/lifecycle/API, and SmartZOptimizer Java 25 compile. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26. Baseline v0.6.4 head `8f6ed778810d299086ca5c31a3d07a529556273a` passed all 3 Push jobs (run `51820287002`) and all 3 PR-event jobs (run `51820291935`). The v0.6.5 exact-floor candidate validation change is pending its own Push/PR CI. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -702,3 +702,17 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] This is bounded endpoint selection, not dynamic local avoidance, reciprocal velocity avoidance, pairwise path reservation, or a complete collision controller. Moving crowds can still block a selected route after planning.
 - [ ] Validate Follow and recovery in a live B42.23 copied save at walls, corners, doors, stairs, vehicles, dense zombie crowds, and narrow corridors.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled.
+
+
+## 45. Exact-floor formation candidate identity — v0.6.5 (2026-12-26)
+
+- [x] Moved the thirteen deterministic formation offsets to one module-local constant, avoiding repeated nested-table allocation on every Companion 2 update.
+- [x] Candidate grid lookup now verifies the returned square's actual X/Y/Z against the requested candidate coordinates and owner floor before considering it for a route.
+- [x] Formation refuses a goal whose Z floor does not match the owner's current floor.
+- [x] Primary-companion horizontal separation is applied only when both actors share the goal floor; a different-floor primary cannot incorrectly reject every valid endpoint.
+- [x] Added regression coverage for a grid lookup returning a square from the wrong floor and for a primary on another floor.
+- [x] Existing blocked-candidate, validator-exception, exact actor identity, and recovery tests remain in the lifecycle suite.
+- [x] Updated source version, mod metadata, README, and copied-save test plan to v0.6.5.
+- [~] This hardens endpoint identity and floor correctness; it does not add moving-crowd avoidance, reciprocal movement arbitration, or shared route reservation.
+- [ ] Validate stair transitions and multi-floor Follow in a live B42.23 copied save.
+- [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life enabled; inspect both companion route/action states.

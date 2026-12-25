@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.6.3), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.6.5), not a finished two-companion release.**
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
@@ -42,7 +42,7 @@ This addon is separate from the original Stay With Me files. It does not replace
 - Stores the secondary persistent outfit ID in a namespaced field on Stay With Me's persistent store and re-registers the body on `OnZombieCreate` when that ID returns after a chunk reload. This prevents a third spawn when companion 2 is outside the currently loaded cell; `status()` reports `saved-not-loaded` in that case.
 - Rejects unexpected spawn results unless the game returns exactly one NPC; every returned body is rolled back on an invalid or multi-body result.
 - Does not clear the saved identity when a body is merely unavailable or its identity cannot be read. Removal keeps the saved ID/marker until the zombie list confirms that the exact body is absent; an unverified removal fails closed.
-- A right-rear follow goal, minimum spacing from the primary body, a hysteresis-based separation-relief adjustment when the two bodies converge, path throttling, and persistent Follow/Wait/Stay mode. Wait/Stay finishes a current climb/door/window/recovery action before cancelling path movement.
+- A right-rear follow goal, minimum spacing from the primary body, hysteresis-based separation relief, exact-floor/coordinate-verified stand-square selection, path throttling, and persistent Follow/Wait/Stay mode. Wait/Stay finishes a current climb/door/window/recovery action before cancelling path movement.
 - Owner-matched movement gait: copies the player's `WalkSpeed`, switches to Run when the player runs or the companion is far behind, and applies the walk type before advancing its path.
 - A weak-key registry to avoid scanning ModData for every zombie update.
 - A best-effort adapter to Stay With Me's radial wheel so the second companion can be spawned and commanded in-game without a Lua debugger.
@@ -251,3 +251,12 @@ This remains adjacent-only leaf behavior. It does not scan rooms, path to distan
 - The selector is endpoint-only: the secondary's own PathFindBehavior2 remains the sole route executor. No upstream primary route/task state, collision flags, or actor identity is changed.
 - Regression coverage includes owner/primary clearance, all-candidates-blocked, throwing JNI validator, and recovery when validation becomes available.
 - This reduces endpoint overlap risk; it is not full dynamic collision avoidance or a guarantee against moving crowds, tight corridors, or multi-body path contention.
+
+
+## v0.6.5 — exact-floor formation candidate validation
+
+- Verifies every candidate returned by `getGridSquare(x, y, z)` against its actual X/Y/Z before it can become a Follow destination. A stale or malformed lookup cannot silently route Companion 2 to another tile or floor.
+- Requires the requested formation goal to be on the owner's current floor. The primary companion's horizontal separation is applied only when it is on that same floor; a primary on a different floor no longer incorrectly blocks all candidates.
+- Moves the thirteen deterministic candidate offsets into a module-local constant, avoiding repeated nested-table allocation on every secondary zombie update.
+- Adds regressions for wrong-floor grid lookup, cross-floor primary handling, blocked candidates, JNI exceptions, and recovery.
+- This remains bounded endpoint validation, not dynamic collision avoidance, pairwise route reservation, or complete traversal parity.

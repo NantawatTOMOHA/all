@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.6.4"
+D.VERSION = "0.6.5"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
@@ -2726,6 +2726,15 @@ local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
     return gx, gy
 end
 
+-- Fixed deterministic offsets avoid allocating nested tables on every
+-- zombie update. The scan remains capped at thirteen candidate squares.
+local FORMATION_STAND_OFFSETS = {
+    { 0, 0 },
+    { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 },
+    { 1, -1 }, { 1, 1 }, { -1, 1 }, { -1, -1 },
+    { 0, -2 }, { 2, 0 }, { 0, 2 }, { -2, 0 },
+}
+
 -- Select a bounded, engine-approved stand square for the secondary's formation
 -- goal. This is endpoint arbitration only: PathFindBehavior2 still owns the
 -- route, and no collision flags, teleport, or primary route state are changed.
@@ -2747,43 +2756,51 @@ local function resolveFormationStandGoal(body, player, primary, gx, gy, gz)
     if type(bridge) ~= "table" or type(bridge.standSquareOk) ~= "function" then
         return nil, nil, nil, "stand-square validator unavailable"
     end
-    local ownerX, ownerY = bodyPosition(player)
-    if ownerX == nil or ownerY == nil then
+    local ownerX, ownerY, ownerZ = bodyPosition(player)
+    if ownerX == nil or ownerY == nil or ownerZ == nil then
         return nil, nil, nil, "owner position unreadable during stand selection"
     end
-    local primaryX, primaryY
+    if math.floor(ownerZ) ~= gz then
+        return nil, nil, nil, "owner floor differs from formation goal"
+    end
+    local primaryX, primaryY, primaryZ
     if valid(primary) then
-        primaryX, primaryY = bodyPosition(primary)
-        if primaryX == nil or primaryY == nil then
+        primaryX, primaryY, primaryZ = bodyPosition(primary)
+        if primaryX == nil or primaryY == nil or primaryZ == nil then
             return nil, nil, nil, "primary position unreadable during stand selection"
         end
     end
-    local offsets = {
-        { 0, 0 },
-        { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 },
-        { 1, -1 }, { 1, 1 }, { -1, 1 }, { -1, -1 },
-        { 0, -2 }, { 2, 0 }, { 0, 2 }, { -2, 0 },
-    }
+    local primaryOnGoalFloor = primaryZ ~= nil and math.floor(primaryZ) == gz
     local baseX, baseY = math.floor(gx), math.floor(gy)
     local bestX, bestY, bestScore = nil, nil, nil
-    for i = 1, #offsets do
-        local sx, sy = baseX + offsets[i][1], baseY + offsets[i][2]
+    for i = 1, #FORMATION_STAND_OFFSETS do
+        local sx, sy = baseX + FORMATION_STAND_OFFSETS[i][1], baseY + FORMATION_STAND_OFFSETS[i][2]
         local square = nil
         local squareOK = pcall(function() square = cell:getGridSquare(sx, sy, gz) end)
         if squareOK and square ~= nil then
-            local standOK, allowed = pcall(bridge.standSquareOk, square, from)
-            if standOK and allowed == true then
-                local tx, ty = sx + 0.5, sy + 0.5
-                local ownerDistance = distance(tx, ty, ownerX, ownerY)
-                local primaryDistance = primaryX ~= nil
-                    and distance(tx, ty, primaryX, primaryY) or math.huge
-                local primaryClear = primaryX == nil
-                    or (finiteNumber(primaryDistance) ~= nil and primaryDistance >= D.SEPARATION)
-                if finiteNumber(ownerDistance) ~= nil and ownerDistance >= 1.0 and primaryClear then
-                    local dx, dy = tx - gx, ty - gy
-                    local score = dx * dx + dy * dy
-                    if finiteNumber(score) ~= nil and (bestScore == nil or score < bestScore) then
-                        bestX, bestY, bestScore = tx, ty, score
+            -- Do not trust a non-nil grid lookup alone: chunk transitions or a
+            -- broken/mock lookup must not return a square from another tile/floor.
+            local coordOK, squareX, squareY, squareZ = pcall(function()
+                return square:getX(), square:getY(), square:getZ()
+            end)
+            local exactSquare = coordOK and finiteNumber(squareX) ~= nil
+                and finiteNumber(squareY) ~= nil and finiteNumber(squareZ) ~= nil
+                and squareX == sx and squareY == sy and math.floor(squareZ) == gz
+            if exactSquare then
+                local standOK, allowed = pcall(bridge.standSquareOk, square, from)
+                if standOK and allowed == true then
+                    local tx, ty = sx + 0.5, sy + 0.5
+                    local ownerDistance = distance(tx, ty, ownerX, ownerY)
+                    local primaryDistance = primaryOnGoalFloor
+                        and distance(tx, ty, primaryX, primaryY) or nil
+                    local primaryClear = not primaryOnGoalFloor
+                        or (finiteNumber(primaryDistance) ~= nil and primaryDistance >= D.SEPARATION)
+                    if finiteNumber(ownerDistance) ~= nil and ownerDistance >= 1.0 and primaryClear then
+                        local dx, dy = tx - gx, ty - gy
+                        local score = dx * dx + dy * dy
+                        if finiteNumber(score) ~= nil and (bestScore == nil or score < bestScore) then
+                            bestX, bestY, bestScore = tx, ty, score
+                        end
                     end
                 end
             end
