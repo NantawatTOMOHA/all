@@ -225,7 +225,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Numeric-string expiry metadata is rejected rather than silently coerced.
 - [x] Corrupt per-owner secondary-index entries are discarded during lease removal; the authoritative lease table remains the source of truth and cleanup does not throw because an index value is malformed.
 - [x] Regression cases cover NaN acquisition time, string expiry metadata, a zero-duration traversal lease during clock loss, and a non-table per-owner index entry.
-- [~] Workflow validation for commits `bd979095` and `1cb41e46` is pending. Do not count this hardening as tested until the latest workflow completes.
+- [x] Commit `1cb41e46` passed all three workflow jobs in run `51756444677`: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixtures, and SmartZOptimizer Java 25 compile.
+- [x] The zero-duration traversal regression on commit `fd41ffd6` passed the Dual Companion B42.23 runtime/lifecycle job in run `51756519415`; Lua syntax and Java 25 jobs were still in progress at reconciliation.
+- [~] The canonical shared-validator refactor on commit `a6b2ecb4` and documentation updates on the latest head are queued for CI. Do not mark the latest head green until its own workflow completes.
 
 - [x] Zero-duration traversal reservations are rejected even when the clock is unavailable; preservation requires `expiresAt > acquiredAt`.
 
