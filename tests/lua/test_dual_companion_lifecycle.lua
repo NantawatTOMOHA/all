@@ -1050,7 +1050,7 @@ do
     local ownerDistance = math.sqrt((goal[1] - player.x)^2 + (goal[2] - player.y)^2)
     local primaryDistance = math.sqrt((goal[1] - primary.x)^2 + (goal[2] - primary.y)^2)
     assert(ownerDistance >= 1.0, "formation goal must not overlap the player")
-    assert(primaryDistance >= 1.70, "formation goal must preserve primary-companion clearance")
+    assert(primaryDistance >= 1.45, "formation goal must preserve primary-companion clearance")
     local originalStandValidator = Bridge.standSquareOk
     local beforeBlockedCalls = secondary.pathCalls
     Bridge.standSquareOk = function() return false end

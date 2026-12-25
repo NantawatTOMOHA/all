@@ -2777,9 +2777,9 @@ local function resolveFormationStandGoal(body, player, primary, gx, gy, gz)
                 local ownerDistance = distance(tx, ty, ownerX, ownerY)
                 local primaryDistance = primaryX ~= nil
                     and distance(tx, ty, primaryX, primaryY) or math.huge
-                if finiteNumber(ownerDistance) ~= nil and finiteNumber(primaryDistance) ~= nil
-                        and ownerDistance >= 1.0
-                        and (primaryX == nil or primaryDistance >= D.SEPARATION) then
+                local primaryClear = primaryX == nil
+                    or (finiteNumber(primaryDistance) ~= nil and primaryDistance >= D.SEPARATION)
+                if finiteNumber(ownerDistance) ~= nil and ownerDistance >= 1.0 and primaryClear then
                     local dx, dy = tx - gx, ty - gy
                     local score = dx * dx + dy * dy
                     if finiteNumber(score) ~= nil and (bestScore == nil or score < bestScore) then
