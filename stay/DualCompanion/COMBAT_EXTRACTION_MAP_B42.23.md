@@ -149,7 +149,19 @@ The current policy flag is limited to `defend` and `passive`; it is not an attac
 
 In the B42.23 package, `BridgeFight.update(body)` delegates directly to `BridgeMelee.update(body)`. `BridgeMelee.s` is the actual singleton state owner and publishes compatibility fields to `BridgeFight`. `BridgeMelee` also uses `BridgeMove` for approach, retreat, footwork, and fence climbing; `BridgeAim` for aim bump/pose behavior; and `BridgeGunfight` for gun handoff/shove behavior. The gun controller is split into target, fire, and reload submodules but shares the same `BridgeGunfight` table. The actor-isolation boundary therefore includes `BridgeMelee.s`, the published `BridgeFight` facade, all `BridgeMove` state touched by combat, `BridgeAim`, and all four gunfight modules—not merely `BridgeFight.update`.
 
-## 8. Latest hardening — target safety boundary
+## 8. Latest hardening — candidate-source integrity
+
+Candidate discovery now treats list metadata and indexed reads as part of the trust boundary:
+
+- A Java/JNI `size()` call must succeed and return a finite, non-negative integer. A thrown call, NaN, infinity, negative or fractional size aborts the scan instead of pretending the source is empty.
+- Every Java/JNI `get(index)` is protected. If a later index read throws after earlier candidates were read, the entire scan is abandoned before any candidate lease is acquired. The addon does not silently fall back to a Lua table index for a failed Java getter.
+- Animal-provider list sizes and entries use the same guards.
+- Knox NPC providers must return a dense numeric Lua array. Sparse arrays, metadata keys, or unreadable entries are rejected; raw indexed reads avoid invoking an untrusted `__index` metamethod.
+- The combined candidate cap remains in force across all providers.
+
+Regression coverage includes malformed NaN sizes, primary-list JNI entry failure, animal-list JNI entry failure, sparse Knox arrays, per-source overflow and combined overflow. These checks protect candidate discovery only; they do not create a live melee executor.
+
+## 9. Latest hardening — target safety boundary
 
 The Dual Companion target-ownership layer was tightened without introducing any upstream singleton combat calls:
 
