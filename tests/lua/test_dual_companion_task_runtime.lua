@@ -3,7 +3,7 @@ local now = 10000
 getTimestampMs = function() return now end
 
 local context = {
-    identity = { persistentId = 22, generation = 4 },
+    identity = { slot = 2, persistentId = 22, generation = 4 },
     task = { queue = {}, active = nil, status = "idle", revision = 0 },
 }
 local body = { id = 22 }
