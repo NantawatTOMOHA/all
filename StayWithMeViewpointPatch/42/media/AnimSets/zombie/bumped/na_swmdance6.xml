@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMDance6</m_Name>
+	<m_AnimName>Bob_DancingShake</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="056d3c69-10b8-4d19-ad63-ae3656e14626">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMDance6</m_Value>
+	</m_Conditions>
+</animNode>

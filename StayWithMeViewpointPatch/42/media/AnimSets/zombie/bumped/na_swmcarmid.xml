@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMCarMid</m_Name>
+	<m_AnimName>Bob_IdleMaking</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="29bc8a45-c93c-5b6d-9818-820797b26543">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMCarMid</m_Value>
+	</m_Conditions>
+</animNode>

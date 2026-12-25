@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMTubRest</m_Name>
+	<m_AnimName>Bob_Tub_Rest</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="187b577e-41e7-4866-8e5f-a9fdafe610d9">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMTubRest</m_Value>
+	</m_Conditions>
+</animNode>

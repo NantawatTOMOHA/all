@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMTubFace</m_Name>
+	<m_AnimName>Bob_Tub_WashFace</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="ee874d4d-4170-4388-b7f3-1dd326205c3d">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMTubFace</m_Value>
+	</m_Conditions>
+</animNode>

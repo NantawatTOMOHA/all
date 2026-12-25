@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMSneezeFloor2</m_Name>
+	<m_AnimName>Bob_SitGround_Sneeze2_1H</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="bd6f5ff8-61f1-57ff-bbe3-1f927d56d193">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMSneezeFloor2</m_Value>
+	</m_Conditions>
+</animNode>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMSoreFloor</m_Name>
+	<m_AnimName>Bob_SitGround_Pain_Sat_Leg_L_1H</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="98af9c76-fc57-524b-9248-7fa7dcac5e26">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMSoreFloor</m_Value>
+	</m_Conditions>
+</animNode>

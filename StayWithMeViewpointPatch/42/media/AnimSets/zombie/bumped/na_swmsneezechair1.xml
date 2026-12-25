@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMSneezeChair1</m_Name>
+	<m_AnimName>Bob_Emote_Sneeze_Sat_1H</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="aacf4bf6-0ded-55b3-9107-1fbdd130e727">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMSneezeChair1</m_Value>
+	</m_Conditions>
+</animNode>

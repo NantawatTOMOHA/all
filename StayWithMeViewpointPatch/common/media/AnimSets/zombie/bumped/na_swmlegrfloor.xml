@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMLegRFloor</m_Name>
+	<m_AnimName>Bob_SitGround_Wipe_Leg_R_1H</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="937c218c-770b-580a-a5a2-a9440ee17eb9">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMLegRFloor</m_Value>
+	</m_Conditions>
+</animNode>

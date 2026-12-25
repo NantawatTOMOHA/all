@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMShowerScrub</m_Name>
+	<m_AnimName>Bob_IdleScrubClothWithSoap</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="1266f51e-c11f-40be-a556-098894487a30">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMShowerScrub</m_Value>
+	</m_Conditions>
+</animNode>

@@ -1,0 +1,744 @@
+module Base
+{
+    /* Stay With Me: Sim Life - 3D copies of Lifestyle sounds, so they come from a place (her / the TV), not your ears */
+    sound SWMTV_ManExpo01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo03
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo03.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo04
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo04.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo05
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo05.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo06
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo06.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo07
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo07.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo08
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo08.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo09
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo09.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo10
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo10.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo11
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo11.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo12
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo12.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo13
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo13.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo14
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo14.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo15
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo15.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo16
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo16.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo17
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo17.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo18
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo18.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo19
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo19.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo20
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo20.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo21
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo21.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo22
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo22.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo23
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo23.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo24
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo24.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo25
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo25.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo26
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo26.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo27
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo27.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo28
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo28.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo29
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo29.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo30
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo30.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo31
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo31.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo32
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo32.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo33
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo33.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo34
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo34.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo35
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo35.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo36
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo36.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo37
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo37.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo38
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo38.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo39
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo39.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo40
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo40.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo41
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo41.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo42
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo42.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo43
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo43.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo44
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo44.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo45
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo45.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo46
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo46.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo47
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo47.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo48
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo48.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo49
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo49.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_ManExpo50
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/ManExpo50.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWM3D_ManCheer01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer01.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheer01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_ManCheer02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer02.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheer02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_ManCheer03
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer03.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheer03
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer03.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_ManCheer04
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer04.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheer04
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheer04.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_ManCheereeSigh01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeSigh01.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheereeSigh01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeSigh01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_ManCheereeSigh02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeSigh02.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheereeSigh02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeSigh02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_ManCheereeCry01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeCry01.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheereeCry01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeCry01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_ManCheereeCry02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeCry02.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_ManCheereeCry02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/ManCheereeCry02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWMTV_WomanExpo01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo03
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo03.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo04
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo04.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo05
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo05.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo06
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo06.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo07
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo07.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo08
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo08.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo09
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo09.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo10
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo10.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo11
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo11.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo12
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo12.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo13
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo13.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo14
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo14.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo15
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo15.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo16
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo16.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo17
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo17.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo18
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo18.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo19
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo19.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo20
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo20.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo21
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo21.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo22
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo22.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo23
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo23.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo24
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo24.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo25
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo25.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo26
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo26.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo27
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo27.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo28
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo28.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo29
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo29.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo30
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo30.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo31
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo31.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo32
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo32.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo33
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo33.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo34
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo34.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo35
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo35.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo36
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo36.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo37
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo37.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo38
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo38.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo39
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo39.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo40
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo40.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo41
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo41.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo42
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo42.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo43
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo43.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo44
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo44.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo45
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo45.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo46
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo46.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo47
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo47.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo48
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo48.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo49
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo49.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWMTV_WomanExpo50
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/tell/WomanExpo50.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.35, }
+    }
+    sound SWM3D_WomanCheer01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer01.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheer01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_WomanCheer02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer02.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheer02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_WomanCheer03
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer03.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheer03
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer03.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_WomanCheer04
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer04.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheer04
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheer04.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_WomanCheereeSigh01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeSigh01.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheereeSigh01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeSigh01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_WomanCheereeSigh02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeSigh02.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheereeSigh02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeSigh02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_WomanCheereeCry01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeCry01.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheereeCry01
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeCry01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWM3D_WomanCheereeCry02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeCry02.ogg, distanceMin = 2, distanceMax = 20, reverbFactor = 0.1, volume = 0.8, }
+    }
+    sound SWMTV_WomanCheereeCry02
+    {
+        category = Voice, loop = false, is3D = true,
+        clip { file = media/sound/voice/interactions/WomanCheereeCry02.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.3, }
+    }
+    sound SWMTV_UI_sting_mistery
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_mistery.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_mystical_bad1
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_mystical_bad1.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_somber1
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_somber1.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_somber2
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_somber2.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_mystical_good1
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_mystical_good1.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_IsItlove1
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/IsItlove1.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_confusion
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_confusion.wav, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_Toy_Squeak1
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/Toy_Squeak1.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_BOUNCE
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_BOUNCE.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_fail2
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_fail2.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_Toy_Squeak3
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/Toy_Squeak3.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_ToyChickenHit
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/ToyChickenHit01.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_fail1
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_fail1.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWMTV_UI_sting_fail3
+    {
+        category = SFX, loop = false, is3D = true,
+        clip { file = media/sound/sfx/UI_sting_fail3.ogg, distanceMin = 3, distanceMax = 18, reverbFactor = 0.1, volume = 0.25, }
+    }
+    sound SWM_Eat
+    {
+        category = Player, loop = false, is3D = true,
+        clip { event = Character/Survival/Eat/Default, distanceMin = 2, distanceMax = 12, }
+    }
+    sound SWM_EatSoup
+    {
+        category = Player, loop = false, is3D = true,
+        clip { event = Character/Survival/Eat/Soup, distanceMin = 2, distanceMax = 12, }
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMArmLChair</m_Name>
+	<m_AnimName>Bob_Emote_Wipe_Sat_Arm_L_1H</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="a9fec0af-914f-562f-8f85-a31f72797edb">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMArmLChair</m_Value>
+	</m_Conditions>
+</animNode>

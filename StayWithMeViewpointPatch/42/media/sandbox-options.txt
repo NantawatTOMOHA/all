@@ -1,0 +1,53 @@
+VERSION = 1,
+
+option SWMLife.MeetMode
+{
+    type = enum, numValues = 3, default = 1, page = SWMLife,
+    translation = SWMLife_MeetMode,
+    valueTranslation = SWMLife_MeetMode,
+}
+option SWMLife.Who
+{
+    type = enum, numValues = 2, default = 1, page = SWMLife,
+    translation = SWMLife_Who,
+    valueTranslation = SWMLife_Who,
+}
+option SWMLife.FindDelayHours
+{
+    type = integer, min = 0, max = 72, default = 2, page = SWMLife,
+    translation = SWMLife_FindDelayHours,
+}
+option SWMLife.NextFindHours
+{
+    type = integer, min = 1, max = 720, default = 24, page = SWMLife,
+    translation = SWMLife_NextFindHours,
+}
+option SWMLife.LootChance
+{
+    type = integer, min = 1, max = 100, default = 3, page = SWMLife,
+    translation = SWMLife_LootChance,
+}
+option SWMLife.StreamerMode
+{
+    type = boolean, default = true, page = SWMLife,
+    translation = SWMLife_StreamerMode,
+}
+option SWMLife.Relationship
+{
+    type = enum, numValues = 2, default = 1, page = SWMLife,
+    translation = SWMLife_Relationship,
+    valueTranslation = SWMLife_Relationship,
+}
+option SWMLife.ArrowColor
+{
+    type = enum, numValues = 8, default = 1, page = SWMLife,
+    translation = SWMLife_ArrowColor,
+    valueTranslation = SWMLife_ArrowColor,
+}
+
+option SWMLife.Language
+{
+    type = enum, numValues = 10, default = 1, page = SWMLife,
+    translation = SWMLife_Language,
+    valueTranslation = SWMLife_Language,
+}

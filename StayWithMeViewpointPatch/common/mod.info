@@ -1,0 +1,7 @@
+name=[B42] Viewpoint Stay With Me: Sim Life
+id=StayWithMeViewpointPatch
+description=Your Stay With Me companion living a real life with you. Make a home: they cook, clean, watch TV, read, work out with you (yoga too with Lifestyle), fuss over your animals and sleep in the bed next to yours, or in their own room if you're just friends. Out in the world: clear and loot a floor, fill your trunk, fight your way (Helper, Normal, Hunter), shout with you and panic at helicopters. Meet them by joining with you, or a rare surprise box or wine bottle in loot (one box, one person - great for PvP). Story find coming soon. Works for a man or a woman. Melee only. Needs Stay With Me and Viewpoint (Lifestyle: Hobbies optional for voices, TV sounds, bath, teeth and yoga).
+require=\Viewpoint,\Bridge
+loadModAfter=Viewpoint,Bridge
+modversion=1.0
+versionMin=42.21

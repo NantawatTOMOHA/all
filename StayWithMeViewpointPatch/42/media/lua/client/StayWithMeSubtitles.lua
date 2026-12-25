@@ -1,0 +1,1 @@
+-- Stay With Me: Sim Life - subtitles taken out for now (on the to-do list).

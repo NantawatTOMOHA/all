@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMShiverFloor</m_Name>
+	<m_AnimName>Bob_SitGround_Shiver_Sat_1H</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="f08c5d28-4f6e-51ea-bb9d-38ff9188e618">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMShiverFloor</m_Value>
+	</m_Conditions>
+</animNode>

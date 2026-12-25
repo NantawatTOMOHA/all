@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMSmoke</m_Name>
+	<m_AnimName>Bob_IdleSmoke</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_Conditions x_name="5b1f2c3a-7d41-4e8a-9c2b-1a6f0e9d3c21">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMSmoke</m_Value>
+	</m_Conditions>
+	<m_Events x_name="8e4d1b2c-3f5a-4c6d-9e7f-2b1a0c9d8e71">
+		<m_EventName>PlaySound</m_EventName>
+		<m_TimePc>0.15</m_TimePc>
+		<m_ParameterValue>Smoke</m_ParameterValue>
+	</m_Events>
+</animNode>

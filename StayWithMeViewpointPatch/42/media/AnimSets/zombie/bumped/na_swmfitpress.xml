@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMFitPress</m_Name>
+	<m_AnimName>Bob_Idle_DumbbellPress_RHand</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>0.55</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="5f1a2b3c-0000-4000-8000-000000000007">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMFitPress</m_Value>
+	</m_Conditions>
+</animNode>

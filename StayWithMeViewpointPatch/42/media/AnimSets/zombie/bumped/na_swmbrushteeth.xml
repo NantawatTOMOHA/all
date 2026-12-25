@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMBrushTeeth</m_Name>
+	<m_AnimName>Bob_BrushTeeth</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="89ac1f80-bfdd-4bba-a16e-2ec24561a1a1">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMBrushTeeth</m_Value>
+	</m_Conditions>
+</animNode>

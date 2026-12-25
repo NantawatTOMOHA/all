@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>SWMFitCurl</m_Name>
+	<m_AnimName>Bob_Idle_BarbellCurl</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_SpeedScale>0.55</m_SpeedScale>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_Conditions x_name="5f1a2b3c-0000-4000-8000-000000000006">
+		<m_Name>BumpType</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>SWMFitCurl</m_Value>
+	</m_Conditions>
+</animNode>

@@ -1,0 +1,26 @@
+module SWMLife
+{
+    imports
+    {
+        Base
+    }
+
+    item FriendBox
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 4.0,
+        Icon = Parcel5,
+        WorldStaticModel = Parcel4,
+    }
+
+    item FriendBottle
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = Wine2,
+        StaticModel = RedWineBottle,
+        WorldStaticModel = WineRedGround,
+    }
+}
