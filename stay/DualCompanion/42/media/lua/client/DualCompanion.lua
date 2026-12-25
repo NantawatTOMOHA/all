@@ -679,6 +679,28 @@ local function actionTTL(value)
     return math.floor(ttl)
 end
 
+-- Action ownership is a safety lock, so unlike cosmetic/controller diagnostics
+-- it must never invent time when both monotonic engine clocks are unavailable.
+local function actionNowMs()
+    if type(getTimestampMs) == "function" then
+        local ok, value = pcall(getTimestampMs)
+        local timestamp = ok and finiteNumber(value) or nil
+        if timestamp ~= nil and timestamp >= 0 then return timestamp end
+    end
+    local bridge = rawget(_G, "Bridge")
+    local tick = type(bridge) == "table" and finiteNumber(bridge.tick) or nil
+    if tick ~= nil and tick >= 0 then
+        local timestamp = finiteNumber(tick * 16)
+        if timestamp ~= nil then return timestamp end
+    end
+    return nil
+end
+
+local function validActionCounter(value)
+    return type(value) == "number" and finiteNumber(value) ~= nil
+        and value >= 0 and value == math.floor(value) and value < 9007199254740000
+end
+
 function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneration, owner, kind, ttlMs)
     if slot ~= 2 then return false, "only addon-owned slot 2 accepts controller actions" end
     if expectedPersistentId == nil or not validGeneration(expectedGeneration) then
@@ -692,11 +714,17 @@ function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneratio
     local context, generation, persistentIdValue = ActorRegistry.getContext(
         slot, expectedPersistentId, expectedGeneration)
     if context == nil then return false, generation or "actor unavailable" end
-    local now = nowMs()
+    local now = actionNowMs()
+    if now == nil then return false, "monotonic clock unavailable" end
+    local expiresAt = finiteNumber(now + ttl)
+    if expiresAt == nil or expiresAt <= now then
+        return false, "action deadline outside monotonic clock range"
+    end
     local active = context.control.action
     if type(active) == "table" then
-        local expiresAt = tonumber(active.expiresAt)
-        if expiresAt == nil or expiresAt > now then
+        local activeExpiry = type(active.expiresAt) == "number"
+            and finiteNumber(active.expiresAt) or nil
+        if activeExpiry == nil or activeExpiry > now then
             return false, "actor already owns an active action"
         end
         context.control.lastAction = {
@@ -705,7 +733,14 @@ function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneratio
         }
         context.control.action = nil
     end
-    context.control.nextActionToken = (tonumber(context.control.nextActionToken) or 0) + 1
+    local counter = context.control.nextActionToken
+    if not validActionCounter(counter) then
+        return false, "action token counter is corrupt"
+    end
+    if counter >= 9007199254740000 - 1 then
+        return false, "action token space exhausted"
+    end
+    context.control.nextActionToken = counter + 1
     local token = tostring(persistentIdValue) .. ":" .. tostring(generation) .. ":"
         .. tostring(context.control.nextActionToken)
     context.control.action = {
@@ -714,9 +749,9 @@ function ActorRegistry.beginAction(slot, expectedPersistentId, expectedGeneratio
         kind = kind,
         generation = generation,
         startedAt = now,
-        expiresAt = now + ttl,
+        expiresAt = expiresAt,
     }
-    return true, token, { owner = owner, kind = kind, expiresAt = now + ttl }
+    return true, token, { owner = owner, kind = kind, expiresAt = expiresAt }
 end
 
 function ActorRegistry.validateAction(slot, expectedPersistentId, expectedGeneration, token, owner)
@@ -732,11 +767,14 @@ function ActorRegistry.validateAction(slot, expectedPersistentId, expectedGenera
         or (owner ~= nil and active.owner ~= owner) then
         return false, "action ownership mismatch"
     end
-    local expiresAt = tonumber(active.expiresAt)
-    if expiresAt == nil or expiresAt <= nowMs() then
+    local now = actionNowMs()
+    if now == nil then return false, "monotonic clock unavailable" end
+    local expiresAt = type(active.expiresAt) == "number"
+        and finiteNumber(active.expiresAt) or nil
+    if expiresAt == nil or expiresAt <= now then
         context.control.lastAction = {
             token = active.token, owner = active.owner, kind = active.kind,
-            status = "expired", completedAt = nowMs(),
+            status = "expired", completedAt = now,
         }
         context.control.action = nil
         return false, "action expired"
@@ -751,7 +789,13 @@ function ActorRegistry.renewAction(slot, expectedPersistentId, expectedGeneratio
     local validAction, active = ActorRegistry.validateAction(
         slot, expectedPersistentId, expectedGeneration, token, owner)
     if not validAction then return false, active end
-    active.expiresAt = nowMs() + ttl
+    local now = actionNowMs()
+    if now == nil then return false, "monotonic clock unavailable" end
+    local expiresAt = finiteNumber(now + ttl)
+    if expiresAt == nil or expiresAt <= now then
+        return false, "action deadline outside monotonic clock range"
+    end
+    active.expiresAt = expiresAt
     return true, active.expiresAt
 end
 
@@ -771,7 +815,7 @@ local function closeAction(slot, expectedPersistentId, expectedGeneration, token
         owner = activeOrReason.owner,
         kind = activeOrReason.kind,
         status = result,
-        completedAt = nowMs(),
+        completedAt = actionNowMs(),
     }
     context.control.action = nil
     return true
