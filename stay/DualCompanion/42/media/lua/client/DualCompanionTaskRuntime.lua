@@ -460,7 +460,10 @@ local function updateJob(slot, persistentId, generation)
             return false, "task invalidated during start callback"
         end
         if startStatus == "completed" then
-            finish(task, record, context, nextJob, "completed", nil, false)
+            local finishOK = finish(task, record, context, nextJob, "completed", nil, false)
+            if not finishOK then
+                return false, task.jobStatus or "task completion cleanup failed"
+            end
             return true, "completed"
         elseif startStatus ~= "running" then
             finish(task, record, context, nextJob, "failed", startReason, true)
@@ -506,7 +509,10 @@ local function updateJob(slot, persistentId, generation)
         handler.update, record.body, context, active))
     if task.activeJob ~= active then return false, "task invalidated during update callback" end
     if updateStatus == "completed" then
-        finish(task, record, context, active, "completed", nil, false)
+        local finishOK = finish(task, record, context, active, "completed", nil, false)
+        if not finishOK then
+            return false, task.jobStatus or "task completion cleanup failed"
+        end
         return true, "completed"
     elseif updateStatus ~= "running" then
         finish(task, record, context, active, "failed", updateReason, true)
