@@ -48,10 +48,14 @@ local function removeLease(key, lease)
     if not ensureState() or W._leases[key] ~= lease then return false end
     W._leases[key] = nil
     local ownerId = type(lease) == "table" and lease.ownerId or nil
-    local ownerSet = ownerId ~= nil and W._byOwner[ownerId] or nil
+    local ownerSet = type(ownerId) == "string" and W._byOwner[ownerId] or nil
+    -- The secondary index is a cache only. Corrupt index entries must never
+    -- prevent authoritative lease removal or throw during actor cleanup.
     if type(ownerSet) == "table" then
         ownerSet[key] = nil
         if next(ownerSet) == nil then W._byOwner[ownerId] = nil end
+    elseif ownerId ~= nil then
+        W._byOwner[ownerId] = nil
     end
     return true
 end
@@ -68,11 +72,14 @@ function W.prune(at)
     if not finite(at) or at < 0 then return 0 end
     local expired = 0
     for key, lease in pairs(W._leases) do
-        local expiresAt = type(lease) == "table" and tonumber(lease.expiresAt) or nil
+        local acquiredAt = type(lease) == "table" and lease.acquiredAt or nil
+        local expiresAt = type(lease) == "table" and lease.expiresAt or nil
         local token = type(lease) == "table" and lease.token or nil
-        if expiresAt == nil or not finite(expiresAt) or expiresAt <= at
-                or type(lease.ownerId) ~= "string" or id(lease.ownerId, W.MAX_OWNER_ID) == nil
-                or type(lease.taskId) ~= "string" or id(lease.taskId, W.MAX_TASK_ID) == nil
+        if type(key) ~= "string" or id(key, W.MAX_TARGET_KEY) ~= key
+                or not finite(acquiredAt) or acquiredAt < 0
+                or not finite(expiresAt) or expiresAt <= acquiredAt or expiresAt <= at
+                or type(lease.ownerId) ~= "string" or id(lease.ownerId, W.MAX_OWNER_ID) ~= lease.ownerId
+                or type(lease.taskId) ~= "string" or id(lease.taskId, W.MAX_TASK_ID) ~= lease.taskId
                 or not finite(token) or token < 1 or token ~= math.floor(token) then
             if removeLease(key, lease) then expired = expired + 1 end
         end
