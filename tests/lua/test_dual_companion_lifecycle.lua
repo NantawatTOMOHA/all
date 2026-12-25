@@ -1088,6 +1088,9 @@ assert(Movement.cleaned(deferredRoute) == true and deferredRoute.abortPending ==
     and deferredRoute.routeStatus == "idle",
     "only confirmed cleanup may clear the deferred abort state")
 local cancelsBeforeAmbiguousIdentity = reloaded.pathCancels
+-- A foreign action owns the actor during identity invalidation. Route cleanup
+-- must be deferred instead of cancelling an attack or silently forgetting PathFindBehavior2.
+reloaded.action = "attack"
 local duplicate = makeBody(secondaryId, 12, 12)
 duplicate.data.notAloneBody = true
 world[#world + 1] = duplicate
@@ -1116,8 +1119,10 @@ Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(reloaded)
 assert(reloaded.pathUpdates == pathsBeforeAmbiguousIdentity,
     "secondary movement must stop while persistent identity is ambiguous")
-assert(reloaded.pathCancels > cancelsBeforeAmbiguousIdentity,
-    "identity invalidation must cancel only the secondary's active neutral path")
+assert(reloaded.pathCancels == cancelsBeforeAmbiguousIdentity,
+    "identity invalidation must not cancel a foreign attack action")
+assert(addon.getControllerState(2).movement.pathAbortPending == true,
+    "identity invalidation during a foreign action must retain deferred route cleanup")
 table.remove(world, #world)
 local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
 assert(recoveredStatus == "loaded" and recoveredRecord.body == reloaded,
@@ -1131,6 +1136,25 @@ assert(string.find(unreadableStatusText, "secondary=unverified", 1, true) ~= nil
     and string.find(unreadableStatusText, "world=one-match", 1, true) ~= nil,
     "status must distinguish an unreadable registry from an unloaded secondary")
 addon.Registry.resolve = originalResolveForStatus
+
+-- The new generation cannot inherit the previous generation's route until
+-- deferred engine cleanup succeeds after the foreign action yields.
+reloaded.action = "idle"
+local pathsBeforeIdentityCleanup = reloaded.pathCalls
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+assert(reloaded.pathCancels > cancelsBeforeAmbiguousIdentity,
+    "deferred identity cleanup must retry after the actor returns to neutral")
+assert(addon.getControllerState(2).movement.pathAbortPending == false,
+    "successful deferred identity cleanup must clear the abort marker")
+assert(reloaded.pathCalls == pathsBeforeIdentityCleanup,
+    "identity cleanup retry must not issue a route for the new generation prematurely")
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(reloaded)
+local reboundMovement = addon.getControllerState(2).movement
+assert(reboundMovement.ownerGeneration == recoveredRecord.generation
+    and reboundMovement.routeStatus == "moving",
+    "the new generation may issue a route only after old-generation cleanup is complete")
 
 -- Live secondary movement must detect and open a door without calling the
 -- primary BridgeMove/BridgeRoute singleton.
