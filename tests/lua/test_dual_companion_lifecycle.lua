@@ -1295,6 +1295,11 @@ do
         "deferred path abort must clear stale locomotion flags")
     assert(addon.cancelTasks(2) == true, "failed path update task must be cancellable")
 
+    -- The preceding foreign-action scenario deliberately leaves the actor in
+    -- Wait. Restore Follow before injecting fresh path requests in this matrix.
+    assert(addon.setMode(2, "follow") == true,
+        "cleanup failure matrix must resume Follow after the Wait handoff")
+
     -- Each cleanup API is isolated: one failure must not short-circuit later
     -- cleanup steps, and the pending abort must retry without bypassing backoff.
     local function exerciseCleanupFailure(label, installFailure, restoreFailure, verifyFailure)
