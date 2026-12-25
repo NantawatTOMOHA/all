@@ -1592,7 +1592,8 @@ local function combatTargetValid(body, target, context)
         local player = combatOwnerPlayer()
         if type(fight) == "table" and type(fight.ownerRisen) == "function" then
             local ok, yes = pcall(fight.ownerRisen, target, player)
-            if ok and yes == true then return false, "owner reanimated target" end
+            if not ok then return false, "owner reanimation state unreadable" end
+            if yes == true then return false, "owner reanimated target" end
         end
     elseif kind == "npc" then
         local knox = rawget(_G, "BridgeKnoxNpc")
