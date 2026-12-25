@@ -17,7 +17,7 @@ local function makeBody(id, x, y)
     local body = {
         id = id, x = x or 10, y = y or 10, z = 0,
         dead = false, square = {}, data = {}, humanized = false,
-        pathCalls = 0, pathUpdates = 0, pathCancels = 0, removed = false,
+        pathCalls = 0, pathUpdates = 0, pathCancels = 0, pathResets = 0, variables = {}, removed = false,
     }
     local path = {
         pathToLocationF = function(_, gx, gy, gz)
@@ -29,7 +29,7 @@ local function makeBody(id, x, y)
             return "Working"
         end,
         cancel = function() body.pathCancels = body.pathCancels + 1 end,
-        reset = function() end,
+        reset = function() body.pathResets = body.pathResets + 1 end,
     }
     body.isDead = function() return body.dead end
     body.getCurrentSquare = function() return body.square end
@@ -54,7 +54,7 @@ local function makeBody(id, x, y)
     body.isAsleep = function() return false end
     body.getPathFindBehavior2 = function() return path end
     body.setPath2 = function() end
-    body.setVariable = function() end
+    body.setVariable = function(_, name, value) body.variables[name] = value end
     body.setWalkType = function() end
     body.setSpeedTypeFromWalkType = function() end
     body.setDressInRandomOutfit = function() end
@@ -1191,16 +1191,53 @@ do
     assert(addon.cancelTasks(2) == true, "failed path request task must be cancellable")
     clock = clock + 1600
 
+    -- A pathToLocationF implementation may mutate engine state and then throw.
+    -- The addon must cancel/reset that partial request instead of only clearing
+    -- its Lua-side active flag and leaving an unowned engine path running.
+    assert(addon.queueMoveTask(2, 22.5, 22.5, 0, "partial path request failure") == true,
+        "partial path request test task must queue")
+    local path = reloaded.getPathFindBehavior2()
+    local originalPathTo = path.pathToLocationF
+    local cancelsBeforePartial, resetsBeforePartial = reloaded.pathCancels, reloaded.pathResets
+    path.pathToLocationF = function()
+        reloaded.pathCalls = reloaded.pathCalls + 1
+        error("simulated path request failed after partial mutation")
+    end
+    Bridge.tick = Bridge.tick + 1
+    local partialRequestHookOK = pcall(Bridge.onZombieUpdate, reloaded)
+    path.pathToLocationF = originalPathTo
+    assert(partialRequestHookOK, "partial path request failure must not escape the update hook")
+    assert(reloaded.pathCancels > cancelsBeforePartial and reloaded.pathResets > resetsBeforePartial,
+        "partial path request failure must cancel and reset the engine path")
+    assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
+        "partial path request cleanup must clear only secondary locomotion flags")
+    assert(addon.cancelTasks(2) == true, "partial path request task must be cancellable")
+    clock = clock + 1600
+
     assert(addon.queueMoveTask(2, 23, 23, 0, "path update failure") == true,
         "path update failure test task must queue")
     local path = reloaded.getPathFindBehavior2()
     local originalUpdate = path.update
-    path.update = function() error("simulated path update failure") end
+    local cancelsBeforeUpdateFailure = reloaded.pathCancels
+    path.update = function()
+        reloaded.action = "attack"
+        error("simulated path update failure during foreign action handoff")
+    end
     Bridge.tick = Bridge.tick + 1
     local updateHookOK = pcall(Bridge.onZombieUpdate, reloaded)
     assert(updateHookOK and addon.getControllerState(2).task.status == "path-retry",
         "path update failure must be caught and place only the secondary task into retry")
+    assert(reloaded.pathCancels == cancelsBeforeUpdateFailure,
+        "failed path update must defer engine cancellation while a non-neutral action owns the actor")
     path.update = originalUpdate
+    reloaded.action = "idle"
+    clock = clock + 1600
+    Bridge.tick = Bridge.tick + 1
+    local deferredAbortHookOK = pcall(Bridge.onZombieUpdate, reloaded)
+    assert(deferredAbortHookOK and reloaded.pathCancels > cancelsBeforeUpdateFailure,
+        "deferred path abort must be applied once the actor returns to a neutral state")
+    assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
+        "deferred path abort must clear stale locomotion flags")
     assert(addon.cancelTasks(2) == true, "failed path update task must be cancellable")
 end
 
