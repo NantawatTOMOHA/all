@@ -102,6 +102,8 @@ Cleanup retries use a 1-second monotonic backoff after callback or coordinator f
 
 If the coordinator explicitly reports `lease ownership mismatch`, the runtime treats its old lease as lost only after handler rollback succeeds. It clears its stale token and never touches the replacement owner's lease. Coordinator exceptions/corrupt-state errors remain retryable and retain the active job.
 
+Actor invalidation is a separate stale-wrapper boundary. The runtime must not invoke `handler.cancel` on a Java body that may already be unloaded, but it also must not immediately release an active job's world lease while that job may have unrolled side effects. It records the exact target/owner/task/token metadata, stops renewing the lease, drops stale actor references, and lets the coordinator's 30-second TTL expire the reservation. The next coordinator acquisition prunes expired leases. This trades a bounded temporary reservation for avoiding a resource race or unverified rollback.
+
 The update loop checks pending cleanup before timeout handling, lease renewal, or handler update, so ordinary work cannot run while cleanup is incomplete. Unexpected cleanup exceptions no longer force-clear the active job or prematurely release its lease; the coordinator's bounded lease TTL remains the final recovery boundary if the runtime itself cannot complete cleanup.
 
 Adapter contract: every registered handler must supply `cancel`. The callback must be idempotent because a failed/throwing rollback may be retried. They must verify the actor generation and only undo side effects owned by that job. They must not release a resource lease themselves; the runtime owns the exact lease token and release order.
