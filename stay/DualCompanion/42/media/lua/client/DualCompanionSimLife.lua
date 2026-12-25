@@ -448,15 +448,4 @@ function SL.initializeSavedProfiles()
     return true, initialized
 end
 
-if Events ~= nil and Events.OnGameStart ~= nil then
-    Events.OnGameStart.Add(function()
-        local ok, result, detail = pcall(SL.initializeSavedProfiles)
-        if not ok then
-            print("[DualCompanion] Sim Life profile initialization failed: " .. tostring(result))
-        elseif result == false then
-            print("[DualCompanion] Sim Life profiles deferred: " .. tostring(detail))
-        end
-    end)
-end
-
 print("[DualCompanion] Sim Life core loaded (v" .. tostring(SL.VERSION) .. ")")
