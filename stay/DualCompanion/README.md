@@ -2,13 +2,17 @@
 
 **Status: experimental two-body prototype (v0.6.8), not a finished two-companion release.**
 
-## v0.6.8 — queued movement primary-coordinate guards
+## v0.6.8 — traversal-start JNI race and active-climb ownership
+- Rejects a second traversal request while Companion 2 is already interacting with an obstacle or executing an engine-owned climb.
+- A transient coordinate failure between obstacle detection and traversal acquisition now returns safely; it no longer dereferences an uninitialized traversal variable or changes lease/action ownership.
+- Regression coverage injects a coordinate getter that succeeds during obstacle detection and throws on the immediate second read; the update hook must survive and queued intent must remain.
+- Live copied-save traversal and full mod-stack validation remain required.
+
+## v0.6.7 — queued movement primary-coordinate and spawn guards
 - Queued move targets are revalidated at execution time; malformed/stale coordinates fail closed with an explicit status.
 - Primary actor coordinates are read through the protected finite sampler, and horizontal separation is applied only on the same floor.
 - If primary coordinates become unreadable during a secondary move, only the secondary path is paused; the queued task is preserved and resumes after recovery.
-- A lifecycle failure-injection regression covers JNI failure, no route emission, queue preservation, and recovery.
-- Spawn placement also snapshots protected actor coordinates, verifies exact candidate-square identity, and aborts if primary state/coordinates are unreadable.
-- Live two-companion collision and full mod-stack validation remain required.
+- Spawn placement snapshots protected actor coordinates, verifies exact candidate-square identity, and aborts if primary state/coordinates are unreadable.
 
 ## v0.6.6 — traversal JNI/lease failure guards
 - Traversal lifecycle ticks use the protected X/Y/Z sampler; unreadable or non-finite positions fail closed with a diagnostic result.
