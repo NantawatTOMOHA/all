@@ -378,3 +378,11 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Re-audited B42.23 `BridgeTask.lua` and `tasks/BridgeTaskOpenings.lua`: `U.openingUpdate` mutates shared `BridgeTask.queue/current/phase`, `BridgeRoute.state.spot`, and `BridgeMove.forcedWalk`; `BridgeTask.openingLeave` clears shared opening state and may call `BridgeCar.finishTask`. The eight opening task kinds remain blocked from Companion 2 until their route/action/animation/callback state is actor-owned.
 - [ ] No upstream task-kind handlers are registered; the generic task runtime is still not jobs/chores parity.
 - [ ] No in-game validation or full user mod-stack test has been performed.
+
+## 21. Observable revision on resource-wait requeue (2026-12-25)
+
+- [x] TaskRuntime now increments `jobRevision` when a job is requeued because the world coordinator is unavailable or its target lease is held by another owner.
+- [x] This makes the snapshot revision reflect a queue/status transition instead of silently changing `jobStatus` while retaining the previous revision.
+- [x] Regression test captures the revision before a foreign-lease wait and asserts it advances while the job remains queued and the foreign lease remains untouched.
+- [ ] Push and PR CI for code/test commits `2abc66978446eba1c24c8123f69ff039c4180197` and `62e36ec39b23f624170886fbc8f1cab951b5ea81` must complete before this section is CI-verified.
+- [ ] No task-family adapter or real in-game task execution has been enabled.
