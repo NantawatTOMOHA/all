@@ -485,5 +485,6 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] `WorldCoordinator.makeTargetKey` now accepts only finite numeric coordinates supplied by engine square APIs; numeric strings and booleans are rejected instead of being coerced into a different target identity.
 - [x] Coordinates outside the IEEE-754 exact-integer range are rejected before key construction, preventing two distinct world locations from collapsing to the same rounded numeric key.
 - [x] Regression tests cover numeric-string values in each coordinate position, boolean coordinates, and values beyond the exact integer boundary; valid integer square keys and existing fractional/NaN rejection remain covered.
-- [ ] Push and PR Lua 5.1 syntax/regression plus B42.23 fixture jobs must pass on the integrated branch head.
+- [x] PR-event workflow run `51783984051` passed all three jobs on integrated head `e6948277`: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture checks, and SmartZOptimizer Java 25 compile.
+- [ ] Push workflow run `51783979916` passed the Dual Companion runtime/lifecycle/API job but its unrelated Workshop installer fixture download failed with external CDN HTTP 503 after all changed Lua files and regression steps had passed. Retry Push validation when the CDN fixture endpoint recovers.
 - [ ] This change hardens resource identity only; it does not register upstream task handlers or establish in-game task parity.
