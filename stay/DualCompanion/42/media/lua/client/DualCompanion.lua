@@ -2733,6 +2733,9 @@ local function ownerPlayer()
 end
 
 local function requestActorPath(body, s, gx, gy, gz, now, purpose)
+    if not movementBound(s.path) or s.path.abortPending == true then
+        return false
+    end
     local ok = pcall(function()
         local pf = body:getPathFindBehavior2()
         if pf == nil then error("path behavior unavailable") end
@@ -2757,6 +2760,9 @@ local function requestActorPath(body, s, gx, gy, gz, now, purpose)
 end
 
 local function advanceActorPath(body, s, now, purpose)
+    if not movementBound(s.path) or s.path.abortPending == true then
+        return false, "route ownership unavailable"
+    end
     local ok, result = pcall(function()
         local pf = body:getPathFindBehavior2()
         if pf == nil then error("path behavior unavailable during update") end
