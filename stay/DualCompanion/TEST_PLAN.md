@@ -125,3 +125,9 @@ Automated coverage is in `tests/lua/test_dual_companion_lifecycle.lua`. The copi
 - Restore readable coordinates and verify Follow recovers without respawn, identity loss, duplicate path requests, or a stale route.
 - Test formation slots left/right/rear at walls, doors, corners, stairs, vehicles, zombies, and tight corridors; this patch does not claim dynamic obstacle avoidance or collision resolution.
 - Repeat with ZombieBuddy + Viewpoint + Project A-Life active and inspect both bodies' action/path state.
+
+
+Additional v0.6.3 traversal guard:
+- During a path tick, make the secondary coordinate getters throw while its forward direction is unavailable; verify obstacle probing returns no target and the update hook remains alive.
+- During climb progress, make the coordinate getters temporarily unreadable; verify no false completion is recorded and the traversal lease/action cleanup follows the normal retry path.
+- Inspect `getControllerState(2).formation.lastGoalFailure` after owner/primary/secondary position failures and confirm it identifies the correct failure source.
