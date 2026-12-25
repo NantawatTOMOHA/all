@@ -68,6 +68,10 @@ context.identity.generation = originalContextGeneration
 assert(RT.enqueue(2, 22, 4, "missing", nil, {}) == false, "unregistered task kinds fail closed")
 assert(RT.register("bad kind", { start = function() end, update = function() end }) == false)
 assert(RT.register("bad", { start = function() end }) == false)
+assert(RT.register("missing-cancel", {
+    start = function() return "running" end,
+    update = function() return "running" end,
+}) == false, "handlers without an explicit rollback callback must not register")
 
 local started, updated, cancelled = 0, 0, 0
 assert(RT.register("work", {
@@ -94,7 +98,9 @@ assert(RT.register("work", {
         return true
     end,
 }) == true)
-assert(RT.register("work", { start = function() end, update = function() end }) == false,
+assert(RT.register("work", {
+    start = function() end, update = function() end, cancel = function() return true end,
+}) == false,
     "duplicate handler registration must not replace a live handler")
 
 
@@ -179,6 +185,7 @@ assert(RT.register("complete-at-start", {
     validate = function() return true end,
     start = function() return "completed" end,
     update = function() return "completed" end,
+    cancel = function() return true end,
 }) == true)
 assert(RT.enqueue(2, 22, 4, "complete-at-start", "tree:complete-at-start", {}) == true)
 DualCompanion.WorldCoordinator.release = function() return false end
@@ -202,6 +209,7 @@ assert(RT.register("complete-at-update", {
     validate = function() return true end,
     start = function() return "running" end,
     update = function() return "completed" end,
+    cancel = function() return true end,
 }) == true)
 assert(RT.enqueue(2, 22, 4, "complete-at-update", "tree:complete-at-update", {}) == true)
 assert(RT.update(2, 22, 4) == true, "update completion fixture must start")
@@ -359,6 +367,7 @@ assert(DualCompanion.WorldCoordinator._leases["tree:update-error"] == nil,
 assert(RT.register("invalid-result", {
     start = function() return "maybe" end,
     update = function() return true end,
+    cancel = function() return true end,
 }) == true)
 assert(RT.enqueue(2, 22, 4, "invalid-result", nil, {}) == true)
 assert(RT.update(2, 22, 4) == false, "unknown handler results must not be treated as success")
@@ -459,6 +468,7 @@ assert(RT.register("reentrant", {
         nestedEnqueueResult = { enqueueOK, enqueueReason }
         return "completed"
     end,
+    cancel = function() return true end,
 }) == true)
 assert(RT.enqueue(2, 22, 4, "reentrant", nil, {}) == true)
 assert(RT.update(2, 22, 4) == true)
@@ -544,6 +554,7 @@ assert(RT.register("detached-view", {
         handlerSeenState = job.state.count
         return "completed"
     end,
+    cancel = function() return true end,
 }) == true)
 assert(RT.enqueue(2, 22, 4, "detached-view", "tree:detached-view",
     { value = "original" }) == true)
