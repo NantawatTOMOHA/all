@@ -603,7 +603,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added one shared light-switch adapter factory and registered only the two exact upstream kind names in Task Runtime API v4.
 - [x] Added public `DualCompanion.queueLightTask(2, x, y, z, desiredOn)`; strict slot-2, integer-coordinate, and boolean contracts reject invalid inputs.
 - [x] Resolved only exact-square `IsoLightSwitch` objects and bounded each Java object-list scan to 128 entries; unreadable APIs, stale objects, malformed lists, or unknown activation/power state fail closed.
-- [x] Added same-floor and adjacent-distance validation; the adapter does not teleport, request an unverified path, or mutate a distant switch.
+- [x] Added live/awake/vehicle-free/idle actor-state, same-floor, and adjacent-distance validation; the adapter yields to foreign actions and does not teleport, request an unverified path, or mutate a distant switch.
 - [x] Uses the runtime-owned exact WorldCoordinator lease before any handler side effect; foreign lease ownership prevents mutation and leaves the job queued.
 - [x] Already-correct switches complete idempotently without a second toggle.
 - [x] Captures the original state in detached per-job handler state before toggling; verifies the live engine state after the call.
