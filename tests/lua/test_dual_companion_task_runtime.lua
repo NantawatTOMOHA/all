@@ -58,7 +58,7 @@ local started, updated, cancelled = 0, 0, 0
 assert(RT.register("work", {
     validate = function(actorBody, actorContext, job)
         return actorBody == body and actorContext == context
-            and (job.targetKey == "tree:1" or job.targetKey == "tree:2")
+            and (job.targetKey == nil or job.targetKey == "tree:1" or job.targetKey == "tree:2")
     end,
     start = function(actorBody, actorContext, job)
         assert(actorBody == body and actorContext == context)
@@ -154,6 +154,40 @@ invalid = true
 assert(RT.update(2, 22, 4) == false, "stale generation must not execute a handler")
 assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
 
+
+
+-- Queue capacity is bounded even when tasks have no exclusive world target.
+for i = 1, RT.MAX_QUEUE do
+    assert(RT.enqueue(2, 22, 4, "work", nil, { sequence = i }) == true)
+end
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false, "queue overflow must be rejected")
+assert(RT.cancel(2, 22, 4, nil, "queue-test") == true, "queued work must be cancellable")
+
+-- Losing an active lease must stop the handler and must not release a replacement
+-- lease owned by another actor.
+assert(RT.enqueue(2, 22, 4, "work", "tree:6", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+local originalLease = DualCompanion.WorldCoordinator._leases["tree:6"]
+assert(originalLease ~= nil)
+DualCompanion.WorldCoordinator._leases["tree:6"] = {
+    owner = "foreign-owner", task = "foreign-task", token = originalLease.token + 1,
+}
+assert(RT.update(2, 22, 4) == false, "stolen job lease must stop execution")
+assert(context.task.activeJob == nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:6"].owner == "foreign-owner",
+    "cleanup must not release a replacement lease owned by another actor")
+DualCompanion.WorldCoordinator._leases["tree:6"] = nil
+
+-- Static boundary check: the new runtime must not invoke or impersonate the
+-- upstream primary singleton; only explicit actor-safe handlers can execute.
+local runtimeFile = assert(io.open(
+    "stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua", "rb"))
+local runtimeSource = runtimeFile:read("*a")
+runtimeFile:close()
+assert(not runtimeSource:find("BridgeTask.start(", 1, true))
+assert(not runtimeSource:find("BridgeTask.update(", 1, true))
+assert(not runtimeSource:find("BridgeTask.cancel(", 1, true))
+assert(not runtimeSource:find("Bridge.body", 1, true))
 
 -- Reentrant callbacks cannot recursively advance the same actor task state.
 invalid = false
