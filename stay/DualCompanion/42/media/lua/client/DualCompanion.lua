@@ -2664,7 +2664,7 @@ end
 
 local function formationGoal(player, primary, formation)
     local px, py, pz = bodyPosition(player)
-    if px == nil then return nil, nil, nil end
+    if px == nil then return nil, nil, nil, "owner position unreadable" end
     local fx, fy = forward(player)
     local rx, ry = fy, -fx
     local side = type(formation) == "table" and finiteNumber(formation.offsetSide) or D.SLOT_SIDE
@@ -2673,21 +2673,21 @@ local function formationGoal(player, primary, formation)
     if back == nil or back < 0 or back > 4 then back = D.SLOT_BACK end
     local gx = px + rx * side - fx * back
     local gy = py + ry * side - fy * back
-    if finiteNumber(gx) == nil or finiteNumber(gy) == nil then return nil, nil, nil end
+    if finiteNumber(gx) == nil or finiteNumber(gy) == nil then return nil, nil, nil, "formation goal invalid" end
 
     if valid(primary) then
         local ax, ay = bodyPosition(primary)
-        if ax == nil or ay == nil then return nil, nil, nil end
+        if ax == nil or ay == nil then return nil, nil, nil, "primary position unreadable" end
         local dx, dy = gx - ax, gy - ay
         local n = math.sqrt(dx * dx + dy * dy)
-        if finiteNumber(n) == nil then return nil, nil, nil end
+        if finiteNumber(n) == nil then return nil, nil, nil, "primary separation invalid" end
         if n < D.SEPARATION then
             if n < 0.01 then dx, dy, n = rx, ry, 1 end
             local push = D.SEPARATION - n
             gx, gy = gx + dx / n * push, gy + dy / n * push
         end
     end
-    if finiteNumber(gx) == nil or finiteNumber(gy) == nil then return nil, nil, nil end
+    if finiteNumber(gx) == nil or finiteNumber(gy) == nil then return nil, nil, nil, "formation goal invalid" end
     return gx, gy, pz
 end
 
@@ -3066,9 +3066,9 @@ local function updateSecondary(body)
         return
     end
 
-    local gx, gy, gz = formationGoal(player, bridge.body, s.formation)
+    local gx, gy, gz, goalError = formationGoal(player, bridge.body, s.formation)
     if gx == nil or gy == nil or gz == nil then
-        s.formation.lastGoalFailure = "formation position or primary separation is unreadable"
+        s.formation.lastGoalFailure = goalError or "formation goal unreadable"
         cancelPath(body, s)
         return
     end
