@@ -2242,7 +2242,7 @@ local function updateQueuedMove(body, s, bridge)
 end
 
 local function restoreSecondaryMode(bridge, body)
-    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return nil, nil end
+    if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return nil end
     local data = dataOf(body)
     local mode = bridge.store.dualCompanionMode
     if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
@@ -2255,7 +2255,7 @@ local function restoreSecondaryMode(bridge, body)
             D.lastModeRestoreError = tostring(storeError)
             print("[DualCompanion] saved mode restore failed: " .. tostring(storeError))
         end
-        return nil, data
+        return nil
     end
     if data ~= nil then
         local dataOK, dataError = pcall(function()
@@ -2267,7 +2267,7 @@ local function restoreSecondaryMode(bridge, body)
             print("[DualCompanion] ModData mode marker write failed: " .. tostring(dataError))
         end
     end
-    return mode, data
+    return mode
 end
 
 local function updateSecondary(body)
