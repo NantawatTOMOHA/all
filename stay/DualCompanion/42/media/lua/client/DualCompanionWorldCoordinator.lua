@@ -38,6 +38,28 @@ local function clock()
     return value
 end
 
+-- One canonical validator is shared by pruning and traversal-preservation paths.
+-- This prevents the cleanup exception from accepting records that normal pruning
+-- would reject (or vice versa).
+local function validLeaseRecord(key, lease, expectedOwner, expectedToken)
+    if type(key) ~= "string" or id(key, W.MAX_TARGET_KEY) ~= key
+            or type(lease) ~= "table" then
+        return false
+    end
+    local ownerId, taskId = lease.ownerId, lease.taskId
+    local acquiredAt, expiresAt, token = lease.acquiredAt, lease.expiresAt, lease.token
+    if type(ownerId) ~= "string" or id(ownerId, W.MAX_OWNER_ID) ~= ownerId
+            or type(taskId) ~= "string" or id(taskId, W.MAX_TASK_ID) ~= taskId
+            or not finite(acquiredAt) or acquiredAt < 0
+            or not finite(expiresAt) or expiresAt <= acquiredAt
+            or not finite(token) or token < 1 or token ~= math.floor(token) then
+        return false
+    end
+    if expectedOwner ~= nil and ownerId ~= expectedOwner then return false end
+    if expectedToken ~= nil and token ~= expectedToken then return false end
+    return true
+end
+
 local function ensureState()
     if type(W._leases) ~= "table" then return false end
     if type(W._byOwner) ~= "table" then W._byOwner = {} end
@@ -72,15 +94,8 @@ function W.prune(at)
     if not finite(at) or at < 0 then return 0 end
     local expired = 0
     for key, lease in pairs(W._leases) do
-        local acquiredAt = type(lease) == "table" and lease.acquiredAt or nil
         local expiresAt = type(lease) == "table" and lease.expiresAt or nil
-        local token = type(lease) == "table" and lease.token or nil
-        if type(key) ~= "string" or id(key, W.MAX_TARGET_KEY) ~= key
-                or not finite(acquiredAt) or acquiredAt < 0
-                or not finite(expiresAt) or expiresAt <= acquiredAt or expiresAt <= at
-                or type(lease.ownerId) ~= "string" or id(lease.ownerId, W.MAX_OWNER_ID) ~= lease.ownerId
-                or type(lease.taskId) ~= "string" or id(lease.taskId, W.MAX_TASK_ID) ~= lease.taskId
-                or not finite(token) or token < 1 or token ~= math.floor(token) then
+        if not validLeaseRecord(key, lease) or expiresAt <= at then
             if removeLease(key, lease) then expired = expired + 1 end
         end
     end
@@ -183,16 +198,7 @@ function W.releaseOwnerExcept(ownerId, keepTargetKey, keepToken)
     local keepLease = keepValid and W._leases[keepTargetKey] or nil
     local now = clock()
     local expiry = type(keepLease) == "table" and keepLease.expiresAt or nil
-    local acquiredAt = type(keepLease) == "table" and keepLease.acquiredAt or nil
-    local taskId = type(keepLease) == "table" and keepLease.taskId or nil
-    local keepLeaseReadable = type(keepLease) == "table"
-        and keepLease.ownerId == ownerId
-        and id(keepLease.ownerId, W.MAX_OWNER_ID) == ownerId
-        and type(taskId) == "string" and id(taskId, W.MAX_TASK_ID) ~= nil
-        and finite(keepLease.token) and keepLease.token == keepToken
-        and keepLease.token >= 1 and keepLease.token == math.floor(keepLease.token)
-        and finite(acquiredAt) and acquiredAt >= 0
-        and finite(expiry) and expiry > acquiredAt
+    local keepLeaseReadable = validLeaseRecord(keepTargetKey, keepLease, ownerId, keepToken)
     -- Preserve only a structurally valid, exact traversal reservation. If the clock
     -- is readable, an expired lease is not active and must not survive owner cleanup.
     -- If the clock is unavailable, expiry is unknown: retain this exact reservation
