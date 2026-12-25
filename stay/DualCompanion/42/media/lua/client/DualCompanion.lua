@@ -1549,13 +1549,10 @@ local function combatIsCompanion(target)
     if type(companions) ~= "table" or type(companions.bodies) ~= "function" then
         return true, "companion registry unavailable"
     end
-    if type(companions.isBody) == "function" then
-        local ok, yes = pcall(companions.isBody, target)
-        if not ok or type(yes) ~= "boolean" then
-            return true, "companion identity unreadable"
-        end
-        if yes then return true, nil end
-    end
+    -- Use the enumerated body list as the single canonical fallback. The
+    -- convenience isBody adapter is intentionally not called here: some
+    -- upstream implementations assume a zombie ModData shape and can throw
+    -- for valid hostile animals/NPC wrappers.
     local ok, bodies = pcall(companions.bodies)
     if not ok or type(bodies) ~= "table" then
         return true, "companion registry unreadable"
