@@ -444,3 +444,15 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Updated `PARITY_AUDIT_B42.23.md` audit basis from v0.5.1 to v0.5.6; historical version subsections remain unchanged.
 - [x] Updated the full-release specification's final warning so it no longer describes the current branch as v0.5.1; it now correctly names the v0.5.6 movement/job-lifecycle foundations and their no-handler boundary.
 - [ ] Documentation-only commits `f95efded`/`277c3688`/`e0fd1fd9`/`439c5f86`/`07ead2cb` and checklist commits `bcfb554d`/`7fc0a0ac` require latest Push/PR workflow completion in runs `51772085579`/`51772092290`.
+
+
+## 28. Lease rollback observability and monotonic deadline precision (2026-12-25)
+
+- [x] Fixed a Task Runtime validation-rejection path that previously ignored the result of exact world-lease release. A rejected task now reports `lease-release-failed` when rollback cannot release the reservation, instead of masking a stranded lease as an ordinary `validation-failed` result.
+- [x] Added a regression test that forces the coordinator release operation to fail after validation rejects, verifies the lease remains visible and the runtime reports the rollback failure, then explicitly cleans up the fixture with the original release function.
+- [x] Hardened WorldCoordinator acquisition against finite-but-unrepresentable monotonic deadlines. If `at + durationMs` does not produce a finite timestamp strictly later than `at`, acquisition now fails before publishing a lease.
+- [x] Added a regression at a very large finite clock value (`1e308`) where adding a 5-second lease rounds to the same floating-point value; the coordinator must reject without publishing a reservation.
+- [x] The new Task Runtime lifecycle/API regression job passed on commits `330b4dd7`, `c6319c6b`, and `16b64ad3` in Push runs `51780171637`, `51780176420`, and `51780179033` respectively.
+- [ ] Full Lua changed-file and Java jobs for those runs, plus all jobs for the latest coordinator regression commit `e1e8ca89` (Push run `51780267437`), must finish successfully before treating the full CI gate as green.
+- [ ] PR-event validation for the latest head is still pending. Earlier PR run `51772244293` failed only at the unrelated Workshop installer fixture download with CDN HTTP 503; all Lua regression steps, including Dual Companion lifecycle, had passed, and the dedicated B42.23 runtime job passed.
+- [ ] This is lifecycle/resource safety hardening only. No upstream Stay With Me task handler is registered, and no in-game or full user-mod-stack validation has been performed.
