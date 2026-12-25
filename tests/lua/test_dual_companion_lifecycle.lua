@@ -18,6 +18,7 @@ local function makeBody(id, x, y)
         id = id, x = x or 10, y = y or 10, z = 0,
         dead = false, square = {}, data = {}, humanized = false,
         pathCalls = 0, pathUpdates = 0, pathCancels = 0, pathResets = 0, pathDetaches = 0, variables = {}, removed = false,
+        hp = 100, protection = { shootable = nil, invulnerable = nil, godMode = nil, avoidDamage = nil },
     }
     local path = {
         pathToLocationF = function(_, gx, gy, gz)
@@ -38,6 +39,13 @@ local function makeBody(id, x, y)
     body.getX = function() return body.x end
     body.getY = function() return body.y end
     body.getZ = function() return body.z end
+    body.getHealth = function() return body.hp end
+    body.isOnKillDone = function() return false end
+    body.setHealth = function(_, value) body.hp = value end
+    body.setShootable = function(_, value) body.protection.shootable = value end
+    body.setInvulnerable = function(_, value) body.protection.invulnerable = value end
+    body.setGodMod = function(_, value) body.protection.godMode = value end
+    body.setAvoidDamage = function(_, value) body.protection.avoidDamage = value end
     body.getActionStateName = function() return body.action or "idle" end
     body.CanSee = function(self, target) return target ~= nil and target.visible ~= false end
     body.climbOverFence = function(self, direction)
@@ -129,7 +137,9 @@ BridgeCompanion = {
     reset = function() end,
 }
 Bridge = {
-    body = primary, mp = false, tick = 1, creating = false, applied = {},
+    body = primary, mp = false, mortal = false, tick = 1, time = 0, creating = false, applied = {},
+    keepHealthCalls = 0,
+    keepHealth = function(body) Bridge.keepHealthCalls = Bridge.keepHealthCalls + 1; if body:getHealth() < 100 then body:setHealth(100) end; return true end,
     store = { bodyId = 1 }, alive = function() return true end,
     standSquareOk = function() return true end,
     humanize = function(body) body.humanized = true; body.data.notAloneBody = true end,
@@ -210,6 +220,31 @@ assert(Bridge.body == originalPrimary, "spawn must not replace primary Bridge.bo
 local secondary
 for _, body in ipairs(world) do if body ~= primary then secondary = body end end
 assert(secondary ~= nil and secondary.humanized == true, "spawn must humanize exactly one secondary")
+
+-- Companion 2 bypasses the Original primary-singleton update. Its actor-owned
+-- update must therefore reapply Stay With Me's existing protection to this exact
+-- body and reuse Bridge.keepHealth rather than introducing a competing health system.
+Bridge.tick = Bridge.tick + 1
+Bridge.onZombieUpdate(secondary)
+assert(secondary.protection.shootable == false,
+    "secondary protection must preserve the Original non-shootable flag")
+assert(secondary.protection.invulnerable == true,
+    "secondary protection must preserve the Original invulnerability flag")
+assert(secondary.protection.godMode == true,
+    "secondary protection must preserve the Original God Mode flag")
+assert(secondary.protection.avoidDamage == true,
+    "secondary protection must preserve the Original avoid-damage flag")
+local protectionRecord = addon.Registry.resolve(2)
+local protectionContext = addon.Registry.getContext(2, secondaryId, protectionRecord.generation)
+assert(protectionContext ~= nil and protectionContext.protection.ticks == 1,
+    "secondary protection cadence must be actor-local")
+secondary.hp = 10
+for _ = 1, 4 do
+    Bridge.tick = Bridge.tick + 1
+    Bridge.onZombieUpdate(secondary)
+end
+assert(Bridge.keepHealthCalls == 1 and secondary.hp == 100,
+    "secondary must reuse Stay With Me Bridge.keepHealth on its own bounded cadence")
 assert(social.syncIdentities() == true, "social graph must bind both exact saved companion identities")
 assert(Bridge.store.dualCompanionSlot1SocialId == "1", "social slot 1 must bind to the existing primary identity")
 assert(Bridge.store.dualCompanionSlot2SocialId == tostring(secondaryId), "social slot 2 must bind to the new secondary identity")
