@@ -140,6 +140,19 @@ assert(updated == 2 and context.task.activeJob == nil)
 assert(DualCompanion.WorldCoordinator._leases["tree:1"] == nil,
     "completed job must release only its own target lease")
 
+
+-- A coordinator that claims success without returning a valid ownership token
+-- must never allow a handler to start or be reported as safely released.
+local realAcquire = DualCompanion.WorldCoordinator.acquire
+DualCompanion.WorldCoordinator.acquire = function() return true, "acquired", nil end
+assert(RT.enqueue(2, 22, 4, "work", "tree:bad-token", {}) == true)
+assert(RT.update(2, 22, 4) == false,
+    "successful lease acquisition without a token must reject activation")
+assert(context.task.activeJob == nil)
+assert(context.task.jobStatus == "lease-release-failed",
+    "missing lease token must not be reported as a successful release")
+DualCompanion.WorldCoordinator.acquire = realAcquire
+
 -- A foreign actor's lease blocks activation without dropping the queued task.
 DualCompanion.WorldCoordinator._leases["tree:2"] = {
     owner = "other", task = "other-job", token = 99,
