@@ -149,7 +149,7 @@ The current policy flag is limited to `defend` and `passive`; it is not an attac
 
 In the B42.23 package, `BridgeFight.update(body)` delegates directly to `BridgeMelee.update(body)`. `BridgeMelee.s` is the actual singleton state owner and publishes compatibility fields to `BridgeFight`. `BridgeMelee` also uses `BridgeMove` for approach, retreat, footwork, and fence climbing; `BridgeAim` for aim bump/pose behavior; and `BridgeGunfight` for gun handoff/shove behavior. The gun controller is split into target, fire, and reload submodules but shares the same `BridgeGunfight` table. The actor-isolation boundary therefore includes `BridgeMelee.s`, the published `BridgeFight` facade, all `BridgeMove` state touched by combat, `BridgeAim`, and all four gunfight modules—not merely `BridgeFight.update`.
 
-## 8. Latest hardening — candidate-source integrity
+## 9. Latest hardening — candidate-source integrity
 
 Candidate discovery now treats list metadata and indexed reads as part of the trust boundary:
 
@@ -161,7 +161,7 @@ Candidate discovery now treats list metadata and indexed reads as part of the tr
 
 Regression coverage includes malformed NaN sizes, primary-list JNI entry failure, animal-list JNI entry failure, sparse Knox arrays, per-source overflow and combined overflow. These checks protect candidate discovery only; they do not create a live melee executor.
 
-## 9. Latest hardening — target safety boundary
+## 10. Latest hardening — target safety boundary
 
 The Dual Companion target-ownership layer was tightened without introducing any upstream singleton combat calls:
 
