@@ -357,5 +357,14 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Cancellation callback execution and queue mutation are protected by a cancellation guard that is cleared after protected execution.
 - [x] Unexpected cancellation-runtime exceptions return an explicit failure status rather than leaving the guard permanently set.
 - [x] Regression test covers a cancellation handler attempting recursive cancel, enqueue, and update; all nested operations are rejected without mutating actor task state.
-- [ ] Push and PR CI for the latest cancellation-guard commits must complete before marking this section CI-verified.
+- [x] CI exposed a regression in the pre-existing nested-update reason string; the guard was corrected to preserve the established `task update is reentrant` API result while separately rejecting updates during cancellation.
+- [ ] Push and PR CI for the corrected cancellation-guard code commit 3fce2b90868198049483ed579bc0c96d90433418 must complete before marking this section CI-verified.
 - [ ] This is runtime hardening only; no upstream task-kind handler is registered and no in-game gameplay parity is claimed.
+
+## 19. Cancellation/update reentrancy contract correction (2026-12-25)
+
+- [x] `RT.update` rejects execution while `jobCancelling` is active.
+- [x] Existing nested-update callers retain the exact established reason `task update is reentrant`; cancellation-time update rejection uses a separate reason.
+- [x] CI failure from the first guard iteration was traced to a regression assertion on the existing public reason string, not to a Lua parse error or handler lifecycle failure.
+- [x] Corrected code committed as 3fce2b90868198049483ed579bc0c96d90433418.
+- [ ] Corrected commit Push and PR workflow results pending.
