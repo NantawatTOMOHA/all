@@ -136,3 +136,13 @@ The current policy flag is limited to `defend` and `passive`; it is not an attac
 ## 8. Main melee update call path (verified)
 
 In the B42.23 package, `BridgeFight.update(body)` delegates directly to `BridgeMelee.update(body)`. `BridgeMelee.s` is the actual singleton state owner and publishes compatibility fields to `BridgeFight`. `BridgeMelee` also uses `BridgeMove` for approach, retreat, footwork, and fence climbing; `BridgeAim` for aim bump/pose behavior; and `BridgeGunfight` for gun handoff/shove behavior. The gun controller is split into target, fire, and reload submodules but shares the same `BridgeGunfight` table. The actor-isolation boundary therefore includes `BridgeMelee.s`, the published `BridgeFight` facade, all `BridgeMove` state touched by combat, `BridgeAim`, and all four gunfight modules—not merely `BridgeFight.update`.
+
+## 8. Latest hardening — target safety boundary
+
+The Dual Companion target-ownership layer was tightened without introducing any upstream singleton combat calls:
+
+- Companion exclusion now treats BridgeCompanion.bodies() and optional identity adapters as authoritative safety checks. Missing, throwing, or malformed registry results reject the candidate instead of silently classifying it as hostile.
+- isDead() must exist and return an explicit boolean. A missing method, JNI exception, or non-boolean result is an unreadable target state and blocks acquisition.
+- isOnKillDone() must likewise exist and return an explicit boolean; an unreadable kill-animation state is not treated as false.
+- Lifecycle regressions exercise each failure path. These changes harden target ownership only; they do not add autonomous melee/firearm execution.
+
