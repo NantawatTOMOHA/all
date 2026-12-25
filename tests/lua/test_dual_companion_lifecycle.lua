@@ -1329,17 +1329,29 @@ local missingKillApiOK, missingKillApiReason = addon.Combat.acquireTarget(
 assert(missingKillApiOK == false and missingKillApiReason == "target death animation state unreadable",
     "secondary must reject a target when the kill-animation API is absent")
 do
-    -- Keep the actor registry's bodies() enumeration readable so this test reaches
-    -- the combat exclusion adapter rather than failing earlier during actor resolve.
+    -- The optional upstream isBody helper may assume a zombie ModData shape.
+    -- Combat must use the canonical enumerated body list instead of invoking it
+    -- on every hostile target (including animals/NPC wrappers).
     local originalIsBody = BridgeCompanion.isBody
-    BridgeCompanion.isBody = function() error("simulated companion identity JNI failure") end
-    local registryReadTarget = makeCombatTarget(1026, 13, 10)
-    local registryReadOK, registryReadReason = addon.Combat.acquireTarget(
-        2, 77, combatRecord.generation, registryReadTarget)
-    assert(registryReadOK == false and registryReadReason == "companion identity unreadable",
-        "secondary must fail closed when companion exclusion cannot be proven; got "
-            .. tostring(registryReadOK) .. " / " .. tostring(registryReadReason))
+    BridgeCompanion.isBody = function() error("simulated optional helper failure") end
+    local adapterFallbackTarget = makeCombatTarget(1026, 13, 10)
+    local adapterFallbackOK = addon.Combat.acquireTarget(
+        2, 77, combatRecord.generation, adapterFallbackTarget)
+    assert(adapterFallbackOK == true,
+        "combat exclusion must fall back to canonical bodies() enumeration when optional isBody helper throws")
+    assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "test") == true,
+        "fallback target lease must release after optional adapter failure")
     BridgeCompanion.isBody = originalIsBody
+end
+do
+    local originalServer = BridgeServer
+    BridgeServer = { isCompanionBody = function() error("simulated authoritative companion identity failure") end }
+    local unreadableIdentityTarget = makeCombatTarget(1027, 13, 10)
+    local unreadableIdentityOK, unreadableIdentityReason = addon.Combat.acquireTarget(
+        2, 77, combatRecord.generation, unreadableIdentityTarget)
+    assert(unreadableIdentityOK == false and unreadableIdentityReason == "companion identity unreadable",
+        "combat must fail closed when the authoritative server companion check throws")
+    BridgeServer = originalServer
 end
 local distantTarget = makeCombatTarget(1012, 40, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, distantTarget) == false,
