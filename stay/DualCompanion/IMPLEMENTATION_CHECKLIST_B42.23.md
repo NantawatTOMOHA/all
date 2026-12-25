@@ -425,3 +425,11 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lifecycle regression asserts the initial job snapshot is idle/empty/revision 0 and remains distinct from the movement waypoint queue.
 - [x] `getControllerState` now wraps snapshot construction in `pcall` and returns a contained diagnostic error if a corrupted actor subtable makes the defensive copy unreadable; regression corrupts/restores the task subtable and confirms the API never throws.
 - [ ] Push/PR CI for `c52b3aed`/`caab6f75` and diagnostic containment commits `2adc66ab`/`fb6f224c` must pass before marking this section verified; included in the next full rerun after cleanup fix `31215ee1`.
+
+## 26. Cross-module helper overlap audit (2026-12-25)
+
+- [x] Cross-file local-name scan found only three repeated helper names: `finiteNumber` in Controller/Social, `finite` in WorldCoordinator/TaskRuntime, and `nowMs` in Controller/TaskRuntime.
+- [x] `finiteNumber` and `finite` have the same small pure validation bodies in their respective module pairs. They remain local copies intentionally so each subsystem can load/fail closed without depending on another Lua file's load order or a mutable shared utility table.
+- [x] The two `nowMs` functions are intentionally not equivalent: Controller has a guarded `Bridge.tick` fallback for movement/diagnostic scheduling, while TaskRuntime requires `getTimestampMs` and rejects missing time before enqueue/update. Action locks have their own stricter `actionNowMs` contract and reject non-numeric clock values.
+- [x] No duplicate global function declarations and no duplicate declarations within any module were found. Current counts: Controller 115, Social 23, WorldCoordinator 14, TaskRuntime 24 (176 total).
+- [ ] Keep local helper duplication under review if a deterministic shared module-load contract is later introduced; do not centralize by adding a load-order dependency now.
