@@ -232,22 +232,32 @@ function RT.cancel(slot, persistentId, generation, jobId, reason)
     local task = taskState(context)
     if task.jobUpdating == true then return false, "task callback is active" end
     reason = validText(reason or "user", 64) and (reason or "user") or "cancelled"
+    local activeResult = true
     if type(task.activeJob) == "table"
             and (jobId == nil or task.activeJob.id == jobId) then
         local active = task.activeJob
-        return finish(task, record, context, active, "cancelled", reason, true)
+        activeResult = finish(task, record, context, active, "cancelled", reason, true)
+        if jobId ~= nil then return activeResult end
     end
     if type(task.jobQueue) ~= "table" then return false, "task queue is corrupt" end
+    if jobId == nil then
+        if #task.jobQueue > 0 then
+            task.jobQueue = {}
+            task.jobRevision = task.jobRevision + 1
+        end
+        task.jobStatus = "idle"
+        return activeResult, "cancelled"
+    end
     for i = #task.jobQueue, 1, -1 do
         local queued = task.jobQueue[i]
-        if type(queued) == "table" and (jobId == nil or queued.id == jobId) then
+        if type(queued) == "table" and queued.id == jobId then
             table.remove(task.jobQueue, i)
             task.jobRevision = task.jobRevision + 1
             task.jobStatus = #task.jobQueue > 0 and "queued" or "idle"
-            if jobId ~= nil then return true end
+            return true
         end
     end
-    return jobId == nil, jobId == nil and "idle" or "job not found"
+    return false, "job not found"
 end
 
 local function updateJob(slot, persistentId, generation)
