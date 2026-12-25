@@ -765,7 +765,7 @@ do
     local corruptGeneration = traversalRecord.generation
     local noControlOK, noControlReason = addon.Registry.beginAction(
         2, secondaryId, corruptGeneration, "context:missing", "guard_test", 5000)
-    assert(noControlOK == false and noControlReason == "actor is not loaded",
+    assert(noControlOK == false and noControlReason == "unreadable",
         "corrupt actor control context must invalidate safely instead of throwing")
     local recoveredRecord, recoveredStatus = addon.Registry.resolve(2)
     assert(recoveredStatus == "loaded" and recoveredRecord.generation > corruptGeneration,
