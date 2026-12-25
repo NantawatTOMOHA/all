@@ -245,7 +245,7 @@ function RT.cancel(slot, persistentId, generation, jobId, reason)
             task.jobQueue = {}
             task.jobRevision = task.jobRevision + 1
         end
-        task.jobStatus = "idle"
+        task.jobStatus = activeResult and "idle" or "lease-release-failed"
         return activeResult, "cancelled"
     end
     for i = #task.jobQueue, 1, -1 do
