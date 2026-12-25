@@ -41,7 +41,7 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.5.6 implementation is an experimental second follower with actor-owned movement/traversal state, combat target ownership/selection foundations, an actor-owned job lifecycle boundary, and defensive social/resource coordination. It does not execute melee/firearm attacks or run target selection from an autonomous combat tick. No upstream task-kind handler is registered; Stay With Me jobs/chores, inventory mutation, appearance persistence/UI, and full traversal-handler parity are not implemented. A passing test in this matrix does not imply those features exist.
+The current v0.6.5 implementation is an experimental second companion with separate identity/lifecycle, movement/path cleanup, bounded formation endpoint validation, traversal foundations, combat target-ownership foundations, a generic actor-owned Task Runtime, and eight adjacent-only world-toggle leaf handlers. It does not execute melee/firearm attacks, full autonomous combat, the remaining 27 upstream task kinds, transactional inventory transfer, or the appearance editor/save system. Full traversal parity, dynamic crowd avoidance, copied-save gameplay validation, and the complete ZombieBuddy + Viewpoint + Project A-Life integration pass remain outstanding. A passing automated test does not imply those features exist.
 
 
 ## v0.4.17 performance regression
