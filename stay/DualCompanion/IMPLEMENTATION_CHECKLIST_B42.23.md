@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. Strict action-lease clock/token guards, corrupted-context invalidation and bootstrap recovery passed all three CI jobs on implementation head `e7f2a666` in Push run `51771109228` (Lua syntax/regressions, Dual Companion B42.23 runtime/lifecycle and SmartZOptimizer Java 25 compile). That run includes the identity-bootstrap correction and full lifecycle recovery tests. Subsequent cancel-all revision and job-diagnostics changes are on current head `8eea0869` and await Push/PR CI in run `51771285436`. This ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. Action-lease, corrupt-context recovery, cancel-all revision and defensive job-diagnostic snapshot changes passed all three Push CI jobs on implementation head `35cfa6ed` in run `51771504277` (Lua syntax/regressions, Dual Companion B42.23 runtime/lifecycle and SmartZOptimizer Java 25 compile). The earlier all-green run `51771436163` also passed the actor invalidation cleanup and cancel-all revision. The current PR/merge workflow `51771624124` has passed the B42.23 runtime/lifecycle job; changed-file Lua and Java jobs are still running. The latest checklist-only head requires its own final PR checks. This ledger distinguishes code/test changes from in-game validation.
 Action-lease clock and token-sequence hardening commits `411274ec` and `3d4edbf6` have been pushed; their CI runs `51770359638` and `51770365118` are queued. No in-game claim is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
@@ -416,7 +416,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] `RT.cancel(..., nil, ...)` now increments `jobRevision` when it changes a non-idle, empty task state to `idle`; the snapshot can no longer silently change status at the same revision.
 - [x] Regression seeds a stale non-idle status with no queued/active job, calls cancel-all, and asserts both `idle` and a strictly newer revision.
-- [ ] Push/PR CI for `7320d00a1340cbf9666abe441d07710572882777` and `b7af215b82b339a459826949ce5d9973547416d5` must pass before marking verified; these changes are included in the next full rerun after cleanup fix `31215ee1`.
+- [x] Integrated cancel-all revision code/test commits `7320d00a1340cbf9666abe441d07710572882777` and `b7af215b82b339a459826949ce5d9973547416d5` passed all three Push CI jobs in run `51771436163`.
 
 ## 25. Actor-owned job diagnostics in controller snapshot (2026-12-25)
 
@@ -424,7 +424,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Existing waypoint fields (`task.queueCount`, `task.active`, `task.status`, `task.revision`) remain unchanged; job queue diagnostics are separate and read-only.
 - [x] Lifecycle regression asserts the initial job snapshot is idle/empty/revision 0 and remains distinct from the movement waypoint queue.
 - [x] `getControllerState` now wraps snapshot construction in `pcall` and returns a contained diagnostic error if a corrupted actor subtable makes the defensive copy unreadable; regression corrupts/restores the task subtable and confirms the API never throws.
-- [ ] Push/PR CI for `c52b3aed`/`caab6f75` and diagnostic containment commits `2adc66ab`/`fb6f224c` must pass before marking this section verified; included in the next full rerun after cleanup fix `31215ee1`.
+- [x] Push CI for job snapshot commits `c52b3aed`/`caab6f75` and diagnostic containment commits `2adc66ab`/`fb6f224c` passed all three jobs on integrated head `35cfa6ed` in run `51771504277`.
 
 ## 26. Cross-module helper overlap audit (2026-12-25)
 
