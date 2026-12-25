@@ -1712,7 +1712,7 @@ function Combat.setMode(slot, expectedPersistentId, expectedGeneration, mode)
 end
 
 function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, target)
-    local record, internal, context, combat, actorError =
+    local record, context, combat, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     if combat.mode == "passive" then return false, "combat mode is passive" end
@@ -1799,7 +1799,7 @@ local function combatListGet(list, index)
 end
 
 function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
-    local record, internal, context, combat, actorError =
+    local record, context, combat, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     local body = record.body
@@ -1921,7 +1921,7 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
 end
 
 function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, reason)
-    local record, internal, context, combat, actorError =
+    local record, context, combat, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     if combat.targetKey ~= nil then
