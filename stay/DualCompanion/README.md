@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-**Status: experimental two-body prototype (v0.6.6), not a finished two-companion release.**
+**Status: experimental two-body prototype (v0.6.7), not a finished two-companion release.**
 
 ## v0.6.7 — queued movement primary-coordinate guards
 - Queued move targets are revalidated at execution time; malformed/stale coordinates fail closed with an explicit status.
