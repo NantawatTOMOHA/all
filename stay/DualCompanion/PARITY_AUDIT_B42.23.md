@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Upstream Stay With Me Parity Audit
 
-Audit basis: repository `main` snapshot at `stay/Bridge/common` (mod.info `0.7.8.1`, minimum B42.23) and Dual Companion branch v0.5.1. The separate `Bridge/common` tree is modversion `0.7`, minimum B42.21, and is not byte-identical; it is not the B42.23 source of truth. This is a source-level architecture audit, not an in-game test.
+Audit basis: repository `main` snapshot at `stay/Bridge/common` (mod.info `0.7.8.1`, minimum B42.23) and Dual Companion branch v0.5.6. The separate `Bridge/common` tree is modversion `0.7`, minimum B42.21, and is not byte-identical; it is not the B42.23 source of truth. This is a source-level architecture audit, not an in-game test.
 
 ## Executive finding
 
