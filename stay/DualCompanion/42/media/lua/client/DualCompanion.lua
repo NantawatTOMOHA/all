@@ -3207,6 +3207,22 @@ local function updateSecondary(body)
     if restoredMode == nil then return end
 
     local s = internalActor.context
+
+    -- A newly spawned or rebound secondary gets its own persistent Sim Life
+    -- profile. Failure to initialize life data must not disable core Follow.
+    if s.simLifeInitialized ~= true then
+        local simLife = D.SimLife
+        if type(simLife) == "table" and type(simLife.ensure) == "function" then
+            local lifeOK, initialized, detail = pcall(simLife.ensure, 2)
+            if lifeOK and initialized == true then
+                s.simLifeInitialized = true
+            elseif D.lastSimLifeInitError ~= tostring(lifeOK and detail or initialized) then
+                D.lastSimLifeInitError = tostring(lifeOK and detail or initialized)
+                print("[DualCompanion] Sim Life profile deferred: " .. D.lastSimLifeInitError)
+            end
+        end
+    end
+
     local tickKey = tonumber(bridge.tick)
     if tickKey == nil then tickKey = nowMs() end
     -- De-duplicate before incrementing actor-local protection cadence. Multiple
