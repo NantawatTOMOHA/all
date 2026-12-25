@@ -614,7 +614,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Bumped addon/mod metadata to `0.6.0`, Task Runtime API to `4`, and lifecycle version fixture (historical; superseded by section 40).
 - [~] The two light handlers are adjacent-only leaf actions; upstream target discovery, route planning, stand selection, and full multi-target behavior remain unimplemented.
 - [~] Only 4 of 35 upstream registered task kinds are enabled; the other 31 require separate dependency audits and actor-safe adapters.
-- [ ] Confirm Push and PR-event CI on the latest v0.6.0 source/documentation head.
+- [x] v0.6.0 source/documentation CI gate was superseded by the stricter v0.6.1/API v5 CI gate recorded in section 40.
 - [ ] Validate both light tasks and cleanup behavior in a live B42.23 copied save, then repeat with ZombieBuddy + Viewpoint + Project A-Life enabled.
 
 
