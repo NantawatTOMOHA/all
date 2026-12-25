@@ -78,6 +78,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 - [x] Target scan is throttled; every source (spatial index, world-list fallback, animals and Knox NPCs) has a bounded read cap, plus a combined candidate cap; oversized sources fail closed before candidate access.
 - [x] Wait/Stay, passive mode, identity invalidation and target loss release secondary target ownership.
 - [x] Only `defend` and `passive` policy flags are accepted.
+- [~] Actor-owned melee action reservation now uses the shared Registry action-token arbiter; begin/validate/finish/cancel, wrong-token isolation, expiry, target-release cleanup and defensive snapshots are regression-tested. It reserves a future action only; it does not play an attack animation or apply damage.
 - [ ] Autonomous melee attack execution, swing timing, hit confirmation, damage/reaction, shove, recovery, fatigue and escape/footwork.
 - [ ] Independent weapon selection, hand/equipment synchronization and melee fallback.
 - [ ] Independent firearm target/aim/line-of-fire/friendly-fire/standoff/reposition.
@@ -158,6 +159,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] Combat candidate enumeration now fails closed on unreadable JNI `size()`/`get(index)` calls and malformed/sparse Knox arrays; Regression cases are added for primary-list entry failure, animal-list entry failure, NaN size and sparse Knox arrays. Final CI for these newest cases is pending.
 - [~] Static source assertions now prohibit calls to `BridgeMelee`, `BridgeGunfight`, `BridgeFight.hitTarget`, and `BridgeFight.shoveResolve` from the addon runtime; final CI is pending.
 - [x] Combat APIs fail closed when the mutable actor combat context is missing or corrupted.
+- [~] Melee action-token lifecycle tests cover duplicate reservation, wrong token, finish, cancel, TTL expiry and target-release cleanup; no hit executor is enabled.
 - [x] Combat target regressions cover missing, throwing and non-boolean isDead/isOnKillDone results; optional isBody helper failure falls back to canonical enumeration; authoritative server companion-check failure rejects acquisition.
 - [x] Secondary mode restoration shares one guarded helper across registry refresh, zombie creation and update; regressions verify ModData mode-read and marker-write failures do not escape the update hook.
 - [x] Zombie target selection fails closed if the owner-reanimation state API throws; it cannot assume the target is safe to attack.
@@ -169,7 +171,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Implementation commit `8be0c3bb` passed all three CI jobs (run `51734261812`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile. Coverage includes the shared combat actor resolver, corrupted-context rejection, and centralized target-state cleanup.
 - [x] Implementation commit `c257d05d` passed all three CI jobs (run `51735266199`): Lua 5.1 changed-file syntax/regressions, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and SmartZOptimizer Java 25 compile.
 - [x] Implementation commit `98bc6e99ba8a` passed all three CI jobs (run `51749742832`): changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle and exact API fixture checks, and SmartZOptimizer Java 25 compile. This commit adds bounded per-source and aggregate combat candidate scanning.
-- [~] Newer implementation commits `39240c71`, `e9afdc0b`, and `3f5a3ce6` add fail-closed JNI list-size/entry handling, dense Knox array validation, and static guards against invoking upstream singleton combat execution. Workflow run `51752952054` was queued at this checklist update.
+- [~] Commits `39240c71`, `e9afdc0b`, and `3f5a3ce6` add fail-closed JNI list-size/entry handling, dense Knox array validation, and static guards against invoking upstream singleton combat execution; the B42.23 runtime/lifecycle job passed in run `51752952054`.
+- [~] Commits `ffbf0204`, `27522778`, `eef5c67f`, `af4f9867`, `78b478af`, and `22e8c64b` add the actor-owned melee action reservation lifecycle and tests. CI for this newer action-token implementation is pending.
 - [~] Melee source audit now traces `beginSwing` → `swingTick` → `BridgeFight.hitTarget` and records the shared fatigue/crowd/reaction/kill-credit dependencies. No unsafe singleton melee call was added; actor-owned hit execution remains unimplemented.
 - [x] Runtime regressions on `c257d05d` cover guarded mode restoration, ModData read/write failures, shared path request/update helpers, and injected path request/update failures.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
