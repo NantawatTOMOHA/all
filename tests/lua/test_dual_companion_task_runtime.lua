@@ -57,7 +57,8 @@ assert(RT.register("bad", { start = function() end }) == false)
 local started, updated, cancelled = 0, 0, 0
 assert(RT.register("work", {
     validate = function(actorBody, actorContext, job)
-        return actorBody == body and actorContext == context and job.targetKey == "tree:1"
+        return actorBody == body and actorContext == context
+            and (job.targetKey == "tree:1" or job.targetKey == "tree:2")
     end,
     start = function(actorBody, actorContext, job)
         assert(actorBody == body and actorContext == context)
