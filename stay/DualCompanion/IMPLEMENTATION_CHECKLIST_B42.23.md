@@ -293,3 +293,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] No upstream task handler is registered. The first task-family adapter remains blocked pending complete leaf-helper, animation, inventory, movement, world-mutation, and cancellation dependency audit.
 - [ ] No in-game validation has been performed for this follow-up.
 
+## 9. Follow-up hardening — stable identity and monotonic deadline bounds (2026-12-25)
+
+- [x] Task Runtime now accepts persistent actor IDs only as bounded primitive string/number values; table/userdata addresses cannot become lease owners or pass actor-context identity validation.
+- [x] The queued task's timeout is revalidated at execution time instead of trusting mutable context data.
+- [x] The runtime rejects invalid enqueue timestamps, future enqueue timestamps, and finite clock values whose timeout addition overflows to infinity.
+- [x] Deadline validation occurs before target reservation, so a task with an invalid deadline cannot acquire and strand a world lease.
+- [x] Added regression coverage for unstable table-valued actor identity and monotonic deadline overflow.
+- [ ] CI for commits `48a77140` and `5236056d` must complete before this follow-up is marked green.
+- [ ] Task-family adapters, actor-owned inventory/chore planners, in-game testing, and full mod-stack validation remain incomplete.
+
