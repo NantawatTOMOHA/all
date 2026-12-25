@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.6.5"
+D.VERSION = "0.6.6"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
@@ -1715,10 +1715,20 @@ local function traversalUpdateActor(context, record)
         traversalClear(context, "primary_conflict", Traversal.RETRY_MS, true, tr.phase == "climbing")
         return false
     end
-    local bx, by, bz = body:getX(), body:getY(), body:getZ()
+    -- Java/JNI coordinate access can fail during chunk unload or wrapper
+    -- replacement. Never dereference the body directly from a lifecycle tick.
+    local bx, by, bz = bodyPosition(body)
+    if bx == nil or by == nil or bz == nil then
+        traversalClear(context, "actor_position_unreadable", Traversal.RETRY_MS, true, tr.phase == "climbing")
+        return false
+    end
     local reach = math.sqrt((bx - (x + 0.5)) ^ 2 + (by - (y + 0.5)) ^ 2)
+    if finiteNumber(reach) == nil then
+        traversalClear(context, "actor_reach_invalid", Traversal.RETRY_MS, true, tr.phase == "climbing")
+        return false
+    end
     if tr.phase ~= "climbing" and (math.abs(bz - z) >= 1.0 or reach > 2.25) then
-        traversalClear(context, "actor_moved_away", Traversal.RETRY_MS, true, tr.phase == "climbing")
+        traversalClear(context, "actor_moved_away", Traversal.RETRY_MS, true)
         return false
     end
     local coordinator = D.WorldCoordinator
@@ -1726,9 +1736,13 @@ local function traversalUpdateActor(context, record)
         traversalClear(context, "coordinator_unavailable", Traversal.RETRY_MS, true, tr.phase == "climbing")
         return false
     end
-    local leaseOK, leaseStatus, leaseToken = coordinator.acquire(
+    local acquireOK, leaseOK, leaseStatus, leaseToken = pcall(coordinator.acquire,
         tr.targetKey, tr.ownerId, tr.taskId, Traversal.LEASE_MS)
-    if not leaseOK then
+    if not acquireOK then
+        traversalClear(context, "coordinator_error", Traversal.RETRY_MS, true, tr.phase == "climbing")
+        return false
+    end
+    if not leaseOK or finiteNumber(leaseToken) == nil or leaseToken < 1 then
         traversalClear(context, "lease_lost:" .. tostring(leaseStatus), Traversal.RETRY_MS, true)
         return false
     end
@@ -1757,9 +1771,9 @@ local function traversalUpdateActor(context, record)
             traversalClear(context, "climb_timeout", Traversal.RETRY_MS, true, true)
             return true
         end
-        local renewOK = ActorRegistry.renewAction(
+        local renewCallOK, renewOK = pcall(ActorRegistry.renewAction,
             2, context.identity.persistentId, tr.generation, tr.actionToken, tr.taskId, Traversal.LEASE_MS)
-        if not renewOK then
+        if not renewCallOK or not renewOK then
             traversalClear(context, "climb_action_renew_failed", Traversal.RETRY_MS, true, true)
             return false
         end
