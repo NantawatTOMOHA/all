@@ -213,6 +213,10 @@ assert(type(initialControllerState.task.jobs) == "table"
     and initialControllerState.task.jobs.queued == 0
     and initialControllerState.task.jobs.revision == 0,
     "controller diagnostics must expose the separate actor-owned job queue without merging waypoint queue state")
+assert(type(initialControllerState.movement) == "table"
+    and initialControllerState.movement.pathActive == false
+    and initialControllerState.movement.pathAbortPending == false,
+    "controller diagnostics must expose actor-owned path state without returning mutable context")
 local savedTaskContext = actorContext.task
 actorContext.task = false
 local corruptSnapshot, corruptSnapshotReason = addon.getControllerState(2)
@@ -1229,13 +1233,20 @@ do
         "path update failure must be caught and place only the secondary task into retry")
     assert(reloaded.pathCancels == cancelsBeforeUpdateFailure,
         "failed path update must defer engine cancellation while a non-neutral action owns the actor")
+    assert(addon.getControllerState(2).movement.pathAbortPending == true,
+        "deferred path cleanup must be visible in the defensive movement snapshot")
     path.update = originalUpdate
     reloaded.action = "idle"
-    clock = clock + 1600
+    local pathsBeforeDeferredAbort = reloaded.pathCalls
+    clock = clock + 100
     Bridge.tick = Bridge.tick + 1
     local deferredAbortHookOK = pcall(Bridge.onZombieUpdate, reloaded)
     assert(deferredAbortHookOK and reloaded.pathCancels > cancelsBeforeUpdateFailure,
         "deferred path abort must be applied once the actor returns to a neutral state")
+    assert(addon.getControllerState(2).movement.pathAbortPending == false,
+        "successful deferred cleanup must clear its pending marker")
+    assert(reloaded.pathCalls == pathsBeforeDeferredAbort,
+        "deferred cleanup must preserve retry backoff instead of immediately reissuing the failed path")
     assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
         "deferred path abort must clear stale locomotion flags")
     assert(addon.cancelTasks(2) == true, "failed path update task must be cancellable")
