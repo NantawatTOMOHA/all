@@ -3,6 +3,6 @@ id=StayWithMeDualCompanion
 require=Bridge
 author=Community compatibility addon
 description=Experimental second-companion addon for Stay With Me. Secondary movement and actor-owned movement and retryable task-cleanup foundations are experimental; no upstream job family is enabled yet. Independent combat, work parity, inventory, appearance, and full traversal remain incomplete. Single-player only.
-modversion=0.5.9
+modversion=0.6.0
 pzversion=42
 versionMin=42.23
