@@ -749,7 +749,8 @@ local function lightResolve(x, y, z)
     local lists = {}
     for _, method in ipairs({ "getObjects", "getSpecialObjects", "getWorldObjects" }) do
         local listOK, list = pcall(function() return square[method](square) end)
-        if listOK and list ~= nil then
+        if not listOK then return nil, "light object list read failed: " .. method end
+        if list ~= nil then
             local sizeOK, size = pcall(function() return list:size() end)
             if not sizeOK or not finite(size) or size < 0
                     or size ~= math.floor(size) or size > 128 then
@@ -759,6 +760,7 @@ local function lightResolve(x, y, z)
         end
     end
 
+    local foundObject = nil
     for i = 1, #lists do
         local entry = lists[i]
         for index = 0, entry.size - 1 do
@@ -768,27 +770,30 @@ local function lightResolve(x, y, z)
                 local typeOK, isLight = pcall(instanceof, object, "IsoLightSwitch")
                 if not typeOK then return nil, "light type inspection failed" end
                 if isLight == true then
-                    local stateOK, objectIndex, destroyed = pcall(function()
-                        return object:getObjectIndex(), object:isDestroyed()
-                    end)
-                    if not stateOK or not finite(objectIndex) or objectIndex < 0
-                            or destroyed ~= false then
-                        return nil, "light object is stale or unreadable"
+                    if foundObject ~= nil and foundObject ~= object then
+                        return nil, "multiple light switches on target square; target is ambiguous"
                     end
-                    local onOK, isOn = pcall(function() return object:isActivated() end)
-                    if not onOK or type(isOn) ~= "boolean" then
-                        return nil, "light activation state is unreadable"
-                    end
-                    local powerOK, canSwitch = pcall(function() return object:canSwitchLight() end)
-                    if not powerOK or type(canSwitch) ~= "boolean" then
-                        return nil, "light power state is unreadable"
-                    end
-                    return object, isOn, canSwitch
+                    foundObject = object
                 end
             end
         end
     end
-    return nil, "no light switch on target square"
+    if foundObject == nil then return nil, "no light switch on target square" end
+    local stateOK, objectIndex, destroyed = pcall(function()
+        return foundObject:getObjectIndex(), foundObject:isDestroyed()
+    end)
+    if not stateOK or not finite(objectIndex) or objectIndex < 0 or destroyed ~= false then
+        return nil, "light object is stale or unreadable"
+    end
+    local onOK, isOn = pcall(function() return foundObject:isActivated() end)
+    if not onOK or type(isOn) ~= "boolean" then
+        return nil, "light activation state is unreadable"
+    end
+    local powerOK, canSwitch = pcall(function() return foundObject:canSwitchLight() end)
+    if not powerOK or type(canSwitch) ~= "boolean" then
+        return nil, "light power state is unreadable"
+    end
+    return foundObject, isOn, canSwitch
 end
 
 local function lightActorInReach(body, x, y, z)
