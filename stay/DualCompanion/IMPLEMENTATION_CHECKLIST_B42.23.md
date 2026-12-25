@@ -805,3 +805,26 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Kept checklist completion separate from estimated feature parity (~30%); the latter is a qualitative capability estimate, not a ratio derived from checkbox counts.
 - [~] The ledger is automated-test evidence only. No live B42.23 gameplay session, copied-save test, or complete ZombieBuddy + Viewpoint + Project A-Life integration run is evidenced by these CI jobs.
 - [ ] Corridor-level dynamic-body arbitration, complete combat, remaining task adapters, inventory/equipment, appearance, full traversal, social UI/event wiring, and full save/integration parity remain release blockers.
+
+
+## 54. Original immortality / protection preservation — v0.6.11 (2026-12-26)
+
+- [x] Audited the actual bundled B42.23 Stay With Me protection source: `BridgeMain.lua::humanize`, `BridgeBodyAI.lua::applyLook`, `BridgeBodyAI.lua::updateZombieBody`, and `Bridge.keepHealth(body)`.
+- [x] Confirmed the addon deliberately routes Companion 2 around the Original primary-singleton update path; spawn-time `humanize(body)` alone does not prove ongoing protection maintenance.
+- [~] Added an actor-local secondary protection guard that reapplies the Original non-shootable, invulnerable, God Mode and non-mortal avoid-damage flags, then reuses the Original `Bridge.keepHealth(body)` helper on a bounded per-actor cadence. No addon-side health/death mutation or duplicate injury system was added.
+- [~] Added lifecycle regressions for exact secondary protection, Original health-guard reuse, duplicate-tick cadence, and fail-closed recovery when a protection setter throws. The latest combined CI run must pass before these rows can be marked automated-test complete.
+- [ ] Verify both companions remain protected in a copied B42.23 save against hostile damage, environmental damage, combat interruption, save/load and chunk unload/reload with the complete user mod stack.
+- [ ] Confirm Original mortal-policy settings and any future upstream protection API changes remain respected.
+
+## 55. Sim Life profile and decision foundation — v0.6.12 (2026-12-26)
+
+- [~] Added persistent profiles keyed by exact saved companion persistent ID; A/B profiles are independent and profile reads return detached snapshots.
+- [~] Added stable per-identity personality traits and one persistent primary hobby, plus likes/dislikes, mood with expiry, simulated needs, habit strength, activity counts, recent activity and bounded personal memories.
+- [~] Added a context-aware activity scorer using personality, preference, need, mood, time of day, indoor/outdoor state, weather, recent repetition, habits and safety.
+- [~] Added regression coverage for identity isolation, stable personality across reads, preference effects, activity habit/memory updates, temporary mood expiry, bounded memory and emergency safety override. Latest CI is pending; do not mark tested until the exact run succeeds.
+- [ ] Connect the selector to actor-owned activity/task execution with timeouts, cancellation, resource leases and animation adapters.
+- [ ] Integrate real vanilla needs/moodles and weather APIs after exact B42.23 API validation; simulated needs must not be mistaken for engine hunger/thirst/fatigue.
+- [ ] Add actual hobby activities, NPC invitations, social reactions, dialogue and routine execution; a data/decision core alone is not live Sim Life gameplay.
+- [ ] Add copied-save A/B tests proving different personal routines and hobbies persist across save/load and chunk transitions.
+
+Progress-metric note: the v0.6.10 ledger recount above (444/570, 77.9% checklist completion; approximately 30% feature parity) predates sections 54–55. Recount after the new tests and integration work are verified. Do not report the old percentage as the current v0.6.12 checklist total.
