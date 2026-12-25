@@ -627,6 +627,7 @@ function ActorRegistry.resolve(slot)
         states[body] = nil
         return invalidRecord, "unreadable"
     end
+    context.identity = context.identity or {}
     context.identity.slot = slot
     context.identity.persistentId = expectedId
     context.identity.generation = actorGeneration[slot]
