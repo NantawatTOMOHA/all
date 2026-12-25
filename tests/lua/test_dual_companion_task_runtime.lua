@@ -633,6 +633,35 @@ assert(RT.enqueueLightTask(2, "10", 10, 0, true) == false,
     "light adapter must reject numeric-string coordinates")
 assert(RT.enqueueLightTask(2, 10, 10, 0, "on") == false,
     "light adapter must require a boolean desired state")
+assert(DualCompanion.queueLightTask == RT.enqueueLightTask,
+    "the public addon API must expose the exact Task Runtime light enqueue entry point")
+
+-- Multiple switches on one tile are ambiguous and must not select the first
+-- object based on iteration order.
+local secondLight = {
+    __light = true,
+    getObjectIndex = function() return 0 end,
+    isDestroyed = function() return false end,
+    isActivated = function() return false end,
+    canSwitchLight = function() return true end,
+    toggle = function() error("ambiguous light must never be toggled") end,
+}
+local originalSpecialList = lightSquare.getSpecialObjects
+lightSquare.getSpecialObjects = function() return objectList({ secondLight }) end
+local beforeAmbiguous = light.toggles
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeAmbiguous,
+    "multiple light switches on one square must fail closed")
+lightSquare.getSpecialObjects = originalSpecialList
+
+-- A throwing object-list getter is not silently ignored even if another list
+-- already contains a switch.
+local originalWorldList = lightSquare.getWorldObjects
+lightSquare.getWorldObjects = function() error("injected world-object list failure") end
+assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
+assert(RT.update(2, 22, 4) == false and light.toggles == beforeAmbiguous,
+    "unreadable light object list must fail closed")
+lightSquare.getWorldObjects = originalWorldList
 
 -- Normal on/off actions complete only after the engine state can be read back.
 assert(RT.enqueueLightTask(2, 10, 10, 0, true) == true)
