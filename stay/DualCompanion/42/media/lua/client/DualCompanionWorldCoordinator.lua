@@ -115,6 +115,10 @@ function W.acquire(targetKey, ownerId, taskId, durationMs)
         return false, "monotonic clock unavailable; refusing a lease with unbounded lifetime"
     end
     W.prune(at)
+    local expiresAt = at + durationMs
+    if not finite(expiresAt) or expiresAt <= at then
+        return false, "lease deadline outside monotonic clock range"
+    end
     local existing = W._leases[targetKey]
     if existing then
         if existing.ownerId == ownerId and existing.taskId == taskId then
@@ -147,7 +151,7 @@ function W.acquire(targetKey, ownerId, taskId, durationMs)
     W._nextToken = nextToken + 1
     local lease = {
         ownerId = ownerId, taskId = taskId, acquiredAt = at,
-        expiresAt = at + durationMs, token = W._nextToken,
+        expiresAt = expiresAt, token = W._nextToken,
     }
     W._leases[targetKey] = lease
     if type(W._byOwner[ownerId]) ~= "table" then W._byOwner[ownerId] = {} end
