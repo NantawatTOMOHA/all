@@ -2287,7 +2287,7 @@ local function updateSecondary(body)
         or internalActor.generation ~= actorRecord.generation then return end
 
     -- Restore the marker when ModData was temporarily unavailable during OnZombieCreate.
-    local restoredMode, data = restoreSecondaryMode(bridge, body)
+    local restoredMode = restoreSecondaryMode(bridge, body)
     if restoredMode == nil then return end
 
     local s = internalActor.context
