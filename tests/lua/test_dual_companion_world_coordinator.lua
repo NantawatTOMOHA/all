@@ -164,3 +164,21 @@ W._leases.numeric_owner = { ownerId = 123, taskId = "task:numeric",
     acquiredAt = tick, expiresAt = tick + 60000, token = 100 }
 assert(W.prune() == 1, "lease records must store normalized string identities only")
 print("PASS: malformed numeric owner records are pruned instead of becoming unreleaseable")
+
+W._leases.bad_acquired = { ownerId = "npc:bad-acquired", taskId = "task:bad",
+    acquiredAt = 0/0, expiresAt = tick + 60000, token = 101 }
+assert(W.prune() == 1, "non-finite acquiredAt must be pruned")
+W._leases.string_expiry = { ownerId = "npc:string-expiry", taskId = "task:bad",
+    acquiredAt = tick, expiresAt = tostring(tick + 60000), token = 102 }
+assert(W.prune() == 1, "string expiry metadata must be pruned rather than coerced")
+print("PASS: coordinator rejects malformed acquisition/expiry timestamp types")
+
+local indexedOK, _, indexedToken = W.acquire(
+    "index:1:1:0", "npc:corrupt-index-entry", "task:index", 5000)
+assert(indexedOK and indexedToken)
+W._byOwner["npc:corrupt-index-entry"] = "not-an-owner-set"
+assert(W.release("index:1:1:0", "npc:corrupt-index-entry", "task:index", indexedToken) == true,
+    "corrupt per-owner index entries must not block authoritative lease release")
+assert(W.isReserved("index:1:1:0") == false,
+    "lease release must succeed even when the secondary owner index entry is corrupt")
+print("PASS: per-owner index corruption cannot interrupt lease cleanup")
