@@ -230,11 +230,16 @@ end
 
 function W.makeTargetKey(kind, x, y, z, objectId)
     kind = id(kind, 32)
-    x, y, z = tonumber(x), tonumber(y), tonumber(z)
-    if not kind or not x or not y or not z or x ~= x or y ~= y or z ~= z
-            or x == math.huge or x == -math.huge or y == math.huge or y == -math.huge
-            or z == math.huge or z == -math.huge then
+    -- Coordinates originate from engine square APIs and must remain numeric.
+    -- Coercing strings here would let malformed external payloads become valid
+    -- world-resource identities and potentially reserve the wrong square.
+    if not kind or not finite(x) or not finite(y) or not finite(z) then
         return nil, "invalid world target coordinates or kind"
+    end
+    local maxExactInteger = 9007199254740991
+    if math.abs(x) > maxExactInteger or math.abs(y) > maxExactInteger
+            or math.abs(z) > maxExactInteger then
+        return nil, "world target coordinates exceed exact integer range"
     end
     if x ~= math.floor(x) or y ~= math.floor(y) or z ~= math.floor(z) then
         return nil, "world target coordinates must be integer squares"
