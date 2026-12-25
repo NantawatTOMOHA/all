@@ -2830,5 +2830,18 @@ assert(not source:find("setNoClip(true)", 1, true), "addon must never enable no-
 assert(not source:find("setCollidable(false)", 1, true), "addon must never disable collision")
 assert(not source:find("setBlockMovement(false)", 1, true), "addon must never bypass collision by disabling movement blocking")
 assert(not source:find("emergencyTeleport", 1, true), "addon must never teleport a companion as a follow recovery")
+assert(not source:find(":setHealth(", 1, true), "addon must not implement a competing companion health system")
+assert(not source:find(":setDead(", 1, true), "addon must never mutate companion death state")
+assert(not source:find(":setReanimateTimer(", 1, true), "addon must not rewrite companion reanimation/death lifecycle")
+assert(source:find("bridge.keepHealth", 1, true) ~= nil,
+    "secondary protection must reuse Stay With Me's original health guard")
 
-print("PASS: Dual Companion lifecycle, social identity binding, relationship retention, controller context isolation, identity guards and fail-closed vehicle checks")
+local simLifeSourceFile = assert(io.open("stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua", "rb"),
+    "cannot read Sim Life source")
+local simLifeSource = simLifeSourceFile:read("*a")
+simLifeSourceFile:close()
+assert(not simLifeSource:find(":setHealth(", 1, true)
+    and not simLifeSource:find(":setDead(", 1, true),
+    "Sim Life must not mutate engine health or death state")
+
+print("PASS: Dual Companion lifecycle, immortality protection, Sim Life profile isolation, social identity binding and fail-closed guards")
