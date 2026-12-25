@@ -404,12 +404,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Action expiration metadata must be a finite numeric timestamp; numeric-string expiry values are not accepted as lock authority. The engine clock and `Bridge.tick` fallback must also be actual finite Lua numbers; numeric strings are rejected.
 - [x] Action token counter must be a finite, non-negative, safe integer below the precision boundary; corrupt and exhausted counters fail closed instead of coercing/resetting and risking token reuse.
 - [x] Lifecycle regressions cover both clocks unavailable, preservation of an existing action lock, successful close after clock recovery, infinite token counter, and exhausted token sequence.
-- [x] Registry resolution detects malformed non-table actor `identity` values and missing/corrupt `control` tables before dereferencing them, invalidates the old generation, releases only that actor's owned resources, drops the corrupt weak context, and rebuilds a fresh context on the next exact-identity resolution. A nil `identity` is intentionally valid during first context bootstrap and is populated by the registry before publication.
+- [x] Registry resolution detects malformed non-table actor `identity` values and missing/corrupt `control` tables before dereferencing them, invalidates the old generation, releases only that actor's owned resources, drops the corrupt weak context, and rebuilds a fresh context on the next exact-identity resolution. A nil `identity` is intentionally valid during first context bootstrap and is populated by the registry before publication. Lifecycle regressions cover both missing control state and a non-table identity value, then verify a fresh generation and rebuilt context.
 - [x] The initial run `51770365118` exposed a test expectation mismatch at the exhausted-counter boundary; code now treats the exact threshold as exhausted (not corrupt) in `8cd144d0`. This was a regression-test contract issue, not a Lua syntax error.
 - [ ] Corrected-head Push run `51770537125` and final PR CI must finish before marking CI-verified.
 - [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
 - [x] CI exposed that a fresh context intentionally starts with `identity=nil`; the registry now creates that table after rejecting malformed non-table values (`ed5bde5e`), preserving first-load bootstrap while still invalidating corrupt contexts.
-- [ ] Action-context invalidation and bootstrap commits `27864caf`/`2884f55b`/`85220cee`/`58edab7d`/`ed5bde5e` require Push and PR CI before this item is CI-verified.
+- [ ] Action-context invalidation and bootstrap commits `27864caf`/`2884f55b`/`85220cee`/`58edab7d`/`ed5bde5e`/`af28bf4a` require Push and PR CI before this item is CI-verified.
 
 ## 24. Cancel-all idle settlement revision (2026-12-25)
 
