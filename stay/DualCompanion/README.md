@@ -179,7 +179,7 @@ The new `COMBAT_EXTRACTION_MAP_B42.23.md` records the exact client singleton sta
 ## v0.5.6 — actor-owned task lifecycle boundary (not job parity)
 
 - Added `DualCompanionTaskRuntime.lua`, a separate job lifecycle controller for slot 2. It validates the exact persistent ID and generation, uses its own bounded `jobQueue/activeJob` state, and never calls or swaps the upstream `BridgeTask`, `BridgeChores`, `Bridge.body`, or `BridgeRoute` singleton.
-- The secondary tick loop gives an active registered job handler control of that actor's tick before Follow movement. Actor invalidation releases only the exact job lease and discards stale task references without invoking callbacks on a possibly unloaded Java wrapper.
+- The secondary tick loop gives an active registered job handler control of that actor's tick before Follow movement. Actor invalidation never invokes callbacks on a possibly stale Java wrapper and does not release an active job's world lease while its side effects may still require rollback; the coordinator's 30-second lease TTL provides bounded recovery after renewal stops.
 - Target-bound jobs acquire an exclusive WorldCoordinator lease before starting, renew it while active, and release it with the exact owner/task/token tuple. Callback exceptions, invalid results, timeout, reentrancy, corrupt queues and stale generations fail closed.
 - Added `tests/lua/test_dual_companion_task_runtime.lua` and included it in the PR's Lua 5.1 and B42.23 fixture workflow.
 - Added `TASK_RUNTIME_EXTRACTION_MAP_B42.23.md`, which maps 35 explicit upstream task-kind registrations and documents the shared task/chore/async callback dependencies that must be extracted before enabling each handler.
