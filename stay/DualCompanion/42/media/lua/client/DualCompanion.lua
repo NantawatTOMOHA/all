@@ -1050,7 +1050,15 @@ function Movement.retry(path, now, delay, reason)
     if now == nil or delay == nil or delay < 0 then return false end
     path.active = false
     local deadline = now + delay
-    if movementFinite(deadline) == nil or deadline <= now then return false end
+    if movementFinite(deadline) == nil or deadline <= now then
+        -- IEEE-754 precision can make a positive delay unrepresentable at an
+        -- enormous timestamp. Block automatic retries instead of hot-looping.
+        path.retryAt = math.huge
+        path.routeStatus = path.abortPending == true and "aborting" or "clock-unrepresentable"
+        path.lastFailure = "retry deadline cannot advance the monotonic clock"
+        path.routeRevision = movementRevision(path)
+        return false
+    end
     path.retryAt = deadline
     path.routeStatus = path.abortPending == true and "aborting" or "retry"
     path.lastFailure = tostring(reason or "path operation failed")
