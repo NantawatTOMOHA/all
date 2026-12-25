@@ -1827,6 +1827,22 @@ local function combatListGet(list, index)
     return item, true
 end
 
+local function combatArraySize(list)
+    if type(list) ~= "table" then return 0, false end
+    local count, highest = 0, 0
+    for key in pairs(list) do
+        if type(key) ~= "number" or key < 1 or key ~= math.floor(key) then
+            return 0, false
+        end
+        count = count + 1
+        if key > highest then highest = key end
+    end
+    -- Knox providers expose a dense Lua array. Reject holes/metadata instead of
+    -- trusting the undefined length operator result for sparse tables.
+    if count ~= highest then return 0, false end
+    return count, true
+end
+
 function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
     local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
@@ -1958,11 +1974,15 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         if allowed then
             local ok, npcs = pcall(knox.near, bx, by, maxNear, player)
             if ok and type(npcs) == "table" then
-                if #npcs > Combat.MAX_SOURCE_SCAN then
+                local npcCount, npcArrayReadable = combatArraySize(npcs)
+                if not npcArrayReadable then return false, "NPC target list malformed" end
+                if npcCount > Combat.MAX_SOURCE_SCAN then
                     return false, "NPC target scan cap exceeded"
                 end
-                for i = 1, #npcs do
-                    addCandidate(npcs[i])
+                for i = 1, npcCount do
+                    local candidate = rawget(npcs, i)
+                    if candidate == nil then return false, "NPC target list entry unreadable" end
+                    addCandidate(candidate)
                     if scanOverflow then return false, "combined target scan cap exceeded" end
                 end
             end
