@@ -1267,6 +1267,8 @@ do
         "expiry test must explicitly release the still-valid target")
 end
 
+assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, combatTargetA) == true,
+    "combat snapshot assertion must reacquire its target after action lifecycle cleanup")
 local combatSnapshot = addon.getControllerState(2)
 assert(combatSnapshot.combat.targetId == "zombie:1001"
     and combatSnapshot.combat.phase == "acquired",
