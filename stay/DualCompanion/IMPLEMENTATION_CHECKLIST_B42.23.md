@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled after combat candidate-scan bounds hardening on 2026-12-25. Current PR head is tracked by GitHub; this ledger distinguishes code/test changes from in-game validation.
+Last reconciled after actor-owned melee action reservation and TTL hardening on 2026-12-25. Current PR head is tracked by GitHub; this ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
