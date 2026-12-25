@@ -1,0 +1,365 @@
+-- Actor-owned job lifecycle runtime for Stay With Me - Dual Companion (B42.23).
+-- This is an execution boundary, not a port of upstream BridgeTask/BridgeChores.
+-- No upstream singleton is called here. A task kind becomes executable only when
+-- an audited actor-safe handler is explicitly registered by a later adapter.
+
+DualCompanion = DualCompanion or {}
+local D = DualCompanion
+local RT = D.TaskRuntime or {}
+D.TaskRuntime = RT
+
+RT.VERSION = 1
+RT.MAX_QUEUE = 8
+RT.DEFAULT_TIMEOUT_MS = 600000
+RT.MIN_TIMEOUT_MS = 1000
+RT.MAX_TIMEOUT_MS = 3600000
+RT.LEASE_MS = 30000
+RT._handlers = type(RT._handlers) == "table" and RT._handlers or {}
+RT._nextId = type(RT._nextId) == "number" and RT._nextId or 0
+
+local function finite(value)
+    return type(value) == "number" and value == value
+        and value ~= math.huge and value ~= -math.huge
+end
+
+local function nowMs()
+    if type(getTimestampMs) ~= "function" then return nil end
+    local ok, value = pcall(getTimestampMs)
+    if not ok or not finite(value) or value < 0 then return nil end
+    return value
+end
+
+local function validText(value, max)
+    return type(value) == "string" and #value > 0 and #value <= max
+        and value:match("^[%w_:%-%.]+$") ~= nil
+end
+
+local function timeoutValue(value)
+    if value == nil then return RT.DEFAULT_TIMEOUT_MS end
+    if not finite(value) or value < RT.MIN_TIMEOUT_MS or value > RT.MAX_TIMEOUT_MS then
+        return nil
+    end
+    return math.floor(value)
+end
+
+local function actor(slot, persistentId, generation)
+    if slot ~= 2 or persistentId == nil or not finite(generation)
+            or generation < 1 or generation ~= math.floor(generation) then
+        return nil, nil, "invalid secondary actor identity"
+    end
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function"
+            or type(registry.getContext) ~= "function" then
+        return nil, nil, "actor registry unavailable"
+    end
+    local record, status = registry.resolve(slot)
+    if status ~= "loaded" or type(record) ~= "table" or record.body == nil then
+        return nil, nil, "actor is not loaded"
+    end
+    if tostring(record.persistentId) ~= tostring(persistentId)
+            or record.generation ~= generation then
+        return nil, nil, "actor identity or generation changed"
+    end
+    local context, contextGeneration, contextId =
+        registry.getContext(slot, persistentId, generation)
+    if type(context) ~= "table" or contextGeneration ~= generation
+            or tostring(contextId) ~= tostring(persistentId)
+            or type(context.task) ~= "table" then
+        return nil, nil, "actor task context unavailable"
+    end
+    return record, context, nil
+end
+
+local function taskState(context)
+    local task = context.task
+    if type(task.jobQueue) ~= "table" then task.jobQueue = {} end
+    if type(task.jobRevision) ~= "number" or not finite(task.jobRevision) then
+        task.jobRevision = 0
+    end
+    if task.activeJob ~= nil and type(task.activeJob) ~= "table" then
+        task.activeJob = nil
+        task.jobStatus = "corrupt-active-cleared"
+        task.jobRevision = task.jobRevision + 1
+    end
+    return task
+end
+
+local function ownerId(context)
+    local identity = context.identity
+    if type(identity) ~= "table" or identity.persistentId == nil then return nil end
+    local value = tostring(identity.persistentId)
+    if value == "" or #value > 128 then return nil end
+    return value
+end
+
+local function coordinator()
+    local value = D.WorldCoordinator
+    if type(value) ~= "table" or type(value.acquire) ~= "function"
+            or type(value.release) ~= "function" then return nil end
+    return value
+end
+
+local function releaseLease(job, context)
+    if type(job) ~= "table" or job.targetKey == nil or job.leaseToken == nil then return true end
+    local world = coordinator()
+    local owner = ownerId(context)
+    if world == nil or owner == nil then return false end
+    local ok = world.release(job.targetKey, owner, job.id, job.leaseToken)
+    if ok then job.leaseToken = nil end
+    return ok == true
+end
+
+local function safeCancel(handler, record, context, job, reason)
+    if type(handler) ~= "table" or type(handler.cancel) ~= "function" then return true end
+    local ok, result = pcall(handler.cancel, record.body, context, job, reason)
+    return ok and result ~= false
+end
+
+local function finish(task, record, context, job, status, reason, callCancel)
+    local handler = RT._handlers[job.kind]
+    if callCancel then safeCancel(handler, record, context, job, reason) end
+    local leaseOK = releaseLease(job, context)
+    job.status = status
+    job.reason = reason
+    job.finishedAt = nowMs()
+    task.activeJob = nil
+    task.jobStatus = leaseOK and status or "lease-release-failed"
+    task.jobRevision = task.jobRevision + 1
+    return leaseOK
+end
+
+local function callbackResult(ok, result)
+    if not ok then return "failed", tostring(result) end
+    if result == "completed" then return "completed", nil end
+    if result == true or result == "running" then return "running", nil end
+    if result == false then return "failed", "handler rejected task" end
+    return "failed", "handler returned an invalid lifecycle result"
+end
+
+function RT.register(kind, handler)
+    if not validText(kind, 64) or type(handler) ~= "table"
+            or type(handler.start) ~= "function" or type(handler.update) ~= "function" then
+        return false, "handler requires a valid kind, start, and update functions"
+    end
+    if RT._handlers[kind] ~= nil then return false, "task handler already registered" end
+    RT._handlers[kind] = {
+        start = handler.start,
+        update = handler.update,
+        cancel = type(handler.cancel) == "function" and handler.cancel or nil,
+        validate = type(handler.validate) == "function" and handler.validate or nil,
+    }
+    return true
+end
+
+function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, options)
+    local record, context, actorError = actor(slot, persistentId, generation)
+    if record == nil then return false, actorError end
+    if not validText(kind, 64) or RT._handlers[kind] == nil then
+        return false, "unsupported task kind"
+    end
+    if targetKey ~= nil and (type(targetKey) ~= "string" or targetKey == "" or #targetKey > 256) then
+        return false, "invalid task target key"
+    end
+    if payload ~= nil and type(payload) ~= "table" then return false, "task payload must be a table" end
+    if options ~= nil and type(options) ~= "table" then return false, "task options must be a table" end
+    local timeout = timeoutValue(options ~= nil and options.timeoutMs or nil)
+    if timeout == nil then return false, "task timeout outside safe bounds" end
+    local now = nowMs()
+    if now == nil then return false, "monotonic clock unavailable" end
+
+    local task = taskState(context)
+    if #task.jobQueue >= RT.MAX_QUEUE then return false, "task queue full" end
+    if type(task.activeJob) == "table" and targetKey ~= nil
+            and task.activeJob.targetKey == targetKey then
+        return false, "target already queued or active for this actor"
+    end
+    for i = 1, #task.jobQueue do
+        local queued = task.jobQueue[i]
+        if type(queued) ~= "table" then return false, "task queue is corrupt" end
+        if targetKey ~= nil and queued.targetKey == targetKey then
+            return false, "target already queued or active for this actor"
+        end
+    end
+
+    if RT._nextId >= 9007199254740000 then return false, "task ID space exhausted" end
+    RT._nextId = RT._nextId + 1
+    local jobId = tostring(persistentId) .. ":" .. tostring(generation) .. ":job:" .. tostring(RT._nextId)
+    task.jobQueue[#task.jobQueue + 1] = {
+        id = jobId, kind = kind, targetKey = targetKey,
+        payload = payload, enqueuedAt = now, timeoutMs = timeout,
+        status = "queued",
+    }
+    task.jobStatus = "queued"
+    task.jobRevision = task.jobRevision + 1
+    return true, jobId
+end
+
+function RT.cancel(slot, persistentId, generation, jobId, reason)
+    local record, context, actorError = actor(slot, persistentId, generation)
+    if record == nil then return false, actorError end
+    local task = taskState(context)
+    reason = validText(reason or "user", 64) and (reason or "user") or "cancelled"
+    if type(task.activeJob) == "table"
+            and (jobId == nil or task.activeJob.id == jobId) then
+        local active = task.activeJob
+        return finish(task, record, context, active, "cancelled", reason, true)
+    end
+    if type(task.jobQueue) ~= "table" then return false, "task queue is corrupt" end
+    for i = #task.jobQueue, 1, -1 do
+        local queued = task.jobQueue[i]
+        if type(queued) == "table" and (jobId == nil or queued.id == jobId) then
+            table.remove(task.jobQueue, i)
+            task.jobRevision = task.jobRevision + 1
+            task.jobStatus = #task.jobQueue > 0 and "queued" or "idle"
+            if jobId ~= nil then return true end
+        end
+    end
+    return jobId == nil, jobId == nil and "idle" or "job not found"
+end
+
+function RT.update(slot, persistentId, generation)
+    local record, context = actor(slot, persistentId, generation)
+    if record == nil then return false, "actor unavailable" end
+    local task = taskState(context)
+    local now = nowMs()
+    if now == nil then return false, "monotonic clock unavailable" end
+    local active = task.activeJob
+
+    if active == nil then
+        if #task.jobQueue == 0 then
+            if task.jobStatus ~= "idle" then task.jobStatus = "idle" end
+            return false, "idle"
+        end
+        local nextJob = table.remove(task.jobQueue, 1)
+        if type(nextJob) ~= "table" or not validText(nextJob.id, 128)
+                or not validText(nextJob.kind, 64) then
+            task.jobStatus = "corrupt-queue-entry"
+            task.jobRevision = task.jobRevision + 1
+            return false, "corrupt queue entry discarded"
+        end
+        local handler = RT._handlers[nextJob.kind]
+        if handler == nil then
+            task.jobStatus = "unsupported-handler"
+            task.jobRevision = task.jobRevision + 1
+            return false, "task handler disappeared"
+        end
+        local owner = ownerId(context)
+        if owner == nil then
+            task.jobStatus = "invalid-owner"
+            task.jobRevision = task.jobRevision + 1
+            return false, "stable actor owner unavailable"
+        end
+        if nextJob.targetKey ~= nil then
+            local world = coordinator()
+            if world == nil then
+                task.jobQueue[#task.jobQueue + 1] = nextJob
+                task.jobStatus = "coordinator-unavailable"
+                return false, "world coordinator unavailable"
+            end
+            local claimed, leaseStatus, token = world.acquire(
+                nextJob.targetKey, owner, nextJob.id, RT.LEASE_MS)
+            if not claimed then
+                task.jobQueue[#task.jobQueue + 1] = nextJob
+                task.jobStatus = "waiting-resource"
+                return false, "target unavailable: " .. tostring(leaseStatus)
+            end
+            nextJob.leaseToken = token
+        end
+        if handler.validate ~= nil then
+            local validOK, validResult, validReason = pcall(
+                handler.validate, record.body, context, nextJob)
+            if not validOK or validResult ~= true then
+                releaseLease(nextJob, context)
+                nextJob.status = "rejected"
+                task.jobStatus = "validation-failed"
+                task.jobRevision = task.jobRevision + 1
+                return false, validOK and (validReason or "task validation rejected") or tostring(validResult)
+            end
+        end
+        nextJob.startedAt = now
+        nextJob.deadline = now + nextJob.timeoutMs
+        task.activeJob = nextJob
+        task.jobStatus = "starting"
+        local startStatus, startReason = callbackResult(pcall(
+            handler.start, record.body, context, nextJob))
+        if startStatus == "completed" then
+            finish(task, record, context, nextJob, "completed", nil, false)
+            return true, "completed"
+        elseif startStatus ~= "running" then
+            finish(task, record, context, nextJob, "failed", startReason, true)
+            return false, startReason
+        end
+        nextJob.status = "running"
+        task.jobStatus = "running"
+        task.jobRevision = task.jobRevision + 1
+        return true, "started"
+    end
+
+    if type(active) ~= "table" or not validText(active.id, 128)
+            or not validText(active.kind, 64) then
+        task.activeJob = nil
+        task.jobStatus = "corrupt-active-cleared"
+        task.jobRevision = task.jobRevision + 1
+        return false, "corrupt active job cleared"
+    end
+    if now >= (finite(active.deadline) and active.deadline or 0) then
+        finish(task, record, context, active, "failed", "task timeout", true)
+        return false, "task timeout"
+    end
+    local handler = RT._handlers[active.kind]
+    if handler == nil then
+        finish(task, record, context, active, "failed", "task handler unavailable", false)
+        return false, "task handler unavailable"
+    end
+    if active.targetKey ~= nil then
+        local world = coordinator()
+        if world == nil then
+            finish(task, record, context, active, "failed", "world coordinator unavailable", true)
+            return false, "world coordinator unavailable"
+        end
+        local renewed, leaseStatus, token = world.acquire(
+            active.targetKey, ownerId(context), active.id, RT.LEASE_MS)
+        if not renewed or token ~= active.leaseToken then
+            finish(task, record, context, active, "failed", "world resource lease lost", true)
+            return false, "world resource lease lost"
+        end
+    end
+    local updateStatus, updateReason = callbackResult(pcall(
+        handler.update, record.body, context, active))
+    if updateStatus == "completed" then
+        finish(task, record, context, active, "completed", nil, false)
+        return true, "completed"
+    elseif updateStatus ~= "running" then
+        finish(task, record, context, active, "failed", updateReason, true)
+        return false, updateReason
+    end
+    return true, "running"
+end
+
+function RT.onActorInvalidated(slot, context)
+    if slot ~= 2 or type(context) ~= "table" or type(context.task) ~= "table" then return false end
+    local task = context.task
+    local active = task.activeJob
+    -- Do not invoke handler.cancel with a stale Java wrapper. Release only the
+    -- exact job lease; traversal/combat leases belong to their own controllers.
+    if type(active) == "table" then releaseLease(active, context) end
+    task.activeJob = nil
+    task.jobQueue = {}
+    task.jobStatus = "actor-invalidated"
+    task.jobRevision = (finite(task.jobRevision) and task.jobRevision or 0) + 1
+    return true
+end
+
+function RT.snapshot(slot, persistentId, generation)
+    local _, context, err = actor(slot, persistentId, generation)
+    if context == nil then return nil, err end
+    local task = taskState(context)
+    local active = task.activeJob
+    return {
+        status = tostring(task.jobStatus or "idle"),
+        queued = #task.jobQueue,
+        activeId = type(active) == "table" and active.id or nil,
+        activeKind = type(active) == "table" and active.kind or nil,
+        revision = task.jobRevision,
+    }
+end
