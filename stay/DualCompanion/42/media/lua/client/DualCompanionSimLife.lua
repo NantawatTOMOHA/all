@@ -430,4 +430,33 @@ function SL.getStatus(slot)
     }
 end
 
+-- Initialize only profiles whose exact identities are already saved. The
+-- secondary is also lazily initialized by its own actor update after spawn/rebind.
+function SL.initializeSavedProfiles()
+    local bridge = rawget(_G, "Bridge")
+    local saved = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
+    if saved == nil or bridge.mp == true then return false, "Stay With Me store unavailable" end
+    local initialized = 0
+    if cleanId(saved.bodyId) ~= nil then
+        local ok = SL.ensure(1)
+        if ok then initialized = initialized + 1 end
+    end
+    if cleanId(saved.dualCompanionBodyId) ~= nil then
+        local ok = SL.ensure(2)
+        if ok then initialized = initialized + 1 end
+    end
+    return true, initialized
+end
+
+if Events ~= nil and Events.OnGameStart ~= nil then
+    Events.OnGameStart.Add(function()
+        local ok, result, detail = pcall(SL.initializeSavedProfiles)
+        if not ok then
+            print("[DualCompanion] Sim Life profile initialization failed: " .. tostring(result))
+        elseif result == false then
+            print("[DualCompanion] Sim Life profiles deferred: " .. tostring(detail))
+        end
+    end)
+end
+
 print("[DualCompanion] Sim Life core loaded (v" .. tostring(SL.VERSION) .. ")")
