@@ -1267,6 +1267,23 @@ do
         "expiry test must explicitly release the still-valid target")
 end
 
+do
+    assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, combatTargetA) == true,
+        "stale-reservation recovery test must acquire a target")
+    local firstOK, firstToken = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
+    assert(firstOK == true, "stale-reservation recovery test must start its first action")
+    clock = clock + addon.Combat.MELEE_ACTION_TTL_MS + 1
+    local recoveredOK, recoveredToken = addon.Combat.beginMeleeAction(
+        2, 77, combatRecord.generation)
+    assert(recoveredOK == true and recoveredToken ~= firstToken,
+        "beginMeleeAction must clean an expired reservation and issue a fresh token")
+    assert(addon.Combat.cancelMeleeAction(
+        2, 77, combatRecord.generation, recoveredToken, "recovery_test") == true,
+        "recovered action token must remain cancellable")
+    assert(addon.Combat.releaseTarget(2, 77, combatRecord.generation, "recovery_cleanup") == true,
+        "stale-reservation recovery test must release its target")
+end
+
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, combatTargetA) == true,
     "combat snapshot assertion must reacquire its target after action lifecycle cleanup")
 local combatSnapshot = addon.getControllerState(2)
