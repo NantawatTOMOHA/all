@@ -144,5 +144,6 @@ The Dual Companion target-ownership layer was tightened without introducing any 
 - Companion exclusion uses BridgeCompanion.bodies() as its canonical enumeration. The optional upstream isBody helper is deliberately bypassed because some implementations assume a zombie ModData shape and may throw for animal/NPC wrappers. A present authoritative BridgeServer.isCompanionBody adapter must return a readable boolean; an exception or malformed result rejects the candidate. Missing or malformed canonical enumeration also fails closed.
 - isDead() must exist and return an explicit boolean. A missing method, JNI exception, or non-boolean result is an unreadable target state and blocks acquisition.
 - isOnKillDone() must likewise exist and return an explicit boolean; an unreadable kill-animation state is not treated as false.
+- Zombie hostility filtering requires readable harmless/friendlyNpc/dragged predicates and a readable ownerRisen result. Missing, throwing, or non-boolean results reject the candidate; no absent filter is silently treated as false.
 - Lifecycle regressions exercise each failure path. These changes harden target ownership only; they do not add autonomous melee/firearm execution.
 
