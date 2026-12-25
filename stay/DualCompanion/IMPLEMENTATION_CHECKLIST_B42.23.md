@@ -179,7 +179,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] The Dual Companion B42.23 runtime/lifecycle job passed on head `98bc6e99ba8a`, including Lua 5.1 parsing, the full lifecycle regression suite (including the new spatial-source and combined-candidate scan caps), the exact `bda9fe80f6` runtime fixture, and movement/world-list API checks.
 - [x] The changed-PR-files Lua syntax/regression job also passed on the same implementation head.
-- [~] SmartZOptimizer Java 25 compile remained in progress at the last check; do not describe the entire workflow as green until it finishes.
+- [x] SmartZOptimizer Java 25 compile subsequently passed; all three jobs in run `51749742832` are now green. The Java job still validates the B42.22.2 fixture only, as noted below.
 - [!] The SmartZOptimizer Java job restores and verifies the **B42.22.2** runtime fixture. Its success is not evidence of B42.23 Java/API compatibility for Dual Companion, nor does it validate melee/firearm behavior.
 - [x] The B42.23-specific checks are fixture/mock-based and do not substitute for in-game validation with the user's full mod stack.
 
