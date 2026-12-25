@@ -284,7 +284,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] Final cancellation semantics hardened: an unqualified cancel clears active + queued work; a job-ID cancel remains scoped to that exact job. If exact lease release fails, the failure status is not overwritten by an idle status.
 
-## 8. Follow-up hardening — 2026-12-25
+## 12. Follow-up hardening — 2026-12-25
 
 - [x] Task Runtime outer exception boundary now attempts to fail the active job, invoke its guarded cancellation hook, and release only its exact actor/task/token lease before returning control to the movement loop.
 - [x] If normal exception cleanup itself throws, a second protected cleanup path clears the active job and attempts exact lease release; status records `runtime-error-cleanup-failed` rather than pretending success.
@@ -293,7 +293,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] No upstream task handler is registered. The first task-family adapter remains blocked pending complete leaf-helper, animation, inventory, movement, world-mutation, and cancellation dependency audit.
 - [ ] No in-game validation has been performed for this follow-up.
 
-## 9. Follow-up hardening — stable identity and monotonic deadline bounds (2026-12-25)
+## 13. Stable identity and monotonic deadline bounds (2026-12-25)
 
 - [x] Task Runtime now accepts persistent actor IDs only as bounded primitive string/number values; table/userdata addresses cannot become lease owners or pass actor-context identity validation.
 - [x] The queued task's timeout is revalidated at execution time instead of trusting mutable context data.
@@ -304,7 +304,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] PR-event workflow `51762172169` was still in progress at the last check; do not treat the push run as the final PR check.
 - [ ] Task-family adapters, actor-owned inventory/chore planners, in-game testing, and full mod-stack validation remain incomplete.
 
-## 10. Post-change duplicate declaration audit (2026-12-25)
+## 14. Post-change duplicate declaration audit (2026-12-25)
 
 - [x] Re-scanned the four primary addon Lua modules after the latest edits: Main Controller 113 declarations, Social 23, World Coordinator 14, Task Runtime 21.
 - [x] No duplicate function declarations were found within any of the four files.
@@ -313,7 +313,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Latest push workflow `51762185799` is still in progress; wait for the completed result before marking these changes CI-verified.
 - [ ] No in-game run has been performed; no upstream task kind is enabled.
 
-## 11. Queue-wait timeout hardening (2026-12-25)
+## 15. Queue-wait timeout hardening (2026-12-25)
 
 - [x] Task timeout now starts at enqueue time and covers both resource-wait time and active execution; a task cannot wait indefinitely behind another owner's lease while occupying a queue slot.
 - [x] The active deadline is derived from the validated enqueue timestamp plus bounded timeout, with finite/monotonic checks before any target lease is acquired.
@@ -323,7 +323,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] No task-family adapter is enabled; no in-game test has been performed.
 
 
-## 12. Task payload isolation and lease-token validation (2026-12-25)
+## 16. Task payload isolation and lease-token validation (2026-12-25)
 
 - [x] Enqueue snapshots caller-owned payload tables; later mutation of the original payload cannot change queued job data.
 - [x] Payload validator accepts only bounded plain data: finite numbers, booleans, bounded strings, and nested tables with string/finite-number keys.
@@ -337,7 +337,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] No upstream Stay With Me task-kind handler has been registered; no task/chores parity claim is made.
 - [ ] No in-game validation has been performed.
 
-## 13. Unified task cancellation and rollback status (2026-12-25)
+## 17. Unified task cancellation and rollback status (2026-12-25)
 
 - [x] Public D.cancelTasks(2) now resolves the exact loaded slot-2 record and passes its persistent ID and generation to the actor-owned TaskRuntime cancellation API.
 - [x] The command clears both the legacy waypoint movement queue and the actor-owned job queue; it does not cancel slot 1 or bypass the identity registry.
@@ -350,7 +350,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] No real Stay With Me task-kind handlers are registered; this change improves the safe lifecycle boundary, not upstream jobs/chores parity.
 - [ ] No in-game test or full user mod-stack test has been performed.
 
-## 14. Task cancellation callback reentrancy guard (2026-12-25)
+## 18. Task cancellation callback reentrancy guard (2026-12-25)
 
 - [x] RT.cancel rejects nested cancellation while an actor cancellation callback is active.
 - [x] RT.enqueue rejects new jobs and RT.update rejects nested execution while cancel-all is running, preventing callbacks from repopulating or advancing a queue being cleared.
