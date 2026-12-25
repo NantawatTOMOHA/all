@@ -189,6 +189,7 @@ function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, op
     if now == nil then return false, "monotonic clock unavailable" end
 
     local task = taskState(context)
+    if ownerId(context) == nil then return false, "stable actor owner unavailable" end
     if #task.jobQueue >= RT.MAX_QUEUE then return false, "task queue full" end
     if type(task.activeJob) == "table" and targetKey ~= nil
             and task.activeJob.targetKey == targetKey then
@@ -207,7 +208,9 @@ function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, op
     end
     if RT._nextId >= 9007199254740000 then return false, "task ID space exhausted" end
     RT._nextId = RT._nextId + 1
-    local jobId = tostring(persistentId) .. ":" .. tostring(generation) .. ":job:" .. tostring(RT._nextId)
+    -- Owner identity is carried separately by the lease; keep task IDs bounded
+    -- even if a future persistent identity format becomes longer than an integer.
+    local jobId = tostring(generation) .. ":job:" .. tostring(RT._nextId)
     task.jobQueue[#task.jobQueue + 1] = {
         id = jobId, kind = kind, targetKey = targetKey,
         payload = payload, enqueuedAt = now, timeoutMs = timeout,
