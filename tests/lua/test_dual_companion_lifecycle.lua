@@ -1335,6 +1335,7 @@ do
         function(_, body)
             local original = body.getPathFindBehavior2
             local calls = 0
+            body._pathDetachesBeforeFailure = body.pathDetaches
             body.getPathFindBehavior2 = function(...)
                 calls = calls + 1
                 if calls == 2 then error("simulated cleanup getter failure") end
@@ -1344,21 +1345,24 @@ do
         end,
         function(_, body) body._restorePathGetter(); body._restorePathGetter = nil end,
         function(_, body)
-            assert(body.pathDetaches > 0,
+            assert(body.pathDetaches > body._pathDetachesBeforeFailure,
                 "getter failure must not prevent independent path detachment")
+            body._pathDetachesBeforeFailure = nil
         end)
 
     exerciseCleanupFailure("PathFindBehavior2 reset failure",
-        function(path)
+        function(path, body)
             local original = path.reset
+            body._pathDetachesBeforeFailure = body.pathDetaches
             path.reset = function() error("simulated reset failure") end
             path._restoreReset = function() path.reset = original end
         end,
         function(path) path._restoreReset(); path._restoreReset = nil end,
         function(_, body)
-            assert(body.pathDetaches > 0 and body.variables.bPathfind == false
+            assert(body.pathDetaches > body._pathDetachesBeforeFailure and body.variables.bPathfind == false
                 and body.variables.bMoving == false,
                 "reset failure must not prevent detach or locomotion flag cleanup")
+            body._pathDetachesBeforeFailure = nil
         end)
 
     exerciseCleanupFailure("setPath2 detach failure",
