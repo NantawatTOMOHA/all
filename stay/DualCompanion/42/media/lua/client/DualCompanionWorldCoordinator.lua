@@ -165,6 +165,33 @@ function W.releaseOwner(ownerId)
     return count
 end
 
+-- During an engine-owned climb, retain only that exact traversal reservation.
+-- A broad owner cleanup would otherwise preserve unrelated combat/job leases too.
+function W.releaseOwnerExcept(ownerId, keepTargetKey, keepToken)
+    if not ensureState() then return 0, false end
+    ownerId = id(ownerId, W.MAX_OWNER_ID)
+    keepTargetKey = id(keepTargetKey, W.MAX_TARGET_KEY)
+    local keepValid = ownerId ~= nil and keepTargetKey ~= nil
+        and finite(keepToken) and keepToken >= 1 and keepToken == math.floor(keepToken)
+    local keepLease = keepValid and W._leases[keepTargetKey] or nil
+    local kept = type(keepLease) == "table" and keepLease.ownerId == ownerId
+        and finite(keepLease.token) and keepLease.token == keepToken
+    if not ownerId then return 0, false end
+    local keys = {}
+    for key, lease in pairs(W._leases) do
+        if type(lease) == "table" and lease.ownerId == ownerId
+                and not (kept and key == keepTargetKey and lease.token == keepToken) then
+            keys[#keys + 1] = key
+        end
+    end
+    local count = 0
+    for _, key in ipairs(keys) do
+        local lease = W._leases[key]
+        if lease and lease.ownerId == ownerId and removeLease(key, lease) then count = count + 1 end
+    end
+    return count, kept == true
+end
+
 function W.makeTargetKey(kind, x, y, z, objectId)
     kind = id(kind, 32)
     x, y, z = tonumber(x), tonumber(y), tonumber(z)
