@@ -409,3 +409,9 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Corrected-head Push run `51770537125` and final PR CI must finish before marking CI-verified.
 - [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
 - [ ] Corrected action-context invalidation commits `27864caf`/`2884f55b`/`85220cee` and bootstrap correction `58edab7d` require Push and PR CI before this item is CI-verified.
+
+## 24. Cancel-all idle settlement revision (2026-12-25)
+
+- [x] `RT.cancel(..., nil, ...)` now increments `jobRevision` when it changes a non-idle, empty task state to `idle`; the snapshot can no longer silently change status at the same revision.
+- [x] Regression seeds a stale non-idle status with no queued/active job, calls cancel-all, and asserts both `idle` and a strictly newer revision.
+- [ ] Push/PR CI for `7320d00a1340cbf9666abe441d07710572882777` and `b7af215b82b339a459826949ce5d9973547416d5` must pass before marking verified.
