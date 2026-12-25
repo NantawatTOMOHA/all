@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. Cancellation reentrancy, update-callback enqueue rejection, resource-wait revision, and the checklist audit are recorded below. The update-callback guard commits `834342d1`/`2ecaeb22` and resource-wait revision commits `2abc6697`/`62e36ec3` passed their applicable Push/PR CI runs. Completed-to-idle revision commits `73a63640`/`19fde742` are still undergoing final CI at this reconciliation. This ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. Cancellation reentrancy, update-callback enqueue rejection, resource-wait revision, and completed-to-idle revision changes have passed their applicable Push/PR CI runs: `73a63640` passed Push run `51766243981`; `19fde742` passed Push run `51766250980` and PR run `51766248415`. The current checklist-only head is being rechecked separately. This ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -391,5 +391,5 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 - [x] When the last active job completes and the next update settles the actor task status from `completed` to `idle`, TaskRuntime now increments `jobRevision`.
 - [x] Regression coverage asserts the completed-to-idle transition changes the observable revision while leaving no active job.
-- [ ] Push and PR CI for code/test commits `73a63640386227e09d67a382c6aca8b8a7c62c33` and `19fde7421f79f70081f870c4b2d315b96337d966` must complete before this section is CI-verified.
+- [x] Push CI for `73a63640386227e09d67a382c6aca8b8a7c62c33` passed run `51766243981`; Push and PR CI for `19fde7421f79f70081f870c4b2d315b96337d966` passed runs `51766250980` and `51766248415`.
 - [ ] No upstream task-kind handler is registered; no in-game task execution has been validated.
