@@ -96,3 +96,20 @@ The current v0.5.6 implementation is an experimental second follower with actor-
 - Verify target scans are throttled per actor and the non-spatial full-zombie-list fallback refuses to scan beyond the configured cap.
 - Verify only `defend` and `passive` policy flags are accepted. These flags are not autonomous combat modes yet.
 - Do not test or claim actual attacks from this target-ownership layer. Melee, firearms, reloads, hit confirmation, fatigue, footwork, and server result routing remain gated until implemented.
+
+
+## v0.6.2 actor-owned door/window leaf regression checks
+
+Automated coverage is in `tests/lua/test_dual_companion_task_runtime.lua`. In a copied B42.23 save, additionally verify:
+
+- Place Companion 2 adjacent to an ordinary unlocked single door; queue open and close separately and verify only Companion 2 performs the interaction.
+- Repeat with the primary player standing nearby; verify no primary body, animation, task, or route state is used by the secondary handler.
+- Verify locked, barricaded, obstructed, destroyed, double, and garage doors are rejected without mutation. The addon intentionally does not unlock doors or operate multi-tile doors.
+- Place Companion 2 adjacent to an intact window; queue open and close and verify the exact window's actual state after each action.
+- Verify locked/perma-locked windows cannot be opened; smashed, destroyed, barricaded, ambiguous, and unreadable windows are rejected without mutation.
+- Interrupt an action after the engine changes the object but before state verification; verify rollback restores only the original state created by that job, and the target lease remains held until rollback succeeds.
+- Change the target state externally during cleanup; verify the adapter does not overwrite a third-party state and retains cleanup/lease rather than claiming success.
+- Unload/reload the target chunk and actor during queued, running, and cleanup-pending phases; verify stale Java wrappers are never called and the orphan lease expires only through the coordinator TTL.
+- Repeat all checks with ZombieBuddy, Viewpoint, and Project A-Life enabled. Record game build, mod versions, logs, and observed state transitions.
+
+Scope note: these APIs operate only on an exact adjacent target tile. They do not navigate to doors/windows, choose a stand square, scan a room, reproduce upstream opening animations/sounds, or support double/garage doors. Traversal remains a separate controller and must not be inferred from these leaf actions.
