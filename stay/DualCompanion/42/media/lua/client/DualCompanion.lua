@@ -2231,7 +2231,16 @@ local function restoreSecondaryMode(bridge, body)
     local data = dataOf(body)
     local mode = bridge.store.dualCompanionMode
     if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then
-        mode = data ~= nil and data[MODE] or nil
+        local dataMode, dataReadOK = nil, true
+        if data ~= nil then dataReadOK, dataMode = pcall(function() return data[MODE] end) end
+        if not dataReadOK then
+            if D.lastModeRestoreError ~= tostring(dataMode) then
+                D.lastModeRestoreError = tostring(dataMode)
+                print("[DualCompanion] ModData mode read failed: " .. tostring(dataMode))
+            end
+            dataMode = nil
+        end
+        mode = dataMode
     end
     if mode ~= "follow" and mode ~= "wait" and mode ~= "stay" then mode = "follow" end
     local storeOK, storeError = pcall(function() bridge.store.dualCompanionMode = mode end)
