@@ -1,7 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. Action-lease, corrupt-context recovery, cancel-all revision and defensive job-diagnostic snapshot changes passed all three Push CI jobs on implementation head `35cfa6ed` in run `51771504277` (Lua syntax/regressions, Dual Companion B42.23 runtime/lifecycle and SmartZOptimizer Java 25 compile). The earlier all-green run `51771436163` also passed the actor invalidation cleanup and cancel-all revision. The current PR/merge workflow `51771624124` has passed the B42.23 runtime/lifecycle job; changed-file Lua and Java jobs are still running. The latest checklist-only head requires its own final PR checks. This ledger distinguishes code/test changes from in-game validation.
-Action-lease clock and token-sequence hardening commits `411274ec` and `3d4edbf6` have been pushed; their CI runs `51770359638` and `51770365118` are queued. No in-game claim is implied.
+Last reconciled 2026-12-25. The action-lease, corrupt-context recovery, cancel-all revision, job diagnostics, and helper-audit implementation passed all three Push jobs on head `849c8cd0` in run `51771726558`; the PR/merge workflow on head `28826b13` passed all three jobs in run `51771624124`. The later documentation version/status reconciliation (`TEST_PLAN`, architecture contract, full spec, parity audit and this checklist) is running in Push run `51772035690` and PR/merge run `51772040200`. No in-game claim is implied. This ledger distinguishes code/test changes from in-game validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -444,4 +443,4 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Updated `FULL_DUAL_COMPANION_SPEC.md` current branch status to v0.5.6 while preserving its full-release design contract.
 - [x] Updated `PARITY_AUDIT_B42.23.md` audit basis from v0.5.1 to v0.5.6; historical version subsections remain unchanged.
 - [x] Updated the full-release specification's final warning so it no longer describes the current branch as v0.5.1; it now correctly names the v0.5.6 movement/job-lifecycle foundations and their no-handler boundary.
-- [ ] Documentation-only commits `f95efded`/`277c3688`/`e0fd1fd9`/`439c5f86` and this checklist update require latest Push/PR workflow completion.
+- [ ] Documentation-only commits `f95efded`/`277c3688`/`e0fd1fd9`/`439c5f86`/`07ead2cb` and checklist commits `bcfb554d`/`7fc0a0ac` require latest Push/PR workflow completion in runs `51772035690`/`51772040200`.
