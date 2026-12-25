@@ -508,7 +508,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Cleanup is considered successful only when every required operation completes; any failure retains abortPending and the existing deferred-retry behavior.
 - [x] Lifecycle regression fixture now counts engine path detachment and asserts that reset, detach, and both locomotion-flag clears still run when cancel() throws.
 - [x] Integrated Push run `51800864529` passed all three jobs on source/test head `8d94e953` (Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API, SmartZOptimizer Java 25 compile).
-- [ ] Matching PR-event CI must also pass; copied-save and full mod-stack runtime validation remain outstanding.
+- [x] Matching PR-event run `51800869195` passed all three jobs on the same source/test head `8d94e953`.
+- [ ] Copied-save and full mod-stack runtime validation remain outstanding.
 - [ ] Live B42.23 copied-save validation and full mod-stack validation remain outstanding.
 
 ## 34. Path cleanup failure matrix (2026-12-25)
@@ -518,5 +519,14 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added cross-step assertions proving a failure in one cleanup operation does not prevent later independent operations.
 - [x] Corrected fixture isolation after CI exposed an inherited Wait mode and unexpired prior retry deadline; each matrix case now starts in Follow after the previous backoff expires.
 - [x] Integrated Push run `51800864529` passed the complete cleanup failure matrix and all three CI jobs on `8d94e953`.
-- [ ] Matching PR-event CI remains pending; live B42.23 copied-save and full mod-stack validation remain outstanding.
+- [x] Matching PR-event run `51800869195` passed the cleanup failure matrix and all three CI jobs on `8d94e953`.
+- [ ] Live B42.23 copied-save and full mod-stack validation remain outstanding.
 - [ ] Live B42.23 copied-save and full mod-stack runtime validation remain outstanding.
+
+## 35. Post-change duplicate declaration audit (2026-12-25)
+
+- [x] Recounted function declarations in the four core Lua modules: `DualCompanion.lua` 116, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 24 (177 total by declaration scan).
+- [x] No duplicate function declarations were found within any of the four files.
+- [x] Cross-module utility-name overlaps remain limited to `finiteNumber`, `finite`, and `nowMs`; their validation/fallback contracts differ, so they remain module-local rather than being merged into a new dependency.
+- [x] Shared interface method names `snapshot`, `update`, and `cancel` are intentional controller contracts, not duplicate helper implementations.
+- [ ] The documentation-only audit commit requires its own latest CI run; this does not change Lua or Java source.
