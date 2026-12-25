@@ -336,3 +336,16 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Lua 5.1 syntax and SmartZOptimizer Java 25 compile jobs for those runs were still in progress at checklist update time; do not mark the full CI set green until both complete.
 - [ ] No upstream Stay With Me task-kind handler has been registered; no task/chores parity claim is made.
 - [ ] No in-game validation has been performed.
+
+## 13. Unified task cancellation and rollback status (2026-12-25)
+
+- [x] Public D.cancelTasks(2) now resolves the exact loaded slot-2 record and passes its persistent ID and generation to the actor-owned TaskRuntime cancellation API.
+- [x] The command clears both the legacy waypoint movement queue and the actor-owned job queue; it does not cancel slot 1 or bypass the identity registry.
+- [x] If an actor-owned cancellation hook fails, movement tasks are still cleared, the command returns failure, and the reason is surfaced rather than claiming full success.
+- [x] TaskRuntime.finish now distinguishes handler rollback failure from lease-release failure; exact lease release is still attempted even when the cancellation hook fails.
+- [x] Cancel-all clears queued jobs but preserves the specific active cleanup failure status instead of overwriting it with a generic lease error.
+- [x] Regression coverage added for failed rollback with queued work, exact lease release after rollback failure, and public cancellation across both task systems.
+- [x] Lifecycle regression step passed in PR run 51763184635; Task Runtime / Lifecycle / B42.23 API fixture job completed successfully.
+- [ ] Lua 5.1 changed-file syntax/regression job and SmartZOptimizer Java 25 compile job for commit d44ffe52e3663907d2f09eba87162cad38a4dad4 were still running at checklist update time.
+- [ ] No real Stay With Me task-kind handlers are registered; this change improves the safe lifecycle boundary, not upstream jobs/chores parity.
+- [ ] No in-game test or full user mod-stack test has been performed.
