@@ -2057,7 +2057,7 @@ end
 -- Actor-owned melee action reservation. This deliberately does not start an
 -- animation or apply damage; it binds the future executor to the existing
 -- per-actor action-token arbiter and exact target lease.
-Combat.MELEE_ACTION_TTL_MS = 2500
+Combat.MELEE_ACTION_TTL_MS = 1500
 
 function Combat.beginMeleeAction(slot, expectedPersistentId, expectedGeneration)
     local record, context, actorError =
