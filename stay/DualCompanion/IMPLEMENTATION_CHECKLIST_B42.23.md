@@ -458,3 +458,12 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Repeated the function-declaration duplicate scan after the runtime/coordinator edits: Controller 110, Social 23, World Coordinator 14, Task Runtime 23 (170 named function declarations under the same scan rule); zero duplicate declarations within any module.
 - [x] Cross-module repeated local helper names remain exactly `finiteNumber` (Controller/Social), `finite` (World Coordinator/Task Runtime), and `nowMs` (Controller/Task Runtime). These remain intentionally local because their fallback/strict-clock contracts differ or the modules must not acquire load-order dependencies.
 - [ ] This is lifecycle/resource safety hardening only. No upstream Stay With Me task handler is registered, and no in-game or full user-mod-stack validation has been performed.
+
+
+## 29. Strict World Coordinator input contracts (2026-12-25)
+
+- [x] World-resource owner/task/target identity normalization now rejects negative numeric IDs as well as NaN and infinities; this matches Task Runtime's stable actor identity contract and prevents invalid numeric owners from being normalized into strings.
+- [x] Lease duration no longer coerces arbitrary values through `tonumber`. The coordinator accepts only finite integer millisecond values within its existing 1,000–300,000 ms bounds (or the documented default when omitted).
+- [x] Added regressions for negative numeric owner ID, numeric-string duration, and fractional duration; existing valid integer duration calls remain unchanged.
+- [ ] Push and PR validation for code/test commits `2cc5c70c` and `0c61cbcb` must complete successfully before this section is considered CI-verified.
+- [ ] In-game validation remains outstanding; this hardening does not add any upstream task handlers or change primary Companion behavior.
