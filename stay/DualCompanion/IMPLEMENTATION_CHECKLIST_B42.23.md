@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26. v0.6.9 head `9f41dd68d8a94ef6bd833696cadddb6c91c1fc09` passed all 3 Push jobs (run `51831027189`) and all 3 PR-event jobs (run `51831032340`): Lua 5.1 syntax/regressions, B42.23 Runtime/Lifecycle/API, and SmartZOptimizer Java 25 compile. The Java job is a separate repository gate, not gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26. v0.6.8 code/test head `4f35f783e6ff0f6c999d0e1820732e4580db9952` passed all 3 Push jobs (run `51828548389`) and all 3 PR-event jobs (run `51828556801`). v0.6.9 adds fail-closed primary lifecycle/square/position arbitration and regression fixtures; CI for the v0.6.9 head is pending. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -776,10 +776,10 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 51. Formation primary-read collision arbitration — v0.6.9 (2026-12-26)
 
-- [x] Require a readable primary lifecycle state before treating the primary as an occupancy/collision reference; unknown JNI state no longer means "primary absent".
-- [x] Require a loaded primary square and finite X/Y/Z before calculating or selecting a secondary formation destination.
-- [x] Keep a confirmed-dead primary with a loaded square in the physical clearance calculation; use horizontal separation only on the same floor.
-- [x] Add failure-injection regression cases for primary `isDead()`, `getCurrentSquare()`, and `getX()` exceptions, including recovery after the wrapper becomes readable.
-- [x] v0.6.9 Push and PR CI both passed 3/3 jobs, including Lua 5.1 syntax/regressions and B42.23 runtime/lifecycle/API checks.
+- [~] Require a readable primary lifecycle state before treating the primary as an occupancy/collision reference; unknown JNI state no longer means "primary absent".
+- [~] Require a loaded primary square and finite X/Y/Z before calculating or selecting a secondary formation destination.
+- [~] Keep a confirmed-dead primary with a loaded square in the physical clearance calculation; use horizontal separation only on the same floor.
+- [~] Add failure-injection regression cases for primary `isDead()`, `getCurrentSquare()`, and `getX()` exceptions, including recovery after the wrapper becomes readable.
+- [ ] Await v0.6.9 Lua 5.1 syntax and lifecycle CI on the new head before marking these checks automated-test covered.
 - [ ] Run copied-save two-companion overlap and chunk-transition tests with real B42.23 Java wrappers.
 - [ ] Repeat formation/collision checks with ZombieBuddy, Viewpoint, and Project A-Life enabled; verify primary path ownership remains unchanged.

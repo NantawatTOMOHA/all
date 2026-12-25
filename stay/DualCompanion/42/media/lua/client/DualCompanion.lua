@@ -2698,7 +2698,7 @@ local function formationPrimaryPosition(primary)
     return x, y, z
 end
 
-local function formationGoal(player, primary, formation)
+local function formationGoal(player, primaryX, primaryY, primaryZ, formation)
     local px, py, pz = bodyPosition(player)
     if px == nil then return nil, nil, nil, "owner position unreadable" end
     local fx, fy = forward(player)
@@ -2711,13 +2711,12 @@ local function formationGoal(player, primary, formation)
     local gy = py + ry * side - fy * back
     if finiteNumber(gx) == nil or finiteNumber(gy) == nil then return nil, nil, nil, "formation goal invalid" end
 
-    local ax, ay, az, primaryError = formationPrimaryPosition(primary)
-    if ax == nil or ay == nil or az == nil then
-        return nil, nil, nil, primaryError or "primary position unreadable"
+    if primaryX == nil or primaryY == nil or primaryZ == nil then
+        return nil, nil, nil, "primary position unreadable"
     end
     -- Horizontal separation is meaningful only on the same floor.
-    if math.floor(az) == math.floor(pz) then
-        local dx, dy = gx - ax, gy - ay
+    if math.floor(primaryZ) == math.floor(pz) then
+        local dx, dy = gx - primaryX, gy - primaryY
         local n = math.sqrt(dx * dx + dy * dy)
         if finiteNumber(n) == nil then return nil, nil, nil, "primary separation invalid" end
         if n < D.SEPARATION then
@@ -2730,12 +2729,12 @@ local function formationGoal(player, primary, formation)
     return gx, gy, pz
 end
 
-local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
+local function relievePrimaryOverlap(body, primaryX, primaryY, primaryZ, player, gx, gy, s)
     local bx, by, bz = bodyPosition(body)
-    local px, py, pz, primaryError = formationPrimaryPosition(primary)
-    if bx == nil or by == nil or bz == nil or px == nil or py == nil or pz == nil then
-        return nil, nil, primaryError or "secondary position unreadable during formation"
+    if bx == nil or by == nil or bz == nil or primaryX == nil or primaryY == nil or primaryZ == nil then
+        return nil, nil, "secondary position unreadable during formation"
     end
+    local px, py, pz = primaryX, primaryY, primaryZ
     if math.floor(bz) ~= math.floor(pz) then
         s.formation.separationActive = false
         return gx, gy
@@ -2779,7 +2778,7 @@ local FORMATION_STAND_OFFSETS = {
 -- Select a bounded, engine-approved stand square for the secondary's formation
 -- goal. This is endpoint arbitration only: PathFindBehavior2 still owns the
 -- route, and no collision flags, teleport, or primary route state are changed.
-local function resolveFormationStandGoal(body, player, primary, gx, gy, gz)
+local function resolveFormationStandGoal(body, player, primaryX, primaryY, primaryZ, gx, gy, gz)
     if finiteNumber(gx) == nil or finiteNumber(gy) == nil
             or finiteNumber(gz) == nil or gz ~= math.floor(gz) then
         return nil, nil, nil, "formation stand goal is invalid"
@@ -2804,9 +2803,8 @@ local function resolveFormationStandGoal(body, player, primary, gx, gy, gz)
     if math.floor(ownerZ) ~= gz then
         return nil, nil, nil, "owner floor differs from formation goal"
     end
-    local primaryX, primaryY, primaryZ, primaryError = formationPrimaryPosition(primary)
     if primaryX == nil or primaryY == nil or primaryZ == nil then
-        return nil, nil, nil, primaryError or "primary position unreadable during stand selection"
+        return nil, nil, nil, "primary position unreadable during stand selection"
     end
     local primaryOnGoalFloor = math.floor(primaryZ) == gz
     local baseX, baseY = math.floor(gx), math.floor(gy)
@@ -3263,21 +3261,27 @@ local function updateSecondary(body)
         return
     end
 
-    local gx, gy, gz, goalError = formationGoal(player, bridge.body, s.formation)
+    local primaryX, primaryY, primaryZ, primaryError = formationPrimaryPosition(bridge.body)
+    if primaryX == nil or primaryY == nil or primaryZ == nil then
+        s.formation.lastGoalFailure = primaryError or "primary position unreadable"
+        cancelPath(body, s)
+        return
+    end
+    local gx, gy, gz, goalError = formationGoal(player, primaryX, primaryY, primaryZ, s.formation)
     if gx == nil or gy == nil or gz == nil then
         s.formation.lastGoalFailure = goalError or "formation goal unreadable"
         cancelPath(body, s)
         return
     end
     local separationError
-    gx, gy, separationError = relievePrimaryOverlap(body, bridge.body, player, gx, gy, s)
+    gx, gy, separationError = relievePrimaryOverlap(body, primaryX, primaryY, primaryZ, player, gx, gy, s)
     if gx == nil or gy == nil then
         s.formation.lastGoalFailure = separationError or "secondary/primary body position is unreadable"
         cancelPath(body, s)
         return
     end
     local standError
-    gx, gy, gz, standError = resolveFormationStandGoal(body, player, bridge.body, gx, gy, gz)
+    gx, gy, gz, standError = resolveFormationStandGoal(body, player, primaryX, primaryY, primaryZ, gx, gy, gz)
     if gx == nil or gy == nil or gz == nil then
         s.formation.lastGoalFailure = standError or "safe formation stand square unavailable"
         cancelPath(body, s)
