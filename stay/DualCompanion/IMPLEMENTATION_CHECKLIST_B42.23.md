@@ -488,3 +488,16 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] PR-event workflow run `51783984051` passed all three jobs on integrated head `e6948277`: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture checks, and SmartZOptimizer Java 25 compile.
 - [ ] Push workflow run `51783979916` passed the Dual Companion runtime/lifecycle/API job but its unrelated Workshop installer fixture download failed with external CDN HTTP 503 after all changed Lua files and regression steps had passed. Retry Push validation when the CDN fixture endpoint recovers.
 - [ ] This change hardens resource identity only; it does not register upstream task handlers or establish in-game task parity.
+
+
+## 32. Secondary movement path abort and recovery (2026-12-25)
+
+- [x] Found and fixed a path ownership gap: `pathToLocationF` or `PathFindBehavior2:update` can throw after partially changing engine state, while the old code only cleared the Lua `active` flag and could leave an unowned engine path running.
+- [x] Forced path cleanup now cancels/resets only while the actor is neutral or in a path-locomotion state. If a foreign timed action owns the body, cleanup is deferred and never replaces that action.
+- [x] Failed `cancel/reset/setPath2/locomotion-flag` cleanup retains `abortPending` and retries on a later safe update; it is not reported as cleaned merely because the cleanup call was attempted.
+- [x] Deferred cleanup preserves the original retry deadline even when cleanup itself fails, preventing immediate retry loops and avoiding loss of the backoff.
+- [x] Wait/Stay mode and actor invalidation now account for pending path aborts; the diagnostic snapshot exposes path-active, abort-pending, retry deadline and goal coordinates without exposing mutable context.
+- [x] Regression tests cover a path request API failure, a partially mutating `pathToLocationF` failure, cleanup failure followed by successful retry, path update failure during a foreign action, Wait-mode cleanup, and preservation of the exact retry deadline.
+- [x] Push workflow run `51792836748` passed the Dual Companion B42.23 runtime/lifecycle/API job on head `5e5a8df5`.
+- [ ] Changed-file Lua 5.1 syntax/regression and Java 25 compile jobs must complete successfully on the integrated head.
+- [ ] In-game validation remains outstanding; this is movement-path failure containment, not full Follow/traversal parity.
