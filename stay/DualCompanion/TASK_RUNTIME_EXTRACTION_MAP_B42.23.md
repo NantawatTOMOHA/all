@@ -77,7 +77,7 @@ The list is representative, not exhaustive. Every task family still needs a comp
 ## 4. Runtime contract implemented in the addon
 
 `DualCompanionTaskRuntime.lua` provides:
-- Explicit handler registration (`start`, `update`, optional `validate` and `cancel`); duplicate/unknown kinds fail closed.
+- Explicit handler registration (`start`, `update`, and mandatory `cancel`; optional `validate`); handlers without an explicit rollback callback fail closed.
 - Slot-2 persistent ID + generation validation on enqueue/update/cancel/snapshot.
 - Bounded per-actor job queue and timeout; duplicate target jobs are rejected.
 - Exclusive world target lease acquired before start, renewed while running, and released with exact owner/task/token.
@@ -104,7 +104,7 @@ If the coordinator explicitly reports `lease ownership mismatch`, the runtime tr
 
 The update loop checks pending cleanup before timeout handling, lease renewal, or handler update, so ordinary work cannot run while cleanup is incomplete. Unexpected cleanup exceptions no longer force-clear the active job or prematurely release its lease; the coordinator's bounded lease TTL remains the final recovery boundary if the runtime itself cannot complete cleanup.
 
-Adapter contract: `cancel` callbacks must be idempotent because a failed/throwing rollback may be retried. They must verify the actor generation and only undo side effects owned by that job. They must not release a resource lease themselves; the runtime owns the exact lease token and release order.
+Adapter contract: every registered handler must supply `cancel`. The callback must be idempotent because a failed/throwing rollback may be retried. They must verify the actor generation and only undo side effects owned by that job. They must not release a resource lease themselves; the runtime owns the exact lease token and release order.
 
 Regression coverage:
 - cancel callback returns false once, then succeeds: active job and target lease remain during failure; retry invokes no normal update and releases only after rollback succeeds.
