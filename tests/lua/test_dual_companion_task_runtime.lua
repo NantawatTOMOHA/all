@@ -168,6 +168,44 @@ DualCompanion.WorldCoordinator.release = realRelease
 assert(realRelease("tree:validation-release", stranded.owner, stranded.task, stranded.token) == true,
     "test must explicitly clean up the deliberately stranded lease")
 
+-- A handler cannot report successful completion while its exact target lease
+-- remains stranded. Cover both immediate completion in start() and deferred
+-- completion in update().
+assert(RT.register("complete-at-start", {
+    validate = function() return true end,
+    start = function() return "completed" end,
+    update = function() return "completed" end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "complete-at-start", "tree:complete-at-start", {}) == true)
+DualCompanion.WorldCoordinator.release = function() return false end
+local startCompleteOK = RT.update(2, 22, 4)
+assert(startCompleteOK == false, "start completion must fail if lease release fails")
+assert(context.task.activeJob == nil and context.task.jobStatus == "lease-release-failed")
+local startStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-start"]
+assert(type(startStranded) == "table")
+DualCompanion.WorldCoordinator.release = realRelease
+assert(realRelease("tree:complete-at-start", startStranded.ownerId, startStranded.taskId, startStranded.token))
+
+assert(RT.register("complete-at-update", {
+    validate = function() return true end,
+    start = function() return "running" end,
+    update = function() return "completed" end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "complete-at-update", "tree:complete-at-update", {}) == true)
+assert(RT.update(2, 22, 4) == true, "update completion fixture must start")
+local updateStranded
+local realReleaseForUpdate = DualCompanion.WorldCoordinator.release
+DualCompanion.WorldCoordinator.release = function() return false end
+local updateCompleteOK = RT.update(2, 22, 4)
+assert(updateCompleteOK == false, "update completion must fail if lease release fails")
+assert(context.task.activeJob == nil and context.task.jobStatus == "lease-release-failed")
+updateStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-update"]
+assert(type(updateStranded) == "table")
+DualCompanion.WorldCoordinator.release = realReleaseForUpdate
+assert(realReleaseForUpdate("tree:complete-at-update", updateStranded.ownerId,
+    updateStranded.taskId, updateStranded.token))
+
+
 -- A foreign actor's lease blocks activation without dropping the queued task.
 DualCompanion.WorldCoordinator._leases["tree:2"] = {
     owner = "other", task = "other-job", token = 99,
