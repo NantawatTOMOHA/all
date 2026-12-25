@@ -1056,6 +1056,32 @@ assert(reloaded.pathCalls > pathsBeforePause, "Follow must resume the queued mov
 assert(addon.cancelTasks(2) == true, "secondary task cancellation must succeed")
 assert(addon.getControllerState(2).task.queueCount == 0, "cancel must empty only the secondary task queue")
 assert(addon.getControllerState(1).task.queueCount == 0, "cancel must leave primary task state untouched")
+
+do
+    assert(addon.queueMoveTask(2, 22, 22, 0, "path request failure") == true,
+        "path request failure test task must queue")
+    local originalGetPath = reloaded.getPathFindBehavior2
+    reloaded.getPathFindBehavior2 = function() error("simulated path request API failure") end
+    Bridge.tick = Bridge.tick + 1
+    local requestHookOK = pcall(Bridge.onZombieUpdate, reloaded)
+    assert(requestHookOK and addon.getControllerState(2).task.status == "path-retry",
+        "path request API failure must be caught and place only the secondary task into retry")
+    reloaded.getPathFindBehavior2 = originalGetPath
+    assert(addon.cancelTasks(2) == true, "failed path request task must be cancellable")
+
+    assert(addon.queueMoveTask(2, 23, 23, 0, "path update failure") == true,
+        "path update failure test task must queue")
+    local path = reloaded.getPathFindBehavior2()
+    local originalUpdate = path.update
+    path.update = function() error("simulated path update failure") end
+    Bridge.tick = Bridge.tick + 1
+    local updateHookOK = pcall(Bridge.onZombieUpdate, reloaded)
+    assert(updateHookOK and addon.getControllerState(2).task.status == "path-retry",
+        "path update failure must be caught and place only the secondary task into retry")
+    path.update = originalUpdate
+    assert(addon.cancelTasks(2) == true, "failed path update task must be cancellable")
+end
+
 local revisionBeforeCancel = addon.getControllerState(2).task.revision
 assert(addon.cancelTasks(2) == true, "repeated cancellation must remain idempotent")
 assert(addon.getControllerState(2).task.revision > revisionBeforeCancel,
