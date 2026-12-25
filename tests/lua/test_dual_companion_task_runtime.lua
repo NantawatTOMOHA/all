@@ -182,11 +182,14 @@ assert(RT.register("cancel-fails", {
 }) == true)
 assert(RT.enqueue(2, 22, 4, "cancel-fails", "tree:cancel-fails", {}) == true)
 assert(RT.update(2, 22, 4) == true)
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == true,
+    "cancel-all regression must include queued work behind the active job")
 local cancelResult = RT.cancel(2, 22, 4, nil, "user")
 assert(cancelResult == false, "failed handler rollback must be reported to the caller")
 assert(context.task.activeJob == nil, "failed rollback must not leave a phantom active job")
+assert(#context.task.jobQueue == 0, "cancel-all must still clear queued work after rollback failure")
 assert(context.task.jobStatus == "cancel-callback-failed",
-    "failed rollback must have an explicit cleanup status")
+    "failed rollback status must not be overwritten by a generic lease error")
 assert(DualCompanion.WorldCoordinator._leases["tree:cancel-fails"] == nil,
     "failed rollback must still release the exact world lease")
 
