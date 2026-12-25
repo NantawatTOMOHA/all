@@ -40,7 +40,7 @@ Legend: [x] implemented and automated-test covered; [~] partial foundation or in
 
 - [x] Per-actor context shells for movement, combat, task, inventory, appearance, traversal, formation and social diagnostics.
 - [x] Defensive snapshots are returned; callers do not receive the mutable internal controller tables.
-- [x] Static dead-code/redundancy sweep removed unused `validCombatMode`/`validPlayerPair` and the no-op `resolveSecondaryBody` alias; combat APIs now share one canonical actor/context resolver instead of repeating the same identity-generation guard block. Duplicate declarations and unused local helpers are absent across all three addon Lua modules.
+- [x] Static dead-code/redundancy sweep removed unused `validCombatMode`/`validPlayerPair` and the no-op `resolveSecondaryBody` alias; combat APIs now share one canonical actor/context resolver instead of repeating the same identity-generation guard block; combat target reset is centralized so invalidation and normal release cannot drift apart. Duplicate declarations and unused local helpers are absent across all three addon Lua modules.
 - [x] Finite-number validation is guarded in both the main controller and the standalone social module. The small helper is intentionally duplicated so Social does not depend on client-controller load order; their clock policies differ (`nowMs` has a deterministic controller fallback, while Social fails closed when no clock exists). Both engine clock reads are protected with `pcall`.
 - [x] Regression tests verify primary and secondary snapshots do not alias.
 - [x] Primary update still routes to upstream handler exactly once; secondary update bypasses the singleton primary AI.
@@ -158,7 +158,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Controller timestamp fallback is protected with `pcall`; a valid `Bridge.tick` fallback is covered by a lifecycle regression test.
 - [x] Commits `d26d8927`, `d752faa3`, `7f35042d`, `9f6f6dbc`, `f2ac7695`, and `eeab5c0a` have successful Dual Companion runtime/lifecycle checks.
 - [x] Implementation commit `f31911b3` passed all three CI jobs (run `51733626638`): Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle plus exact runtime/API fixtures, and Java 25 compile.
-- [~] The following combat actor-resolver deduplication and corrupted-context regression are newer than `f31911b3` and await their own full CI run.
+- [~] Combat actor-resolver deduplication, corrupted-context regression, and centralized target-state cleanup are newer than `f31911b3`; the latest full CI run is pending.
 - [x] The runtime/lifecycle job on `f31911b3` explicitly passed actor invalidation during climbing, exact traversal lease retention, transient target-wrapper failure, owner-reanimation API failure, and malformed spatial-list-size guards.
 - [x] Existing A-Life, Residents, outpost, BodyLoot, IdleLife, dense-horde and TDDUP Follow regression tests passed in preceding CI runs.
 - [ ] Full in-game runtime test on a copied B42.23 save.
