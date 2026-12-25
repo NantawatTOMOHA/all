@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. Cancellation reentrancy, update-callback enqueue rejection, resource-wait revision, and completed-to-idle revision changes have passed their applicable Push/PR CI runs: `73a63640` passed Push run `51766243981`; `19fde742` passed Push run `51766250980` and PR run `51766248415`. The current checklist-only head is being rechecked separately. This ledger distinguishes code/test changes from in-game validation.
+Last reconciled 2026-12-25. The prior cancellation/update/revision hardening commits have passed their applicable Push/PR CI runs. Strict action-lease clock/token hardening was added in `411274ec`, `3d4edbf6`, `0b1584bd`, `b84e2436`, and `8cd144d0`; earlier runs exposed a boundary-case regression assertion (`counter is corrupt` vs `space exhausted`), corrected in `8cd144d0`. Current Push run `51770537125` is the first full rerun on the corrected code head; PR head checks are pending. This ledger distinguishes code/test changes from in-game validation.
 Action-lease clock and token-sequence hardening commits `411274ec` and `3d4edbf6` have been pushed; their CI runs `51770359638` and `51770365118` are queued. No in-game claim is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
@@ -307,7 +307,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 14. Post-change duplicate declaration audit (2026-12-25)
 
-- [x] Re-scanned the four primary addon Lua modules at head `e811c09f`: Main Controller 113 declarations, Social 23, World Coordinator 14, Task Runtime 24 (164 total). No duplicate declaration within any module.
+- [x] Re-scanned the four primary addon Lua modules at head `8cd144d0`: Main Controller 115 declarations, Social 23, World Coordinator 14, Task Runtime 24 (176 total). No duplicate declaration within any module.
 - [x] No duplicate function declarations were found within any of the four files.
 - [x] Task Runtime's current 24 declarations include the stable-ID, payload, lease, callback and reentrancy helpers; no same-name declaration is repeated.
 - [x] The primitive-ID normalization in Task Runtime and World Coordinator remains local by design: each module must load independently, and the validators have different contracts (Task Runtime rejects negative numeric actor IDs; coordinator IDs are general resource keys/owner/task tokens).
@@ -332,7 +332,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Target lease release now requires a finite positive integer token; a missing token is no longer treated as successful cleanup.
 - [x] A coordinator that reports acquisition success but returns an invalid token cannot start the handler; cleanup status records failure rather than claiming the resource was released.
 - [x] Regression tests cover payload snapshot isolation, cyclic/metatable/function/non-finite/deep/wide payload rejection, and invalid lease-token handling.
-- [x] Static declaration scan after these edits: DualCompanion.lua 114, DualCompanionSocial.lua 23, DualCompanionWorldCoordinator.lua 14, DualCompanionTaskRuntime.lua 24; no duplicate function declarations within any scanned module.
+- [x] Static declaration scan at head `8cd144d0`: DualCompanion.lua 115, DualCompanionSocial.lua 23, DualCompanionWorldCoordinator.lua 14, DualCompanionTaskRuntime.lua 24; no duplicate function declarations within any scanned module.
 - [x] Runtime/lifecycle test job passed on code commit e58be2c38dfe8cd70eda2e68c03d937546c9bf92 in Push run 51762796967 and PR run 51762800498.
 - [ ] Lua 5.1 syntax and SmartZOptimizer Java 25 compile jobs for those runs were still in progress at checklist update time; do not mark the full CI set green until both complete.
 - [ ] No upstream Stay With Me task-kind handler has been registered; no task/chores parity claim is made.
@@ -405,5 +405,6 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Action token counter must be a finite, non-negative, safe integer below the precision boundary; corrupt and exhausted counters fail closed instead of coercing/resetting and risking token reuse.
 - [x] Lifecycle regressions cover both clocks unavailable, preservation of an existing action lock, successful close after clock recovery, infinite token counter, and exhausted token sequence.
 - [x] `beginAction`, `validateAction`, and action completion now fail closed if the actor's `control` context is missing/corrupt; regression verifies no exception and no lock creation.
-- [ ] Push CI runs `51770359638` (code) and `51770365118` (tests) must finish; PR CI for the final branch head must also pass before marking CI-verified.
+- [x] The initial run `51770365118` exposed a test expectation mismatch at the exhausted-counter boundary; code now treats the exact threshold as exhausted (not corrupt) in `8cd144d0`. This was a regression-test contract issue, not a Lua syntax error.
+- [ ] Corrected-head Push run `51770537125` and final PR CI must finish before marking CI-verified.
 - [ ] In-game traversal/action timing still requires B42.23 copied-save validation.
