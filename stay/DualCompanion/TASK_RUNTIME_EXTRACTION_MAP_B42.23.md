@@ -84,7 +84,7 @@ The list is representative, not exhaustive. Every task family still needs a comp
 - Exception/invalid-return handling, task timeout, reentrancy guard, corrupt queue/counter rejection, and invalidation cleanup.
 - The runtime is called from the secondary update loop before Follow movement; an active handler owns that actor's tick.
 
-**Only two of the 35 upstream task kinds are registered:** `lightsOn` and `lightsOff`, through the adjacent-only leaf adapter documented below. The other 33 kinds remain unregistered. The generic runtime and these two narrow handlers must not be mistaken for completed jobs/chores parity.
+**Only four of the 35 upstream task kinds are registered:** `lightsOn`, `lightsOff`, `openCurtains`, and `closeCurtains`, through adjacent-only leaf adapters documented below. The other 31 kinds remain unregistered. The generic runtime and these narrow handlers must not be mistaken for completed jobs/chores parity.
 
 
 ## 5. Two-phase cancellation and lease settlement (2026-12-25)
