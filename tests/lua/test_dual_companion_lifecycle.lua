@@ -175,6 +175,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanion.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSocial.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
+dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
 assert(type(addon) == "table" and addon.VERSION == "0.6.11", "addon must load")
@@ -2703,6 +2704,59 @@ Bridge.onZombieUpdate(existing)
 assert(addon.lastProtectionError == nil,
     "secondary update must recover after the Original protection API is restored")
 
+-- Sim Life profiles are persistent and strictly actor-local. Personality and
+-- primary hobbies are generated once from the stable saved identity, not rerolled
+-- when a profile is read again after load.
+local simLife = assert(DualCompanion.SimLife)
+local simOneOK = simLife.ensure(1)
+local simTwoOK = simLife.ensure(2)
+assert(simOneOK == true and simTwoOK == true, "both companion Sim Life profiles must initialize")
+local simOne = assert(simLife.getProfile(1))
+local simTwo = assert(simLife.getProfile(2))
+assert(simOne.actorId ~= simTwo.actorId, "Sim Life profiles must bind to distinct persistent companion IDs")
+assert(simOne.hobbies.primary ~= nil and simTwo.hobbies.primary ~= nil,
+    "each companion must receive a persistent personal hobby")
+local simTwoSociable = simTwo.personality.sociable
+simTwo.personality.sociable = 0
+assert(simLife.getProfile(2).personality.sociable == simTwoSociable,
+    "Sim Life profile reads must return detached snapshots")
+assert(simLife.setMood(1, "happy", 70, 60000, "shared_meal") == true,
+    "a real event may update Companion 1 mood")
+assert(simLife.getProfile(2).mood.current == "neutral",
+    "changing Companion 1 mood must not mutate Companion 2")
+assert(simLife.setPreference(2, "exercise", "dislike") == true,
+    "each companion must be able to persist a personal dislike")
+assert(simLife.recordActivity(2, "reading", "completed", "finished a chapter") == true,
+    "completed activity must be recorded")
+local simTwoAfter = assert(simLife.getProfile(2))
+assert(simTwoAfter.habits.reading ~= nil and simTwoAfter.habits.reading.count == 1,
+    "completed activity must strengthen only that actor's habit")
+assert(simTwoAfter.totalActivities == 1 and #simTwoAfter.memories > 0,
+    "activity completion must create bounded personal memory")
+local choice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=14, indoor=true, weather="clear",
+    available={"exercise","resting"},
+}))
+assert(choice.activity == "resting",
+    "low-level preference/need scoring must avoid a disliked activity when a better option is available")
+local emergencyChoice = assert(simLife.chooseActivity(2, {safe=false}))
+assert(emergencyChoice.activity == "seek_safety",
+    "unsafe environment must override hobby and leisure selection")
+local stablePersonality = simLife.getProfile(2).personality
+simLife.ensure(2)
+local stableAgain = simLife.getProfile(2).personality
+assert(stableAgain.sociable == stablePersonality.sociable
+    and stableAgain.curious == stablePersonality.curious,
+    "personality must remain stable across repeated profile loads")
+assert(simLife.setMood(1, "excited", 60, 1, "short_event") == true)
+clock = clock + 2
+assert(simLife.getProfile(1).mood.current == "neutral",
+    "temporary mood must expire instead of persisting forever")
+for i=1,60 do
+    simLife.setMood(1, (i % 2 == 0) and "happy" or "relaxed", 30, 0, "bounded-memory-test")
+end
+assert(#simLife.getProfile(1).memories <= simLife.MAX_MEMORIES,
+    "personal memories must remain bounded")
 assert(addon.removeSecond() == true, "registered secondary must be removable")
 
 -- Unexpected multi-body creation must roll back every readable body.
