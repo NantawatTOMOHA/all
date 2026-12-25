@@ -1232,7 +1232,9 @@ do
     assert(addon.getControllerState(2).movement.pathAbortPending == false,
         "successful retry must clear the pending path abort marker")
     assert(reloaded.pathCalls == pathsBeforeCleanupRetry,
-        "cleanup retry must preserve the original path failure backoff")
+        "cleanup retry must preserve the original path failure backoff (before="
+            .. tostring(pathsBeforeCleanupRetry) .. ", after=" .. tostring(reloaded.pathCalls)
+            .. ", cancels=" .. tostring(reloaded.pathCancels) .. ")")
     assert(reloaded.variables.bPathfind == false and reloaded.variables.bMoving == false,
         "partial path request cleanup must clear only secondary locomotion flags")
     assert(addon.cancelTasks(2) == true, "partial path request task must be cancellable")
