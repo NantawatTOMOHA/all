@@ -1659,6 +1659,10 @@ local invalidationTarget = makeCombatTarget(1010, 13, 10)
 assert(addon.Combat.acquireTarget(2, 77, combatRecord.generation, invalidationTarget) == true,
     "identity invalidation test must acquire a target")
 local invalidationTargetKey = "combat-target:0:0:0:zombie:1010"
+local invalidationActionOK, invalidationActionToken = addon.Combat.beginMeleeAction(
+    2, 77, combatRecord.generation)
+assert(invalidationActionOK == true and invalidationActionToken ~= nil,
+    "actor invalidation test must own an active melee action token")
 local traversalLeaseKey = "window:12:11:0:window:77"
 local traversalLeaseOK, _, traversalLeaseToken = addon.WorldCoordinator.acquire(
     traversalLeaseKey, "77", "traversal:window", 5000)
@@ -1674,6 +1678,10 @@ local oldActionStateName = existing.getActionStateName
 existing.getActionStateName = function() return "climbwindow" end
 assert(addon.Registry.invalidate(2, 77, combatRecord.generation) == true,
     "explicit actor invalidation must succeed")
+assert(invalidationContext.control.action == nil
+    and invalidationContext.combat.melee.phase == "idle"
+    and invalidationContext.combat.melee.actionToken == nil,
+    "actor invalidation must invalidate and clear its active melee action token")
 existing.getActionStateName = oldActionStateName
 assert(addon.WorldCoordinator.isReserved(invalidationTargetKey) == false,
     "actor invalidation must release its combat target lease")
