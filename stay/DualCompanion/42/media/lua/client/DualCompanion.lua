@@ -405,7 +405,8 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
             -- If identity becomes ambiguous while the actor is following a path,
             -- stop only that actor's own path when its current action is neutral.
             -- Never cancel combat, traversal, recovery, or a foreign timed action.
-            local pathActive = type(context.path) == "table" and context.path.active == true
+            local pathActive = type(context.path) == "table"
+                and (context.path.active == true or context.path.abortPending == true)
             local pathBody = previous.body
             if pathActive and pathBody ~= nil and type(cancelPath) == "function" then
                 local neutral, hasSquare = false, false
@@ -2713,6 +2714,12 @@ local function updateSecondary(body)
             traversalUpdateActor(s, actorRecord)
         end
         if busy(body) then return end
+        if s.path.abortPending == true then
+            local retryAt = s.path.retryAt
+            cancelPath(body, s, true)
+            if s.path.abortPending == true then return end
+            s.path.retryAt = retryAt
+        end
         cancelPath(body, s)
         s.task.status = hasQueuedMove and "paused" or s.task.status
         return
