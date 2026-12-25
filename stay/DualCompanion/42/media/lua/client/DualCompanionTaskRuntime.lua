@@ -201,9 +201,21 @@ local function releaseLease(job, context)
     local world = coordinator()
     local owner = ownerId(context)
     if world == nil or owner == nil then return false end
-    local callOK, ok = pcall(world.release, job.targetKey, owner, job.id, job.leaseToken)
-    if callOK and ok then job.leaseToken = nil end
-    return callOK and ok == true
+    local callOK, ok, detail = pcall(world.release,
+        job.targetKey, owner, job.id, job.leaseToken)
+    if callOK and ok == true then
+        job.leaseToken = nil
+        return true
+    end
+    if callOK and detail == "lease ownership mismatch" then
+        -- The exact lease is no longer ours (expired, removed, or replaced).
+        -- Handler rollback has already settled before this point; do not try to
+        -- release a replacement owner's lease or retain an impossible cleanup.
+        job.leaseToken = nil
+        job.leaseLost = true
+        return true
+    end
+    return false
 end
 
 -- Handlers receive a detached job view. Runtime identity, lease and deadline
