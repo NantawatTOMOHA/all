@@ -276,6 +276,7 @@ function RT.enqueue(slot, persistentId, generation, kind, targetKey, payload, op
 
     local task = taskState(context)
     if task.jobCancelling == true then return false, "task cancellation is active" end
+    if task.jobUpdating == true then return false, "task update is active" end
     if ownerId(context) == nil then return false, "stable actor owner unavailable" end
     if #task.jobQueue >= RT.MAX_QUEUE then return false, "task queue full" end
     if type(task.activeJob) == "table" and targetKey ~= nil
