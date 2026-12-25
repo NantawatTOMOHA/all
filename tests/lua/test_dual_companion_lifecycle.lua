@@ -1197,6 +1197,28 @@ local combatKeyA = "combat-target:0:0:0:zombie:1001"
 local combatReserved, combatOwner = addon.WorldCoordinator.isReserved(combatKeyA)
 assert(combatReserved == true and combatOwner == "77",
     "combat target lease must be owned by the exact secondary persistent ID")
+do
+    local beginOK, actionToken = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
+    assert(beginOK == true and type(actionToken) == "string",
+        "melee action must reserve an actor-owned token against the current target")
+    local snapshot = addon.getControllerState(2)
+    assert(snapshot.combat.melee.phase == "reserved"
+        and snapshot.combat.melee.actionToken == actionToken
+        and snapshot.combat.melee.targetId == "zombie:1001",
+        "melee action reservation must be visible in the defensive actor snapshot")
+    local duplicateOK, duplicateReason = addon.Combat.beginMeleeAction(2, 77, combatRecord.generation)
+    assert(duplicateOK == false and duplicateReason == "melee action already active",
+        "an actor must not reserve a second melee action while one is active")
+    local actionValid, actionTarget = addon.Combat.validateMeleeAction(
+        2, 77, combatRecord.generation, actionToken)
+    assert(actionValid == true and actionTarget == combatTargetA,
+        "melee action validation must revalidate its actor, target and action token")
+    assert(addon.Combat.finishMeleeAction(2, 77, combatRecord.generation, actionToken) == true,
+        "valid melee action reservation must finish through the shared action arbiter")
+    assert(addon.Combat.validateMeleeAction(2, 77, combatRecord.generation, actionToken) == false,
+        "a finished melee action token must never be reusable")
+end
+
 local combatSnapshot = addon.getControllerState(2)
 assert(combatSnapshot.combat.targetId == "zombie:1001"
     and combatSnapshot.combat.phase == "acquired",
