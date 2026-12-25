@@ -525,7 +525,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 35. Post-change duplicate declaration audit (2026-12-25)
 
-- [x] Recounted function declarations in the four core Lua modules: `DualCompanion.lua` 116, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 26 (179 total by declaration scan).
+- [x] Recounted function declarations in the four core Lua modules: `DualCompanion.lua` 116, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 27 (180 total by declaration scan).
 - [x] No duplicate function declarations were found within any of the four files.
 - [x] Cross-module utility-name overlaps remain limited to `finiteNumber`, `finite`, and `nowMs`; their validation/fallback contracts differ, so they remain module-local rather than being merged into a new dependency.
 - [x] Shared interface method names `snapshot`, `update`, and `cancel` are intentional controller contracts, not duplicate helper implementations.
@@ -544,3 +544,8 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Matching PR-event run 51802462550 passed all three jobs on the same code/test head aed2f3c5.
 - [ ] This is a callback-boundary hardening change only. It does not register any of the 35 upstream task kinds or establish job/chores gameplay parity.
 - [ ] Copied-save in-game and full mod-stack validation remain release gates.
+
+- [x] Extended the detached callback boundary to provide a copied actor identity and a task-status/revision summary instead of the live registry identity and Task Runtime table. Non-task controller references remain available for future explicit adapters.
+- [x] Regression coverage now attempts to overwrite the callback's actor persistent ID, active job, queue and revision; the live registry-bound identity and active runtime job remain unchanged.
+- [x] Integrated Push run 51803018455 passed all three jobs on code/test head 6a3aa8ba: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API checks, and SmartZOptimizer Java 25 compile.
+- [~] Matching PR-event run 51803024205 passed Lua 5.1 syntax and Dual Companion B42.23 runtime/lifecycle/API checks. Its unrelated SmartZOptimizer Java 25 job hit Maven Central HTTP 429 while resolving LWJGL; only that failed job was re-run and was still in progress at checklist update time.
