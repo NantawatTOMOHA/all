@@ -525,8 +525,22 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 
 ## 35. Post-change duplicate declaration audit (2026-12-25)
 
-- [x] Recounted function declarations in the four core Lua modules: `DualCompanion.lua` 116, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 24 (177 total by declaration scan).
+- [x] Recounted function declarations in the four core Lua modules: `DualCompanion.lua` 116, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, and `DualCompanionTaskRuntime.lua` 26 (179 total by declaration scan).
 - [x] No duplicate function declarations were found within any of the four files.
 - [x] Cross-module utility-name overlaps remain limited to `finiteNumber`, `finite`, and `nowMs`; their validation/fallback contracts differ, so they remain module-local rather than being merged into a new dependency.
 - [x] Shared interface method names `snapshot`, `update`, and `cancel` are intentional controller contracts, not duplicate helper implementations.
 - [ ] The documentation-only audit commit requires its own latest CI run; this does not change Lua or Java source.
+
+
+## 36. Task handler callback data isolation (2026-12-25)
+
+- [x] Found that Task Runtime passed its live internal job record directly to handler callbacks. A future adapter could accidentally overwrite target identity, payload, deadline, or lease-related metadata and make cleanup operate on the wrong resource.
+- [x] Added a detached job view for validate, start, update, and cancel. Callback writes to job identity, target key, deadline, and payload cannot mutate the runtime-owned record.
+- [x] Added a bounded plain-data state field for intentional per-job adapter progress. Only start and update copy validated state back; validation and cancellation receive detached views without committing state.
+- [x] Payload and handler state use the existing depth/node/string/key limits and reject unsupported values, cycles, metatables, and non-finite numbers.
+- [x] Regression test deliberately mutates the callback's target key, payload, deadline and fake lease-token field, then verifies the runtime still releases the exact original target lease and preserves state across updates.
+- [x] First test attempt exposed fixture contamination: the preceding clock-overflow test left the fake monotonic clock near the maximum finite value. Reset the test clock before the detached-view scenario; this was a test isolation correction, not a runtime workaround.
+- [x] Integrated Push run 51802454694 passed all three jobs on code/test head aed2f3c5: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API checks, and SmartZOptimizer Java 25 compile.
+- [x] Matching PR-event run 51802462550 passed all three jobs on the same code/test head aed2f3c5.
+- [ ] This is a callback-boundary hardening change only. It does not register any of the 35 upstream task kinds or establish job/chores gameplay parity.
+- [ ] Copied-save in-game and full mod-stack validation remain release gates.
