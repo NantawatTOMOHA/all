@@ -467,3 +467,13 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Added regressions for negative numeric owner ID, numeric-string duration, and fractional duration; existing valid integer duration calls remain unchanged.
 - [ ] Push and PR validation for code/test commits `2cc5c70c` and `0c61cbcb` must complete successfully before this section is considered CI-verified.
 - [ ] In-game validation remains outstanding; this hardening does not add any upstream task handlers or change primary Companion behavior.
+
+
+## 30. Completion must include successful resource release (2026-12-25)
+
+- [x] Found a second lease-result propagation gap in Task Runtime: both immediate `start() -> completed` and deferred `update() -> completed` paths previously returned success even if `finish()` could not release the exact world-object lease.
+- [x] Both completion paths now propagate cleanup failure as a failed update result while preserving the explicit `lease-release-failed` task status and clearing the completed active-job reference.
+- [x] Added separate regression handlers for immediate and deferred completion. Each test forces exact lease release to fail, verifies the runtime does not report success, checks the stranded lease remains observable, then restores the real release function and cleans up the exact owner/task/token fixture.
+- [ ] Push and PR validation for commits `bbf4c4e9` and `cc17b401` must complete successfully before this section is CI-verified.
+- [ ] The coordinator strict-input tests from section 29 and this completion-path regression must pass together on the integrated branch head.
+- [ ] No task kind from the upstream 35-kind catalogue is registered by this safety patch; in-game and full-mod-stack tests remain release gates.
