@@ -8,7 +8,7 @@ local D = DualCompanion
 local RT = D.TaskRuntime or {}
 D.TaskRuntime = RT
 
-RT.VERSION = 3
+RT.VERSION = 4
 RT.MAX_QUEUE = 8
 RT.DEFAULT_TIMEOUT_MS = 600000
 RT.MIN_TIMEOUT_MS = 1000
@@ -722,3 +722,212 @@ function RT.snapshot(slot, persistentId, generation)
         revision = task.jobRevision,
     }
 end
+
+
+-- First audited upstream task adapter: direct, adjacent IsoLightSwitch toggles.
+-- This intentionally does not port BridgeTask.U.openingUpdate or its singleton
+-- route/queue state. The adapter only performs one already-reachable switch.
+local function lightFiniteInteger(value, minimum, maximum)
+    return finite(value) and value == math.floor(value)
+        and value >= minimum and value <= maximum
+end
+
+local function lightResolve(x, y, z)
+    if not lightFiniteInteger(x, -1000000, 1000000)
+            or not lightFiniteInteger(y, -1000000, 1000000)
+            or not lightFiniteInteger(z, -8, 32) then
+        return nil, "invalid light coordinates"
+    end
+    if type(getCell) ~= "function" or type(instanceof) ~= "function" then
+        return nil, "world object inspection API unavailable"
+    end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil or type(cell.getGridSquare) ~= "function" then
+        return nil, "world cell unavailable"
+    end
+    local squareOK, square = pcall(cell.getGridSquare, cell, x, y, z)
+    if not squareOK or square == nil then return nil, "light square unavailable" end
+
+    local lists = {}
+    for _, method in ipairs({ "getObjects", "getSpecialObjects", "getWorldObjects" }) do
+        local listOK, list = pcall(function() return square[method](square) end)
+        if listOK and list ~= nil then
+            local sizeOK, size = pcall(function() return list:size() end)
+            if not sizeOK or not finite(size) or size < 0
+                    or size ~= math.floor(size) or size > 128 then
+                return nil, "light object list is unreadable or oversized"
+            end
+            lists[#lists + 1] = { list = list, size = size }
+        end
+    end
+
+    for i = 1, #lists do
+        local entry = lists[i]
+        for index = 0, entry.size - 1 do
+            local itemOK, object = pcall(function() return entry.list:get(index) end)
+            if not itemOK then return nil, "light object enumeration failed" end
+            if object ~= nil then
+                local typeOK, isLight = pcall(instanceof, object, "IsoLightSwitch")
+                if not typeOK then return nil, "light type inspection failed" end
+                if isLight == true then
+                    local stateOK, objectIndex, destroyed = pcall(function()
+                        return object:getObjectIndex(), object:isDestroyed()
+                    end)
+                    if not stateOK or not finite(objectIndex) or objectIndex < 0
+                            or destroyed ~= false then
+                        return nil, "light object is stale or unreadable"
+                    end
+                    local onOK, isOn = pcall(function() return object:isActivated() end)
+                    if not onOK or type(isOn) ~= "boolean" then
+                        return nil, "light activation state is unreadable"
+                    end
+                    local powerOK, canSwitch = pcall(function() return object:canSwitchLight() end)
+                    if not powerOK or type(canSwitch) ~= "boolean" then
+                        return nil, "light power state is unreadable"
+                    end
+                    return object, isOn, canSwitch
+                end
+            end
+        end
+    end
+    return nil, "no light switch on target square"
+end
+
+local function lightActorInReach(body, x, y, z)
+    if body == nil then return false end
+    local ok, bx, by, bz = pcall(function()
+        return body:getX(), body:getY(), body:getZ()
+    end)
+    if not ok or not finite(bx) or not finite(by) or not finite(bz) then return false end
+    local dx, dy = bx - (x + 0.5), by - (y + 0.5)
+    return math.abs(bz - z) <= 0.75 and (dx * dx + dy * dy) <= 2.25
+end
+
+local function makeLightHandler(desiredOn)
+    return {
+        validate = function(body, _, job)
+            local payload = type(job) == "table" and job.payload or nil
+            if type(payload) ~= "table" or payload.desiredOn ~= desiredOn
+                    or not lightFiniteInteger(payload.x, -1000000, 1000000)
+                    or not lightFiniteInteger(payload.y, -1000000, 1000000)
+                    or not lightFiniteInteger(payload.z, -8, 32)
+                    or job.targetKey ~= ("light:" .. tostring(payload.x) .. ":"
+                        .. tostring(payload.y) .. ":" .. tostring(payload.z)) then
+                return false, "invalid light task payload or target key"
+            end
+            if not lightActorInReach(body, payload.x, payload.y, payload.z) then
+                return false, "light switch is not within adjacent interaction range"
+            end
+            local object, isOn, canSwitch = lightResolve(payload.x, payload.y, payload.z)
+            if object == nil then return false, isOn end
+            if isOn ~= desiredOn and canSwitch ~= true then
+                return false, "light switch has no power or cannot be toggled"
+            end
+            return true
+        end,
+        start = function(body, _, job)
+            local payload = job.payload
+            local object, isOn, canSwitch = lightResolve(payload.x, payload.y, payload.z)
+            if object == nil then return false, isOn end
+            if not lightActorInReach(body, payload.x, payload.y, payload.z) then
+                return false, "actor moved out of light interaction range"
+            end
+            if isOn == desiredOn then return "completed" end
+            if canSwitch ~= true then return false, "light switch cannot be toggled" end
+
+            -- Persist rollback intent before the first world mutation. If the
+            -- engine call partially mutates and then errors, cancel() can inspect
+            -- the live object and restore only a state this job actually changed.
+            job.state.x, job.state.y, job.state.z = payload.x, payload.y, payload.z
+            job.state.originalOn = isOn
+            job.state.desiredOn = desiredOn
+            job.state.changedByJob = true
+            local toggleOK = pcall(function() object:toggle() end)
+            local afterObject, afterOn = lightResolve(payload.x, payload.y, payload.z)
+            if afterObject ~= nil and afterOn == desiredOn then return "completed" end
+            return false, toggleOK and "light switch did not reach requested state"
+                or "light switch call failed and state was not verified"
+        end,
+        update = function(body, _, job)
+            local state = job.state
+            if type(state) ~= "table" or not lightActorInReach(body, state.x, state.y, state.z) then
+                return false, "light task actor or state became invalid"
+            end
+            local object, isOn = lightResolve(state.x, state.y, state.z)
+            if object ~= nil and isOn == desiredOn then return "completed" end
+            return false, "light switch state changed before completion"
+        end,
+        cancel = function(_, _, job)
+            local state = type(job) == "table" and job.state or nil
+            if type(state) ~= "table" or state.changedByJob ~= true then return true end
+            if type(state.originalOn) ~= "boolean" or type(state.desiredOn) ~= "boolean"
+                    or state.originalOn == state.desiredOn then
+                return false
+            end
+            local object, currentOn, canSwitch = lightResolve(state.x, state.y, state.z)
+            if object == nil then return false end
+            if currentOn == state.originalOn then
+                state.changedByJob = false
+                return true
+            end
+            -- Never overwrite a third-party state change. Roll back only while
+            -- the object still has the exact state this job intended to create.
+            if currentOn ~= state.desiredOn or canSwitch ~= true then return false end
+            local toggleOK = pcall(function() object:toggle() end)
+            local verifyObject, restoredOn = lightResolve(state.x, state.y, state.z)
+            if verifyObject ~= nil and restoredOn == state.originalOn then
+                state.changedByJob = false
+                return true
+            end
+            return false, toggleOK and "light rollback could not be verified"
+                or "light rollback call failed"
+        end,
+    }
+end
+
+local lightOnRegistered = RT._handlers.lightsOn ~= nil
+if not lightOnRegistered then
+    lightOnRegistered = RT.register("lightsOn", makeLightHandler(true)) == true
+end
+local lightOffRegistered = RT._handlers.lightsOff ~= nil
+if not lightOffRegistered then
+    lightOffRegistered = RT.register("lightsOff", makeLightHandler(false)) == true
+end
+RT.BUILTIN_LIGHT_ADAPTERS = {
+    lightsOn = lightOnRegistered,
+    lightsOff = lightOffRegistered,
+}
+
+-- Public narrow API. Only slot 2 and exact integer world coordinates are
+-- accepted; the actor identity/generation are resolved internally.
+function RT.enqueueLightTask(slot, x, y, z, turnOn)
+    if slot ~= 2 then return false, "only companion slot 2 is managed by this addon" end
+    if type(turnOn) ~= "boolean" then return false, "light task requires a boolean desired state" end
+    if not lightFiniteInteger(x, -1000000, 1000000)
+            or not lightFiniteInteger(y, -1000000, 1000000)
+            or not lightFiniteInteger(z, -8, 32) then
+        return false, "light task requires bounded integer world coordinates"
+    end
+    local record, _, actorError = actor(slot,
+        (function()
+            local registry = D.Registry
+            if type(registry) ~= "table" or type(registry.resolve) ~= "function" then return nil end
+            local ok, current = pcall(registry.resolve, slot)
+            return ok and type(current) == "table" and current.persistentId or nil
+        end)(),
+        (function()
+            local registry = D.Registry
+            if type(registry) ~= "table" or type(registry.resolve) ~= "function" then return nil end
+            local ok, current = pcall(registry.resolve, slot)
+            return ok and type(current) == "table" and current.generation or nil
+        end)())
+    if record == nil then return false, actorError or "secondary actor unavailable" end
+    local kind = turnOn and "lightsOn" or "lightsOff"
+    if RT._handlers[kind] == nil then return false, "light task adapter unavailable" end
+    local targetKey = "light:" .. tostring(x) .. ":" .. tostring(y) .. ":" .. tostring(z)
+    return RT.enqueue(slot, record.persistentId, record.generation, kind, targetKey, {
+        x = x, y = y, z = z, desiredOn = turnOn,
+    })
+end
+
+D.queueLightTask = RT.enqueueLightTask
