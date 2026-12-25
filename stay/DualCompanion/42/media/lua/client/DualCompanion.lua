@@ -409,25 +409,30 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
             -- If identity becomes ambiguous while the actor is following a path,
             -- stop only that actor's own path when its current action is neutral.
             -- Never cancel combat, traversal, recovery, or a foreign timed action.
-            local pathActive = type(context.path) == "table"
-                and (context.path.active == true or context.path.abortPending == true)
+            local pathState = context.path
+            local pathActive = type(pathState) == "table"
+                and (pathState.active == true or pathState.abortPending == true)
             local pathBody = previous.body
-            if pathActive and pathBody ~= nil and type(cancelPath) == "function" then
-                local neutral, hasSquare = false, false
-                pcall(function()
-                    local action = tostring(pathBody:getActionStateName()):lower()
-                    neutral = action == "idle" or action == "pathfind" or action == "walktoward"
-                    hasSquare = pathBody:getCurrentSquare() ~= nil
-                end)
-                if neutral and hasSquare then
-                    local cleanupOK = pcall(cancelPath, pathBody, context)
-                    if not cleanupOK or context.path.abortPending == true then
-                        Movement.deferAbort(context.path)
+            if type(pathState) == "table" then
+                if pathActive and pathBody ~= nil and type(cancelPath) == "function" then
+                    local neutral, hasSquare = false, false
+                    pcall(function()
+                        local action = tostring(pathBody:getActionStateName()):lower()
+                        neutral = action == "idle" or action == "pathfind" or action == "walktoward"
+                        hasSquare = pathBody:getCurrentSquare() ~= nil
+                    end)
+                    if neutral and hasSquare then
+                        local cleanupOK = pcall(cancelPath, pathBody, context)
+                        if not cleanupOK or pathState.abortPending == true then
+                            Movement.deferAbort(pathState)
+                        end
+                    else
+                        -- Identity invalidation cannot silently forget an engine route
+                        -- merely because a foreign action currently owns the actor.
+                        Movement.deferAbort(pathState)
                     end
-                else
-                    -- Identity invalidation cannot silently forget an engine route
-                    -- merely because a foreign action currently owns the actor.
-                    Movement.deferAbort(context.path)
+                elseif not pathActive then
+                    Movement.cleaned(pathState)
                 end
             end
             local active = type(context.control) == "table" and context.control.action or nil
@@ -437,10 +442,6 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                     status = "invalidated", completedAt = nowMs(),
                 }
                 context.control.action = nil
-            end
-            if type(context.path) == "table" then
-                context.path.active = false
-                context.path.goalX, context.path.goalY, context.path.retryAt = nil, nil, nil
             end
             if type(context.combat) == "table" then
                 local combat = context.combat
@@ -1050,6 +1051,7 @@ function Movement.deferAbort(path)
     path.goalX, path.goalY, path.goalZ = nil, nil, nil
     path.retryAt = nil
     path.routeStatus = "aborting"
+    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
     return true
 end
 
@@ -1060,6 +1062,7 @@ function Movement.cleaned(path)
     path.goalX, path.goalY, path.goalZ = nil, nil, nil
     path.retryAt = nil
     path.routeStatus = "idle"
+    path.routeRevision = (finiteNumber(path.routeRevision) or 0) + 1
     return true
 end
 
