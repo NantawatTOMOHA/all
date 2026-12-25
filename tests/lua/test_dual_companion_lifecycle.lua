@@ -1267,6 +1267,19 @@ Bridge.tick = Bridge.tick + 1
 Bridge.onZombieUpdate(secondary)
 assert(secondary.pathUpdates > beforeUnknownPrimaryPosition,
     "formation must resume after primary lifecycle/square/coordinates recover")
+
+-- A confirmed-dead primary that still has a loaded square remains a physical
+-- clearance constraint until its world object is actually removed.
+primary.dead = true
+Bridge.tick = Bridge.tick + 1
+local deadPrimaryOK, deadPrimaryError = pcall(Bridge.onZombieUpdate, secondary)
+assert(deadPrimaryOK == true,
+    "confirmed-dead primary with a loaded square must not break formation: " .. tostring(deadPrimaryError))
+local deadPrimaryGoal = secondary.lastGoal
+assert(type(deadPrimaryGoal) == "table"
+        and math.sqrt((deadPrimaryGoal[1] - primary.x)^2 + (deadPrimaryGoal[2] - primary.y)^2) >= 1.45,
+    "confirmed-dead primary still present in the world must retain stand-square clearance")
+primary.dead = false
 end
 
 local adoptBefore = originalAdoptCalls
