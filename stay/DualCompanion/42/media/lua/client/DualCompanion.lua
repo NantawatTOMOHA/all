@@ -23,6 +23,7 @@ local MODE = "DualCompanionMode"
 local states = setmetatable({}, { __mode = "k" })
 local registeredBodies = setmetatable({}, { __mode = "k" })
 local refreshAt = -1e12
+local restoreSecondaryMode
 
 local function finiteNumber(value)
     local number = tonumber(value)
@@ -174,18 +175,9 @@ local function refreshRegistered(force)
             for i = 0, list:size() - 1 do
                 local body = list:get(i)
                 if persistentId(body) == savedId then
-                    local data = dataOf(body)
-                    local restoredMode = type(bridge.store) == "table"
-                        and bridge.store.dualCompanionMode or nil
-                    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
-                        restoredMode = data ~= nil and data[MODE] or nil
+                    if restoreSecondaryMode(bridge, body) ~= nil then
+                        registeredBodies[body] = true
                     end
-                    if restoredMode ~= "follow" and restoredMode ~= "wait" and restoredMode ~= "stay" then
-                        restoredMode = "follow"
-                    end
-                    bridge.store.dualCompanionMode = restoredMode
-                    if data ~= nil then data[MARK], data[MODE] = true, restoredMode end
-                    registeredBodies[body] = true
                     break
                 end
             end
@@ -2241,7 +2233,7 @@ local function updateQueuedMove(body, s, bridge)
     return true
 end
 
-local function restoreSecondaryMode(bridge, body)
+restoreSecondaryMode = function(bridge, body)
     if type(bridge) ~= "table" or type(bridge.store) ~= "table" then return nil end
     local data = dataOf(body)
     local mode = bridge.store.dualCompanionMode
