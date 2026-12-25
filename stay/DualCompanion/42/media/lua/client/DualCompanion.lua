@@ -1590,21 +1590,28 @@ local function combatTargetValid(body, target, context)
     if kind == nil then return false, "unsupported target type" end
 
     local data = rawget(_G, "BridgeData")
-    if kind == "zombie" and type(data) == "table" then
+    if kind == "zombie" then
+        if type(data) ~= "table" then return false, "target relationship API unavailable" end
         for _, name in ipairs({ "harmless", "friendlyNpc", "dragged" }) do
-            if type(data[name]) == "function" then
-                local ok, yes = pcall(data[name], target)
-                if not ok then return false, "target relationship unreadable" end
-                if yes == true then return false, "friendly or unavailable target" end
+            if type(data[name]) ~= "function" then
+                return false, "target relationship API unavailable"
             end
+            local ok, yes = pcall(data[name], target)
+            if not ok or type(yes) ~= "boolean" then
+                return false, "target relationship unreadable"
+            end
+            if yes then return false, "friendly or unavailable target" end
         end
         local fight = rawget(_G, "BridgeFight")
         local player = combatOwnerPlayer()
-        if type(fight) == "table" and type(fight.ownerRisen) == "function" then
-            local ok, yes = pcall(fight.ownerRisen, target, player)
-            if not ok then return false, "owner reanimation state unreadable" end
-            if yes == true then return false, "owner reanimated target" end
+        if type(fight) ~= "table" or type(fight.ownerRisen) ~= "function" or player == nil then
+            return false, "owner reanimation state unreadable"
         end
+        local ownerStateOK, ownerRisen = pcall(fight.ownerRisen, target, player)
+        if not ownerStateOK or type(ownerRisen) ~= "boolean" then
+            return false, "owner reanimation state unreadable"
+        end
+        if ownerRisen then return false, "owner reanimated target" end
     elseif kind == "npc" then
         local knox = rawget(_G, "BridgeKnoxNpc")
         local player = combatOwnerPlayer()
