@@ -168,6 +168,8 @@ assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
 
 
 
+invalid = false
+
 -- Queue capacity is bounded even when tasks have no exclusive world target.
 for i = 1, RT.MAX_QUEUE do
     assert(RT.enqueue(2, 22, 4, "work", nil, { sequence = i }) == true)
