@@ -213,5 +213,5 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] `WorldCoordinator.releaseOwnerExcept` now preserves a traversal lease only when its target key, owner, exact token, normalized task identity, and expiry metadata are readable and valid.
 - [x] When the monotonic clock is readable, an already-expired traversal lease is released during actor invalidation rather than being retained by the traversal exception.
 - [x] When the clock is unavailable, the coordinator conservatively preserves only the exact structurally valid reservation; it does not invent a timestamp or release an in-progress engine climb based on an unverifiable expiry.
-- [x] Regression cases cover expired traversal leases and malformed task identities during owner cleanup.
-- [~] CI for commits `726960db` and `b674a43f` is pending; do not treat these changes as tested until the new workflow completes.
+- [x] Regression cases cover expired traversal leases, malformed task identities, and clock loss during an engine-owned climb. The clock-loss case confirms that only the exact valid traversal lease is retained and can be released after clock recovery.
+- [~] CI for commits `726960db`, `b674a43f`, and `f71fc454` is pending; do not treat these changes as tested until the new workflow completes.
