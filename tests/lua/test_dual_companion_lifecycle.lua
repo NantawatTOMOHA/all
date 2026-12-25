@@ -207,6 +207,12 @@ local staleGeneration = secondaryRecord.generation
 local actorContext, actorGeneration = addon.Registry.getContext(2, secondaryId, staleGeneration)
 assert(actorContext ~= nil and actorGeneration == staleGeneration,
     "actor context must require the exact persistent identity and generation")
+local initialControllerState = assert(addon.getControllerState(2))
+assert(type(initialControllerState.task.jobs) == "table"
+    and initialControllerState.task.jobs.status == "idle"
+    and initialControllerState.task.jobs.queued == 0
+    and initialControllerState.task.jobs.revision == 0,
+    "controller diagnostics must expose the separate actor-owned job queue without merging waypoint queue state")
 assert(addon.Registry.getContext(2, secondaryId + 1000, staleGeneration) == nil,
     "actor context must reject a mismatched persistent identity")
 assert(addon.Registry.getContext(2, secondaryId, staleGeneration + 1) == nil,
