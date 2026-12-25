@@ -84,7 +84,7 @@ The list is representative, not exhaustive. Every task family still needs a comp
 - Exception/invalid-return handling, task timeout, reentrancy guard, corrupt queue/counter rejection, and invalidation cleanup.
 - The runtime is called from the secondary update loop before Follow movement; an active handler owns that actor's tick.
 
-**Only four of the 35 upstream task kinds are registered:** `lightsOn`, `lightsOff`, `openCurtains`, and `closeCurtains`, through adjacent-only leaf adapters documented below. The other 31 kinds remain unregistered. The generic runtime and these narrow handlers must not be mistaken for completed jobs/chores parity.
+**Eight of the 35 upstream task kinds are registered:** `lightsOn`, `lightsOff`, `openCurtains`, `closeCurtains`, `openDoors`, `closeDoors`, `openWindows`, and `closeWindows`, through adjacent-only leaf adapters documented below. The other 27 kinds remain unregistered. The generic runtime and these narrow handlers must not be mistaken for completed jobs/chores parity.
 
 
 ## 5. Two-phase cancellation and lease settlement (2026-12-25)
@@ -150,3 +150,19 @@ The actor-safe leaf implementation:
 - Tests cover direct curtain object lookup, parent-window lookup, open/close, idempotent no-op, multiple-curtain ambiguity, partial mutation rollback, and exact lease cleanup.
 
 Scope limit: no curtain room scan, distant pathing, stand-square selection, batch planner, sound/speech parity, or shared upstream chore state is implemented. The four registered leaf kinds are not full `BridgeTaskOpenings` parity.
+
+
+## 8. Simple door/window leaf adapters (v0.6.2)
+
+The four opening kinds `openDoors`, `closeDoors`, `openWindows`, and `closeWindows` use the existing shared `makeWorldToggleHandler` transaction factory. They do not enter upstream `BridgeTaskOpenings` or `BridgeTask.U.openingUpdate`.
+
+- Public API: `DualCompanion.queueDoorTask(2, x, y, z, desiredOpen)` and `DualCompanion.queueWindowTask(2, x, y, z, desiredOpen)`. Inputs are slot-2 only, bounded integer tile coordinates, and strict booleans.
+- Exact-square resolution uses the bounded world-object list reader; unreadable/oversized lists, missing objects, duplicate distinct objects, stale Java objects, and unknown states fail closed.
+- Door adapter accepts only ordinary single `IsoDoor`. It requires readable double/garage classification APIs and rejects double/garage doors, locks, barricades, obstruction, destruction, and any target that `BridgeDoors.canOpen(door, secondaryActorSquare)` does not approve.
+- Door mutation calls `IsoDoor:ToggleDoor(secondaryBody)` directly. It deliberately does not call `BridgeMove.toggleDoor`: the audited upstream helper can use `BridgeData.owner()` as its animation/sound actor, which is the primary player, and its side effects include global door-close bookkeeping.
+- Window adapter accepts only an exact `IsoWindow`; it rejects destroyed, smashed, and barricaded windows and refuses to open locked or permanently locked windows. Closing an already-open window remains allowed when its state is otherwise safe.
+- Window mutation calls `IsoWindow:ToggleWindow(secondaryBody)` directly. It does not call the upstream route/obstacle state machine.
+- All four kinds snapshot original state before mutation, verify post-state, and use the shared rollback/lease settlement path if the result cannot be verified. Rollback only reverses the state this job intended to create; it will not overwrite a third-party state.
+- Automated tests cover actor identity, slot/type validation, open/close state verification, locked/double/barricaded/smashed rejection, ambiguous target rejection, partial-mutation rollback, and exact lease cleanup.
+
+Scope limit: these are direct adjacent leaf actions. They do not find doors/windows in a room, navigate to them, select stand squares, animate the actor's full opening action, handle double/garage doors, or reproduce upstream sound, door memory, and close-after-walk-away behavior. They do not complete the traversal system.
