@@ -1677,29 +1677,29 @@ local function combatTargetValid(body, target, context)
 end
 
 local function resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
-    if slot ~= 2 then return nil, nil, nil, "only addon-owned slot 2 supports combat" end
+    if slot ~= 2 then return nil, nil, "only addon-owned slot 2 supports combat" end
     local record, status = ActorRegistry.resolve(slot)
     if status ~= "loaded" or record == nil then
-        return nil, nil, nil, status or "actor unavailable"
+        return nil, nil, status or "actor unavailable"
     end
     if not samePersistentId(record.persistentId, expectedPersistentId)
             or record.generation ~= expectedGeneration then
-        return nil, nil, nil, "actor identity or generation changed"
+        return nil, nil, "actor identity or generation changed"
     end
     local internal = actorRecordBySlot[slot]
     if internal == nil or internal.context == nil then
-        return nil, nil, nil, "actor context unavailable"
+        return nil, nil, "actor context unavailable"
     end
     local context = internal.context
     if type(context.combat) ~= "table" then
-        return nil, nil, nil, "actor combat context unavailable"
+        return nil, nil, "actor combat context unavailable"
     end
-    return record, context, context.combat, nil
+    return record, context, nil
 end
 
 function Combat.setMode(slot, expectedPersistentId, expectedGeneration, mode)
     if Combat.MODES[mode] ~= true then return false, "invalid combat mode" end
-    local record, context, combat, actorError =
+    local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     context.combat.mode = mode
@@ -1712,7 +1712,8 @@ function Combat.setMode(slot, expectedPersistentId, expectedGeneration, mode)
 end
 
 function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, target)
-    local record, context, combat, actorError =
+    local combat = context.combat
+    local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     if combat.mode == "passive" then return false, "combat mode is passive" end
@@ -1750,7 +1751,8 @@ function Combat.acquireTarget(slot, expectedPersistentId, expectedGeneration, ta
 end
 
 function Combat.validateTarget(slot, expectedPersistentId, expectedGeneration)
-    local record, context, combat, actorError =
+    local combat = context.combat
+    local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     if combat.target == nil or combat.targetKey == nil
@@ -1799,7 +1801,8 @@ local function combatListGet(list, index)
 end
 
 function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
-    local record, context, combat, actorError =
+    local combat = context.combat
+    local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     local body = record.body
@@ -1921,7 +1924,8 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
 end
 
 function Combat.releaseTarget(slot, expectedPersistentId, expectedGeneration, reason)
-    local record, context, combat, actorError =
+    local combat = context.combat
+    local record, context, actorError =
         resolveCombatActor(slot, expectedPersistentId, expectedGeneration)
     if record == nil then return false, actorError end
     if combat.targetKey ~= nil then
