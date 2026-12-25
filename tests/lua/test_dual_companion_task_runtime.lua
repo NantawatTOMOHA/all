@@ -1,0 +1,156 @@
+-- Lua 5.1 regression tests for the actor-owned Dual Companion task runtime.
+local now = 10000
+getTimestampMs = function() return now end
+
+local context = {
+    identity = { persistentId = 22, generation = 4 },
+    task = { queue = {}, active = nil, status = "idle", revision = 0 },
+}
+local body = { id = 22 }
+local record = { slot = 2, persistentId = 22, generation = 4, status = "loaded", body = body }
+local invalid = false
+DualCompanion = {
+    Registry = {
+        resolve = function(slot)
+            if invalid or slot ~= 2 then return nil, "unloaded" end
+            return record, "loaded"
+        end,
+        getContext = function(slot, id, generation)
+            if invalid or id ~= 22 or generation ~= 4 then return nil, "stale" end
+            return context, 4, 22
+        end,
+    },
+    WorldCoordinator = {
+        _leases = {},
+        _next = 0,
+        acquire = function(key, owner, task, ttl)
+            local existing = DualCompanion.WorldCoordinator._leases[key]
+            if existing and (existing.owner ~= owner or existing.task ~= task) then
+                return false, "target already reserved"
+            end
+            if existing then return true, "renewed", existing.token end
+            DualCompanion.WorldCoordinator._next = DualCompanion.WorldCoordinator._next + 1
+            local token = DualCompanion.WorldCoordinator._next
+            DualCompanion.WorldCoordinator._leases[key] = {
+                owner = owner, task = task, token = token, expires = now + ttl,
+            }
+            return true, "acquired", token
+        end,
+        release = function(key, owner, task, token)
+            local lease = DualCompanion.WorldCoordinator._leases[key]
+            if not lease or lease.owner ~= owner or lease.task ~= task or lease.token ~= token then
+                return false
+            end
+            DualCompanion.WorldCoordinator._leases[key] = nil
+            return true
+        end,
+    },
+}
+dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
+local RT = DualCompanion.TaskRuntime
+
+assert(RT.enqueue(1, 22, 4, "test", nil, {}) == false, "slot 1 must never be controlled")
+assert(RT.enqueue(2, 22, 4, "missing", nil, {}) == false, "unregistered task kinds fail closed")
+assert(RT.register("bad kind", { start = function() end, update = function() end }) == false)
+assert(RT.register("bad", { start = function() end }) == false)
+
+local started, updated, cancelled = 0, 0, 0
+assert(RT.register("work", {
+    validate = function(actorBody, actorContext, job)
+        return actorBody == body and actorContext == context and job.targetKey == "tree:1"
+    end,
+    start = function(actorBody, actorContext, job)
+        assert(actorBody == body and actorContext == context)
+        started = started + 1
+        return "running"
+    end,
+    update = function(actorBody, actorContext, job)
+        updated = updated + 1
+        return updated >= 2 and "completed" or "running"
+    end,
+    cancel = function(actorBody, actorContext, job, reason)
+        cancelled = cancelled + 1
+        return true
+    end,
+}) == true)
+assert(RT.register("work", { start = function() end, update = function() end }) == false,
+    "duplicate handler registration must not replace a live handler")
+
+assert(RT.enqueue(2, 22, 4, "work", "tree:1", { tool = "axe" }) == true)
+assert(RT.enqueue(2, 22, 4, "work", "tree:1", {}) == false,
+    "same actor must not queue duplicate work on the same target")
+local snap = assert(RT.snapshot(2, 22, 4))
+assert(snap.queued == 1 and snap.status == "queued")
+assert(RT.update(2, 22, 4) == true, "job should start")
+assert(started == 1 and context.task.activeJob ~= nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:1"] ~= nil,
+    "target must be leased before task execution")
+assert(RT.update(2, 22, 4) == true, "job should continue")
+assert(updated == 1)
+now = now + 100
+assert(RT.update(2, 22, 4) == true, "job should complete")
+assert(updated == 2 and context.task.activeJob == nil)
+assert(DualCompanion.WorldCoordinator._leases["tree:1"] == nil,
+    "completed job must release only its own target lease")
+
+-- A foreign actor's lease blocks activation without dropping the queued task.
+DualCompanion.WorldCoordinator._leases["tree:2"] = {
+    owner = "other", task = "other-job", token = 99,
+}
+assert(RT.enqueue(2, 22, 4, "work", "tree:2", {}) == true)
+local okBlocked = RT.update(2, 22, 4)
+assert(okBlocked == false and context.task.jobQueue[1].targetKey == "tree:2",
+    "contended job remains queued for retry")
+DualCompanion.WorldCoordinator._leases["tree:2"] = nil
+assert(RT.update(2, 22, 4) == true, "queued job should start after lease becomes available")
+assert(RT.cancel(2, 22, 4, nil, "user") == true)
+assert(cancelled == 1, "active handler cancellation must run exactly once")
+assert(DualCompanion.WorldCoordinator._leases["tree:2"] == nil,
+    "cancel must release the exact active lease")
+
+-- Handler exceptions and malformed callback return values fail closed and clean up.
+assert(RT.register("throws", {
+    start = function() error("injected start failure") end,
+    update = function() return true end,
+    cancel = function() return true end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "throws", "tree:3", {}) == true)
+assert(RT.update(2, 22, 4) == false)
+assert(DualCompanion.WorldCoordinator._leases["tree:3"] == nil)
+
+assert(RT.register("invalid-result", {
+    start = function() return "maybe" end,
+    update = function() return true end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "invalid-result", nil, {}) == true)
+assert(RT.update(2, 22, 4) == false, "unknown handler results must not be treated as success")
+
+-- Timeout and invalid clock must not run arbitrary handler code.
+assert(RT.enqueue(2, 22, 4, "work", nil, {}, { timeoutMs = 1000 }) == true)
+assert(RT.update(2, 22, 4) == true)
+now = now + 1001
+assert(RT.update(2, 22, 4) == false, "expired task must stop")
+assert(context.task.activeJob == nil)
+
+local beforeQueue = #context.task.jobQueue
+getTimestampMs = function() error("clock failure") end
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false, "unreadable clock must reject enqueue")
+assert(RT.update(2, 22, 4) == false, "unreadable clock must stop task progression")
+assert(#context.task.jobQueue == beforeQueue, "clock failure must not consume queued tasks")
+getTimestampMs = function() return now end
+
+-- Actor invalidation drops stale work and releases only its job lease, without
+-- invoking cancel on a Java wrapper that may no longer be valid.
+assert(RT.enqueue(2, 22, 4, "work", "tree:4", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+local cancelsBeforeInvalidation = cancelled
+assert(RT.onActorInvalidated(2, context) == true)
+assert(context.task.activeJob == nil and #context.task.jobQueue == 0)
+assert(DualCompanion.WorldCoordinator._leases["tree:4"] == nil)
+assert(cancelled == cancelsBeforeInvalidation,
+    "invalidation must not call handler.cancel on a stale actor")
+invalid = true
+assert(RT.update(2, 22, 4) == false, "stale generation must not execute a handler")
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
+
+print("PASS: actor-owned task queue, leases, lifecycle, timeout, exception and invalidation")
