@@ -33,6 +33,17 @@ local function finiteNumber(value)
     return number
 end
 
+local function bodyPosition(body)
+    if body == nil then return nil, nil, nil end
+    local ok, x, y, z = pcall(function()
+        return body:getX(), body:getY(), body:getZ()
+    end)
+    if not ok then return nil, nil, nil end
+    x, y, z = finiteNumber(x), finiteNumber(y), finiteNumber(z)
+    if x == nil or y == nil or z == nil then return nil, nil, nil end
+    return x, y, z
+end
+
 local function nowMs()
     if type(getTimestampMs) == "function" then
         local ok, value = pcall(getTimestampMs)
@@ -2632,33 +2643,43 @@ local function forward(player)
     local x, y = 0, 1
     pcall(function()
         local f = player:getForwardDirection()
+        if f == nil then error("forward direction unavailable") end
         x, y = f:getX(), f:getY()
     end)
+    x, y = finiteNumber(x), finiteNumber(y)
+    if x == nil or y == nil then return 0, 1 end
     local n = math.sqrt(x * x + y * y)
-    if n < 0.001 then return 0, 1 end
+    if n < 0.001 or finiteNumber(n) == nil then return 0, 1 end
     return x / n, y / n
 end
 
 local function formationGoal(player, primary, formation)
-    local px, py = player:getX(), player:getY()
+    local px, py, pz = bodyPosition(player)
+    if px == nil then return nil, nil, nil end
     local fx, fy = forward(player)
     local rx, ry = fy, -fx
-    local side = type(formation) == "table" and tonumber(formation.offsetSide) or D.SLOT_SIDE
-    local back = type(formation) == "table" and tonumber(formation.offsetBack) or D.SLOT_BACK
+    local side = type(formation) == "table" and finiteNumber(formation.offsetSide) or D.SLOT_SIDE
+    local back = type(formation) == "table" and finiteNumber(formation.offsetBack) or D.SLOT_BACK
+    if side == nil or math.abs(side) > 4 then side = D.SLOT_SIDE end
+    if back == nil or back < 0 or back > 4 then back = D.SLOT_BACK end
     local gx = px + rx * side - fx * back
     local gy = py + ry * side - fy * back
+    if finiteNumber(gx) == nil or finiteNumber(gy) == nil then return nil, nil, nil end
 
     if valid(primary) then
-        local ax, ay = primary:getX(), primary:getY()
+        local ax, ay = bodyPosition(primary)
+        if ax == nil or ay == nil then return nil, nil, nil end
         local dx, dy = gx - ax, gy - ay
         local n = math.sqrt(dx * dx + dy * dy)
+        if finiteNumber(n) == nil then return nil, nil, nil end
         if n < D.SEPARATION then
             if n < 0.01 then dx, dy, n = rx, ry, 1 end
             local push = D.SEPARATION - n
             gx, gy = gx + dx / n * push, gy + dy / n * push
         end
     end
-    return gx, gy, player:getZ()
+    if finiteNumber(gx) == nil or finiteNumber(gy) == nil then return nil, nil, nil end
+    return gx, gy, pz
 end
 
 local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
@@ -2666,10 +2687,12 @@ local function relievePrimaryOverlap(body, primary, player, gx, gy, s)
         s.formation.separationActive = false
         return gx, gy
     end
-    local bx, by = body:getX(), body:getY()
-    local px, py = primary:getX(), primary:getY()
+    local bx, by = bodyPosition(body)
+    local px, py = bodyPosition(primary)
+    if bx == nil or by == nil or px == nil or py == nil then return nil, nil end
     local dx, dy = bx - px, by - py
     local n = math.sqrt(dx * dx + dy * dy)
+    if finiteNumber(n) == nil then return nil, nil end
 
     -- Hysteresis prevents the goal from oscillating at the collision threshold.
     if s.formation.separationActive then
@@ -2813,7 +2836,12 @@ local function updateQueuedMove(body, s, bridge)
 
     s.task.active = task.label
     s.task.status = "moving"
-    local bx, by, bz = body:getX(), body:getY(), body:getZ()
+    local bx, by, bz = bodyPosition(body)
+    if bx == nil or by == nil or bz == nil then
+        s.task.status = "position-unreadable"
+        cancelPath(body, s)
+        return true
+    end
     if math.abs((tonumber(task.z) or bz) - bz) >= 1.0 then
         table.remove(s.task.queue, 1)
         s.task.active = nil
@@ -3030,8 +3058,30 @@ local function updateSecondary(body)
     end
 
     local gx, gy, gz = formationGoal(player, bridge.body, s.formation)
+    if gx == nil or gy == nil or gz == nil then
+        s.formation.lastGoalFailure = "formation position or primary separation is unreadable"
+        cancelPath(body, s)
+        return
+    end
     gx, gy = relievePrimaryOverlap(body, bridge.body, player, gx, gy, s)
-    local d = distance(body:getX(), body:getY(), gx, gy)
+    if gx == nil or gy == nil then
+        s.formation.lastGoalFailure = "secondary/primary body position is unreadable"
+        cancelPath(body, s)
+        return
+    end
+    s.formation.lastGoalFailure = nil
+    local bx, by = bodyPosition(body)
+    if bx == nil or by == nil then
+        s.formation.lastGoalFailure = "secondary position is unreadable"
+        cancelPath(body, s)
+        return
+    end
+    local d = distance(bx, by, gx, gy)
+    if finiteNumber(d) == nil then
+        s.formation.lastGoalFailure = "formation distance is invalid"
+        cancelPath(body, s)
+        return
+    end
     if d <= D.STOP_DISTANCE then
         cancelPath(body, s)
         return
