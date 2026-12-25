@@ -750,3 +750,14 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [~] Controller-side queued movement failure handling is covered by Lua regression; live engine collision and concurrent NPC movement remain unverified.
 - [ ] Run copied-save tests with both companions moving simultaneously, crossing paths, standing in doorways/stairs, and recovering from chunk unload/reload.
 - [ ] Repeat with ZombieBuddy, Viewpoint, and Project A-Life active; inspect both actors' path/action ownership and confirm no primary state mutation.
+
+
+## 49. Spawn-position JNI and square-identity guards — v0.6.7 (2026-12-26)
+
+- [x] Spawn candidate selection snapshots the owner's finite coordinates once and fails closed if the owner position or origin square is unreadable.
+- [x] Primary lifecycle, square, and coordinates must be readable before same-floor spawn separation is evaluated; unknown primary state cannot be treated as absence.
+- [x] Candidate grid lookups must return the exact requested X/Y/Z square and pass the shared stand-square validator.
+- [x] Primary horizontal separation is applied only when the primary is on the spawn floor.
+- [x] Added a spawn failure-injection test for a throwing primary coordinate getter; it verifies no identity is persisted and Bridge.body remains unchanged.
+- [~] Spawn candidate guards are covered by mocked lifecycle regression; live chunk-edge spawn behavior remains unverified.
+- [ ] Test spawn at chunk borders, occupied tiles, doors, stairs, vehicles, and multi-floor buildings in a copied B42.23 save.
