@@ -2684,6 +2684,9 @@ assert(protectionContext.protection.ticks == 5,
     "secondary protection cadence must be actor-local")
 assert(Bridge.keepHealthCalls == 1 and existing.hp == 100,
     "secondary must reuse Stay With Me Bridge.keepHealth on its bounded cadence")
+Bridge.onZombieUpdate(existing) -- duplicate callback for the same Bridge.tick
+assert(protectionContext.protection.ticks == 5 and Bridge.keepHealthCalls == 1,
+    "duplicate callbacks in one actor tick must not accelerate protection cadence")
 
 -- If a required Original protection setter fails, the secondary must not advance
 -- jobs/follow movement. Restore the API and verify the next actor tick recovers.
