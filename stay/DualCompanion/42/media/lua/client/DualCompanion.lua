@@ -3207,6 +3207,13 @@ local function updateSecondary(body)
     if restoredMode == nil then return end
 
     local s = internalActor.context
+    local tickKey = tonumber(bridge.tick)
+    if tickKey == nil then tickKey = nowMs() end
+    -- De-duplicate before incrementing actor-local protection cadence. Multiple
+    -- wrappers may deliver the same actor/tick; they must not accelerate health
+    -- repair or run the secondary controller twice.
+    if s.control.lastUpdateTick == tickKey then return end
+    s.control.lastUpdateTick = tickKey
 
     -- This actor deliberately bypasses Bridge.onZombieUpdate's primary singleton
     -- pipeline. Reapply the exact Original protection flags to this body and reuse
@@ -3240,10 +3247,6 @@ local function updateSecondary(body)
         return
     end
     s.mode = restoredMode
-    local tickKey = tonumber(bridge.tick)
-    if tickKey == nil then tickKey = nowMs() end
-    if s.control.lastUpdateTick == tickKey then return end
-    s.control.lastUpdateTick = tickKey
 
     -- Actor-owned job handlers run before follow movement. A running job owns this
     -- actor's tick; the upstream BridgeTask singleton is never called for slot 2.
