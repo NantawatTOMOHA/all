@@ -280,6 +280,7 @@ end
 local function copyControllerSnapshot(context)
     local combat, task, inventory, appearance, traversal, formation = context.combat, context.task,
         context.inventory, context.appearance, context.traversal, context.formation
+    local path = type(context.path) == "table" and context.path or {}
     local queueCount = type(task.queue) == "table" and #task.queue or 0
     local jobQueueCount = type(task.jobQueue) == "table" and #task.jobQueue or 0
     local activeJob = type(task.activeJob) == "table" and task.activeJob or nil
@@ -317,6 +318,13 @@ local function copyControllerSnapshot(context)
             phase = traversal.phase, kind = traversal.kind,
             startedAt = traversal.startedAt, retryAt = traversal.retryAt,
             lastResult = traversal.lastResult, lastFailure = traversal.lastFailure,
+        },
+        movement = {
+            pathActive = path.active == true,
+            pathAbortPending = path.abortPending == true,
+            pathRetryAt = finiteNumber(path.retryAt),
+            pathGoalX = finiteNumber(path.goalX),
+            pathGoalY = finiteNumber(path.goalY),
         },
         formation = { slot = formation.slot, offsetSide = formation.offsetSide, offsetBack = formation.offsetBack,
             separationActive = formation.separationActive, lastGoalX = formation.lastGoalX, lastGoalY = formation.lastGoalY },
@@ -2720,8 +2728,12 @@ local function updateSecondary(body)
 
     -- Retry a deferred engine-path abort only after the actor is neutral.
     if s.path.abortPending == true then
+        local retryAt = s.path.retryAt
         cancelPath(body, s, true)
         if s.path.abortPending == true then return end
+        -- Deferred cleanup must not erase the failure backoff or create a
+        -- tight retry loop immediately after the foreign action yields.
+        s.path.retryAt = retryAt
     end
 
     local traversalRetryAt = tonumber(s.traversal.retryAt) or 0
