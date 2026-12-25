@@ -416,3 +416,10 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] `RT.cancel(..., nil, ...)` now increments `jobRevision` when it changes a non-idle, empty task state to `idle`; the snapshot can no longer silently change status at the same revision.
 - [x] Regression seeds a stale non-idle status with no queued/active job, calls cancel-all, and asserts both `idle` and a strictly newer revision.
 - [ ] Push/PR CI for `7320d00a1340cbf9666abe441d07710572882777` and `b7af215b82b339a459826949ce5d9973547416d5` must pass before marking verified.
+
+## 25. Actor-owned job diagnostics in controller snapshot (2026-12-25)
+
+- [x] `getControllerState(2)` now exposes a nested `task.jobs` diagnostic record with job status, queued count, active ID/kind and job revision.
+- [x] Existing waypoint fields (`task.queueCount`, `task.active`, `task.status`, `task.revision`) remain unchanged; job queue diagnostics are separate and read-only.
+- [x] Lifecycle regression asserts the initial job snapshot is idle/empty/revision 0 and remains distinct from the movement waypoint queue.
+- [ ] Push/PR CI for `c52b3aed` and `caab6f75` must pass before marking this section verified.
