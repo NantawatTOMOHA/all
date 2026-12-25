@@ -1457,7 +1457,11 @@ D.Combat = D.Combat or {}
 local Combat = D.Combat
 Combat.LEASE_MS = 1800
 Combat.SCAN_INTERVAL_MS = 250
+-- Bound every candidate source, not only the world-list fallback. A spatial
+-- index or optional NPC/animal provider can also return a corrupt/unbounded list.
 Combat.MAX_FALLBACK_SCAN = 256
+Combat.MAX_SOURCE_SCAN = 256
+Combat.MAX_TOTAL_SCAN = 512
 Combat.MODES = { defend = true, passive = true }
 
 local function combatOwnerPlayer()
@@ -1859,14 +1863,24 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         pcall(function() list = cell:getZombieList() end)
     end
     if list == nil then return false, "nearby target list unavailable" end
-    if not usedSpatialIndex and combatListSize(list) > Combat.MAX_FALLBACK_SCAN then
+    local primaryListSize = combatListSize(list)
+    if primaryListSize > Combat.MAX_SOURCE_SCAN then
+        if usedSpatialIndex then
+            return false, "spatial target scan cap exceeded"
+        end
         return false, "spatial target index unavailable; fallback scan cap exceeded"
     end
 
     local candidates, seen = {}, {}
+    local scannedCandidates, scanOverflow = 0, false
     local function addCandidate(target)
         if target == nil or seen[target] then return end
         seen[target] = true
+        scannedCandidates = scannedCandidates + 1
+        if scannedCandidates > Combat.MAX_TOTAL_SCAN then
+            scanOverflow = true
+            return
+        end
         local valid, _, kind, targetId = combatTargetValid(body, target, context)
         if not valid then return end
         -- Target wrappers may become invalid between validation and ranking
@@ -1906,7 +1920,14 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         local animalList = nil
         pcall(function() animalList = cell:getAnimals() end)
         if animalList ~= nil then
-            for i = 0, combatListSize(animalList) - 1 do addCandidate(combatListGet(animalList, i)) end
+            local animalCount = combatListSize(animalList)
+            if animalCount > Combat.MAX_SOURCE_SCAN then
+                return false, "animal target scan cap exceeded"
+            end
+            for i = 0, animalCount - 1 do
+                addCandidate(combatListGet(animalList, i))
+                if scanOverflow then return false, "combined target scan cap exceeded" end
+            end
         end
     end
     local knox = rawget(_G, "BridgeKnoxNpc")
@@ -1917,10 +1938,17 @@ function Combat.findTarget(slot, expectedPersistentId, expectedGeneration)
         if allowed then
             local ok, npcs = pcall(knox.near, bx, by, maxNear, player)
             if ok and type(npcs) == "table" then
-                for i = 1, #npcs do addCandidate(npcs[i]) end
+                if #npcs > Combat.MAX_SOURCE_SCAN then
+                    return false, "NPC target scan cap exceeded"
+                end
+                for i = 1, #npcs do
+                    addCandidate(npcs[i])
+                    if scanOverflow then return false, "combined target scan cap exceeded" end
+                end
             end
         end
     end
+    if scanOverflow then return false, "combined target scan cap exceeded" end
 
     table.sort(candidates, function(a, b)
         if a.score ~= b.score then return a.score < b.score end
