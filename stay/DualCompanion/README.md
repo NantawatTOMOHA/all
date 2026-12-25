@@ -1,5 +1,12 @@
 # Stay With Me – Dual Companion (B42.23)
-\n## v0.6.11 — Original immortality protection preserved\n- Companion 2 now reapplies the exact Stay With Me protection flags to its own actor because its independent update intentionally bypasses the primary singleton update.\n- The periodic health repair reuses `Bridge.keepHealth(body)`; the addon does not introduce a second health/injury system or write health/death state itself.\n- If the Original protection adapter throws or is unavailable, Companion 2's autonomous task/movement update fails closed and reports the reason.\n- Automated regression coverage verifies non-shootable, invulnerable, God Mode, avoid-damage, actor-local cadence, and health-guard reuse. This is source/mock validation; copied-save runtime proof remains required.\n\n
+
+## v0.6.11 — Original immortality protection preserved
+- Companion 2 now reapplies the exact Stay With Me protection flags to its own actor because its independent update intentionally bypasses the primary singleton update.
+- The periodic health repair reuses `Bridge.keepHealth(body)`; the addon does not introduce a second health/injury system or write health/death state itself.
+- If the Original protection adapter throws or is unavailable, Companion 2's autonomous task/movement update fails closed and reports the reason.
+- Automated regression coverage verifies non-shootable, invulnerable, God Mode, avoid-damage, actor-local cadence, and health-guard reuse. This is source/mock validation; copied-save runtime proof remains required.
+
+
 ## Locked safety requirement
 
 - **Companion 1 and Companion 2 remain immortal under the exact protection behavior supplied by Stay With Me Original.** Sim Life, combat, needs, tasks, inventory, social systems, and optional adapters must not weaken or replace that behavior.
