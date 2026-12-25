@@ -1213,6 +1213,12 @@ do
         2, 77, combatRecord.generation, actionToken)
     assert(actionValid == true and actionTarget == combatTargetA,
         "melee action validation must revalidate its actor, target and action token")
+    local beforeRenew = addon.getControllerState(2).control.activeActionExpiresAt
+    clock = clock + 500
+    local renewedOK, renewedUntil = addon.Combat.renewMeleeAction(
+        2, 77, combatRecord.generation, actionToken)
+    assert(renewedOK == true and renewedUntil > beforeRenew,
+        "an active melee executor must renew its exact token after revalidating the target")
     assert(addon.Combat.finishMeleeAction(2, 77, combatRecord.generation, actionToken) == true,
         "valid melee action reservation must finish through the shared action arbiter")
     assert(addon.Combat.validateMeleeAction(2, 77, combatRecord.generation, actionToken) == false,
