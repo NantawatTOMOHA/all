@@ -153,4 +153,36 @@ invalid = true
 assert(RT.update(2, 22, 4) == false, "stale generation must not execute a handler")
 assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false)
 
+
+-- Reentrant callbacks cannot recursively advance the same actor task state.
+local nestedResult
+assert(RT.register("reentrant", {
+    start = function() return "running" end,
+    update = function()
+        local ok, reason = RT.update(2, 22, 4)
+        nestedResult = { ok, reason }
+        return "completed"
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "reentrant", nil, {}) == true)
+assert(RT.update(2, 22, 4) == true)
+assert(RT.update(2, 22, 4) == true)
+assert(nestedResult ~= nil and nestedResult[1] == false
+    and nestedResult[2] == "task update is reentrant",
+    "nested update must be rejected without corrupting the outer task")
+
+-- Sparse or keyed queue corruption is discarded rather than relying on Lua's
+-- undefined length operator behavior for a non-dense table.
+context.task.jobQueue = { [2] = { id = "gap", kind = "work" }, unexpected = {} }
+local repaired = assert(RT.snapshot(2, 22, 4))
+assert(repaired.queued == 0 and repaired.status == "corrupt-queue-cleared",
+    "malformed queue keys must be cleared before counting or execution")
+
+-- A non-finite sequence counter must fail closed instead of producing reusable
+-- or malformed task IDs.
+RT._nextId = 0/0
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
+    "corrupt task sequence must not generate an ID")
+RT._nextId = 0
+
 print("PASS: actor-owned task queue, leases, lifecycle, timeout, exception and invalidation")
