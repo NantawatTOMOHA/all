@@ -592,6 +592,32 @@ assert(addon.getControllerState(2).traversal.lastResult == "actor_position_unrea
 assert(addon.WorldCoordinator.isReserved("window:11:12:0:unreadable-position-window") == false,
     "pre-climb position failure must release only its own traversal lease")
 secondary.getX = originalSecondaryGetX
+
+-- The coordinator adapter itself may throw during a chunk/registry transition.
+-- The controller must fail closed and release only the reservation it already owns.
+secondary.x, secondary.y, secondary.z = 11, 11, 0
+secondary.square = worldSquare(11, 11, 0)
+local throwingCoordinatorWindow = {
+    key = "throwing-coordinator-window", square = doorSquare,
+    open = true, smashed = false,
+}
+throwingCoordinatorWindow.getSquare = function(self) return self.square end
+throwingCoordinatorWindow.IsOpen = function(self) return self.open end
+throwingCoordinatorWindow.canClimbThrough = function() return true end
+local coordinatorFailureStarted = addon.Traversal.start(
+    2, secondaryId, traversalRecord.generation, "window_climb", throwingCoordinatorWindow)
+assert(coordinatorFailureStarted == true, "coordinator-failure traversal fixture must start")
+local originalAcquire = addon.WorldCoordinator.acquire
+addon.WorldCoordinator.acquire = function() error("simulated coordinator adapter failure") end
+local coordinatorUpdateOK, coordinatorUpdateResult = pcall(
+    addon.Traversal.update, 2, secondaryId, traversalRecord.generation)
+addon.WorldCoordinator.acquire = originalAcquire
+assert(coordinatorUpdateOK == true and coordinatorUpdateResult == false,
+    "coordinator acquisition exceptions must not escape traversal update")
+assert(addon.getControllerState(2).traversal.lastResult == "coordinator_error",
+    "traversal diagnostics must identify coordinator adapter exceptions")
+assert(addon.WorldCoordinator.isReserved("window:11:12:0:throwing-coordinator-window") == false,
+    "coordinator exception must release the traversal lease already owned by this action")
 end)()
 
 -- Low fences and intact open windows use engine-owned climb actions. The addon
