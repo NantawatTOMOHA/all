@@ -422,14 +422,12 @@ local function invalidateActorSlot(slot, status, reason, persistentIdValue)
                 if neutral and hasSquare then
                     local cleanupOK = pcall(cancelPath, pathBody, context)
                     if not cleanupOK or context.path.abortPending == true then
-                        context.path.abortPending = true
-                        context.path.routeStatus = "aborting"
+                        Movement.deferAbort(context.path)
                     end
                 else
                     -- Identity invalidation cannot silently forget an engine route
                     -- merely because a foreign action currently owns the actor.
-                    context.path.abortPending = true
-                    context.path.routeStatus = "aborting"
+                    Movement.deferAbort(context.path)
                 end
             end
             local active = type(context.control) == "table" and context.control.action or nil
@@ -1045,11 +1043,22 @@ function Movement.retry(path, now, delay, reason)
     return true
 end
 
+function Movement.deferAbort(path)
+    if type(path) ~= "table" then return false end
+    path.active = false
+    path.abortPending = true
+    path.goalX, path.goalY, path.goalZ = nil, nil, nil
+    path.retryAt = nil
+    path.routeStatus = "aborting"
+    return true
+end
+
 function Movement.cleaned(path)
     if type(path) ~= "table" then return false end
     path.active = false
     path.abortPending = false
     path.goalX, path.goalY, path.goalZ = nil, nil, nil
+    path.retryAt = nil
     path.routeStatus = "idle"
     return true
 end
@@ -1108,8 +1117,7 @@ cancelPath = function(body, s, force)
         else
             -- A failed cancel/reset/path detach/flag write is not proof that the
             -- engine path stopped. Retry the complete idempotent cleanup later.
-            s.path.abortPending = true
-            s.path.routeStatus = "aborting"
+            Movement.deferAbort(s.path)
             if D.lastPathAbortError ~= cleanupError then
                 D.lastPathAbortError = cleanupError
                 print("[DualCompanion] secondary path cleanup error: " .. cleanupError)
@@ -1118,11 +1126,8 @@ cancelPath = function(body, s, force)
     else
         -- Keep a deferred cleanup marker. updateSecondary retries it only after
         -- busy() confirms the actor has yielded its current action.
-        s.path.abortPending = true
+        Movement.deferAbort(s.path)
     end
-    s.path.active = false
-    s.path.goalX, s.path.goalY = nil, nil
-    s.path.retryAt = nil
 end
 
 local function busy(body)
@@ -3013,7 +3018,7 @@ local function updateSecondary(body)
     end
     if failed then
         cancelPath(body, s, true)
-        s.path.retryAt = now + 1500
+        Movement.retry(s.path, now, 1500, "path behavior reported failure")
     elseif succeeded then
         Movement.completed(s.path, now + 200)
     end
