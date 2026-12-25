@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-25. The v0.6.2/API v6 actor-owned simple door/window adapters and regression matrix are implemented on the current PR head; latest Push and PR CI will be recorded after the final docs commit. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-25. The v0.6.2/API v6 actor-owned simple door/window adapters and regression matrix passed all 3 Push jobs (run `51814410678`) and all 3 PR-event jobs (run `51814417014`) on head `61f6e9aaa6325ca2618d0fbdef55aa644791783f`. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -667,6 +667,6 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Bumped Task Runtime API to `6`, addon source version to `0.6.2`, mod metadata to `0.6.2`, and lifecycle version assertion.
 - [x] Updated README and extraction map to distinguish eight narrow leaf kinds from full upstream opening planner parity.
 - [~] The door/window actions are adjacent-only; they do not scan rooms, path to targets, choose stand squares, animate the upstream opening chore, handle double/garage doors, or implement door memory/close-after-walk-away.
-- [ ] Run Push and PR CI on the final v0.6.2 source/test/docs head and resolve any failures.
+- [x] Push run `51814410678` and PR-event run `51814417014` both passed all 3 jobs on head `61f6e9aaa6325ca2618d0fbdef55aa644791783f` (Lua 5.1 syntax/regression, B42.23 runtime/lifecycle/API, SmartZOptimizer Java 25).
 - [ ] Validate single-door and window interactions, locks, rollback, actor identity, and save/chunk reload in a live B42.23 copied save.
 - [ ] Repeat live checks with ZombieBuddy + Viewpoint + Project A-Life enabled; confirm no primary-player action state or route/task state is mutated.
