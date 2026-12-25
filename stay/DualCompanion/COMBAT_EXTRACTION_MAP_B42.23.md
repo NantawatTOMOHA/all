@@ -185,3 +185,5 @@ This is a lease-lifecycle correction only. It does not add new traversal types o
 The coordinator now treats the lease table as authoritative and the owner index as a repairable cache. Pruning rejects malformed target keys, non-normalized owner/task identities, non-finite or incorrectly typed acquisition/expiry timestamps, expiry values earlier than acquisition, expired leases, and invalid integer tokens. Lease removal tolerates a malformed per-owner index entry and removes the authoritative lease without throwing. Numeric-string timestamps are not coerced into trusted metadata. Regression tests cover the newly guarded corruption paths.
 
 A zero-duration reservation (`expiresAt == acquiredAt`) is never retained, including when the clock cannot be read. Preservation requires a strictly positive lease interval.
+
+The canonical `validLeaseRecord` helper is used by both normal pruning and the traversal exception. This avoids duplicating identity/token/timestamp validation in two cleanup paths and keeps their acceptance criteria identical.
