@@ -122,7 +122,7 @@ The addon implements a deliberately smaller leaf operation:
 - `DualCompanion.queueLightTask(2, x, y, z, desiredOn)` accepts only slot 2, bounded integer tile coordinates, and a strict boolean desired state.
 - One shared factory registers both kind names, avoiding two independent implementations of the same object-resolution, verification, and rollback logic.
 - The handler resolves an `IsoLightSwitch` only from the exact target square's object/special/world-object lists. Enumeration is capped at 128 entries per list; unreadable lists, missing Java APIs, stale objects, non-boolean activation/power state, or missing switch methods fail closed.
-- Validation requires a readable actor position, same floor, and adjacent interaction radius. The handler does not teleport or request a path; out-of-range work is rejected before mutation.
+- Validation requires a readable actor position, a live/awake/vehicle-free actor in the exact `idle` action state, same floor, and adjacent interaction radius. It yields to climb/combat/recovery/vehicle/sleep/death/unknown states; the handler does not teleport or request a path.
 - The WorldCoordinator lease is acquired by Task Runtime before validation/start and is held until the task has completed or rollback has settled.
 - Start snapshots the original activation state in the detached per-job state before calling `IsoLightSwitch:toggle()`; success requires a fresh readable post-state equal to the requested state.
 - If the toggle partially mutates but the post-state cannot be read, `cancel` attempts rollback only when the live state still equals the state this job intended to create. If another actor/mod has changed the switch to a third state, cleanup refuses to overwrite it and retains the active job/lease for retry.
