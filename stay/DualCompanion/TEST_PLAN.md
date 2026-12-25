@@ -113,3 +113,15 @@ Automated coverage is in `tests/lua/test_dual_companion_task_runtime.lua`. In a 
 - Repeat all checks with ZombieBuddy, Viewpoint, and Project A-Life enabled. Record game build, mod versions, logs, and observed state transitions.
 
 Scope note: these APIs operate only on an exact adjacent target tile. They do not navigate to doors/windows, choose a stand square, scan a room, reproduce upstream opening animations/sounds, or support double/garage doors. Traversal remains a separate controller and must not be inferred from these leaf actions.
+
+
+## v0.6.3 formation position failure-injection checks
+
+Automated coverage is in `tests/lua/test_dual_companion_lifecycle.lua`. The copied-save live matrix remains required:
+
+- Follow with the owner and Companion 2 at normal coordinates; verify formation offsets and speed remain unchanged.
+- Inject or reproduce unavailable/stale actor coordinate reads during a chunk transition; verify the update hook does not throw, no NaN/Infinity goal is issued, and the route is not advanced.
+- Repeat with owner coordinates unreadable while Companion 2 remains loaded; verify the follower stops issuing routes until the owner position is readable again.
+- Restore readable coordinates and verify Follow recovers without respawn, identity loss, duplicate path requests, or a stale route.
+- Test formation slots left/right/rear at walls, doors, corners, stairs, vehicles, zombies, and tight corridors; this patch does not claim dynamic obstacle avoidance or collision resolution.
+- Repeat with ZombieBuddy + Viewpoint + Project A-Life active and inspect both bodies' action/path state.
