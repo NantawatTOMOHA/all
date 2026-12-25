@@ -960,7 +960,7 @@ local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredSta
             job.state.desiredState = desiredState
             job.state.changedByJob = true
             local toggleOK, toggleResult = pcall(toggle, body, object)
-            local afterObject, afterState = resolve(payload.x, payload.y, payload.z)
+            local afterObject, afterState = resolve(payload.x, payload.y, payload.z, body)
             if afterObject ~= nil and afterState == desiredState then return "completed" end
             return false, toggleOK and (label .. " did not reach requested state")
                 or (label .. " toggle failed: " .. tostring(toggleResult))
@@ -991,7 +991,7 @@ local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredSta
             end
             if currentState ~= state.desiredState or canSwitch ~= true then return false end
             local toggleOK = pcall(toggle, body, object)
-            local verifyObject, restoredState = resolve(state.x, state.y, state.z)
+            local verifyObject, restoredState = resolve(state.x, state.y, state.z, body)
             if verifyObject ~= nil and restoredState == state.originalState then
                 state.changedByJob = false
                 return true
