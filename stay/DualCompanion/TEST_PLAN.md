@@ -1,6 +1,6 @@
 # Dual Companion B42.23 in-game validation plan
 
-This plan is required before calling the addon release-ready. Run on a **backup copy** of a Single Player save. Keep the user's normal mod stack enabled for the integration pass; do not reduce zombie counts or disable ZombieBuddy, Viewpoint, or Project A-Life to make the test pass.
+This plan is required before calling the addon release-ready. The v0.6.10 Push and PR CI runs both passed 3/3 jobs; this is automated validation only and does not replace any copied-save or live full-mod-stack test. Run on a **backup copy** of a Single Player save. Keep the user's normal mod stack enabled for the integration pass; do not reduce zombie counts or disable ZombieBuddy, Viewpoint, or Project A-Life to make the test pass.
 
 ## Preconditions
 
@@ -42,7 +42,7 @@ This plan is required before calling the addon release-ready. Run on a **backup 
 
 ## Current scope boundary
 
-The current v0.6.6 implementation is an experimental second follower with actor-owned movement, bounded endpoint formation selection, traversal state and failure guards, combat target-ownership foundations, an actor-owned job lifecycle boundary, and defensive social/resource coordination. Eight of 35 Task Kinds have actor-owned handlers, limited to adjacent light, curtain, simple single-door, and window leaf actions; these do not navigate to targets or provide full upstream task parity. The addon does not execute melee/firearm attacks or run autonomous combat target selection. Full Stay With Me jobs/chores, inventory mutation, appearance persistence/UI, dynamic crowd avoidance, and complete traversal-handler parity remain incomplete. A passing automated test does not imply those features exist or that the addon has passed live gameplay validation.
+The current v0.6.10 implementation is an experimental second follower with actor-owned movement, bounded endpoint formation selection, traversal state and failure guards, combat target-ownership foundations, an actor-owned job lifecycle boundary, and defensive social/resource coordination. Eight of 35 Task Kinds have actor-owned handlers, limited to adjacent light, curtain, simple single-door, and window leaf actions; these do not navigate to targets or provide full upstream task parity. The addon does not execute melee/firearm attacks or run autonomous combat target selection. Full Stay With Me jobs/chores, inventory mutation, appearance persistence/UI, dynamic crowd avoidance, and complete traversal-handler parity remain incomplete. A passing automated test does not imply those features exist or that the addon has passed live gameplay validation.
 
 
 ## v0.4.17 performance regression
