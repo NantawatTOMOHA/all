@@ -184,11 +184,16 @@ assert(RT.enqueue(2, 22, 4, "complete-at-start", "tree:complete-at-start", {}) =
 DualCompanion.WorldCoordinator.release = function() return false end
 local startCompleteOK = RT.update(2, 22, 4)
 assert(startCompleteOK == false, "start completion must fail if lease release fails")
-assert(context.task.activeJob == nil and context.task.jobStatus == "lease-release-failed")
+assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending == true
+    and context.task.jobStatus == "lease-release-failed",
+    "completed start must remain active until its lease is released")
 local startStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-start"]
 assert(type(startStranded) == "table")
 DualCompanion.WorldCoordinator.release = realRelease
-assert(realRelease("tree:complete-at-start", startStranded.owner, startStranded.task, startStranded.token))
+assert(RT.update(2, 22, 4) == false,
+    "completed start cleanup retry must settle without invoking the handler again")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator.isReserved("tree:complete-at-start") == false)
 
 assert(RT.register("complete-at-update", {
     validate = function() return true end,
@@ -202,12 +207,16 @@ local realReleaseForUpdate = DualCompanion.WorldCoordinator.release
 DualCompanion.WorldCoordinator.release = function() return false end
 local updateCompleteOK = RT.update(2, 22, 4)
 assert(updateCompleteOK == false, "update completion must fail if lease release fails")
-assert(context.task.activeJob == nil and context.task.jobStatus == "lease-release-failed")
+assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending == true
+    and context.task.jobStatus == "lease-release-failed",
+    "completed update must remain active until its lease is released")
 updateStranded = DualCompanion.WorldCoordinator._leases["tree:complete-at-update"]
 assert(type(updateStranded) == "table")
 DualCompanion.WorldCoordinator.release = realReleaseForUpdate
-assert(realReleaseForUpdate("tree:complete-at-update", updateStranded.owner,
-    updateStranded.task, updateStranded.token))
+assert(RT.update(2, 22, 4) == false,
+    "completed update cleanup retry must not invoke update again")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator.isReserved("tree:complete-at-update") == false)
 
 
 -- A foreign actor's lease blocks activation without dropping the queued task.
@@ -254,12 +263,16 @@ assert(nestedUpdateResult == false, "update during cancellation must be rejected
 assert(context.task.activeJob == nil and #context.task.jobQueue == 0,
     "reentrant callbacks must not leave active or queued jobs")
 
--- Cancellation rollback failure must be visible to the caller even though the
--- runtime clears its active reference and still attempts exact lease release.
+-- Cancellation rollback failure must retain the active job and exact lease;
+-- a later successful idempotent cancel settles rollback before lease release.
+local cancelFailAttempts = 0
 assert(RT.register("cancel-fails", {
     start = function() return "running" end,
     update = function() return "running" end,
-    cancel = function() return false end,
+    cancel = function()
+        cancelFailAttempts = cancelFailAttempts + 1
+        return cancelFailAttempts > 1
+    end,
 }) == true)
 assert(RT.enqueue(2, 22, 4, "cancel-fails", "tree:cancel-fails", {}) == true)
 assert(RT.update(2, 22, 4) == true)
@@ -267,12 +280,20 @@ assert(RT.enqueue(2, 22, 4, "work", nil, {}) == true,
     "cancel-all regression must include queued work behind the active job")
 local cancelResult = RT.cancel(2, 22, 4, nil, "user")
 assert(cancelResult == false, "failed handler rollback must be reported to the caller")
-assert(context.task.activeJob == nil, "failed rollback must not leave a phantom active job")
+assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending == true
+    and context.task.activeJob.cleanupNeedsCancel == true,
+    "failed rollback must retain the active job for safe retry")
 assert(#context.task.jobQueue == 0, "cancel-all must still clear queued work after rollback failure")
 assert(context.task.jobStatus == "cancel-callback-failed",
-    "failed rollback status must not be overwritten by a generic lease error")
+    "failed rollback status must remain visible while its lease is retained")
+assert(type(DualCompanion.WorldCoordinator._leases["tree:cancel-fails"]) == "table",
+    "failed rollback must retain the exact world lease")
+assert(RT.update(2, 22, 4) == false,
+    "retry tick must settle rollback without advancing ordinary task work")
+assert(cancelFailAttempts == 2 and context.task.activeJob == nil,
+    "successful rollback retry must clear the active job")
 assert(DualCompanion.WorldCoordinator._leases["tree:cancel-fails"] == nil,
-    "failed rollback must still release the exact world lease")
+    "failed rollback lease must release only after rollback succeeds")
 
 -- Handler exceptions and malformed callback return values fail closed and clean up.
 assert(RT.register("throws", {
