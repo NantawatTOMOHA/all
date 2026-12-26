@@ -292,3 +292,6 @@ Important remaining work:
 3. Implement separate adapters for bed sleep, cooking/shared meal, cleaning, shower/wash, hobbies, animal care and dialogue only after their engine APIs, ownership, leases, cancellation and postconditions are audited.
 4. Add passive needs/time progression and actual in-game time-block sampling; the current scorer has weights but the rest adapter only offers resting.
 5. Reconcile save/reload, chunk unload, threat-scan edge cases and the full copied-save matrix. Do not claim autonomy parity or release readiness.
+
+
+Clock source reference: B42.23 `GameTime.getTimeOfDay()` / `getNightsSurvived()` are documented at https://projectzomboid.com/modding/zombie/GameTime.html; vanilla code demonstrates `GameTime.getInstance():getTimeOfDay()` in https://github.com/Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua/blob/main/server/Farming/SFarmingSystem.lua. Runtime calls must remain protected and fail closed.
