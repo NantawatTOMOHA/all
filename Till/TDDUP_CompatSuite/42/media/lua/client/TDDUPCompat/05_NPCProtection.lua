@@ -33,7 +33,9 @@ local function data(z)
 end
 
 function G.isStayWithMe(z)
-    if not z or not C.isSP() or (Bridge == nil and BridgeSeatPuppet == nil) then return false end
+    if not z or not C.isSP() then return false end
+    -- Explicit Stay With Me body markers are authoritative even when the optional
+    -- Lua bridge has not initialized (or is absent). Bridge APIs are extra evidence.
     if variable(z, "NotAloneBody") or variable(z, "SWMSeatPuppet") then return true end
     local md = data(z)
     if md and (md.notAloneBody == true or md.swmSeatPuppet == true) then return true end
@@ -43,8 +45,11 @@ end
 
 -- Re-evaluate allegiance on every decision. Both BTF and A-Life can reuse bodies.
 function G.protected(z)
-    if not z or not active() then return false end
+    if not z then return false end
+    -- Check explicit SWM identity before provider activation gates. A missing
+    -- optional bridge must never turn a known companion into a valid attack target.
     if G.isStayWithMe(z) then return true end
+    if not active() then return false end
     local md = data(z)
     if Theodore and ((md and md.isTheodore == true) or ask(Theodore.isHisZombie, z)) then
         return true
@@ -96,7 +101,7 @@ local function installCharge(p)
     if not p or type(p.supportIsZombie) ~= "function" then return end
     wrap(p, "updateChargeZombieImpact", function(original)
         return function(npc, brain, player)
-            if not active() then return original(npc, brain, player) end
+            -- Keep the protected-body filter active even when the optional provider bridge is absent.
             local classifier = p.supportIsZombie
             if type(classifier) ~= "function" then return false, "compat-charge-no-classifier" end
             p.supportIsZombie = function(z)
@@ -165,7 +170,7 @@ local function install()
     -- false so Java cannot acquire a second target outside the filtered Lua scan.
     wrap(p, "javaCompanionAuthorityTick", function(original)
         return function(npc, brain, player, override)
-            if not active() then return original(npc, brain, player, override) end
+            -- Filter Java-side target acquisition even when no optional provider bridge is active.
             local state = TDDUPCompanionCore.state
             if not state.supportCombatEnabled and state.protect and override ~= false then
                 local z, distance = p.findNearestZombie(npc)

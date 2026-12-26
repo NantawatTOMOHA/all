@@ -1,0 +1,8 @@
+name=Real USA: Viewpoint relief
+id=RealUSA_ViewpointRelief
+description=Real mountains for Real USA in Viewpoint's 3D view: the country's real heights, with the towns flat, the lakes level and the roads graded, drawn by Viewpoint's terrain relief round the player. And our wilderness in Viewpoint's far view: the ground, trees and plants the game lays, out to the horizon. Only in the Real USA country world; the isometric view and the game world are unchanged. On Viewpoint 0.1.6 only, in every world: the outside of window squares on the sides the isometric view never shows takes the building's own outside, not the room's paint (as Viewpoint 0.1.7 draws it). Needs Real USA, Viewpoint and ZombieBuddy (approve its JAR in ZombieBuddy's window). Elevation: USGS 3DEP and other sources via AWS Terrain Tiles.
+modversion=0.2.6
+require=\RealUSA,\Viewpoint
+javaJarFile=media/java/client/RealUSA_Relief.jar
+javaPkgName=io.github.maqari.rusarelief
+ZBVersionMin=2.3.4
