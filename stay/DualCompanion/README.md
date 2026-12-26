@@ -41,7 +41,7 @@ See [DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md](DEPENDENCY_AND_INTEGRATION_C
 - Saved profiles initialize through the add-on's single OnGameStart hook; Companion 2 also lazily binds its profile after spawn/rebind without sharing Companion 1 state.
 - This is the Sim Life data/decision foundation. It does not yet autonomously execute chores, animations, social scenes, or survival actions; those require actor-owned task and activity adapters.
 
-## v0.6.13 — learned Sim Life activity affinity
+## v0.6.12 follow-up — learned Sim Life activity affinity
 - Completed activities already accumulated per-actor affinity; the decision scorer now consumes that affinity instead of leaving learned preference inert.
 - Activity affinity is scored around a neutral baseline of 50 for older profiles without an explicit value. Repeated completed activities gradually move the score; explicit likes/dislikes remain stronger.
 - Lifecycle regressions verify that high affinity can change the chosen activity, the reason string reports the learned-affinity contribution, and reversing affinity reverses the choice.
