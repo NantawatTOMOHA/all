@@ -29,14 +29,16 @@ local function actor(slot, persistentId, generation)
             or type(D.Registry.getContext) ~= "function" then
         return nil, nil, nil, "actor registry unavailable"
     end
-    local record, status = D.Registry.resolve(slot)
-    if record == nil or status ~= "loaded" or record.body == nil
+    local resolveOK, record, status = pcall(D.Registry.resolve, slot)
+    if not resolveOK or type(record) ~= "table" or status ~= "loaded" or record.body == nil
             or tostring(record.persistentId) ~= tostring(persistentId)
             or record.generation ~= generation then
         return nil, nil, nil, "actor identity or generation is no longer current"
     end
-    local context, contextGeneration = D.Registry.getContext(slot, persistentId, generation)
-    if context == nil or contextGeneration ~= generation or type(context.pose) ~= "table" then
+    local contextOK, context, contextGeneration = pcall(
+        D.Registry.getContext, slot, persistentId, generation)
+    if not contextOK or type(context) ~= "table" or contextGeneration ~= generation
+            or type(context.pose) ~= "table" then
         return nil, nil, nil, "actor pose context unavailable"
     end
     return record, context, record.body, nil
@@ -82,8 +84,10 @@ function PC.reserve(slot, persistentId, generation, kind, x, y, z, objectId)
             or type(world.acquire) ~= "function" or type(world.release) ~= "function" then
         return false, "world-resource coordinator unavailable"
     end
-    local targetKey, keyError = world.makeTargetKey(kind, x, y, z, objectText)
-    if targetKey == nil then return false, keyError or "invalid pose target" end
+    local keyOK, targetKey, keyError = pcall(world.makeTargetKey, kind, x, y, z, objectText)
+    if not keyOK or type(targetKey) ~= "string" or targetKey == "" then
+        return false, keyError or "invalid pose target"
+    end
     local ownerId = tostring(record.persistentId)
     local nextId = type(pose.nextReservationId) == "number" and pose.nextReservationId or 0
     if not validInteger(nextId) or nextId < 0 or nextId >= 9007199254740000 then
@@ -92,15 +96,17 @@ function PC.reserve(slot, persistentId, generation, kind, x, y, z, objectId)
     nextId = nextId + 1
     pose.nextReservationId = nextId
     local taskId = "pose:" .. tostring(generation) .. ":" .. tostring(nextId)
-    local leaseOK, leaseStatus, leaseToken = world.acquire(targetKey, ownerId, taskId, PC.LEASE_MS)
-    if leaseOK ~= true or not validInteger(leaseToken) or leaseToken < 1 then
-        return false, "pose resource reservation failed: " .. tostring(leaseStatus)
+    local leaseCallOK, leaseOK, leaseStatus, leaseToken = pcall(
+        world.acquire, targetKey, ownerId, taskId, PC.LEASE_MS)
+    if not leaseCallOK or leaseOK ~= true or not validInteger(leaseToken) or leaseToken < 1 then
+        return false, "pose resource reservation failed: " .. tostring(leaseCallOK and leaseStatus or leaseOK)
     end
-    local actionOK, actionToken = D.Registry.beginAction(
-        slot, persistentId, generation, "pose-controller", "pose_" .. kind, PC.ACTION_TTL_MS)
-    if actionOK ~= true or type(actionToken) ~= "string" then
+    local actionCallOK, actionOK, actionToken = pcall(
+        D.Registry.beginAction, slot, persistentId, generation,
+        "pose-controller", "pose_" .. kind, PC.ACTION_TTL_MS)
+    if not actionCallOK or actionOK ~= true or type(actionToken) ~= "string" then
         pcall(world.release, targetKey, ownerId, taskId, leaseToken)
-        return false, "actor action reservation failed: " .. tostring(actionToken)
+        return false, "actor action reservation failed: " .. tostring(actionCallOK and actionToken or actionOK)
     end
     pose.phase = "reserved"
     pose.kind, pose.targetKey, pose.objectId = kind, targetKey, objectText
@@ -119,13 +125,17 @@ function PC.validate(slot, persistentId, generation, actionToken)
             or type(pose.targetKey) ~= "string" or not validInteger(pose.leaseToken) then
         return false, "pose reservation identity mismatch"
     end
-    local actionOK, action = D.Registry.validateAction(
-        slot, persistentId, generation, actionToken, "pose-controller")
-    if actionOK ~= true then return false, action end
+    local actionCallOK, actionOK, action = pcall(
+        D.Registry.validateAction, slot, persistentId, generation,
+        actionToken, "pose-controller")
+    if not actionCallOK or actionOK ~= true then
+        return false, actionCallOK and action or "actor action validation threw"
+    end
     local world = D.WorldCoordinator
-    local reserved, ownerId, taskId, _, leaseToken = world.isReserved(pose.targetKey)
-    if reserved ~= true or ownerId ~= tostring(persistentId) or taskId ~= pose.taskId
-            or leaseToken ~= pose.leaseToken then
+    local leaseCallOK, reserved, ownerId, taskId, _, leaseToken =
+        pcall(world.isReserved, pose.targetKey)
+    if not leaseCallOK or reserved ~= true or ownerId ~= tostring(persistentId)
+            or taskId ~= pose.taskId or leaseToken ~= pose.leaseToken then
         return false, "pose world-resource lease is no longer owned"
     end
     return true, {
@@ -139,17 +149,34 @@ function PC.renew(slot, persistentId, generation, actionToken)
     local valid, snapshot = PC.validate(slot, persistentId, generation, actionToken)
     if not valid then return false, snapshot end
     local record, context = actor(slot, persistentId, generation)
-    local actionOK, actionError = D.Registry.renewAction(
-        slot, persistentId, generation, actionToken, "pose-controller", PC.ACTION_TTL_MS)
-    if actionOK ~= true then return false, actionError end
+    if record == nil then return false, "actor identity changed during pose renewal" end
     local world = D.WorldCoordinator
-    local leaseOK, leaseStatus, leaseToken = world.acquire(
-        snapshot.targetKey, tostring(record.persistentId), context.pose.taskId, PC.LEASE_MS)
-    if leaseOK ~= true or leaseToken ~= context.pose.leaseToken then
-        -- The action lock is closed if its matching world lease cannot be renewed.
-        pcall(D.Registry.cancelAction, slot, persistentId, generation, actionToken, "pose-controller")
+    local pose = context.pose
+    local ownerId = tostring(record.persistentId)
+    local leaseCallOK, leaseOK, leaseStatus, leaseToken = pcall(
+        world.acquire, snapshot.targetKey, ownerId, pose.taskId, PC.LEASE_MS)
+    if not leaseCallOK or leaseOK ~= true or leaseToken ~= pose.leaseToken then
+        -- If the old lease expired and acquire created a replacement token, release
+        -- that exact replacement before closing the actor action. Never leak it.
+        if leaseCallOK and leaseOK == true and validInteger(leaseToken) then
+            pcall(world.release, snapshot.targetKey, ownerId, pose.taskId, leaseToken)
+        end
+        pcall(D.Registry.cancelAction, slot, persistentId, generation,
+            actionToken, "pose-controller")
         clearPose(context, actionToken, "lease-lost")
-        return false, "pose world-resource lease renewal failed: " .. tostring(leaseStatus)
+        return false, "pose world-resource lease renewal failed: "
+            .. tostring(leaseCallOK and leaseStatus or leaseOK)
+    end
+    local actionCallOK, actionOK, actionError = pcall(
+        D.Registry.renewAction, slot, persistentId, generation,
+        actionToken, "pose-controller", PC.ACTION_TTL_MS)
+    if not actionCallOK or actionOK ~= true then
+        pcall(world.release, snapshot.targetKey, ownerId, pose.taskId, pose.leaseToken)
+        pcall(D.Registry.cancelAction, slot, persistentId, generation,
+            actionToken, "pose-controller")
+        clearPose(context, actionToken, "action-renewal-failed")
+        return false, "pose actor action renewal failed: "
+            .. tostring(actionCallOK and actionError or actionOK)
     end
     return true
 end
@@ -164,22 +191,25 @@ function PC.release(slot, persistentId, generation, actionToken, result)
     local record, context = actor(slot, persistentId, generation)
     local pose = context.pose
     local world = D.WorldCoordinator
-    local released, releaseError = world.release(
-        pose.targetKey, tostring(record.persistentId), pose.taskId, pose.leaseToken)
-    if released ~= true then return false, "pose lease release failed: " .. tostring(releaseError) end
-    local closed, closeError
-    if result == "completed" then
-        closed, closeError = D.Registry.finishAction(
-            slot, persistentId, generation, actionToken, "pose-controller")
-    else
-        closed, closeError = D.Registry.cancelAction(
-            slot, persistentId, generation, actionToken, "pose-controller")
+    local releaseCallOK, released, releaseError = pcall(
+        world.release, pose.targetKey, tostring(record.persistentId), pose.taskId, pose.leaseToken)
+    if not releaseCallOK or released ~= true then
+        return false, "pose lease release failed: "
+            .. tostring(releaseCallOK and releaseError or released)
     end
-    if closed ~= true then
-        -- No engine pose is applied by this foundation. Keep a diagnostic failure,
-        -- but never recreate a world lease after the exact lease was released.
+    local closeFn = result == "completed" and D.Registry.finishAction or D.Registry.cancelAction
+    local closeCallOK, closed, closeError = pcall(
+        closeFn, slot, persistentId, generation, actionToken, "pose-controller")
+    if not closeCallOK or closed ~= true then
+        -- The exact world lease is already released. Try the cancellation path if
+        -- completion failed, then clear local ownership; action TTL is the final guard.
+        if result == "completed" then
+            pcall(D.Registry.cancelAction, slot, persistentId, generation,
+                actionToken, "pose-controller")
+        end
         clearPose(context, actionToken, "action-close-failed")
-        return false, "actor action lock could not be closed: " .. tostring(closeError)
+        return false, "actor action lock could not be closed: "
+            .. tostring(closeCallOK and closeError or closed)
     end
     clearPose(context, actionToken, result)
     return true
