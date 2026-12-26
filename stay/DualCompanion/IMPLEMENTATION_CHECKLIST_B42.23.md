@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 598 done, 63 partial, 143 open (804 total; strict checked-box ratio 74.38%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 599 done, 62 partial, 143 open (804 total; strict checked-box ratio 74.50%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1154,9 +1154,9 @@ Test correction note: the first routine-enabled run 51939638312 exposed an inter
 - [x] Regression tests cover opt-in, stale generation, Follow-mode rejection, unsafe threat, competing command, queued/active ownership, pending stand-up, verified completion, threat interruption and disable.
 - [x] Code/test head `21a6b3ae07c52d3b9092d2b5d449adaf2a52f0f7` passed all three Push CI jobs in run `51947960874`: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture, and SmartZOptimizer Java 25 compile.
 - [~] Only chair rest is dispatched. Cooking, meals, cleaning, shower/wash, bed sleep, hobbies, pet care and dialogue have no autonomous adapters.
-- [~] Autonomy is currently exposed as a Lua API; a radial/menu toggle and user-facing status are not implemented.
+- [x] Added Companion 2 radial submenu Enable/Disable Sim Life autonomy action; menu label reflects the saved per-profile setting. Regression tests invoke both actions and verify persistence.
 - [~] The threat gate conservatively treats all nearby living zombie-list actors other than the two companions as threats; integration with any additional Project A-Life/third-party threat index remains unverified.
 - [ ] Verify chair Sit/Stand animation, threat interruption, path exit, resource lease release, and save/reload on a copied B42.23 save with the full mod stack enabled.
 - [ ] Implement the remaining Sim Life task adapters only after exact source/API, actor ownership, resource lease, rollback, cancellation and postcondition audits.
 
-This section adds 9 completed implementation/test items, 3 partial items and 2 remaining release/parity items to the previous 589/60/141 ledger. The updated strict checkbox ratio is bookkeeping only and is not feature parity or release readiness.
+This section adds 10 completed implementation/test items, 2 partial items and 2 remaining release/parity items to the previous 589/60/141 ledger. The updated strict checkbox ratio is bookkeeping only and is not feature parity or release readiness.
