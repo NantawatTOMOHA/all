@@ -551,6 +551,25 @@ local cancelledApproachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(cancelledApproachPose.phase == "idle" and cancelledApproachPose.targetKey == nil,
     "cancelled seat approach must clear only its own actor pose state")
+assert(seatResolver.APPROACH_BED_REGISTERED == true,
+    "SeatResolver must register its actor-owned bed approach task")
+local bedApproachQueued, bedApproachJobId = seatResolver.enqueueApproachBed(2, 4)
+assert(bedApproachQueued == true and type(bedApproachJobId) == "string",
+    "bed approach must enqueue through TaskRuntime with an exact head-tile lease")
+local bedApproachStart, bedApproachStartStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(bedApproachStart == true and bedApproachStartStatus == "started",
+    "bed approach task must validate and start")
+local bedApproachDone, bedApproachDoneStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(bedApproachDone == true and bedApproachDoneStatus == "completed",
+    "bed approach task must reuse the actor-owned route and complete at the bed stand square")
+assert(math.abs(secondary.x - 13.5) < 0.01 and math.abs(secondary.y - 10.5) < 0.01,
+    "bed approach must reach the engine-derived adjacent square without direct teleport")
+local bedApproachPose = assert(poseController.snapshot(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(bedApproachPose.phase == "idle" and bedApproachPose.targetKey == nil,
+    "completed bed approach must release actor pose ownership")
 secondary.getPathFindBehavior2 = savedPathGetter
 secondary.x, secondary.y, secondary.z = savedSecondaryX, savedSecondaryY, savedSecondaryZ
 secondary.action = nil
