@@ -7,7 +7,7 @@
 - Multi-tile real beds are resolved to their head tile using sprite-grid dimensions, tile position and Facing/SeatingManager direction; every sprite-grid tile must be loaded and free of other characters, and the exact head object is revalidated.
 - Chair and bed discovery share a bounded same-floor scan (20,000 inspected objects, 128 retained candidates) and deterministic nearest-candidate ordering.
 - `enqueueApproachSeat` and `enqueueApproachBed` use the existing TaskRuntime lease and actor-owned PathFindBehavior2 route to reach the exact SeatingManager chair position or a safe bed-adjacent stand square; occupancy is rechecked every update and cancellation uses retryable cleanup.
-- `enqueueSitSeat` now runs an actor-owned chair Sit/Stand task: it approaches with Companion 2's PathFindBehavior2, starts the B42.23 chair-down pose, holds the exact chair lease while seated, and performs a retryable stand-up + path exit before releasing the chair. Bed Lay/GetUp is still outstanding.
+- The Companion 2 radial submenu exposes `Sit on nearest chair` and switches to `Stand up` while that actor-owned sit task is active. The task approaches with Companion 2's PathFindBehavior2, starts the B42.23 chair-down pose, holds the exact chair lease while seated, and performs a retryable stand-up + path exit before releasing the chair. Bed Lay/GetUp is still outstanding.
 - Approach and chair Sit/Stand never write actor coordinates or collision state directly. A partial Java setter failure is rolled back before the chair lease is released. Automated regressions cover normal Sit/Stand and partial-failure cleanup; fresh CI and live B42.23 animation behavior are still pending.
 
 ## Actor-owned pose reservation foundation
