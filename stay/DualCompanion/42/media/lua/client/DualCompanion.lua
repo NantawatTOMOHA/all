@@ -3418,13 +3418,13 @@ local function updateSecondary(body)
     if type(simLife) == "table" and type(simLife.isAutonomyEnabled) == "function" then
         if type(schedulerState) == "table" then
             autonomyEnabled = true -- keep ticking an owned task even if autonomy was just disabled
-        else
+        elseif s.mode == "stay" then
             local enabledOK, enabled = pcall(simLife.isAutonomyEnabled, 2)
             autonomyEnabled = enabledOK and enabled == true
         end
     end
     if autonomyEnabled and type(simLife.updateActor) == "function" then
-        local threatSafe = simLifeThreatSafe(body, s)
+        local threatSafe = s.mode == "stay" and simLifeThreatSafe(body, s) or false
         local hasQueuedMoveForLife = type(s.task.queue) == "table" and #s.task.queue > 0
         local hasTaskJob = type(s.task.activeJob) == "table"
             or (type(s.task.jobQueue) == "table" and #s.task.jobQueue > 0)
