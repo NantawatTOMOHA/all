@@ -994,6 +994,7 @@ Progress note: no collision, position, animation, or primary-companion state is 
 ## 70. Actor-scoped chair and multi-tile bed discovery/reservation — 2026-12-26
 
 - [x] Added a dedicated SeatResolver module after the actor-owned PoseController.
+- [x] SeatResolver now reuses PoseController.resolveActor; the slot/generation/context guard is not reimplemented in the sibling adapter, and the public resolver returns no mutable actor context.
 - [x] Restricts discovery and validation to the exact loaded slot-2 actor identity and generation; slot 1 is rejected.
 - [x] Scans only a bounded same-floor radius and enforces a hard object-inspection budget.
 - [x] Identifies chair candidates through the B42.23 SeatingManager tile-position API while excluding real multi-tile beds and bathroom fixtures.
