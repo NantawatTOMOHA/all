@@ -1,6 +1,6 @@
 -- Stay With Me - Dual Companion: actor-scoped seat discovery and revalidation (B42.23)
 -- This module discovers real chair/furniture targets and reserves them for slot 2.
--- It does not move actors, alter collision, set animation variables, or call BridgeTask.
+-- Approach tasks delegate movement to the existing PathFindBehavior2 route; this module never writes actor position, alters collision, sets animation variables, or calls BridgeTask.
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
 local SR = D.SeatResolver or {}
