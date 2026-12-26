@@ -3735,6 +3735,7 @@ do
     local originalQueue, originalActive = actorContext.task.jobQueue, actorContext.task.activeJob
     actorContext.task.jobQueue, actorContext.task.activeJob = {}, nil
     local standCalls, queuedCalls = 0, 0
+    local standPendingOnce = true
     seatResolver.enqueueSitSeat = function(slot, radius)
         assert(slot == 2 and radius == addon.SimLife.Scheduler.SEAT_RADIUS,
             "scheduler must enqueue only its bounded Companion 2 chair adapter")
@@ -3744,6 +3745,7 @@ do
     seatResolver.stand = function(slot)
         assert(slot == 2, "scheduler must stand only Companion 2")
         standCalls = standCalls + 1
+        if standPendingOnce then standPendingOnce = false; return false, "stand cleanup pending" end
         return true, "stand postcondition verified"
     end
     assert(simLife.setAutonomy(2, true) == true, "Companion 2 autonomy opt-in must persist")
@@ -3756,6 +3758,10 @@ do
         "stay", false, true)
     assert(unsafeTick == false and queuedCalls == 0,
         "scheduler must not start when nearby-threat safety is false")
+    local followTick = simLife.updateActor(2, record.persistentId, record.generation,
+        "follow", true, true)
+    assert(followTick == false and queuedCalls == 0,
+        "autonomous rest must never start while Companion 2 is in Follow mode")
     local commandedTick = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, false)
     assert(commandedTick == false and queuedCalls == 0,
@@ -3778,10 +3784,16 @@ do
     assert(active == true and standCalls == 0,
         "active chair rest must remain actor-owned until its bounded duration")
     clock = clock + simLife.Scheduler.REST_DURATION_MS + 1
+    local pendingStand = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(pendingStand == true and standCalls == 1,
+        "a pending stand-up must retain scheduler ownership")
+    assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount,
+        "rest must not be recorded while stand-up cleanup is pending")
     local completed = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, false)
-    assert(completed == true and standCalls == 1,
-        "rest must request actor-owned stand-up after the duration")
+    assert(completed == true and standCalls == 2,
+        "rest must complete only after a later verified stand-up")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 1,
         "rest affinity/needs may advance only after verified stand-up")
     actorContext.task.activeJob = nil
@@ -3795,7 +3807,7 @@ do
     actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat"}
     local interrupted = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", false, false)
-    assert(interrupted == true and standCalls == 2,
+    assert(interrupted == true and standCalls == 3,
         "new nearby threat must force a safe stand-up")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 2,
         "interrupted rest must be recorded without granting a completed-only affinity bonus")
