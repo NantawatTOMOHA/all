@@ -3640,6 +3640,20 @@ local moodChoice = assert(simLife.chooseActivity(2, {
 assert(moodChoice.activity == "reading"
     and moodChoice.reason:find("current_mood", 1, true) ~= nil,
     "bored mood must increase a suitable leisure activity and explain the decision")
+routineProfile.mood.current, routineProfile.mood.intensity = "tired", 100
+local tiredChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=15, indoor=true, weather="clear", available={"resting","exercise"},
+}))
+assert(tiredChoice.activity == "resting"
+    and tiredChoice.reason:find("current_mood", 1, true) ~= nil,
+    "tired mood must prioritize rest over exercise and explain the decision")
+routineProfile.mood.current, routineProfile.mood.intensity = "sad", 100
+local sadChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=15, indoor=true, weather="clear", available={"conversation","cleaning"},
+}))
+assert(sadChoice.activity == "conversation"
+    and sadChoice.reason:find("current_mood", 1, true) ~= nil,
+    "sad mood must favor supportive social activity and explain the decision")
 routineProfile.mood.current, routineProfile.mood.intensity = "neutral", 0
 Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId] = routineProfileSnapshot
 
