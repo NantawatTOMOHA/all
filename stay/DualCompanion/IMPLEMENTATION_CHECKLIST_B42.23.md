@@ -981,7 +981,7 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [x] Added fail-closed validation for unsupported resource kinds, non-integer/non-finite coordinates, missing object identity, stale actor generation, duplicate actor pose and lost world lease.
 - [x] Kept the controller engine-neutral: it does not call upstream BridgeTask singleton handlers, does not set animation/bump variables, does not move the actor, and does not mutate collision state.
 - [x] Initialized the pose state inside the existing actor context; no second registry or shared global pose singleton was introduced.
-- [x] Added lifecycle regressions for reservation, duplicate reservation rejection, exact validation, stale generation, wrong token, malformed coordinates, completion cleanup and slot-1 rejection.
+- [x] Added lifecycle regressions for reservation, duplicate reservation rejection, exact lease-token validation, stale generation, wrong token, malformed coordinates, lease renewal, completed/cancelled cleanup and slot-1 rejection.
 - [x] Added the new module to the B42.23 CI Lua syntax gate.
 - [~] Fresh Push/PR CI for the exact final source/test/documentation head must pass before this foundation is considered verified.
 - [ ] Add engine-backed seat/bed object resolution, occupancy checks, actor-specific approach routes and verified B42.23 pose/animation entry points.
