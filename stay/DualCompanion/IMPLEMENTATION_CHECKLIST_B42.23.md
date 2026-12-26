@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head `b4c546f7fa5918877851640c48f735d37fd26698` (v0.6.10). Both Push run `51833658179` and PR-event run `51833664053` passed all 3 jobs: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API checks, and SmartZOptimizer Java 25 compile. The Java job is a separate repository gate, not Dual Companion gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26 against PR #46 head `bed35363b821a1889e305ca82d5cc5fc07d55fbf`. Current ledger: 490 done, 49 partial, 118 open (657 total; strict checked-box ratio 74.58%). Push run `51916314660` and PR-event run `51916320112` were queued at this reconciliation; do not count them as passed until all three jobs complete. The Java job is a separate repository gate, not Dual Companion gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
