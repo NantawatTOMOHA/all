@@ -29,6 +29,20 @@ local function nowMs()
     return nil
 end
 
+local function readGameClock()
+    local getter = rawget(_G, "getGameTime")
+    if type(getter) ~= "function" then return nil, nil end
+    local gameOK, gameTime = pcall(getter)
+    if not gameOK or gameTime == nil then return nil, nil end
+    local hourOK, hour = pcall(function() return gameTime:getTimeOfDay() end)
+    local nightOK, night = pcall(function() return gameTime:getNightsSurvived() end)
+    if not hourOK or not finite(hour) or hour < 0 or hour >= 24
+            or not nightOK or not finite(night) or night < 0 or night ~= math.floor(night) then
+        return nil, nil
+    end
+    return hour, tostring(night)
+end
+
 local function resolveActor(slot, persistentId, generation)
     if slot ~= 2 then return nil, nil, "only Companion 2 has an autonomous scheduler" end
     local registry = D.Registry
@@ -161,6 +175,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                         and "actor-owned chair rest completed and stand-up postcondition verified"
                         or "chair rest ended early; stand-up postcondition verified"
                     local recorded, recordError = SL.recordActivity(slot, "resting", outcome, note)
+                    if outcome == "completed" then state.lastRestNight = state.nightKey end
                     state.lastDecisionAt = now
                     clearState(state)
                     if not recorded then return false, recordError end
@@ -184,6 +199,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
             SL.recordActivity(slot, "resting", completed and "completed" or "interrupted",
                 completed and "actor-owned chair rest completed; TaskRuntime confirmed stand rollback and lease release"
                     or "rest task ended without a verified completed-rest transaction")
+            if completed then state.lastRestNight = state.nightKey end
         end
         state.lastDecisionAt = now
         clearState(state)
@@ -201,10 +217,21 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 < Scheduler.DECISION_INTERVAL_MS then
         return false, "decision interval not elapsed"
     end
+    local hour, nightKey = readGameClock()
+    if hour == nil or nightKey == nil then return false, "in-game clock unavailable" end
+    local lowEnergy = type(profile.needs) == "table"
+        and finite(profile.needs.energy) and profile.needs.energy < 25
+    local bedtime = hour >= 22 or hour < 6
+    if not bedtime and not lowEnergy then
+        return false, "rest is not due at this time or energy level"
+    end
+    if state.lastRestNight == nightKey and not lowEnergy then
+        return false, "rest already completed during this in-game night"
+    end
     state.lastDecisionAt = now
 
     local decision, decisionError = SL.chooseActivity(slot, {
-        safe=true, available={resting=true},
+        safe=true, hour=hour, available={resting=true},
     })
     if type(decision) ~= "table" or decision.activity ~= "resting" then
         return false, decisionError or "no supported safe Sim Life activity"
@@ -220,6 +247,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
     state.taskId = taskId
     state.startedAt = nil -- start the duration only after the handler verifies phase=sitting
     state.activity = "resting"
+    state.nightKey = nightKey
     state.reason = decision.reason
     return true, "rest queued"
 end
