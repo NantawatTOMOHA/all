@@ -65,6 +65,26 @@ local function clearPose(context, token, result)
     return true
 end
 
+-- Public read-only actor resolver for sibling pose-target adapters. It returns
+-- the exact record/body but never exposes the mutable context table.
+function PC.resolveActor(slot, persistentId, generation)
+    if slot ~= 2 then return nil, nil, "only addon-owned slot 2 is supported" end
+    if persistentId == nil or generation == nil then
+        local registry = D.Registry
+        if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
+            return nil, nil, "actor registry unavailable"
+        end
+        local ok, record, status = pcall(registry.resolve, slot)
+        if not ok or type(record) ~= "table" or status ~= "loaded" then
+            return nil, nil, "secondary actor is not loaded"
+        end
+        persistentId, generation = record.persistentId, record.generation
+    end
+    local record, _, body, reason = actor(slot, persistentId, generation)
+    if record == nil then return nil, nil, reason end
+    return record, body, nil
+end
+
 function PC.reserve(slot, persistentId, generation, kind, x, y, z, objectId)
     local record, context, _, actorError = actor(slot, persistentId, generation)
     if record == nil then return false, actorError end
