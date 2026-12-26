@@ -141,18 +141,16 @@ local function walkSquareFor(cell, seatSquare, px, py)
     return squareAt(cell, sx, sy + (ly >= 0 and 1 or -1), sz)
 end
 
-local function occupied(object, body)
-    local ok, result = call(object, "isFurnitureOccupied", body)
-    if ok and result == true then return true end
-    local sqOK, square = call(object, "getSquare")
-    if not sqOK or square == nil then return true end
+local function occupiedSquare(square, body)
+    if square == nil then return true end
     local moversOK, movers = call(square, "getMovingObjects")
-    if not moversOK or movers == nil then return false end
+    if not moversOK or movers == nil then return true end
     local sizeOK, size = call(movers, "size")
     if not sizeOK or not integer(size) or size < 0 or size > 4096 then return true end
     for i = 0, size - 1 do
         local itemOK, item = call(movers, "get", i)
-        if itemOK and item ~= nil and item ~= body then
+        if not itemOK then return true end
+        if item ~= nil and item ~= body then
             local instance = rawget(_G, "instanceof")
             if type(instance) ~= "function" then return true end
             local instanceOK, isCharacter = pcall(instance, item, "IsoGameCharacter")
@@ -164,6 +162,20 @@ local function occupied(object, body)
         end
     end
     return false
+end
+
+local function occupied(object, body)
+    if object == nil then return true end
+    local lookupOK, occupancyMethod = pcall(function() return object.isFurnitureOccupied end)
+    if not lookupOK then return true end
+    if type(occupancyMethod) == "function" then
+        local occupancyOK, result = pcall(occupancyMethod, object, body)
+        if not occupancyOK then return true end
+        if result == true then return true end
+    end
+    local sqOK, square = call(object, "getSquare")
+    if not sqOK or square == nil then return true end
+    return occupiedSquare(square, body)
 end
 
 local function objectIdentity(square, object, objectIndex, spriteName)
@@ -473,6 +485,15 @@ local function indexOfObject(square, target)
     return nil
 end
 
+local function bedOccupied(info, body, cell)
+    if occupied(info.object, body) then return true end
+    local footSquare = squareAt(cell, info.x + info.stepX, info.y + info.stepY, info.z)
+    if footSquare ~= nil and footSquare ~= info.square and occupiedSquare(footSquare, body) then
+        return true
+    end
+    return false
+end
+
 local function bedStandPlan(body, info, cell)
     local best, bestDistance
     for _, offset in ipairs({{0,-1},{0,1},{-1,0},{1,0}}) do
@@ -531,7 +552,7 @@ function SR.findNearestBed(slot, radius)
                                     local info = bedInfo(object)
                                     if info ~= nil then
                                         local key = tostring(info.x) .. ":" .. tostring(info.y) .. ":" .. tostring(info.z)
-                                        if not seen[key] and not occupied(info.object, body) then
+                                        if not seen[key] and not bedOccupied(info, body, cell) then
                                             seen[key] = true
                                             local objectIndex = indexOfObject(info.square, info.object)
                                             local identity = objectIndex ~= nil
@@ -602,7 +623,7 @@ function SR.validateBed(slot, persistentId, generation, actionToken)
     if object == nil then return false, "reserved bed object identity changed" end
     local info = bedInfo(object)
     if info == nil or info.x ~= snapshot.x or info.y ~= snapshot.y or info.z ~= snapshot.z
-            or occupied(info.object, body) then
+            or bedOccupied(info, body, cell) then
         return false, "reserved bed is missing, invalid, or occupied"
     end
     local plan = bedStandPlan(body, info, cell)
