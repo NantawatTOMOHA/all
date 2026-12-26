@@ -166,3 +166,31 @@ The four opening kinds `openDoors`, `closeDoors`, `openWindows`, and `closeWindo
 - Automated tests cover actor identity, slot/type validation, open/close state verification, locked/double/barricaded/smashed rejection, ambiguous target rejection, partial-mutation rollback, and exact lease cleanup.
 
 Scope limit: these are direct adjacent leaf actions. They do not find doors/windows in a room, navigate to them, select stand squares, animate the actor's full opening action, handle double/garage doors, or reproduce upstream sound, door memory, and close-after-walk-away behavior. They do not complete the traversal system.
+
+## 9. Additional source audit — seat, read, gift, roam and rest (2026-12-26)
+
+Audited the bundled B42.23 upstream source in `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua` (2,954 lines) together with `work/BridgeTask.lua` (6,644 lines). This audit is a blocker analysis, not a claim that these tasks have been ported.
+
+### Shared task lifecycle boundary
+
+- `BridgeTask.start` at `BridgeTask.lua:3766` captures the primary `Bridge.body`, writes `BridgeTask.body`, and initializes shared `active/kind/current/queue/phase` state.
+- `BridgeTask.update(body)` at `BridgeTask.lua:5590` rejects unless `body == Bridge.body` and `BridgeTask.body == body`. Passing a secondary body is explicitly not an actor-safe API.
+- `BridgeTask.cancel` at `BridgeTask.lua:4789` resolves `Bridge.body` and clears shared route, queue, phase and task state. Slot 2 must not call any of these three entry points.
+
+### Family-specific findings
+
+| Family | Verified shared coupling | Porting gate |
+|---|---|---|
+| `sit` | `BridgeTask.current/phase/sitPlan`, shared `BridgeMove` sit/movement flags, `BridgeRoute.state.spot`, player-owner coordination, and `BridgeFight.rest`. Helpers default to `Bridge.body`; `sitStandUp` clears the primary body. | Extract a body-explicit seat/pose controller, actor-owned route and animation state, and seat reservation; do not call `BridgeTask.kinds.sit.update/leave` directly. |
+| `read` | Uses shared `BridgeTask.current/phase`, `readChairPlan`, `readKind` and the shared sit/animation pipeline; the read path can reuse or mutate `sitPlan`. | Separate per-actor book/item reservation, read progress, chair/stand pose and animation lifecycle; validate item ownership and rollback before releasing reservations. |
+| `gift` | Delegates handoff to `BridgeInventory.giftHanded(body, nil)` while task completion/target state remains in the singleton task pipeline. | Audit `BridgeInventory.giftHanded` internals and recipient/item transaction semantics before creating an actor-addressed gift adapter. |
+| `roam` | Uses shared `BridgeTask.phase/current` and mutates `BridgeMove.forcedWalk/blendOverride/moving`; reads player-owner state and shared route helpers. | Build actor-owned roam intent, movement/animation overrides and cancellation restoration; never mutate the primary's movement fields. |
+| `lay` | Uses shared `BridgeTask.current/phase/layPlan/layAnim/laySleep`, `BridgeRoute.state.spot`, `BridgeMove` and player-owner coordination. `layStandUp` clears `Bridge.body`. | Extract actor-owned bed plan, pose/sleep state, bed reservation and route state; verify bed occupancy and exact actor cleanup. |
+
+The source also confirms that `sit` and `lay` contain player-together flows. A secondary implementation must preserve the intended player interaction without allowing Companion 2 to commandeer the primary's pose, route, animation or task state. No direct adapter was registered from this audit because the shared-state boundary is not safe to bypass with a body argument alone.
+
+### Decision
+
+- Keep the existing eight adjacent-only world-toggle handlers as the only registered task-kind adapters.
+- Do not register `sit`, `read`, `gift`, `roam` or `lay` until their complete state, animation, inventory and callback ownership has been extracted and tested.
+- The Sim Life selector remains a decision/data layer. These source findings do not turn its activity choices into executed hobbies or daily routines.
