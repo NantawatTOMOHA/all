@@ -1007,10 +1007,15 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Checks every tile in the bed sprite-grid footprint for other moving characters, requires the full grid to be loaded, and revalidates occupancy before retaining the reservation.
 - [x] Shares one bounded nearby-world-object scan and deterministic candidate sorter between chair and bed discovery; both enforce a 20,000-object scan cap and 128-candidate cap.
 - [x] Adds nearest-bed discovery, exact head-tile reservation, validation, renewal and cancellation APIs through the existing PoseController/WorldCoordinator.
+- [x] Adds TaskRuntime-backed approachSeat and approachBed handlers; the runtime owns the single world lease and the pose context stores only the active actor/task phase, avoiding a second lease or action arbiter.
+- [x] Adds one shared approach lifecycle for both target kinds: validate exact object/lease, start actor-local pose state, revalidate occupancy every update, approach the engine-derived stand square, and clear state on completion/cancellation.
+- [x] Exposes D.approachSecondary/D.stopSecondaryPath as adapters over the existing per-actor PathFindBehavior2 route state; Follow replans after task completion instead of introducing a second path controller or teleporting.
+- [x] Task cancellation and target-occupancy loss use TaskRuntime's retryable cleanup path; a failed path abort retains task cleanup instead of releasing the target early.
+- [x] Regression tests cover seat approach movement, bed approach movement, occupancy interruption, explicit task cancellation, exact lease ownership and actor pose-state cleanup.
 - [x] Adds lifecycle regressions for discovery, object identity, stand-square selection, occupancy changes, cancellation, primary-slot rejection and invalid radius.
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
 - [x] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the Sit/Bed/occupancy APIs used by the future animation adapter.
-- [ ] Implement actor-owned approach movement and preemption/restore of Follow routing without duplicating PathFindBehavior2 ownership.
+- [x] Implement actor-owned chair/bed approach movement and Follow route handoff through the existing PathFindBehavior2 state; full in-game path preemption and Follow replan remain unverified.
 - [ ] Implement chair Sit/Stand animation lifecycle with collision left unchanged and verified rollback of every Java-side state mutation.
 - [ ] Implement actor-owned bed approach arbitration and a safe multi-tile bed occupancy lifecycle in game.
 - [ ] Implement Lay/GetUp animation lifecycle and bed-part cleanup.
