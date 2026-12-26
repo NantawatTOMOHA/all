@@ -6,17 +6,15 @@
 - Reservations are tied to the exact slot-2 actor generation and re-resolve the same square/sprite/object index before use.
 - Multi-tile real beds are resolved to their head tile using sprite-grid dimensions, tile position and Facing/SeatingManager direction; every sprite-grid tile must be loaded and free of other characters, and the exact head object is revalidated.
 - Chair and bed discovery share a bounded same-floor scan (20,000 inspected objects, 128 retained candidates) and deterministic nearest-candidate ordering.
-- `enqueueApproachSeat` and `enqueueApproachBed` use the existing TaskRuntime lease and the existing actor-owned PathFindBehavior2 route to reach the safe adjacent stand square; occupancy is rechecked every update and cancellation uses retryable cleanup.
+- `enqueueApproachSeat` and `enqueueApproachBed` use the existing TaskRuntime lease and actor-owned PathFindBehavior2 route to reach the exact SeatingManager chair position or a safe bed-adjacent stand square; occupancy is rechecked every update and cancellation uses retryable cleanup.
 - Reaching the chair/bed stand square is not the same as sitting/lying down: Sit/Stand and Lay/GetUp animation state machines, collision-preserving rollback, and live game tests are still outstanding.
-- SeatResolver now also queues actor-owned approachSeat/approachBed tasks through TaskRuntime and the existing PathFindBehavior2 route. It reaches a safe adjacent square only; it does not yet sit, lie down, start pose animations, or mutate collision/position.
+- The approach controller never writes actor coordinates or collision state directly; actual movement is delegated to the existing PathFindBehavior2 route. Sit/Lay animations are still not implemented.
 
 ## Actor-owned pose reservation foundation
 - Added a slot-2-only pose reservation controller using the existing Actor Registry, action-token arbiter, and WorldCoordinator.
 - Seat/bed reservations are exclusive and bound to the exact persistent companion identity and lifecycle generation.
 - PoseController remains the identity/action/resource ownership foundation. SeatResolver supplies exact chair/bed discovery and approach; neither module yet plays Sit/Lay animations, reads books, or executes autonomous Sim Life activities.
 - It deliberately does not call Original BridgeTask singleton handlers, change collision, or mutate Companion 1 state. Live B42.23 engine animation and copied-save tests remain required.
-
-# Stay With Me – Dual Companion (B42.23)
 
 ## v0.6.12 — Sim Life profile and decision foundation
 - Added a persistent profile per companion identity with stable personality traits, a personal primary hobby, likes/dislikes, mood with expiry, simulated needs, habits, activity history, and bounded personal memories.
