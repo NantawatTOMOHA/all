@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head `bed35363b821a1889e305ca82d5cc5fc07d55fbf`. Current ledger: 490 done, 49 partial, 118 open (657 total; strict checked-box ratio 74.58%). Push run `51916314660` and PR-event run `51916320112` were queued at this reconciliation; do not count them as passed until all three jobs complete. The Java job is a separate repository gate, not Dual Companion gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26 against PR #46 head pending final CI. Current ledger: 494 done, 50 partial, 120 open (664 total; strict checked-box ratio 74.40%). Latest TaskRuntime rollback checkpoint changes are committed; CI status is tracked separately and no live B42.23 gameplay pass is implied. The Java job is a separate repository gate, not Dual Companion gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -942,3 +942,13 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [~] CI on the final code/test/documentation head must pass all three jobs before this section is treated as verified.
 - [ ] Add engine-backed B42.23 tests for a real Java/world-object mutation followed by an injected Lua callback failure; mocked handler state tests do not prove engine rollback semantics.
 - [ ] Keep handler state bounded plain data; malformed state snapshots must fail closed and must never be copied into the active job.
+
+## 66. Cancel rollback checkpoint persistence — 2026-12-26
+
+- [x] Updated TaskRuntime cancellation so the detached handler state is validated and persisted after cancel(), including when cancellation throws or reports failure.
+- [x] Preserved the two-phase cleanup invariant: the active job and exact world-resource lease remain held until rollback succeeds; lease release does not occur on a failed/throwing cancel callback.
+- [x] Added a regression where cancel() records a completed rollback step and then throws; the retry must observe that checkpoint instead of repeating the first step.
+- [x] Verified the test asserts that the exact lease remains reserved after partial rollback and is released only after the retry reports success.
+- [~] Awaiting fresh Push and PR CI for the final code/test/documentation head.
+- [ ] Add engine-backed B42.23 tests for partial cancellation of real seat/object/animation state; mocked state checkpoints do not prove Java-side rollback.
+- [ ] Implement actor-owned seat/pose/read/lay adapters only after exact engine animation and object-reservation APIs are validated; do not call upstream BridgeTask singleton handlers or disable collision.
