@@ -3396,9 +3396,11 @@ local function updateSecondary(body)
     -- Actor-owned job handlers run before follow movement. A running job owns this
     -- actor's tick; the upstream BridgeTask singleton is never called for slot 2.
     local taskRuntime = D.TaskRuntime
+    local taskAdvanced = false
     if type(taskRuntime) == "table" and type(taskRuntime.update) == "function" then
-        local taskOK, taskAdvanced, taskStatus = pcall(
+        local taskOK, advanced, taskStatus = pcall(
             taskRuntime.update, 2, actorRecord.persistentId, actorRecord.generation)
+        taskAdvanced = taskOK and advanced == true
         if not taskOK then
             if D.lastTaskRuntimeError ~= tostring(taskAdvanced) then
                 D.lastTaskRuntimeError = tostring(taskAdvanced)
