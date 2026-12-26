@@ -372,4 +372,249 @@ function SR.release(slot, persistentId, generation, actionToken, result)
     return D.PoseController.release(slot, persistentId, generation, actionToken, result)
 end
 
+
+-- Bed discovery is kept beside chair discovery so the same actor, square,
+-- occupancy, object-identity and world-lease guards are reused.
+local BED_RULES = {
+    N = {axis="y",footPos=0,toHead="S",stepX=0,stepY=-1},
+    S = {axis="y",footPos=1,toHead="N",stepX=0,stepY=1},
+    W = {axis="x",footPos=0,toHead="E",stepX=-1,stepY=0},
+    E = {axis="x",footPos=1,toHead="W",stepX=1,stepY=0},
+}
+local function directionName(value)
+    if type(value) == "string" then return BED_RULES[value] and value or nil end
+    local ok, name = call(value, "name")
+    return ok and type(name) == "string" and BED_RULES[name] and name or nil
+end
+
+local function bedInfo(object)
+    local sprite, spriteName, props = spriteInfo(object)
+    if sprite == nil or not isRealBed(object, spriteName, props) then return nil end
+    local sqOK, square = call(object, "getSquare")
+    if not sqOK or square == nil then return nil end
+    local gridOK, grid = call(sprite, "getSpriteGrid")
+    if not gridOK or grid == nil then return nil end
+    local widthOK, width = call(grid, "getWidth")
+    local heightOK, height = call(grid, "getHeight")
+    local posXOK, posX = call(grid, "getSpriteGridPosX", sprite)
+    local posYOK, posY = call(grid, "getSpriteGridPosY", sprite)
+    if not widthOK or not heightOK or not posXOK or not posYOK
+            or not integer(width) or not integer(height) or width < 1 or height < 1
+            or not integer(posX) or not integer(posY) then return nil end
+    local facingOK, facing = call(props, "get", "Facing")
+    local facingName = facingOK and directionName(facing) or nil
+    if facingName == nil then
+        local managerType = rawget(_G, "SeatingManager")
+        if type(managerType) == "table" and type(managerType.getInstance) == "function" then
+            local managerOK, manager = pcall(managerType.getInstance)
+            if managerOK and manager ~= nil then
+                local dirOK, direction = call(manager, "getFacingDirection", object)
+                if dirOK then facingName = directionName(direction) end
+            end
+        end
+    end
+    facingName = facingName or "S"
+    local rule = BED_RULES[facingName]
+    if rule.axis == "x" and width == 1 and height >= 2 then
+        facingName, rule = "S", BED_RULES.S
+    elseif rule.axis == "y" and height == 1 and width >= 2 then
+        facingName, rule = "E", BED_RULES.E
+    end
+    local headObject, headSquare = object, square
+    local gridPosition = rule.axis == "y" and posY or posX
+    if gridPosition == rule.footPos then
+        local dirTable = rawget(_G, "IsoDirections")
+        local direction = type(dirTable) == "table" and dirTable[rule.toHead] or nil
+        if direction == nil then return nil end
+        local adjacentOK, adjacent = call(square, "getAdjacentSquare", direction)
+        if not adjacentOK or adjacent == nil then return nil end
+        local objectsOK, objects = call(adjacent, "getObjects")
+        if not objectsOK or objects == nil then return nil end
+        local sizeOK, size = call(objects, "size")
+        if not sizeOK or not integer(size) or size < 0 or size > 4096 then return nil end
+        headObject, headSquare = nil, adjacent
+        for i = 0, size - 1 do
+            local itemOK, item = call(objects, "get", i)
+            if itemOK and item ~= nil then
+                local itemSprite, itemName, itemProps = spriteInfo(item)
+                if itemSprite ~= nil and isRealBed(item, itemName, itemProps) then
+                    headObject = item
+                    break
+                end
+            end
+        end
+        if headObject == nil then return nil end
+    end
+    local xOK, x = call(headSquare, "getX")
+    local yOK, y = call(headSquare, "getY")
+    local zOK, z = call(headSquare, "getZ")
+    if not xOK or not yOK or not zOK or not integer(x) or not integer(y) or not integer(z) then
+        return nil
+    end
+    return {
+        object=headObject, square=headSquare, spriteName=spriteName,
+        x=x, y=y, z=z, facing=facingName,
+        stepX=rule.stepX, stepY=rule.stepY,
+        lieX=x + 0.5, lieY=y + 0.5,
+    }
+end
+
+local function indexOfObject(square, target)
+    local ok, objects = call(square, "getObjects")
+    if not ok or objects == nil then return nil end
+    local sizeOK, size = call(objects, "size")
+    if not sizeOK or not integer(size) or size < 0 or size > 4096 then return nil end
+    for i = 0, size - 1 do
+        local itemOK, item = call(objects, "get", i)
+        if itemOK and item == target then return i end
+    end
+    return nil
+end
+
+local function bedStandPlan(body, info, cell)
+    local best, bestDistance
+    for _, offset in ipairs({{0,-1},{0,1},{-1,0},{1,0}}) do
+        local stand = squareAt(cell, info.x + offset[1], info.y + offset[2], info.z)
+        if walkable(stand, info.square) then
+            local sxOK, sx = call(stand, "getX")
+            local syOK, sy = call(stand, "getY")
+            local bxOK, bx = call(body, "getX")
+            local byOK, by = call(body, "getY")
+            if sxOK and syOK and bxOK and byOK and finite(bx) and finite(by) then
+                local dx, dy = bx - (sx + 0.5), by - (sy + 0.5)
+                local distance = dx * dx + dy * dy
+                if bestDistance == nil or distance < bestDistance then
+                    bestDistance = distance
+                    best = {standX=sx+0.5,standY=sy+0.5,
+                        standSquareX=sx,standSquareY=sy,distanceSquared=distance}
+                end
+            end
+        end
+    end
+    return best
+end
+
+function SR.findNearestBed(slot, radius)
+    local record, _, body, actorError = actor(slot)
+    if record == nil then return nil, actorError end
+    radius = radius == nil and SR.DEFAULT_RADIUS or radius
+    if not integer(radius) or radius < 1 or radius > SR.MAX_RADIUS then
+        return nil, "bed search radius outside safe bounds"
+    end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return nil, "world cell unavailable" end
+    local squareOK, current = call(body, "getCurrentSquare")
+    if not squareOK or current == nil then return nil, "secondary actor has no loaded square" end
+    local xOK, cx = call(current, "getX")
+    local yOK, cy = call(current, "getY")
+    local zOK, cz = call(current, "getZ")
+    if not xOK or not yOK or not zOK or not integer(cx) or not integer(cy) or not integer(cz) then
+        return nil, "secondary actor square is unreadable"
+    end
+    local candidates, seen, visited = {}, {}, 0
+    for dx = -radius, radius do
+        for dy = -radius, radius do
+            if dx * dx + dy * dy <= radius * radius then
+                local square = squareAt(cell, cx + dx, cy + dy, cz)
+                if square ~= nil then
+                    local objectsOK, objects = call(square, "getObjects")
+                    if objectsOK and objects ~= nil then
+                        local sizeOK, size = call(objects, "size")
+                        if sizeOK and integer(size) and size >= 0 and size <= 4096 then
+                            for index = 0, size - 1 do
+                                visited = visited + 1
+                                if visited > 20000 then return nil, "bed scan object budget exceeded" end
+                                local objectOK, object = call(objects, "get", index)
+                                if objectOK and object ~= nil then
+                                    local info = bedInfo(object)
+                                    if info ~= nil then
+                                        local key = tostring(info.x) .. ":" .. tostring(info.y) .. ":" .. tostring(info.z)
+                                        if not seen[key] and not occupied(info.object, body) then
+                                            seen[key] = true
+                                            local objectIndex = indexOfObject(info.square, info.object)
+                                            local identity = objectIndex ~= nil
+                                                and objectIdentity(info.square, info.object, objectIndex, info.spriteName) or nil
+                                            local plan = bedStandPlan(body, info, cell)
+                                            if identity ~= nil and plan ~= nil then
+                                                local candidate = {
+                                                    objectId=identity, x=info.x, y=info.y, z=info.z,
+                                                    spriteName=info.spriteName, facing=info.facing,
+                                                    stepX=info.stepX, stepY=info.stepY,
+                                                    lieX=info.lieX, lieY=info.lieY,
+                                                    standX=plan.standX, standY=plan.standY,
+                                                    standSquareX=plan.standSquareX,
+                                                    standSquareY=plan.standSquareY,
+                                                    distanceSquared=plan.distanceSquared,
+                                                    object=info.object,
+                                                }
+                                                candidates[#candidates + 1] = candidate
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    table.sort(candidates, function(a,b)
+        if a.distanceSquared == b.distanceSquared then return a.objectId < b.objectId end
+        return a.distanceSquared < b.distanceSquared
+    end)
+    return candidates[1], nil, #candidates
+end
+
+function SR.reserveNearestBed(slot, radius)
+    local record, _, _, actorError = actor(slot)
+    if record == nil then return false, actorError end
+    local candidate, reason = SR.findNearestBed(slot, radius)
+    if candidate == nil then return false, reason or "no safe unoccupied bed found" end
+    local controller = D.PoseController
+    if type(controller) ~= "table" or type(controller.reserve) ~= "function" then
+        return false, "pose reservation controller unavailable"
+    end
+    local ok, tokenOrError = controller.reserve(
+        slot, record.persistentId, record.generation, "bed",
+        candidate.x, candidate.y, candidate.z, candidate.objectId)
+    if ok ~= true then return false, tokenOrError end
+    candidate.actionToken = tokenOrError
+    candidate.persistentId = record.persistentId
+    candidate.generation = record.generation
+    return true, candidate
+end
+
+function SR.validateBed(slot, persistentId, generation, actionToken)
+    local valid, snapshot = D.PoseController.validate(slot, persistentId, generation, actionToken)
+    if not valid then return false, snapshot end
+    if snapshot.kind ~= "bed" then return false, "reservation is not a bed" end
+    local record, _, body, actorError = actor(slot)
+    if record == nil or tostring(record.persistentId) ~= tostring(persistentId)
+            or record.generation ~= generation then
+        return false, actorError or "actor identity changed"
+    end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return false, "world cell unavailable" end
+    local object, square = findExactObject(cell, snapshot)
+    if object == nil then return false, "reserved bed object identity changed" end
+    local info = bedInfo(object)
+    if info == nil or info.x ~= snapshot.x or info.y ~= snapshot.y or info.z ~= snapshot.z
+            or occupied(info.object, body) then
+        return false, "reserved bed is missing, invalid, or occupied"
+    end
+    local plan = bedStandPlan(body, info, cell)
+    if plan == nil then return false, "bed no longer has a safe adjacent stand square" end
+    return true, {object=info.object,square=info.square,snapshot=snapshot,plan=plan,bed=info}
+end
+
+function SR.renewBed(slot, persistentId, generation, actionToken)
+    local valid, detail = SR.validateBed(slot, persistentId, generation, actionToken)
+    if not valid then return false, detail end
+    return D.PoseController.renew(slot, persistentId, generation, actionToken)
+end
+function SR.releaseBed(slot, persistentId, generation, actionToken, result)
+    return D.PoseController.release(slot, persistentId, generation, actionToken, result)
+end
+
 print("[DualCompanion] actor-scoped seat resolver loaded (v" .. tostring(SR.VERSION) .. ")")
