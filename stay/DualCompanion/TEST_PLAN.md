@@ -223,6 +223,7 @@ Automated regression coverage now exercises:
 - Follow mode, unsafe threat context, and a competing task/command cannot start autonomous rest;
 - eligible Stay mode dispatches only the existing `sitSeat` TaskRuntime adapter;
 - queued and active task ownership is retained;
+- the 90-second rest timer begins only after the chair handler reports its verified `sitting` phase, not while approaching or animating;
 - a pending stand-up does not record completion;
 - completion is recorded only after stand-up succeeds;
 - a newly detected nearby threat forces a safe stand-up and records an interruption;
