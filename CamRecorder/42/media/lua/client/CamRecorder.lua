@@ -3,6 +3,7 @@ require "ISUI/ISPanel"
 require "ISUI/ISButton"
 require "ISUI/ISComboBox"
 require "PZVideoLocale"
+require "CamRecorderDiagnostics"
 
 local panel
 local aimPanel
