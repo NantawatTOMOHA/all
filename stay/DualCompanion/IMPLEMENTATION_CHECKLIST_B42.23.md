@@ -857,3 +857,14 @@ Progress note: this source audit expands the explicit parity ledger; it does not
 
 Current ledger recount after section 57: 460 done, 41 partial, 109 open (610 total); strict checked-box ratio 460/610 = 75.41%. This ratio is checklist bookkeeping only; it is not the percentage of completed user-visible features.
 
+
+## 58. Inventory gift API verification — no verified outbound gift helper (2026-12-26)
+
+- [x] Audited `BridgeInventory.lua` and `BridgeTask.kinds.gift.update` against actual source definitions.
+- [x] Confirmed `BridgeTaskSeat.lua` conditionally calls `BridgeInventory.giftHanded`, but the current `BridgeInventory.lua` does not define that function; the guarded call can silently no-op.
+- [x] Distinguished `BridgeInventory.handed` (primary companion receiving an item) from `BridgeInventory.gifted` (post-wear/social notification); neither is a secondary outbound transfer.
+- [~] Documented the actor-aware inventory transfer contract and exact destination verification requirements.
+- [ ] Implement a slot-2-to-player transfer adapter using the actual B42.23 transfer action API and actor-specific source/destination containers.
+- [ ] Add tests for full inventory, item moved mid-transaction, stacked item quantities, transfer cancellation, recipient identity, duplicate callback, save/chunk transition and exact rollback.
+
+Current ledger recount after section 58: 463 done, 42 partial, 111 open (616 total); strict checked-box ratio 75.16%. Checklist ratio is bookkeeping only and must not be described as feature completion.
