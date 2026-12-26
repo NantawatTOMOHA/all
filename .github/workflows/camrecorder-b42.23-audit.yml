@@ -41,6 +41,7 @@ jobs:
           grep -Fx "javaPkgName=camrecorder" CamRecorder/42/mod.info
           grep -Fx "javaJarFile=media/java/client/CamRecorder.jar" CamRecorder/42/mod.info
           grep -Fx "versionMax=42.23" CamRecorder/42/mod.info
+          grep -Fqx 'require=\ZombieBuddy,\Viewpoint,\PZVoxelStudioViewpoint' CamRecorder/42/mod.info
 
       - name: Check Java class format and Lua-facing API contracts
         shell: bash
