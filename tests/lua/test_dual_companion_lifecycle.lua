@@ -804,6 +804,15 @@ local sitContext = assert(addon.Registry.getContext(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(sitContext.pose.phase == "sitting" and seatReserved == true,
     "seated actor must retain its actor-owned pose and exact chair reservation")
+local function radialHas(label)
+    local entries = BridgeRadial.ringEntries("dualcompanion", 0)
+    for _, entry in ipairs(entries) do
+        if type(entry) == "table" and entry.label == label then return true end
+    end
+    return false
+end
+assert(radialHas("Stand up"),
+    "Companion 2 radial menu must expose Stand up while its actor-owned sit task is active")
 local standStarted, standMessage = seatResolver.stand(2)
 assert(standStarted == true and tostring(standMessage):find("cleanup is pending", 1, true) ~= nil
     and secondary.bumpType == "SitChairUp",
@@ -823,6 +832,8 @@ local finalSitContext = assert(addon.Registry.getContext(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(finalSitContext.pose.phase == "idle" and seatReserved == false,
     "chair reservation must release only after the actor-owned exit path completes")
+assert(radialHas("Sit on nearest chair"),
+    "Companion 2 radial menu must return to Sit on nearest chair after stand cleanup")
 assert(collisionWrites == 0 and directPositionWrites == 0,
     "chair Sit/Stand must never disable collision or write actor coordinates directly")
 secondary.getPathFindBehavior2 = savedSeatPathGetter
