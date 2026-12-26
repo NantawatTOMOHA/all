@@ -50,6 +50,8 @@ Primary repository root contains the mod at `Contents/mods/Bridge/`. In the proj
 
 **Important:** `BridgeMain.lua` and `BridgeTask.lua` are large files. Search for the exact function/constant and trace callers/callees; do not read only the file header or assume similarly named functions are interchangeable. Check both client and server/shared implementations where persistence or multiplayer authority may matter.
 
+**Verified bed/Lay/GetUp source warning (primary repository):** `Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua` (fetched from `rdflwr13/stay-with-me`, blob `69ac6efac70869e70c661d978f65ad25fb83d8b3`) contains the original `BridgeTask.kinds.lay` pipeline. Relevant symbols include `bedPlan`, `bedJoin`, `bedUnjoin`, `lieAt`, `layAnimFor`, `bedApplyDown`, `bedClear`, `beginLayTarget`, and `BridgeTask.kinds.lay.update/leave`. It is useful for understanding bed-part selection, phases, animation names (`LayAwake`, `LayAsleep`, `FloorLayAwake`, `FloorLayAsleep`), and cleanup intent. **Do not port its implementation as-is:** `lieAt` writes X/Y/Z and last coordinates; `bedApplyDown` calls `U.placeAt` and disables collision; `bedClear` repositions and restores collision; the state machine uses shared `BridgeTask.layPlan/phase/layUp/laySleep`, `Bridge.pose`, and `BridgeMove` globals. This violates the add-on's no-teleport/no-collision-disable and actor-isolation constraints. A safe Companion 2 Lay/GetUp must independently prove an IsoZombie-compatible animation transition while retaining normal collision and using its own TaskRuntime/PoseController/WorldCoordinator ownership.
+
 ## 4. Viewpoint Sim Life source map — reference only
 
 The designated reference source is `StayWithMeViewpointPatch/42/` in the `main` branch of the project repository.
@@ -67,7 +69,7 @@ The designated reference source is `StayWithMeViewpointPatch/42/` in the `main` 
 | Sandbox settings | `42/media/sandbox-options.txt`, `42/mod.info` |
 | Animation definitions | `42/media/AnimSets/zombie/bumped/na_swm*.xml` and matching `common/media/AnimSets/zombie/bumped/` assets |
 
-The source tree inspected on 2026-12-26 contains 32 Lua/translation files under the Viewpoint patch Lua tree. The most useful behavior files and their actual responsibilities are:
+The source tree inspected on 2026-12-26 contains 32 Lua/translation files under the Viewpoint patch Lua tree. Its `42/mod.info` identifies Mod ID `StayWithMeViewpointPatch`, requires both `Viewpoint` and `Bridge`, and declares `versionMin=42.21`; this confirms it is not a standalone source dependency for the add-on. The most useful behavior files and their actual responsibilities are:
 
 - `StayWithMeLife.lua` (955 lines): encounter/recruitment and relationship entry flows (Normal, Story-find, Surprise), friend-box/bottle actions, dismissal, gender/look hooks, and menu integration. It is not the daily routine executor.
 - `StayWithMeChill.lua`: the main at-home autonomous activity system. Owns the `SWMChill` state, home/base location, needs, activity queue, world/object scans, safety checks, sitting/resting/cooking/cleaning/shower/sleep and other action selection/execution. Inspect this before implementing real autonomous home life.
