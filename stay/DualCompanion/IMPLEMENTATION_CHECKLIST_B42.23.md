@@ -919,3 +919,15 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [x] Added regressions for unknown activity keys, malformed history records, bounded memory text, and preservation of future-schema markers.
 - [~] Awaiting Push and PR CI on this exact code/test head.
 - [ ] Exercise migrations and recovery against copied real save data with both companions present; automated fixtures do not prove save compatibility in-game.
+
+
+## 64. Current core-module declaration and helper-duplication recount — 2026-12-26
+
+- [x] Recounted the five core Lua modules after Sim Life hardening: `DualCompanion.lua` 134, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, `DualCompanionTaskRuntime.lua` 48, and `DualCompanionSimLife.lua` 22; total 241 declarations.
+- [x] Confirmed no duplicate function declaration names within any individual core module.
+- [x] Confirmed repeated helper names across module scopes remain `finite` (WorldCoordinator, TaskRuntime, SimLife), `finiteNumber` (DualCompanion, Social), `cleanId` (Social, SimLife), `clamp` (Social, SimLife), and `nowMs` (DualCompanion, TaskRuntime, SimLife); implementations/contracts differ as previously documented.
+- [x] Confirmed `orderedValues` is a new Sim Life-local sequence sanitizer; it is not duplicated in the other four core modules.
+- [x] The two nested helpers named `add` in DualCompanion and SimLife have different lexical scopes, parameters and responsibilities; they are not shared/global function collisions or copy-paste equivalents.
+- [~] Keep repeated low-level helpers module-local until a shared utility load contract and exact fallback semantics are specified; no mechanical consolidation was made.
+- [ ] Revisit helper consolidation only with explicit load-order tests and compatibility coverage for every consumer.
+
