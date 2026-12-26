@@ -1,5 +1,13 @@
 # Stay With Me – Dual Companion (B42.23)
 
+## Actor-owned pose reservation foundation
+- Added a slot-2-only pose reservation controller using the existing Actor Registry, action-token arbiter, and WorldCoordinator.
+- Seat/bed reservations are exclusive and bound to the exact persistent companion identity and lifecycle generation.
+- This is a resource/ownership foundation only: it does not yet resolve real seat/bed objects, move the companion, play Sit/Lay animations, read books, or execute Sim Life activities.
+- It deliberately does not call Original BridgeTask singleton handlers, change collision, or mutate Companion 1 state. Live B42.23 engine animation and copied-save tests remain required.
+
+# Stay With Me – Dual Companion (B42.23)
+
 ## v0.6.12 — Sim Life profile and decision foundation
 - Added a persistent profile per companion identity with stable personality traits, a personal primary hobby, likes/dislikes, mood with expiry, simulated needs, habits, activity history, and bounded personal memories.
 - Activity selection evaluates personality, personal preferences, needs, mood, time of day, indoor/outdoor context, weather, recent repetition, and safety.
