@@ -1211,8 +1211,18 @@ function SR.stand(slot)
     if active.kind ~= "sitSeat" then
         return false, "active task is not a chair sit action"
     end
-    return taskRuntime.cancel(slot, record.persistentId, record.generation,
-        active.id, "stand-requested")
+    local cancelled, cancelReason = taskRuntime.cancel(slot, record.persistentId,
+        record.generation, active.id, "stand-requested")
+    if cancelled == true then return true, "chair stand-up completed" end
+    local refreshedOK, refreshed, refreshedGeneration = pcall(
+        registry.getContext, slot, record.persistentId, record.generation)
+    local refreshedJob = refreshedOK and type(refreshed) == "table"
+        and type(refreshed.task) == "table" and refreshed.task.activeJob or nil
+    if refreshedGeneration == record.generation and type(refreshedJob) == "table"
+            and refreshedJob.id == active.id and refreshedJob.cleanupPending == true then
+        return true, "chair stand-up started; animation/path cleanup is pending"
+    end
+    return false, cancelReason
 end
 
 print("[DualCompanion] actor-scoped seat resolver loaded (v" .. tostring(SR.VERSION) .. ")")
