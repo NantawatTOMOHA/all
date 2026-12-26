@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head pending final CI. Current ledger: 494 done, 50 partial, 120 open (664 total; strict checked-box ratio 74.40%). Latest TaskRuntime rollback checkpoint changes are committed; CI status is tracked separately and no live B42.23 gameplay pass is implied. The Java job is a separate repository gate, not Dual Companion gameplay evidence. This ledger distinguishes automated tests from live B42.23 gameplay and full mod-stack validation.
+Last reconciled 2026-12-26 against PR #46 head; latest Sim Life sparse-provider fix is committed and awaits fresh CI. Current ledger: 497 done, 51 partial, 121 open (669 total; strict checked-box ratio 74.29%). No live B42.23 gameplay pass is implied. 
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -952,3 +952,12 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [~] Awaiting fresh Push and PR CI for the final code/test/documentation head.
 - [ ] Add engine-backed B42.23 tests for partial cancellation of real seat/object/animation state; mocked state checkpoints do not prove Java-side rollback.
 - [ ] Implement actor-owned seat/pose/read/lay adapters only after exact engine animation and object-reservation APIs are validated; do not call upstream BridgeTask singleton handlers or disable collision.
+
+
+## 67. Sim Life sparse activity-provider availability — 2026-12-26
+
+- [x] Found that `isAvailable()` used `ipairs()` for list-form availability; Lua 5.1 stops iteration at the first missing numeric index, silently dropping valid later activities.
+- [x] Changed the list scan to inspect numeric integer keys with `pairs()` while retaining the existing activity-set (`activity=true`) contract.
+- [x] Added a regression with `available={[1]="exercise", [3]="resting"}` proving the activity after the hole remains eligible and the personal dislike still affects selection.
+- [~] Awaiting fresh Push and PR CI for this exact source/test/documentation head.
+- [ ] Verify the live activity provider's shape in B42.23 and exercise sparse/filtered results with real activity adapters; this fix only hardens the selector input contract and does not implement live Sim Life actions.
