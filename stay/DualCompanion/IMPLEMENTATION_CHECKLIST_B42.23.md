@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 586 done, 61 partial, 141 open (788 total; strict checked-box ratio 74.37%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 588 done, 61 partial, 141 open (790 total; strict checked-box ratio 74.43%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1123,7 +1123,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Documented the distinction between Viewpoint schedule weights, Viewpoint activity execution, add-on Sim Life decision scoring and actor-owned task execution in README, Source Map, Handoff and TEST_PLAN.
 - [x] Added a detailed Viewpoint Chill extraction map for `A.*` action handlers, `tryJob/chooseNext`, actor ownership and unsafe direct-coordinate/primary-singleton paths.
 - [x] Push run 51940485739 passed the full B42.23 runtime/lifecycle/API job, including the expanded bored/tired/sad mood regressions.
-- [~] On code/test head 370002c9ce2119850b52a4e833d2c4d2d270f162, changed-file Lua 5.1 syntax has passed; SmartZOptimizer Java 25 compile is still in progress.
+- [x] Code/test-head Push run 51940485739 passed all three jobs: B42.23 runtime/lifecycle/API, changed-file Lua 5.1 syntax/regressions, and SmartZOptimizer Java 25 compile.
 - [x] Push run 51940204049 passed all three jobs, including the nine-block routine, mood, hunger/order, and explicit preference precedence regressions.
 - [ ] Connect the decision output to safe actor-owned activity/task adapters and verify real-world task completion, interruption and persistence in a copied B42.23 save.
 
@@ -1135,6 +1135,8 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added regression assertions for selected activity and explanation reasons (`hunger_need`, `order_need`).
 - [x] Audited all current add-on call sites: profile initialization exists, but no scheduler calls `chooseActivity()` or dispatches decisions; documented this as a remaining autonomy integration gate.
 - [x] Code/test-head Push run 51940204049 passed all three jobs: full B42.23 runtime/lifecycle/API fixture, changed-file Lua 5.1 syntax/regressions, and SmartZOptimizer Java 25 compile. The later commits are documentation/checklist-only.
+- [x] Current documentation/checklist-head Push run 51940702061 passed the full B42.23 runtime/lifecycle/API job.
+- [~] The same documentation-head run's changed-file Lua syntax and Java 25 jobs are still in progress.
 - [ ] Verify needs and decisions persist correctly through save/quit/reload in a copied B42.23 save. Hygiene remains tracked but intentionally has no fake cleaning substitute; it requires a real shower/wash adapter.
 
 Test correction note: the first routine-enabled run 51939638312 exposed an interaction in the affinity test because lunchtime correctly favors cooking. The affinity comparison was moved to the free-time block to isolate learned affinity from meal scheduling; the corrected combined suite passed in 51939865509.
