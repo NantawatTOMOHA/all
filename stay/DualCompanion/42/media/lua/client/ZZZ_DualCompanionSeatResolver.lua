@@ -803,19 +803,20 @@ end
 
 local function sitFace(plan)
     local directions = rawget(_G, "IsoDirections")
-    if type(directions) ~= "table" or type(directions.fromString) ~= "function" then
-        return nil
-    end
-    local ok, direction = pcall(directions.fromString, plan.dir)
-    if not ok or direction == nil then return nil end
-    if plan.side == "Left" then
-        local rotated, face = call(direction, "RotRight", 2)
-        return rotated and face or nil
-    elseif plan.side == "Right" then
-        local rotated, face = call(direction, "RotLeft", 2)
-        return rotated and face or nil
-    end
-    return direction
+    if type(directions) ~= "table" then return nil end
+    -- Use the exact B42.23 enum constants instead of undocumented Lua-side
+    -- rotation helpers. This preserves the upstream RotRight(2)/RotLeft(2)
+    -- cardinal mapping for the four SeatingManager approach directions.
+    local faces = {
+        N = {Front="N", Left="E", Right="W"},
+        E = {Front="E", Left="S", Right="N"},
+        S = {Front="S", Left="W", Right="E"},
+        W = {Front="W", Left="N", Right="S"},
+    }
+    local byDirection = faces[plan.dir]
+    local faceName = type(byDirection) == "table" and byDirection[plan.side] or nil
+    local face = type(faceName) == "string" and directions[faceName] or nil
+    return face
 end
 
 local function beginChairSit(body, detail, context, job)
