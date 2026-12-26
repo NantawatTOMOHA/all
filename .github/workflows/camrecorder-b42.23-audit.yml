@@ -40,20 +40,31 @@ jobs:
           done
           grep -Fx "javaPkgName=camrecorder" CamRecorder/42/mod.info
           grep -Fx "javaJarFile=media/java/client/CamRecorder.jar" CamRecorder/42/mod.info
+          grep -Fx "versionMax=42.23" CamRecorder/42/mod.info
 
-      - name: Check Java class format and entry points
+      - name: Check Java class format and Lua-facing API contracts
         shell: bash
         run: |
           set -euo pipefail
           CP="CamRecorder/42/media/java/client/CamRecorder.jar:ZombieBuddy/libs/ZombieBuddy.jar:Viewpoint/42/media/java/client/Viewpoint.jar:pz42.23/projectzomboid.jar"
-          javap -classpath "$CP" -p camrecorder.Main camrecorder.VideoLab camrecorder.FixedProbe camrecorder.ViewpointApi
-          major=$(javap -classpath "$CP" -verbose camrecorder.Main | awk '/major version:/ {print $3; exit}')
-          test -n "$major"
-          if [ "$major" -gt 69 ]; then
-            echo "CamRecorder bytecode major $major is newer than Java 25 (69)."
-            exit 1
-          fi
-          echo "CamRecorder Main class bytecode major: $major"
+          javap -classpath "$CP" -p camrecorder.Main camrecorder.VideoLab camrecorder.FixedProbe camrecorder.ViewpointApi > "$RUNNER_TEMP/camrecorder-api.txt"
+
+          # These are called directly by the Lua loader/UI and startup diagnostics.
+          grep -Fq 'public static void main(java.lang.String[]);' "$RUNNER_TEMP/camrecorder-api.txt"
+          grep -Fq 'public static java.lang.String status();' "$RUNNER_TEMP/camrecorder-api.txt"
+          grep -Fq 'public static boolean startSized(java.lang.String, int, int);' "$RUNNER_TEMP/camrecorder-api.txt"
+          grep -Fq 'public static boolean setRange(int);' "$RUNNER_TEMP/camrecorder-api.txt"
+          echo "Required Lua-facing Java entry points are present."
+
+          for class in camrecorder.Main camrecorder.VideoLab camrecorder.FixedProbe camrecorder.ViewpointApi; do
+            major=$(javap -classpath "$CP" -verbose "$class" | awk '/major version:/ {print $3; exit}')
+            test -n "$major"
+            if [ "$major" -gt 69 ]; then
+              echo "$class bytecode major $major is newer than Java 25 (69)."
+              exit 1
+            fi
+            echo "$class bytecode major: $major"
+          done
 
       - name: Detect missing Project Zomboid and ZombieBuddy classes
         shell: bash
