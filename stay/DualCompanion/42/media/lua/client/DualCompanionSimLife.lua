@@ -480,6 +480,12 @@ function SL.chooseActivity(slot, context)
             if activity == profile.hobbies.primary then add(16, "personal_hobby") end
             if profile.hobbies.likes[activity] then add(24, "liked_activity") end
             if profile.hobbies.dislikes[activity] then add(-40, "disliked_activity") end
+            -- Completed activities gradually build actor-local affinity. Use a
+            -- neutral midpoint for older profiles without an explicit affinity
+            -- entry, so migration does not penalize activities they have never
+            -- tried. Explicit likes/dislikes remain stronger than learned affinity.
+            local affinity = clamp(profile.hobbies.affinity[activity] or 50, 0, 100)
+            add((affinity - 50) * 0.12, "learned_affinity")
             if n.energy < 30 then
                 if activity == "resting" or activity == "watching_tv" or activity == "reading" then add(22, "low_energy") end
                 if activity == "exercise" then add(-35, "low_energy") end
