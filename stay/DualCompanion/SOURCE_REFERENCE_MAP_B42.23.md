@@ -136,3 +136,21 @@ The following Git tree revisions were observed during the 2026-12-26 inspection:
 - Project fallback/add-on branch tree (`NantawatTOMOHA/all`, `feature/stay-with-me-dual-companion-b42-23`): `a6f0b6fe148646580e975be2fe59b752dd1083ee`.
 
 These are inspection snapshots, not permanent pins. Re-fetch current branch trees before a future implementation if upstream sources may have changed. When this guide is updated, record the new inspection date and tree revisions.
+
+### Individually fetched reference blobs (2026-12-26)
+
+Viewpoint Sim Life (NantawatTOMOHA/all, main):
+- 42/media/lua/client/StayWithMeLife.lua: 834f0e317aac4fd7655bc92681e18fb2a6ea9248.
+- 42/media/lua/client/StayWithMeChill.lua: b441ec2661c1a06100d74b9a8c61d8f7203aeb54.
+- 42/media/lua/client/StayWithMeRoutine.lua: 0447247e2c587d5094ddd1c35d96fc3db542089e.
+- 42/media/lua/client/StayWithMeWorkout.lua: e416584b2bb8659c3ab4cd4b9f7c2becaec3bd73.
+- 42/media/lua/client/StayWithMeExtras.lua: 55b740f62b2970a2834052cf7be381783576fb01.
+- 42/media/lua/client/StayWithMeCompat.lua: 05ff98544ccb6e164d0a6772774ddb373b885ef0.
+- 42/mod.info: 7ba0848a2cd25a7c013edcd16b066e9fff7f2730 (requires Viewpoint and Bridge; versionMin=42.21).
+
+Stay With Me Original (rdflwr13/stay-with-me, default branch):
+- README.md: e353464ace757718c7aef50030cad11f68e9e593.
+- Contents/mods/Bridge/AI_AGENTS.md: e173c819fbf4374f2fead26d4107156de085b8d6.
+- Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua: 69ac6efac70869e70c661d978f65ad25fb83d8b3.
+
+A blob SHA identifies the exact file content inspected at that moment; it does not guarantee the remote branch will remain at that revision. Re-fetch and compare before using the source for a new implementation.
