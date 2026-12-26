@@ -214,3 +214,12 @@ Audited `stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua` (6,3
 - Social 'received/gifted' callbacks must be invoked only after verified transfer, with actor identity passed explicitly; never call the existing primary-only callback as a shortcut.
 
 This is a newly documented upstream gap and a reason the `gift` adapter remains unregistered. It does not modify the Original mod or change its immortal companion protection.
+
+## 11. Rollback checkpoint persistence across cancel retries (2026-12-26)
+
+- The TaskRuntime now commits a validated detached job.state snapshot after cancel() as well as after start() and update(), including when the callback throws or returns failure.
+- This matters because rollback is allowed to be incremental: a handler may restore one actor/world property, record the completed rollback step, then fail while restoring a later property. A retry must resume from that checkpoint rather than replaying the first mutation blindly.
+- The active job and exact world-resource lease remain held while cancellation is incomplete. The runtime releases the lease only after cancel() reports success and the state snapshot is valid.
+- Regression coverage injects an exception after the first rollback checkpoint, verifies the checkpoint survives on the active job, then verifies the retry observes it and releases only the exact lease after successful completion.
+- Handler contract: cancellation callbacks must still be idempotent and must only write bounded plain-data progress into job.state. A callback must not store Java wrappers, closures, metatables, or unbounded object graphs in the checkpoint.
+- This closes the runtime retry-state gap; it does not implement the missing seat/read/lay task adapters or prove rollback against live B42.23 Java world objects.
