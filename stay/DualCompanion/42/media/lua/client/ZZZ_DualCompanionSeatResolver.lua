@@ -576,7 +576,7 @@ function SR.findNearestBed(slot, radius)
 end
 
 function SR.reserveNearestBed(slot, radius)
-    local record, _, _, actorError = actor(slot)
+    local record, _, body, actorError = actor(slot)
     if record == nil then return false, actorError end
     local candidate, reason = SR.findNearestBed(slot, radius)
     if candidate == nil then return false, reason or "no safe unoccupied bed found" end
