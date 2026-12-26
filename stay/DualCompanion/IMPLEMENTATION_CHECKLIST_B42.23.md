@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 562 done, 62 partial, 138 open (762 total; strict checked-box ratio 73.75%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 563 done, 61 partial, 138 open (762 total; strict checked-box ratio 73.88%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1077,7 +1077,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added a bounded affinity contribution to activity scoring, with a neutral midpoint (50) for legacy/uninitialized activity entries. Explicit likes/dislikes remain stronger modifiers.
 - [x] Added lifecycle regressions proving a high learned affinity changes the preferred activity, the explanation includes `learned_affinity`, and reversing the affinity reverses the choice.
 - [x] PR-event run 51938575107 passed all three jobs: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture, and SmartZOptimizer Java 25 compile. The new learned-affinity regression is included in the lifecycle suite.
-- [~] Push-event run 51938644238 has passed the Dual Companion B42.23 runtime/lifecycle/API job; changed-file Lua syntax and SmartZOptimizer Java 25 jobs are still running at this reconciliation.
+- [x] Push-event run 51938644238 also passed all three jobs: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture, and SmartZOptimizer Java 25 compile. The latest subsequent commit only updates checklist evidence.
 - [ ] Validate preference/affinity persistence through a copied B42.23 save and confirm actual activity adapters consume decisions; the scorer still does not execute chores, hobbies, or animations.
 
 
