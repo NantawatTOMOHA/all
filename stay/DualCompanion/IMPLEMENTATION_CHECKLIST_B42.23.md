@@ -1019,7 +1019,7 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the Sit/Bed/occupancy APIs used by the future animation adapter.
 - [~] Implement actor-owned chair/bed approach movement and Follow route handoff through the existing PathFindBehavior2 state; harness tests pass, but full in-game path preemption and Follow replan remain unverified.
 - [ ] Implement chair Sit/Stand animation lifecycle with collision left unchanged and verified rollback of every Java-side state mutation.
-- [ ] Implement actor-owned bed approach arbitration and a safe multi-tile bed occupancy lifecycle in game.
+- [~] Validate bed approach arbitration and full multi-tile occupancy in the live game; harness coverage exists, but B42.23 in-game behavior is unverified.
 - [ ] Implement Lay/GetUp animation lifecycle and bed-part cleanup.
 - [ ] Integrate Read/Rest only after Sit/Lay lifecycle and item ownership are independently verified.
 - [ ] Run live B42.23 tests with two companions, ZombieBuddy, Viewpoint and Project A-Life; CI is not a substitute for in-game proof.
