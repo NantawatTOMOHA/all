@@ -7,6 +7,7 @@ Target: Project Zomboid B42.23, single-player
 Working repository: `NantawatTOMOHA/all`  
 Working branch: `feature/stay-with-me-dual-companion-b42-23`  
 PR: #46 (Draft)
+Current add-on version: `0.6.13`.
 
 ---
 
