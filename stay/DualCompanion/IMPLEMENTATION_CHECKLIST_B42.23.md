@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head; Sim Life sparse-provider and contradictory-preference fixes are committed, awaiting fresh CI. Current ledger: 0 done, 0 partial, 0 open (0 total; strict checked-box ratio NaN%). No live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head; Sim Life sparse-provider and contradictory-preference fixes are committed, awaiting fresh CI. Current ledger: 500 done, 52 partial, 122 open (674 total; strict checked-box ratio 74.18%). No live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
