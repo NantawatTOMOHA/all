@@ -158,8 +158,11 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
         clearState(state)
     end
 
-    if profile.autonomyEnabled ~= true or mode ~= "stay" or threatSafe ~= true
-            or canStart ~= true then
+    if profile.autonomyEnabled ~= true then
+        context.simLifeScheduler = nil
+        return false, "autonomous rest is disabled"
+    end
+    if mode ~= "stay" or threatSafe ~= true or canStart ~= true then
         return false, "autonomous rest is not currently eligible"
     end
     if now < (finite(state.lastDecisionAt) and state.lastDecisionAt or 0)
