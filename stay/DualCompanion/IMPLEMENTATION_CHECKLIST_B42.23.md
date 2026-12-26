@@ -899,3 +899,12 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [x] Added lifecycle regressions for corrupt/legacy primary-hobby values and for reading's energy/fun deltas.
 - [~] Awaiting CI on the exact code/test head; no gameplay execution is claimed by these model-level tests.
 - [ ] Connect selected hobbies to actor-owned activity execution only after the relevant B42.23 animation, movement, item and cancellation contracts are verified.
+
+
+## 62. Sim Life slot identity nil-fallback isolation — 2026-12-26
+
+- [x] Found and fixed a Lua `and/or` fallback in `actorId(1)`: when the primary saved ID was nil, the expression incorrectly selected the secondary saved ID.
+- [x] Replaced the expression with explicit slot branches so slot 1 can only resolve `bodyId` and slot 2 can only resolve `dualCompanionBodyId`.
+- [x] Added a regression that temporarily removes the primary ID while retaining the secondary ID, verifies slot 1 initialization fails closed, restores the primary ID, and verifies the secondary profile identity remains unchanged.
+- [~] Awaiting CI on the updated branch head; this regression is automated source/model coverage, not an in-game save test.
+- [ ] Audit all remaining actor-slot selection expressions across the complete addon and add equivalent missing-ID isolation cases where applicable.
