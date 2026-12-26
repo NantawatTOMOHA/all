@@ -976,6 +976,7 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [x] Added a dedicated PoseController module with slot-2-only identity and generation validation through the existing Actor Registry.
 - [x] Added actor-local pose reservation state; Companion 1's pose/route/task globals remain outside the addon's mutable ownership.
 - [x] Added exclusive seat/bed resource keys through the existing WorldCoordinator; exact owner/task/lease-token metadata is retained in the actor context.
+- [x] Extended the existing read-only lease inspection result with its exact token (backward-compatible extra return value); pose validation now rejects a replaced token, not merely a matching owner/task.
 - [x] Added action-token ownership through the existing Registry action arbiter, including validate, renew and explicit completed/cancelled/failed close paths.
 - [x] Added fail-closed validation for unsupported resource kinds, non-integer/non-finite coordinates, missing object identity, stale actor generation, duplicate actor pose and lost world lease.
 - [x] Kept the controller engine-neutral: it does not call upstream BridgeTask singleton handlers, does not set animation/bump variables, does not move the actor, and does not mutate collision state.
