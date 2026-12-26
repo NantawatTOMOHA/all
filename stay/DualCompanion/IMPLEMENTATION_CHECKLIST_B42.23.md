@@ -868,3 +868,14 @@ Current ledger recount after section 57: 460 done, 41 partial, 109 open (610 tot
 - [ ] Add tests for full inventory, item moved mid-transaction, stacked item quantities, transfer cancellation, recipient identity, duplicate callback, save/chunk transition and exact rollback.
 
 Current ledger recount after section 58: 463 done, 42 partial, 111 open (616 total); strict checked-box ratio 75.16%. Checklist ratio is bookkeeping only and must not be described as feature completion.
+
+## 59. Regression guard for the upstream outbound-gift API gap (2026-12-26)
+
+- [x] Added source-contract assertions to `tests/lua/test_dual_companion_lifecycle.lua` for the Original `giftHanded` call/definition mismatch.
+- [x] Added assertions distinguishing primary-bound `BridgeInventory.handed` from the absent outbound gift helper.
+- [x] Added assertions that the addon TaskRuntime does not call `BridgeTask.start`, `BridgeTask.kinds`, or the unverified `BridgeInventory.giftHanded` API.
+- [~] CI run `51882123770` was triggered for the test change; its jobs were in progress at the last inspection.
+- [ ] Implement a real actor-addressed outbound gift transaction only after the B42.23 transfer-action contract is verified.
+
+Current ledger recount after section 59: 466 done, 43 partial, 112 open (621 total); strict checked-box ratio 75.04%. This ratio measures documented checklist items only, not completed gameplay features.
+
