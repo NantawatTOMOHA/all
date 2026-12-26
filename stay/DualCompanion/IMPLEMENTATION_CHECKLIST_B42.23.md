@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 545 done, 56 partial, 132 open (733 total; strict checked-box ratio 74.35%). The latest CI and engine-fixture evidence is recorded below; no live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 545 done, 57 partial, 132 open (734 total; strict checked-box ratio 74.25%). The latest CI and engine-fixture evidence is recorded below; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1053,3 +1053,4 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] The only B42.23 class found containing vanilla `OnBedStarted`/bed animation identifiers is `zombie.ai.states.PlayerOnBedState`; its update path calls `IsoPlayer.pressedMovement`. This is a player-specific state and is not safe to invoke on the humanized IsoZombie companion.
 - [ ] Implement and verify an IsoZombie-compatible bed animation/transition path that preserves normal collision and does not teleport. Until such a path is demonstrated, do not register a Lay/GetUp handler or mark bed parity complete.
 - [x] No duplicate function declarations were found in the reviewed SeatResolver, PoseController, or TaskRuntime modules; the occupancy hardening extends the existing shared helper rather than introducing a second occupancy manager.
+- [~] Bed orientation now fails closed when neither the sprite `Facing` property nor `SeatingManager.getFacingDirection` can resolve head/foot direction; regression added, awaiting the latest PR CI run.
