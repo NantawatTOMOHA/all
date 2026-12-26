@@ -223,6 +223,7 @@ Decision-core invariants added in the current continuation:
 - A false safety flag takes priority and returns `seek_safety` even before ordinary candidate scoring.
 - Daily routine scoring maps the nine Viewpoint time blocks onto supported add-on activities only; mood/intensity scoring is an additional preference signal, not a task dispatch or moodle mutation.
 - Regression coverage includes breakfast/cooking, chores/cleaning, evening/TV, bedtime/rest, and bored-mood/leisure selection. The test uses a detached profile snapshot and restores it after the scenario.
+- Low hunger prioritizes cooking/shared meals; low household-order prioritizes cleaning. Hygiene remains a tracked simulated need but must not be satisfied by a fake cleaning score; add a shower/wash activity only with a verified actor-owned task adapter.
 
 Before extending Sim Life, read this section and the current tests around the `Sim Life profiles` block in `tests/lua/test_dual_companion_lifecycle.lua`. Do not call Viewpoint's Chill or Compat runtime for slot 2.
 
