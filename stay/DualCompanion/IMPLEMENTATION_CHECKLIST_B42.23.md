@@ -10,12 +10,12 @@
 - [x] Classified Project A-Life, ZombieBuddy, and TDDUP as compatibility targets, not required dependencies; systems must remain enabled.
 - [x] Recorded Workshop IDs / Mod IDs for Viewpoint Sim Life, Lifestyle: Hobbies, and Lean & Lie; captured Lifestyle's permission restriction and Lean & Lie's TchernoLib dependency.
 - [~] Confirmed Lifestyle's current listing advertises B42.23+, but concrete callable adapter APIs and permission are not established; Lean & Lie's B42.23 adapter API is also unverified.
-- [~] Added CI metadata/contract checks for the dependency boundary; await the workflow run on the latest PR head before marking the guard verified.
+- [x] CI dependency-classification guard passed in PR run 51938575107 and Push run 51938644238; addon metadata retains only `require=Bridge`.
 - [ ] Implement and test concrete Lifestyle: Hobbies / Lean & Lie adapters only after exact source/API and B42.23 compatibility are verified; absent-mod fallback must remain covered.
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 563 done, 61 partial, 138 open (762 total; strict checked-box ratio 73.88%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 564 done, 60 partial, 138 open (762 total; strict checked-box ratio 74.02%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
