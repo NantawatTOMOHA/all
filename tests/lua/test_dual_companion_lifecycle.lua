@@ -586,16 +586,16 @@ local seatContextAfter = assert(addon.getControllerState(2))
 assert(seatContextAfter.control.hasActiveAction == false,
     "seat cancellation must leave no active actor action token")
 
-local initialControllerState = assert(addon.getControllerState(2))
-assert(type(initialControllerState.task.jobs) == "table"
-    and initialControllerState.task.jobs.status == "idle"
-    and initialControllerState.task.jobs.queued == 0
-    and initialControllerState.task.jobs.revision == 0,
-    "controller diagnostics must expose the separate actor-owned job queue without merging waypoint queue state")
-assert(type(initialControllerState.movement) == "table"
-    and initialControllerState.movement.pathActive == false
-    and initialControllerState.movement.pathAbortPending == false,
-    "controller diagnostics must expose actor-owned path state without returning mutable context")
+local postPoseTaskControllerState = assert(addon.getControllerState(2))
+assert(type(postPoseTaskControllerState.task.jobs) == "table"
+    and postPoseTaskControllerState.task.jobs.status == "completed"
+    and postPoseTaskControllerState.task.jobs.queued == 0
+    and postPoseTaskControllerState.task.jobs.revision > 0,
+    "controller diagnostics must expose completed actor-owned approach jobs without merging waypoint queue state")
+assert(type(postPoseTaskControllerState.movement) == "table"
+    and postPoseTaskControllerState.movement.pathActive == false
+    and postPoseTaskControllerState.movement.pathAbortPending == false,
+    "controller diagnostics must expose the cleaned actor-owned path state without returning mutable context")
 local savedTaskContext = actorContext.task
 actorContext.task = false
 local corruptSnapshot, corruptSnapshotReason = addon.getControllerState(2)
