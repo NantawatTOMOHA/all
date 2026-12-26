@@ -426,6 +426,13 @@ local racedSeatReserve = seatResolver.reserveNearest(2, 4)
 assert(racedSeatReserve == false,
     "seat resolver must recheck occupancy after discovery and before acquiring a lease")
 seatObject.isFurnitureOccupied = originalSeatOccupancy
+seatObject.isFurnitureOccupied = function() return nil end
+assert(seatResolver.findNearest(2, 4) == nil,
+    "chair discovery must reject a non-boolean occupancy result")
+seatObject.isFurnitureOccupied = function() error("injected chair occupancy JNI failure") end
+assert(seatResolver.findNearest(2, 4) == nil,
+    "chair discovery must reject an occupancy API exception")
+seatObject.isFurnitureOccupied = originalSeatOccupancy
 local bedStandSquare = testSquare(13, 10, 0)
 local bedSquare = testSquare(14, 10, 0)
 local bedFootSquare = testSquare(15, 10, 0)
