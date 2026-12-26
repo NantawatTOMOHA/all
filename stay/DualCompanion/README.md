@@ -47,6 +47,9 @@ See [DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md](DEPENDENCY_AND_INTEGRATION_C
 - Setting or clearing an explicit Like/Dislike does not manufacture, erase, or reset learned affinity. Explicit preferences remain stronger independent modifiers.
 - Invalid safety, indoor, hour, weather-type, and availability context is rejected safely; malformed availability cannot accidentally enable every activity. Unsafe-location selection takes priority.
 - Lifecycle regressions cover affinity-based choice changes, reversed affinity, neutral first-use learning, preference/learning separation, interrupted activity, malformed context, empty availability, and safety priority.
+- The scorer now maps the Viewpoint nine-block daily schedule onto the add-on's supported activities (breakfast/cooking, chores/cleaning, evening relaxation, bedtime/rest, and free-time hobbies) without importing Viewpoint code.
+- Current mood and intensity add bounded activity preferences (for example bored favors leisure, tired favors rest, and sad favors social/comfort activities); mood is not treated as a replacement for simulated needs.
+- Regression coverage isolates breakfast, chores, evening, bedtime, and bored-mood decisions using a neutral profile snapshot and restores the saved profile afterward.
 - This is a decision-quality improvement only. The selected activity is still not dispatched into a real task, animation, or autonomous routine; CI and copied-save validation remain separate gates.
 
 ## v0.6.11 — Original immortality protection preserved
