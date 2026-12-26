@@ -452,6 +452,16 @@ assert(seatResolver.validateBed(2, secondaryRecord.persistentId,
     secondaryRecord.generation, bedReservation.actionToken) == false,
     "bed reservation must fail closed when the bed becomes occupied")
 bedOccupiedFlag = false
+local bedFootOccupant = makeBody(888, 15, 10)
+instanceof = function(object) return object == bedFootOccupant end
+bedFootSquare.movers = javaList({bedFootOccupant})
+assert(seatResolver.validateBed(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedReservation.actionToken) == false,
+    "bed reservation must reject a character occupying any sprite-grid tile")
+bedFootSquare.movers = javaList({})
+assert(seatResolver.validateBed(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedReservation.actionToken) == true,
+    "bed reservation must revalidate after all sprite-grid tiles are clear")
 assert(seatResolver.releaseBed(2, secondaryRecord.persistentId,
     secondaryRecord.generation, bedReservation.actionToken, "cancelled") == true,
     "bed resolver must release the exact bed reservation")
