@@ -134,11 +134,17 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 end
                 local stood, detail = seats.stand(slot)
                 if stood == true then
-                    local recorded, recordError = SL.recordActivity(slot, "resting", "completed",
-                        "actor-owned chair rest completed and stand-up postcondition verified")
+                    local completed = profile.autonomyEnabled == true and mode == "stay"
+                        and threatSafe == true and state.startedAt ~= nil
+                        and now - state.startedAt >= Scheduler.REST_DURATION_MS
+                    local outcome = completed and "completed" or "interrupted"
+                    local note = completed
+                        and "actor-owned chair rest completed and stand-up postcondition verified"
+                        or "chair rest ended early; stand-up postcondition verified"
+                    local recorded, recordError = SL.recordActivity(slot, "resting", outcome, note)
                     clearState(state)
                     if not recorded then return false, recordError end
-                    return true, detail or "rest completed"
+                    return true, completed and (detail or "rest completed") or "rest interrupted safely"
                 end
                 return true, detail or "stand-up cleanup pending"
             end
