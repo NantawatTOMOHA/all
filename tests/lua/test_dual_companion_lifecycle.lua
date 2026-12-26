@@ -3423,6 +3423,7 @@ assert(simOneOK == true and simTwoOK == true, "both companion Sim Life profiles 
 local simOne = assert(simLife.getProfile(1))
 local simTwo = assert(simLife.getProfile(2))
 assert(simOne.actorId ~= simTwo.actorId, "Sim Life profiles must bind to distinct persistent companion IDs")
+assert(simTwo.autonomyEnabled == false, "new Sim Life profiles must default autonomous activity off")
 
 -- Lua's "and/or" idiom must not fall through from a missing primary ID to the
 -- secondary ID. Otherwise slot 1 can silently read or overwrite slot 2's profile.
@@ -3748,6 +3749,8 @@ do
         if standPendingOnce then standPendingOnce = false; return false, "stand cleanup pending" end
         return true, "stand postcondition verified"
     end
+    assert(simLife.setAutonomy(1, true) == false, "autonomy must never control Original-owned Companion 1")
+    assert(simLife.setAutonomy(2, "true") == false, "autonomy setting must require a boolean")
     assert(simLife.setAutonomy(2, true) == true, "Companion 2 autonomy opt-in must persist")
     assert(simLife.isAutonomyEnabled(2) == true, "autonomy status must read the saved opt-in")
     local beforeRestCount = simLife.getProfile(2).activityCounts.resting or 0
@@ -3938,5 +3941,18 @@ assert(not seatResolverSource:find(":setX(", 1, true)
 assert(not seatResolverSource:find("BridgeTask.", 1, true)
     and not seatResolverSource:find("Bridge.body", 1, true),
     "actor-owned chair Sit/Stand must not call primary singleton handlers or body state")
+
+local schedulerSourceFile = assert(io.open(
+    "stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua", "rb"),
+    "cannot read Sim Life scheduler source")
+local schedulerSource = schedulerSourceFile:read("*a")
+schedulerSourceFile:close()
+assert(not schedulerSource:find("BridgeTask.", 1, true)
+    and not schedulerSource:find("Bridge.body =", 1, true)
+    and not schedulerSource:find("setCollidable(false)", 1, true)
+    and not schedulerSource:find(":setX(", 1, true)
+    and not schedulerSource:find(":setY(", 1, true)
+    and not schedulerSource:find(":setZ(", 1, true),
+    "Sim Life scheduler must use actor-owned adapters without singleton mutation, collision bypass or coordinate writes")
 
 print("PASS: Dual Companion lifecycle, immortality protection, Sim Life profile isolation, social identity binding and fail-closed guards")
