@@ -261,6 +261,18 @@ assert(duplicatePose == false and tostring(duplicatePoseReason):find("already ow
 assert(poseController.validate(2, secondaryRecord.persistentId,
     secondaryRecord.generation, poseToken) == true,
     "exact actor action and world lease must validate")
+local poseLease = addon.WorldCoordinator._leases[poseSnapshot.targetKey]
+assert(type(poseLease) == "table" and poseLease.token ~= nil,
+    "pose reservation must retain the exact coordinator lease")
+local originalPoseLeaseToken = poseLease.token
+poseLease.token = originalPoseLeaseToken + 1
+assert(poseController.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, poseToken) == false,
+    "pose validation must reject a replaced resource lease token")
+poseLease.token = originalPoseLeaseToken
+assert(poseController.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, poseToken) == true,
+    "pose validation must recover after exact lease token is restored")
 assert(poseController.validate(2, secondaryRecord.persistentId,
     secondaryRecord.generation + 1, poseToken) == false,
     "pose action must reject stale actor generations")
