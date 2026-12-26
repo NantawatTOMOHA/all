@@ -209,3 +209,5 @@ On a copied B42.23 save, repeat Follow and queued-move tests on flat ground, sta
 - Verify interrupted, failed, and declined outcomes do not increase learned affinity.
 - Verify malformed `safe`, `indoor`, `hour`, and `available` context values fail closed; an empty availability table returns no available activity.
 - Verify `safe=false` selects the emergency `seek_safety` result before normal activity scoring.
+- Verify Viewpoint-inspired schedule decisions at breakfast (cooking), chores (cleaning), evening (watching TV), and bedtime (resting) while all personality/need/preference values are neutral.
+- Verify a high-intensity bored mood influences leisure selection and reports the `current_mood` reason; reset the temporary mood and restore the saved profile after the test.
