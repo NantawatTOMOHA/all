@@ -60,7 +60,7 @@ jobs:
           JAR="CamRecorder/42/media/java/client/CamRecorder.jar"
           CP="ZombieBuddy/libs/ZombieBuddy.jar:pz42.23/projectzomboid.jar"
           jdeps --multi-release base --missing-deps --class-path "$CP" "$JAR" | tee "$RUNNER_TEMP/camrecorder-missing-deps.txt" || true
-          if grep -E -- '-> (zombie\\.|me\\.zed_0xff\\.zombie_buddy\\.)' "$RUNNER_TEMP/camrecorder-missing-deps.txt"; then
+          if grep -E -- '-> (zombie\.|me\.zed_0xff\.zombie_buddy\.)' "$RUNNER_TEMP/camrecorder-missing-deps.txt"; then
             echo "CamRecorder references a missing PZ or ZombieBuddy class."
             exit 1
           fi
