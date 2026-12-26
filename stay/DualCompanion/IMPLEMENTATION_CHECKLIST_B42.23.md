@@ -1119,7 +1119,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Re-fetched and inspected the exact Viewpoint `StayWithMeRoutine.lua` and `StayWithMeChill.lua` source blobs before adapting behavior.
 - [x] Added nine time-of-day blocks mapped only to the add-on's supported activity catalog; no Viewpoint runtime import or Original singleton calls were introduced.
 - [x] Added bounded mood/intensity activity modifiers for happy, sad, stressed, bored, angry, relaxed, excited and tired states.
-- [x] Added regression coverage for breakfast/cooking, chores/cleaning, evening/TV, bedtime/rest and bored-mood/leisure selection with a neutral profile snapshot restored after the test.
+- [x] Added regression coverage for breakfast/cooking, chores/cleaning, evening/TV, bedtime/rest, and bored/tired/sad mood selection with a neutral profile snapshot restored after the test.
 - [x] Documented the distinction between Viewpoint schedule weights, Viewpoint activity execution, add-on Sim Life decision scoring and actor-owned task execution in README, Source Map, Handoff and TEST_PLAN.
 - [x] Push run 51940204049 passed all three jobs, including the nine-block routine, mood, hunger/order, and explicit preference precedence regressions.
 - [ ] Connect the decision output to safe actor-owned activity/task adapters and verify real-world task completion, interruption and persistence in a copied B42.23 save.
