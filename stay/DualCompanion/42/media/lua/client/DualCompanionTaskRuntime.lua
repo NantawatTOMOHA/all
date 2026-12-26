@@ -267,13 +267,20 @@ local function invokeHandler(handler, method, record, context, job, reason, pers
     if view == nil then return false, viewError end
     local actorView = handlerContextView(context)
     local ok, result, detail = pcall(handler[method], record.body, actorView, view, reason)
-    if ok and persistState then
+    -- Persist a valid detached state snapshot even when the callback throws.
+    -- start/update may have already performed a world or actor side effect before
+    -- the exception; cancel() needs the latest rollback intent to undo it safely.
+    -- Never copy malformed state back, and never let a state-copy failure mask a
+    -- successful callback as a valid lifecycle transition.
+    if persistState then
         if type(view.state) ~= "table" then
-            return false, "handler state must remain a table"
+            return false, ok and "handler state must remain a table"
+                or (tostring(result) .. "; handler state must remain a table")
         end
         local stateCopy, stateError = clonePayload(view.state)
         if stateError ~= nil or type(stateCopy) ~= "table" then
-            return false, stateError or "handler state is invalid"
+            local reasonText = stateError or "handler state is invalid"
+            return false, ok and reasonText or (tostring(result) .. "; " .. reasonText)
         end
         job.handlerState = stateCopy
     end
