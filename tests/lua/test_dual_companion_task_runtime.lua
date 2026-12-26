@@ -348,6 +348,45 @@ assert(context.task.activeJob == nil
     and DualCompanion.WorldCoordinator._leases["tree:cancel-throws"] == nil,
     "successful cancel retry must release its exact lease")
 
+-- A cancel callback can itself partially roll back and then throw. Its updated
+-- state must survive so the retry resumes from the rollback checkpoint rather
+-- than repeating the already-applied world mutation.
+local cancelProgressAttempts = 0
+local cancelProgressObserved = false
+assert(RT.register("cancel-progress-throws", {
+    start = function(_, _, job)
+        job.state.rollbackStep = 0
+        return "running"
+    end,
+    update = function() return "running" end,
+    cancel = function(_, _, job)
+        cancelProgressAttempts = cancelProgressAttempts + 1
+        if cancelProgressAttempts == 1 then
+            assert(job.state.rollbackStep == 0,
+                "first cancel must receive the initial rollback checkpoint")
+            job.state.rollbackStep = 1
+            error("injected failure after partial rollback")
+        end
+        cancelProgressObserved = job.state.rollbackStep == 1
+        return cancelProgressObserved
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "cancel-progress-throws", "tree:cancel-progress", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+assert(RT.cancel(2, 22, 4, nil, "partial-rollback") == false)
+assert(context.task.activeJob ~= nil and context.task.activeJob.cleanupPending == true
+    and DualCompanion.WorldCoordinator._leases["tree:cancel-progress"] ~= nil,
+    "partial cancel failure must retain its job and exact resource lease")
+assert(context.task.activeJob.handlerState.rollbackStep == 1,
+    "partial cancel state must be committed even when the callback throws")
+now = now + RT.CLEANUP_RETRY_MS
+assert(RT.update(2, 22, 4) == false)
+assert(cancelProgressAttempts == 2 and cancelProgressObserved,
+    "cancel retry must resume from the persisted rollback checkpoint")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["tree:cancel-progress"] == nil,
+    "successful rollback continuation must release its exact lease")
+
 -- Handler exceptions and malformed callback return values fail closed and clean up.
 assert(RT.register("throws", {
     start = function() error("injected start failure") end,
