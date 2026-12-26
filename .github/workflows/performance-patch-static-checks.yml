@@ -249,6 +249,11 @@ jobs:
           grep -F 'setSittingOnFurniture' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setIsResting' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          # Bed Lay/GetUp is a separate lifecycle from chair Sit/Stand. Probe only
+          # the exact B42.23 actor state API here; animation semantics still require
+          # a dedicated engine-backed test before any Lua handler may use it.
+          grep -F 'setOnBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'isOnBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
