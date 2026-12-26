@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 603 done, 63 partial, 144 open (810 total; strict checked-box ratio 74.44%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 604 done, 63 partial, 144 open (811 total; strict checked-box ratio 74.48%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1145,6 +1145,7 @@ Test correction note: the first routine-enabled run 51939638312 exposed an inter
 ## 78. Opt-in actor-owned Sim Life scheduler — 2026-12-26
 
 - [x] Added `DualCompanionSimLifeScheduler.lua` as a separate add-on module; it does not import Viewpoint Chill or call Original `BridgeTask` / `Bridge.body` singleton handlers.
+- [x] Bumped addon `modversion` and runtime `D.VERSION` from 0.6.12 to 0.6.13; lifecycle tests assert the new version.
 - [x] Added a persistent per-Companion-2 `autonomyEnabled` profile flag, defaulting to false, with `SL.setAutonomy(2, true/false)` and `SL.isAutonomyEnabled(2)`.
 - [x] Every scheduler update resolves slot 2 through Actor Registry and checks exact persistent ID, loaded state and generation before accessing actor context.
 - [x] Integrated scheduler dispatch after the actor-owned TaskRuntime update and before Follow/Wait/Stay yields; an owned rest task retains the actor tick.
