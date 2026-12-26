@@ -1110,3 +1110,14 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Updated Source Reference Map, Developer Handoff, README and TEST_PLAN with exact Viewpoint blob revisions and the new decision-core invariants.
 - [~] Await Push and PR CI for the latest code/test head; do not claim the new regression suite passed until the exact head's workflow is green.
 - [ ] Validate affinity and preference persistence across save/quit/reload on a copied B42.23 save; verify no migration or identity aliasing in an existing Original save.
+
+
+## 76. Viewpoint-inspired daily routine and mood decisions — 2026-12-26
+
+- [x] Re-fetched and inspected the exact Viewpoint `StayWithMeRoutine.lua` and `StayWithMeChill.lua` source blobs before adapting behavior.
+- [x] Added nine time-of-day blocks mapped only to the add-on's supported activity catalog; no Viewpoint runtime import or Original singleton calls were introduced.
+- [x] Added bounded mood/intensity activity modifiers for happy, sad, stressed, bored, angry, relaxed, excited and tired states.
+- [x] Added regression coverage for breakfast/cooking, chores/cleaning, evening/TV, bedtime/rest and bored-mood/leisure selection with a neutral profile snapshot restored after the test.
+- [x] Documented the distinction between Viewpoint schedule weights, Viewpoint activity execution, add-on Sim Life decision scoring and actor-owned task execution in README, Source Map, Handoff and TEST_PLAN.
+- [~] Await the latest Push/PR CI on the exact code/test head; no pass is claimed until the new routine/mood tests complete.
+- [ ] Connect the decision output to safe actor-owned activity/task adapters and verify real-world task completion, interruption and persistence in a copied B42.23 save.
