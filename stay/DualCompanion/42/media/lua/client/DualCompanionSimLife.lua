@@ -431,7 +431,15 @@ end
 local function isAvailable(available, activity)
     if type(available) ~= "table" then return true end
     if available[activity] == true then return true end
-    for _, value in ipairs(available) do if value == activity then return true end end
+    -- Do not use ipairs here: availability can be assembled from optional
+    -- activity providers and may contain holes. ipairs stops at the first nil,
+    -- silently hiding every later valid activity from the planner.
+    for key, value in pairs(available) do
+        if type(key) == "number" and finite(key) and key >= 1
+                and key == math.floor(key) and value == activity then
+            return true
+        end
+    end
     return false
 end
 
