@@ -544,6 +544,8 @@ function SL.chooseActivity(slot, context)
                 if activity == "resting" or activity == "watching_tv" or activity == "reading" then add(22, "low_energy") end
                 if activity == "exercise" then add(-35, "low_energy") end
             end
+            -- Need values are satisfaction scales (0 = unmet, 100 = satisfied).
+            -- Hygiene is deliberately not mapped to cleaning: no verified wash task exists yet.
             if n.hunger < 30 and (activity == "cooking" or activity == "shared_meal") then
                 add(24, "hunger_need")
             elseif n.hunger < 50 and (activity == "cooking" or activity == "shared_meal") then
