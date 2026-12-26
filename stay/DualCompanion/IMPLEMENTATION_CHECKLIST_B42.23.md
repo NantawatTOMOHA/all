@@ -991,7 +991,7 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 
 Progress note: no collision, position, animation, or primary-companion state is changed by this foundation. It does not yet make either Companion sit, lie down, read, or autonomously execute a Sim Life activity.
 
-## 70. Actor-scoped chair discovery and reservation validation — 2026-12-26
+## 70. Actor-scoped chair and multi-tile bed discovery/reservation — 2026-12-26
 
 - [x] Added a dedicated SeatResolver module after the actor-owned PoseController.
 - [x] Restricts discovery and validation to the exact loaded slot-2 actor identity and generation; slot 1 is rejected.
@@ -1002,11 +1002,14 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Rejects occupied furniture and conservatively rejects unreadable moving-character occupancy.
 - [x] Builds a coordinate/sprite/object-index identity and re-resolves that exact object before accepting a reservation.
 - [x] Adds nearest-seat discovery, reservation through the existing PoseController/WorldCoordinator, renewal and exact revalidation/release APIs.
+- [x] Adds multi-tile real-bed head/foot resolution using sprite-grid width/height, sprite-grid tile position and Facing/SeatingManager direction; reservation identity is bound to the resolved head object, not the scanned foot tile.
+- [x] Checks both bed head and foot squares for other moving characters and revalidates bed occupancy before retaining the reservation.
+- [x] Adds nearest-bed discovery, exact head-tile reservation, validation, renewal and cancellation APIs through the existing PoseController/WorldCoordinator.
 - [x] Adds lifecycle regressions for discovery, object identity, stand-square selection, occupancy changes, cancellation, primary-slot rejection and invalid radius.
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
 - [ ] Implement actor-owned approach movement and preemption/restore of Follow routing without duplicating PathFindBehavior2 ownership.
 - [ ] Implement chair Sit/Stand animation lifecycle with collision left unchanged and verified rollback of every Java-side state mutation.
-- [ ] Implement multi-tile bed-head/foot resolution and bed occupancy/approach arbitration.
+- [ ] Implement actor-owned bed approach arbitration and a safe multi-tile bed occupancy lifecycle in game.
 - [ ] Implement Lay/GetUp animation lifecycle and bed-part cleanup.
 - [ ] Integrate Read/Rest only after Sit/Lay lifecycle and item ownership are independently verified.
 - [ ] Run live B42.23 tests with two companions, ZombieBuddy, Viewpoint and Project A-Life; CI is not a substitute for in-game proof.
