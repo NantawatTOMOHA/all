@@ -1013,7 +1013,7 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Adds one shared approach lifecycle for both target kinds: validate exact object/lease, start actor-local pose state, revalidate occupancy every update, approach the engine-derived stand square, and clear state on completion/cancellation.
 - [x] Exposes D.approachSecondary/D.stopSecondaryPath as adapters over the existing per-actor PathFindBehavior2 route state; Follow replans after task completion instead of introducing a second path controller or teleporting.
 - [x] Task cancellation and target-occupancy loss use TaskRuntime's retryable cleanup path; a failed path abort retains task cleanup instead of releasing the target early.
-- [x] Regression tests cover seat approach movement, bed approach movement, occupancy interruption, explicit task cancellation, exact lease ownership and actor pose-state cleanup.
+- [x] Regression tests cover exact chair approach movement, bed approach movement, occupancy interruption during an active route, explicit cancellation during an active route, exact lease ownership, actor pose-state cleanup, and zero calls to setX/setY/setZ/setCollidable from the approach controller.
 - [x] Adds lifecycle regressions for discovery, object identity, stand-square selection, occupancy changes, cancellation, primary-slot rejection and invalid radius.
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
 - [x] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the Sit/Bed/occupancy APIs used by the future animation adapter.
