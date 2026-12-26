@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 584 done, 60 partial, 141 open (785 total; strict checked-box ratio 74.39%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 586 done, 61 partial, 141 open (788 total; strict checked-box ratio 74.37%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1121,6 +1121,9 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added bounded mood/intensity activity modifiers for happy, sad, stressed, bored, angry, relaxed, excited and tired states.
 - [x] Added regression coverage for breakfast/cooking, chores/cleaning, evening/TV, bedtime/rest, and bored/tired/sad mood selection with a neutral profile snapshot restored after the test.
 - [x] Documented the distinction between Viewpoint schedule weights, Viewpoint activity execution, add-on Sim Life decision scoring and actor-owned task execution in README, Source Map, Handoff and TEST_PLAN.
+- [x] Added a detailed Viewpoint Chill extraction map for `A.*` action handlers, `tryJob/chooseNext`, actor ownership and unsafe direct-coordinate/primary-singleton paths.
+- [x] Push run 51940485739 passed the full B42.23 runtime/lifecycle/API job, including the expanded bored/tired/sad mood regressions.
+- [~] On code/test head 370002c9ce2119850b52a4e833d2c4d2d270f162, changed-file Lua syntax and Java 25 jobs are still running; do not claim full workflow completion until they finish.
 - [x] Push run 51940204049 passed all three jobs, including the nine-block routine, mood, hunger/order, and explicit preference precedence regressions.
 - [ ] Connect the decision output to safe actor-owned activity/task adapters and verify real-world task completion, interruption and persistence in a copied B42.23 save.
 
