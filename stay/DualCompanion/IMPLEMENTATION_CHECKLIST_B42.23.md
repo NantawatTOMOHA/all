@@ -1076,8 +1076,8 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Source audit found that completed activities increased the actor-local `hobbies.affinity` value, but `chooseActivity()` did not read that value; learned experience was persisted but had no effect on future choices.
 - [x] Added a bounded affinity contribution to activity scoring, with a neutral midpoint (50) for legacy/uninitialized activity entries. Explicit likes/dislikes remain stronger modifiers.
 - [x] Added lifecycle regressions proving a high learned affinity changes the preferred activity, the explanation includes `learned_affinity`, and reversing the affinity reverses the choice.
-- [x] PR run 51938575107 passed the changed-file Lua 5.1 syntax job and the Dual Companion B42.23 runtime/lifecycle job, including the new learned-affinity regression and exact B42.23.0 fixture/API checks.
-- [~] Full three-job CI remains open until the separate SmartZOptimizer Java 25 compile finishes; this is a repository-wide gate, not a Dual Companion Lua implementation test.
+- [x] PR-event run 51938575107 passed all three jobs: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture, and SmartZOptimizer Java 25 compile. The new learned-affinity regression is included in the lifecycle suite.
+- [~] Push-event run 51938644238 has passed the Dual Companion B42.23 runtime/lifecycle/API job; changed-file Lua syntax and SmartZOptimizer Java 25 jobs are still running at this reconciliation.
 - [ ] Validate preference/affinity persistence through a copied B42.23 save and confirm actual activity adapters consume decisions; the scorer still does not execute chores, hobbies, or animations.
 
 
