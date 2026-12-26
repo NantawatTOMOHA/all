@@ -1,5 +1,7 @@
 # Stay With Me – Dual Companion (B42.23)
 
+Current add-on version: **0.6.13** (`modversion=0.6.13`).
+
 ## Dependency and integration contract (normative)
 
 - **Stay With Me Original** (`Bridge`) is the Main Mod and the only required dependency. It owns Companion 1 and remains the authoritative upstream implementation.
