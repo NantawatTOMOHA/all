@@ -2,7 +2,14 @@
 -- Run from repository root: lua5.1 tests/lua/test_dual_companion_lifecycle.lua
 
 local clock = 10000
+local gameHour, gameNight = 23, 1
 getTimestampMs = function() return clock end
+getGameTime = function()
+    return {
+        getTimeOfDay = function() return gameHour end,
+        getNightsSurvived = function() return gameNight end,
+    }
+end
 
 local world = {}
 local nextId = 2
@@ -3769,6 +3776,20 @@ do
         "stay", true, false)
     assert(commandedTick == false and queuedCalls == 0,
         "scheduler must not pre-empt an actor with another task or command")
+    local savedHour = gameHour
+    gameHour = 12
+    local daytime = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, true)
+    assert(daytime == false and queuedCalls == 0,
+        "rest must not be scheduled during the daytime without low-energy need")
+    gameHour = savedHour
+    local savedClockGetter = getGameTime
+    getGameTime = nil
+    local missingClock = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, true)
+    assert(missingClock == false and queuedCalls == 0,
+        "unreadable in-game clock must fail closed")
+    getGameTime = savedClockGetter
     clock = clock + 40000
     local started, startReason = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
@@ -3806,10 +3827,15 @@ do
     actorContext.task.activeJob = nil
     actorContext.task.jobQueue = {}
     clock = clock + simLife.Scheduler.DECISION_INTERVAL_MS + 1
+    local sameNight = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, true)
+    assert(sameNight == false and queuedCalls == 1,
+        "scheduler must not repeatedly rest during the same in-game night")
+    gameNight = 2
     local secondStart = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(secondStart == true and queuedCalls == 2,
-        "scheduler must permit a later bounded rest decision")
+        "scheduler must permit one bounded rest decision in a later in-game night")
     schedulerState = assert(actorContext.simLifeScheduler)
     actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat"}
     local interrupted = simLife.updateActor(2, record.persistentId, record.generation,
