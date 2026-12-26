@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 575 done, 62 partial, 140 open (777 total; strict checked-box ratio 74.00%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 580 done, 61 partial, 141 open (782 total; strict checked-box ratio 74.17%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1108,7 +1108,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added fail-closed validation for malformed safety, hour, indoor, weather-type, and availability context. `safe=false` retains priority and empty availability returns no candidate.
 - [x] Added regression cases for neutral-first learning, preference/learning separation, interrupted outcomes, malformed contexts, empty availability and emergency safety priority.
 - [x] Updated Source Reference Map, Developer Handoff, README and TEST_PLAN with exact Viewpoint blob revisions and the new decision-core invariants.
-- [~] Await Push and PR CI for the latest code/test head; do not claim the new regression suite passed until the exact head's workflow is green.
+- [x] Push run 51939753083 passed changed-file Lua 5.1 syntax and the B42.23 runtime/lifecycle regression step for the neutral-affinity and invalid-context fixes; Java compile and later hunger/order extensions are tracked separately.
 - [ ] Validate affinity and preference persistence across save/quit/reload on a copied B42.23 save; verify no migration or identity aliasing in an existing Original save.
 
 
@@ -1119,5 +1119,14 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added bounded mood/intensity activity modifiers for happy, sad, stressed, bored, angry, relaxed, excited and tired states.
 - [x] Added regression coverage for breakfast/cooking, chores/cleaning, evening/TV, bedtime/rest and bored-mood/leisure selection with a neutral profile snapshot restored after the test.
 - [x] Documented the distinction between Viewpoint schedule weights, Viewpoint activity execution, add-on Sim Life decision scoring and actor-owned task execution in README, Source Map, Handoff and TEST_PLAN.
-- [~] Await the latest Push/PR CI on the exact code/test head; no pass is claimed until the new routine/mood tests complete.
+- [x] Push run 51939753083 passed the Lua lifecycle suite including the nine-block routine and mood regressions; the full runtime/API job and subsequent hunger/order extension are tracked separately.
 - [ ] Connect the decision output to safe actor-owned activity/task adapters and verify real-world task completion, interruption and persistence in a copied B42.23 save.
+
+
+## 77. Sim Life hunger and household-order needs — 2026-12-26
+
+- [x] Added hunger-aware scoring: low hunger favors cooking/shared meals; moderately low hunger gives a smaller preference.
+- [x] Added household-order scoring: low order favors cleaning; moderate order gives a smaller preference.
+- [x] Added regression assertions for selected activity and explanation reasons (`hunger_need`, `order_need`).
+- [~] Exact-head run 51939865509 has passed Lua syntax/lifecycle test step 4; B42.23 API inspection and the remaining workflow jobs are still running.
+- [ ] Verify needs and decisions persist correctly through save/quit/reload in a copied B42.23 save. Hygiene remains tracked but intentionally has no fake cleaning substitute; it requires a real shower/wash adapter.
