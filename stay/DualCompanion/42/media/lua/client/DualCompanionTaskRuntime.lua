@@ -289,7 +289,10 @@ end
 
 local function safeCancel(handler, record, context, job, reason)
     if type(handler) ~= "table" or type(handler.cancel) ~= "function" then return true end
-    local ok, result = invokeHandler(handler, "cancel", record, context, job, reason, false)
+    -- cancel() is itself a stateful rollback transaction. If it partially
+    -- restores the world and then throws/returns false, the next cleanup retry
+    -- must receive its latest progress marker, just as start/update retries do.
+    local ok, result = invokeHandler(handler, "cancel", record, context, job, reason, true)
     return ok and result ~= false
 end
 
