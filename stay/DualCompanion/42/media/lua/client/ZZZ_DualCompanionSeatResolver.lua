@@ -727,7 +727,8 @@ local function approachTargetHandler(kind)
             pose.targetKey = job.targetKey
             pose.objectId = job.payload.objectId
             pose.x, pose.y, pose.z = job.payload.x, job.payload.y, job.payload.z
-            pose.standX, pose.standY = detail.plan.standX, detail.plan.standY
+            pose.standX = detail.plan.seatX or detail.plan.standX
+            pose.standY = detail.plan.seatY or detail.plan.standY
             pose.taskId = job.id
             pose.actionToken, pose.leaseToken = nil, nil
             local clockOK, startedAt = false, nil
@@ -742,13 +743,15 @@ local function approachTargetHandler(kind)
             local valid, detail = validateApproachTarget(kind, body, context, job, true)
             if not valid then return false, detail end
             local pose = context.pose
-            pose.standX, pose.standY = detail.plan.standX, detail.plan.standY
+            local approachX = detail.plan.seatX or detail.plan.standX
+            local approachY = detail.plan.seatY or detail.plan.standY
+            pose.standX, pose.standY = approachX, approachY
             local approach = D.approachSecondary
             if type(approach) ~= "function" then
                 return false, "actor-owned approach controller unavailable"
             end
             local arrived, status = approach(2, context.identity.persistentId,
-                context.identity.generation, detail.plan.standX, detail.plan.standY,
+                context.identity.generation, approachX, approachY,
                 job.payload.z, 0.65)
             if arrived == true then
                 clearTaskPose(context, job, "approached")
