@@ -629,6 +629,24 @@ local cancelledApproachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(cancelledApproachPose.phase == "idle" and cancelledApproachPose.targetKey == nil,
     "cancelled seat approach must clear only its own actor pose state")
+local actionContext, actionContextGeneration = addon.Registry.getContext(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(actionContext ~= nil and actionContextGeneration == secondaryRecord.generation,
+    "action arbiter regression must resolve the exact secondary context")
+local previousAction = actionContext.control.action
+actionContext.control.action = {owner="regression-other-action"}
+local arbiterBlockedQueued = seatResolver.enqueueApproachSeat(2, 4)
+assert(arbiterBlockedQueued == true,
+    "approach may queue while another action owns the actor; it must validate before start")
+local arbiterBlockedStart = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(arbiterBlockedStart == false,
+    "approach must fail closed when the Registry action arbiter belongs to another operation")
+actionContext.control.action = previousAction
+local arbiterBlockedPose = assert(poseController.snapshot(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(arbiterBlockedPose.phase == "idle" and arbiterBlockedPose.targetKey == nil,
+    "arbiter rejection must not leak a pose reservation")
 assert(seatResolver.APPROACH_BED_REGISTERED == true,
     "SeatResolver must register its actor-owned bed approach task")
 local bedApproachQueued, bedApproachJobId = seatResolver.enqueueApproachBed(2, 4)
