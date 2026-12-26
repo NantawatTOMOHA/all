@@ -910,11 +910,11 @@ function P.resetFollowPathLease(npc, reason, neutralize)
     st.followPathCooldownUntilTick = nil
 end
 
-local function issueFollowPathLease(npc, player, running, brain)
+local function issueFollowPathLease(npc, player, running, brain, goalX, goalY)
     if not npc or not player then return false, "missing_actor" end
     local st = TDDUPCompanionCore.state
     local tick = tonumber(st.tick or 0) or 0
-    local px, py, pz = player:getX(), player:getY(), player:getZ()
+    local px, py, pz = goalX or player:getX(), goalY or player:getY(), player:getZ()
     local tileKey = followTileKey(npc)
     local lease = st.followPathLease
 
@@ -970,6 +970,49 @@ local function issueFollowPathLease(npc, player, running, brain)
     return false, "issue_failed"
 end
 
+
+-- HF98: keep the spouse on an independent trailing world-space goal.
+-- The old controller aimed at the player's exact coordinates and only used a
+-- radial stop band. On IsoPlayer shells this can let collision/animation state
+-- visually couple the two actors. This target stays behind the player's facing
+-- direction; it changes only the path/steering goal, never the NPC transform.
+local function followTrailGoal(npc, player, tick)
+    local px, py, pz = player:getX(), player:getY(), player:getZ()
+    local fx, fy = nil, nil
+    pcall(function()
+        local forward = player:getForwardDirection()
+        if forward then fx, fy = forward:getX(), forward:getY() end
+    end)
+    fx, fy = tonumber(fx), tonumber(fy)
+    local fl = fx and fy and math.sqrt(fx * fx + fy * fy) or 0
+    if fl < 0.001 then
+        local dx, dy = px - npc:getX(), py - npc:getY()
+        local dl = math.sqrt(dx * dx + dy * dy)
+        if dl > 0.001 then fx, fy = dx / dl, dy / dl
+        else fx, fy = 1, 0 end
+    else
+        fx, fy = fx / fl, fy / fl
+    end
+
+    -- Stay slightly behind the player instead of targeting the player's body.
+    local gx, gy = px - fx * 1.35, py - fy * 1.35
+    local st = TDDUPCompanionCore.state
+    local oldX, oldY = tonumber(st.followTrailTargetX), tonumber(st.followTrailTargetY)
+    local oldZ = tonumber(st.followTrailTargetZ)
+    if oldX and oldY and oldZ == tonumber(pz)
+            and math.sqrt((gx - oldX) ^ 2 + (gy - oldY) ^ 2) < 8 then
+        -- Smooth facing changes so the target does not orbit/jump around the NPC.
+        gx = oldX + (gx - oldX) * 0.28
+        gy = oldY + (gy - oldY) * 0.28
+    end
+    st.followTrailTargetX, st.followTrailTargetY, st.followTrailTargetZ = gx, gy, pz
+    return gx, gy, pz
+end
+
+local function followGoalDistance(npc, gx, gy)
+    local dx, dy = gx - npc:getX(), gy - npc:getY()
+    return math.sqrt(dx * dx + dy * dy)
+end
 
 function P.followPlayer(npc, brain, player)
     local d = P.dist2(npc, player)
@@ -1035,12 +1078,16 @@ function P.followPlayer(npc, brain, player)
         return
     end
 
-    if d <= followDistance then
-        -- Do not mirror/orbit the player inside the follow band.  If Follow owned
-        -- an outstanding path action, cancel it once as we enter the band so its
-        -- stale running animation/path state cannot survive a completed traversal.
+    local goalX, goalY, goalZ = followTrailGoal(npc, player, coreTick)
+    local goalDistance = followGoalDistance(npc, goalX, goalY)
+
+    -- Arrive at a trailing point, not the player's collision capsule. This
+    -- prevents the follower shell from being continuously pushed/pulled as if
+    -- both characters were one rigid object.
+    local arrivalRadius = math.min(1.05, math.max(0.75, followDistance * 0.38))
+    if goalDistance <= arrivalRadius then
         if TDDUPCompanionCore.state.followPathLease then
-            P.resetFollowPathLease(npc, "follow-band-reached", true)
+            P.resetFollowPathLease(npc, "follow-trail-goal-reached", true)
         else
             P.clearAIControls(npc)
         end
@@ -1067,7 +1114,7 @@ function P.followPlayer(npc, brain, player)
     local steered = false
     local ok = false
     if not pathOnly then
-        steered = P.applyAISteerToward(npc, player:getX(), player:getY(), running, sprinting)
+        steered = P.applyAISteerToward(npc, goalX, goalY, running, sprinting)
         ok = steered
     end
 
@@ -1077,7 +1124,7 @@ function P.followPlayer(npc, brain, player)
     local shouldPath = pathOnly or (not steered)
     local leaseStatus = nil
     if shouldPath then
-        ok, leaseStatus = issueFollowPathLease(npc, player, running, brain)
+        ok, leaseStatus = issueFollowPathLease(npc, player, running, brain, goalX, goalY)
         brain.pathConfirmed = brain.pathConfirmed or ok
     end
 
@@ -1093,6 +1140,7 @@ function P.followPlayer(npc, brain, player)
             .. " pathOnly=" .. tostring(pathOnly)
             .. " followMode=" .. tostring(followMode)
             .. " followStop=" .. string.format("%.2f", followDistance)
+            .. " trailGoalGap=" .. string.format("%.2f", goalDistance)
             .. " refresh=" .. tostring(refresh)
             .. " playerRunning=" .. tostring(playerRunning)
             .. " playerSprinting=" .. tostring(playerSprinting)

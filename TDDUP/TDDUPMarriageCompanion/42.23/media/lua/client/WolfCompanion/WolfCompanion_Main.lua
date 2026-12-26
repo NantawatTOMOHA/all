@@ -49,6 +49,7 @@ safeRequire("WolfBond/WolfBond_FirearmMaintenance", WolfBond and WolfBond.Spouse
 -- Commands/UI/spawn.
 safeRequire("WolfCompanion/WolfCompanion_Commands", WolfCompanion.updateCommands)
 safeRequire("WolfCompanion/WolfCompanion_Recruitment", WolfCompanion.openRecruitCreator)
+safeRequire("WolfCompanion/TDDUP_AppearanceEditor", TDDUPAppearanceEditor and TDDUPAppearanceEditor.open)
 safeRequire("WolfCompanion/WolfCompanion_ContextMenu", WolfCompanion.onFillWorldObjectContextMenu)
 
 print("[TDDUP v28hx] active-core loader complete; unified dialogue active; newer portrait card UI restored; direct grouped face/text card drag active; portrait click hitboxes repaired; portrait preview faces restored while editing; portrait image toggle active; floating gear strict click guard active; floating layout UI launcher always available; restored portrait sliders active; menu/session UI cleanup active; original pre-structural melee restored; ground finisher fallback removed; active firearm combat removed; firearm handling is maintenance-only; guarded vehicle traversal retained; donor traversal removed; targeted 42.20 spouse render hook active; native H/T/F survival clock active; fixed need OnTick drift removed; legacy full-class replacement remains removed; original melee SwipeStatePlayer transform active; ZombieBuddy-managed Java bridge supported (normal Steam launcher).")
