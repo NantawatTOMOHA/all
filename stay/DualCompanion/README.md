@@ -6,6 +6,8 @@
 - Reservations are tied to the exact slot-2 actor generation and re-resolve the same square/sprite/object index before use.
 - Multi-tile real beds are resolved to their head tile using sprite-grid dimensions, tile position and Facing/SeatingManager direction; every sprite-grid tile must be loaded and free of other characters, and the exact head object is revalidated.
 - Chair and bed discovery share a bounded same-floor scan (20,000 inspected objects, 128 retained candidates) and deterministic nearest-candidate ordering.
+- `enqueueApproachSeat` and `enqueueApproachBed` use the existing TaskRuntime lease and the existing actor-owned PathFindBehavior2 route to reach the safe adjacent stand square; occupancy is rechecked every update and cancellation uses retryable cleanup.
+- Reaching the chair/bed stand square is not the same as sitting/lying down: Sit/Stand and Lay/GetUp animation state machines, collision-preserving rollback, and live game tests are still outstanding.
 - The resolver is discovery/validation/reservation only. It does not yet approach, sit, animate, or mutate collision/position. Sit/Lay must be implemented with a separate actor-owned animation lifecycle and rollback.
 
 ## Actor-owned pose reservation foundation
