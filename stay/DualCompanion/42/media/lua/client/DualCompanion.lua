@@ -4,7 +4,7 @@
 
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
-D.VERSION = "0.6.12"
+D.VERSION = "0.6.13"
 D.CONTROLLER_ARCHITECTURE = 1
 D.MAX_COMPANIONS = 2
 D.REPATH_MS = 1250
