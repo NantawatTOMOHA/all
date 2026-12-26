@@ -238,7 +238,13 @@ local function normalizeProfile(profile, id)
     for key, value in pairs(profile.hobbies.dislikes) do
         if type(key) ~= "string" or value ~= true or not ACTIVITIES[key] then profile.hobbies.dislikes[key] = nil end
     end
-    -- Rebuild bounded collections from the known activity catalog. Save files can
+        -- A damaged/merged save can contain the same activity in both maps.
+    -- Resolve the conflict conservatively: an explicit dislike wins, rather
+    -- than allowing the positive and negative score modifiers to cancel out.
+    for activity in pairs(profile.hobbies.dislikes) do
+        profile.hobbies.likes[activity] = nil
+    end
+-- Rebuild bounded collections from the known activity catalog. Save files can
     -- be edited, partially written, or carry obsolete keys; never let arbitrary
     -- keys/sparse arrays grow persistent profile state without a hard bound.
     local cleanHabits = {}
