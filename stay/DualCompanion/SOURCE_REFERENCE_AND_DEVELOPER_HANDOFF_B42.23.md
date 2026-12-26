@@ -204,6 +204,28 @@ Before creating a helper or manager, search these modules and the tests for an e
 
 ---
 
+## 6A. Sim Life source ownership and current decision-core invariants
+
+The user-designated Viewpoint reference was fetched directly from `StayWithMeViewpointPatch` on `main` on 2026-12-26:
+
+- `StayWithMeRoutine.lua` (blob `0447247e2c587d5094ddd1c35d96fc3db542089e`) is a clock-block weight layer that wraps `SWMChill.rawWeights`; it is not the task executor.
+- `StayWithMeChill.lua` (blob `b441ec2661c1a06100d74b9a8c61d8f7203aeb54`) is the home-activity runtime, but its `body()` resolves `Bridge.body` and it coordinates `BridgeTask`, `BridgeMove`, and `Bridge.setPose`. Never call it for Companion 2.
+- `StayWithMeLife.lua` (blob `834f0e317aac4fd7655bc92681e18fb2a6ea9248`) owns recruitment/relationship/story entry and lifecycle hooks.
+- `StayWithMeCompat.lua` (blob `05ff98544ccb6e164d0a6772774ddb373b885ef0`) is an Original integration patch with primary-singleton assumptions; it is not a reusable secondary adapter.
+
+Current add-on separation: `DualCompanionSimLife.lua` owns actor-local profile and activity decision scoring; `DualCompanionTaskRuntime.lua` plus task adapters must own actual engine actions. Keep these concerns separate.
+
+Decision-core invariants added in the current continuation:
+- Missing/legacy learned affinity is neutral 50, and the first completed activity moves it to 52.
+- Explicit Like/Dislike is a separate modifier and must not create, zero, or reset learned affinity.
+- Interrupted/failed/declined activities do not increase learned affinity.
+- Invalid safety/indoor/hour/availability context is rejected rather than silently enabling activities or defaulting to midday.
+- A false safety flag takes priority and returns `seek_safety` even before ordinary candidate scoring.
+
+Before extending Sim Life, read this section and the current tests around the `Sim Life profiles` block in `tests/lua/test_dual_companion_lifecycle.lua`. Do not call Viewpoint's Chill or Compat runtime for slot 2.
+
+---
+
 ## 7. Required workflow for every future feature
 
 1. Confirm branch/head and read the current checklist, parity audit and dependency contract.
