@@ -48,6 +48,34 @@ local ACTIVITY_NEEDS = {
     resting={energy=12, stress=-5}, cleaning={order=8, energy=-2},
 }
 
+-- Viewpoint's Routine layer divides the day into nine blocks and adjusts the
+-- activity weights produced by Chill. This add-on maps that design onto its
+-- own supported activity catalog; it never imports or calls Viewpoint runtime.
+local ROUTINE_BLOCKS = {
+    {from=0, to=6, weights={resting=22, reading=4, watching_tv=2, exercise=-16, gardening=-12}},
+    {from=6, to=8, weights={cooking=8, cleaning=8, exercise=8, resting=-4}},
+    {from=8, to=10, weights={cooking=20, shared_meal=12, cleaning=4}},
+    {from=10, to=12, weights={cleaning=18, crafting=6, watching_tv=-8}},
+    {from=12, to=14, weights={cooking=16, shared_meal=16, cleaning=2}},
+    {from=14, to=17, weights={reading=8, gardening=8, exercise=8, crafting=8,
+        music=8, collecting=8, fishing=8, animal_care=8, conversation=8}},
+    {from=17, to=19, weights={cooking=20, shared_meal=12, cleaning=2}},
+    {from=19, to=22, weights={watching_tv=18, music=10, conversation=8,
+        resting=8, exercise=-8, gardening=-8}},
+    {from=22, to=24, weights={resting=22, reading=6, watching_tv=4, exercise=-16, gardening=-16}},
+}
+local MOOD_ACTIVITY_BONUS = {
+    happy={conversation=10, shared_meal=8, music=8, animal_care=6},
+    sad={conversation=14, shared_meal=8, music=6, resting=8, animal_care=8},
+    stressed={resting=12, music=10, fishing=8, reading=6, exercise=-6},
+    bored={reading=10, music=10, collecting=10, crafting=10, watching_tv=8, fishing=6},
+    angry={resting=12, music=8, fishing=6, exercise=-8},
+    relaxed={gardening=8, fishing=8, reading=6},
+    excited={exercise=10, conversation=8, music=8, collecting=6},
+    tired={resting=16, reading=6, watching_tv=6, exercise=-16, gardening=-10},
+    neutral={},
+}
+
 local function finite(value)
     return type(value) == "number" and value == value
         and value ~= math.huge and value ~= -math.huge
@@ -491,7 +519,7 @@ function SL.chooseActivity(slot, context)
             local score, reasons = 20, {}
             local function add(amount, reason)
                 score = score + amount
-                if amount >= 5 then reasons[#reasons + 1] = reason end
+                if math.abs(amount) >= 5 then reasons[#reasons + 1] = reason end
             end
             if activity == "conversation" or activity == "shared_meal" then add((p.sociable - 50) * .22, "sociable") end
             if activity == "reading" or activity == "watching_tv" then add((p.introverted - 50) * .16, "introverted") end
@@ -521,10 +549,23 @@ function SL.chooseActivity(slot, context)
             if n.stress > 65 and (activity == "resting" or activity == "music" or activity == "fishing" or activity == "reading") then add(18, "stress_relief") end
             if indoor and (activity == "gardening" or activity == "fishing" or activity == "exercise") then add(-8, "indoors") end
             if rain and (activity == "gardening" or activity == "fishing") then add(-18, "weather") end
-            if hour >= 22 or hour < 6 then
-                if activity == "resting" or activity == "reading" or activity == "watching_tv" then add(12, "night_routine") end
-                if activity == "exercise" or activity == "gardening" then add(-12, "night_routine") end
-            elseif hour >= 7 and hour <= 10 and activity == "cooking" then add(8, "morning_routine") end
+            local routine
+            for _, block in ipairs(ROUTINE_BLOCKS) do
+                if hour >= block.from and hour < block.to then routine = block; break end
+            end
+            if routine ~= nil then
+                local routineBonus = routine.weights[activity]
+                if routineBonus == nil and hour >= 14 and hour < 17 and HOBBIES[activity] then
+                    routineBonus = 6
+                end
+                if routineBonus ~= nil then add(routineBonus, "daily_routine") end
+            end
+            local moodWeights = MOOD_ACTIVITY_BONUS[profile.mood.current] or MOOD_ACTIVITY_BONUS.neutral
+            local moodBonus = moodWeights[activity]
+            local moodIntensity = clamp(profile.mood.intensity, 0, 100) / 100
+            if moodBonus ~= nil and moodIntensity > 0 then
+                add(moodBonus * moodIntensity, "current_mood")
+            end
             for index = math.max(1, #profile.recentActivities - 2), #profile.recentActivities do
                 if profile.recentActivities[index] == activity then add(-8, "recently_repeated") end
             end
