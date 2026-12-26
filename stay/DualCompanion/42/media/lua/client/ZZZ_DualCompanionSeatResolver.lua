@@ -449,6 +449,9 @@ local function bedInfo(object)
     end
     local headSprite, headSpriteName = spriteInfo(headObject)
     if headSprite == nil or headSpriteName == nil then return nil end
+    local sourceXOK, sqX = call(square, "getX")
+    local sourceYOK, sqY = call(square, "getY")
+    if not sourceXOK or not sourceYOK or not integer(sqX) or not integer(sqY) then return nil end
     local xOK, x = call(headSquare, "getX")
     local yOK, y = call(headSquare, "getY")
     local zOK, z = call(headSquare, "getZ")
