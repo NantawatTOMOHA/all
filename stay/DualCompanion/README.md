@@ -52,6 +52,7 @@ See [DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md](DEPENDENCY_AND_INTEGRATION_C
 - Hunger and household-order needs now influence cooking/shared-meal and cleaning choices respectively. Hygiene remains tracked but is not falsely mapped to cleaning; it needs a real shower/wash task adapter before it can be acted on.
 - Regression coverage isolates breakfast, chores, evening, bedtime, and bored-mood decisions using a neutral profile snapshot and restores the saved profile afterward.
 - This is a decision-quality improvement only. The selected activity is still not dispatched into a real task, animation, or autonomous routine; CI and copied-save validation remain separate gates.
+- Current call-site audit confirms profiles are initialized at game start/secondary bind, but no module yet calls `chooseActivity()` or dispatches its result. Sim Life remains a tested decision core, not autonomous life behavior, until an actor-owned scheduler and verified TaskRuntime adapters are added.
 
 ## v0.6.11 — Original immortality protection preserved
 - Companion 2 now reapplies the exact Stay With Me protection flags to its own actor because its independent update intentionally bypasses the primary singleton update.
