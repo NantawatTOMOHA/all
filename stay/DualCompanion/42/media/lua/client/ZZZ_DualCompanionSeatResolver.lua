@@ -537,6 +537,7 @@ end
 function SR.findNearestBed(slot, radius)
     local candidates, seen = {}, {}
     local record, body, cell, scanError = scanNearby(slot, radius, function(scanCell, actorBody, square, index, object)
+        if #candidates >= SR.MAX_CANDIDATES then return end
         local info = bedInfo(object)
         if info ~= nil then
             local key = tostring(info.x) .. ":" .. tostring(info.y) .. ":" .. tostring(info.z)
