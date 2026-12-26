@@ -670,6 +670,9 @@ local function validateApproachTarget(kind, body, context, job, allowActive)
             and pose.phase == "approaching" and pose.taskId == job.id and pose.kind == kind) then
         return false, "actor already owns a different pose action"
     end
+    if type(context.control) == "table" and context.control.action ~= nil then
+        return false, "actor action arbiter is owned by another operation"
+    end
     local payload = job.payload
     if not integer(payload.x) or not integer(payload.y) or not integer(payload.z)
             or type(payload.objectId) ~= "string" or payload.objectId == "" then
