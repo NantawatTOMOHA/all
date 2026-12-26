@@ -159,6 +159,26 @@ jobs:
           lua5.1 tests/lua/test_dual_companion_social.lua
           lua5.1 tests/lua/test_dual_companion_world_coordinator.lua
           lua5.1 tests/lua/test_dual_companion_task_runtime.lua
+      - name: Validate Dual Companion dependency classifications
+        shell: bash
+        run: |
+          set -euo pipefail
+          info="stay/DualCompanion/42/mod.info"
+          contract="stay/DualCompanion/DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md"
+          test -s "$info"
+          test -s "$contract"
+          grep -Fx 'require=Bridge' "$info"
+          # Only the Original Main Mod may be a required mod dependency.
+          if grep -E '^require=.*(Viewpoint|Lifestyle|Hobbies|Lean|Lie|ProjectALife|ZombieBuddy|TDDUP)' "$info"; then
+            echo "Reference, optional, or compatibility project was incorrectly made a required dependency."
+            exit 1
+          fi
+          grep -F 'Viewpoint Stay With Me: Sim Life' "$contract"
+          grep -F 'Lifestyle: Hobbies' "$contract"
+          grep -F 'Lean & Lie' "$contract"
+          grep -F 'Project A-Life' "$contract"
+          grep -F 'ZombieBuddy' "$contract"
+          grep -F 'TDDUP' "$contract"
       - name: Set up Java 25 for runtime inspection
         uses: actions/setup-java@v4
         with:
