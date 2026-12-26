@@ -11,6 +11,13 @@
 
 See [DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md](DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md) for the binding runtime rules, adapter failure behavior, and validation matrix.
 
+## Source references for future development
+
+- [Source Reference Map](SOURCE_REFERENCE_MAP_B42.23.md) — exact behavior-to-file map for Original, Viewpoint Sim Life, and this add-on.
+- [Source Reference & Developer Handoff](SOURCE_REFERENCE_AND_DEVELOPER_HANDOFF_B42.23.md) — continuation instructions, architecture hazards, and research workflow.
+- [Stay With Me Original source](https://github.com/rdflwr13/stay-with-me) — primary Original source; use the project mirror under `stay/` if this repository cannot be accessed.
+- [Viewpoint Stay With Me: Sim Life source](https://github.com/NantawatTOMOHA/all/tree/main/StayWithMeViewpointPatch) — user-designated reference only; never a runtime dependency.
+
 ## Actor-scoped chair discovery (B42.23)
 - Added SeatResolver to find nearby real chairs through SeatingManager and engine-provided adjacent positions.
 - Candidate stand squares are checked for floor, free-space, stairs, walls, doors, windows and hoppable edges; occupied furniture is rejected.
