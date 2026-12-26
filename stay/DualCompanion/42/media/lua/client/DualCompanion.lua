@@ -4580,6 +4580,17 @@ function D.installRadialIntegration()
                         function() return seatResolver.enqueueSitSeat(2) end)
                 end
             end
+            local simLife = D.SimLife
+            if type(simLife) == "table" and type(simLife.setAutonomy) == "function"
+                    and type(simLife.isAutonomyEnabled) == "function" then
+                local enabledOK, enabled = pcall(simLife.isAutonomyEnabled, 2)
+                if enabledOK then
+                    entries[#entries + 1] = actionEntry(
+                        enabled and "Disable Sim Life autonomy" or "Enable Sim Life autonomy",
+                        radial.ICONS and radial.ICONS.keep,
+                        function() return simLife.setAutonomy(2, not enabled) end)
+                end
+            end
             entries[#entries + 1] = actionEntry("Formation: Left",
                 radial.ICONS and radial.ICONS.follow,
                 function() return D.setFormationSlot(2, "left") end)
