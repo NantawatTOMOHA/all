@@ -652,6 +652,7 @@ assert(directPositionWrites == 0,
 assert(collisionWrites == 0,
     "chair/bed approach must never mutate collision state")
 secondary.getPathFindBehavior2 = savedPathGetter
+secondary.setX, secondary.setY, secondary.setZ, secondary.setCollidable = savedSetX, savedSetY, savedSetZ, savedSetCollidable
 secondary.x, secondary.y, secondary.z = savedSecondaryX, savedSecondaryY, savedSecondaryZ
 secondary.action = nil
 
