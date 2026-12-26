@@ -1098,3 +1098,15 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Classified repeated names across module boundaries: finiteNumber, nowMs, add, finite, clamp, cleanId and actor are module-local helpers, not duplicate exported APIs. They remain local because the modules have distinct load-order and fallback/ownership contracts; no shared helper module was introduced solely to deduplicate names.
 - [~] This is a declaration/name and ownership-boundary audit, not a proof of semantic equivalence or a complete unused-code proof. Continue semantic deduplication only when two implementations are demonstrably identical and share the same safety contract.
 - [ ] Do not consolidate actor/clock/finite guards across modules merely to reduce line count; first prove identical error behavior, lifecycle ownership, load order and fallback semantics with regression tests.
+
+
+## 75. Sim Life affinity correctness and context hardening — 2026-12-26
+
+- [x] Re-audited the decision scorer against the user-designated Viewpoint Routine and Chill sources; confirmed Routine only adjusts daily weights while Chill owns the actual activity runtime and assumes the Original `Bridge.body` / `BridgeTask` / `BridgeMove` singleton.
+- [x] Fixed `setPreference()` so Like/Dislike/Neutral never creates a zero-affinity entry for an activity with no learning history and never resets an existing learned value.
+- [x] Fixed `recordActivity()` so the first completed activity begins from neutral affinity 50 and advances to 52; interrupted activities do not create or increase learned affinity.
+- [x] Added fail-closed validation for malformed safety, hour, indoor, weather-type, and availability context. `safe=false` retains priority and empty availability returns no candidate.
+- [x] Added regression cases for neutral-first learning, preference/learning separation, interrupted outcomes, malformed contexts, empty availability and emergency safety priority.
+- [x] Updated Source Reference Map, Developer Handoff, README and TEST_PLAN with exact Viewpoint blob revisions and the new decision-core invariants.
+- [~] Await Push and PR CI for the latest code/test head; do not claim the new regression suite passed until the exact head's workflow is green.
+- [ ] Validate affinity and preference persistence across save/quit/reload on a copied B42.23 save; verify no migration or identity aliasing in an existing Original save.
