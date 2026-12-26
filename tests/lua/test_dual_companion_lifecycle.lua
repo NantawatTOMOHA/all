@@ -843,10 +843,10 @@ runPoseSeatRegressionTests(addon, secondary, secondaryRecord)
 
 local postPoseTaskControllerState = assert(addon.getControllerState(2))
 assert(type(postPoseTaskControllerState.task.jobs) == "table"
-    and postPoseTaskControllerState.task.jobs.status == "completed"
+    and postPoseTaskControllerState.task.jobs.status == "cancelled"
     and postPoseTaskControllerState.task.jobs.queued == 0
     and postPoseTaskControllerState.task.jobs.revision > 0,
-    "controller diagnostics must expose completed actor-owned approach jobs without merging waypoint queue state")
+    "controller diagnostics must expose the settled actor-owned sit/stand job without merging waypoint queue state")
 assert(type(postPoseTaskControllerState.movement) == "table"
     and postPoseTaskControllerState.movement.pathActive == false
     and postPoseTaskControllerState.movement.pathAbortPending == false,
