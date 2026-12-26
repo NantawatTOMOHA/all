@@ -654,6 +654,7 @@ local function clearTaskPose(context, job, status)
     pose.x, pose.y, pose.z = nil, nil, nil
     pose.actionToken, pose.leaseToken, pose.taskId = nil, nil, nil
     pose.standX, pose.standY, pose.startedAt = nil, nil, nil
+    pose.seatX, pose.seatY, pose.exitX, pose.exitY = nil, nil, nil, nil
     return true
 end
 
@@ -683,7 +684,14 @@ local function validateApproachTarget(kind, body, context, job, allowActive)
     local object, square = findExactObject(cell, payload)
     local plan
     if kind == "seat" then
-        if object == nil or not isSeat(object) or occupied(object, body) then
+        local attachedOK, attached = allowActive == true
+            and call(body, "isSitOnFurnitureObject", object) or false, false
+        if allowActive == true then
+            attachedOK, attached = call(body, "isSitOnFurnitureObject", object)
+        end
+        local actorOwnsSeat = allowActive == true and attachedOK and attached == true
+        if object == nil or not isSeat(object)
+                or (not actorOwnsSeat and occupied(object, body)) then
             return false, "seat target is missing, invalid, or occupied"
         end
         plan = adjacentPlan(body, object, square, cell)
@@ -782,6 +790,271 @@ local function approachTargetHandler(kind)
             clearTaskPose(context, job, "cancelled")
             job.state.phase = "cancelled"
             return true
+        end,
+    }
+end
+
+local function poseClock()
+    if type(getTimestampMs) ~= "function" then return nil end
+    local ok, value = pcall(getTimestampMs)
+    return ok and finite(value) and value >= 0 and value or nil
+end
+
+local function sitFace(plan)
+    local directions = rawget(_G, "IsoDirections")
+    if type(directions) ~= "table" or type(directions.fromString) ~= "function" then
+        return nil
+    end
+    local ok, direction = pcall(directions.fromString, plan.dir)
+    if not ok or direction == nil then return nil end
+    if plan.side == "Left" then
+        local rotated, face = call(direction, "RotRight", 2)
+        return rotated and face or nil
+    elseif plan.side == "Right" then
+        local rotated, face = call(direction, "RotLeft", 2)
+        return rotated and face or nil
+    end
+    return direction
+end
+
+local function beginChairSit(body, detail, context, job)
+    local object, plan = detail.object, detail.plan
+    local face = sitFace(plan)
+    if face == nil then return false, "B42.23 chair facing could not be resolved" end
+    job.state.mutationStarted = true
+    local ok, reason = call(object, "setSatChair", true)
+    if not ok then return false, "chair reservation flag failed: " .. tostring(reason) end
+    job.state.objectReserved = true
+    ok, reason = call(body, "setSitOnFurnitureObject", object)
+    if not ok then return false, "actor chair-object binding failed: " .. tostring(reason) end
+    job.state.actorObjectBound = true
+    ok, reason = call(body, "setSitOnFurnitureDirection", face)
+    if not ok then return false, "actor chair-facing binding failed: " .. tostring(reason) end
+    job.state.actorDirectionBound = true
+    ok, reason = call(body, "setIsResting", true)
+    if not ok then return false, "actor resting flag failed: " .. tostring(reason) end
+    job.state.restingSet = true
+    ok, reason = call(body, "setBed", object)
+    if not ok then return false, "actor bed/seat binding failed: " .. tostring(reason) end
+    job.state.bedBound = true
+    ok, reason = call(body, "setSittingOnFurniture", true)
+    if not ok then return false, "actor sitting flag failed: " .. tostring(reason) end
+    job.state.sittingSet = true
+    ok, reason = call(body, "setVariable", "SitOnFurnitureDirection", plan.side)
+    if not ok then return false, "chair direction animation variable failed: " .. tostring(reason) end
+    job.state.directionVariableSet = true
+    ok, reason = call(body, "setVariable", "SitOnFurnitureStarted", true)
+    if not ok then return false, "chair start animation variable failed: " .. tostring(reason) end
+    job.state.startedVariableSet = true
+    ok, reason = call(body, "setVariable", "BumpAnimFinished", false)
+    if not ok then return false, "chair animation completion reset failed: " .. tostring(reason) end
+    ok, reason = call(body, "setBumpType", "")
+    if not ok then return false, "chair animation reset failed: " .. tostring(reason) end
+    ok, reason = call(body, "setBumpType", "SitChairDown")
+    if not ok then return false, "chair sit-down animation could not start: " .. tostring(reason) end
+    local pose = context.pose
+    pose.phase = "animating"
+    pose.seatX, pose.seatY = plan.seatX, plan.seatY
+    pose.exitX, pose.exitY = plan.standX, plan.standY
+    job.state.phase = "animating"
+    job.state.animationStartedAt = poseClock()
+    return true
+end
+
+local function clearChairActorState(body, object, job)
+    local state = job.state
+    local ok, reason
+    ok, reason = call(body, "setSittingOnFurniture", false)
+    if not ok then return false, "sitting flag rollback failed: " .. tostring(reason) end
+    local readOK, sitting = call(body, "isSittingOnFurniture")
+    if not readOK or sitting ~= false then return false, "sitting flag rollback is unverified" end
+    state.sittingSet = false
+
+    ok, reason = call(body, "setSitOnFurnitureObject", nil)
+    if not ok then return false, "chair-object rollback failed: " .. tostring(reason) end
+    local attachedOK, attached = call(body, "isSitOnFurnitureObject", object)
+    if not attachedOK or attached ~= false then return false, "chair-object rollback is unverified" end
+    state.actorObjectBound = false
+
+    ok, reason = call(body, "setIsResting", false)
+    if not ok then return false, "resting flag rollback failed: " .. tostring(reason) end
+    state.restingSet = false
+
+    ok, reason = call(body, "setBed", nil)
+    if not ok then return false, "bed/seat binding rollback failed: " .. tostring(reason) end
+    local bedOK, bed = call(body, "getBed")
+    if not bedOK or bed ~= nil then return false, "bed/seat binding rollback is unverified" end
+    state.bedBound = false
+
+    ok, reason = call(body, "clearVariable", "SitOnFurnitureDirection")
+    if not ok then return false, "chair direction variable rollback failed: " .. tostring(reason) end
+    ok, reason = call(body, "clearVariable", "SitOnFurnitureStarted")
+    if not ok then return false, "chair start variable rollback failed: " .. tostring(reason) end
+    state.directionVariableSet, state.startedVariableSet = false, false
+
+    local bumpOK, bump = call(body, "getBumpType")
+    if not bumpOK then return false, "actor bump animation state is unreadable" end
+    if bump == "SitChair" or bump == "SitChairDown" or bump == "SitChairUp" then
+        ok, reason = call(body, "setBumpType", "")
+        if not ok then return false, "chair animation rollback failed: " .. tostring(reason) end
+        bumpOK, bump = call(body, "getBumpType")
+        if not bumpOK or bump ~= "" then return false, "chair animation rollback is unverified" end
+    end
+    state.bodyCleared = true
+    return true
+end
+
+local function chairPoseHandler()
+    return {
+        validate = function(body, context, job)
+            local valid, detail = validateApproachTarget("seat", body, context, job, false)
+            if not valid then return false, detail end
+            local actionOK, action = call(body, "getActionStateName")
+            local bumpOK, bump = call(body, "getBumpType")
+            local sittingOK, sitting = call(body, "isSittingOnFurniture")
+            local bedOK, bed = call(body, "getBed")
+            local asleepOK, asleep = call(body, "isAsleep")
+            local vehicleOK, vehicle = call(body, "getVehicle")
+            local deadOK, dead = call(body, "isDead")
+            if not actionOK or action ~= "idle" or not bumpOK or bump ~= ""
+                    or not sittingOK or sitting ~= false or not bedOK or bed ~= nil
+                    or not asleepOK or asleep ~= false or not vehicleOK or vehicle ~= nil
+                    or not deadOK or dead ~= false then
+                return false, "chair sit requires a live, awake, vehicle-free idle actor with no active pose"
+            end
+            return true
+        end,
+        start = function(body, context, job)
+            local valid, detail = validateApproachTarget("seat", body, context, job, false)
+            if not valid then return false, detail end
+            local pose = context.pose
+            pose.phase, pose.kind = "approaching", "seat"
+            pose.targetKey, pose.objectId = job.targetKey, job.payload.objectId
+            pose.x, pose.y, pose.z = job.payload.x, job.payload.y, job.payload.z
+            pose.standX, pose.standY = detail.plan.seatX, detail.plan.seatY
+            pose.exitX, pose.exitY = detail.plan.standX, detail.plan.standY
+            pose.taskId = job.id
+            job.state.phase = "approaching"
+            job.state.animationLimitMs = 20000
+            return "running"
+        end,
+        update = function(body, context, job)
+            local valid, detail = validateApproachTarget("seat", body, context, job, true)
+            if not valid then return false, detail end
+            local pose, state = context.pose, job.state
+            if state.phase == "approaching" then
+                local approach = D.approachSecondary
+                if type(approach) ~= "function" then return false, "actor-owned path adapter unavailable" end
+                local arrived, status = approach(2, context.identity.persistentId,
+                    context.identity.generation, detail.plan.seatX, detail.plan.seatY,
+                    job.payload.z, 0.25)
+                if arrived == true then
+                    local started, startError = beginChairSit(body, detail, context, job)
+                    if not started then return false, startError end
+                    return "running"
+                end
+                if arrived == false then
+                    state.lastApproachStatus = tostring(status)
+                    return "running"
+                end
+                return false, status or "chair approach failed"
+            elseif state.phase == "animating" then
+                local bumpOK, bump = call(body, "getBumpType")
+                local actionOK, action = call(body, "getActionStateName")
+                local finishedOK, finished = call(body, "getVariableBoolean", "BumpAnimFinished")
+                if not bumpOK or not actionOK or not finishedOK or type(finished) ~= "boolean" then
+                    return false, "chair animation state is unreadable"
+                end
+                if action == "bumped" and bump == "SitChairDown" then state.animationSeen = true end
+                if state.animationSeen == true and (finished == true or bump ~= "SitChairDown") then
+                    local setOK, setError = call(body, "setBumpType", "SitChair")
+                    if not setOK then return false, "chair seated animation could not settle: " .. tostring(setError) end
+                    pose.phase, state.phase = "sitting", "sitting"
+                    state.seatedAt = poseClock()
+                    return "running"
+                end
+                local now = poseClock()
+                if now ~= nil and state.animationStartedAt ~= nil
+                        and now - state.animationStartedAt > state.animationLimitMs then
+                    return false, "chair sit-down animation did not complete before timeout"
+                end
+                return "running"
+            elseif state.phase == "sitting" then
+                local attachedOK, attached = call(body, "isSitOnFurnitureObject", detail.object)
+                local sittingOK, sitting = call(body, "isSittingOnFurniture")
+                local bedOK, bed = call(body, "getBed")
+                local bumpOK, bump = call(body, "getBumpType")
+                if not attachedOK or attached ~= true or not sittingOK or sitting ~= true
+                        or not bedOK or bed ~= detail.object or not bumpOK or bump ~= "SitChair" then
+                    return false, "chair pose ownership changed while companion was seated"
+                end
+                return "running"
+            end
+            return false, "unknown chair pose lifecycle phase"
+        end,
+        cancel = function(body, context, job, reason)
+            local pose, state = context.pose, job.state
+            if pose.taskId ~= job.id then return true end
+            if state.mutationStarted ~= true then
+                local stop = D.stopSecondaryPath
+                if type(stop) ~= "function" then return false end
+                local stopped = stop(2, context.identity.persistentId, context.identity.generation)
+                if stopped ~= true then return false end
+                clearTaskPose(context, job, reason or "cancelled")
+                return true
+            end
+            local object, objectSquare = findExactObject(assert(getCell()), job.payload)
+            if object == nil then return false, "reserved chair disappeared during stand-up" end
+            if state.cancelPhase == nil then
+                local attachedOK, attached = call(body, "isSitOnFurnitureObject", object)
+                local sittingOK, sitting = call(body, "isSittingOnFurniture")
+                if attachedOK and attached == true and sittingOK and sitting == true then
+                    local ok, detail = call(body, "setVariable", "BumpAnimFinished", false)
+                    if not ok then return false, "stand animation reset failed: " .. tostring(detail) end
+                    ok, detail = call(body, "setBumpType", "SitChairUp")
+                    if not ok then return false, "stand animation could not start: " .. tostring(detail) end
+                    state.cancelPhase, state.cancelStartedAt = "standing", poseClock()
+                    return false, "stand animation in progress"
+                end
+                state.cancelPhase = "clear-body"
+            end
+            if state.cancelPhase == "standing" then
+                local bumpOK, bump = call(body, "getBumpType")
+                local actionOK, action = call(body, "getActionStateName")
+                local finishedOK, finished = call(body, "getVariableBoolean", "BumpAnimFinished")
+                if not bumpOK or not actionOK or not finishedOK or type(finished) ~= "boolean" then
+                    return false, "stand animation state is unreadable"
+                end
+                if action == "bumped" and bump == "SitChairUp" then state.standAnimationSeen = true end
+                local now = poseClock()
+                local timedOut = now ~= nil and state.cancelStartedAt ~= nil
+                    and now - state.cancelStartedAt > state.animationLimitMs
+                if not (state.standAnimationSeen == true and (finished == true or bump ~= "SitChairUp"))
+                        and not timedOut then
+                    return false, "stand animation in progress"
+                end
+                state.cancelPhase = "clear-body"
+            end
+            if state.cancelPhase == "clear-body" then
+                local cleared, clearError = clearChairActorState(body, object, job)
+                if not cleared then return false, clearError end
+                state.cancelPhase = "exit-seat"
+            end
+            if state.cancelPhase == "exit-seat" then
+                local approach = D.approachSecondary
+                if type(approach) ~= "function" then return false, "actor-owned exit path adapter unavailable" end
+                local arrived, status = approach(2, context.identity.persistentId,
+                    context.identity.generation, pose.exitX, pose.exitY, job.payload.z, 0.25)
+                if arrived ~= true then
+                    if arrived == false then return false, "leaving chair: " .. tostring(status) end
+                    return false, status or "chair exit path failed"
+                end
+                local released, releaseError = call(object, "setSatChair", false)
+                if not released then return false, "chair reservation release failed: " .. tostring(releaseError) end
+                clearTaskPose(context, job, reason or "stood")
+                return true
+            end
+            return false, "unknown chair stand-up cleanup phase"
         end,
     }
 end
