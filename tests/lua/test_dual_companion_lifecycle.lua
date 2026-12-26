@@ -2770,6 +2770,27 @@ local stableAgain = simLife.getProfile(2).personality
 assert(stableAgain.sociable == stablePersonality.sociable
     and stableAgain.curious == stablePersonality.curious,
     "personality must remain stable across repeated profile loads")
+
+-- A primary hobby must come from the dedicated hobby catalog, not any activity.
+local simStoredProfile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+simStoredProfile.hobbies.primary = "conversation"
+local normalizedHobby = simLife.getProfile(2).hobbies.primary
+local validPrimaryHobby = false
+for _, hobby in ipairs({"cooking","reading","gardening","exercise","crafting",
+        "music","watching_tv","collecting","fishing","animal_care"}) do
+    if normalizedHobby == hobby then validPrimaryHobby = true end
+end
+assert(validPrimaryHobby and normalizedHobby ~= "conversation",
+    "corrupt or legacy non-hobby activity must not become a companion's primary hobby")
+
+-- Reading improves fun but consumes a small amount of energy. The old 'rest'
+-- delta was silently ignored because 'rest' is not a modeled need.
+simStoredProfile.needs.energy = 50
+assert(simLife.recordActivity(2, "reading", "completed", "energy-delta-regression") == true)
+assert(simLife.getProfile(2).needs.energy == 49,
+    "reading completion must apply its declared energy cost to the modeled energy need")
+assert(simLife.getProfile(2).needs.fun >= 76,
+    "reading completion must continue to improve the fun need")
 assert(simLife.setMood(1, "excited", 60, 1, "short_event") == true)
 clock = clock + 2
 assert(simLife.getProfile(1).mood.current == "neutral",
