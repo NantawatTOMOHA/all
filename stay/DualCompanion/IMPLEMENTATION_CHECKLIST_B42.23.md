@@ -970,3 +970,22 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [x] Added a lifecycle regression that injects a conflicting saved preference, reads the normalized profile, and verifies the like is removed while the dislike is retained.
 - [~] Awaiting fresh Push and PR CI for this exact source/test/documentation head.
 - [ ] Validate migration behavior against copied real save data and confirm profile persistence through save/load; automated in-memory fixtures are not a real save test.
+
+## 69. Actor-owned pose/resource reservation foundation — 2026-12-26
+
+- [x] Added a dedicated PoseController module with slot-2-only identity and generation validation through the existing Actor Registry.
+- [x] Added actor-local pose reservation state; Companion 1's pose/route/task globals remain outside the addon's mutable ownership.
+- [x] Added exclusive seat/bed resource keys through the existing WorldCoordinator; exact owner/task/lease-token metadata is retained in the actor context.
+- [x] Added action-token ownership through the existing Registry action arbiter, including validate, renew and explicit completed/cancelled/failed close paths.
+- [x] Added fail-closed validation for unsupported resource kinds, non-integer/non-finite coordinates, missing object identity, stale actor generation, duplicate actor pose and lost world lease.
+- [x] Kept the controller engine-neutral: it does not call upstream BridgeTask singleton handlers, does not set animation/bump variables, does not move the actor, and does not mutate collision state.
+- [x] Initialized the pose state inside the existing actor context; no second registry or shared global pose singleton was introduced.
+- [x] Added lifecycle regressions for reservation, duplicate reservation rejection, exact validation, stale generation, wrong token, malformed coordinates, completion cleanup and slot-1 rejection.
+- [x] Added the new module to the B42.23 CI Lua syntax gate.
+- [~] Fresh Push/PR CI for the exact final source/test/documentation head must pass before this foundation is considered verified.
+- [ ] Add engine-backed seat/bed object resolution, occupancy checks, actor-specific approach routes and verified B42.23 pose/animation entry points.
+- [ ] Add interrupt-safe partial rollback for real Java pose/seat state; retain the reservation until engine state is positively restored.
+- [ ] Add independent C1/C2 seat/bed contention, save/load, chunk unload/reload and copied-save tests.
+- [ ] Only after the above gates, register sit, lay, read and Sim Life rest/hobby actions. This foundation is a reservation state machine, not a playable Sit/Lay feature.
+
+Progress note: no collision, position, animation, or primary-companion state is changed by this foundation. It does not yet make either Companion sit, lie down, read, or autonomously execute a Sim Life activity.
