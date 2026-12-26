@@ -737,6 +737,33 @@ secondary.action = "idle"
 secondary.x, secondary.y, secondary.z = 10, 10, 0
 assert(seatResolver.SIT_SEAT_REGISTERED == true,
     "actor-owned chair sit handler must register once through TaskRuntime")
+local originalSetBed = secondary.setBed
+local failSetBedOnce = true
+secondary.setBed = function(self, object)
+    if object ~= nil and failSetBedOnce then
+        failSetBedOnce = false
+        error("simulated B42.23 bed/seat binding failure")
+    end
+    return originalSetBed(self, object)
+end
+local partialSitQueued = seatResolver.enqueueSitSeat(2, 4)
+assert(partialSitQueued == true, "partial chair pose failure case must enqueue")
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true, "partial chair pose task must start")
+local partialSitOK = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(partialSitOK == false and failSetBedOnce == false,
+    "a mid-transaction Java setter exception must fail the sit action")
+assert(secondary.sitObject == nil and secondary.sitting == false
+    and secondary.bed == nil and seatReserved == false,
+    "partial sit failure must roll back actor bindings and release the chair only after cleanup")
+local partialPoseContext = assert(addon.Registry.getContext(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(partialPoseContext.pose.phase == "idle",
+    "partial sit failure must not leak actor pose ownership")
+secondary.setBed = originalSetBed
+secondary.action = "idle"
+secondary.x, secondary.y, secondary.z = 10, 10, 0
 local sitQueued, sitJobId = seatResolver.enqueueSitSeat(2, 4)
 assert(sitQueued == true and type(sitJobId) == "string",
     "chair sit must enqueue through the existing actor-owned task runtime")
@@ -3510,5 +3537,21 @@ assert(not taskRuntimeSource:find("BridgeTask.start", 1, true)
     and not taskRuntimeSource:find("BridgeTask.kinds", 1, true)
     and not taskRuntimeSource:find("BridgeInventory.giftHanded", 1, true),
     "actor-owned task runtime must not route work through Original singleton or unverified gift API")
+
+local seatResolverSourceFile = assert(io.open(
+    "stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua", "rb"),
+    "cannot read seat resolver source")
+local seatResolverSource = seatResolverSourceFile:read("*a")
+seatResolverSourceFile:close()
+assert(not seatResolverSource:find("setCollidable(false)", 1, true)
+    and not seatResolverSource:find("setCollidable(true)", 1, true),
+    "actor-owned chair Sit/Stand must never change collision")
+assert(not seatResolverSource:find(":setX(", 1, true)
+    and not seatResolverSource:find(":setY(", 1, true)
+    and not seatResolverSource:find(":setZ(", 1, true),
+    "actor-owned chair Sit/Stand must never teleport or directly write actor coordinates")
+assert(not seatResolverSource:find("BridgeTask.", 1, true)
+    and not seatResolverSource:find("Bridge.body", 1, true),
+    "actor-owned chair Sit/Stand must not call primary singleton handlers or body state")
 
 print("PASS: Dual Companion lifecycle, immortality protection, Sim Life profile isolation, social identity binding and fail-closed guards")
