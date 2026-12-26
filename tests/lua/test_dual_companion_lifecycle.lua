@@ -3544,7 +3544,7 @@ simTwoStored.hobbies.dislikes.reading, simTwoStored.hobbies.dislikes.cooking = n
 simTwoStored.hobbies.affinity.reading = 100
 simTwoStored.hobbies.affinity.cooking = 0
 local affinityChoice = assert(simLife.chooseActivity(2, {
-    safe=true, hour=12, indoor=false, weather="clear",
+    safe=true, hour=15, indoor=false, weather="clear",
     available={"reading","cooking"},
 }))
 assert(affinityChoice.activity == "reading"
@@ -3553,7 +3553,7 @@ assert(affinityChoice.activity == "reading"
 simTwoStored.hobbies.affinity.reading = 0
 simTwoStored.hobbies.affinity.cooking = 100
 local reversedAffinityChoice = assert(simLife.chooseActivity(2, {
-    safe=true, hour=12, indoor=false, weather="clear",
+    safe=true, hour=15, indoor=false, weather="clear",
     available={"reading","cooking"},
 }))
 assert(reversedAffinityChoice.activity == "cooking",
