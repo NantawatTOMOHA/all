@@ -8,12 +8,12 @@
 - Chair and bed discovery share a bounded same-floor scan (20,000 inspected objects, 128 retained candidates) and deterministic nearest-candidate ordering.
 - `enqueueApproachSeat` and `enqueueApproachBed` use the existing TaskRuntime lease and the existing actor-owned PathFindBehavior2 route to reach the safe adjacent stand square; occupancy is rechecked every update and cancellation uses retryable cleanup.
 - Reaching the chair/bed stand square is not the same as sitting/lying down: Sit/Stand and Lay/GetUp animation state machines, collision-preserving rollback, and live game tests are still outstanding.
-- The resolver is discovery/validation/reservation only. It does not yet approach, sit, animate, or mutate collision/position. Sit/Lay must be implemented with a separate actor-owned animation lifecycle and rollback.
+- SeatResolver now also queues actor-owned approachSeat/approachBed tasks through TaskRuntime and the existing PathFindBehavior2 route. It reaches a safe adjacent square only; it does not yet sit, lie down, start pose animations, or mutate collision/position.
 
 ## Actor-owned pose reservation foundation
 - Added a slot-2-only pose reservation controller using the existing Actor Registry, action-token arbiter, and WorldCoordinator.
 - Seat/bed reservations are exclusive and bound to the exact persistent companion identity and lifecycle generation.
-- This is a resource/ownership foundation only: it does not yet resolve real seat/bed objects, move the companion, play Sit/Lay animations, read books, or execute Sim Life activities.
+- PoseController remains the identity/action/resource ownership foundation. SeatResolver supplies exact chair/bed discovery and approach; neither module yet plays Sit/Lay animations, reads books, or executes autonomous Sim Life activities.
 - It deliberately does not call Original BridgeTask singleton handlers, change collision, or mutate Companion 1 state. Live B42.23 engine animation and copied-save tests remain required.
 
 # Stay With Me – Dual Companion (B42.23)
