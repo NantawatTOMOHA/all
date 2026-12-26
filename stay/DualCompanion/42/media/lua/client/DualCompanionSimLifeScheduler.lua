@@ -118,6 +118,17 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 clearState(state)
                 return false, "scheduler task ownership mismatch"
             end
+            if location == "active" then
+                local handlerState = type(active.handlerState) == "table" and active.handlerState or nil
+                if handlerState ~= nil and handlerState.phase == "sitting" then
+                    if state.startedAt == nil then
+                        state.startedAt = finite(handlerState.seatedAt) and handlerState.seatedAt or now
+                        state.phase = "sitting"
+                    end
+                elseif handlerState ~= nil then
+                    state.phase = handlerState.phase
+                end
+            end
             if profile.autonomyEnabled ~= true or mode ~= "stay" or threatSafe ~= true
                     or (state.startedAt ~= nil and now - state.startedAt >= Scheduler.REST_DURATION_MS) then
                 if location == "queued" then
@@ -126,7 +137,11 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                     end
                     local cancelled = runtime.cancel(slot, persistentId, generation, state.taskId,
                         mode ~= "stay" and "mode-changed" or "rest-interrupted")
-                    if cancelled == true then clearState(state) end
+                    if cancelled == true then
+                        SL.recordActivity(slot, "resting", "interrupted", "queued rest cancelled before start")
+                        state.lastDecisionAt = now
+                        clearState(state)
+                    end
                     return true, "queued rest cancellation pending"
                 end
                 if type(seats) ~= "table" or type(seats.stand) ~= "function" then
@@ -142,6 +157,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                         and "actor-owned chair rest completed and stand-up postcondition verified"
                         or "chair rest ended early; stand-up postcondition verified"
                     local recorded, recordError = SL.recordActivity(slot, "resting", outcome, note)
+                    state.lastDecisionAt = now
                     clearState(state)
                     if not recorded then return false, recordError end
                     return true, completed and (detail or "rest completed") or "rest interrupted safely"
@@ -155,6 +171,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
         if state.activity == "resting" then
             SL.recordActivity(slot, "resting", "interrupted", "rest task ended without verified stand-up")
         end
+        state.lastDecisionAt = now
         clearState(state)
     end
 
@@ -187,7 +204,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
     end
     state.phase = "queued"
     state.taskId = taskId
-    state.startedAt = now
+    state.startedAt = nil -- start the duration only after the handler verifies phase=sitting
     state.activity = "resting"
     state.reason = decision.reason
     return true, "rest queued"
