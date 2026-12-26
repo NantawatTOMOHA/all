@@ -913,7 +913,7 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 ## 63. Sim Life persisted collection sanitation and forward-schema guard — 2026-12-26
 
 - [x] Rebuild habit and activity-count maps using only the known activity catalog; clamp counters/strength and reject malformed records.
-- [x] Compact recent-activity history to valid activity IDs and enforce the configured maximum after sanitation, including sparse/corrupt input arrays.
+- [x] Compact recent-activity and memory sequences by sorted numeric keys (not `ipairs`), so sparse/corrupt arrays retain later valid entries; enforce configured caps after sanitation.
 - [x] Rebuild memory history from recognized mood/activity records, validate outcomes, clamp timestamps/intensity, bound note/reason text, and enforce the memory cap.
 - [x] Reject a per-profile schema newer than the running addon without rewriting or downgrading the stored profile.
 - [x] Added regressions for unknown activity keys, malformed history records, bounded memory text, and preservation of future-schema markers.
