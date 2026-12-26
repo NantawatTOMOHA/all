@@ -3565,6 +3565,53 @@ simTwoStored.hobbies.likes.reading, simTwoStored.hobbies.likes.cooking = savedRe
 simTwoStored.hobbies.dislikes.reading, simTwoStored.hobbies.dislikes.cooking = savedReadingDislike, savedCookingDislike
 for trait, value in pairs(savedTraits) do affinityTraits[trait] = value end
 
+-- Daily routine and current mood are independent decision inputs. Use a fully
+-- neutral profile snapshot so the assertions isolate the intended schedule/
+-- mood modifiers, then restore the exact persisted profile after the suite.
+local routineProfileSnapshot = assert(simLife.getProfile(2))
+local routineProfile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+for trait in pairs(routineProfile.personality) do routineProfile.personality[trait] = 50 end
+for need in pairs(routineProfile.needs) do routineProfile.needs[need] = 70 end
+routineProfile.needs.stress = 20
+routineProfile.hobbies.primary = "exercise"
+routineProfile.hobbies.likes, routineProfile.hobbies.dislikes = {}, {}
+routineProfile.hobbies.affinity = {
+    cooking=50, reading=50, cleaning=50, watching_tv=50,
+    resting=50, exercise=50, conversation=50,
+}
+routineProfile.habits, routineProfile.recentActivities = {}, {}
+routineProfile.mood.current, routineProfile.mood.intensity = "neutral", 0
+local breakfastChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=9, indoor=true, weather="clear", available={"cooking","reading"},
+}))
+assert(breakfastChoice.activity == "cooking"
+    and breakfastChoice.reason:find("daily_routine", 1, true) ~= nil,
+    "breakfast block must prefer cooking using the Viewpoint-inspired routine layer")
+local choreChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=11, indoor=true, weather="clear", available={"cleaning","watching_tv"},
+}))
+assert(choreChoice.activity == "cleaning",
+    "late-morning chores block must prefer cleaning over passive entertainment")
+local eveningChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=20, indoor=true, weather="clear", available={"watching_tv","cleaning"},
+}))
+assert(eveningChoice.activity == "watching_tv",
+    "evening block must prefer relaxing entertainment over chores")
+local bedtimeChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=23, indoor=true, weather="clear", available={"resting","exercise"},
+}))
+assert(bedtimeChoice.activity == "resting",
+    "bedtime block must prioritize rest over exercise")
+routineProfile.mood.current, routineProfile.mood.intensity = "bored", 100
+local moodChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=15, indoor=true, weather="clear", available={"reading","cleaning"},
+}))
+assert(moodChoice.activity == "reading"
+    and moodChoice.reason:find("current_mood", 1, true) ~= nil,
+    "bored mood must increase a suitable leisure activity and explain the decision")
+routineProfile.mood.current, routineProfile.mood.intensity = "neutral", 0
+Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId] = routineProfileSnapshot
+
 -- A primary hobby must come from the dedicated hobby catalog, not any activity.
 local simStoredProfile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
 simStoredProfile.hobbies.primary = "conversation"
