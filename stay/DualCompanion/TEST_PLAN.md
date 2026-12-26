@@ -203,3 +203,9 @@ On a copied B42.23 save, repeat Follow and queued-move tests on flat ground, sta
 - Verify explicit dislike remains stronger than learned affinity, unsafe-location selection overrides leisure choices, and invalid/newer save schemas are preserved rather than downgraded.
 - Save, quit, reload the copied save, and verify affinity and profile identity persist for both companions.
 - This decision suite does not prove autonomous action execution. A selected activity must not be reported as completed until an actor-owned task adapter performs and verifies the engine action.
+
+- Verify an activity with no affinity begins at neutral 50 and its first completion increases it to 52, rather than starting at 0 and penalizing the activity.
+- Verify setting or clearing Like/Dislike leaves absent affinity absent and preserves existing learned affinity values.
+- Verify interrupted, failed, and declined outcomes do not increase learned affinity.
+- Verify malformed `safe`, `indoor`, `hour`, and `available` context values fail closed; an empty availability table returns no available activity.
+- Verify `safe=false` selects the emergency `seek_safety` result before normal activity scoring.
