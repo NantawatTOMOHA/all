@@ -1,6 +1,6 @@
 -- Stay With Me - Dual Companion: actor-scoped seat discovery and revalidation (B42.23)
 -- This module discovers real chair/furniture targets and reserves them for slot 2.
--- Approach tasks delegate movement to the existing PathFindBehavior2 route; this module never writes actor position, alters collision, sets animation variables, or calls BridgeTask.
+-- Actor-owned approach and chair Sit/Stand tasks reuse PathFindBehavior2 and verified B42.23 pose APIs; this module never writes actor coordinates or alters collision.
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
 local SR = D.SeatResolver or {}
@@ -901,6 +901,12 @@ local function clearChairActorState(body, object, job)
         bumpOK, bump = call(body, "getBumpType")
         if not bumpOK or bump ~= "" then return false, "chair animation rollback is unverified" end
     end
+    ok, reason = call(body, "setVariable", "BumpAnimFinished", true)
+    if not ok then return false, "chair animation completion cleanup failed: " .. tostring(reason) end
+    local finishedOK, finished = call(body, "getVariableBoolean", "BumpAnimFinished")
+    if not finishedOK or finished ~= true then
+        return false, "chair animation completion cleanup is unverified"
+    end
     state.bodyCleared = true
     return true
 end
@@ -995,7 +1001,12 @@ local function chairPoseHandler()
         end,
         cancel = function(body, context, job, reason)
             local pose, state = context.pose, job.state
-            if pose.taskId ~= job.id then return true end
+            if type(pose) ~= "table" or pose.taskId ~= job.id then
+                if state.mutationStarted == true then
+                    return false, "actor pose ownership is missing; retaining chair lease for safe recovery"
+                end
+                return true
+            end
             if state.mutationStarted ~= true then
                 local stop = D.stopSecondaryPath
                 if type(stop) ~= "function" then return false end
@@ -1054,7 +1065,9 @@ local function chairPoseHandler()
                 end
                 local released, releaseError = call(object, "setSatChair", false)
                 if not released then return false, "chair reservation release failed: " .. tostring(releaseError) end
-                clearTaskPose(context, job, reason or "stood")
+                if not clearTaskPose(context, job, reason or "stood") then
+                    return false, "actor pose ownership changed before chair cleanup completed"
+                end
                 return true
             end
             return false, "unknown chair stand-up cleanup phase"
