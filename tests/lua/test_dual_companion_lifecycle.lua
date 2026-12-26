@@ -3558,6 +3558,22 @@ local reversedAffinityChoice = assert(simLife.chooseActivity(2, {
 }))
 assert(reversedAffinityChoice.activity == "cooking",
     "changing learned affinity must be able to change the preferred activity")
+simTwoStored.hobbies.likes.reading = true
+local explicitLikeChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=15, indoor=false, weather="clear",
+    available={"reading","cooking"},
+}))
+assert(explicitLikeChoice.activity == "reading",
+    "an explicit like must outweigh the maximum learned-affinity disadvantage")
+simTwoStored.hobbies.likes.reading = nil
+simTwoStored.hobbies.dislikes.reading = true
+local explicitDislikeChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=15, indoor=false, weather="clear",
+    available={"reading","cooking"},
+}))
+assert(explicitDislikeChoice.activity == "cooking",
+    "an explicit dislike must outweigh the maximum learned-affinity advantage")
+simTwoStored.hobbies.dislikes.reading = nil
 simTwoStored.hobbies.primary = savedPrimaryHobby
 simTwoStored.hobbies.affinity.reading = savedReadingAffinity
 simTwoStored.hobbies.affinity.cooking = savedCookingAffinity
