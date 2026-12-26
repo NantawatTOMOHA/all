@@ -804,9 +804,10 @@ local sitContext = assert(addon.Registry.getContext(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(sitContext.pose.phase == "sitting" and seatReserved == true,
     "seated actor must retain its actor-owned pose and exact chair reservation")
-local standStarted = seatResolver.stand(2)
-assert(standStarted == false and secondary.bumpType == "SitChairUp",
-    "stand request must begin the engine stand-up animation and retain the lease during cleanup")
+local standStarted, standMessage = seatResolver.stand(2)
+assert(standStarted == true and tostring(standMessage):find("cleanup is pending", 1, true) ~= nil
+    and secondary.bumpType == "SitChairUp",
+    "stand request must report acceptance while the engine animation and path cleanup retain the lease")
 secondary.action = "bumped"
 secondary.variables.BumpAnimFinished = true
 clock = clock + 1001
