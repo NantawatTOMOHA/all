@@ -275,6 +275,26 @@ jobs:
           grep -F 'setSatChair' "$RUNNER_TEMP/IsoObject.txt"
           grep -F 'isFurnitureOccupied' "$RUNNER_TEMP/IsoObject.txt"
           grep -F 'getMovingObjects' "$RUNNER_TEMP/IsoGridSquare.txt"
+          # Inspect the exact B42.23 bed-state implementation and locate classes
+          # that own the vanilla Lay/OnBed animation variables. This is evidence
+          # gathering only; it does not authorize Lua to call unverified transitions.
+          javap -classpath "$jar" -c -p zombie.characters.IsoGameCharacter > "$RUNNER_TEMP/IsoGameCharacter-bed-bytecode.txt"
+          grep -n -A28 -E 'setOnBed\(|isOnBed\(|setBed\(|getBed\(' "$RUNNER_TEMP/IsoGameCharacter-bed-bytecode.txt" | head -n 180
+          bed_classes="$RUNNER_TEMP/bed-animation-classes.txt"
+          bed_root="$RUNNER_TEMP/pz-bed-classes"
+          mkdir -p "$bed_root"
+          (cd "$bed_root" && jar xf "$GITHUB_WORKSPACE/$jar")
+          grep -R -a -l -E 'LayAwake|LayAsleep|FloorLayAwake|FloorLayAsleep|OnBedStarted' "$bed_root" \
+            | sed "s#^$bed_root/##; s#/#.#g; s#[.]class$##" > "$bed_classes" || true
+          echo "=== B42.23 classes containing vanilla bed animation identifiers ==="
+          cat "$bed_classes"
+          while IFS= read -r class_name; do
+            test -n "$class_name" || continue
+            echo "=== $class_name ==="
+            javap -classpath "$jar" -c -p "$class_name" 2>/dev/null \
+              | grep -n -B10 -A22 -E 'LayAwake|LayAsleep|FloorLayAwake|FloorLayAsleep|OnBedStarted' \
+              | head -n 100 || true
+          done < "$bed_classes"
           grep -F 'isFree' "$RUNNER_TEMP/IsoGridSquare.txt"
           grep -F 'isSolidFloor' "$RUNNER_TEMP/IsoGridSquare.txt"
           grep -F 'HasStairs' "$RUNNER_TEMP/IsoGridSquare.txt"
