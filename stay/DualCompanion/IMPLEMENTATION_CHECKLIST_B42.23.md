@@ -1,6 +1,19 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 545 done, 57 partial, 132 open (734 total; strict checked-box ratio 74.25%). The latest CI and engine-fixture evidence is recorded below; no live B42.23 gameplay pass is implied.
+## Dependency / optional integration / compatibility contract — 2026-12-26
+
+- [x] Added the normative `DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md` defining required, optional, reference-only, and compatibility-target classifications.
+- [x] Confirmed addon metadata retains exactly `require=Bridge`: Stay With Me Original remains Main Mod / Required Dependency.
+- [x] Documented Dual Companion as Add-on / Extension; Original files remain unmodified and Companion 1 remains Original-owned.
+- [x] Classified Viewpoint Stay With Me: Sim Life as development-time reference only, never a runtime dependency.
+- [x] Classified Lifestyle: Hobbies and Lean & Lie as optional integrations whose absence must not block core addon startup.
+- [x] Classified Project A-Life, ZombieBuddy, and TDDUP as compatibility targets, not required dependencies; systems must remain enabled.
+- [~] Added CI metadata/contract checks for the dependency boundary; await the workflow run on the latest PR head before marking the guard verified.
+- [ ] Implement and test concrete Lifestyle: Hobbies / Lean & Lie adapters only after exact source/API and B42.23 compatibility are verified; absent-mod fallback must remain covered.
+- [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
+
+
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 551 done, 58 partial, 132 open (741 total; strict checked-box ratio 74.36%). The latest CI and engine-fixture evidence is recorded below; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
