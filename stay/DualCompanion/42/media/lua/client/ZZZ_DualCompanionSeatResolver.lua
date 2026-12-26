@@ -341,6 +341,13 @@ function SR.reserveNearest(slot, radius)
     if record == nil then return false, actorError end
     local candidate, reason = SR.findNearest(slot, radius)
     if candidate == nil then return false, reason or "no safe unoccupied seat found" end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return false, "world cell unavailable before seat reservation" end
+    local exactObject, exactSquare = findExactObject(cell, candidate)
+    if exactObject == nil or not isSeat(exactObject) or occupied(exactObject, body)
+            or adjacentPlan(body, exactObject, exactSquare, cell) == nil then
+        return false, "seat changed or became occupied before reservation"
+    end
     local controller = D.PoseController
     if type(controller) ~= "table" or type(controller.reserve) ~= "function" then
         return false, "pose reservation controller unavailable"
@@ -573,6 +580,14 @@ function SR.reserveNearestBed(slot, radius)
     if record == nil then return false, actorError end
     local candidate, reason = SR.findNearestBed(slot, radius)
     if candidate == nil then return false, reason or "no safe unoccupied bed found" end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return false, "world cell unavailable before bed reservation" end
+    local exactObject = findExactObject(cell, candidate)
+    local info = exactObject ~= nil and bedInfo(exactObject) or nil
+    if info == nil or info.x ~= candidate.x or info.y ~= candidate.y or info.z ~= candidate.z
+            or bedOccupied(info, body, cell) or bedStandPlan(body, info, cell) == nil then
+        return false, "bed changed or became occupied before reservation"
+    end
     local controller = D.PoseController
     if type(controller) ~= "table" or type(controller.reserve) ~= "function" then
         return false, "pose reservation controller unavailable"
