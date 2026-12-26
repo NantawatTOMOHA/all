@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 580 done, 61 partial, 141 open (782 total; strict checked-box ratio 74.17%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 581 done, 60 partial, 141 open (782 total; strict checked-box ratio 74.30%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1128,5 +1128,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added hunger-aware scoring: low hunger favors cooking/shared meals; moderately low hunger gives a smaller preference.
 - [x] Added household-order scoring: low order favors cleaning; moderate order gives a smaller preference.
 - [x] Added regression assertions for selected activity and explanation reasons (`hunger_need`, `order_need`).
-- [~] Exact-head run 51939865509 has passed Lua syntax/lifecycle test step 4; B42.23 API inspection and the remaining workflow jobs are still running.
+- [x] Exact-head run 51939865509 passed the full B42.23 runtime/lifecycle/API job, including hunger/order regressions and the pinned B42.23.0 fixture.
 - [ ] Verify needs and decisions persist correctly through save/quit/reload in a copied B42.23 save. Hygiene remains tracked but intentionally has no fake cleaning substitute; it requires a real shower/wash adapter.
+
+Test correction note: the first routine-enabled run 51939638312 exposed an interaction in the affinity test because lunchtime correctly favors cooking. The affinity comparison was moved to the free-time block to isolate learned affinity from meal scheduling; the corrected combined suite passed in 51939865509.
