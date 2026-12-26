@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 537 done, 55 partial, 128 open (720 total; strict checked-box ratio 74.58%). The latest complete code CI must be checked separately; no live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 536 done, 56 partial, 128 open (720 total; strict checked-box ratio 74.44%). The latest complete code CI must be checked separately; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -530,7 +530,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] No duplicate function declarations were found within any of the four files.
 - [x] Cross-module utility-name overlaps remain limited to `finiteNumber`, `finite`, and `nowMs`; their validation/fallback contracts differ, so they remain module-local rather than being merged into a new dependency.
 - [x] Shared interface method names `snapshot`, `update`, and `cancel` are intentional controller contracts, not duplicate helper implementations.
-- [x] Latest PR CI on head `324f2a60` passed all three jobs, including the checklist history and the Lua/Java source checks.
+- [x] Historical PR CI on head `324f2a60` passed all three jobs, including checklist history and Lua/Java source checks; this is not the current head.
 
 
 ## 36. Task handler callback data isolation (2026-12-25)
