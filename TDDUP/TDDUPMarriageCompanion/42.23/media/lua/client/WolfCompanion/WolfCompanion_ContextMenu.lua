@@ -239,7 +239,6 @@ local function WCCM_addContextCommandMirror(parent, member, playerIndex)
     parent:addOption("Open inventory", WCCM_contextCommandData(member, playerIndex, "talk"), WCCM_openContextGear)
 
 
-
 end
 
 
@@ -461,10 +460,22 @@ local function WCCM_findSpouseForContext(playerIndex)
 end
 
 function WolfCompanion.onFillWorldObjectContextMenu(playerIndex, context, worldobjects, test)
-    if test or not context or WCCM_contextCommandMenuEnabled() ~= true then return end
-    if not ISContextMenu or type(ISContextMenu.getNew) ~= 'function' then return end
+    if test or not context then return end
     local player, member = WCCM_findSpouseForContext(playerIndex)
     if not player or not member then return end
+
+    -- Appearance is always available directly on the world right-click menu.
+    -- It must not depend on the optional spouse-command context-menu setting.
+    if TDDUPAppearanceEditor and type(TDDUPAppearanceEditor.open) == "function" then
+        context:addOption("Change Appearance", member, function(target)
+            local ok, err = pcall(function() TDDUPAppearanceEditor.open(target) end)
+            if not ok then print("[TDDUP Appearance] open failed: " .. tostring(err)) end
+        end)
+    end
+
+    -- Keep the existing spouse command submenu governed by its own setting.
+    if WCCM_contextCommandMenuEnabled() ~= true then return end
+    if not ISContextMenu or type(ISContextMenu.getNew) ~= 'function' then return end
     local root = context:addOption('TDDUP Spouse', worldobjects, nil)
     if not root then return end
     local sub = ISContextMenu:getNew(context)

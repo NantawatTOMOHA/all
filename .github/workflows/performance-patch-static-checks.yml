@@ -6,6 +6,7 @@ on:
     branches:
       - perf/b42-22-2-active-chase-lod-audit-2026-12-02
       - patch/outpost-proposal-registry-snapshot-2026-12-05
+      - feature/stay-with-me-dual-companion-b42-23
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -55,25 +56,30 @@ jobs:
         run: lua5.1 tests/lua/test_alife_idle_life_shelter_probe.lua
       - name: Run dense-horde exact nearest-cell pruning regression tests
         run: lua5.1 tests/lua/test_alife_perception_nearest_cells.lua
+      - name: Run TDDUP Follow movement lifecycle regression checks
+        run: lua5.1 tests/lua/test_tdd_up_follow_path_lifecycle.lua
+      - name: Run Stay With Me Dual Companion lifecycle regression tests
+        run: lua5.1 tests/lua/test_dual_companion_lifecycle.lua
       - name: Validate PowerShell installer and Git blob SHA
         run: pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -SelfTest
       - name: Verify installer against an exact Workshop fixture
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin main
+          # The installer validates the original Workshop baselines, not current
+          # main (which already contains several patched source files). Pin each
+          # fixture file to the exact historical commit whose blob matches baselineSha.
+          git fetch --no-tags --depth=1 origin a1ea4824443adeb4db2864eaedd6e05b36f5429f ae8fcabbedabf6cb6e2cf0facb38221de650b527 f151febdfaa492020452087ba14e47f1d55ee842
           root="$RUNNER_TEMP/pz-workshop-fixture"
           base="$root/123/mods/ProjectALifeNPCs/42.20/media/lua/server/ProjectALife"
-          for rel in Behaviours/ALifeModuleIdleLife.lua Loot/ALifeBodyLoot.lua Outposts/ALifeOutpostDirector.lua Outposts/ALifeOutpostRegistry.lua Senses/ALifePerception.lua; do
-            target="$base/$rel"
-            mkdir -p "$(dirname "$target")"
-            git show "origin/main:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/$rel" > "$target"
-          done
-          chat="$RUNNER_TEMP/alifechatplus-fixture"
-          git clone --depth=1 https://github.com/NantawatTOMOHA/ALifeChatPlus.git "$chat"
-          partyHudTarget="$root/456/mods/ALifeChatPlus/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua"
-          mkdir -p "$(dirname "$partyHudTarget")"
-          cp "$chat/common/media/lua/client/ALifeNPCOverhaul/ALifePartyHUD.lua" "$partyHudTarget"
+          mkdir -p "$base/Behaviours" "$base/Loot" "$base/Outposts" "$base/Senses"
+          git show "a1ea4824443adeb4db2864eaedd6e05b36f5429f:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Behaviours/ALifeModuleIdleLife.lua" > "$base/Behaviours/ALifeModuleIdleLife.lua"
+          git show "a1ea4824443adeb4db2864eaedd6e05b36f5429f:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Loot/ALifeBodyLoot.lua" > "$base/Loot/ALifeBodyLoot.lua"
+          git show "ae8fcabbedabf6cb6e2cf0facb38221de650b527:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostDirector.lua" > "$base/Outposts/ALifeOutpostDirector.lua"
+          git show "a1ea4824443adeb4db2864eaedd6e05b36f5429f:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Outposts/ALifeOutpostRegistry.lua" > "$base/Outposts/ALifeOutpostRegistry.lua"
+          git show "f151febdfaa492020452087ba14e47f1d55ee842:ProjectALifeNPCs/42.20/media/lua/server/ProjectALife/Senses/ALifePerception.lua" > "$base/Senses/ALifePerception.lua"
+          # PartyHUD is optional; omit it from this fixture because its original
+          # Workshop baseline is not present in the current ALifeChatPlus Git history.
           pwsh -NoProfile -File patches/Install-PZ-RuntimeHitchPatch.ps1 -WorkshopRoot "$root" -DryRun
   java-build:
     name: SmartZOptimizer Java 25 compile
@@ -121,3 +127,209 @@ jobs:
           path: SmartZOptimizer/java/build/libs/SmartZOptimizer.jar
           if-no-files-found: error
           retention-days: 14
+
+  dual-companion-b42-23-runtime:
+    name: Dual Companion B42.23 runtime and lifecycle checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            stay/DualCompanion
+            tests/lua/test_dual_companion_lifecycle.lua
+            tests/lua/test_dual_companion_social.lua
+            tests/lua/test_dual_companion_world_coordinator.lua
+            tests/lua/test_dual_companion_task_runtime.lua
+            pz42.23/projectzomboid.jar
+          sparse-checkout-cone-mode: false
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Parse Dual Companion and run lifecycle regression tests
+        run: |
+          set -euo pipefail
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanion.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionSocial.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionPoseController.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua
+          lua5.1 tests/lua/test_dual_companion_lifecycle.lua
+          lua5.1 tests/lua/test_dual_companion_social.lua
+          lua5.1 tests/lua/test_dual_companion_world_coordinator.lua
+          lua5.1 tests/lua/test_dual_companion_task_runtime.lua
+      - name: Validate Dual Companion dependency classifications
+        shell: bash
+        run: |
+          set -euo pipefail
+          info="stay/DualCompanion/42/mod.info"
+          contract="stay/DualCompanion/DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md"
+          test -s "$info"
+          test -s "$contract"
+          grep -Fx 'require=Bridge' "$info"
+          # Only the Original Main Mod may be a required mod dependency.
+          if grep -E '^require=.*(Viewpoint|Lifestyle|Hobbies|Lean|Lie|ProjectALife|ZombieBuddy|TDDUP)' "$info"; then
+            echo "Reference, optional, or compatibility project was incorrectly made a required dependency."
+            exit 1
+          fi
+          grep -F 'Viewpoint Stay With Me: Sim Life' "$contract"
+          grep -F 'Lifestyle: Hobbies' "$contract"
+          grep -F 'Lean & Lie' "$contract"
+          grep -F 'Project A-Life' "$contract"
+          grep -F 'ZombieBuddy' "$contract"
+          grep -F 'TDDUP' "$contract"
+      - name: Set up Java 25 for runtime inspection
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify the committed B42.23.0 runtime fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="pz42.23/projectzomboid.jar"
+          test -s "$jar"
+          javap -classpath "$jar" -constants zombie.GitVersion | tee "$RUNNER_TEMP/pz-git-version.txt"
+          grep -F 'bda9fe80f6' "$RUNNER_TEMP/pz-git-version.txt"
+          javap -classpath "$jar" -verbose zombie.GitVersion | grep -F 'major version: 69'
+      - name: Verify movement and world-list APIs used by the addon
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="pz42.23/projectzomboid.jar"
+          javap -classpath "$jar" -p zombie.characters.IsoGameCharacter > "$RUNNER_TEMP/IsoGameCharacter.txt"
+          javap -classpath "$jar" -p zombie.characters.IsoZombie > "$RUNNER_TEMP/IsoZombie.txt"
+          javap -classpath "$jar" -p zombie.iso.IsoMovingObject > "$RUNNER_TEMP/IsoMovingObject.txt"
+          javap -classpath "$jar" -p zombie.iso.IsoCell > "$RUNNER_TEMP/IsoCell.txt"
+          javap -classpath "$jar" -p zombie.iso.IsoGridSquare > "$RUNNER_TEMP/IsoGridSquare.txt"
+          javap -classpath "$jar" -p zombie.iso.IsoObject > "$RUNNER_TEMP/IsoObject.txt"
+          javap -classpath "$jar" -p zombie.iso.IsoDirections > "$RUNNER_TEMP/IsoDirections.txt"
+          javap -classpath "$jar" -p zombie.core.skinnedmodel.advancedanimation.IAnimationVariableSource > "$RUNNER_TEMP/IAnimationVariableSource.txt"
+          javap -classpath "$jar" -p zombie.iso.objects.IsoDoor > "$RUNNER_TEMP/IsoDoor.txt"
+          javap -classpath "$jar" -p zombie.iso.objects.IsoWindow > "$RUNNER_TEMP/IsoWindow.txt"
+          javap -classpath "$jar" -p zombie.iso.objects.IsoThumpable > "$RUNNER_TEMP/IsoThumpable.txt"
+          path_class="$(jar tf "$jar" | grep 'PathFindBehavior2.class' | head -n 1)"
+          test -n "$path_class"
+          path_class="${path_class%.class}"
+          path_class="$(printf '%s' "$path_class" | tr '/' '.')"
+          javap -classpath "$jar" -p "$path_class" > "$RUNNER_TEMP/PathFindBehavior2.txt"
+          grep -F 'getPathFindBehavior2' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getPersistentOutfitID' "$RUNNER_TEMP/IsoZombie.txt" "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoMovingObject.txt"
+          grep -F 'pathToLocationF' "$RUNNER_TEMP/PathFindBehavior2.txt"
+          grep -F 'update()' "$RUNNER_TEMP/PathFindBehavior2.txt"
+          grep -F 'getZombieList' "$RUNNER_TEMP/IsoCell.txt"
+          grep -F 'climbOverFence' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt"
+          grep -F 'climbThroughWindow' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt"
+          grep -F 'canClimbThrough' "$RUNNER_TEMP/IsoWindow.txt"
+          grep -F 'getDoorTo' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'getWindowTo' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'getObjects' "$RUNNER_TEMP/IsoGridSquare.txt"
+          # Formation endpoint validation reads the returned square's exact tile/floor identity.
+          grep -F 'getX()' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'getY()' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'getZ()' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'getDoubleDoorIndex' "$RUNNER_TEMP/IsoDoor.txt"
+          grep -F 'getGarageDoorIndex' "$RUNNER_TEMP/IsoDoor.txt"
+          grep -F 'toggleDoubleDoor' "$RUNNER_TEMP/IsoDoor.txt"
+          grep -F 'isDoubleDoorObstructed' "$RUNNER_TEMP/IsoDoor.txt"
+          grep -F 'ToggleDoor' "$RUNNER_TEMP/IsoDoor.txt"
+          grep -F 'ToggleDoorSilent' "$RUNNER_TEMP/IsoDoor.txt"
+          grep -F 'isBarricaded' "$RUNNER_TEMP/IsoDoor.txt" "$RUNNER_TEMP/IsoWindow.txt" "$RUNNER_TEMP/IsoThumpable.txt"
+          grep -F 'isObstructed' "$RUNNER_TEMP/IsoDoor.txt" "$RUNNER_TEMP/IsoWindow.txt" "$RUNNER_TEMP/IsoThumpable.txt"
+          grep -F 'syncIsoObject' "$RUNNER_TEMP/IsoObject.txt"
+          grep -F 'isSmashed' "$RUNNER_TEMP/IsoWindow.txt"
+          grep -F 'isPermaLocked' "$RUNNER_TEMP/IsoWindow.txt"
+          grep -F 'ToggleWindow' "$RUNNER_TEMP/IsoWindow.txt"
+          grep -F 'getProperties' "$RUNNER_TEMP/IsoObject.txt"
+          grep -F 'hasModData' "$RUNNER_TEMP/IsoObject.txt"
+          grep -F 'getModData' "$RUNNER_TEMP/IsoObject.txt"
+          grep -F 'getObjectIndex' "$RUNNER_TEMP/IsoObject.txt"
+          grep -F 'getPrimaryHandItem' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getSecondaryHandItem' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getActionStateName' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getVehicle' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'isAsleep' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'faceThisObject' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt" "$RUNNER_TEMP/IsoMovingObject.txt"
+          grep -F 'CanSee' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt" "$RUNNER_TEMP/IsoMovingObject.txt"
+          grep -F 'getOnlineID' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt" "$RUNNER_TEMP/IsoMovingObject.txt"
+          grep -F 'getID' "$RUNNER_TEMP/IsoObject.txt" "$RUNNER_TEMP/IsoMovingObject.txt"
+          grep -F 'getCurrentSquare' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt" "$RUNNER_TEMP/IsoMovingObject.txt"
+          grep -F 'getHealth' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt"
+          grep -F 'isDead' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoZombie.txt"
+          grep -F 'isOnKillDone' "$RUNNER_TEMP/IsoZombie.txt" "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F ' N;' "$RUNNER_TEMP/IsoDirections.txt"
+          grep -F ' E;' "$RUNNER_TEMP/IsoDirections.txt"
+          grep -F ' S;' "$RUNNER_TEMP/IsoDirections.txt"
+          grep -F ' W;' "$RUNNER_TEMP/IsoDirections.txt"
+          # Actor-owned chair/bed resolver and Sit/Stand adapter contract: inspect the exact B42.23
+          # runtime before the addon is allowed to invoke these animation and rollback methods.
+          grep -F 'setSitOnFurnitureObject' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setSitOnFurnitureDirection' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setSittingOnFurniture' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setIsResting' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          # Bed Lay/GetUp is a separate lifecycle from chair Sit/Stand. Probe only
+          # the exact B42.23 actor state API here; animation semantics still require
+          # a dedicated engine-backed test before any Lua handler may use it.
+          grep -F 'setOnBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'isOnBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'clearVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          # Keep the bed resolver free of upstream singleton calls and unsafe
+          # coordinate/collision mutation. Movement must remain PathFindBehavior2-owned.
+          bed_resolver="stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua"
+          if grep -nE 'BridgeTask|Bridge\.body|:(setX|setY|setZ|setCollidable)[[:space:]]*\(' "$bed_resolver"; then
+            echo "Unsafe singleton/coordinate/collision API found in actor-owned pose resolver."
+            exit 1
+          fi
+          grep -F 'setBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'isSitOnFurnitureObject' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'isSittingOnFurniture' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getVariableBoolean' "$RUNNER_TEMP/IAnimationVariableSource.txt"
+          grep -F 'setVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'clearVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setSatChair' "$RUNNER_TEMP/IsoObject.txt"
+          grep -F 'isFurnitureOccupied' "$RUNNER_TEMP/IsoObject.txt"
+          grep -F 'getMovingObjects' "$RUNNER_TEMP/IsoGridSquare.txt"
+          # Inspect the exact B42.23 bed-state implementation and locate classes
+          # that own the vanilla Lay/OnBed animation variables. This is evidence
+          # gathering only; it does not authorize Lua to call unverified transitions.
+          javap -classpath "$jar" -c -p zombie.characters.IsoGameCharacter > "$RUNNER_TEMP/IsoGameCharacter-bed-bytecode.txt"
+          grep -n -A28 -E 'setOnBed\(|isOnBed\(|setBed\(|getBed\(' "$RUNNER_TEMP/IsoGameCharacter-bed-bytecode.txt" | head -n 180
+          bed_classes="$RUNNER_TEMP/bed-animation-classes.txt"
+          bed_root="$RUNNER_TEMP/pz-bed-classes"
+          mkdir -p "$bed_root"
+          (cd "$bed_root" && jar xf "$GITHUB_WORKSPACE/$jar")
+          grep -R -a -l -E 'LayAwake|LayAsleep|FloorLayAwake|FloorLayAsleep|OnBedStarted' "$bed_root" \
+            | sed -e "s#^$bed_root/##" -e 's#/#.#g' -e 's/[.]class$//' > "$bed_classes" || true
+          echo "=== B42.23 classes containing vanilla bed animation identifiers ==="
+          cat "$bed_classes"
+          while IFS= read -r class_name; do
+            test -n "$class_name" || continue
+            echo "=== $class_name ==="
+            javap -classpath "$jar" -c -p "$class_name" 2>/dev/null \
+              | grep -n -B10 -A22 -E 'LayAwake|LayAsleep|FloorLayAwake|FloorLayAsleep|OnBedStarted' \
+              | head -n 100 || true
+          done < "$bed_classes"
+          # The discovered vanilla state is explicitly PlayerOnBedState.
+          # Keep its IsoPlayer-only dependency visible so an IsoZombie companion
+          # cannot be routed into a player-only state by a future adapter.
+          javap -classpath "$jar" -c -p zombie.ai.states.PlayerOnBedState > "$RUNNER_TEMP/PlayerOnBedState.txt"
+          grep -F 'IsoPlayer.pressedMovement' "$RUNNER_TEMP/PlayerOnBedState.txt"
+          grep -F 'OnBedStarted' "$RUNNER_TEMP/PlayerOnBedState.txt"
+          grep -F 'isFree' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'isSolidFloor' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'HasStairs' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'isWallTo' "$RUNNER_TEMP/IsoGridSquare.txt"
+          grep -F 'isHoppableTo' "$RUNNER_TEMP/IsoGridSquare.txt"
+          seat_class="$(jar tf "$jar" | grep 'SeatingManager[.]class$' | head -n 1)"
+          test -n "$seat_class"
+          seat_class="${seat_class%.class}"
+          seat_class="$(printf '%s' "$seat_class" | tr '/' '.')"
+          javap -classpath "$jar" -p "$seat_class" > "$RUNNER_TEMP/SeatingManager.txt"
+          grep -F 'getTilePositionCount' "$RUNNER_TEMP/SeatingManager.txt"
+          grep -F 'getAdjacentPosition' "$RUNNER_TEMP/SeatingManager.txt"

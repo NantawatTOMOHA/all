@@ -1,0 +1,8 @@
+name=Stay With Me - Dual Companion
+id=StayWithMeDualCompanion
+require=Bridge
+author=Community compatibility addon
+description=Add-on extension for Stay With Me Original (required dependency: Bridge). Adds an experimental second companion and Sim Life foundations. Viewpoint Sim Life is development reference only; Lifestyle Hobbies and Lean & Lie are optional integrations; Project A-Life, ZombieBuddy and TDDUP are compatibility targets, not dependencies. Full Original feature parity and live mod-stack validation remain incomplete. Single-player only.
+modversion=0.6.13
+pzversion=42
+versionMin=42.23

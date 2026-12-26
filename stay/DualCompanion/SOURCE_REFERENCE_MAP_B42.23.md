@@ -1,0 +1,203 @@
+# Source Reference Map — Stay With Me Dual Companion (B42.23)
+
+**Purpose:** durable handoff for future developers and ChatGPT continuation sessions. This file identifies the authoritative source for each behavior, the first files to inspect, and the rules for transferring behavior into the Dual Companion add-on. It is a navigation and architecture guide, not a claim that every upstream function has been audited or that all features are implemented.
+
+**Last source-tree inspection:** 2026-12-26  
+**Target branch:** `feature/stay-with-me-dual-companion-b42-23`
+
+## 1. Authoritative source locations
+
+| Source | URL | Role | Runtime dependency? |
+|---|---|---|---|
+| Stay With Me Original | https://github.com/rdflwr13/stay-with-me | Primary source of the original mod, Companion 1, its systems and assets | Yes. Mod ID `Bridge` is the add-on's only required dependency |
+| Stay With Me Original fallback mirror in project repo | https://github.com/NantawatTOMOHA/all/tree/feature/stay-with-me-dual-companion-b42-23/stay | Use if primary Original repository is inaccessible. In this branch, everything under `stay/` except `DualCompanion/` is Original source; `DualCompanion/` is the add-on | No separate dependency; it is a source fallback |
+| Viewpoint Stay With Me: Sim Life | https://github.com/NantawatTOMOHA/all/tree/main/StayWithMeViewpointPatch | Design/behavior reference for Sim Life, daily routine, hobbies, lifestyle and animations | **No. Reference-only.** Never add as a required or optional hard runtime dependency |
+| Dual Companion add-on | https://github.com/NantawatTOMOHA/all/tree/feature/stay-with-me-dual-companion-b42-23/stay/DualCompanion | Our implementation of Companion 2 and its extensions | The add-on itself; requires only `Bridge` |
+
+If the Original repository cannot be fetched, switch to the fallback path above. Do not conclude the Original source is unavailable until this fallback has been checked.
+
+## 2. Dependency architecture — non-negotiable
+
+1. **Stay With Me Original (`Bridge`)** is the main mod and owns Companion 1 and its existing behavior.
+2. **Stay With Me – Dual Companion (`StayWithMeDualCompanion`)** is an add-on. Its `42/mod.info` must retain exactly `require=Bridge`; it owns Companion 2 and extension-only state.
+3. **Viewpoint Stay With Me: Sim Life** is a source/design reference only. No imports, `require`, file-path assumptions, or runtime calls that presume it is installed.
+4. **Lifestyle: Hobbies** and **Lean & Lie** are optional integrations. Core startup and core Companion 2 operation must work when either is absent or incompatible. Integrations must be isolated, capability-detected adapters based on verified APIs.
+5. **Project A-Life, ZombieBuddy, and TDDUP** are compatibility targets, not dependencies. Do not disable their AI, population, work, combat, detection, following, adoption, or lifecycle systems to make this add-on work.
+
+Never edit or overwrite Original files as part of the add-on. Do not port Original singleton handlers in a way that lets Companion 2 mutate Companion 1. Preserve save compatibility and existing Companion 1 ownership.
+
+## 3. Original source map — where to inspect first
+
+Primary repository root contains the mod at `Contents/mods/Bridge/`. In the project fallback mirror the equivalent root is `stay/Bridge/`.
+
+| Concern | First source files/directories | Why |
+|---|---|---|
+| Mod architecture / AI integration contract | `AI_AGENTS.md` | Upstream's own system guide and intended control boundaries. Read before changing behavior |
+| Main client initialization / feature wiring | `common/media/lua/client/BridgeMain.lua`, `BridgePregame.lua` | Main client initialization and integration points |
+| Companion identity / body discovery | `common/media/lua/shared/BridgeCompanion.lua`, `BridgeData.lua` | Shared companion identity and data model |
+| Actor movement / following / pathing | `client/movement/BridgeMove.lua`, `BridgeRoute.lua`, `BridgeDoors.lua`, `BridgeLadder.lua` | Follow and movement behavior; inspect callers and state transitions together |
+| Combat / targeting / weapons | `client/combat/BridgeFight.lua`, `BridgeAim.lua`, `BridgeMelee.lua`, `BridgeGun*.lua`, `BridgeLOSCombat.lua`; `shared/combat/BridgeGunRules.lua` | Combat decisions, target selection, LOS, weapon behavior |
+| Work/task scheduler | `client/work/BridgeTask.lua`, `BridgeWorkSelect.lua`, `BridgeChores.lua` | Task queue, work selection, task lifecycle |
+| Individual work activities | `client/work/tasks/BridgeTask*.lua` | Task-specific behavior; inspect the matching task file rather than guessing from task names |
+| Sit / lay / bed behavior | `client/work/tasks/BridgeTaskSeat.lua`, `client/work/BridgeSleep.lua` | Seat/bed selection, approach and pose behavior; do not copy unsafe placement shortcuts |
+| Health / care / hygiene | `client/work/BridgeHeal.lua`, `BridgeBath.lua`, `BridgeShower.lua`, `BridgeWash.lua`; `shared/work/BridgeCare.lua` | Care actions and work selection |
+| Inventory / equipment / clothing | `client/inventory/BridgeInventory.lua`, `BridgeEquip.lua`, `BridgeGear.lua`, `BridgeClothing.lua`, `BridgeFetch.lua`; `shared/inventory/*` | Item ownership, equipment, clothing and transfers |
+| Appearance / looks | `client/ui/BridgeAppearance.lua`, `BridgeLooks.lua`, `client/social/BridgeOutfit.lua` | Appearance UI and actor outfit operations |
+| Social / dialogue / relationships | `client/social/BridgeSocial.lua`, `BridgeChat.lua`, `BridgeSpeech.lua`, `BridgeMeet.lua`, `BridgeMoments.lua`; `shared/social/*` | Social state, dialogue, speech and relationship-adjacent behavior |
+| Home / world awareness | `client/world/BridgeHome.lua`, `BridgeBuildingScan.lua`, `BridgeObjectScan.lua`, `BridgeScan.lua`, `BridgeSight.lua`, `BridgeSound.lua` | Home context and environmental discovery |
+| Server authority / persistence | `server/BridgeServer.lua`, `server/state/BridgeStateServer.lua`, `server/social/BridgeSocialServer.lua`, `server/work/*` | Server-side state and persistence; check before assuming client-only behavior |
+| Compatibility patterns | `client/compat/*`, `shared/compat/*`, especially `BridgeALifeCompat.lua` | Upstream examples of optional integration boundaries |
+
+**Important:** `BridgeMain.lua` and `BridgeTask.lua` are large files. Search for the exact function/constant and trace callers/callees; do not read only the file header or assume similarly named functions are interchangeable. Check both client and server/shared implementations where persistence or multiplayer authority may matter.
+
+**Verified bed/Lay/GetUp source warning (primary repository):** `Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua` (fetched from `rdflwr13/stay-with-me`, blob `69ac6efac70869e70c661d978f65ad25fb83d8b3`) contains the original `BridgeTask.kinds.lay` pipeline. Relevant symbols include `bedPlan`, `bedJoin`, `bedUnjoin`, `lieAt`, `layAnimFor`, `bedApplyDown`, `bedClear`, `beginLayTarget`, and `BridgeTask.kinds.lay.update/leave`. It is useful for understanding bed-part selection, phases, animation names (`LayAwake`, `LayAsleep`, `FloorLayAwake`, `FloorLayAsleep`), and cleanup intent. **Do not port its implementation as-is:** `lieAt` writes X/Y/Z and last coordinates; `bedApplyDown` calls `U.placeAt` and disables collision; `bedClear` repositions and restores collision; the state machine uses shared `BridgeTask.layPlan/phase/layUp/laySleep`, `Bridge.pose`, and `BridgeMove` globals. This violates the add-on's no-teleport/no-collision-disable and actor-isolation constraints. A safe Companion 2 Lay/GetUp must independently prove an IsoZombie-compatible animation transition while retaining normal collision and using its own TaskRuntime/PoseController/WorldCoordinator ownership.
+
+## 4. Viewpoint Sim Life source map — reference only
+
+The designated reference source is `StayWithMeViewpointPatch/42/` in the `main` branch of the project repository.
+
+| Concern | Reference files |
+|---|---|
+| Sim Life modes / how companions are encountered or recruited | `media/lua/client/StayWithMeLife.lua` |
+| Daily home routine / time blocks / activity selection | `media/lua/client/StayWithMeRoutine.lua` |
+| Hobbies, relaxation and chill behavior | `media/lua/client/StayWithMeChill.lua` |
+| Exercise / working out together | `media/lua/client/StayWithMeWorkout.lua` |
+| Extra lifestyle activities | `media/lua/client/StayWithMeExtras.lua` |
+| Sim Life / Viewpoint integration glue | `media/lua/client/StayWithMeViewpointPatch.lua`, `StayWithMeCompat.lua` |
+| Guidance / player-facing help | `media/lua/client/StayWithMeGuide.lua` |
+| Debugging and diagnostics | `media/lua/client/StayWithMeDebugLog.lua` |
+| Sandbox settings | `42/media/sandbox-options.txt`, `42/mod.info` |
+| Animation definitions | `42/media/AnimSets/zombie/bumped/na_swm*.xml` and matching `common/media/AnimSets/zombie/bumped/` assets |
+
+The source tree inspected on 2026-12-26 contains 32 Lua/translation files under the Viewpoint patch Lua tree. Its `42/mod.info` identifies Mod ID `StayWithMeViewpointPatch`, requires both `Viewpoint` and `Bridge`, and declares `versionMin=42.21`; this confirms it is not a standalone source dependency for the add-on. The most useful behavior files and their actual responsibilities are:
+
+- `StayWithMeLife.lua` (955 lines): encounter/recruitment and relationship entry flows (Normal, Story-find, Surprise), friend-box/bottle actions, dismissal, gender/look hooks, and menu integration. It is not the daily routine executor.
+- `StayWithMeChill.lua`: the main at-home autonomous activity system. Owns the `SWMChill` state, home/base location, needs, activity queue, world/object scans, safety checks, sitting/resting/cooking/cleaning/shower/sleep and other action selection/execution. Inspect this before implementing real autonomous home life.
+- `StayWithMeRoutine.lua` (81 lines): a schedule overlay. It wraps `SWMChill.rawWeights` with clock-based blocks (wake-up, breakfast, chores, lunch, free time, dinner, evening, bedtime); it does not execute actions itself. Needs and availability still come from Chill.
+- `StayWithMeWorkout.lua` (381 lines): a player-linked workout state machine; detects the player's exercise/kit, selects a nearby exercise spot, chooses moves, and advances the companion workout.
+- `StayWithMeExtras.lua`: additional small life behaviors such as pet interaction and lifestyle-flavored extras; inspect optional-provider guards before adapting.
+- `StayWithMeCompat.lua`: compatibility hooks that connect Sim Life menus/events and existing Stay With Me actions; useful for understanding where optional systems are detected.
+- `StayWithMeViewpointPatch.lua`: Viewpoint integration and interaction glue.
+- `StayWithMeDebugLog.lua` and `StayWithMeGuide.lua`: diagnostics and player-facing guidance.
+
+**State ownership warning:** these reference scripts are written around Original's singleton `Bridge.body`, `Bridge.store`, `BridgeTask`, and shared `SWMChill` state. They are behavior references, not safe drop-in multi-actor APIs. Extract the desired behavior and reimplement with per-actor state, explicit body parameters, leases, rollback, and generation checks. In particular, do not call `SWMChill` or `SWMWorkout` as if they were Companion-2-safe.
+
+Treat these as behavior/design references. Before implementing a behavior, inspect the full relevant function and its dependencies, animation names, sandbox options, and compatibility guards. Verify B42.23 APIs and actor type compatibility for a humanized IsoZombie.
+
+## 5. Dual Companion add-on source map
+
+Root: `stay/DualCompanion/` on `feature/stay-with-me-dual-companion-b42-23`.
+
+| Concern | Add-on source |
+|---|---|
+| Main Companion 2 controller, spawn/identity and lifecycle wiring | `42/media/lua/client/DualCompanion.lua` |
+| Sim Life actor-local profiles, needs/personality/memory/decision data | `42/media/lua/client/DualCompanionSimLife.lua` |
+| Social extensions | `42/media/lua/client/DualCompanionSocial.lua` |
+| Actor-owned task queue and execution boundary | `42/media/lua/client/DualCompanionTaskRuntime.lua` |
+| World coordination | `42/media/lua/client/DualCompanionWorldCoordinator.lua` |
+| Pose state controller | `42/media/lua/client/ZZZ_DualCompanionPoseController.lua` |
+| Seat/bed discovery and resolution | `42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua` |
+| Dependency and integration roles | `DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md` |
+| Normative architecture | `ARCHITECTURE_CONTRACT_B42.23.md` |
+| Full behavior specification | `FULL_DUAL_COMPANION_SPEC.md` |
+| Implementation status ledger | `IMPLEMENTATION_CHECKLIST_B42.23.md` |
+
+Current design boundary: task runtime is an actor-owned execution boundary, not a direct port of Original's global `BridgeTask`/work handlers. A task must not be marked executable until a specific actor-safe handler is audited and registered. Companion 2 must have independent identity, queues, reservations, pose state, and cleanup. Companion 1's singleton state and handlers remain owned by Original.
+
+## 6. Behavior-to-source research workflow
+
+For every feature or bug:
+1. Identify the behavior owner: Original, Viewpoint reference, or Dual Companion add-on.
+2. Inspect the corresponding Original source first when the behavior already exists in Original. Inspect Viewpoint files for Sim Life design/behavior references.
+3. Trace the full call path: registration/event hook → UI/order → scheduler/controller → task handler → actor/engine API → completion/cancel/failure cleanup → save/load if state persists.
+4. Record exact source path, function names, upstream assumptions, and any relevant B42.23 engine API evidence.
+5. Design Companion 2 implementation with actor-local state and explicit ownership. Do not call or mutate Companion 1 singleton handlers.
+6. Add tests for normal, absent optional mod, malformed API, interruption, actor removal, chunk unload/reload, save/load, and duplicate event registration where relevant.
+7. Run static/fixture/CI checks, then report separately what is source-verified, test-verified, and live-game-verified.
+
+Never infer an API from a function name. Check the implementation and callers. For animation work, verify the animation asset and the actor's animation set/state compatibility. For bed/seat work, distinguish object metadata from an actual animation/state transition. Accessors such as `setOnBed` or `setBed` alone do not prove that a character is physically positioned or animated on a bed.
+
+## 7. Safety and non-regression rules
+
+- Do not edit Original source in the add-on PR.
+- Do not add Viewpoint, Lifestyle, Lean & Lie, Project A-Life, ZombieBuddy, or TDDUP to `require=`.
+- Do not make optional-mod absence fatal; isolate adapters and fail closed.
+- Do not mutate `Bridge.body` or route Companion 2 through Companion 1's singleton controller.
+- Do not disable collision, directly set actor X/Y/Z to fake task completion, or replace pathfinding with teleportation. Any exceptional catch-up warp must be a separately specified, guarded recovery behavior and must not substitute for normal navigation.
+- Preserve save data and Original Companion 1 behavior.
+- Do not claim gameplay parity or live-game success from source inspection, Lua fixtures, or CI alone.
+- Check the current target build (B42.23) before relying on APIs or third-party mod integrations.
+
+## 8. Source revision tracking
+
+The following Git tree revisions were observed during the 2026-12-26 inspection:
+- Viewpoint source tree (`NantawatTOMOHA/all`, `main`): `986da49986282e67c889495edcf3977ceaf297be`.
+- Original source tree (`rdflwr13/stay-with-me`, `main`): `6712e500d88755a091247ad1cfead1f038193c8c`.
+- Project fallback/add-on branch tree (`NantawatTOMOHA/all`, `feature/stay-with-me-dual-companion-b42-23`): `a6f0b6fe148646580e975be2fe59b752dd1083ee`.
+
+These are inspection snapshots, not permanent pins. Re-fetch current branch trees before a future implementation if upstream sources may have changed. When this guide is updated, record the new inspection date and tree revisions.
+
+### Individually fetched reference blobs (2026-12-26)
+
+Viewpoint Sim Life (NantawatTOMOHA/all, main):
+- 42/media/lua/client/StayWithMeLife.lua: 834f0e317aac4fd7655bc92681e18fb2a6ea9248.
+- 42/media/lua/client/StayWithMeChill.lua: b441ec2661c1a06100d74b9a8c61d8f7203aeb54.
+- 42/media/lua/client/StayWithMeRoutine.lua: 0447247e2c587d5094ddd1c35d96fc3db542089e.
+- 42/media/lua/client/StayWithMeWorkout.lua: e416584b2bb8659c3ab4cd4b9f7c2becaec3bd73.
+- 42/media/lua/client/StayWithMeExtras.lua: 55b740f62b2970a2834052cf7be381783576fb01.
+- 42/media/lua/client/StayWithMeCompat.lua: 05ff98544ccb6e164d0a6772774ddb373b885ef0.
+- 42/mod.info: 7ba0848a2cd25a7c013edcd16b066e9fff7f2730 (requires Viewpoint and Bridge; versionMin=42.21).
+
+Stay With Me Original (rdflwr13/stay-with-me, default branch):
+- README.md: e353464ace757718c7aef50030cad11f68e9e593.
+- Contents/mods/Bridge/AI_AGENTS.md: e173c819fbf4374f2fead26d4107156de085b8d6.
+- Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua: 69ac6efac70869e70c661d978f65ad25fb83d8b3.
+
+A blob SHA identifies the exact file content inspected at that moment; it does not guarantee the remote branch will remain at that revision. Re-fetch and compare before using the source for a new implementation.
+
+### Viewpoint Chill action extraction map (verified 2026-12-26)
+
+Exact reference: `StayWithMeViewpointPatch/42/media/lua/client/StayWithMeChill.lua`, blob `b441ec2661c1a06100d74b9a8c61d8f7203aeb54`.
+
+| Viewpoint source symbol | Observed responsibility | Dual Companion adaptation status |
+|---|---|---|
+| `C.rawWeights` (line 2298) | Base weighted job catalog: cook, couch, rest, gym, gear, tidy, laundry, smoke, sew, teeth, dishes, shower, snack, sleep, fire, mechanic, loo | Design reference; our own 14-activity catalog and nine-block schedule are separate |
+| `weights` / `chooseNext` (lines 2277 / 2413) | Applies cooldowns, chore session, recent action and failure windows; weighted selection; tries fallbacks | Not ported; add-on needs its own actor-scoped scheduler |
+| `tryJob` (line 2398) | Protects job startup, records temporary failures and emits held dialogue only on successful start | Useful lifecycle design; must be adapted with TaskRuntime action token and exact actor generation |
+| `C.start` / `C.stop` (lines 2779 / 2811) | Starts/stops home-life mode and saves home state | Uses Original mode/path/pose state; not callable for Companion 2 |
+| `endActivity` / `C.hush` (lines 2582 / 2599) | Central cleanup for routes, pose, sitting, TV, sounds, clothing and interrupted activity | Cleanup inventory reference only; uses primary singleton and bed-exit coordinate writes |
+| `A.cook` (line 1599) | Fridge/sink/stove sequence followed by sit-to-eat | No Companion 2 cooking adapter yet |
+| `A.sleep` / `C.bedLie` (lines 1321 / 1225) | Bed/seat sleep, awake phase and bed exit | Unsafe to port: `C.bedLie` writes actor X/Y/Z and last coordinates; no IsoZombie-safe Lay/GetUp handler exists |
+| `A.shower` (line 1396) | Shower/bath, wash, undress/redress and hygiene reset | No verified Companion 2 wash adapter; source writes actor coordinates for shower/bath entry and exit |
+| `A.loo` (line 1635) | Toilet use and bladder reset | No adapter; source writes actor coordinates and invokes primary pose/task state |
+| `A.tidy` (line 2062), `A.dishes` (line 1949), `A.laundry` (line 1688) | House cleaning, dishwashing and laundry sequences | No Companion 2 chore handlers yet |
+| `A.rest` (line 1961), `A.couch` (line 1132), `A.fun` (line 1111) | Rest, sofa/TV and leisure | No autonomous adapter; some paths reuse bed/sit/pose singleton state |
+| `A.gym` (line 998), `SWMWorkout.W.step` (line 248) | Gym equipment and player-mirroring workout state machine | Not callable for Companion 2; Workout uses primary `Bridge.body`, `Bridge.target`, `BridgeTask.sitStandUp`, `Bridge.setPose`, and direct treadmill coordinate setters |
+| `A.pet` injected by `StayWithMeExtras.lua` (`petActivity`, line 132) | Finds nearby animals, approaches and plays a petting pose | Optional behavior reference only; helper depends on `SWMChill` and Original pose/path state |
+
+The source uses `A[name]` as a registry of job-start functions and `chooseNext` to pick/try one. The add-on must not call `A.*` directly or import `SWMChill`; create independent actor-scoped task adapters and verify engine postconditions before recording completion. Source line numbers are navigation hints and should be rechecked against the blob SHA before future edits.
+
+### Sim Life behavior ownership verified from source (2026-12-26)
+
+- Viewpoint `StayWithMeRoutine.lua` (blob `0447247e2c587d5094ddd1c35d96fc3db542089e`) defines clock blocks (night, morning, breakfast, chores, lunch, free time, dinner, evening, bedtime) and wraps `SWMChill.rawWeights` to apply time-block weights and availability/need filters. It is a schedule-weight layer, not an independent actor/task executor.
+- Viewpoint `StayWithMeChill.lua` (blob `b441ec2661c1a06100d74b9a8c61d8f7203aeb54`, 6,600 lines) owns the large home-activity runtime: world scans, safe spots, furniture/bed/shower/stove/fridge detection, approach/pathing, pose phases, sound/voice, and activity cleanup. Its local `body()` resolves `Bridge.body`; it directly coordinates `BridgeTask`, `BridgeMove`, and `Bridge.setPose`. **Do not call its runtime helpers for Companion 2.** Reimplement only the behavior through actor-scoped TaskRuntime/PoseController adapters.
+- Viewpoint `StayWithMeLife.lua` (blob `834f0e317aac4fd7655bc92681e18fb2a6ea9248`) owns recruitment/relationship/story entry and lifecycle hooks, not the daily routine executor. Keep its scope separate from autonomous home activities.
+- Viewpoint `StayWithMeCompat.lua` (blob `05ff98544ccb6e164d0a6772774ddb373b885ef0`) patches Original menus, travel/home hooks, and Original helpers; it is a compatibility layer with explicit singleton references, not a Companion 2 adapter.
+- Add-on `DualCompanionSimLife.lua` owns persistent per-identity personality, needs, mood, habits, memories, preferences, learned affinity, and candidate scoring. It intentionally does not execute engine actions. `DualCompanionTaskRuntime.lua` and actor-owned task adapters must own actual world actions; do not merge decision scoring into the task executor.
+- Current call-site audit: `DualCompanion.lua` calls `SimLife.ensure(2)` during secondary actor updates and `initializeSavedProfiles()` at game start, but no other add-on module calls `chooseActivity()`, `recordActivity()`, `setPreference()`, or `setMood()`. Thus profiles initialize, but routine decisions are not yet scheduled or dispatched. Do not describe the new scorer as autonomous behavior until an actor-owned scheduler calls it and a TaskRuntime adapter verifies real completion.
+- Recent Sim Life regression fixes: absent affinity is neutral (50); first completed activity moves 50 to 52; setting/clearing an explicit like/dislike does not create or reset learned affinity; malformed availability/safety/indoor/hour contexts fail closed.
+- The decision scorer now also adapts the Viewpoint nine-block clock routine to the add-on's activity catalog and weights current mood by mood intensity. This is a design adaptation, not a copy of Viewpoint's weight tables or runtime calls. Regression tests cover breakfast, chores, evening, bedtime, and bored-mood decisions. Simulated hunger prioritizes cooking/shared meals; low household-order prioritizes cleaning. Hygiene is intentionally not mapped to cleaning because no verified shower/wash task adapter exists yet; do not pretend a cleaning action satisfies hygiene.
+
+
+### Sim Life scheduler integration — verified source and ownership (2026-12-26)
+
+- Re-fetched the owner-designated Viewpoint sources: [StayWithMeRoutine.lua](https://raw.githubusercontent.com/NantawatTOMOHA/all/main/StayWithMeViewpointPatch/42/media/lua/client/StayWithMeRoutine.lua) and [StayWithMeChill.lua](https://raw.githubusercontent.com/NantawatTOMOHA/all/main/StayWithMeViewpointPatch/42/media/lua/client/StayWithMeChill.lua). Routine supplies time-block weights; Chill owns the actual activity registry, world scans, movement/pose phases and cleanup. Chill's local actor resolver and Original task/pose state are primary-singleton-bound, so neither runtime is called by the add-on.
+- Re-fetched Original [BridgeTaskSeat.lua](https://raw.githubusercontent.com/rdflwr13/stay-with-me/main/Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua). Its shared `BridgeTask` state and bed Lay/GetUp path are not reused for Companion 2. The add-on uses its own `ZZZ_DualCompanionSeatResolver.lua` chair handler and `DualCompanionTaskRuntime.lua`.
+- New `DualCompanionSimLifeScheduler.lua` binds every update to slot 2's exact persistent ID and generation via `D.Registry`. It owns only its own `context.simLifeScheduler` record and task ID; it dispatches `SeatResolver.enqueueSitSeat` / `SeatResolver.stand`, never `BridgeTask`, `Bridge.body` mutation, Viewpoint Chill, or direct coordinate/collision setters.
+- Autonomy is per-profile, opt-in, and defaults false. The current adapter runs only in explicit Stay mode and only when there is no other active/queued task, queued movement, combat target, active traversal or non-neutral actor action. The caller supplies a threat gate based on a bounded scan of at most 256 entries from the loaded cell zombie list; unknown/oversized/JNI-failing scans are unsafe. Any living same-floor zombie within 8 tiles blocks or interrupts rest. The result is cached for at most 250 ms.
+- Current limits: actual `getGameTime():getTimeOfDay()` / `getNightsSurvived()` clock is required; rest is eligible during 22:00–06:00 or below 25 energy, with one completed rest per in-game night persisted in the Companion 2 profile. Missing/invalid time fails closed. Chair radius 5; rest duration 90 seconds measured from the handler's verified `sitting` phase (not enqueue/approach); decision cooldown 30 seconds after task settlement. A completed rest is recorded only after TaskRuntime confirms the stand-up rollback transaction and world-lease release. A pending cleanup remains owned across ticks; if TaskRuntime later settles the exact scheduler task as cancelled, the scheduler recognizes that transaction rather than falsely marking it interrupted. Early threat/mode/disable exits are recorded as interrupted. This is a narrow first adapter, not full routine parity.
+- `SL.setAutonomy(2, true/false)` is exposed through the Companion 2 radial submenu as Enable/Disable Sim Life autonomy. The setting remains opt-in and defaults false. Only `resting` is dispatched. No bed sleep, shower, cooking, meal, cleaning, hobby, pet, dialogue or other activity is currently autonomous.
+- The prior call-site finding that Sim Life had no decision caller is superseded: `DualCompanion.lua` now calls `SL.updateActor` from the secondary actor update, and that scheduler calls `chooseActivity` and dispatches the chair-rest task. Do not generalize this to unsupported activities.
+
+
+- The in-game clock adapter reads `getGameTime():getTimeOfDay()` and `getNightsSurvived()`; these are B42.23 GameTime methods. Cross-check against the [B42.23 GameTime API](https://projectzomboid.com/modding/zombie/GameTime.html) and vanilla's [SFarmingSystem.lua clock usage](https://github.com/Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua/blob/main/server/Farming/SFarmingSystem.lua). Do not substitute wall-clock time for game time.
