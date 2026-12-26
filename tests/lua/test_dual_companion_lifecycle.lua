@@ -2772,6 +2772,14 @@ local choice = assert(simLife.chooseActivity(2, {
 }))
 assert(choice.activity == "resting",
     "low-level preference/need scoring must avoid a disliked activity when a better option is available")
+-- Activity providers may return sparse Lua arrays when optional capabilities
+-- are filtered out. A hole must not hide valid activities after that index.
+local sparseChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=14, indoor=true, weather="clear",
+    available={[1]="exercise", [3]="resting"},
+}))
+assert(sparseChoice.activity == "resting",
+    "sparse availability arrays must retain later valid entries instead of truncating at the first hole")
 local emergencyChoice = assert(simLife.chooseActivity(2, {safe=false}))
 assert(emergencyChoice.activity == "seek_safety",
     "unsafe environment must override hobby and leisure selection")
