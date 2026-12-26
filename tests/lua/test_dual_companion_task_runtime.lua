@@ -373,6 +373,50 @@ assert(context.task.activeJob == nil, "update exception must clear active job")
 assert(DualCompanion.WorldCoordinator._leases["tree:update-error"] == nil,
     "update exception must release its exact target lease")
 
+-- A start/update callback may mutate the world and then throw. The detached
+-- handler state must still be committed before cancel() runs, otherwise the
+-- rollback callback cannot identify the side effect it must undo.
+local startRollbackStateSeen = false
+assert(RT.register("start-mutates-then-throws", {
+    start = function(_, _, job)
+        job.state.mutationApplied = true
+        error("injected start failure after mutation")
+    end,
+    update = function() error("failed start must never update") end,
+    cancel = function(_, _, job)
+        startRollbackStateSeen = job.state.mutationApplied == true
+        return startRollbackStateSeen
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "start-mutates-then-throws", "tree:start-mutated", {}) == true)
+assert(RT.update(2, 22, 4) == false)
+assert(startRollbackStateSeen,
+    "start exception must preserve the latest handler state for rollback")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["tree:start-mutated"] == nil,
+    "start exception rollback must settle before releasing its exact lease")
+
+local updateRollbackStateSeen = false
+assert(RT.register("update-mutates-then-throws", {
+    start = function() return "running" end,
+    update = function(_, _, job)
+        job.state.mutationApplied = "partial-update"
+        error("injected update failure after mutation")
+    end,
+    cancel = function(_, _, job)
+        updateRollbackStateSeen = job.state.mutationApplied == "partial-update"
+        return updateRollbackStateSeen
+    end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "update-mutates-then-throws", "tree:update-mutated", {}) == true)
+assert(RT.update(2, 22, 4) == true)
+assert(RT.update(2, 22, 4) == false)
+assert(updateRollbackStateSeen,
+    "update exception must preserve the latest handler state for rollback")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["tree:update-mutated"] == nil,
+    "update exception rollback must settle before releasing its exact lease")
+
 assert(RT.register("invalid-result", {
     start = function() return "maybe" end,
     update = function() return true end,
