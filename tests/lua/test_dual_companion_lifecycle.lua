@@ -2806,10 +2806,10 @@ assert(simLife.getProfile(2).needs.fun >= 76,
 -- Normalize hostile/obsolete persisted collections into bounded, known catalogs.
 simStoredProfile.habits.unknown_activity = {count=999, strength=100, lastAt=clock}
 simStoredProfile.activityCounts.unknown_activity = 999
-simStoredProfile.recentActivities = {"reading", "not_an_activity", "music"}
+simStoredProfile.recentActivities = {[1]="reading", [3]="not_an_activity", [5]="music"}
 simStoredProfile.memories = {
-    {kind="activity", activity="unknown_activity", outcome="completed", at=clock},
-    {kind="activity", activity="reading", outcome="completed", at=clock, note=string.rep("x", 300)},
+    [1]={kind="activity", activity="unknown_activity", outcome="completed", at=clock},
+    [3]={kind="activity", activity="reading", outcome="completed", at=clock, note=string.rep("x", 300)},
 }
 local sanitizedSimProfile = assert(simLife.getProfile(2))
 assert(sanitizedSimProfile.habits.unknown_activity == nil
