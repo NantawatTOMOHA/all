@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 564 done, 60 partial, 138 open (762 total; strict checked-box ratio 74.02%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 570 done, 61 partial, 139 open (770 total; strict checked-box ratio 74.03%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
