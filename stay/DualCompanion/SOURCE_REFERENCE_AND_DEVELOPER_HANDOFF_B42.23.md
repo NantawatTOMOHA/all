@@ -146,10 +146,19 @@ The paths below refer to the audited B42.23 mirror under `stay/Bridge/common/med
 
 ### Social and Sim Life
 
-- Start from the Viewpoint Sim Life source folder in Section 1A for reference behavior.
-- Compare its activity/schedule/need/event design with Original's social, work, inventory and body-action APIs.
-- Keep Sim Life's autonomous decision state actor-scoped and separate for Companion 1 and Companion 2. The add-on may observe/coordinate Original but must not mutate Original's primary state behind its back.
-- Do not claim a feature is implemented merely because a design guide or reference behavior has been documented. Verify entry point, update cadence, actor binding, action completion, interruption, save/load and chunk recovery.
+Use the exact user-designated Viewpoint folder from Section 1A. For a Sim Life feature, inspect in this order:
+1. `StayWithMeChill.lua` — actual at-home autonomous activity state, needs, scans, safety, action selection and execution.
+2. `StayWithMeRoutine.lua` — clock-based weights layered over Chill; it is a schedule modifier, not the executor.
+3. `StayWithMeWorkout.lua` — player-linked exercise state machine and animation/move selection.
+4. `StayWithMeExtras.lua` and `StayWithMeCompat.lua` — pet/lifestyle extras and integration hooks.
+5. `StayWithMeLife.lua` — encounter/recruitment/story/relationship entry flows, not the home routine.
+6. Original `BridgeChill`/work/social/body APIs in the B42.23 source mirror — confirm which actions and persistence facilities actually belong to Original.
+
+The Viewpoint scripts use Original singleton state (`Bridge.body`, `Bridge.store`, `BridgeTask`, `SWMChill`, `SWMWorkout`). Never invoke those controllers as a second actor's executor. Rebuild each adopted behavior with actor-local state, explicit actor identity/generation, exact target/item leases, precondition/postcondition checks, cancellation rollback, and save/load recovery.
+
+The add-on's `DualCompanionSimLife.lua` currently provides persistent actor-local profiles, personality, mood, simulated needs, hobby preferences/affinity, habits, bounded memories and a decision scorer. It does **not** yet execute autonomous routines, chores, workout animations, social scenes or survival actions. Treat `chooseActivity` as a decision primitive only; a separate actor-owned scheduler and concrete task adapters are still required.
+
+Keep Sim Life state separate for both actors. The add-on may observe/coordinate Original but must not mutate Original's primary state behind its back. Do not claim a feature is implemented merely because a design guide or reference behavior has been documented. Verify entry point, update cadence, actor binding, action completion, interruption, save/load and chunk recovery.
 
 ---
 
