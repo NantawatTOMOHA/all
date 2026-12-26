@@ -404,6 +404,51 @@ seatOccupied = false
 assert(seatResolver.release(2, secondaryRecord.persistentId,
     secondaryRecord.generation, seatReservation.actionToken, "cancelled") == true,
     "seat resolver must release the exact reservation on cancellation")
+local bedStandSquare = testSquare(13, 10, 0)
+local bedSquare = testSquare(14, 10, 0)
+local bedFootSquare = testSquare(15, 10, 0)
+local bedOccupiedFlag = false
+local bedGrid = {
+    getWidth = function() return 2 end,
+    getHeight = function() return 1 end,
+    getSpriteGridPosX = function() return 0 end,
+    getSpriteGridPosY = function() return 0 end,
+}
+local bedSprite = {
+    getName = function() return "beds_test_head" end,
+    getSpriteGrid = function() return bedGrid end,
+}
+local bedProperties = {
+    has = function(_, flag) return flag == IsoFlagType.bed end,
+    get = function(_, key) if key == "Facing" then return "E" end return nil end,
+}
+local bedObject = {
+    getSprite = function() return bedSprite end,
+    getProperties = function() return bedProperties end,
+    getSquare = function() return bedSquare end,
+    isFurnitureOccupied = function() return bedOccupiedFlag end,
+}
+bedSquare.objects = javaList({bedObject})
+local bedCandidate, bedFindError, bedCount = seatResolver.findNearestBed(2, 4)
+assert(bedCandidate ~= nil and bedFindError == nil and bedCount == 1,
+    "bed resolver must find a multi-tile bed through sprite-grid geometry")
+assert(bedCandidate.x == 14 and bedCandidate.y == 10
+    and bedCandidate.standSquareX == 13 and bedCandidate.standSquareY == 10,
+    "bed resolver must identify the head tile and a safe adjacent approach square")
+local bedReserveOK, bedReservation = seatResolver.reserveNearestBed(2, 4)
+assert(bedReserveOK == true and type(bedReservation.actionToken) == "string",
+    "bed resolver must reserve the exact head tile through PoseController")
+assert(seatResolver.validateBed(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedReservation.actionToken) == true,
+    "bed reservation must re-resolve the multi-tile bed identity")
+bedOccupiedFlag = true
+assert(seatResolver.validateBed(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedReservation.actionToken) == false,
+    "bed reservation must fail closed when the bed becomes occupied")
+bedOccupiedFlag = false
+assert(seatResolver.releaseBed(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedReservation.actionToken, "cancelled") == true,
+    "bed resolver must release the exact bed reservation")
 local noSeat, noSeatReason = seatResolver.findNearest(1, 4)
 assert(noSeat == nil and tostring(noSeatReason):find("slot 2", 1, true) ~= nil,
     "seat resolver must never discover or control the primary companion")
