@@ -254,10 +254,9 @@ jobs:
           grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'isSitOnFurnitureObject' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'isSittingOnFurniture' "$RUNNER_TEMP/IsoGameCharacter.txt"
-          grep -Ei 'variable|sit|rest|bump' "$RUNNER_TEMP/IsoGameCharacter.txt" "$RUNNER_TEMP/IsoMovingObject.txt" || true
           grep -F 'getVariableBoolean' "$RUNNER_TEMP/IAnimationVariableSource.txt"
-          grep -F 'setVariable' "$RUNNER_TEMP/IAnimationVariableSource.txt"
-          grep -F 'clearVariable' "$RUNNER_TEMP/IAnimationVariableSource.txt"
+          grep -F 'setVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'clearVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setSatChair' "$RUNNER_TEMP/IsoObject.txt"
           grep -F 'isFurnitureOccupied' "$RUNNER_TEMP/IsoObject.txt"
           grep -F 'getMovingObjects' "$RUNNER_TEMP/IsoGridSquare.txt"
