@@ -445,6 +445,8 @@ local function bedInfo(object)
         end
         if headObject == nil then return nil end
     end
+    local headSprite, headSpriteName = spriteInfo(headObject)
+    if headSprite == nil or headSpriteName == nil then return nil end
     local xOK, x = call(headSquare, "getX")
     local yOK, y = call(headSquare, "getY")
     local zOK, z = call(headSquare, "getZ")
@@ -452,7 +454,7 @@ local function bedInfo(object)
         return nil
     end
     return {
-        object=headObject, square=headSquare, spriteName=spriteName,
+        object=headObject, square=headSquare, spriteName=headSpriteName,
         x=x, y=y, z=z, facing=facingName,
         stepX=rule.stepX, stepY=rule.stepY,
         lieX=x + 0.5, lieY=y + 0.5,
