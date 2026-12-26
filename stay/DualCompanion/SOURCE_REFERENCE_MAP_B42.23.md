@@ -155,6 +155,28 @@ Stay With Me Original (rdflwr13/stay-with-me, default branch):
 
 A blob SHA identifies the exact file content inspected at that moment; it does not guarantee the remote branch will remain at that revision. Re-fetch and compare before using the source for a new implementation.
 
+### Viewpoint Chill action extraction map (verified 2026-12-26)
+
+Exact reference: `StayWithMeViewpointPatch/42/media/lua/client/StayWithMeChill.lua`, blob `b441ec2661c1a06100d74b9a8c61d8f7203aeb54`.
+
+| Viewpoint source symbol | Observed responsibility | Dual Companion adaptation status |
+|---|---|---|
+| `C.rawWeights` (line 2298) | Base weighted job catalog: cook, couch, rest, gym, gear, tidy, laundry, smoke, sew, teeth, dishes, shower, snack, sleep, fire, mechanic, loo | Design reference; our own 14-activity catalog and nine-block schedule are separate |
+| `weights` / `chooseNext` (lines 2277 / 2413) | Applies cooldowns, chore session, recent action and failure windows; weighted selection; tries fallbacks | Not ported; add-on needs its own actor-scoped scheduler |
+| `tryJob` (line 2398) | Protects job startup, records temporary failures and emits held dialogue only on successful start | Useful lifecycle design; must be adapted with TaskRuntime action token and exact actor generation |
+| `C.start` / `C.stop` (lines 2779 / 2811) | Starts/stops home-life mode and saves home state | Uses Original mode/path/pose state; not callable for Companion 2 |
+| `endActivity` / `C.hush` (lines 2582 / 2599) | Central cleanup for routes, pose, sitting, TV, sounds, clothing and interrupted activity | Cleanup inventory reference only; uses primary singleton and bed-exit coordinate writes |
+| `A.cook` (line 1599) | Fridge/sink/stove sequence followed by sit-to-eat | No Companion 2 cooking adapter yet |
+| `A.sleep` / `C.bedLie` (lines 1321 / 1225) | Bed/seat sleep, awake phase and bed exit | Unsafe to port: `C.bedLie` writes actor X/Y/Z and last coordinates; no IsoZombie-safe Lay/GetUp handler exists |
+| `A.shower` (line 1396) | Shower/bath, wash, undress/redress and hygiene reset | No verified Companion 2 wash adapter; source writes actor coordinates for shower/bath entry and exit |
+| `A.loo` (line 1635) | Toilet use and bladder reset | No adapter; source writes actor coordinates and invokes primary pose/task state |
+| `A.tidy` (line 2062), `A.dishes` (line 1949), `A.laundry` (line 1688) | House cleaning, dishwashing and laundry sequences | No Companion 2 chore handlers yet |
+| `A.rest` (line 1961), `A.couch` (line 1132), `A.fun` (line 1111) | Rest, sofa/TV and leisure | No autonomous adapter; some paths reuse bed/sit/pose singleton state |
+| `A.gym` (line 998), `SWMWorkout.W.step` (line 248) | Gym equipment and player-mirroring workout state machine | Not callable for Companion 2; Workout uses primary `Bridge.body`, `Bridge.target`, `BridgeTask.sitStandUp`, `Bridge.setPose`, and direct treadmill coordinate setters |
+| `A.pet` injected by `StayWithMeExtras.lua` (`petActivity`, line 132) | Finds nearby animals, approaches and plays a petting pose | Optional behavior reference only; helper depends on `SWMChill` and Original pose/path state |
+
+The source uses `A[name]` as a registry of job-start functions and `chooseNext` to pick/try one. The add-on must not call `A.*` directly or import `SWMChill`; create independent actor-scoped task adapters and verify engine postconditions before recording completion. Source line numbers are navigation hints and should be rechecked against the blob SHA before future edits.
+
 ### Sim Life behavior ownership verified from source (2026-12-26)
 
 - Viewpoint `StayWithMeRoutine.lua` (blob `0447247e2c587d5094ddd1c35d96fc3db542089e`) defines clock blocks (night, morning, breakfast, chores, lunch, free time, dinner, evening, bedtime) and wraps `SWMChill.rawWeights` to apply time-block weights and availability/need filters. It is a schedule-weight layer, not an independent actor/task executor.
