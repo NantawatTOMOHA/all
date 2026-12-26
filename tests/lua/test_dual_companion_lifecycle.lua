@@ -188,7 +188,7 @@ dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.12", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.13", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
