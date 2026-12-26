@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 558 done, 61 partial, 137 open (756 total; strict checked-box ratio 73.81%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 561 done, 62 partial, 138 open (761 total; strict checked-box ratio 73.72%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1088,3 +1088,12 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [~] The original animation identifiers and phase sequence are now understood as reference behavior only; B42.23 IsoZombie/humanized-companion animation compatibility remains unproven.
 - [ ] Implement a separate actor-owned Lay/GetUp state machine only after proving an IsoZombie-safe animation transition that preserves collision, avoids direct coordinate writes, holds the exact bed lease, and supports retryable cancellation/rollback.
 - [ ] Add failure-injection, interruption, stale-generation, bed-removal, chunk-transition and copied-save tests before registering Lay/GetUp.
+
+
+## 74. Core Lua duplicate-declaration audit — 2026-12-26
+
+- [x] Scanned function declarations in the seven core/pose modules: DualCompanion.lua, DualCompanionSimLife.lua, DualCompanionSocial.lua, DualCompanionTaskRuntime.lua, DualCompanionWorldCoordinator.lua, ZZZ_DualCompanionPoseController.lua and ZZZ_DualCompanionSeatResolver.lua.
+- [x] Counted 303 function declarations across those seven files; no duplicate declaration name occurs twice within any individual module.
+- [x] Classified repeated names across module boundaries: finiteNumber, nowMs, add, finite, clamp, cleanId and actor are module-local helpers, not duplicate exported APIs. They remain local because the modules have distinct load-order and fallback/ownership contracts; no shared helper module was introduced solely to deduplicate names.
+- [~] This is a declaration/name and ownership-boundary audit, not a proof of semantic equivalence or a complete unused-code proof. Continue semantic deduplication only when two implementations are demonstrably identical and share the same safety contract.
+- [ ] Do not consolidate actor/clock/finite guards across modules merely to reduce line count; first prove identical error behavior, lifecycle ownership, load order and fallback semantics with regression tests.
