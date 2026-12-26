@@ -291,6 +291,23 @@ local closedPose = assert(poseController.snapshot(2, secondaryRecord.persistentI
 assert(closedPose.phase == "idle" and closedPose.targetKey == nil
     and closedPose.last.status == "completed",
     "completed pose action must leave no active target or token")
+local bedOK, bedToken = poseController.reserve(
+    2, secondaryRecord.persistentId, secondaryRecord.generation,
+    "bed", 22, 23, 0, "fixture-bed-01")
+assert(bedOK == true, "slot 2 must also reserve a bed resource")
+assert(poseController.renew(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedToken) == true,
+    "pose controller must renew both the actor action and exact world lease")
+assert(poseController.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedToken) == true,
+    "renewed pose action must remain valid")
+assert(poseController.release(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedToken, "cancelled") == true,
+    "pose reservation must support exact cancellation cleanup")
+local cancelledPose = assert(poseController.snapshot(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(cancelledPose.phase == "idle" and cancelledPose.last.status == "cancelled",
+    "cancelled pose action must leave no active reservation")
 local wrongSlotPose = poseController.reserve(1, 1, 1, "seat", 1, 1, 0, "primary-seat")
 assert(wrongSlotPose == false, "pose controller must never mutate primary slot")
 
