@@ -245,6 +245,12 @@ assert(actorContext ~= nil and actorGeneration == staleGeneration,
 -- world lease, action token, safe close and no engine pose mutation.
 local poseController = assert(addon.PoseController)
 assert(poseController.VERSION == 1, "pose reservation controller must load")
+local poseActorRecord, poseActorBody, poseActorError = poseController.resolveActor(2)
+assert(poseActorRecord ~= nil and poseActorBody == secondary and poseActorError == nil,
+    "pose sibling adapters must reuse the canonical exact actor resolver")
+local primaryPoseRecord, primaryPoseBody = poseController.resolveActor(1)
+assert(primaryPoseRecord == nil and primaryPoseBody == nil,
+    "public pose actor resolver must never expose primary actor context")
 local poseOK, poseToken = poseController.reserve(
     2, secondaryRecord.persistentId, secondaryRecord.generation,
     "seat", 20, 21, 0, "fixture-seat-01")
