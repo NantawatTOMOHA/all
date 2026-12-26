@@ -3478,6 +3478,14 @@ assert(simLife.recordActivity(2, "conversation", "completed") == true,
     "first completed activity must be recorded")
 assert(simTwoStored.hobbies.affinity.conversation == 52,
     "first completed activity must learn from neutral affinity 50, not zero")
+assert(simLife.setPreference(2, "conversation", "dislike") == true,
+    "a learned activity can also receive an explicit dislike")
+assert(simTwoStored.hobbies.affinity.conversation == 52,
+    "changing explicit preference must preserve accumulated learned affinity")
+assert(simLife.setPreference(2, "conversation", "neutral") == true,
+    "explicit dislike can be cleared without resetting learning")
+assert(simTwoStored.hobbies.affinity.conversation == 52,
+    "clearing explicit preference must preserve accumulated learned affinity")
 local choice = assert(simLife.chooseActivity(2, {
     safe=true, hour=14, indoor=true, weather="clear",
     available={"exercise","resting"},
@@ -3507,6 +3515,12 @@ assert(invalidHour == nil and tostring(invalidHourError):find("hour context", 1,
 local invalidIndoor, invalidIndoorError = simLife.chooseActivity(2, {safe=true, indoor="inside"})
 assert(invalidIndoor == nil and tostring(invalidIndoorError):find("indoor context", 1, true) ~= nil,
     "malformed indoor context must not silently change activity scoring")
+local invalidSafety, invalidSafetyError = simLife.chooseActivity(2, {safe="false"})
+assert(invalidSafety == nil and tostring(invalidSafetyError):find("safe context", 1, true) ~= nil,
+    "malformed safety state must not be interpreted as a safe location")
+local noActivities, noActivitiesError = simLife.chooseActivity(2, {safe=true, available={}})
+assert(noActivities == nil and tostring(noActivitiesError):find("no available activity", 1, true) ~= nil,
+    "an empty capability list must not fall back to unavailable activities")
 local stablePersonality = simLife.getProfile(2).personality
 simLife.ensure(2)
 local stableAgain = simLife.getProfile(2).personality
