@@ -3602,6 +3602,21 @@ local bedtimeChoice = assert(simLife.chooseActivity(2, {
 }))
 assert(bedtimeChoice.activity == "resting",
     "bedtime block must prioritize rest over exercise")
+routineProfile.needs.hunger, routineProfile.needs.order = 10, 70
+local hungerChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=12, indoor=true, weather="clear", available={"cooking","reading"},
+}))
+assert(hungerChoice.activity == "cooking"
+    and hungerChoice.reason:find("hunger_need", 1, true) ~= nil,
+    "low simulated hunger must prioritize cooking/shared meals and explain the need")
+routineProfile.needs.hunger, routineProfile.needs.order = 70, 10
+local orderChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=11, indoor=true, weather="clear", available={"cleaning","reading"},
+}))
+assert(orderChoice.activity == "cleaning"
+    and orderChoice.reason:find("order_need", 1, true) ~= nil,
+    "low household-order need must prioritize cleaning and explain the need")
+routineProfile.needs.hunger, routineProfile.needs.order = 70, 70
 routineProfile.mood.current, routineProfile.mood.intensity = "bored", 100
 local moodChoice = assert(simLife.chooseActivity(2, {
     safe=true, hour=15, indoor=true, weather="clear", available={"reading","cleaning"},
