@@ -382,7 +382,13 @@ function SL.setPreference(slot, activity, preference)
     if profile == nil then return false, err end
     profile.hobbies.likes[activity] = preference == "like" and true or nil
     profile.hobbies.dislikes[activity] = preference == "dislike" and true or nil
-    profile.hobbies.affinity[activity] = clamp(profile.hobbies.affinity[activity], 0, 100)
+    -- Explicit preference is a separate signal from learned experience.
+    -- Do not manufacture a zero-affinity entry for an activity the actor has
+    -- never tried: missing affinity is interpreted as the neutral baseline (50).
+    local affinity = profile.hobbies.affinity[activity]
+    if affinity ~= nil then
+        profile.hobbies.affinity[activity] = clamp(affinity, 0, 100)
+    end
     profile.updatedAt = nowMs()
     return true
 end
@@ -405,7 +411,11 @@ function SL.recordActivity(slot, activity, outcome, note)
         habit.strength = clamp(habit.strength + 2, 0, 100)
         habit.lastAt = at
         profile.habits[activity] = habit
-        profile.hobbies.affinity[activity] = clamp((profile.hobbies.affinity[activity] or 0) + 2, 0, 100)
+        -- First successful experience starts at neutral (50), not zero.
+        -- Otherwise a new activity would be penalized despite just being completed.
+        local previousAffinity = profile.hobbies.affinity[activity]
+        if not finite(previousAffinity) then previousAffinity = 50 end
+        profile.hobbies.affinity[activity] = clamp(previousAffinity + 2, 0, 100)
         if activity == profile.hobbies.primary then
             profile.needs.fun = clamp(profile.needs.fun + 5, 0, 100)
         end
@@ -452,13 +462,29 @@ end
 function SL.chooseActivity(slot, context)
     if context ~= nil and type(context) ~= "table" then return nil, "context must be a table" end
     context = context or {}
+    if context.safe ~= nil and type(context.safe) ~= "boolean" then
+        return nil, "safe context flag must be boolean"
+    end
     if context.safe == false then return {activity="seek_safety", score=1000, reason="unsafe_location"} end
+    if context.hour ~= nil and (not finite(context.hour) or context.hour < 0 or context.hour >= 24) then
+        return nil, "hour context must be a finite number from 0 to 23"
+    end
+    if context.indoor ~= nil and type(context.indoor) ~= "boolean" then
+        return nil, "indoor context flag must be boolean"
+    end
+    if context.weather ~= nil and (type(context.weather) ~= "string" or #context.weather > 32) then
+        return nil, "weather context must be a short string"
+    end
+    if context.available ~= nil and type(context.available) ~= "table" then
+        return nil, "available activities context must be a table"
+    end
     local profile, err = ensureProfile(slot)
     if profile == nil then return nil, err end
     local p, n = profile.personality, profile.needs
-    local hour = finite(context.hour) and math.floor(context.hour) or 12
+    local hour = context.hour == nil and 12 or math.floor(context.hour)
     local indoor = context.indoor == true
-    local rain = context.weather == "rain" or context.weather == "storm"
+    local weather = type(context.weather) == "string" and string.lower(context.weather) or "clear"
+    local rain = weather == "rain" or weather == "storm"
     local candidates = {}
     for activity in pairs(ACTIVITIES) do
         if isAvailable(context.available, activity) then
