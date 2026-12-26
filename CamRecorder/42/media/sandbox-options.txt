@@ -1,0 +1,185 @@
+VERSION = 1,
+
+option CamRecorder.FixedCameraCoverage
+{
+    type = enum,
+    numValues = 4,
+    default = 3,
+    page = CamRecorder,
+    translation = CamRecorder_FixedCaptureRange,
+}
+
+option CamRecorder.FrameRate
+{
+    type = enum,
+    numValues = 5,
+    default = 4,
+    page = CamRecorderCctv,
+    translation = CamRecorder_FrameRate,
+}
+
+option CamRecorder.Resolution
+{
+    type = enum,
+    numValues = 4,
+    default = 2,
+    page = CamRecorderCctv,
+    translation = CamRecorder_Resolution,
+}
+
+option CamRecorder.Compression
+{
+    type = enum,
+    numValues = 3,
+    default = 3,
+    page = CamRecorderCctv,
+    translation = CamRecorder_Compression,
+}
+
+option CamRecorder.CctvRecordAudio
+{
+    type = boolean,
+    default = true,
+    page = CamRecorderCctv,
+    translation = CamRecorder_CctvRecordAudio,
+}
+
+option CamRecorder.CamcorderCaptureFps
+{
+    type = enum,
+    numValues = 5,
+    default = 4,
+    page = CamRecorderHandheld,
+    translation = CamRecorder_CamcorderFrameRate,
+}
+
+option CamRecorder.CamcorderResolution
+{
+    type = enum,
+    numValues = 5,
+    default = 5,
+    page = CamRecorderHandheld,
+    translation = CamRecorder_CamcorderResolution,
+}
+
+option CamRecorder.CamcorderCompression
+{
+    type = enum,
+    numValues = 3,
+    default = 3,
+    page = CamRecorderHandheld,
+    translation = CamRecorder_CamcorderCompression,
+}
+
+option CamRecorder.MonitorFrameRate
+{
+    type = enum,
+    numValues = 3,
+    default = 1,
+    page = CamRecorderCctv,
+    translation = CamRecorder_MonitorFrameRate,
+}
+
+option CamRecorder.DisplayDistance
+{
+ type = enum,
+ numValues = 3,
+ default = 2,
+ page = CamRecorderCctv,
+ translation = CamRecorder_DisplayDistance,
+}
+
+option CamRecorder.AllowPublic
+{
+    type = boolean,
+    default = false,
+    page = CamRecorder,
+    translation = CamRecorder_AllowPublic,
+}
+
+option CamRecorder.AdminOverride
+{
+    type = boolean,
+    default = true,
+    page = CamRecorder,
+    translation = CamRecorder_AdminOverride,
+}
+
+option CamRecorder.CaptureBudget
+{
+ type = enum,
+ numValues = 4,
+ default = 1,
+ page = CamRecorder,
+ translation = CamRecorder_CaptureBudget,
+}
+
+option CamRecorder.AdaptiveCapture
+{
+ type = boolean,
+ default = false,
+ page = CamRecorder,
+ translation = CamRecorder_AdaptiveCapture,
+}
+
+option CamRecorder.ConcurrentEncoders
+{
+ type = enum,
+ numValues = 4,
+ default = 2,
+ page = CamRecorder,
+ translation = CamRecorder_ConcurrentEncoders,
+}
+
+option CamRecorder.ConcurrentPlayback
+{
+ type = enum,
+ numValues = 3,
+ default = 3,
+ page = CamRecorder,
+ translation = CamRecorder_ConcurrentPlayback,
+}
+
+option CamRecorder.PerformanceDiagnostics
+{
+ type = boolean,
+ default = false,
+ page = CamRecorder,
+ translation = CamRecorder_PerformanceDiagnostics,
+}
+
+option CamRecorder.TransferRate
+{
+ type = enum,
+ numValues = 4,
+ default = 3,
+ page = CamRecorder,
+ translation = CamRecorder_TransferRate,
+}
+
+option CamRecorder.ServerUploadRate
+{
+ type = enum,
+ numValues = 6,
+ default = 4,
+ page = CamRecorder,
+ translation = CamRecorder_ServerUploadRate,
+}
+
+option CamRecorder.ServerDownloadRate
+{
+ type = enum,
+ numValues = 6,
+ default = 5,
+ page = CamRecorder,
+ translation = CamRecorder_ServerDownloadRate,
+}
+
+option CamRecorder.UploadClients
+{
+ type = enum,
+ numValues = 6,
+ default = 4,
+ page = CamRecorder,
+ translation = CamRecorder_UploadClients,
+}

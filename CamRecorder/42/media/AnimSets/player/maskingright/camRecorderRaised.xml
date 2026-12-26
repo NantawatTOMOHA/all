@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+  <m_Name>camRecorderRaisedright</m_Name>
+  <m_Priority>100</m_Priority><m_ConditionPriority>100</m_ConditionPriority>
+  <m_AnimName>Bob_IdleFlashLight</m_AnimName>
+  <m_BlendTime>0.18</m_BlendTime>
+  <m_SpeedScale>1.00</m_SpeedScale><m_Looped>true</m_Looped>
+  <m_Conditions><m_Name>CamRecorderLegacyPoseDisabled</m_Name><m_Type>BOOL</m_Type><m_Value>true</m_Value></m_Conditions>
+  <m_SubStateBoneWeights><boneName>Bip01</boneName><weight>0.00</weight></m_SubStateBoneWeights>
+  <m_SubStateBoneWeights><boneName>Bip01_R_Clavicle</boneName></m_SubStateBoneWeights>
+  <m_SubStateBoneWeights><boneName>Bip01_Prop1</boneName></m_SubStateBoneWeights>
+</animNode>

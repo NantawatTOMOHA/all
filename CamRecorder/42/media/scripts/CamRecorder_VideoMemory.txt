@@ -1,0 +1,48 @@
+module CamRecorder
+{
+    item VideoMemoryPrototype
+    {
+        DisplayName = Memory 16 MiB,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = CamRecorder_VideoMemory,
+        WorldStaticModel = CamRecorder.VideoMemoryPrototype_Ground,
+    }
+    item VideoMemory32
+    {
+        DisplayName = Memory 32 MiB,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = CamRecorder_VideoMemory32,
+        WorldStaticModel = CamRecorder.VideoMemory32_Ground,
+    }
+    item VideoMemory64
+    {
+        DisplayName = Memory 64 MiB,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.02,
+        Icon = CamRecorder_VideoMemory64,
+        WorldStaticModel = CamRecorder.VideoMemory64_Ground,
+    }
+    model VideoMemoryPrototype_Ground
+    {
+        mesh = CamRecorder/VideoMemory16,
+        texture = CamRecorder/VideoMemory16,
+        scale = 0.04,
+    }
+    model VideoMemory32_Ground
+    {
+        mesh = CamRecorder/VideoMemory32,
+        texture = CamRecorder/VideoMemory32,
+        scale = 0.04,
+    }
+    model VideoMemory64_Ground
+    {
+        mesh = CamRecorder/VideoMemory64,
+        texture = CamRecorder/VideoMemory64,
+        scale = 0.04,
+    }
+}

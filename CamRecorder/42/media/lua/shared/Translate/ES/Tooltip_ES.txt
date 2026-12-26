@@ -1,0 +1,3 @@
+Tooltip_ES = {
+    Tooltip_CamRecorder_VideoCamera = "Videocamara CamRecorder. Colocala en una superficie y usa su menu para encuadrar y grabar video. No es una camara fotografica.",
+}

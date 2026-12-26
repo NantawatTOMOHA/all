@@ -1,0 +1,71 @@
+module CamRecorder
+{
+    /* Stable prototype IDs retained so existing inventory cameras keep working. */
+    model VideoCameraVHS_Ground
+    {
+        mesh = CamRecorder/VideoCameraVHS,
+        texture = CamRecorder/VideoCameraVHS,
+        scale = 0.08,
+    }
+    model VideoCameraVHS_Hand
+    {
+        mesh = CamRecorder/VideoCameraVHSHand,
+        texture = CamRecorder/VideoCameraVHS,
+        scale = 0.08,
+        attachment Bip01_Prop1 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+        attachment Bip01_Prop2 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+    }
+    item VideoCameraVHSPreview
+    {
+        DisplayName = Camcorder - CR V-100 Classic ,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 3.0,
+        Icon = CamRecorder_VideoCameraVHS,
+        WorldStaticModel = CamRecorder.VideoCameraVHS_Ground,
+        StaticModel = CamRecorder.VideoCameraVHS_Hand,
+        primaryAnimMask = HoldingTorchRight,
+        secondaryAnimMask = HoldingTorchLeft,
+    }
+    model VideoCameraVHSC_Ground
+    {
+        mesh = CamRecorder/VideoCameraVHSC,
+        texture = CamRecorder/VideoCameraVHSC,
+        scale = 0.08,
+    }
+    model VideoCameraVHSC_Hand
+    {
+        mesh = CamRecorder/VideoCameraVHSCHand,
+        texture = CamRecorder/VideoCameraVHSC,
+        scale = 0.08,
+        attachment Bip01_Prop1 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+        attachment Bip01_Prop2 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+    }
+    item VideoCameraVHSCPreview
+    {
+        DisplayName = Camcorder - CR VC-200 LCD ,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 1.8,
+        Icon = CamRecorder_VideoCameraVHSC,
+        WorldStaticModel = CamRecorder.VideoCameraVHSC_Ground,
+        StaticModel = CamRecorder.VideoCameraVHSC_Hand,
+        primaryAnimMask = HoldingTorchRight,
+        secondaryAnimMask = HoldingTorchLeft,
+    }
+    model BlankVHSTape_Ground
+    {
+        mesh = CamRecorder/BlankVHSTape,
+        texture = CamRecorder/BlankVHSTape,
+        scale = 0.225,
+    }
+    item BlankVHS
+    {
+        DisplayName = Blank VHS Tape (1:30 min),
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = CamRecorder_BlankVHS,
+        WorldStaticModel = CamRecorder.BlankVHSTape_Ground,
+    }
+}

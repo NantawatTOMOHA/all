@@ -1,0 +1,11 @@
+id=CamRecorderRCA
+name=CamRecorder RCA screens
+format=1
+model.crt=crt.obj
+model.premium=premium.obj
+model.value=value.obj
+model.antique=antique.obj
+model.antique-current=antique-current.obj
+model.living-premium=living-premium.obj
+model.living-value=living-value.obj
+model.living-antique=living-antique.obj

@@ -1,0 +1,71 @@
+module CamRecorder
+{
+    model VideoCameraPrototype_Ground
+    {
+        mesh = CamRecorder/VideoCamera,
+        texture = CamRecorder/VideoCamera,
+        scale = 0.08,
+    }
+
+    item VideoCameraPrototype
+    {
+        DisplayName = Camcorder - CR D-200 Silver,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = CamRecorder_VideoCamera,
+        WorldStaticModel = CamRecorder.VideoCameraPrototype_Ground,
+        Tooltip = Tooltip_CamRecorder_VideoCamera,
+        StaticModel = CamRecorder.VideoCameraDigital_Hand,
+        primaryAnimMask = HoldingTorchRight,
+        secondaryAnimMask = HoldingTorchLeft,
+    }
+    model VideoCameraNormal_Ground
+    {
+        mesh = CamRecorder/VideoCameraNormal,
+        texture = CamRecorder/VideoCameraNormal,
+        scale = 0.08,
+    }
+    item VideoCameraNormal
+    {
+        DisplayName = Camcorder - CR D-100 Compact,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = CamRecorder_VideoCameraNormal,
+        WorldStaticModel = CamRecorder.VideoCameraNormal_Ground,
+        StaticModel = CamRecorder.VideoCameraNormal_Hand,
+        primaryAnimMask = HoldingTorchRight,
+        secondaryAnimMask = HoldingTorchLeft,
+    }
+    model SecurityCamera_Ground
+    {
+        mesh = CamRecorder/SecurityCamera,
+        texture = CamRecorder/SecurityCamera,
+        scale = 0.08,
+    }
+    item SecurityCamera
+    {
+        DisplayName = Security Camera,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.8,
+        Icon = CamRecorder_SecurityCamera,
+        WorldStaticModel = CamRecorder.SecurityCamera_Ground,
+    }
+    model VideoCameraDigital_Hand
+    {
+        mesh = CamRecorder/VideoCameraDigitalHand,
+        texture = CamRecorder/VideoCamera,
+        scale = 0.08,
+        attachment Bip01_Prop1 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+        attachment Bip01_Prop2 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+    }
+    model VideoCameraNormal_Hand
+    {
+        mesh = CamRecorder/VideoCameraNormalHand,
+        texture = CamRecorder/VideoCameraNormal,
+        scale = 0.08,
+        attachment Bip01_Prop1 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+        attachment Bip01_Prop2 { offset = 0.0 0.0 0.0, rotate = 0.0 0.0 0.0, }
+    }}

@@ -1,0 +1,1 @@
+-- Filming uses our authored CamRecorder_Film clips. No external pose integration.

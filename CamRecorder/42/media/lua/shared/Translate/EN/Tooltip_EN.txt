@@ -1,0 +1,3 @@
+Tooltip_EN = {
+    Tooltip_CamRecorder_VideoCamera = "CamRecorder videocamera. Place it on a surface and use its menu to frame and record video. This is a separate video device.",
+}

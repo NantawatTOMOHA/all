@@ -1,0 +1,10 @@
+module CamRecorder
+{
+    model Pose01Open { mesh = CamRecorder/Pose01Open, texture = CamRecorder/Pose01, scale = 0.08, attachment Bip01_Prop1 { offset = 0 0 0, rotate = 0 0 0, } }
+    model Pose01Closed { mesh = CamRecorder/Pose01Closed, texture = CamRecorder/Pose01, scale = 0.08, attachment Bip01_Prop1 { offset = 0 0 0, rotate = 0 0 0, } }
+    model Pose02Open { mesh = CamRecorder/Pose02Open, texture = CamRecorder/Pose02, scale = 0.08, attachment Bip01_Prop1 { offset = 0 0 0, rotate = 0 0 0, } }
+    model Pose02Closed { mesh = CamRecorder/Pose02Closed, texture = CamRecorder/Pose02, scale = 0.08, attachment Bip01_Prop1 { offset = 0 0 0, rotate = 0 0 0, } }
+    model Pose03Open { mesh = CamRecorder/Pose03Open, texture = CamRecorder/Pose03, scale = 0.08, attachment Bip01_Prop1 { offset = 0 0 0, rotate = 0 0 0, } }
+    model Pose04Open { mesh = CamRecorder/Pose04Open, texture = CamRecorder/Pose04, scale = 0.08, attachment Bip01_Prop1 { offset = 0 0 0, rotate = 0 0 0, } }
+    model Pose04Closed { mesh = CamRecorder/Pose04Closed, texture = CamRecorder/Pose04, scale = 0.08, attachment Bip01_Prop1 { offset = 0 0 0, rotate = 0 0 0, } }
+}

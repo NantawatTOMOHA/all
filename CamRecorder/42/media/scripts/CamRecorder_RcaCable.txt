@@ -1,0 +1,11 @@
+module CamRecorder
+{
+    item RcaCablePrototype
+    {
+        DisplayName = RCA Cable,
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = CamRecorder_RcaCable,
+    }
+}

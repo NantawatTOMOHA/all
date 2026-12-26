@@ -1,0 +1,24 @@
+newmtl screen1
+Kd 1 1 1
+Ke 1 1 1
+map_Kd bank2-screen1.png
+newmtl screen2
+Kd 1 1 1
+Ke 1 1 1
+map_Kd bank2-screen2.png
+newmtl screen3
+Kd 1 1 1
+Ke 1 1 1
+map_Kd bank2-screen3.png
+newmtl screen4
+Kd 1 1 1
+Ke 1 1 1
+map_Kd bank2-screen4.png
+newmtl screen5
+Kd 1 1 1
+Ke 1 1 1
+map_Kd bank2-screen5.png
+newmtl screen6
+Kd 1 1 1
+Ke 1 1 1
+map_Kd bank2-screen6.png

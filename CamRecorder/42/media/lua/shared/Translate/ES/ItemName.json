@@ -1,0 +1,12 @@
+{
+  "CamRecorder.VideoCameraPrototype": "Videocámara - CR D-200 Silver",
+  "CamRecorder.VideoCameraNormal": "Videocámara - CR D-100 Compact",
+  "CamRecorder.VideoCameraVHSPreview": "Videocámara - CR V-100 Classic",
+  "CamRecorder.VideoCameraVHSCPreview": "Videocámara - CR VC-200 LCD",
+  "CamRecorder.SecurityCamera": "Cámara de seguridad",
+  "CamRecorder.VideoMemoryPrototype": "Memoria 16 MiB",
+  "CamRecorder.VideoMemory32": "Memoria 32 MiB",
+  "CamRecorder.VideoMemory64": "Memoria 64 MiB",
+  "CamRecorder.RcaCablePrototype": "Cable RCA",
+  "CamRecorder.BlankVHS": "Cinta VHS en blanco (1:30 min)"
+}

@@ -1,0 +1,5 @@
+id=CamRecorderConsole
+name=CamRecorder desktop screen
+format=1
+model.console-screen=console-screen.obj
+model.console-video=console-video.obj
