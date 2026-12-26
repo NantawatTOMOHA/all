@@ -410,6 +410,16 @@ seatOccupied = false
 assert(seatResolver.release(2, secondaryRecord.persistentId,
     secondaryRecord.generation, seatReservation.actionToken, "cancelled") == true,
     "seat resolver must release the exact reservation on cancellation")
+local originalSeatOccupancy = seatObject.isFurnitureOccupied
+local seatOccupancyReads = 0
+seatObject.isFurnitureOccupied = function()
+    seatOccupancyReads = seatOccupancyReads + 1
+    return seatOccupancyReads >= 2
+end
+local racedSeatReserve = seatResolver.reserveNearest(2, 4)
+assert(racedSeatReserve == false,
+    "seat resolver must recheck occupancy after discovery and before acquiring a lease")
+seatObject.isFurnitureOccupied = originalSeatOccupancy
 local bedStandSquare = testSquare(13, 10, 0)
 local bedSquare = testSquare(14, 10, 0)
 local bedFootSquare = testSquare(15, 10, 0)
@@ -465,6 +475,16 @@ assert(seatResolver.validateBed(2, secondaryRecord.persistentId,
 assert(seatResolver.releaseBed(2, secondaryRecord.persistentId,
     secondaryRecord.generation, bedReservation.actionToken, "cancelled") == true,
     "bed resolver must release the exact bed reservation")
+local originalBedOccupancy = bedObject.isFurnitureOccupied
+local bedOccupancyReads = 0
+bedObject.isFurnitureOccupied = function()
+    bedOccupancyReads = bedOccupancyReads + 1
+    return bedOccupancyReads >= 2
+end
+local racedBedReserve = seatResolver.reserveNearestBed(2, 4)
+assert(racedBedReserve == false,
+    "bed resolver must recheck full-grid occupancy after discovery and before acquiring a lease")
+bedObject.isFurnitureOccupied = originalBedOccupancy
 local noSeat, noSeatReason = seatResolver.findNearest(1, 4)
 assert(noSeat == nil and tostring(noSeatReason):find("slot 2", 1, true) ~= nil,
     "seat resolver must never discover or control the primary companion")
