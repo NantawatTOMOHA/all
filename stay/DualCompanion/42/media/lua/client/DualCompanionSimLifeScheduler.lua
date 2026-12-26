@@ -69,6 +69,8 @@ local function clearState(state)
     state.taskId = nil
     state.startedAt = nil
     state.activity = nil
+    state.requestedOutcome = nil
+    state.standRevisionBefore = nil
 end
 
 function SL.setAutonomy(slot, enabled)
@@ -125,7 +127,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                         state.startedAt = finite(handlerState.seatedAt) and handlerState.seatedAt or now
                         state.phase = "sitting"
                     end
-                elseif handlerState ~= nil then
+                elseif handlerState ~= nil and state.phase ~= "standing" then
                     state.phase = handlerState.phase
                 end
             end
@@ -138,7 +140,6 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                     local cancelled = runtime.cancel(slot, persistentId, generation, state.taskId,
                         mode ~= "stay" and "mode-changed" or "rest-interrupted")
                     if cancelled == true then
-                        SL.recordActivity(slot, "resting", "interrupted", "queued rest cancelled before start")
                         state.lastDecisionAt = now
                         clearState(state)
                     end
@@ -147,29 +148,42 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 if type(seats) ~= "table" or type(seats.stand) ~= "function" then
                     return true, "chair stand adapter unavailable; retaining task ownership"
                 end
+                local completed = profile.autonomyEnabled == true and mode == "stay"
+                    and threatSafe == true and state.startedAt ~= nil
+                    and now - state.startedAt >= Scheduler.REST_DURATION_MS
+                state.phase = "standing"
+                state.requestedOutcome = completed and "completed" or "interrupted"
+                state.standRevisionBefore = finite(task.jobRevision) and task.jobRevision or 0
                 local stood, detail = seats.stand(slot)
                 if stood == true then
-                    local completed = profile.autonomyEnabled == true and mode == "stay"
-                        and threatSafe == true and state.startedAt ~= nil
-                        and now - state.startedAt >= Scheduler.REST_DURATION_MS
-                    local outcome = completed and "completed" or "interrupted"
-                    local note = completed
+                    local outcome = state.requestedOutcome
+                    local note = outcome == "completed"
                         and "actor-owned chair rest completed and stand-up postcondition verified"
                         or "chair rest ended early; stand-up postcondition verified"
                     local recorded, recordError = SL.recordActivity(slot, "resting", outcome, note)
                     state.lastDecisionAt = now
                     clearState(state)
                     if not recorded then return false, recordError end
-                    return true, completed and (detail or "rest completed") or "rest interrupted safely"
+                    return true, outcome == "completed" and (detail or "rest completed")
+                        or "rest interrupted safely"
                 end
                 return true, detail or "stand-up cleanup pending"
             end
             return true, "rest task owns Companion 2"
         end
-        -- A missing task is not proof of completion. It may have failed,
-        -- timed out, or been cancelled by another owner; never award affinity.
-        if state.activity == "resting" then
-            SL.recordActivity(slot, "resting", "interrupted", "rest task ended without verified stand-up")
+        -- A missing task is not proof of completion. A scheduler-requested
+        -- stand is complete only when TaskRuntime confirms its cancel transaction
+        -- and lease release by advancing the revision into the cancelled state.
+        local standSettled = state.phase == "standing"
+            and task.jobStatus == "cancelled"
+            and finite(task.jobRevision) and finite(state.standRevisionBefore)
+            and task.jobRevision > state.standRevisionBefore
+        if state.activity == "resting" and state.phase ~= "queued" then
+            local completed = standSettled and state.requestedOutcome == "completed"
+                and profile.autonomyEnabled == true and mode == "stay" and threatSafe == true
+            SL.recordActivity(slot, "resting", completed and "completed" or "interrupted",
+                completed and "actor-owned chair rest completed; TaskRuntime confirmed stand rollback and lease release"
+                    or "rest task ended without a verified completed-rest transaction")
         end
         state.lastDecisionAt = now
         clearState(state)
