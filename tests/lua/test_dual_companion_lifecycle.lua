@@ -178,6 +178,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua")
 dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionPoseController.lua")
 dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua")
+dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
 assert(type(addon) == "table" and addon.VERSION == "0.6.12", "addon must load")
@@ -3720,6 +3721,96 @@ for i=1,60 do
 end
 assert(#simLife.getProfile(1).memories <= simLife.MAX_MEMORIES,
     "personal memories must remain bounded")
+
+-- Sim Life autonomy is opt-in, exact-identity bound, safety-gated and only
+-- awards learned experience after a verified stand-up completion.
+do
+    local seatResolver = assert(addon.SeatResolver)
+    local originalEnqueueSitSeat, originalStand = seatResolver.enqueueSitSeat, seatResolver.stand
+    local record, status = addon.Registry.resolve(2)
+    assert(status == "loaded" and record ~= nil, "scheduler test requires the exact loaded secondary")
+    local actorContext, actorGeneration = addon.Registry.getContext(2, record.persistentId, record.generation)
+    assert(type(actorContext) == "table" and actorGeneration == record.generation,
+        "scheduler test requires the exact actor context")
+    local originalQueue, originalActive = actorContext.task.jobQueue, actorContext.task.activeJob
+    actorContext.task.jobQueue, actorContext.task.activeJob = {}, nil
+    local standCalls, queuedCalls = 0, 0
+    seatResolver.enqueueSitSeat = function(slot, radius)
+        assert(slot == 2 and radius == addon.SimLife.Scheduler.SEAT_RADIUS,
+            "scheduler must enqueue only its bounded Companion 2 chair adapter")
+        queuedCalls = queuedCalls + 1
+        return true, "simlife-rest-job-" .. tostring(queuedCalls)
+    end
+    seatResolver.stand = function(slot)
+        assert(slot == 2, "scheduler must stand only Companion 2")
+        standCalls = standCalls + 1
+        return true, "stand postcondition verified"
+    end
+    assert(simLife.setAutonomy(2, true) == true, "Companion 2 autonomy opt-in must persist")
+    assert(simLife.isAutonomyEnabled(2) == true, "autonomy status must read the saved opt-in")
+    local beforeRestCount = simLife.getProfile(2).activityCounts.resting or 0
+    local staleTick = simLife.updateActor(2, record.persistentId, record.generation + 1,
+        "stay", true, true)
+    assert(staleTick == false, "scheduler must reject a stale actor generation")
+    local unsafeTick = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", false, true)
+    assert(unsafeTick == false and queuedCalls == 0,
+        "scheduler must not start when nearby-threat safety is false")
+    local commandedTick = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(commandedTick == false and queuedCalls == 0,
+        "scheduler must not pre-empt an actor with another task or command")
+    clock = clock + 40000
+    local started, startReason = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, true)
+    assert(started == true and startReason == "rest queued" and queuedCalls == 1,
+        "eligible opt-in Stay mode must queue the verified chair-rest adapter")
+    local schedulerState = assert(actorContext.simLifeScheduler)
+    actorContext.task.jobQueue = {{id=schedulerState.taskId, kind="sitSeat"}}
+    local waiting = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(waiting == true and standCalls == 0,
+        "queued rest must retain ownership without standing prematurely")
+    actorContext.task.jobQueue = {}
+    actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat"}
+    local active = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(active == true and standCalls == 0,
+        "active chair rest must remain actor-owned until its bounded duration")
+    clock = clock + simLife.Scheduler.REST_DURATION_MS + 1
+    local completed = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(completed == true and standCalls == 1,
+        "rest must request actor-owned stand-up after the duration")
+    assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 1,
+        "rest affinity/needs may advance only after verified stand-up")
+    actorContext.task.activeJob = nil
+    actorContext.task.jobQueue = {}
+    clock = clock + simLife.Scheduler.DECISION_INTERVAL_MS + 1
+    local secondStart = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, true)
+    assert(secondStart == true and queuedCalls == 2,
+        "scheduler must permit a later bounded rest decision")
+    schedulerState = assert(actorContext.simLifeScheduler)
+    actorContext.task.jobQueue = {{id=schedulerState.taskId, kind="sitSeat"}}
+    local interrupted = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", false, false)
+    assert(interrupted == true and standCalls == 2,
+        "new nearby threat must force a safe stand-up")
+    assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 2,
+        "interrupted rest must be recorded without granting a completed-only affinity bonus")
+    actorContext.task.activeJob, actorContext.task.jobQueue = nil, {}
+    assert(simLife.setAutonomy(2, false) == true and simLife.isAutonomyEnabled(2) == false,
+        "autonomy must be explicitly disableable")
+    local disabled = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, true)
+    assert(disabled == false and queuedCalls == 2,
+        "disabled autonomy must not enqueue new activities")
+    seatResolver.enqueueSitSeat, seatResolver.stand = originalEnqueueSitSeat, originalStand
+    actorContext.task.jobQueue, actorContext.task.activeJob = originalQueue, originalActive
+end
+
+
 assert(addon.removeSecond() == true, "registered secondary must be removable")
 
 -- Unexpected multi-body creation must roll back every readable body.
