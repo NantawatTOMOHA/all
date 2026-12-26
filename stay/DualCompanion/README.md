@@ -34,6 +34,12 @@ See [DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md](DEPENDENCY_AND_INTEGRATION_C
 - Saved profiles initialize through the add-on's single OnGameStart hook; Companion 2 also lazily binds its profile after spawn/rebind without sharing Companion 1 state.
 - This is the Sim Life data/decision foundation. It does not yet autonomously execute chores, animations, social scenes, or survival actions; those require actor-owned task and activity adapters.
 
+## v0.6.13 — learned Sim Life activity affinity
+- Completed activities already accumulated per-actor affinity; the decision scorer now consumes that affinity instead of leaving learned preference inert.
+- Activity affinity is scored around a neutral baseline of 50 for older profiles without an explicit value. Repeated completed activities gradually move the score; explicit likes/dislikes remain stronger.
+- Lifecycle regressions verify that high affinity can change the chosen activity, the reason string reports the learned-affinity contribution, and reversing affinity reverses the choice.
+- This is a decision-quality improvement only. The selected activity is still not dispatched into a real task, animation, or autonomous routine; CI and copied-save validation remain separate gates.
+
 ## v0.6.11 — Original immortality protection preserved
 - Companion 2 now reapplies the exact Stay With Me protection flags to its own actor because its independent update intentionally bypasses the primary singleton update.
 - The periodic health repair reuses `Bridge.keepHealth(body)`; the addon does not introduce a second health/injury system or write health/death state itself.
