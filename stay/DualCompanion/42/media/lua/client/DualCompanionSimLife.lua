@@ -204,7 +204,7 @@ local function newProfile(id)
             hunger=SL.DEFAULT_NEED, hygiene=SL.DEFAULT_NEED, stress=20, order=50},
         hobbies={primary=hobby, likes={[hobby]=true}, dislikes={}, affinity={[hobby]=10}},
         habits={}, activityCounts={}, recentActivities={}, memories={},
-        totalActivities=0, createdAt=nowMs(), updatedAt=nowMs(),
+        totalActivities=0, autonomyEnabled=false, createdAt=nowMs(), updatedAt=nowMs(),
     }
 end
 
@@ -337,6 +337,7 @@ local function normalizeProfile(profile, id)
     while #cleanMemories > SL.MAX_MEMORIES do table.remove(cleanMemories, 1) end
     profile.memories = cleanMemories
     profile.totalActivities = clamp(profile.totalActivities, 0, 2147483647)
+    profile.autonomyEnabled = profile.autonomyEnabled == true
     profile.createdAt = finite(profile.createdAt) and profile.createdAt or nowMs()
     profile.updatedAt = finite(profile.updatedAt) and profile.updatedAt or nowMs()
     profile.schema = SL.VERSION
