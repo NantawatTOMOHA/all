@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 596 done, 63 partial, 143 open (802 total; strict checked-box ratio 74.31%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 598 done, 63 partial, 143 open (804 total; strict checked-box ratio 74.38%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1159,4 +1159,4 @@ Test correction note: the first routine-enabled run 51939638312 exposed an inter
 - [ ] Verify chair Sit/Stand animation, threat interruption, path exit, resource lease release, and save/reload on a copied B42.23 save with the full mod stack enabled.
 - [ ] Implement the remaining Sim Life task adapters only after exact source/API, actor ownership, resource lease, rollback, cancellation and postcondition audits.
 
-This section adds 7 completed implementation/test items, 3 partial items and 2 remaining release/parity items to the previous 589/60/141 ledger. The updated strict checkbox ratio is bookkeeping only and is not feature parity or release readiness.
+This section adds 9 completed implementation/test items, 3 partial items and 2 remaining release/parity items to the previous 589/60/141 ledger. The updated strict checkbox ratio is bookkeeping only and is not feature parity or release readiness.
