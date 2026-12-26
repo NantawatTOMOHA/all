@@ -1,5 +1,11 @@
 # Stay With Me – Dual Companion (B42.23)
 
+## Actor-scoped chair discovery (B42.23)
+- Added SeatResolver to find nearby real chairs through SeatingManager and engine-provided adjacent positions.
+- Candidate stand squares are checked for floor, free-space, stairs, walls, doors, windows and hoppable edges; occupied furniture is rejected.
+- Reservations are tied to the exact slot-2 actor generation and re-resolve the same square/sprite/object index before use.
+- The resolver is discovery/validation/reservation only. It does not yet approach, sit, animate, or mutate collision/position. Sit/Lay must be implemented with a separate actor-owned animation lifecycle and rollback.
+
 ## Actor-owned pose reservation foundation
 - Added a slot-2-only pose reservation controller using the existing Actor Registry, action-token arbiter, and WorldCoordinator.
 - Seat/bed reservations are exclusive and bound to the exact persistent companion identity and lifecycle generation.
