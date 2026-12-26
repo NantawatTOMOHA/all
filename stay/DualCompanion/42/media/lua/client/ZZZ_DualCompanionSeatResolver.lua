@@ -798,10 +798,14 @@ if not bedRegistered then SR.APPROACH_BED_ERROR = tostring(bedRegisterError) end
 local function enqueueApproach(slot, radius, kind)
     local record, _, body, actorError = actor(slot)
     if record == nil then return false, actorError end
-    local registered = kind == "seat" and SR.APPROACH_SEAT_REGISTERED or SR.APPROACH_BED_REGISTERED
+    local registered, registrationError
+    if kind == "seat" then
+        registered, registrationError = SR.APPROACH_SEAT_REGISTERED, SR.APPROACH_SEAT_ERROR
+    else
+        registered, registrationError = SR.APPROACH_BED_REGISTERED, SR.APPROACH_BED_ERROR
+    end
     if registered ~= true then
-        return false, (kind == "seat" and SR.APPROACH_SEAT_ERROR or SR.APPROACH_BED_ERROR)
-            or ("actor-owned " .. kind .. " approach task is unavailable")
+        return false, registrationError or ("actor-owned " .. kind .. " approach task is unavailable")
     end
     local candidate, reason
     if kind == "seat" then
