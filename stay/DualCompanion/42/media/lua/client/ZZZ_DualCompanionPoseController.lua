@@ -42,12 +42,18 @@ local function actor(slot, persistentId, generation)
     return record, context, record.body, nil
 end
 
+local function safeNowMs()
+    if type(getTimestampMs) ~= "function" then return nil end
+    local ok, value = pcall(getTimestampMs)
+    return ok and finite(value) and value >= 0 and value or nil
+end
+
 local function clearPose(context, token, result)
     local pose = context and context.pose
     if type(pose) ~= "table" or pose.actionToken ~= token then return false end
     pose.last = {
         kind = pose.kind, targetKey = pose.targetKey,
-        status = result, closedAt = type(getTimestampMs) == "function" and getTimestampMs() or nil,
+        status = result, closedAt = safeNowMs(),
     }
     pose.phase = "idle"
     pose.kind, pose.targetKey, pose.objectId = nil, nil, nil
@@ -100,7 +106,7 @@ function PC.reserve(slot, persistentId, generation, kind, x, y, z, objectId)
     pose.kind, pose.targetKey, pose.objectId = kind, targetKey, objectText
     pose.x, pose.y, pose.z = x, y, z
     pose.actionToken, pose.leaseToken, pose.taskId = actionToken, leaseToken, taskId
-    pose.startedAt = type(getTimestampMs) == "function" and getTimestampMs() or nil
+    pose.startedAt = safeNowMs()
     pose.expiresAt = nil
     return true, actionToken
 end
