@@ -230,6 +230,61 @@ local function adjacentPlan(body, object, seatSquare, cell)
     return best
 end
 
+local function scanNearby(slot, radius, visitor, budgetError)
+    local record, _, body, actorError = actor(slot)
+    if record == nil then return nil, nil, nil, actorError end
+    radius = radius == nil and SR.DEFAULT_RADIUS or radius
+    if not integer(radius) or radius < 1 or radius > SR.MAX_RADIUS then
+        return nil, nil, nil, "world-object search radius outside safe bounds"
+    end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return nil, nil, nil, "world cell unavailable" end
+    local squareOK, current = call(body, "getCurrentSquare")
+    if not squareOK or current == nil then
+        return nil, nil, nil, "secondary actor has no loaded square"
+    end
+    local xOK, cx = call(current, "getX")
+    local yOK, cy = call(current, "getY")
+    local zOK, cz = call(current, "getZ")
+    if not xOK or not yOK or not zOK or not integer(cx) or not integer(cy) or not integer(cz) then
+        return nil, nil, nil, "secondary actor square is unreadable"
+    end
+    local visited = 0
+    for dx = -radius, radius do
+        for dy = -radius, radius do
+            if dx * dx + dy * dy <= radius * radius then
+                local square = squareAt(cell, cx + dx, cy + dy, cz)
+                if square ~= nil then
+                    local objectsOK, objects = call(square, "getObjects")
+                    if objectsOK and objects ~= nil then
+                        local sizeOK, size = call(objects, "size")
+                        if sizeOK and integer(size) and size >= 0 and size <= 4096 then
+                            for index = 0, size - 1 do
+                                visited = visited + 1
+                                if visited > 20000 then
+                                    return nil, nil, nil, budgetError or "world-object scan budget exceeded"
+                                end
+                                local objectOK, object = call(objects, "get", index)
+                                if objectOK and object ~= nil then
+                                    visitor(cell, body, square, index, object)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return record, body, cell, nil
+end
+
+local function sortCandidates(candidates)
+    table.sort(candidates, function(a, b)
+        if a.distanceSquared == b.distanceSquared then return a.objectId < b.objectId end
+        return a.distanceSquared < b.distanceSquared
+    end)
+end
+
 local function enumerateAt(cell, body, square, objectIndex, object)
     if object == nil or not isSeat(object) then return nil end
     local sprite, spriteName = spriteInfo(object)
@@ -246,56 +301,16 @@ local function enumerateAt(cell, body, square, objectIndex, object)
 end
 
 function SR.findNearest(slot, radius)
-    local record, _, body, actorError = actor(slot)
-    if record == nil then return nil, actorError end
-    radius = radius == nil and SR.DEFAULT_RADIUS or radius
-    if not integer(radius) or radius < 1 or radius > SR.MAX_RADIUS then
-        return nil, "seat search radius outside safe bounds"
-    end
-    local cellOK, cell = pcall(getCell)
-    if not cellOK or cell == nil then return nil, "world cell unavailable" end
-    local squareOK, current = call(body, "getCurrentSquare")
-    if not squareOK or current == nil then return nil, "secondary actor has no loaded square" end
-    local xOK, cx = call(current, "getX")
-    local yOK, cy = call(current, "getY")
-    local zOK, cz = call(current, "getZ")
-    if not xOK or not yOK or not zOK or not integer(cx) or not integer(cy) or not integer(cz) then
-        return nil, "secondary actor square is unreadable"
-    end
-    local candidates, visited = {}, 0
-    for dx = -radius, radius do
-        for dy = -radius, radius do
-            if dx * dx + dy * dy <= radius * radius then
-                local square = squareAt(cell, cx + dx, cy + dy, cz)
-                if square ~= nil then
-                    local objectsOK, objects = call(square, "getObjects")
-                    if objectsOK and objects ~= nil then
-                        local sizeOK, size = call(objects, "size")
-                        if sizeOK and integer(size) and size >= 0 and size <= 4096 then
-                            for index = 0, size - 1 do
-                                visited = visited + 1
-                                if visited > 20000 then return nil, "seat scan object budget exceeded" end
-                                local objectOK, object = call(objects, "get", index)
-                                if objectOK and object ~= nil then
-                                    local candidate = enumerateAt(cell, body, square, index, object)
-                                    if candidate ~= nil then
-                                        candidates[#candidates + 1] = candidate
-                                        if #candidates >= SR.MAX_CANDIDATES then break end
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
+    local candidates = {}
+    local record, body, _, scanError = scanNearby(slot, radius, function(cell, actorBody, square, index, object)
+        local candidate = enumerateAt(cell, actorBody, square, index, object)
+        if candidate ~= nil then
+            candidates[#candidates + 1] = candidate
+            if #candidates >= SR.MAX_CANDIDATES then return end
         end
-    end
-    table.sort(candidates, function(a, b)
-        if a.distanceSquared == b.distanceSquared then
-            return a.objectId < b.objectId
-        end
-        return a.distanceSquared < b.distanceSquared
-    end)
+    end, "seat scan object budget exceeded")
+    if record == nil then return nil, scanError end
+    sortCandidates(candidates)
     return candidates[1], nil, #candidates
 end
 
@@ -520,74 +535,35 @@ local function bedStandPlan(body, info, cell)
 end
 
 function SR.findNearestBed(slot, radius)
-    local record, _, body, actorError = actor(slot)
-    if record == nil then return nil, actorError end
-    radius = radius == nil and SR.DEFAULT_RADIUS or radius
-    if not integer(radius) or radius < 1 or radius > SR.MAX_RADIUS then
-        return nil, "bed search radius outside safe bounds"
-    end
-    local cellOK, cell = pcall(getCell)
-    if not cellOK or cell == nil then return nil, "world cell unavailable" end
-    local squareOK, current = call(body, "getCurrentSquare")
-    if not squareOK or current == nil then return nil, "secondary actor has no loaded square" end
-    local xOK, cx = call(current, "getX")
-    local yOK, cy = call(current, "getY")
-    local zOK, cz = call(current, "getZ")
-    if not xOK or not yOK or not zOK or not integer(cx) or not integer(cy) or not integer(cz) then
-        return nil, "secondary actor square is unreadable"
-    end
-    local candidates, seen, visited = {}, {}, 0
-    for dx = -radius, radius do
-        for dy = -radius, radius do
-            if dx * dx + dy * dy <= radius * radius then
-                local square = squareAt(cell, cx + dx, cy + dy, cz)
-                if square ~= nil then
-                    local objectsOK, objects = call(square, "getObjects")
-                    if objectsOK and objects ~= nil then
-                        local sizeOK, size = call(objects, "size")
-                        if sizeOK and integer(size) and size >= 0 and size <= 4096 then
-                            for index = 0, size - 1 do
-                                visited = visited + 1
-                                if visited > 20000 then return nil, "bed scan object budget exceeded" end
-                                local objectOK, object = call(objects, "get", index)
-                                if objectOK and object ~= nil then
-                                    local info = bedInfo(object)
-                                    if info ~= nil then
-                                        local key = tostring(info.x) .. ":" .. tostring(info.y) .. ":" .. tostring(info.z)
-                                        if not seen[key] and not bedOccupied(info, body, cell) then
-                                            seen[key] = true
-                                            local objectIndex = indexOfObject(info.square, info.object)
-                                            local identity = objectIndex ~= nil
-                                                and objectIdentity(info.square, info.object, objectIndex, info.spriteName) or nil
-                                            local plan = bedStandPlan(body, info, cell)
-                                            if identity ~= nil and plan ~= nil then
-                                                local candidate = {
-                                                    objectId=identity, x=info.x, y=info.y, z=info.z,
-                                                    spriteName=info.spriteName, facing=info.facing,
-                                                    stepX=info.stepX, stepY=info.stepY,
-                                                    lieX=info.lieX, lieY=info.lieY,
-                                                    standX=plan.standX, standY=plan.standY,
-                                                    standSquareX=plan.standSquareX,
-                                                    standSquareY=plan.standSquareY,
-                                                    distanceSquared=plan.distanceSquared,
-                                                    object=info.object,
-                                                }
-                                                candidates[#candidates + 1] = candidate
-                                            end
-                                        end
-                                    end
-                                end
-                            end
-                        end
-                    end
+    local candidates, seen = {}, {}
+    local record, body, cell, scanError = scanNearby(slot, radius, function(scanCell, actorBody, square, index, object)
+        local info = bedInfo(object)
+        if info ~= nil then
+            local key = tostring(info.x) .. ":" .. tostring(info.y) .. ":" .. tostring(info.z)
+            if not seen[key] and not bedOccupied(info, actorBody, scanCell) then
+                seen[key] = true
+                local objectIndex = indexOfObject(info.square, info.object)
+                local identity = objectIndex ~= nil
+                    and objectIdentity(info.square, info.object, objectIndex, info.spriteName) or nil
+                local plan = bedStandPlan(actorBody, info, scanCell)
+                if identity ~= nil and plan ~= nil then
+                    candidates[#candidates + 1] = {
+                        objectId=identity, x=info.x, y=info.y, z=info.z,
+                        spriteName=info.spriteName, facing=info.facing,
+                        stepX=info.stepX, stepY=info.stepY,
+                        lieX=info.lieX, lieY=info.lieY,
+                        standX=plan.standX, standY=plan.standY,
+                        standSquareX=plan.standSquareX,
+                        standSquareY=plan.standSquareY,
+                        distanceSquared=plan.distanceSquared,
+                        object=info.object,
+                    }
                 end
             end
         end
-    end
-    table.sort(candidates, function(a,b)
-        if a.distanceSquared == b.distanceSquared then return a.objectId < b.objectId end
-        return a.distanceSquared < b.distanceSquared
-    end)
+    end, "bed scan object budget exceeded")
+    if record == nil then return nil, scanError end
+    sortCandidates(candidates)
     return candidates[1], nil, #candidates
 end
 
