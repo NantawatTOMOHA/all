@@ -461,8 +461,7 @@ local function bedInfo(object)
             local itemOK, item = call(objects, "get", i)
             if itemOK and item ~= nil then
                 local itemSprite, itemName, itemProps = spriteInfo(item)
-                local itemGridOK, itemGrid = itemSprite ~= nil
-                    and call(itemSprite, "getSpriteGrid") or false, nil
+                local itemGridOK, itemGrid = false, nil
                 if itemSprite ~= nil then itemGridOK, itemGrid = call(itemSprite, "getSpriteGrid") end
                 if itemSprite ~= nil and itemGridOK and itemGrid == grid
                         and isRealBed(item, itemName, itemProps) then
