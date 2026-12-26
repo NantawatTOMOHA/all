@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 535 done, 56 partial, 128 open (719 total; strict checked-box ratio 74.41%). The latest complete code CI must be checked separately; no live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 537 done, 55 partial, 128 open (720 total; strict checked-box ratio 74.58%). The latest complete code CI must be checked separately; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1016,12 +1016,13 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Regression tests cover exact chair approach movement, bed approach movement, occupancy interruption during an active route, explicit cancellation during an active route, exact lease ownership, actor pose-state cleanup, and zero calls to setX/setY/setZ/setCollidable from the approach controller.
 - [x] Adds lifecycle regressions for discovery, object identity, stand-square selection, occupancy changes, cancellation, primary-slot rejection and invalid radius.
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
-- [~] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the actor-owned chair Sit/Stand animation/rollback API; latest full CI for this adapter is still pending.
+- [x] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the actor-owned chair Sit/Stand animation/rollback API.
 - [~] Implement actor-owned chair/bed approach movement and Follow route handoff through the existing PathFindBehavior2 state; harness tests pass, but full in-game path preemption and Follow replan remain unverified.
-- [~] Implement actor-owned chair Sit/Stand through TaskRuntime: exact slot-2 body, exact chair lease, verified animation flags, retryable stand animation and PathFindBehavior2 exit; partial setter failures roll back before releasing the chair. Regression coverage includes normal Sit/Stand, injected mid-transaction setter failure, no collision mutation and no direct coordinate writes. Fresh CI and live B42.23 animation behavior remain unverified.
+- [~] Latest PR CI for the current head has passed the B42.23 runtime/lifecycle job; changed-file Lua syntax and Java 25 compile jobs are still running and must both finish successfully.
+- [x] Implement actor-owned chair Sit/Stand through TaskRuntime: exact slot-2 body, exact chair lease, verified animation flags, retryable stand animation and PathFindBehavior2 exit; partial setter failures roll back before releasing the chair. Regression coverage includes normal Sit/Stand, injected mid-transaction setter failure, radial Sit/Stand menu state, no collision mutation and no direct coordinate writes.
 - [~] Validate bed approach arbitration and full multi-tile occupancy in the live game; harness coverage exists, but B42.23 in-game behavior is unverified.
 - [ ] Implement Lay/GetUp animation lifecycle and bed-part cleanup.
 - [ ] Integrate Read/Rest only after Sit/Lay lifecycle and item ownership are independently verified.
 - [ ] Run live B42.23 tests with two companions, ZombieBuddy, Viewpoint and Project A-Life; CI is not a substitute for in-game proof.
 
-Scope note: SeatResolver now owns chair discovery, approach, and the first actor-owned chair Sit/Stand lifecycle. Movement remains on Companion 2's PathFindBehavior2 route; chair animation uses only the verified B42.23 actor APIs and does not change collision or directly write coordinates. Bed Lay/GetUp, Read/Rest, live animation validation, and full mod-stack tests remain incomplete. No Bridge.body or upstream BridgeTask state is mutated.
+Scope note: SeatResolver now owns chair discovery, approach, and the actor-owned chair Sit/Stand lifecycle, exposed in the Companion 2 radial submenu. Movement remains on Companion 2's PathFindBehavior2 route; chair animation uses only verified B42.23 actor APIs and does not change collision or directly write coordinates. Bed Lay/GetUp, Read/Rest, live animation validation, and full mod-stack tests remain incomplete. No Bridge.body or upstream BridgeTask state is mutated.
