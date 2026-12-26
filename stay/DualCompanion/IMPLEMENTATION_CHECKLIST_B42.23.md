@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 555 done, 60 partial, 135 open (750 total; strict checked-box ratio 74.00%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 558 done, 61 partial, 137 open (756 total; strict checked-box ratio 73.81%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1078,3 +1078,13 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added lifecycle regressions proving a high learned affinity changes the preferred activity, the explanation includes `learned_affinity`, and reversing the affinity reverses the choice.
 - [~] Await fresh Push and PR CI for the exact code/test head; no test pass is claimed before workflow completion.
 - [ ] Validate preference/affinity persistence through a copied B42.23 save and confirm actual activity adapters consume decisions; the scorer still does not execute chores, hobbies, or animations.
+
+
+## 73. Original Lay/GetUp source extraction audit — 2026-12-26
+
+- [x] Retrieved the owner-designated primary Original source `rdflwr13/stay-with-me` at `Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua` and inspected the actual bed phase machine, bed-part planning, pose helpers and cleanup.
+- [x] Recorded the exact source blob `69ac6efac70869e70c661d978f65ad25fb83d8b3` and the relevant symbols in `SOURCE_REFERENCE_MAP_B42.23.md` and this developer handoff.
+- [x] Confirmed the upstream Lay path is not safe to port: it writes actor coordinates/last coordinates, calls `U.placeAt`, disables collision during Lay, and uses shared `BridgeTask` phase/plan/sleep/up state plus primary `BridgeMove`/pose globals.
+- [~] The original animation identifiers and phase sequence are now understood as reference behavior only; B42.23 IsoZombie/humanized-companion animation compatibility remains unproven.
+- [ ] Implement a separate actor-owned Lay/GetUp state machine only after proving an IsoZombie-safe animation transition that preserves collision, avoids direct coordinate writes, holds the exact bed lease, and supports retryable cancellation/rollback.
+- [ ] Add failure-injection, interruption, stale-generation, bed-removal, chunk-transition and copied-save tests before registering Lay/GetUp.
