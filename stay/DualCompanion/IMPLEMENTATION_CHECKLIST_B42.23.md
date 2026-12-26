@@ -890,3 +890,12 @@ Current ledger recount after section 59: 466 done, 43 partial, 112 open (621 tot
 
 Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 total); strict checked-box ratio 75.08%. This is checklist bookkeeping only.
 
+
+
+## 61. Sim Life hobby-catalog and need-delta integrity — 2026-12-26
+
+- [x] Restricted the persistent primary-hobby field to the dedicated ten-item hobby catalog; ordinary activities such as conversation, shared meal, resting and cleaning can no longer be accepted as a primary hobby during profile normalization.
+- [x] Corrected the reading completion delta from the nonexistent `rest` field to the modeled `energy` need, preserving the fun increase while applying the declared small energy cost.
+- [x] Added lifecycle regressions for corrupt/legacy primary-hobby values and for reading's energy/fun deltas.
+- [~] Awaiting CI on the exact code/test head; no gameplay execution is claimed by these model-level tests.
+- [ ] Connect selected hobbies to actor-owned activity execution only after the relevant B42.23 animation, movement, item and cancellation contracts are verified.
