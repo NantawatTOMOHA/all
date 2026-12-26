@@ -229,7 +229,7 @@ Automated regression coverage now exercises:
 - disabling autonomy prevents subsequent activity enqueue.
 
 Copied-save B42.23 validation still required:
-1. Enable autonomy using `DualCompanion.SimLife.setAutonomy(2, true)`, put Companion 2 in Stay mode, and confirm it rests only when the bounded nearby scan proves the area safe and a real chair is available.
+1. Use Companion 2 radial menu → Enable Sim Life autonomy (or `DualCompanion.SimLife.setAutonomy(2, true)`), put Companion 2 in Stay mode, and confirm it rests only when the bounded nearby scan proves the area safe and a real chair is available. Confirm the menu label changes to Disable Sim Life autonomy and that disabling it requests a safe stand-up.
 2. Spawn a nearby zombie while seated; confirm the companion requests stand-up, completes the exit path, releases the chair lease, and does not receive completed-rest affinity.
 3. Switch to Follow or disable autonomy while seated; confirm retryable stand-up and path cleanup, then confirm Follow resumes only after the task releases ownership.
 4. Verify no false-safe behavior with unreadable zombie-list APIs, list sizes above 256, invalid JNI wrappers, chunk unload, and duplicate actor identity.
