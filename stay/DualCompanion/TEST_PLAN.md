@@ -213,3 +213,26 @@ On a copied B42.23 save, repeat Follow and queued-move tests on flat ground, sta
 - Verify Viewpoint-inspired schedule decisions at breakfast (cooking), chores (cleaning), evening (watching TV), and bedtime (resting) while all personality/need/preference values are neutral.
 - Verify high-intensity bored, tired, and sad moods influence leisure, rest, and supportive social selection respectively and report the `current_mood` reason; reset the temporary mood and restore the saved profile after the test.
 - Verify low hunger selects cooking/shared meals and low household-order selects cleaning; do not treat hygiene as satisfied until a real shower/wash task adapter exists.
+
+
+## Opt-in Sim Life scheduler regression and in-game gate
+
+Automated regression coverage now exercises:
+- autonomy defaults off and persists as a per-Companion-2 setting;
+- stale actor generations are rejected;
+- Follow mode, unsafe threat context, and a competing task/command cannot start autonomous rest;
+- eligible Stay mode dispatches only the existing `sitSeat` TaskRuntime adapter;
+- queued and active task ownership is retained;
+- a pending stand-up does not record completion;
+- completion is recorded only after stand-up succeeds;
+- a newly detected nearby threat forces a safe stand-up and records an interruption;
+- disabling autonomy prevents subsequent activity enqueue.
+
+Copied-save B42.23 validation still required:
+1. Enable autonomy using `DualCompanion.SimLife.setAutonomy(2, true)`, put Companion 2 in Stay mode, and confirm it rests only when the bounded nearby scan proves the area safe and a real chair is available.
+2. Spawn a nearby zombie while seated; confirm the companion requests stand-up, completes the exit path, releases the chair lease, and does not receive completed-rest affinity.
+3. Switch to Follow or disable autonomy while seated; confirm retryable stand-up and path cleanup, then confirm Follow resumes only after the task releases ownership.
+4. Verify no false-safe behavior with unreadable zombie-list APIs, list sizes above 256, invalid JNI wrappers, chunk unload, and duplicate actor identity.
+5. Save/reload with autonomy both enabled and disabled; verify the setting remains bound to Companion 2's persistent ID and no scheduler task is duplicated.
+
+Do not count mocked regressions as proof of in-game animation, threat detection, or save/reload behavior. The scheduler currently supports chair rest only; other Sim Life activities must not be reported as implemented.
