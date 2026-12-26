@@ -1123,7 +1123,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Documented the distinction between Viewpoint schedule weights, Viewpoint activity execution, add-on Sim Life decision scoring and actor-owned task execution in README, Source Map, Handoff and TEST_PLAN.
 - [x] Added a detailed Viewpoint Chill extraction map for `A.*` action handlers, `tryJob/chooseNext`, actor ownership and unsafe direct-coordinate/primary-singleton paths.
 - [x] Push run 51940485739 passed the full B42.23 runtime/lifecycle/API job, including the expanded bored/tired/sad mood regressions.
-- [~] On code/test head 370002c9ce2119850b52a4e833d2c4d2d270f162, changed-file Lua syntax and Java 25 jobs are still running; do not claim full workflow completion until they finish.
+- [~] On code/test head 370002c9ce2119850b52a4e833d2c4d2d270f162, changed-file Lua 5.1 syntax has passed; SmartZOptimizer Java 25 compile is still in progress.
 - [x] Push run 51940204049 passed all three jobs, including the nine-block routine, mood, hunger/order, and explicit preference precedence regressions.
 - [ ] Connect the decision output to safe actor-owned activity/task adapters and verify real-world task completion, interruption and persistence in a copied B42.23 save.
 
