@@ -1026,3 +1026,12 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [ ] Run live B42.23 tests with two companions, ZombieBuddy, Viewpoint and Project A-Life; CI is not a substitute for in-game proof.
 
 Scope note: SeatResolver now owns chair discovery, approach, and the actor-owned chair Sit/Stand lifecycle, exposed in the Companion 2 radial submenu. Movement remains on Companion 2's PathFindBehavior2 route; chair animation uses only verified B42.23 actor APIs and does not change collision or directly write coordinates. Bed Lay/GetUp, Read/Rest, live animation validation, and full mod-stack tests remain incomplete. No Bridge.body or upstream BridgeTask state is mutated.
+
+
+## 71. B42.23 bed actor-state API gate — 2026-12-26
+
+- [~] Extended the exact B42.23 runtime-fixture CI probe to require `IsoGameCharacter.setOnBed` and `isOnBed` before any Lay/GetUp adapter is considered; the workflow change is committed as `fd1ed045fdca4563dbdbf39b8bca9e4f650ce3a1`, and its Push CI run `51932334938` is still in progress at this checkpoint.
+- [ ] Verify the new API assertions against the committed `bda9fe80f6` runtime fixture, then inspect the actual bed animation state machine and completion/cancellation signals before implementing Lay/GetUp. Method presence alone is not proof of animation semantics.
+- [ ] Add actor-owned Lay/GetUp with idempotent partial rollback, exact bed-object ownership, multi-tile bed cleanup, retryable path exit, and tests for interruption, stale actor generation, bed removal/occupancy, and save/chunk transitions. Do not copy Original routines that directly set coordinates or disable collision.
+
+Scope note: this is a runtime-contract gate only. No bed animation handler or gameplay behavior is claimed as implemented by this section.
