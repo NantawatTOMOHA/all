@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 582 done, 60 partial, 141 open (783 total; strict checked-box ratio 74.33%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 583 done, 60 partial, 141 open (784 total; strict checked-box ratio 74.36%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1108,6 +1108,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Fixed `recordActivity()` so the first completed activity begins from neutral affinity 50 and advances to 52; interrupted activities do not create or increase learned affinity.
 - [x] Added fail-closed validation for malformed safety, hour, indoor, weather-type, and availability context. `safe=false` retains priority and empty availability returns no candidate.
 - [x] Added regression cases for neutral-first learning, preference/learning separation, interrupted outcomes, malformed contexts, empty availability and emergency safety priority.
+- [x] Added regression cases proving explicit Like beats the lowest learned affinity and explicit Dislike beats the highest learned affinity without resetting the learned value.
 - [x] Updated Source Reference Map, Developer Handoff, README and TEST_PLAN with exact Viewpoint blob revisions and the new decision-core invariants.
 - [x] Push run 51939753083 passed changed-file Lua 5.1 syntax and the B42.23 runtime/lifecycle regression step for the neutral-affinity and invalid-context fixes; Java compile and later hunger/order extensions are tracked separately.
 - [ ] Validate affinity and preference persistence across save/quit/reload on a copied B42.23 save; verify no migration or identity aliasing in an existing Original save.
