@@ -485,6 +485,40 @@ local racedBedReserve = seatResolver.reserveNearestBed(2, 4)
 assert(racedBedReserve == false,
     "bed resolver must recheck full-grid occupancy after discovery and before acquiring a lease")
 bedObject.isFurnitureOccupied = originalBedOccupancy
+local originalBedObjects = bedSquare.objects
+bedSquare.objects = javaList({})
+local wrongGridFootSquare = testSquare(17, 10, 0)
+local wrongGridNeighborSquare = testSquare(16, 10, 0)
+local wrongGridFoot = {
+    getSprite = function()
+        return {getName=function() return "beds_wrong_grid_foot" end,
+            getSpriteGrid=function() return {getWidth=function() return 2 end,
+                getHeight=function() return 1 end,
+                getSpriteGridPosX=function() return 1 end,
+                getSpriteGridPosY=function() return 0 end} end}
+    end,
+    getProperties = function() return {
+        has=function(_,flag) return flag == IsoFlagType.bed end,
+        get=function(_,key) if key=="Facing" then return "E" end return nil end,
+    } end,
+    getSquare = function() return wrongGridFootSquare end,
+    isFurnitureOccupied = function() return false end,
+}
+local wrongGridNeighbor = {
+    getSprite = function()
+        return {getName=function() return "beds_neighbor_other_grid" end,
+            getSpriteGrid=function() return bedGrid end}
+    end,
+    getProperties = function() return bedProperties end,
+    getSquare = function() return wrongGridNeighborSquare end,
+    isFurnitureOccupied = function() return true end,
+}
+wrongGridFootSquare.objects = javaList({wrongGridFoot})
+wrongGridNeighborSquare.objects = javaList({wrongGridNeighbor})
+local falseBedMatch = seatResolver.findNearestBed(2, 8)
+assert(falseBedMatch == nil,
+    "bed resolver must not join adjacent bed objects from different sprite-grid identities")
+bedSquare.objects = originalBedObjects
 
 assert(seatResolver.APPROACH_SEAT_REGISTERED == true,
     "SeatResolver must register its actor-owned approach task exactly once")
