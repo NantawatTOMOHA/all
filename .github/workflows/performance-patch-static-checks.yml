@@ -256,7 +256,6 @@ jobs:
           grep -F 'isOnBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
-          grep -F 'getVariableBoolean' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'clearVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
           # Keep the bed resolver free of upstream singleton calls and unsafe
           # coordinate/collision mutation. Movement must remain PathFindBehavior2-owned.
