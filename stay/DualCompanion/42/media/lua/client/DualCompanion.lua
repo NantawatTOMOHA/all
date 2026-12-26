@@ -250,6 +250,8 @@ local function newControllerContext(body, mode, role)
             separationActive = false, lastGoalX = nil, lastGoalY = nil },
         control = { owner = "dual-companion", generation = 1, action = nil, nextActionToken = 0,
             lastAction = nil },
+        -- Slot-2 pose/resource ownership is isolated from the primary pose globals.
+        pose = { phase = "idle", nextReservationId = 0, last = nil },
         -- Protection cadence/state belongs to this exact actor, never a shared singleton.
         protection = { ticks = 0, lastError = nil },
         lastUpdateTick = nil,
