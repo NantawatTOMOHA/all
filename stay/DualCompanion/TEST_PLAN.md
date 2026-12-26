@@ -207,6 +207,7 @@ On a copied B42.23 save, repeat Follow and queued-move tests on flat ground, sta
 - Verify an activity with no affinity begins at neutral 50 and its first completion increases it to 52, rather than starting at 0 and penalizing the activity.
 - Verify setting or clearing Like/Dislike leaves absent affinity absent and preserves existing learned affinity values.
 - Verify interrupted, failed, and declined outcomes do not increase learned affinity.
+- Verify explicit Like outweighs the lowest learned affinity and explicit Dislike outweighs the highest learned affinity; clearing the explicit preference must preserve the learned value.
 - Verify malformed `safe`, `indoor`, `hour`, and `available` context values fail closed; an empty availability table returns no available activity.
 - Verify `safe=false` selects the emergency `seek_safety` result before normal activity scoring.
 - Verify Viewpoint-inspired schedule decisions at breakfast (cooking), chores (cleaning), evening (watching TV), and bedtime (resting) while all personality/need/preference values are neutral.
