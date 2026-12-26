@@ -2844,4 +2844,30 @@ assert(not simLifeSource:find(":setHealth(", 1, true)
     and not simLifeSource:find(":setDead(", 1, true),
     "Sim Life must not mutate engine health or death state")
 
+-- Source-level contract: never mistake Original's guarded giftHanded call for a real API.
+local seatSourceFile = assert(io.open("stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua", "rb"),
+    "cannot read Original seat/task source")
+local seatSource = seatSourceFile:read("*a")
+seatSourceFile:close()
+local inventorySourceFile = assert(io.open("stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua", "rb"),
+    "cannot read Original inventory source")
+local inventorySource = inventorySourceFile:read("*a")
+inventorySourceFile:close()
+assert(seatSource:find("BridgeInventory.giftHanded", 1, true) ~= nil,
+    "audit fixture must detect the Original gift task's guarded helper call")
+assert(not inventorySource:find("function BridgeInventory.giftHanded", 1, true),
+    "do not assume Original defines an outbound giftHanded API")
+assert(inventorySource:find("function BridgeInventory.handed(item, source)", 1, true) ~= nil,
+    "the existing handed callback must remain distinguished from outbound gifts")
+assert(inventorySource:find("local b = body()", 1, true) ~= nil,
+    "Original handed callback is primary-body bound and must not be reused for slot 2")
+local taskRuntimeSourceFile = assert(io.open("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua", "rb"),
+    "cannot read addon task runtime source")
+local taskRuntimeSource = taskRuntimeSourceFile:read("*a")
+taskRuntimeSourceFile:close()
+assert(not taskRuntimeSource:find("BridgeTask.start", 1, true)
+    and not taskRuntimeSource:find("BridgeTask.kinds", 1, true)
+    and not taskRuntimeSource:find("BridgeInventory.giftHanded", 1, true),
+    "actor-owned task runtime must not route work through Original singleton or unverified gift API")
+
 print("PASS: Dual Companion lifecycle, immortality protection, Sim Life profile isolation, social identity binding and fail-closed guards")
