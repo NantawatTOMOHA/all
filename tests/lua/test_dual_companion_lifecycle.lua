@@ -2736,6 +2736,17 @@ assert(simOneOK == true and simTwoOK == true, "both companion Sim Life profiles 
 local simOne = assert(simLife.getProfile(1))
 local simTwo = assert(simLife.getProfile(2))
 assert(simOne.actorId ~= simTwo.actorId, "Sim Life profiles must bind to distinct persistent companion IDs")
+
+-- Lua's "and/or" idiom must not fall through from a missing primary ID to the
+-- secondary ID. Otherwise slot 1 can silently read or overwrite slot 2's profile.
+local savedPrimaryActorId = Bridge.store.bodyId
+Bridge.store.bodyId = nil
+local missingPrimaryProfileOK = simLife.ensure(1)
+assert(missingPrimaryProfileOK == false,
+    "missing primary identity must not fall through to the secondary persistent ID")
+Bridge.store.bodyId = savedPrimaryActorId
+assert(simLife.getProfile(2).actorId == simTwo.actorId,
+    "a failed primary profile lookup must leave the secondary profile identity untouched")
 assert(simOne.hobbies.primary ~= nil and simTwo.hobbies.primary ~= nil,
     "each companion must receive a persistent personal hobby")
 local simTwoSociable = simTwo.personality.sociable
