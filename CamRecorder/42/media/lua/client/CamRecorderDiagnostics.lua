@@ -1,10 +1,8 @@
 -- One-shot startup diagnostics for the compiled Java bridge.
 -- This is intentionally read-only: it never changes mod approvals or recording state.
 local function javaModStatus()
-    if not ZombieBuddy or type(ZombieBuddy.getJavaModStatus)~="function" then
-        return "ZombieBuddy API unavailable"
-    end
-    local ok,status=pcall(ZombieBuddy.getJavaModStatus,"CamRecorder")
+    if not ZombieBuddy then return "ZombieBuddy API unavailable" end
+    local ok,status=pcall(function() return ZombieBuddy.getJavaModStatus("CamRecorder") end)
     if not ok then return "status query failed: "..tostring(status) end
     if type(status)~="table" then return "not reported by ZombieBuddy" end
     if status.loaded==true then return "loaded" end
@@ -13,10 +11,7 @@ end
 
 local function apiStatus(api,name)
     if api==nil then return "missing" end
-    local ok,value=pcall(function()
-        if type(api.status)=="function" then return api.status() end
-        return "present (no status method)"
-    end)
+    local ok,value=pcall(function() return api.status() end)
     return ok and tostring(value) or (name.." status error: "..tostring(value))
 end
 
