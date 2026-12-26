@@ -160,14 +160,19 @@ function PC.release(slot, persistentId, generation, actionToken, result)
     local released, releaseError = world.release(
         pose.targetKey, tostring(record.persistentId), pose.taskId, pose.leaseToken)
     if released ~= true then return false, "pose lease release failed: " .. tostring(releaseError) end
-    local closed = result == "completed"
-        and D.Registry.finishAction(slot, persistentId, generation, actionToken, "pose-controller")
-        or D.Registry.cancelAction(slot, persistentId, generation, actionToken, "pose-controller")
+    local closed, closeError
+    if result == "completed" then
+        closed, closeError = D.Registry.finishAction(
+            slot, persistentId, generation, actionToken, "pose-controller")
+    else
+        closed, closeError = D.Registry.cancelAction(
+            slot, persistentId, generation, actionToken, "pose-controller")
+    end
     if closed ~= true then
         -- No engine pose is applied by this foundation. Keep a diagnostic failure,
         -- but never recreate a world lease after the exact lease was released.
         clearPose(context, actionToken, "action-close-failed")
-        return false, "actor action lock could not be closed"
+        return false, "actor action lock could not be closed: " .. tostring(closeError)
     end
     clearPose(context, actionToken, result)
     return true
