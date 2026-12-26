@@ -524,6 +524,33 @@ local approachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(approachPose.phase == "idle" and approachPose.targetKey == nil,
     "completed seat approach must release actor pose state")
+local interruptedQueued, interruptedJobId = seatResolver.enqueueApproachSeat(2, 4)
+assert(interruptedQueued == true, "seat approach must be queueable after prior completion")
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true,
+    "interrupted seat approach must start")
+seatOccupied = true
+local interruptedUpdate = addon.TaskRuntime.update(2, secondaryRecord.persistentId,
+    secondaryRecord.generation)
+assert(interruptedUpdate == false,
+    "seat approach must abort when the reserved furniture becomes occupied")
+seatOccupied = false
+local interruptedPose = assert(poseController.snapshot(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(interruptedPose.phase == "idle" and interruptedPose.targetKey == nil,
+    "failed seat approach must roll back actor pose ownership")
+local cancelQueued, cancelJobId = seatResolver.enqueueApproachSeat(2, 4)
+assert(cancelQueued == true, "seat approach must be queueable after occupancy rollback")
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true,
+    "cancellable seat approach must start")
+assert(addon.TaskRuntime.cancel(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, cancelJobId, "regression-cancel") == true,
+    "TaskRuntime cancellation must invoke the seat approach rollback")
+local cancelledApproachPose = assert(poseController.snapshot(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(cancelledApproachPose.phase == "idle" and cancelledApproachPose.targetKey == nil,
+    "cancelled seat approach must clear only its own actor pose state")
 secondary.getPathFindBehavior2 = savedPathGetter
 secondary.x, secondary.y, secondary.z = savedSecondaryX, savedSecondaryY, savedSecondaryZ
 secondary.action = nil
