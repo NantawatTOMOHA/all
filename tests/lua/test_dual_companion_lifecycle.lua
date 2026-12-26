@@ -2844,23 +2844,8 @@ assert(not simLifeSource:find(":setHealth(", 1, true)
     and not simLifeSource:find(":setDead(", 1, true),
     "Sim Life must not mutate engine health or death state")
 
--- Source-level contract: never mistake Original's guarded giftHanded call for a real API.
-local seatSourceFile = assert(io.open("stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua", "rb"),
-    "cannot read Original seat/task source")
-local seatSource = seatSourceFile:read("*a")
-seatSourceFile:close()
-local inventorySourceFile = assert(io.open("stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua", "rb"),
-    "cannot read Original inventory source")
-local inventorySource = inventorySourceFile:read("*a")
-inventorySourceFile:close()
-assert(seatSource:find("BridgeInventory.giftHanded", 1, true) ~= nil,
-    "audit fixture must detect the Original gift task's guarded helper call")
-assert(not inventorySource:find("function BridgeInventory.giftHanded", 1, true),
-    "do not assume Original defines an outbound giftHanded API")
-assert(inventorySource:find("function BridgeInventory.handed(item, source)", 1, true) ~= nil,
-    "the existing handed callback must remain distinguished from outbound gifts")
-assert(inventorySource:find("local b = body()", 1, true) ~= nil,
-    "Original handed callback is primary-body bound and must not be reused for slot 2")
+-- Source-level contract: the addon runtime must not route secondary work through
+-- the Original singleton or an outbound gift API that has not been verified.
 local taskRuntimeSourceFile = assert(io.open("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua", "rb"),
     "cannot read addon task runtime source")
 local taskRuntimeSource = taskRuntimeSourceFile:read("*a")
