@@ -445,7 +445,9 @@ local function bedInfo(object)
             end
         end
     end
-    facingName = facingName or "S"
+    -- Bed head/foot identity must never be guessed. A wrong facing can reserve
+    -- the wrong tile and route the actor to an invalid side of a multi-tile bed.
+    if facingName == nil then return nil end
     local rule = BED_RULES[facingName]
     if rule.axis == "x" and width == 1 and height >= 2 then
         facingName, rule = "S", BED_RULES.S
