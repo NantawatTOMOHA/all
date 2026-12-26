@@ -166,8 +166,10 @@ local function occupied(object, body)
     if not lookupOK then return true end
     if type(occupancyMethod) == "function" then
         local occupancyOK, result = pcall(occupancyMethod, object, body)
-        if not occupancyOK then return true end
-        if result == true then return true end
+        -- This engine contract is boolean. nil, strings, numbers, or thrown JNI
+        -- wrappers are not evidence that the furniture is free.
+        if not occupancyOK or type(result) ~= "boolean" then return true end
+        if result then return true end
     end
     local sqOK, square = call(object, "getSquare")
     if not sqOK or square == nil then return true end
