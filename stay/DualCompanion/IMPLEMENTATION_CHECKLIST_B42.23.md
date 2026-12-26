@@ -879,3 +879,14 @@ Current ledger recount after section 58: 463 done, 42 partial, 111 open (616 tot
 
 Current ledger recount after section 59: 466 done, 43 partial, 112 open (621 total); strict checked-box ratio 75.04%. This ratio measures documented checklist items only, not completed gameplay features.
 
+
+## 60. Sparse-checkout-safe source guard correction (2026-12-26)
+
+- [x] Inspected failing CI job `51882123770` logs and identified the exact cause: the Dual Companion runtime job sparse-checks out `stay/DualCompanion` and selected tests, not `stay/Bridge`; the test's attempt to open `stay/Bridge/...` therefore failed with `cannot read Original seat/task source`.
+- [x] Removed test-time reads of Original files that are intentionally absent from this job's sparse checkout.
+- [x] Kept the regression assertion on the checked-out addon TaskRuntime: it must not call `BridgeTask.start`, `BridgeTask.kinds`, or `BridgeInventory.giftHanded`.
+- [~] Corrected test commit `c19ae4252a92b6ad3717410d16bb9d0d03f314a1` is awaiting a fresh CI result.
+- [x] The Original source audit remains documented in `TASK_RUNTIME_EXTRACTION_MAP_B42.23.md`; removing a test-time file read does not remove the audit finding.
+
+Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 total); strict checked-box ratio 75.08%. This is checklist bookkeeping only.
+
