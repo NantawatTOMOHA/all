@@ -712,14 +712,7 @@ secondary.setBumpType = function(self, value) self.bumpType = value end
 secondary.getBumpType = function(self) return self.bumpType end
 secondary.getVariableBoolean = function(self, name) return self.variables[name] == true end
 secondary.clearVariable = function(self, name) self.variables[name] = nil end
-IsoDirections = {
-    fromString = function(name)
-        return {
-            RotRight=function() return "face-right-" .. name end,
-            RotLeft=function() return "face-left-" .. name end,
-        }
-    end,
-}
+IsoDirections = {N=0,E=2,S=4,W=6}
 local sitPathTarget
 local sitPath = {
     pathToLocationF=function(_, x, y, z) sitPathTarget={x=x,y=y,z=z} end,
@@ -751,8 +744,10 @@ assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
     secondaryRecord.generation) == true, "partial sit test must begin with a neutral actor route")
 local partialSitQueued = seatResolver.enqueueSitSeat(2, 4)
 assert(partialSitQueued == true, "partial chair pose failure case must enqueue")
-assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
-    secondaryRecord.generation) == true, "partial chair pose task must start")
+local partialSitStart, partialSitStartStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(partialSitStart == true, "partial chair pose task must start: "
+    .. tostring(partialSitStart) .. "/" .. tostring(partialSitStartStatus))
 local partialSitOK, partialSitStatus
 for _ = 1, 5 do
     clock = clock + 2000
