@@ -356,11 +356,15 @@ local seatProperties = {
     has = function(_, flag) return false end,
     get = function() return nil end,
 }
+local seatReserved = false
 local seatObject = {
     getSprite = function() return seatSprite end,
     getProperties = function() return seatProperties end,
     getSquare = function() return seatSquare end,
-    isFurnitureOccupied = function() return seatOccupied end,
+    isFurnitureOccupied = function(_, body)
+        return seatOccupied or (seatReserved and not (body == secondary and secondary.sitObject == seatObject))
+    end,
+    setSatChair = function(_, value) seatReserved = value == true end,
 }
 seatSquare.objects = javaList({seatObject})
 getCell = function()
@@ -678,6 +682,120 @@ secondary.getPathFindBehavior2 = savedPathGetter
 secondary.setX, secondary.setY, secondary.setZ, secondary.setCollidable = savedSetX, savedSetY, savedSetZ, savedSetCollidable
 secondary.x, secondary.y, secondary.z = savedSecondaryX, savedSecondaryY, savedSecondaryZ
 secondary.action = nil
+
+-- Actor-owned chair Sit/Stand lifecycle: the exact slot-2 body receives the
+-- engine pose flags, collision remains untouched, and cancellation waits for
+-- stand animation + actor-owned path exit before releasing the chair.
+local savedIsoDirections = IsoDirections
+local savedSeatPathGetter = secondary.getPathFindBehavior2
+local savedPoseMethods = {
+    setSitOnFurnitureObject=secondary.setSitOnFurnitureObject,
+    isSitOnFurnitureObject=secondary.isSitOnFurnitureObject,
+    setSitOnFurnitureDirection=secondary.setSitOnFurnitureDirection,
+    setIsResting=secondary.setIsResting, setBed=secondary.setBed, getBed=secondary.getBed,
+    setSittingOnFurniture=secondary.setSittingOnFurniture,
+    isSittingOnFurniture=secondary.isSittingOnFurniture,
+    setBumpType=secondary.setBumpType, getBumpType=secondary.getBumpType,
+    getVariableBoolean=secondary.getVariableBoolean, clearVariable=secondary.clearVariable,
+}
+secondary.sitObject, secondary.sitting, secondary.bed, secondary.bumpType = nil, false, nil, ""
+secondary.setSitOnFurnitureObject = function(self, object) self.sitObject = object end
+secondary.isSitOnFurnitureObject = function(self, object) return self.sitObject == object end
+secondary.setSitOnFurnitureDirection = function(self, direction) self.sitDirection = direction end
+secondary.setIsResting = function(self, value) self.resting = value == true end
+secondary.setBed = function(self, object) self.bed = object end
+secondary.getBed = function(self) return self.bed end
+secondary.setSittingOnFurniture = function(self, value) self.sitting = value == true end
+secondary.isSittingOnFurniture = function(self) return self.sitting end
+secondary.setBumpType = function(self, value) self.bumpType = value end
+secondary.getBumpType = function(self) return self.bumpType end
+secondary.getVariableBoolean = function(self, name) return self.variables[name] == true end
+secondary.clearVariable = function(self, name) self.variables[name] = nil end
+IsoDirections = {
+    fromString = function(name)
+        return {
+            RotRight=function() return "face-right-" .. name end,
+            RotLeft=function() return "face-left-" .. name end,
+        }
+    end,
+}
+local sitPathTarget
+local sitPath = {
+    pathToLocationF=function(_, x, y, z) sitPathTarget={x=x,y=y,z=z} end,
+    update=function()
+        assert(sitPathTarget ~= nil, "sit/stand path must be requested before update")
+        secondary.x, secondary.y, secondary.z = sitPathTarget.x, sitPathTarget.y, sitPathTarget.z
+        secondary.action = "idle"
+        return "Succeeded"
+    end,
+    cancel=function() secondary.pathCancels = secondary.pathCancels + 1 end,
+    reset=function() sitPathTarget=nil end,
+}
+secondary.getPathFindBehavior2 = function() return sitPath end
+secondary.action = "idle"
+secondary.x, secondary.y, secondary.z = 10, 10, 0
+assert(seatResolver.SIT_SEAT_REGISTERED == true,
+    "actor-owned chair sit handler must register once through TaskRuntime")
+local sitQueued, sitJobId = seatResolver.enqueueSitSeat(2, 4)
+assert(sitQueued == true and type(sitJobId) == "string",
+    "chair sit must enqueue through the existing actor-owned task runtime")
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true, "chair sit task must start")
+local sitApproach, sitApproachStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(sitApproach == true and sitApproachStatus == "running",
+    "chair sit task must approach the exact SeatingManager target before changing pose")
+assert(secondary.sitObject == seatObject and secondary.sitting == true
+    and secondary.bed == seatObject and secondary.resting == true
+    and secondary.bumpType == "SitChairDown" and seatReserved == true,
+    "chair sit must bind only the secondary actor and reserve the exact chair")
+assert(collisionWrites == 0 and directPositionWrites == 0,
+    "chair sit must not change collision or teleport actor coordinates")
+secondary.action = "bumped"
+secondary.variables.BumpAnimFinished = true
+local sitAnimation, sitAnimationStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(sitAnimation == true and sitAnimationStatus == "running"
+    and secondary.bumpType == "SitChair",
+    "chair sit-down animation must settle into the seated pose only after the engine reports completion")
+local sitContext = assert(addon.Registry.getContext(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(sitContext.pose.phase == "sitting" and seatReserved == true,
+    "seated actor must retain its actor-owned pose and exact chair reservation")
+local standStarted = seatResolver.stand(2)
+assert(standStarted == false and secondary.bumpType == "SitChairUp",
+    "stand request must begin the engine stand-up animation and retain the lease during cleanup")
+secondary.action = "bumped"
+secondary.variables.BumpAnimFinished = true
+clock = clock + 1001
+local standAnimation = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(standAnimation == false and secondary.sitting == false
+    and secondary.sitObject == nil and secondary.bed == nil,
+    "completed stand animation must clear actor-owned Java pose bindings before path exit")
+secondary.action = "idle"
+clock = clock + 1001
+addon.TaskRuntime.update(2, secondaryRecord.persistentId, secondaryRecord.generation)
+local finalSitContext = assert(addon.Registry.getContext(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(finalSitContext.pose.phase == "idle" and seatReserved == false,
+    "chair reservation must release only after the actor-owned exit path completes")
+assert(collisionWrites == 0 and directPositionWrites == 0,
+    "chair Sit/Stand must never disable collision or write actor coordinates directly")
+secondary.getPathFindBehavior2 = savedSeatPathGetter
+secondary.setSitOnFurnitureObject, secondary.isSitOnFurnitureObject =
+    savedPoseMethods.setSitOnFurnitureObject, savedPoseMethods.isSitOnFurnitureObject
+secondary.setSitOnFurnitureDirection = savedPoseMethods.setSitOnFurnitureDirection
+secondary.setIsResting, secondary.setBed, secondary.getBed =
+    savedPoseMethods.setIsResting, savedPoseMethods.setBed, savedPoseMethods.getBed
+secondary.setSittingOnFurniture, secondary.isSittingOnFurniture =
+    savedPoseMethods.setSittingOnFurniture, savedPoseMethods.isSittingOnFurniture
+secondary.setBumpType, secondary.getBumpType =
+    savedPoseMethods.setBumpType, savedPoseMethods.getBumpType
+secondary.getVariableBoolean, secondary.clearVariable =
+    savedPoseMethods.getVariableBoolean, savedPoseMethods.clearVariable
+IsoDirections = savedIsoDirections
+secondary.sitObject, secondary.sitting, secondary.bed, secondary.bumpType = nil, false, nil, ""
 
 local noSeat, noSeatReason = seatResolver.findNearest(1, 4)
 assert(noSeat == nil and tostring(noSeatReason):find("slot 2", 1, true) ~= nil,
