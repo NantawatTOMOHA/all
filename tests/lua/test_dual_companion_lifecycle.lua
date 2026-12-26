@@ -746,14 +746,24 @@ secondary.setBed = function(self, object)
     end
     return originalSetBed(self, object)
 end
+clock = clock + 2000
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true, "partial sit test must begin with a neutral actor route")
 local partialSitQueued = seatResolver.enqueueSitSeat(2, 4)
 assert(partialSitQueued == true, "partial chair pose failure case must enqueue")
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
     secondaryRecord.generation) == true, "partial chair pose task must start")
-local partialSitOK = addon.TaskRuntime.update(
-    2, secondaryRecord.persistentId, secondaryRecord.generation)
+local partialSitOK, partialSitStatus
+for _ = 1, 5 do
+    clock = clock + 2000
+    partialSitOK, partialSitStatus = addon.TaskRuntime.update(
+        2, secondaryRecord.persistentId, secondaryRecord.generation)
+    if failSetBedOnce == false then break end
+end
 assert(partialSitOK == false and failSetBedOnce == false,
-    "a mid-transaction Java setter exception must fail the sit action")
+    "a mid-transaction Java setter exception must fail the sit action: "
+        .. tostring(partialSitOK) .. "/" .. tostring(partialSitStatus)
+        .. "/setterStillPending=" .. tostring(failSetBedOnce))
 assert(secondary.sitObject == nil and secondary.sitting == false
     and secondary.bed == nil and seatReserved == false,
     "partial sit failure must roll back actor bindings and release the chair only after cleanup")
@@ -764,14 +774,23 @@ assert(partialPoseContext.pose.phase == "idle",
 secondary.setBed = originalSetBed
 secondary.action = "idle"
 secondary.x, secondary.y, secondary.z = 10, 10, 0
+clock = clock + 2000
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true, "normal sit test must begin with a neutral actor route")
 local sitQueued, sitJobId = seatResolver.enqueueSitSeat(2, 4)
 assert(sitQueued == true and type(sitJobId) == "string",
     "chair sit must enqueue through the existing actor-owned task runtime")
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
     secondaryRecord.generation) == true, "chair sit task must start")
-local sitApproach, sitApproachStatus = addon.TaskRuntime.update(
-    2, secondaryRecord.persistentId, secondaryRecord.generation)
-assert(sitApproach == true and sitApproachStatus == "running",
+local sitApproach, sitApproachStatus
+for _ = 1, 5 do
+    clock = clock + 2000
+    sitApproach, sitApproachStatus = addon.TaskRuntime.update(
+        2, secondaryRecord.persistentId, secondaryRecord.generation)
+    if secondary.bumpType == "SitChairDown" then break end
+end
+assert(sitApproach == true and sitApproachStatus == "running"
+    and secondary.bumpType == "SitChairDown",
     "chair sit task must approach the exact SeatingManager target before changing pose")
 assert(secondary.sitObject == seatObject and secondary.sitting == true
     and secondary.bed == seatObject and secondary.resting == true
