@@ -176,6 +176,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSocial.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua")
+dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionPoseController.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
 assert(type(addon) == "table" and addon.VERSION == "0.6.12", "addon must load")
@@ -239,6 +240,48 @@ local staleGeneration = secondaryRecord.generation
 local actorContext, actorGeneration = addon.Registry.getContext(2, secondaryId, staleGeneration)
 assert(actorContext ~= nil and actorGeneration == staleGeneration,
     "actor context must require the exact persistent identity and generation")
+-- Actor-owned pose reservation foundation: exact identity/generation, exclusive
+-- world lease, action token, safe close and no engine pose mutation.
+local poseController = assert(addon.PoseController)
+assert(poseController.VERSION == 1, "pose reservation controller must load")
+local poseOK, poseToken = poseController.reserve(
+    2, secondaryRecord.persistentId, secondaryRecord.generation,
+    "seat", 20, 21, 0, "fixture-seat-01")
+assert(poseOK == true and type(poseToken) == "string",
+    "slot 2 must reserve a seat using its exact actor identity")
+local poseSnapshot = assert(poseController.snapshot(2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(poseSnapshot.phase == "reserved" and poseSnapshot.kind == "seat"
+    and poseSnapshot.objectId == "fixture-seat-01",
+    "pose snapshot must expose a detached actor-owned reservation")
+local duplicatePose, duplicatePoseReason = poseController.reserve(
+    2, secondaryRecord.persistentId, secondaryRecord.generation,
+    "seat", 20, 21, 0, "fixture-seat-01")
+assert(duplicatePose == false and tostring(duplicatePoseReason):find("already owns", 1, true) ~= nil,
+    "one actor cannot acquire overlapping pose actions")
+assert(poseController.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, poseToken) == true,
+    "exact actor action and world lease must validate")
+assert(poseController.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation + 1, poseToken) == false,
+    "pose action must reject stale actor generations")
+assert(poseController.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, "wrong-token") == false,
+    "pose action must reject a foreign action token")
+local invalidPose, invalidPoseReason = poseController.reserve(
+    2, secondaryRecord.persistentId, secondaryRecord.generation,
+    "bed", 20.5, 21, 0, "fixture-bed-01")
+assert(invalidPose == false and tostring(invalidPoseReason):find("integer square", 1, true) ~= nil,
+    "pose targets must reject fractional world coordinates")
+local poseReleased, poseReleaseReason = poseController.release(
+    2, secondaryRecord.persistentId, secondaryRecord.generation, poseToken, "completed")
+assert(poseReleased == true, "pose reservation must release exact lease and action: " .. tostring(poseReleaseReason))
+local closedPose = assert(poseController.snapshot(2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(closedPose.phase == "idle" and closedPose.targetKey == nil
+    and closedPose.last.status == "completed",
+    "completed pose action must leave no active target or token")
+local wrongSlotPose = poseController.reserve(1, 1, 1, "seat", 1, 1, 0, "primary-seat")
+assert(wrongSlotPose == false, "pose controller must never mutate primary slot")
+
 local initialControllerState = assert(addon.getControllerState(2))
 assert(type(initialControllerState.task.jobs) == "table"
     and initialControllerState.task.jobs.status == "idle"
@@ -2908,6 +2951,7 @@ assert(not source:find("BridgeFight.hitTarget", 1, true), "addon must not route 
 assert(not source:find("BridgeFight.shoveResolve", 1, true), "addon must not route secondary shove through primary combat state")
 assert(not source:find("setNoClip(true)", 1, true), "addon must never enable no-clip")
 assert(not source:find("setCollidable(false)", 1, true), "addon must never disable collision")
+assert(not source:find("setCollidable(true)", 1, true), "pose reservation foundation must not mutate collision state")
 assert(not source:find("setBlockMovement(false)", 1, true), "addon must never bypass collision by disabling movement blocking")
 assert(not source:find("emergencyTeleport", 1, true), "addon must never teleport a companion as a follow recovery")
 assert(not source:find(":setHealth(", 1, true), "addon must not implement a competing companion health system")
