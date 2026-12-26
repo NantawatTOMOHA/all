@@ -830,3 +830,19 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [ ] Add copied-save A/B tests proving different personal routines and hobbies persist across save/load and chunk transitions.
 
 Progress-metric note: the v0.6.10 ledger recount above (444/570, 77.9% checklist completion; approximately 30% feature parity) predates sections 54–55. Recount after the new tests and integration work are verified. Do not report the old percentage as the current v0.6.12 checklist total.
+
+## 56. Upstream task-family safety audit — seat/read/gift/roam/lay (2026-12-26)
+
+- [x] Audited B42.23 `BridgeTask.lua` core lifecycle: `start`, `update` and `cancel` bind to the primary `Bridge.body` and shared task state.
+- [x] Confirmed `BridgeTask.update(body)` explicitly rejects a body that is not `Bridge.body` / `BridgeTask.body`; a body parameter is not proof of actor isolation.
+- [x] Audited `BridgeTaskSeat.lua` and recorded shared state dependencies for `sit`, `read`, `gift`, `roam` and `lay` in `TASK_RUNTIME_EXTRACTION_MAP_B42.23.md`.
+- [x] Kept all five kinds unregistered; no direct upstream singleton task update/leave/start/cancel call was added for Companion 2.
+- [~] The family-specific state/animation/route/inventory extraction requirements are now documented, but no actor-safe adapters for these five families exist yet.
+- [~] Sim Life remains a profile and activity-decision layer; selected activities are not yet dispatched into real engine tasks.
+- [ ] Extract and test actor-owned seat/bed plans, pose state, and animation lifecycle before implementing sit/lay.
+- [ ] Audit `BridgeInventory.giftHanded` and build transactional actor-addressed item/recipient reservation before implementing gift.
+- [ ] Extract read item ownership, progress, chair/stand pose, and cancellation semantics before implementing read.
+- [ ] Implement actor-owned roam movement/animation overrides with exact restoration and no primary state mutation.
+- [ ] Add copied-save tests for two companions performing distinct seat/read/rest/roam tasks concurrently, including cancellation and chunk reload.
+
+Progress note: this source audit expands the explicit parity ledger; it does not count as feature implementation or live gameplay completion. The eight existing handlers remain adjacent-only world-toggle leaves, not full upstream chore parity. Current ledger recount after section 56: 457 done, 39 partial, 108 open (604 total); strict checked-box ratio 457/604 = 75.66%. This is checklist bookkeeping only, not feature parity. Feature parity remains qualitatively low because core combat, task-family execution, inventory, appearance, dialogue UI and in-game validation are not complete.
