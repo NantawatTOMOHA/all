@@ -254,6 +254,17 @@ jobs:
           # a dedicated engine-backed test before any Lua handler may use it.
           grep -F 'setOnBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'isOnBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getVariableBoolean' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'clearVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          # Keep the bed resolver free of upstream singleton calls and unsafe
+          # coordinate/collision mutation. Movement must remain PathFindBehavior2-owned.
+          bed_resolver="stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua"
+          if grep -nE 'BridgeTask|Bridge\.body|:(setX|setY|setZ|setCollidable)[[:space:]]*\(' "$bed_resolver"; then
+            echo "Unsafe singleton/coordinate/collision API found in actor-owned pose resolver."
+            exit 1
+          fi
           grep -F 'setBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
