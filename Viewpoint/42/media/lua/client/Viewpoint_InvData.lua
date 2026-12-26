@@ -36,6 +36,13 @@ local function isJunk(item, player)
 end
 
 
+
+local function catchUp(container)
+    local v = Viewpoint and Viewpoint.Inventory
+    if v then v.catchUp(container) end
+end
+
+
 local function hotbarSlots()
     local slots = {}
     local hotbar = getPlayerHotbar(PLAYER)
@@ -454,6 +461,7 @@ function D.restack(sections, player, every)
         if every or count ~= s.count or math.abs(weight - s.weight) > 0.001 then
             s.count, s.weight = count, weight
             slots = slots or hotbarSlots()
+            if not s.locked then catchUp(s.container) end
             if s.locked then
                 s.stacks = {}
             elseif s.equipped then

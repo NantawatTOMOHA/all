@@ -237,10 +237,13 @@ local function start()
     turnByKeyOnly("ISMoveableCursor")
     wrap("screenToIsoX", function(f) return function(...) if point then return point.x end return f(...) end end)
     wrap("screenToIsoY", function(f) return function(...) if point then return point.y end return f(...) end end)
-    if DoTileBuilding then
-        Events.OnDoTileBuilding2.Remove(DoTileBuilding)
-        Events.OnDoTileBuilding2.Remove(driveOnly)
-        Events.OnDoTileBuilding2.Add(driveOnly)
+
+
+    local building = Events.OnDoTileBuilding_Keyboard or Events.OnDoTileBuilding2
+    if DoTileBuilding and building then
+        building.Remove(DoTileBuilding)
+        building.Remove(driveOnly)
+        building.Add(driveOnly)
     end
     print("[Viewpoint] building in the view: the game's cursors driven by the crosshair"
         .. (held and "" or "; their isometric previews could not be held off"))

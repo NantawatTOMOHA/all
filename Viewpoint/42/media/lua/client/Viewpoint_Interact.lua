@@ -473,8 +473,8 @@ end
 
 
 
-local function seatAt(player, vehicle, part)
-    if not part then return vehicle:getBestSeat(player) end
+local function seatAt(vehicle, part)
+    if not part then return -1 end
     if not (part:getDoor() and part:getInventoryItem()) then return -1 end
     for seat = 0, vehicle:getMaxPassengers() - 1 do
         if vehicle:getPassengerDoor(seat) == part or vehicle:getPassengerDoor2(seat) == part then return seat end
@@ -520,7 +520,7 @@ end
 function ViewpointInteract.harvestVehicle(player, vehicle)
     local list = {}
     local doorPart = vehicle:getUseablePart(player)
-    local seat = seatAt(player, vehicle, doorPart)
+    local seat = seatAt(vehicle, doorPart)
     local lockedWord = getText("EC_Locked")
     local rank = ViewpointInteractOrder.vehicleRanks()
     if seat ~= -1 then
