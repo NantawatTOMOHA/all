@@ -586,6 +586,7 @@ local approachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(approachPose.phase == "idle" and approachPose.targetKey == nil,
     "completed seat approach must release actor pose state")
+secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
 local interruptedQueued, interruptedJobId = seatResolver.enqueueApproachSeat(2, 4)
 assert(interruptedQueued == true, "seat approach must be queueable after prior completion")
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
@@ -609,6 +610,7 @@ local interruptedPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(interruptedPose.phase == "idle" and interruptedPose.targetKey == nil,
     "failed seat approach must roll back actor pose ownership")
+secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
 local cancelQueued, cancelJobId = seatResolver.enqueueApproachSeat(2, 4)
 assert(cancelQueued == true, "seat approach must be queueable after occupancy rollback")
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
@@ -650,6 +652,7 @@ assert(arbiterBlockedPose.phase == "idle" and arbiterBlockedPose.targetKey == ni
     "arbiter rejection must not leak a pose reservation")
 assert(seatResolver.APPROACH_BED_REGISTERED == true,
     "SeatResolver must register its actor-owned bed approach task")
+secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
 local bedApproachQueued, bedApproachJobId = seatResolver.enqueueApproachBed(2, 4)
 assert(bedApproachQueued == true and type(bedApproachJobId) == "string",
     "bed approach must enqueue through TaskRuntime with an exact head-tile lease")
