@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 583 done, 60 partial, 141 open (784 total; strict checked-box ratio 74.36%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 584 done, 60 partial, 141 open (785 total; strict checked-box ratio 74.39%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1130,6 +1130,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added hunger-aware scoring: low hunger favors cooking/shared meals; moderately low hunger gives a smaller preference.
 - [x] Added household-order scoring: low order favors cleaning; moderate order gives a smaller preference.
 - [x] Added regression assertions for selected activity and explanation reasons (`hunger_need`, `order_need`).
+- [x] Audited all current add-on call sites: profile initialization exists, but no scheduler calls `chooseActivity()` or dispatches decisions; documented this as a remaining autonomy integration gate.
 - [x] Code/test-head Push run 51939865509 passed all three jobs: full B42.23 runtime/lifecycle/API fixture, changed-file Lua 5.1 syntax/regressions, and SmartZOptimizer Java 25 compile. The later commits are documentation/checklist-only.
 - [ ] Verify needs and decisions persist correctly through save/quit/reload in a copied B42.23 save. Hygiene remains tracked but intentionally has no fake cleaning substitute; it requires a real shower/wash adapter.
 
