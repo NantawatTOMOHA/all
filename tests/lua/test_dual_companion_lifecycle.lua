@@ -3482,6 +3482,37 @@ assert(stableAgain.sociable == stablePersonality.sociable
     and stableAgain.curious == stablePersonality.curious,
     "personality must remain stable across repeated profile loads")
 
+-- Learned affinity must affect future activity selection, while old profiles
+-- without an affinity entry retain a neutral baseline instead of being penalized.
+local affinityTraits = simTwoStored.personality
+local savedTraits = {}
+for trait, value in pairs(affinityTraits) do savedTraits[trait] = value; affinityTraits[trait] = 50 end
+local savedPrimaryHobby = simTwoStored.hobbies.primary
+local savedReadingAffinity = simTwoStored.hobbies.affinity.reading
+local savedCookingAffinity = simTwoStored.hobbies.affinity.cooking
+simTwoStored.hobbies.primary = "exercise"
+simTwoStored.hobbies.affinity.reading = 100
+simTwoStored.hobbies.affinity.cooking = 0
+local affinityChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=12, indoor=false, weather="clear",
+    available={"reading","cooking"},
+}))
+assert(affinityChoice.activity == "reading"
+    and affinityChoice.reason:find("learned_affinity", 1, true) ~= nil,
+    "strong learned affinity must influence the decision and explain its score")
+simTwoStored.hobbies.affinity.reading = 0
+simTwoStored.hobbies.affinity.cooking = 100
+local reversedAffinityChoice = assert(simLife.chooseActivity(2, {
+    safe=true, hour=12, indoor=false, weather="clear",
+    available={"reading","cooking"},
+}))
+assert(reversedAffinityChoice.activity == "cooking",
+    "changing learned affinity must be able to change the preferred activity")
+simTwoStored.hobbies.primary = savedPrimaryHobby
+simTwoStored.hobbies.affinity.reading = savedReadingAffinity
+simTwoStored.hobbies.affinity.cooking = savedCookingAffinity
+for trait, value in pairs(savedTraits) do affinityTraits[trait] = value end
+
 -- A primary hobby must come from the dedicated hobby catalog, not any activity.
 local simStoredProfile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
 simStoredProfile.hobbies.primary = "conversation"
