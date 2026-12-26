@@ -280,7 +280,7 @@ The source links in Section 1 are the owner-designated locations. Preserve them 
 The decision scorer now has one narrow actor-owned execution path:
 - New file: `42/media/lua/client/DualCompanionSimLifeScheduler.lua`.
 - `DualCompanion.lua` invokes the scheduler only after the exact slot-2 update and TaskRuntime tick. It supplies a bounded threat result and a separate `canStart` gate.
-- `SL.setAutonomy(2, true/false)` persists the explicit per-profile opt-in. Default is false; there is no radial/UI toggle yet.
+- `SL.setAutonomy(2, true/false)` persists the explicit per-profile opt-in and is exposed in the Companion 2 radial submenu as Enable/Disable Sim Life autonomy. Default is false.
 - Only `resting` is currently dispatched, using `SeatResolver.enqueueSitSeat(2, 5)`; it remains actor-owned through the existing chair task. Rest duration is 90 seconds and decision cooldown is 30 seconds.
 - The threat gate scans at most 256 loaded-cell zombie-list entries. Unreadable/oversized lists and JNI getter failures fail closed; any living same-floor zombie within 8 tiles blocks or interrupts rest. This is conservative and may also pause near friendly humanized NPCs.
 - The scheduler records completion only after the SeatResolver stand-up/exit cleanup returns success. Early exit is interrupted; a missing task never receives a completion reward. Pending stand-up retains scheduler ownership.
