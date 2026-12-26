@@ -932,3 +932,13 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [~] Keep repeated low-level helpers module-local until a shared utility load contract and exact fallback semantics are specified; no mechanical consolidation was made.
 - [ ] Revisit helper consolidation only with explicit load-order tests and compatibility coverage for every consumer.
 
+
+
+## 65. Task handler exception rollback-state preservation — 2026-12-26
+
+- [x] Fixed `invokeHandler` so a valid detached `job.state` snapshot is copied back after a callback throws, not only after a successful callback return.
+- [x] This preserves rollback intent when `start()` or `update()` performs a partial side effect and then raises an exception; `cancel()` receives the latest validated state instead of a stale pre-callback snapshot.
+- [x] Added regression coverage for start-mutates-then-throws and update-mutates-then-throws; both assert that cancel observes the changed state and the exact target lease is released only after rollback succeeds.
+- [~] CI on the final code/test/documentation head must pass all three jobs before this section is treated as verified.
+- [ ] Add engine-backed B42.23 tests for a real Java/world-object mutation followed by an injected Lua callback failure; mocked handler state tests do not prove engine rollback semantics.
+- [ ] Keep handler state bounded plain data; malformed state snapshots must fail closed and must never be copied into the active job.
