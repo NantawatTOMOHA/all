@@ -1035,3 +1035,11 @@ Scope note: SeatResolver now owns chair discovery, approach, and the actor-owned
 - [ ] Add actor-owned Lay/GetUp with idempotent partial rollback, exact bed-object ownership, multi-tile bed cleanup, retryable path exit, and tests for interruption, stale actor generation, bed removal/occupancy, and save/chunk transitions. Do not copy Original routines that directly set coordinates or disable collision.
 
 Scope note: this is a runtime-contract gate only. No bed animation handler or gameplay behavior is claimed as implemented by this section.
+
+
+## Bed/seat occupancy hardening — 2026-12-26
+
+- [x] Shared furniture occupancy validation now requires an explicit boolean result; JNI exceptions and malformed `nil`/non-boolean results fail closed instead of being interpreted as an unoccupied object.
+- [x] Lifecycle regressions cover chair and bed occupancy exceptions/non-boolean values, a partially unloaded multi-tile bed, and an unreasonable sprite-grid footprint.
+- [x] CI runtime gate checks the exact B42.23 bed state API and statically rejects upstream `BridgeTask`/primary-singleton references plus direct coordinate or collision mutation in the actor-owned pose resolver.
+- [ ] This does not implement Bed Lay/GetUp. No bed animation handler is registered; actual engine animation transitions and safe GetUp semantics still require an engine-backed implementation/test. Do not mark Bed Lay/GetUp complete based on the API-presence probe.
