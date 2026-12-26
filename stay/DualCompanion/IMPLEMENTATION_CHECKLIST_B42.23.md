@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 589 done, 60 partial, 141 open (790 total; strict checked-box ratio 74.56%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 596 done, 63 partial, 143 open (802 total; strict checked-box ratio 74.31%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1140,3 +1140,23 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [ ] Verify needs and decisions persist correctly through save/quit/reload in a copied B42.23 save. Hygiene remains tracked but intentionally has no fake cleaning substitute; it requires a real shower/wash adapter.
 
 Test correction note: the first routine-enabled run 51939638312 exposed an interaction in the affinity test because lunchtime correctly favors cooking. The affinity comparison was moved to the free-time block to isolate learned affinity from meal scheduling; the corrected combined suite passed in 51939865509.
+
+
+## 78. Opt-in actor-owned Sim Life scheduler — 2026-12-26
+
+- [x] Added `DualCompanionSimLifeScheduler.lua` as a separate add-on module; it does not import Viewpoint Chill or call Original `BridgeTask` / `Bridge.body` singleton handlers.
+- [x] Added a persistent per-Companion-2 `autonomyEnabled` profile flag, defaulting to false, with `SL.setAutonomy(2, true/false)` and `SL.isAutonomyEnabled(2)`.
+- [x] Every scheduler update resolves slot 2 through Actor Registry and checks exact persistent ID, loaded state and generation before accessing actor context.
+- [x] Integrated scheduler dispatch after the actor-owned TaskRuntime update and before Follow/Wait/Stay yields; an owned rest task retains the actor tick.
+- [x] Added a bounded threat gate: at most 256 loaded-cell zombie-list entries, cached for at most 250 ms; unreadable/oversized lists and JNI getter failures fail closed; living same-floor threats within 8 tiles block/interrupt rest.
+- [x] First adapter dispatches only `resting` through existing `SeatResolver.enqueueSitSeat(2, 5)`; Stay mode, opt-in, neutral action, no other task/move/combat/traversal are required to start.
+- [x] Completed activity is recorded only after SeatResolver stand-up and exit cleanup succeeds; pending cleanup retains ownership and early exits are recorded as interrupted.
+- [x] Regression tests cover opt-in, stale generation, Follow-mode rejection, unsafe threat, competing command, queued/active ownership, pending stand-up, verified completion, threat interruption and disable.
+- [x] Code/test head `21a6b3ae07c52d3b9092d2b5d449adaf2a52f0f7` passed all three Push CI jobs in run `51947960874`: changed-file Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture, and SmartZOptimizer Java 25 compile.
+- [~] Only chair rest is dispatched. Cooking, meals, cleaning, shower/wash, bed sleep, hobbies, pet care and dialogue have no autonomous adapters.
+- [~] Autonomy is currently exposed as a Lua API; a radial/menu toggle and user-facing status are not implemented.
+- [~] The threat gate conservatively treats all nearby living zombie-list actors other than the two companions as threats; integration with any additional Project A-Life/third-party threat index remains unverified.
+- [ ] Verify chair Sit/Stand animation, threat interruption, path exit, resource lease release, and save/reload on a copied B42.23 save with the full mod stack enabled.
+- [ ] Implement the remaining Sim Life task adapters only after exact source/API, actor ownership, resource lease, rollback, cancellation and postcondition audits.
+
+This section adds 7 completed implementation/test items, 3 partial items and 2 remaining release/parity items to the previous 589/60/141 ledger. The updated strict checkbox ratio is bookkeeping only and is not feature parity or release readiness.
