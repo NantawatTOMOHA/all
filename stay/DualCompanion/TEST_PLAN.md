@@ -223,6 +223,8 @@ Automated regression coverage now exercises:
 - Follow mode, unsafe threat context, and a competing task/command cannot start autonomous rest;
 - eligible Stay mode dispatches only the existing `sitSeat` TaskRuntime adapter;
 - queued and active task ownership is retained;
+- daytime (12:00) does not trigger rest when energy is not critically low; bedtime (22:00–06:00) may trigger one rest per in-game night;
+- missing/unreadable in-game time fails closed; the completed-night marker persists in the profile and still blocks another rest after actor-context recreation;
 - the 90-second rest timer begins only after the chair handler reports its verified `sitting` phase, not while approaching or animating;
 - a pending stand-up does not record completion;
 - completion is recorded only after stand-up succeeds;
