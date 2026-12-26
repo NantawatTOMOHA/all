@@ -3809,6 +3809,7 @@ do
         "stay", true, false)
     assert(commandedTick == false and queuedCalls == 0,
         "scheduler must not pre-empt an actor with another task or command")
+    clock = clock + 40000
     local savedHour = gameHour
     gameHour = 12
     local daytime = simLife.updateActor(2, record.persistentId, record.generation,
@@ -3823,7 +3824,6 @@ do
     assert(missingClock == false and queuedCalls == 0,
         "unreadable in-game clock must fail closed")
     getGameTime = savedClockGetter
-    clock = clock + 40000
     local started, startReason = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(started == true and startReason == "rest queued" and queuedCalls == 1,
