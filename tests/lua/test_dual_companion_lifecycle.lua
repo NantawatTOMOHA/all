@@ -3818,6 +3818,25 @@ do
         "stay", true, true)
     assert(disabled == false and queuedCalls == 2,
         "disabled autonomy must not enqueue new activities")
+    local function findAutonomyEntry(expectedLabel)
+        local entries = BridgeRadial.ringEntries("dualcompanion", 0)
+        for _, entry in ipairs(entries) do
+            if entry.label == expectedLabel then return entry end
+        end
+        return nil
+    end
+    local enableEntry = findAutonomyEntry("Enable Sim Life autonomy")
+    assert(type(enableEntry) == "table" and type(enableEntry.run) == "function",
+        "Companion 2 radial menu must expose an autonomy enable action")
+    enableEntry.run()
+    assert(simLife.isAutonomyEnabled(2) == true,
+        "radial enable action must persist the autonomy setting")
+    local disableEntry = findAutonomyEntry("Disable Sim Life autonomy")
+    assert(type(disableEntry) == "table" and type(disableEntry.run) == "function",
+        "radial menu must reflect the enabled autonomy state")
+    disableEntry.run()
+    assert(simLife.isAutonomyEnabled(2) == false,
+        "radial disable action must persist the autonomy setting")
     seatResolver.enqueueSitSeat, seatResolver.stand = originalEnqueueSitSeat, originalStand
     actorContext.task.jobQueue, actorContext.task.activeJob = originalQueue, originalActive
 end
