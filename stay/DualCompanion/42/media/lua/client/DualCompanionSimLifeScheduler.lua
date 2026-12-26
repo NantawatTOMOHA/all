@@ -175,7 +175,10 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                         and "actor-owned chair rest completed and stand-up postcondition verified"
                         or "chair rest ended early; stand-up postcondition verified"
                     local recorded, recordError = SL.recordActivity(slot, "resting", outcome, note)
-                    if outcome == "completed" then state.lastRestNight = state.nightKey end
+                    if outcome == "completed" then
+                        state.lastRestNight = state.nightKey
+                        SL.markRestNight(slot, state.nightKey)
+                    end
                     state.lastDecisionAt = now
                     clearState(state)
                     if not recorded then return false, recordError end
@@ -199,7 +202,10 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
             SL.recordActivity(slot, "resting", completed and "completed" or "interrupted",
                 completed and "actor-owned chair rest completed; TaskRuntime confirmed stand rollback and lease release"
                     or "rest task ended without a verified completed-rest transaction")
-            if completed then state.lastRestNight = state.nightKey end
+            if completed then
+                state.lastRestNight = state.nightKey
+                SL.markRestNight(slot, state.nightKey)
+            end
         end
         state.lastDecisionAt = now
         clearState(state)
@@ -225,7 +231,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
     if not bedtime and not lowEnergy then
         return false, "rest is not due at this time or energy level"
     end
-    if state.lastRestNight == nightKey and not lowEnergy then
+    if profile.lastRestNight == nightKey and not lowEnergy then
         return false, "rest already completed during this in-game night"
     end
     state.lastDecisionAt = now
