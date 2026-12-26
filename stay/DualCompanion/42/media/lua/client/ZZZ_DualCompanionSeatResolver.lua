@@ -638,9 +638,13 @@ end
 local function clearTaskPose(context, job, status)
     local pose = type(context) == "table" and context.pose or nil
     if type(pose) ~= "table" or pose.taskId ~= job.id then return false end
+    local closedAt
+    if type(getTimestampMs) == "function" then
+        local clockOK, value = pcall(getTimestampMs)
+        if clockOK and finite(value) and value >= 0 then closedAt = value end
+    end
     pose.last = {
-        kind=pose.kind, targetKey=pose.targetKey, status=status,
-        closedAt=type(getTimestampMs) == "function" and getTimestampMs() or nil,
+        kind=pose.kind, targetKey=pose.targetKey, status=status, closedAt=closedAt,
     }
     pose.phase = "idle"
     pose.kind, pose.targetKey, pose.objectId = nil, nil, nil
