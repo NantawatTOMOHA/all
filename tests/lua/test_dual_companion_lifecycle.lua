@@ -526,6 +526,27 @@ assert(falseBedMatch == nil,
     "bed resolver must not join adjacent bed objects from different sprite-grid identities")
 bedSquare.objects = originalBedObjects
 
+-- Furniture occupancy must be an explicit boolean. JNI exceptions and malformed
+-- return values are not interpreted as "free"; incomplete multi-tile beds fail closed.
+local savedBedOccupancy = bedObject.isFurnitureOccupied
+bedObject.isFurnitureOccupied = function() error("injected bed occupancy JNI failure") end
+assert(seatResolver.findNearestBed(2, 4) == nil,
+    "bed discovery must reject an occupancy API exception")
+bedObject.isFurnitureOccupied = function() return nil end
+assert(seatResolver.findNearestBed(2, 4) == nil,
+    "bed discovery must reject a non-boolean occupancy result")
+bedObject.isFurnitureOccupied = savedBedOccupancy
+local savedFootSquare = seatSquares["15:10:0"]
+seatSquares["15:10:0"] = nil
+assert(seatResolver.findNearestBed(2, 4) == nil,
+    "bed discovery must reject a partially unloaded sprite-grid tile")
+seatSquares["15:10:0"] = savedFootSquare
+local savedBedGridWidth = bedGrid.getWidth
+bedGrid.getWidth = function() return 65 end
+assert(seatResolver.findNearestBed(2, 4) == nil,
+    "bed discovery must reject an unreasonable sprite-grid footprint")
+bedGrid.getWidth = savedBedGridWidth
+
 assert(seatResolver.APPROACH_SEAT_REGISTERED == true,
     "SeatResolver must register its actor-owned approach task exactly once")
 local savedPathGetter = secondary.getPathFindBehavior2
