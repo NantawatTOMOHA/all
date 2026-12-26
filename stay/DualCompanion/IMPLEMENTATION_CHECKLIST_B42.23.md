@@ -846,3 +846,14 @@ Progress-metric note: the v0.6.10 ledger recount above (444/570, 77.9% checklist
 - [ ] Add copied-save tests for two companions performing distinct seat/read/rest/roam tasks concurrently, including cancellation and chunk reload.
 
 Progress note: this source audit expands the explicit parity ledger; it does not count as feature implementation or live gameplay completion. The eight existing handlers remain adjacent-only world-toggle leaves, not full upstream chore parity. Current ledger recount after section 56: 457 done, 39 partial, 108 open (604 total); strict checked-box ratio 457/604 = 75.66%. This is checklist bookkeeping only, not feature parity. Feature parity remains qualitatively low because core combat, task-family execution, inventory, appearance, dialogue UI and in-game validation are not complete.
+## 57. Current core-module declaration and helper-duplication audit (2026-12-26)
+
+- [x] Recounted function declarations in the five current core Lua modules: `DualCompanion.lua` 134, `DualCompanionSocial.lua` 23, `DualCompanionWorldCoordinator.lua` 14, `DualCompanionTaskRuntime.lua` 48, and `DualCompanionSimLife.lua` 21 (240 declarations total).
+- [x] No duplicate function declaration names were found within any of the five individual modules.
+- [x] Found exact repeated pure helper implementations across module boundaries: `finite` appears in WorldCoordinator, TaskRuntime and SimLife; `finiteNumber` appears in DualCompanion and Social.
+- [~] Found similar-but-not-identical helpers: `cleanId` appears in Social and SimLife; `clamp` has different argument/default semantics; `nowMs` appears in three modules but has different fallback contracts (nil/no clock in TaskRuntime, Bridge tick fallback in SimLife, and last-resort zero in DualCompanion). They must not be mechanically merged.
+- [~] These repeated local helpers are not duplicate declarations inside a module and do not overwrite one another. Keeping module-local copies currently avoids load-order and shared-global coupling; the exact duplicated `finite` / `finiteNumber` code is a small maintenance duplication, not a runtime collision.
+- [ ] Before any helper consolidation, define a stable utility-module load contract, prove every consumer's clock/error semantics, and add load-order tests. Do not create a shared utility module solely to reduce line count.
+
+Current ledger recount after section 57: 460 done, 41 partial, 109 open (610 total); strict checked-box ratio 460/610 = 75.41%. This ratio is checklist bookkeeping only; it is not the percentage of completed user-visible features.
+
