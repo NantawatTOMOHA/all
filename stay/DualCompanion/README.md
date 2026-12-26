@@ -1,5 +1,16 @@
 # Stay With Me – Dual Companion (B42.23)
 
+## Dependency and integration contract (normative)
+
+- **Stay With Me Original** (`Bridge`) is the Main Mod and the only required dependency. It owns Companion 1 and remains the authoritative upstream implementation.
+- **Stay With Me – Dual Companion** (`StayWithMeDualCompanion`) is an add-on/extension. It adds Companion 2 and Dual Companion / Sim Life features without replacing or editing Original files in place.
+- **Viewpoint Stay With Me: Sim Life** is a development-time source/design reference only. It is not a runtime dependency and must not be required or called by addon runtime code.
+- **Lifestyle: Hobbies** and **Lean & Lie** are optional integrations. Their absence or API failure must not prevent core addon startup or operation.
+- **Project A-Life**, **ZombieBuddy**, and **TDDUP** are compatibility targets, not dependencies. Their systems must remain active; do not disable them to work around conflicts.
+- The addon `42/mod.info` therefore keeps `require=Bridge` and must not add any of the other projects to its required dependency list.
+
+See [DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md](DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md) for the binding runtime rules, adapter failure behavior, and validation matrix.
+
 ## Actor-scoped chair discovery (B42.23)
 - Added SeatResolver to find nearby real chairs through SeatingManager and engine-provided adjacent positions.
 - Candidate stand squares are checked for floor, free-space, stairs, walls, doors, windows and hoppable edges; occupied furniture is rejected.
@@ -72,10 +83,12 @@
 
 This addon is separate from the original Stay With Me files. It does not replace or overwrite the original mod.
 
-## Dependency
+## Runtime requirements
 - Project Zomboid Build 42.23+
-- Stay With Me (mod ID: `Bridge`) enabled
+- Stay With Me Original (mod ID: `Bridge`) enabled as the required Main Mod dependency
 - Single-player only
+
+Optional integrations and compatibility targets are not required dependencies; see the normative dependency contract above.
 
 ## v0.5.1 — bounded secondary movement-task queue
 - Adds `DualCompanion.queueMoveTask(2, x, y, z, label)` and `DualCompanion.cancelTasks(2)` for Companion 2 only.
