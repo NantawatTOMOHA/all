@@ -3790,10 +3790,14 @@ do
         "a pending stand-up must retain scheduler ownership")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount,
         "rest must not be recorded while stand-up cleanup is pending")
+    local revisionBeforeStand = schedulerState.standRevisionBefore
+    actorContext.task.activeJob = nil
+    actorContext.task.jobStatus = "cancelled"
+    actorContext.task.jobRevision = revisionBeforeStand + 1
     local completed = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, false)
-    assert(completed == true and standCalls == 2,
-        "rest must complete only after a later verified stand-up")
+    assert(completed == true and standCalls == 1,
+        "rest completion must be recognized only after TaskRuntime settles stand rollback and lease release")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 1,
         "rest affinity/needs may advance only after verified stand-up")
     actorContext.task.activeJob = nil
@@ -3807,7 +3811,7 @@ do
     actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat"}
     local interrupted = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", false, false)
-    assert(interrupted == true and standCalls == 3,
+    assert(interrupted == true and standCalls == 2,
         "new nearby threat must force a safe stand-up")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 2,
         "interrupted rest must be recorded without granting a completed-only affinity bonus")
