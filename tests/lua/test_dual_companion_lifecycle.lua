@@ -357,7 +357,8 @@ local seatProperties = {
     get = function() return nil end,
 }
 local seatReserved = false
-local seatObject = {
+local seatObject
+seatObject = {
     getSprite = function() return seatSprite end,
     getProperties = function() return seatProperties end,
     getSquare = function() return seatSquare end,
