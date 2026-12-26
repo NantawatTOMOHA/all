@@ -15,6 +15,16 @@ Status: normative project contract for PR #46. This document defines runtime own
 | ZombieBuddy | Compatibility Target | Not required by this addon | Preserve ZombieBuddy behavior and compatibility. Do not bypass its actor registration, identity, or update lifecycle. |
 | TDDUP | Compatibility Target | Not required by this addon | Preserve TDDUP NPCs, companions, tasks, and lifecycle. Do not disable or commandeer TDDUP handlers to resolve conflicts. |
 
+## 1.1 Verified Workshop identity and API evidence
+
+| Project | Workshop ID | Mod ID / metadata | Evidence and implementation limit |
+|---|---:|---|---|
+| Viewpoint Stay With Me: Sim Life | `3821721171` | `StayWithMeViewpointPatch` | Workshop listing currently surfaced as removed/incompatible. Retain only as a source/design reference; never require it or assume its runtime files are installed. [Workshop page](https://steamcommunity.com/workshop/filedetails/?id=3821721171) |
+| Lifestyle: Hobbies | `3403870858` | `LifestyleHobbies` | Listing advertises B42.23+ and version 0.4.2.0. The author requests permission before modders extend or alter its files; do not vendor or patch its files. A separate optional adapter still requires exact API/source verification. [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3403870858) |
+| Lean & Lie | `3652012357` | `LeanAndLie` | Listing describes lean/lie contextual behavior and names `TchernoLib` as its own mandatory dependency. The evidence reviewed here does not establish a verified B42.23 callable API for the addon; do not invoke guessed animation/state methods. [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3652012357) |
+
+The optional integration status is therefore **classified but not implemented/verified**. `TchernoLib` is not a Dual Companion dependency; it is relevant only when a user separately installs Lean & Lie. These Workshop identifiers do not change the addon's sole required dependency, `Bridge`.
+
 ## 2. Runtime dependency rules
 
 1. The addon `42/mod.info` must declare `require=Bridge`. This is the only Stay With Me mod dependency required by the current addon contract.
