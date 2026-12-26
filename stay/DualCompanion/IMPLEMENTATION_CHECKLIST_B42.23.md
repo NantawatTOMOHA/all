@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 600 done, 62 partial, 143 open (805 total; strict checked-box ratio 74.53%).
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 602 done, 63 partial, 143 open (808 total; strict checked-box ratio 74.50%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1161,3 +1161,14 @@ Test correction note: the first routine-enabled run 51939638312 exposed an inter
 - [ ] Implement the remaining Sim Life task adapters only after exact source/API, actor ownership, resource lease, rollback, cancellation and postcondition audits.
 
 This section adds 11 completed implementation/test items, 2 partial items and 2 remaining release/parity items to the previous 589/60/141 ledger. The updated strict checkbox ratio is bookkeeping only and is not feature parity or release readiness.
+
+
+## 79. Eight-module declaration and helper-duplication audit — 2026-12-26
+
+- [x] Re-scanned all eight core/runtime modules, including the new Sim Life scheduler: 316 function declarations total.
+- [x] No duplicate fully-qualified function declaration names occur within any individual module.
+- [x] Repeated local helper names across module boundaries were identified: `finiteNumber`, `nowMs`, `add`, `finish`, `finite`, `clamp`, `cleanId`, and `actor`. They remain local and do not collide as exported APIs.
+- [~] Some helpers are intentionally not consolidated because their contracts differ: notably SimLife's `nowMs` has a tick/zero fallback while the scheduler's `nowMs` returns nil when no reliable clock exists; actor resolvers also enforce different identity/context contracts. A full semantic-equivalence/unused-code audit is still outstanding.
+- [ ] Do not merge helpers solely to reduce repeated names; only consolidate after identical error, ownership, load-order and fallback semantics are proven with regression coverage.
+
+The 316 count includes 140 DualCompanion, 24 SimLife, 8 SimLifeScheduler, 23 Social, 48 TaskRuntime, 14 WorldCoordinator, 11 PoseController and 48 SeatResolver declarations. No new shared helper module was added.
