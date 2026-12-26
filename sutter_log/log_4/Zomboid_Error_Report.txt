@@ -1,0 +1,786 @@
+﻿
+========== getItems of non-table ==========
+
+========== ItemPickerJava ==========
+
+========== attempted index ==========
+
+========== Lua.*ERROR ==========
+
+> Zomboid\console.txt:16344:LOG  : General      f:0> [ChadBootFast] ChadBootFast status 2026-12-21T17:14:56.822565100Z 
+| state=done | mediaWatchSkipped=0 mediaWatchKept=1029 | parts: mediaWatch=armed postTile=armed steamWarm=armed 
+luaNorm=armed (LC) modFirst=patched modOptRepair=ok (small) | errors=0
+  Zomboid\console.txt:16345:LOG  : General      f:0> [ChadDepthCache] ChadDepthCache status 
+2026-12-21T17:14:56.822565100Z | state=on | hits=738 misses=0 stock=0 stored=0 storeFailed=0 | hitMs=21132 missMs=0 
+writtenMB=0 | errors=0
+  Zomboid\console.txt:16346:LOG  : General      f:0> [ChadDeferred] ChadDeferred status 2026-12-21T17:14:57.074719400Z 
+| state=drainer running | pending=0 queued=0 drained=0 failed=0 dropped=0
+> Zomboid\console.txt:16347:LOG  : General      f:0> [ChadAgent] ChadAgent status 2026-12-21T17:14:57.075222900Z | 
+state=on | calls=98154779 tapped=31601 luaCalls=98123178 taps=13 observers=2 | errors=0
+  Zomboid\console.txt:16348:LOG  : General      f:0> [ChadZombieGate] ChadZombieGate 2 status 
+2026-12-21T17:14:57.168837700Z | patch: yes (Event.trigger tap) | bound | contracts=1:2 | javaShortPasses=135 
+handlerCalls=0 skipsHonoured=0 offPassed=0 handlerErrors=0 failOpen=0 shapeBreaks=0 keepCacheRebuilds=3 binds=1 
+unbinds=0 everyFrameToLua=3249 | predicates=0 predPasses=26511 predSkips=377521 (target=117684 dist=0 modData=258923 
+cooldown=0 flags=914) predFailOpen=0 autoBypassed=2 autoSuspended=0 | full passes: Lua
+> Zomboid\console.txt:16349:LOG  : General      f:0> [ChadSnowFast] ChadSnowFast status 2026-12-21T17:14:57.325819900Z 
+| state=on (waiting for the first OnTick) | trackJava=0 trackLua=0 thawJava=0 thawLua=0 tireJava=0 tireLua=0 
+zombiesSeen=0 | errors=0
+  Zomboid\console.txt:16350:LOG  : General      f:0> [ChadAnimFast] status 2026-12-21T17:14:57.325819900Z | armed (net 
+true) | isRemote: answered=2791 (ownerThread=2791 other=0) | zombieNetAi: answered=9967796 (ownerThread=9967796 
+other=0 noAi=0) | owner=MainThread
+  Zomboid\console.txt:16351:LOG  : General      f:0> [ChadLightStamp] ChadLightStamp status 
+2026-12-21T17:14:57.325819900Z | state=idle | updateRuns=10673685 nativeDirtyCalls=10536563 nativeDirty=6320301 
+nativeClean=4216262 stamped=3960392 cleanFirstRead=255870 earlyOut=137122 | errors=0
+  Zomboid\console.txt:16352:LOG  : General      f:0> [ChadLightChecks] ChadLightChecks status 
+2026-12-21T17:14:57.325819900Z | state=idle | frames=169851 fullScans=19625 throttledScans=150226 
+containsReplaced=6133422 every=15 byTime=10371 | errors=0
+  Zomboid\console.txt:16353:LOG  : General      f:0> [ChadVehicleGate] ChadVehicleGate status 
+2026-12-21T17:14:57.326821400Z | state=on | losSkipped=553671 losNear=37652 losReused=516019 losRun=74205 
+nearGated=93004 nearStock=47810 nearStockSiren=47810 drivenSkipped=549237 drivenStock=27402 staleOverrides=0 
+chunkFixed=0 chunkUnfixed=0 vehUpdates=627876 frames=7443 maxPerFrame=0 snapBuilds=7451 staleCalls=0 staleNew=0 
+staleResets=0 trackedCars=0 chunkRepair=stockGuards | errors=0
+  Zomboid\console.txt:16354:LOG  : General      f:0> [ChadAnimLod] ChadAnimLod status 2026-12-21T17:14:57.326821400Z | 
+state=on | calls=2744215 zombies=35440 skipped=0 unseenSkips=0 unseenBack=0 full.first=0 full.near=0 full.state=0 
+full.flags=0 full.aiming=0 full.phase=0 full.runCap=0 full.noPlayer=0 full.fast=0 full.view3d=0 full.seated=0 
+full.noskip=0 full.notAsked=0 full.foreign=35440 seatedNoskipTests=on speed=1.0 skipPct=0.0 unseenPct=0.0 nearTiles=15 
+nearEvery=2 farTiles=25 farEvery=3 unseen=on fullUpdates=35440 rlFast=0 rlSlow=8985459 renderGate=closed 
+cullStockFor3dView=2446 animalCalls=21972 animalSkipped=8183 animalFull=2008 animal.back=47 animal.nonAnimal=0 
+animalExcluded.off=0 animalExcluded.server=0 animalExcluded.multiplier=0 animalExcluded.noPlayer=0 
+animalExcluded.aiming=3499 animalExcluded.camera=1634 animalExcluded.near=443 animalExcluded.seen=2519 
+animalExcluded.dead=0 animalExcluded.hook=0 animalExcluded.held=0 animalExcluded.led=0 animalExcluded.fight=0 
+animalExcluded.vehicle=0 animalExcluded.fire=0 animalExcluded.ragdoll=0 animalExcluded.ballistics=0 
+animalExcluded.dt0=0 animalExcluded.turning=3686 animalExcluded.rotation=0 animalInRuns=10191 animalSkipPct=37.2 
+animalRange=12 animals=on foreignDown=true boneCodeDown=false foreignWhy=changed_zombie/core/skinnedmodel/animation/Ani
+mationPlayer.isBoneReparented(I)Z,_zombie/core/skinnedmodel/animation/AnimationPlayer.updateModelTransforms()V | 
+errors=0
+  Zomboid\console.txt:16355:LOG  : General      f:0> ChadVehicleGate 60s: LOS walks run=0 skipped=0 (near=0 reused=0) 
+of 0; getNearVehicle gated=0 stock=0 (stock because siren/alarm car in window=0) of 0; checkShouldBeActive scan 
+skipped=0 stock=0; vehicles updated=0 in 0 frames = 0.0/frame (max seen 0); snapshots built=0; stale-rest: overrides=0 
+(cars newly at rest=0, isAtRest false on MP client=0) tracked cars=0 resets=0; chunk repair off (stock guards a null 
+chunk): repaired=0 (chunk was null, took its square's chunk) unrepairable=0
+  Zomboid\console.txt:16356:LOG  : General      f:0> ChadJavaCall status 2026-12-21T17:14:57.388847500Z | 
+state=installed interpreterHook=true compiledHook=false on=true | jcall fast=1308546763 slow=354403421 
+fieldFast=1563000651 directRet=371429721 plans=6776 refused=247 modCallers=none
+  Zomboid\console.txt:16357:LOG  : General      f:0> [ChadZFast] ChadZFast status 2026-12-21T17:14:57.431025400Z | 
+typed boolean conditions: patched (patched zombie.characters.action.conditions.CharacterVariableCondition.resolveValue 
+(pin 25878883c11a)) | var ref fast-path: patched (patched 
+zombie.core.skinnedmodel.advancedanimation.AnimationVariableReference.getVariable (sha 2b35addea6eb)) | lookups 
+answered from a Bool slot=2872818 stock String path=453515 | per second (last 60 s): typed=0 stock=0
+  Zomboid\console.txt:16358:LOG  : General      f:0> [ChadFarLod] ChadFarLod status 2026-12-21T17:14:57.431025400Z | 
+patch: yes (patched zombie.MovingObjectUpdateScheduler.getUpdateSchedulerSimulationLevelForObject (pin 45aa74692443)) 
+| simsteps (owned and remote zombies), 4 step(s) at 20/40/80/160 tiles | objects by distance: <=10:68540 <=20:82962 
+<=30:77108 <=60:58025 >60:161820 noPlayer:0 | beyond=296953 demotedRemote=0 demotedOwned=221835 keptOwned=0 
+keptNotZombie=75118 fastKept=0 (speed=1.0 bind=ok) | per second (last 60 s): <=10=0 <=20=0 <=30=0 <=60=0 >60=0 
+noPlayer=0 beyond=0 demoted=0 | steps by level: 0 (none)=226620 1 step=44157 2 steps=75413 3 steps=102265 4 steps=0 | 
+owned/remote taken=221835/0 | updates vs FULL base: 62.5% (-37.5%) | per second: 1=0 2=0 3=0 4=0  | unseen beyond 12 
+tiles: on unseenSlowed=20502 unseenSame=98032 unseenBack=308 unseenExempt=1884 exempt=on per second slowed=0 back=0 | 
+denominator: considered=448455 consideredWin=0 slowedPct=4.6 beyondPct=66.2 demotedPct=49.5 | unseen delay (window): 
+delayedReactions=0 delayFramesAvg=0 delayFramesMax=0 delayMsAvg=0 delayMsMax=0.0 delayedReactionsTotal=174 | errors=0
+  Zomboid\console.txt:16359:LOG  : General      f:0> [ChadAutoTune] status 2026-12-21T17:14:57.446782500Z | watched 
+calls=134432 timed=33384 | publishes=697 ok=697 fails=0 | book gen=697 droppedEvents=0
+  Zomboid\console.txt:16360:LOG  : General      f:0> [ChadEcsFast] ChadEcsFast status 2026-12-21T17:14:57.476863500Z | 
+entity patched, object patched, field live=true | component lookups answered from the memo (hit, game thread 
+only)=9322622 computed by the stock lookup then remembered (miss)=1269757 not remembered (memo full)=0 | hit rate 88.0 
+% | per second (last 60 s): hit=0 miss=0 | using: frames=7444 skipped=7444 checked=0 dropped=0 readded=0 | unreg: 
+fast=258533 stock=6615 emptySet=0
+  Zomboid\console.txt:16361:LOG  : General      f:0> [ChadBoneFast] ChadBoneFast status 2026-12-21T17:14:57.477864700Z 
+| isBoneReparented: patched (patched zombie.core.skinnedmodel.animation.AnimationPlayer.isBoneReparented (pin 
+1e5574e16423; supplied bytes 2acdcd3cd1a9 are not the file, the resource is the pin and the edit site is intact)) | 
+plain-loop calls (each one saved a boxed Integer, a pooled callback and an indexOf)=0 | per second (last 60 s): 0
+> Zomboid\console.txt:16362:LOG  : General      f:0> [ChadLuaEvFast] ChadLuaEvFast status 
+2026-12-21T17:14:57.497007400Z | luaevfast installed in zombie.Lua.Event.trigger (2 profile sites, 2 contains sites, 
+pin 09f43a09cd5b); triggerEvent fast path installed in zombie.Lua.LuaEventManager (9 overloads, pin 086405e9384b) | 
+handler calls=98167160 | fastpath hits=196456719 (profile key not built=98167160, handler still registered by 
+index=98167125, empty triggers skipped=122434) | fallbacks=35 (profiler running, stock key=0, stock list scan=35) | 
+errors=0 | per second (last 60 s): calls=29870 fastpath=59740
+  Zomboid\console.txt:16363:LOG  : General      f:0> [ChadJoinFast2] ChadJoinFast2 status 
+2026-12-21T17:14:57.531041300Z | state=idle | mode=fast calls=11308 fast=11308 sampled=10364 verified=0 stockPath=0 
+chars=205738918 fastMs=290 trips=0 tripped=false | errors=0
+  Zomboid\console.txt:16364:LOG  : General      f:0> [ChadImpostor] 60s: passes=0 impostored=0 last-pass impostors=0 
+kept-3d: near=0 inside=0 state=0 special=0 outline=0 fire=0 aimed=0 sprinter=0; drawn=0 lit=0 shadows=0 picks=0 
+simfix=0 errors=0; patched=1/31 (world-only: disabled by build) bind=ok cfg: dist=24 near=14 px=28 band=3 
+sprinters=3d; aside: 3D camera view active passes=2446; impostor=disabled (by build); outfit: dressed=0 
+kept3d-nobake=0 bakes=0 reused=0 bake-waits=0 blank=0 errors=0 stock-generic=0 walking=0 slots=0/256 (64 MB) state=not 
+bound
+  Zomboid\console.txt:16365:LOG  : General      f:0> [ChadZCullSort] 60s: sorts=0 score-evals-avoided(est)=0 
+declined=0 errors=0 patched=true on=true declined-why: tooFewZombies=0 noPlayerTable=0 unorderedScore=0 aside3d=0 
+state=edited
+  Zomboid\console.txt:16366:LOG  : General      f:0> [ChadPlayerLos] ChadPlayerLos status 
+2026-12-21T17:14:57.550565600Z | lastSpotted Stack: patched (patched zombie.characters.IsoPlayer (pin a0eac6432d3d)) | 
+spottedNew vehicle test: patched (patched zombie.characters.IsoZombie.spottedNew (pin 616f8a80a730; supplied bytes 
+fedf3f00a1bc are not the file, the resource is the pin and the edit sites are intact)) | stacks adopted=129 | contains 
+answered from the identity set=0 stock scan=0 | vehicle ray tests skipped (chance already 0)=360468 run=74876 | 
+updateLOS invisible check: patched (updateLOS edited) losfast state=stock-while-a-character-is-invisible skipped=0 
+stock=0 holders=2 sets=330 unsets=10 bulks=0 | isGodMod check: applied god state=stock-while-a-character-has-god-mode 
+godFast=4 godStock=943829 godHolders=2 godSets=19642 godUnsets=314 | contextPick stamp: SKIPPED (off by default 
+(-Dchad.playerlos.stamp=on to arm)) work=0 skipped=0 fbo=0 | rebuilds=0 gave up=0 errors=0 | stock scan elements 
+avoided (estimate, half the list per call)=0 about 0.0 ms total | per second (last 60 s): fast=0 stock=0 saved about 
+0.0 ms/s
+  Zomboid\console.txt:16367:LOG  : General      f:0> [ChadSchedPar] ChadSchedPar status 2026-12-21T17:14:57.551565700Z 
+| patch: yes (patched zombie.MovingObjectUpdateScheduler.startFrame (pin 45aa74692443; supplied bytes carry farlod's 
+and/or impostor's classifier edit)) (patched IsoWorld.updateInternal: prewake of the pool workers before startFrame) | 
+minObjects=96 shadow=off unit=16 prewakeWorkers=2 | last 60 s: frames=0 small=0 gateSerial=0 poolRefused=0 
+parallelFrames=0 objects=0 serialObjects=0 workerThrew=0 shadowChecked=0 shadowMismatch=0 errors=0 piggybackFrames=0 
+prewakes=0 prewakeHit=0 wokenFrames=0 prewakeBackoffs=0 | gate perItemUs=0.0 overheadUs=200 serial=0 parallel=0 
+probes=0
+  Zomboid\console.txt:16368:LOG  : General      f:0> [ChadAnimPar] ChadAnimPar status 2026-12-21T17:14:57.578748700Z | 
+state=standing-down(another_Java_agent_changed:zombie.characters.IsoGameCharacter,zombie.characters.IsoPlayer,zombie.co
+re.Core,zombie.core.physics.RagdollController,zombie.core.skinnedmodel.advancedanimation.AnimLayer,zombie.core.skinnedm
+odel.animation.AnimationPlayer,zombie.core.skinnedmodel.animation.AnimationTrack,zombie.iso.IsoMovingObject) | 
+deferred=0 parallelBatches=0 serialBatches=0 units=0 guardInline=0 guardWait=0 redo=0 rej.eligible=0 rej.firstFrame=0 
+rej.notZombie=0 rej.aiming=0 rej.flags=0 rej.busy=0 shadowChecked=0 shadowMismatch=0 streamed=0 streamFrames=0 
+streamHolds=0 streamAllDone=0 streamCapped=0 poseParked=0 poseOffGame=0 poseShadowChecked=0 poseShadowMismatch=0 
+holdsSkipped=0 bonesFrames=0 bonesPoolBusy=0 bonesEvalAside=0 pipeDeferred=0 pipeOverflow=0 pipeForced=0 
+pipeHeldWait=0 pipeFrames=0 streamHelped=0 longHeldWaits=0 hardCap=0 pipePoolEarly=0 gate perItemUs=0.0 overheadUs=200 
+serial=0 parallel=0 probes=0 calib=warming calibDropped=0 calibSamples=0 calibSeedUs=0.0 | errors=0
+  Zomboid\console.txt:16369:LOG  : General      f:0> [ChadAnimStep] ChadAnimStep status 2026-12-21T17:14:57.578748700Z 
+| state=standing-down(another_Java_agent_changed:zombie.ai.StateMachine,zombie.characters.IsoGameCharacter,zombie.chara
+cters.IsoPlayer,zombie.characters.IsoZombie,zombie.characters.action.ActionContext,zombie.core.Core,zombie.core.physics
+.RagdollController,zombie.core.skinnedmodel.ModelManager,zombie.core.skinnedmodel.advancedanimation.AdvancedAnimator,zo
+mbie.core.skinnedmodel.advancedanimation.AnimLayer,zombie.core.skinnedmodel.advancedanimation.LiveAnimNode,zombie.core.
+skinnedmodel.animation.AnimationPlayer,zombie.core.skinnedmodel.animation.AnimationTrack,zombie.iso.IsoGridSquare,zombi
+e.iso.IsoMovingObject,zombie.iso.IsoObject) | classes: patched=0 deferredToZAnim=13 | work: deferred=0 
+parallelBatches=0 serialBatches=0 walkApplied=0 | stock: rejected=0 walkOnGameThread=0 walkAborted=0 | errors=0
+  Zomboid\console.txt:16370:LOG  : General      f:0> [ChadPool] placement: n/a (not Linux)
+  Zomboid\console.txt:16371:LOG  : General      f:0> [ChadPool] ChadPool status 2026-12-21T17:14:57.579750100Z | 
+state=on | workers=8 tasks=2088219 batches=77584 refused=0 workersWoken=170910 prewakes=0 prewakeUnparks=0 
+lostWakeups=0 starvedWakes=7 perFrame=4 callerWaitMs=3 few=off | hotWorkers=0 hotFrames=0 coldFrames=0 hotLiveOff=0 
+hot2Capped=0 prewakeLiveOff=0 | spinBaseMs=401716 spinHotMs=0 spinHoldMs=0 leadSpinMs=156173 restSpinMs=245542 
+parkedMs=33661843 parkWakes=1773002 picksSpin=7944 picksPark=69640 pickMiss=0 pickSpinAvgNs=522 pickParkAvgNs=13128 | 
+errors=0
+  Zomboid\console.txt:16372:LOG  : General      f:0> [ChadTexCache] 60s: hits=0 misses=0 written=0 bytesRead=0 
+bytesWritten=0 skipped=0 errors=0 bypass=0 hitMs=0 captureMs=0 encodeMs=0 compressedUploads=0 full=0 readbacks=0 
+readbackMs=0 dropped=0 smallCardSkips=0 stbdxt=0 stbdxtAuto=0 stbdxtAutoPages=0 stbdxtBytesSaved=0 stbdxtMs=0 
+looseHits=0 looseMisses=0 stbdxtSkips=0 smallCard=no cardMb=12282(NVX total) gpuReadbacks=on; queue=0 awaiting=0 
+cache=11190MB evicted=0 trims=0; gl=driver stbdxtState=on(auto,auto=off,highSpec(vram=12282MB,ram=32509MB)); 
+prefill=off; state=on patched=2/2 cfg: dir=C:\Users\USER\Zomboid\ChadTexCache cap=16384MB maxAge=14d minFree=8192MB 
+writers=2 inflight=256MB
+  Zomboid\console.txt:16373:LOG  : General      f:0> [ChadTexCache] content 60s: hits=0 misses=0 captured=0 
+notCompressed=0 skipped=0 inWorld=0 hitMs=0 keyMs=0 readbackMs=0 bytesRead=0 errors=0 worldHits=0 worldMisses=0 
+worldHitMs=0 savedMsEst=0 stockUsPerMB=4448; state=on minKB=16
+  Zomboid\console.txt:16374:LOG  : General      f:0> [ChadTexCache] pace 60s: ran=0 newLook=0 paced=0 forced=0 
+notReady=0 ranMs=0 maxRanMs=0.0 errors=0 aside3d=0; state=APPLIED maxWait=4 waiting=2
+  Zomboid\console.txt:16375:LOG  : General      f:0> [ChadSeparate] ChadSeparate status 2026-12-21T17:14:57.785600400Z 
+| IsoMovingObject patched (lazy blocked test, fast edge test, frame cache, jacobi records) | square patched edge=fast 
+| scheduler hook patched | zombie separate() calls=134910 neighbour squares stock would test=0 tests run=0 | frame 
+cache hits=0 | jacobi: frames=7444 pool batches=0 serial frames=7442 refused=0 no-pool=0 zombies/frame=18 
+snapshots/frame=32 frame-start us/frame=27.5 batch wait us/batch=0 computed=140818 applied=93642 gated=41268 
+exact-copy=0 assumption-recomputed=511 partners=20030 contacts=0 compute errors=0 solid answers reused=3938 
+path=generated worker blocked tests=27077 cache hits=4371 gate perItemUs=2.0 overheadUs=200 serial=7442 parallel=0 
+probes=0 | owncost2: kept=0 liveOff=0 (frames of 160..399 zombies kept on the game thread / sent to the pool because 
+the live switch is off) | jacobi est. saved -134.1 ms total (offline 900.0 ns per stock call, 150.0 ns per apply) | 
+est. saved 0.0 ms total (blocked tests 0.0, scan records 0.0; offline figures 70.0 ns per stock test, 35.0 ns per fast 
+test, 250.0 ns per record call) | per second (last 60 s): calls=0 est. saved 0.0 ms/s | errors=0
+  Zomboid\console.txt:16376:LOG  : General      f:0> [ChadMicroTrims] ChadMicroTrims status 
+2026-12-21T17:14:57.794605700Z | rewritten: param,thread,profiler,stats,stats,statget,statemachine,worldgen,keybind,pro
+be,boxed,recorder,local,emitteridle,emitterparam,netcache,parammemo,ecsvals,npc,netcache,parammemo,ecsvals,deviceidle,a
+ctiongroup,lookup,animallos,propid,propid,propid (pins 09240083974a...) | param: Param.get calls=189109 (answered by 
+the first get, no Function allocated=187966, stock computeIfAbsent=1143) | thread: isValidThread rewritten=true (not 
+counted: a 1 ns call) | stats: rewritten=true incrementStatistic found the statistic (no lambda)=155723, achievement 
+walks skipped=146817 | statget: rewritten=true Stats.get answered by the first lookup (no Float allocated)=0 | 
+statemachine: getMinimumSimulationLevel rewritten=true (not counted) | worldgen: canPlace rewritten=true regex 
+compiled once per text=10, answered from the cache=1950287 | local: isLocal rewritten=true (single player answers true 
+at once; not counted: a 1 ns call) | netcache: isRemote/isLocal rewritten=true armed=true component fills=254, clears 
+after a map write=1231 (answers not counted: a 1 ns field read) | parammemo: getStateMachineParams rewritten=true 
+pairs kept=9680 | emitter: updateEmitter rewritten idle=true param=true silent zombies returned at once=86243, 
+parameter updates skipped=0 | deviceidle: updateEmitter rewritten=true idle devices returned at once: 
+deviceSkips=85511, memo set=77309 not set=0 | actiongroup: rewritten=true answered from the memo=140817, stock=2 | 
+lookup: getOrCreate rewritten=true answered from the name memo=14214057, stock=431930, names kept=1115 | ecsvals: 
+visitAllComponents rewritten=true armed=true visits answered from the kept array=170111 (other class=7445), arrays 
+built=272, clears after a map write=1283 | animallos: updateLOS rewritten=true zombie spotted() calls folded=2906901, 
+stock=27414, fallback=0, reached=2934315 state=active | propid: rewritten=true id snapshot built=true generations=1 
+(refreshes=1, withdrawn=1, failures=0) types=239 private=1 (answers not counted: a 1 ns table read) | keybind: 
+rewritten=true hits=15251094, misses=9142, invalidations=2144 | probe: start/end rewritten=true (not counted: a 1 ns 
+check) | boxed: toDouble rewritten=true (0..19999 cache; not counted: a 1 ns call) | est. avoided allocation=6587 KiB 
+(hot-loop numbers, approximate counters) | errors=0 | per second (last 60 s): fast answers=0
+> Zomboid\console.txt:16377:LOG  : General      f:0> [ChadLuaJava] ChadLuaJava status 2026-12-21T17:14:57.823647500Z | 
+rawget: installed in se.krka.kahlua.j2se.KahluaTableImpl (pin 1e79dbff83e8); meta: installed in 
+se.krka.kahlua.vm.KahluaThread (pin 8586dd96bf2f); multi: installed in 
+se.krka.kahlua.integration.expose.MultiLuaJavaInvoker (pin a4def79afdfe); gc: installed in 
+se.krka.kahlua.stdlib.BaseLib (pin 03816f584acb); skip: installed in zombie.ui.UIElement (pin 92490c6a3040, dedup=2); 
+instof: installed in zombie.Lua.LuaManager$GlobalObject (pin 64c1d8d00c8b); conv: installed in 
+se.krka.kahlua.converter.KahluaConverterManager (pin d2293d6b953c); stackclear: installed in 
+se.krka.kahlua.vm.Coroutine (by name/desc) | classmetatable cache hits=2885466937 misses=19303 stored=19303 
+shared=2491960508 | instof cache hits=8530666 misses=55814 | conv cache hits=20678157 misses=21878 sameKept=4434849 | 
+overload calls fast=43593048 stock=56589615 | collectgarbage calls skipped=0 (each saves one full GC pause, not in the 
+estimate) | empty Lua calls skipped=149240026 | button update no-ops skipped=22360645 | errors=0 | counted savings 
+est. 1743.7 ms (rawget part not counted) | per second (last 60 s): metatable hits=444749 overload fast=5485
+  Zomboid\console.txt:16378:LOG  : General      f:0> ChadAnimPar 60s: deferred=0 parallelBatches=0 serialBatches=0 
+units=0 guardInline=0 guardWait=0 redo=0 rej.eligible=0 rej.firstFrame=0 rej.notZombie=0 rej.aiming=0 rej.flags=0 
+rej.busy=0 shadowChecked=0 shadowMismatch=0 errors=0 streamed=0 streamFrames=0 streamHolds=0 streamAllDone=0 
+streamCapped=0 poseParked=0 poseOffGame=0 poseShadowChecked=0 poseShadowMismatch=0 holdsSkipped=0 bonesFrames=0 
+bonesPoolBusy=0 bonesEvalAside=0 pipeDeferred=0 pipeOverflow=0 pipeForced=0 pipeHeldWait=0 pipeFrames=0 streamHelped=0 
+longHeldWaits=0 maxHeldWaitMs=0 hardCap=0 pipePoolEarly=0 gate perItemUs=0.0 overheadUs=200 serial=0 parallel=0 
+probes=0 calib=warming calibDropped=0 calibSamples=0 calibSeedUs=0.0 pose=requested-but-idle(track true) 
+interp=requested-but-idle(span true ia true) pipe=requested-but-idle(needs ChadAnimStep's parallel batch, stream, pose 
+and interp parts) STANDING-DOWN(standing down for this session: another Java agent changed classes whose methods run 
+on helper threads (zombie.characters.IsoGameCharacter, zombie.characters.IsoPlayer, zombie.core.Core, 
+zombie.core.physics.RagdollController, zombie.core.skinnedmodel.advancedanimation.AnimLayer, 
+zombie.core.skinnedmodel.animation.AnimationPlayer, zombie.core.skinnedmodel.animation.AnimationTrack, 
+zombie.iso.IsoMovingObject: changed zombie/core/skinnedmodel/animation/AnimationPlayer.getBoneTransform(ILorg/lwjgl/uti
+l/vector/Matrix4f;)Lorg/lwjgl/util/vector/Matrix4f;, 
+zombie/core/skinnedmodel/animation/AnimationPlayer.isBoneReparented(I)Z, 
+zombie/core/skinnedmodel/animation/AnimationPlayer.updateModelTransforms()V); the zombie bone stage stays on the game 
+thread) items=aside rootpose=aside (animpar stood down) rootPoses=0 rootFlushes=0 rootReads=0 rootKept.bone=0 
+rootKept.mixed=0 rootKept.ragdoll=0
+  Zomboid\console.txt:16379:LOG  : General      f:0> [ChadDrawPrep] ChadDrawPrep status 2026-12-21T17:14:57.831184500Z 
+| state=armed (waiting for the first capture) | skin=armed_(waiting_for_the_first_capture) zdraw=on captured=0 sets=0 
+noSlot=0 noSets=0 palHit=0 palStock=0 cdOffloaded=0 cdStock=0 ellipseServed=0 earlyFrames=0 earlyPrepared=0 
+earlyDrawn=0 players=0 shadowChecked=0 shadowMismatch=0 overflow=0 palStored=0 palShadowChecked=0 palShadowMismatch=0 
+cdWindows=0 cdLightsDeferred=0 cdTwice=0 cdFrameMoved=0 ellipseComputed=0 ellipseChecked=0 ellipseMismatch=0 
+skinLiveOff=0 prepMs=0 gameThreadPrepMs=0 captureMs=0 estSavedMs=0 cdTaskMs=0 cdWaitMs=0 shadow=off preTouch=idle 
+preTouched=0 preTouchSets=0 preTouchStock=0 earlyObjects=0 earlyListed=0 earlyCandidates=0 earlyNotLit=0 
+earlyLeftover=0 earlyTasks=0 earlyListIters=0 earlyRecWaits=0 earlyRecBusy=0 earlyWalkInline=0 earlyHelped=0 
+earlyWalkGameMs=0 earlyStartMs=0 earlyJoinMs=0 earlyStampMs=0 earlyLeftMs=0 earlyRecWaitMs=0 earlyWalkWorkerMs=0 
+earlyPrepWorkerMs=0 earlyThreads=14 earlyGroup=on earlyLateJoin=on | errors=0
+  Zomboid\console.txt:16380:LOG  : General      f:0> [ChadVbo] ChadVbo status 2026-12-21T17:14:57.835806200Z | parts: 
+batch=1024 KB quads=on persist=on (4 slots, budget 128 MB, coherent, frame fences) | GLVertexBufferObject: patched 
+(pin 06db10a82fe6: persistent map/unmap/clear/doDestroy wrappers) | VBORenderer: patched (pin ea6ce5bc9901: batch 1024 
+KB, fast quads, flush counter) | frame hook: patched (pin a733574e864d) | render thread: frames=1092230 fps=305.1 
+frame ms=3.28 cpu ms/frame=1.341 busy=40.9% (last 60 s) | VBORenderer flushes=8034040 uploads=8007009 | quads: 
+fast=10761120 stock=1 | persistent: stock for new buffers: VRAM pressure; persistent buffers return to stock mapping 
+buffers=238 (0 KB) refused=274 maps=924910 fences=360017 waits=0 stalls=0 retire waits=0 wait ms=0.0 | errors=0
+  Zomboid\console.txt:16381:LOG  : General      f:0> ChadAnimStep 60s: deferred=0 parallelBatches=0 serialBatches=0 
+eventsReplayed=0 handoffs=0 stickySet=0 rej.notZombie=0 rej.flags=0 rej.state=0 rej.layers=0 rej.sticky=0 rej.target=0 
+rej.other=0 errors=0 savedUs=0 rej.remote=0 walk.queued=0 walk.pipelined=0 walk.applied=0 walk.aborted=0 
+walk.onGameThread=0 walk.stickySet=0 rej.walk=0 walk.guardedCalls=0 pipe.model=0 pipe.serialEvents=0 pipe.rej=0 
+pipe.settled=0 pipe.settleWait=0 eventsCaptured=0 pipe.settleDone=0 pipe.modelOnGameThread=0 pipe.chainsLeftRunning=0 
+savedMsPerS=0.000 walk=not armed abandonedBy=[] gate perItemUs=0.0 overheadUs=200 serial=0 parallel=0 probes=0 
+STANDING-DOWN(standing down for this session: another Java agent changed classes whose methods run on helper threads 
+(zombie.ai.StateMachine, zombie.characters.IsoGameCharacter, zombie.characters.IsoPlayer, zombie.characters.IsoZombie, 
+zombie.characters.action.ActionContext, zombie.core.Core, zombie.core.physics.RagdollController, 
+zombie.core.skinnedmodel.ModelManager, zombie.core.skinnedmodel.advancedanimation.AdvancedAnimator, 
+zombie.core.skinnedmodel.advancedanimation.AnimLayer, zombie.core.skinnedmodel.advancedanimation.LiveAnimNode, 
+zombie.core.skinnedmodel.animation.AnimationPlayer, zombie.core.skinnedmodel.animation.AnimationTrack, 
+zombie.iso.IsoGridSquare, zombie.iso.IsoMovingObject, zombie.iso.IsoObject: changed 
+zombie/characters/IsoGameCharacter.getLookAngleRadians()F, zombie/characters/IsoGameCharacter.isRunning()Z, 
+zombie/characters/IsoGameCharacter.isSprinting()Z); zombie animation stays on the game thread)
+  Zomboid\console.txt:16382:LOG  : General      f:0> [ChadUiRetain] ChadUiRetain status 2026-12-21T17:14:57.838811Z | 
+patched zombie.core.Core.StartFrameUI (pin 920a9545a41d); patched zombie.ui.UIManager.render (pin 47fe016c8847) | 
+bound (replay engine ready, 62 draw fields) | totop=on (patched zombie.ui.UIElement.update (toTop: loop skipped when 
+toTop is empty; supplied bytes, exact site check)) | sched=on base=30Hz replay=on mods=replay verify=off | UI 
+frames=80022 redraws=31011 (base period=29208, forced=1803 key=8 button=89 wheel=202 hover=1045 textentry=499 
+focus=32) focusRedraws=8 skipped=49011 stock-decided=0 (gamepad=0) | elements replayed=444108 draws replayed=18090440 
+fresh=4357397 (new=3753 input=802896 noreplay=2132340 cheap=122252 learning=75296 due=13808 hover=11590 changed=11575 
+resumed=6750 inventory=638019 invlive=20670 tooltip=3240 zerobounds=515208) not replayable=291 | inventory 
+refresh=split redraws fresh-all=6260 fresh-inv=3419 (inventory panels fresh=638019 kept on rules=4844 collapsed idle=0 
+per change=186.6) | UI event redraws fresh-all=215 inventory=1332 xp=134 (handler calls fresh-all=2753 
+inventory=208415 inv-passive=4349 xp=405 passive-promoted=140 passive-skipped=0) xp redraws=20 (xp panels fresh=0 kept 
+on rules=27) | mouse-motion pace x4 waited=6492 last redraw us=1188 | mod panels fresh on an inventory change=610904 
+pruned=0 | inventory full rate inv=on up to 60Hz (heavy > 4000 us: hover 45Hz) fullRateFrames=11014 dragFrames=252 
+heavyCap=1001 rateWait=32 hudWait=4 redraws=10938 base carry=on | inventory flags with no page shown: held 
+frames=80015 redraws avoided=49011 (newly set=1 page shown=0) stale after 1000 ms=26179 carry changes=6 carry errors=0 
+| state compare skips LSBeautyScoreIcon.timer (APPLIED: its prerender and render are empty) (skipped=12541) | streak 
+breaks=60303 top: PRPGE_PlayerCard:col0=16311, ISEquippedItem:y0=15358, PRPGE_LevelBadge:col0=15047, 
+ISEquippedItem:col0=6071, ISHotbar:col0=3015 | state compare every 3 replays (skipped=344490) stretch=on every 5 after 
+8 same (sigstretch=90374 sigstretch_stock=0) tables walked=2658574 iterated=0 | changed=11575 top: 
+KnoxSlotPicker:.pick=4050, DayZHealthHUDEndurance:.lastCheck=3214, ISHotbar:.knoxHideT=2475, 
+DayZHealthHUD:.items=1547, ISVehicleDashboard:no baseline (VehicleGauge)=142 | uiframe=on Java-drawn nodes in the 
+state compare: UINineGrid=0 (classes APPLIED=1 SKIPPED=0) panels given a baseline=0 their replays=0 (each a fresh 
+render before) est. saved=0.0 ms | uiframe stagger=on panels staggered=4 of 5 over 8 frames | tick update ms: worst 
+frame=8.874 (worst since start 835.197; all panels in one frame=2.705) avg per frame with updates=0.737 | ticks=46797 
+(spread=35163 stock timing=11634) panel updates=2270849 (on the tick frame=1858861 on their own frame=411413 at the 
+next tick=575, mouse over=5263) errors=0 | uitree=on subtrees skipped=2057493148 elements skipped=3291370358 
+walked=208630492 not clean=39485173 invalidations=12065640 errors=0 | freshtooltips=on tooltip-fresh=3274 (sched=2) | 
+freshzero=on zero-fresh=515201 zero-parent=0 | est. saved=36098.7 ms (replay cost 777.2 ms) | UI events: 8 events 
+counted (fresh-all=2 inventory=4 inventory-passive=1 xp=1) through the event tap | errors=0 | per second (last 60 s): 
+UI frames=0 redraws=0 saved=0.00 ms/s
+  Zomboid\console.txt:16383:LOG  : General      f:0> [ChadPacing] 60s cap=uncapped vsync=off parts: limiter=on 
+queue=off (opt-in part) present=on lighting=on park=off (Windows default above 4 CPUs) | present: n=18177 p50=2.97ms 
+p99=6.53ms p99.9=8.39ms max=17.17ms sd=0.82ms | step: n=18177 p50=2.97ms p99=6.43ms p99.9=8.55ms max=14.77ms sd=0.81ms 
+| age(start->swap): n=18177 p50=4.15ms p99=7.91ms p99.9=10.33ms max=26.05ms sd=0.91ms | frames capped=0 uncapped=18177 
+dueOnArrival=0 | limiter: parks=0 spins=0 yields=18177 spin margin=150us (parking unusable, yield loop) wakes=0 
+parked=0ms/s(saved core time, est.) | queue: off holds=0 no hold needed=0 learning=0 backed off=0 lead D=7.23ms (game 
+p99 6.23ms + margin 1.00ms) starved=0 backoffs=0 render step=0us gpu step=0us render idle avg=2.04ms >1ms=18136 render 
+work avg=1.24ms | present pacing: paced frames=0 holds=0 shortCap(no hold, interval<6000us)=0 | lighting sync: n=0 
+stock=0 | waits: limiter parks=0 yieldMs=0 spinMs=0 present parks=0 yieldMs=0 spinMs=0 lighting parks=0 yieldMs=0 
+spinMs=0 timer=not used | timer slack: not Linux (Windows 11) | classes: MainThread=patched GameWindow=patched 
+RenderThread=patched LightingThread=patched | errors=0 live=true
+  Zomboid\console.txt:16384:LOG  : General      f:0> [ChadWorldFast] ChadWorldFast status 
+2026-12-21T17:14:57.984648900Z | items=on=[wake, handoff, handbudget, mapfast, invalidate, gridstack, radius, 
+debounce, occlusion, cutawaymemo, recycle, chunklevels, boneindex, pzarray, ringclear] off=[] | patched 
+[PZArrayUtil[pzarray], SpriteRenderer$RingBuffer[ringclear], AnimationPlayer[boneindex], IsoChunkMap[handoff, 
+handbudget, mapfast], FBORenderChunkManager[recycle], FBORenderCutaways$ChunkLevelsData[chunklevels], 
+WorldStreamer[wake], FBORenderCell[gridstack, radius, occlusion], FBORenderCutaways[invalidate, debounce, 
+cutawaymemo]] | wake: signals=2166 parks=14155 early=220 | handoff: calls=0 trimmed=0 chunksDeferred=0 | handbudget: 
+on=false budget=8.0ms+1.0ms/queued stops=0 chunksDeferred=0 | handoff late bound: max=3 frames forcedFrames=0 
+forcedChunks=0 lateChunks=0 worstWait=0 frames/0.0ms worstWaitLastPeriod=0 frames/0.0ms | invalidate: frames=456 
+squares=24416 changed=1998 levelsInvalidated=164 chunksVisited=1181 | gridstack: calls=77585 skipped=67178 | radius: 
+calls=456 chunksIn=21227 chunksKept=21227 | roof: decisions=1139 held=0 applied=0 | occlusion: checks=5702050 
+lightingOnlySkips=213 | recycle: calls=155234 recycled=1427 | cutawaymemo: upper=204957 (stock tail in place) | 
+ringclear: skippedEmptyClears=3102372 | errors=0
+  Zomboid\console.txt:16385:LOG  : General      f:0> [ChadVisPoly] ChadVisPoly status 2026-12-21T17:14:57.997986Z | 
+bound, worker started | launches=0 joined=0 inline=77585 redo=0 services=0 stale=0 cancelled=0 | worker ms=0.0 waited 
+ms=0.0 | saved ms/joined=0 | failures=0 errors=0
+  Zomboid\console.txt:16386:LOG  : General      f:0> [ChadRainFast] ChadRainFast status 2026-12-21T17:14:58.015952800Z 
+| patched IsoChunkLevel.updateRainSplashes | trials=0 starts=0 sharedDrawsAvoided=0 | otherThreads=0 errors=0
+  Zomboid\console.txt:16387:LOG  : General      f:0> [ChadChunkBake] ChadChunkBake status 
+2026-12-21T17:14:58.017952800Z | items=on=[trees, lazy, sched, translucent, orderCache, renderTerm, snow, lamps, 
+transScan, blendElide] off=[transCount] budget=4[2..8] reach=256.0 | patched [FBORenderLevels$NLevels[sched], 
+FBORenderCell[trees, lazy, sched, translucent, orderCache, snow, transScan, blendElide]] | trees: classified=2357 
+baked=659 perFrame(level=0 highlight=0 xl=518 edge=142 tall=0 noTex=0 reach=1038 modChanged=0) checks=891169 
+checksOfBaked=222296 rebakeAsks=92 | sched: frames=77585 budget=8 bakes(must=6454 granted=2949 overdue=76 unplanned=2 
+timeCapped=433) deferredLevelFrames=2781 maxWait=24 coalesced=505 listsKept=332958 avgBakeMs=0.233 estSavedMs=117.8 | 
+translucent: classified=155806 baked=92844 perFrame(glass=886 keptTall=61262 lightOn=0 snow=0 decalPuddle=814 skip=0) 
+noGeo=18 decalNoDepth=on:1576 | snow: on bakedNoSnow=15903 flips=0 chunksRebaked=0 | lamps: on baked=9981 | 
+transCount: off objects=0 passFrames=0 planPath=0 stockPath=0 drawparDrawn=11769847 sampled=0 | transScan: on 
+hits=10955 rebuilds=721 otherLayer=0 hitRate=93.8% layerWrites=1286502 layerChanges=230452 | orderCache: hits=3996 
+misses=243 xyPath=generated hitRate=94.3% | renderTerm: interval=0.00ms renderLast=0.00ms | blendElide: on 
+elided=11542314 | onScreenFast=on path=generated skipped=0 freeFboElided=48045 | occludeFast=on masksCached=240622 
+masksBuilt=2121 directSkips=11422 isOccluded=1110741 | occMask: path=generated fast=236673 slow=6070 stamp=true 
+stampCalls=242743 why.new=922 why.evicted=369 why.squares=340 why.flags=251 why.below=198 why.moved=0 why.vision=41 
+why.dirty=93147 verified=3949 verifyBad=0 dirtyAtRebuild=1:51,2:24,4:315,8:39,16:1,32:1662,64:1632,128:1308,256:1390,51
+2:621,1024:1747,2048:1780,4096:1218,8192:1215,16384:1478,noflag:1899 dirtyAtReuse=1:30,2:18,4:57,8:1,32:1244,64:1099,12
+8:973,256:1010,512:238,1024:1482,2048:1101,4096:983,8192:974,16384:973,noflag:1527 dirtySampled=3949 (1/61 of calls 
+re-checked; why.dirty scaled) | mustDecisions=6454 objectAdd.valid=97 objectAdd.invalid=73 objectAddMixed.valid=213 
+objectAddMixed.invalid=763 otherFlags.valid=1933 otherFlags.invalid=30 noPicture.invalid=441 forcedLight.valid=2904 
+withLightFlag=3950 bottomLevels=-2:219,-1:627,0:4749,2:838,4:21 completedPlans=77585 mustFrames5=382 mustFrames12=88 
+forcedFrames5=253 forcedFrames12=40 mustMasks=1:2718,2:319,3:160,4:10,5:60,6:25,7:53,8:53,9:4,10:7,11:56,12:35,13:4,14:
+5,15:6,16:1789,17:17,18:58,19:7,20:74,21:3,22:12,23:3,24:3,27:43,28:101,29:6,30:13,31:810 | errors=0
+  Zomboid\console.txt:16388:LOG  : General      f:0> [ChadVisFast] ChadVisFast status 2026-12-21T17:14:58.039553700Z | 
+items=on=[edge, voronoi] off=[] | patched [IsoGridSquare[edge, members from separate], ZombieVoronoi[voronoi]] | edge: 
+calls=350512 mode=fast estSavedMs=10.5 | voronoi: calls=11495424 sectionBuilds=801794 stockFallbacks=0 
+estSavedMs=6897.3 | errors=0
+  Zomboid\console.txt:16389:LOG  : General      f:0> [ChadTileDepth] ChadTileDepth status 2026-12-21T17:14:58.082559Z 
+| state=on | starts=15214051 skipped=0 vertexStarts=0 uniformStarts=0 stockPath=15214051 unbound=0 folded=0 
+foldRefused=0 foldInPlace=0 vertexRuns=0 switchResets=0 drawCalls=4248488698 guardHits=0 | errors=0
+  Zomboid\console.txt:16390:LOG  : General      f:0> [ChadWeatherFast] ChadWeatherFast status 
+2026-12-21T17:14:58.087714800Z | patched IsoPuddles.render, WeatherParticleDrawer, ParticleRectangle.render, 
+FBORenderCell.renderPuddles (puddles=on raintiles=on noglget=off puddles.vbo=off puddles.earlyz=off puddleoff=on) | 
+puddles armed reused=0 built=0 stockLevels=0 (caching=0 size=0 nullGeo=0 mismatch=0 level=0) bigLists=0 squares=0 
+offScreen=0 ourMs=0.0 | puddleoff armed frames=0 onWorkers=0 late=0 fallback=0 errors=0 gameThreadUs=0.0 (forkUs=0.0 
+waitUs=0.0 waitMaxUs=0.0) byCaller=0 workerItems=0 items=0 passes=0 skipped(empty=0 small=0 caching=0 noPool=0 
+refused=0) joinedOther=0 yieldedToDraw=0 (all=0 items=0) | puddles.vbo off checks=0 buffers=0 uploads=0 uploadKB=0 
+batchDraws=0 levels=0 stockLevels=0 deadSegs=0 calls=0 | puddles.earlyz off checks=0 builds=0 last check: not run | 
+rain on chunk-fbo=always recorded=126925 particles=846640 stockRects=0 quads=635297 | noGlGet off tracked=0 queried=0 
+checked=0 mismatch=0 tracker not armed uses=0 unknownUses=0 | otherThreads=0 errors=0
+  Zomboid\console.txt:16391:LOG  : General      f:0> [ChadHotSave] status enabled=true interval=30s | drains=661 
+skipped=648 run=31 (atSlot=17 onExit=1) | pending=false heldNotQuiet=45 maxLate=29749.8ms | spent=31263.7ms 
+max=17684.8ms | exitSkipped=0 exitTimeouts=0 errors=0 | meta deferring deferred=30 stock=1 verified=1 verifyFails=0 
+snap=43.2ms max=3.8ms encode=246.3ms max=36.0ms bytes=4285097 errors=0 | patched [IsoMetaGrid[map_meta site], 
+WorldStreamer[exit flush, world reset], ChunkSaveWorker[throttle, quiet slot, map_meta save site]]
+  Zomboid\console.txt:16392:LOG  : General      f:0> [ChadZSpread] status enabled=true near=25.0t | handed=631 
+immediate=87 queued=544 | createdLater=544 (budget=514 aged=0 forced=0 warm=0 nearNow=0 beforeCellSave=30 onSpawn=0 
+beforeSave=0) lost=0 givenBackOnStop=0 | queue=0 maxQueue=12 maxAge=1156ms | loadingFrames=2 heavyFrames=268/7443 
+drain=558.9ms cost=929us errors=0 | patched [ZombiePopulationManager[spread, near-first, cell-save flush, spawn flush, 
+stop], MapCollisionData[save flush, warm-up after startGame]]
+  Zomboid\console.txt:16393:LOG  : General      f:0> [ChadZpace] ChadZpace status 2026-12-21T17:14:58.149511300Z | 
+zpace installed in zombie.characters.IsoZombie.updateInternal (1 OnZombieUpdate site, pin 616f8a80a730) | zombies 
+seen=140814 | events fired=134567 | events skipped=6247 (4 %) | tiered: stock in bubble (<=6 tiles)=31800 stock exempt 
+state=53817 (full-rate asked=1666) no player=0 | 6-14 tiles (1/4): seen=4712 skipped=2844 (60 %) | 14-30 tiles (1/8): 
+seen=9851 skipped=2655 (27 %) | 30+ tiles (1/16): seen=40634 skipped=748 (2 %) | errors=0 | per second (last 60 s): 
+seen=0 skipped=0
+> Zomboid\console.txt:16394:LOG  : General      f:0> [ChadSrvTick] srvClosures=0 | cliClosures=1 | skipped=0 | 
+executed=0 | errors=0 | batchedClosures=1 batchedCalls=7444 beats=0 stockFrames=0 frames=0 | lua=stepping 
+luaStepping=true luaHandlers=1249 luaCalls=1249951 luaBeats=1 luaSkipped=0 luaStockFrames=7430 luaErrors=0 
+luaStoodDown=0 luaExcluded=0 luaUnreadable=0 luaStates=1
+  Zomboid\console.txt:16395:LOG  : General      f:0> [ChadTileDepth] 60s: tile starts=0 skipped=0 issued: vertex=0 
+uniform=0 stock-path=0 | not skipped: unbound=0 fold refused=0 | folded gaps=0 (in place=0) | render: vertex runs=0 
+switch resets=0 sprite draw calls=41918264 | parts skip+fold=on foldinplace=on vertex=on livecheck=3; shader: 
+vertex-depth variant compiled for 4 stage(s); live check: no vertex run with two depth pairs in 5000 draws; nothing 
+compared | sprite patched (arrived changed by another transformer (sha 95f294c3a0d4), every site checked), texdraw 
+patched (arrived changed by another transformer (sha a3f30641dd08), every site checked), ring patched (arrived changed 
+by another transformer (sha 91528ab250ac), every site checked), tdshader patched (pin 0506224c22a6), unit patched (pin 
+a20ec3920d83) | guard hits=0 errors=0
+  Zomboid\console.txt:16396:LOG  : General      f:0> [ChadChunkFbo] status state=idle budgetMode=dedicated 
+freeVramMb=643 smallCard=no cardMb=12282(NVX total) loadInit=144 loadInitMs=575.7 loadQueued=144 spares=0 
+sparesAdded=442 spareInits=129 spareInitMs=543.1 maxSpareInitMs=30.4 topup=calm calmInits=118 calmInitMs=514.2 
+idleInits=65 idleInitMs=223.7 busyInits=53 busyInitMs=290.5 slowInits=118 forcedInits=11 forcedInitMs=28.9 
+maxInitsPerFrame=1 maxInitFrameMs=30.4 gpuBusyProbes=49 budgetSkips=14676 pending=0 poolHits=641 poolMisses=786 
+createdInPlay=746 createdInPlayMs=325.1 maxCreatedPerFrame=59 budgetMb=0/0 capped=15502 vramState=normal 
+vramDisableTriggers=1 vramDisableRestores=0 vramDisabledFrames=14149 mipTrims=0 mipTrimSavedKb=0 attachmentsTrimmed=0 
+stockPoolTrimmed=634 alreadyReady=1 errors=0 worlds=1 mips=on mipsAhead=273 mipsAheadMs=985.4 maxMipMs=30.0 
+mipReadyBakes=6 zoomOuts=0 zoomReadyBakes=0 | 3D idle: released=845 (6154 MB) destroyed=845 destroyMs=5.5 slices=71 
+maxSliceMs=1.6 notMade=0 otherFreed=56 refilled=220 lastAt=never
+  Zomboid\console.txt:16397:LOG  : General      f:0> [ChadIntroGate] ChadIntroGate status 
+2026-12-21T17:14:58.330848800Z | patched zombie.gameStates.GameLoadingState (render: click to start once loading is 
+done on a new world) | new-world start checks: 4288 | click to start: stock (intro timer already done)
+  Zomboid\console.txt:16398:LOG  : General      f:0> [ChadTilePre] ChadTilePre status 2026-12-21T17:14:58.334359400Z | 
+state=done | taken=0 stock=1 started=1 failed=0 holdwaits=0 | errors=0
+  Zomboid\console.txt:16399:LOG  : General      f:0> [ChadVehBones] ChadVehBones status 2026-12-21T17:14:58.336366500Z 
+| patched zombie.vehicles.BaseVehicle (updateAnimationPlayer: the Update call goes through the exact skip; postupdate: 
+parked vehicle sleep site) (supplied bytes carry other agents' edits; the resource is the pin and our site is intact) 
+| vehicle part bone updates: calls=3864634 skipped=1371446 (35%) zeroTrack=1628 full: changed=1876 forced=22308 
+ineligible=2469004 (shape=2466949 firstFrame=1579 bones=0 angle=0 tracks=0 playing=20 track=0 trackTime=456) playing 
+kind (loop=0 ends=20 noEnd=0) ineligible by vehicle (Base.SmallCar=448821 Base.CarNormal=306943 
+Base.CarStationWagon2=172476 Base.Nyala92=157202 other=1383562) otherThread=0 | stale skeleton ref on: skipped=0 
+fallback=2466949 players=0 | same-loop repeat on: skipped=980965 bonesNotRechecked=12257280 fallback=0 | sleep on: 
+asleep=409297 woke: stamp=6 motion=633 safety=6576 fullUpdates=218573 vehicles=361 | stamp skip on: skipped=0 
+full=627870 n=8 touches=111667 | animPlayerCached=7257851 scriptRefreshed=0 | transform: calls=627876 skipped=0 (0%) 
+parentFull=0 | every=60 players=481 | per second (last 60 s): calls=0 skipped=0 | errors=0
+  Zomboid\console.txt:16400:LOG  : General      f:0> [ChadResetParse] ChadResetParse status 
+2026-12-21T17:14:58.339448100Z | classes patched=7 leftStock=0 notLoaded=0 | splits fast=1467302 of 1467302 
+chars=288130223 otherRegex=0 | sampled=45674 mismatches=0 errors=0 tripped=false
+  Zomboid\console.txt:16401:LOG  : General      f:0> [ChadSmallFixes] ChadSmallFixes status 
+2026-12-21T17:14:58.339448100Z | translate: installed in zombie.core.Translator (pin d0db9f5a998d); bodyloc: installed 
+in zombie.Lua.LuaManager$GlobalObject (pin 64c1d8d00c8b); pool: installed in 
+se.krka.kahlua.integration.expose.MultiLuaJavaInvoker (pin a4def79afdfe); icons: installed in 
+zombie.core.textures.Texture (pin 33182d8ecb60); modelinst: installed in 
+zombie.core.skinnedmodel.model.ModelSlotRenderData (pin 346c319e92ca); door: installed in zombie.iso.objects.IsoDoor 
+(pin e6e194c47c8b); utilpool: installed in zombie.util.Pool (pin bb96b67b5d17); utilpoolstacks: installed in 
+zombie.util.Pool$PoolStacks (pin 93d0f6095c27) | translations returned as they are=3367963 | texts with a stray % 
+shown as written=258 | moveable keys cached=2317 | texture-table walks on a copy=1 repeated=0 live=0 | model instances 
+skipped (null)=0 | door toggles by a non-player=0 | second pool hand-backs left out=0
+  Zomboid\console.txt:16402:LOG  : General      f:0> [ChadLogoSkip] ChadLogoSkip status 2026-12-21T17:14:58.365966800Z 
+| patched zombie.gameStates.TISLogoState (update: exit at the first update) | logo state: not updated yet | warning 
+page: patched zombie.GameWindow (doEpilepsyWarningText: page not drawn) (supplied bytes carry other agents' edits; the 
+resource is the pin and our sites are intact), skipped 1 of 1, empty frames in its place 1 | window: patched 
+zombie.core.Core (init: window size after the saved mode) (supplied bytes carry other agents' edits; the resource is 
+the pin and our sites are intact), already the asked size (asked 2560x1369, read 2560x1369, used 2560x1369, 0 polls, 2 
+ms)
+> Zomboid\console.txt:16403:LOG  : General      f:0> [ChadAutoLgs] ChadAutoLgs status 2026-12-21T17:14:58.369966300Z | 
+state=waiting for the next Lua state (the old one was released) luaStates=1 | analysed=112 gated=32 [never=19, 
+world=7, special=3, container=1, movers=1, world+container=1] readOnly=8 ungated=80 [calls a Java global outside the 
+list=23, calls a value of unknown kind=9, calls a game method outside the list=8, indexes a value of unknown kind=8, 
+writes a table that is not its own fresh table=8, writes an upvalue=4, pcall of a Java function=3, calls Java 
+global=2] | dispatcher applied=32 handWritten=0 skips=2918194 | scan=verified scans=2124657 scanBad=0 scanUnreadable=0 
+scanChecked=200 scanMismatch=0 moversRead=2124657 moversNone=2114824 | facts=verified factReads=96684 factsBad=0 
+factsUnreadable=0 factsChecked=200 factsMismatch=0 | combined=off (default: the separate calls are faster; 
+-Dchad.autolgs.scanfacts=on) combinedScans=0 combinedBad=0 combinedUnreadable=0 combinedChecked=0 combinedMismatch=0 | 
+chunkWork=published chunkWorks=0 chunkWorkBad=0 chunkWorkUnreadable=0 | workCell=published workCells=0 
+workCellRefused=0 workCellAsked=0 workCellPassed=0 workCellLeft=0 | walk=verified walks=107431 walkCalls=7716797 
+walkSlow=4670 walkStale=0 walkCuts=7120 walkErrs=0 walkSyncs=2 walkRefused=0 walkFailed=0 walkChecked=200 
+walkMismatch=0 | book=on bookTaken=31466 bookSeen=1967 bookBatches=421 bookPoured=31466 bookPreNew=40977 
+bookPreUnexplored=0 bookPreErr=0 many=7414 manySquares=13897 manyDropped=0 manyCut=6828 manySlow=401 manyStale=0 
+manyErr=0 manyHand=0 manyMoved=0 lazyDirect=0 sameJava=1818081 sameLua=380980 sameFallback=0 sameLists=38 sameNoList=8 
+| frame=published frameAsked=512 frameNever=142 frameSlow=21 | 
+ungatedWhy=[ALifeAICommander|42/media/lua/server/ALifeAICommander/ColonyStockWatch.lua:124=pairs over a global table; 
+AmmoShelves|common/media/lua/shared/AmmoShelves/AmmoShelves_Repair.lua:80=calls a value of unknown kind (an upvalue or 
+a computed function); AmmoShelves|common/media/lua/shared/AmmoShelves/AmmoShelves_Weight.lua:162=calls a value of 
+unknown kind (an upvalue or a computed function); 
+BohnsWallSocket|42/media/lua/server/BohnsWallSocket/BWS_Server.lua:1878=indexes a value of unknown kind (metamethod); 
+Buildable_Roofs_Garage_Doors|42/media/lua/server/CFBE/CFBE_PitchedRoof.lua:107=calls Java global IsoObject.new; 
+BunkerGate|42/media/lua/server/BunkerScene_Server.lua:424=may raise: string.find of a value that may not be a string; 
+Bunker|42/media/lua/server/BunkerCCR/AnnexCaptain.lua:9=calls Java global ModData.getOrCreate; 
+Bunker|42/media/lua/server/BunkerCCR/AnnexCell.lua:45=calls Java global ModData.getOrCreate; 
+Bunker|42/media/lua/server/BunkerCCR/AnnexExtras.lua:11=calls Java global ModData.getOrCreate; 
+Bunker|42/media/lua/server/BunkerCCR/AnnexLoot.lua:61=writes a table that is not its own fresh table; 
+Bunker|42/media/lua/server/BunkerCCR/BunkerLoot.lua:60=calls Java global ModData.getOrCreate; 
+Bunker|42/media/lua/server/BunkerCCR/EntranceKey.lua:6=calls Java global ModData.getOrCreate; 
+Bunker|42/media/lua/server/BunkerCCR/GarageSledgehammer.lua:49=calls Java global ModData.getOrCreate; 
+Bunker|42/media/lua/server/BunkerCCR/InteriorDoor.lua:38=calls object:isDoor (not a known getter); 
+Bunker|42/media/lua/server/BunkerCCR/Plumbing.lua:140=ipairs over a fresh table; 
+Bunker|42/media/lua/server/BunkerCCR/Vegetation.lua:49=calls square:transmitRemoveItemFromSquare (not a known getter); 
+Bunker|42/media/lua/shared/BunkerCCR/AnnexDoors.lua:6=calls object:getKeyId (not a known getter); 
+ChadOptimizer|42/media/lua/server/ChadOptimizer/ChadOpt_TABASLoadFast.lua:491=calls Java global (upvalue); 
+ChadOptimizer|42/media/lua/shared/ChadOptimizer/ChadOpt_ALifeAICmdFast.lua:1540=writes an upvalue; 
+ChunkLoadSieve|42/media/lua/shared/!!!_ChunkLoadSieve.lua:380=writes an upvalue; 
+CraftedModules|42/media/lua/client/CMFootprint.lua:56=may raise: getItem on an object that may not be a world item; 
+EscapeFromZomboidFirearms|42/media/lua/client/TW_SpentCasingsClient.lua:385=calls Java global rawget; 
+EscapeFromZomboidFirearms|42/media/lua/server/TW_LootWorld.lua:354=compares two values of unknown kind (metamethod); 
+FTZCartsTrolleys|42/media/lua/server/FTZCarts_WorldSpawn.lua:111=calls a value of unknown kind (an upvalue or a 
+computed function); GSA_M2FlamethrowerNew|42/media/lua/shared/GSA_M2Chemistry.lua:353=calls Java global select; 
+GlassGreenhouse|42/media/lua/shared/GlassGreenhouse_Paint.lua:120=pcall of a Java function; 
+GlassGreenhouse|42/media/lua/shared/GlassGreenhouse_Roofed.lua:16=pcall of a Java function; Greenport 
+B42|common/media/lua/client/GP_GroundItemSpawner.lua:68=writes an upvalue; 
+HollywoodIslands_B42|common/media/lua/server/HollywoodIslands/HollywoodIslands_EasterEggSpiffos.lua:166=ipairs over a 
+unknown value; KiyoakisFlaresLite|42/media/lua/client/KiyoFlares/KiyoFlares_Client.lua:696=calls square:getFire (not a 
+known getter); LC76|42/media/lua/server/LC76/LC76_Awning.lua:228=calls square:RemoveTileObject (not a known getter); 
+LC76|42/media/lua/shared/LC76/LC76_TentService.lua:7=writes a table that is not its own fresh table; 
+NMRadioAddon|42/media/lua/server/NMRadioAddon_Server.lua:237=tonumber of a unknown value; 
+NMRadioAddon|42/media/lua/shared/NMRadioAddon_Shared.lua:596=tonumber of a unknown value; 
+NicksRideableElevators|common/media/lua/server/NicksRideableElevators/NRE_Server.lua:1354=calls a local closure made 
+elsewhere; ProjectALifeNPCs|42.20/media/lua/shared/ProjectALife/Core/ALifeHandlers.lua:283=calls Java global rawget; 
+Railroader|42/media/lua/shared/Railroader/RR_EventGate.lua:293=writes a table that is not its own fresh table; 
+SensibleRainCollectorsB42|42/media/lua/server/SensibleRainCollectorsB42.lua:53=calls object:getFluidContainer (not a 
+known getter); SentinelTurrets|42/media/lua/client/SNT/SNT_Client.lua:878=calls a value of unknown kind (an upvalue or 
+a computed function); SentinelTurrets|42/media/lua/server/SNT/SNT_SlideServer.lua:775=indexes a value of unknown kind 
+(metamethod); SentinelTurrets|42/media/lua/server/SNT/SNT_TowerServer.lua:705=indexes a value of unknown kind 
+(metamethod); SentinelTurrets|42/media/lua/shared/SNT/SNT_Models.lua:180=indexes a value of unknown kind (metamethod); 
+SentinelTurrets|42/media/lua/shared/SNT/SNT_Tower.lua:423=indexes a value of unknown kind (metamethod); 
+TilterWreck|42/media/lua/server/TilterWreck_ZombieWalls.lua:59=calls Java global select; 
+TilterWreck|42/media/lua/shared/TilterWreck/Core.lua:215=writes a table that is not its own fresh table; 
+TorontoCase|42/media/lua/shared/TorontoCase/TC_Cooler.lua:182=may raise: getItem on an object that may not be a world 
+item; TrueSewers|42/media/lua/client/TrueSewers.lua:1417=calls a value of unknown kind (an upvalue or a computed 
+function); TrueSewers|42/media/lua/client/TrueSewers.lua:1841=calls a value of unknown kind (an upvalue or a computed 
+function); TrueSewers|42/media/lua/client/TrueSewers.lua:2913=calls Java global getNumActivePlayers; 
+TrueSewers|42/media/lua/client/TrueSewers.lua:648=calls a value of unknown kind (an upvalue or a computed function); 
+TrueSewers|42/media/lua/client/TrueSewersBassin.lua:326=may raise: reads a field of a game object that may be nil; 
+TrueSewers|42/media/lua/client/TrueSewersBassin.lua:488=may raise: string.sub of a value that may not be a string; 
+TrueSewers|42/media/lua/client/TrueSewersGaleries.lua:229=calls Java global getModFileReader; 
+TrueSewers|42/media/lua/client/TrueSewersPlaquesVilles.lua:34=indexes a value of unknown kind (metamethod); 
+TrueSewers|42/media/lua/client/TrueSewersProfond.lua:887=calls Java global getModFileReader; 
+TrueSewers|42/media/lua/client/TrueSewersVie.lua:1003=may raise: string.sub of a value that may not be a string; 
+UsableSafe|42.20/media/lua/shared/UsableSafe_Shared.lua:185=calls a value of unknown kind (an upvalue or a computed 
+function); WaterRestoration|42.20/media/lua/server/WaterRestoration/WR_LaptopServer.lua:87=calls Java global 
+ModData.getOrCreate; WaterRestoration|42.20/media/lua/server/WaterRestoration/WR_Server.lua:436=more than 32 globals 
+read; WaterRestoration|42.20/media/lua/shared/WaterRestoration/WR_PlantElectricity.lua:49=writes a table that is not 
+its own fresh table; YOUR_MOD_HERE|42/media/lua/client/ViewpointLivingPropsFireplace.lua:169=writes a table that is 
+not its own fresh table; batman_LiveWater|42.21/media/lua/client/LiveWater/LWT_SprinklerJet.lua:157=calls Java global 
+(upvalue); smallanimalbox|42.21/media/lua/shared/smallanimalbox/growth.lua:312=writes an upvalue; 
+yeahbitch|42/media/lua/shared/PoolPitShared.lua:4=indexes a value of unknown kind (metamethod)] | errors=0
+> Zomboid\console.txt:16404:LOG  : General      f:0> [ChadGridSpread] ChadGridSpread status 
+2026-12-21T17:14:58.369966300Z | book=on lgsCalls=7716797 lgsTotal=45094.6ms handlers=93 bookErrors=0 
+dispatchCalls=72263 handlerCalls=7716797 | spread=on enabled=true radius=20.0t budget=3.0ms budgetMax=6.0ms 
+budgetNow=6.0ms avgEventUs=553 urgent=4.0ms hard=8.0t cap=40000 predict=on hiEventUs=765 | squares=154744 inline=29428 
+queued=125316 fired near=0 promoted=1888 budget=73354 cap=0 promotedChunks=33 hardChunks=0 urgentLater=4 
+catchupFrames=5204 slowGuarded=97 capChunks=0 predictedStops=4943 inlineBulk=29428 inlineNear=0 inlineOther=0 | 
+loadChunk queued=1663 fired=941 dropped=722 | droppedOnUnload=51015 stale=0 luaErrors=0 errors=0 | queue=0 chunks=0 
+maxQueue=18261 maxAge=490401.8ms drainFrames=5409 drainTotal=27381.4ms drainMax=111.5ms maxEvent=63.2ms | patched 
+[IsoChunk[LoadGridsquare, LoadChunk, removeFromWorld, Save], IsoChunkMap[update, processAllLoadGridSquare, Save, 
+Unload, Dispose]] | top10 LoadGridsquare handlers by time: 1) 
+WaterRestoration|42.20/media/lua/server/WaterRestoration/WR_LaptopServer.lua:87 calls=95641 ms=4127.8 avgUs=43 
+maxUs=7145; 2) ChadOptimizer|42/media/lua/client/ChadOptimizer/ChadOpt_ALifeEvery.lua:668 calls=66613 ms=2737.3 
+avgUs=41 maxUs=8932; 3) Bunker|42/media/lua/server/BunkerCCR/Plumbing.lua:140 calls=95641 ms=2606.2 avgUs=27 
+maxUs=9408; 4) Bunker|42/media/lua/shared/BunkerCCR/AnnexDoors.lua:6 calls=286923 ms=1680.3 avgUs=6 maxUs=7137; 5) 
+TrueSewers|42/media/lua/client/TrueSewers.lua:2913 calls=95641 ms=1567.0 avgUs=16 maxUs=13731; 6) 
+AliveJeemDynamicWorld|42.21/media/lua/shared/ADW/BaseZombieSafety.lua:228 calls=66613 ms=1519.6 avgUs=23 maxUs=7389; 
+7) Railroader|42/media/lua/shared/Railroader/RR_EventGate.lua:293 calls=95641 ms=1386.6 avgUs=14 maxUs=60276; 8) 
+TrueSewers|42/media/lua/client/TrueSewersProfond.lua:887 calls=95641 ms=1327.8 avgUs=14 maxUs=8614; 9) 
+GlassGreenhouse|42/media/lua/shared/GlassGreenhouse_Paint.lua:120 calls=95641 ms=1327.6 avgUs=14 maxUs=679; 10) 
+TorontoCase|42/media/lua/shared/TorontoCase/TC_Cooler.lua:182 calls=95641 ms=1203.2 avgUs=13 maxUs=844084; | drive 
+optIn=off closest=on active=false speed=0.0 closestPicks=5815 fallbackFifo=0 overshootTrims=398 overshootMs=0.0 
+maxOvershootMs=60.2 deferredOuter=0 driveFrames=0 flushedApproach=0 flushedAccess=0 flushedSave=0 flushedUnload=0 
+skippedFallback=0 late=0
+  Zomboid\console.txt:16405:LOG  : General      f:0> [ChadVehicleCull] 60s: vehicle tests=0 rejected=0 exact tests=0 
+errors=0 on=true
+  Zomboid\console.txt:16406:LOG  : General      f:0> [ChadHordeBatch] 60s: batches=0 zombies=0 draws=0 glcalls~saved=0 
+stock-zombies=0 camera-restored=0 longest-run=0 palettes stored=0 shared=0 layouts-new=0 static: draws=0 zombies=0 on 
+(self-test PASS 192x192 30 zombies 75 draws 3 batches (longest 11, 2 foreign draws) 4 meshes 2 layouts 8 palettes 15 
+static draws (2 static layouts) covered=22015px diff-px=0 bad-px=0/5 max-diff=0/255 depth-diff=0.0; live checks 
+pending); self-test: PASS 192x192 30 zombies 60 draws 3 batches (longest 11, 2 foreign draws) 4 meshes 2 layouts 8 
+palettes covered=21645px diff-px=0 bad-px=0/5 max-diff=0/255 depth-diff=0.0; live check: not run; armed errors=0 
+chunk-fbo=always (no flag in this build) cfg: upload=mapped vao=format min=2 max=400 tol=1 livecheck=3 static=on 
+atlas=on (min=1 max=4096 livecheck=3 ring=4x2048) breaks: none | atlas: runs=0 quads=0 stock-quads=0 longest-run=1 
+segments=0 waits=0 stalls=0 live check: PASS 1 quads 2560x1369 covered=3576px depth-covered=3578px diff-px=0 
+depth-diff-px=0 max-diff=0/255 samples=3578/3578 (compared in 9 step(s), longest 1981 us); armed errors=0
+  Zomboid\console.txt:16407:LOG  : General      f:0> [ChadLodLoop] 60s: level=0.05 (range 0.00-0.06) frame median=n/a 
+(no frames this window) p90=n/a target=60fps (16.7ms) targets=60; frames=0 drops=0 climbs=0 probes=0 failedProbes=0 
+gaps=0; knobs: impostor=disabled (by build) animlod far=25 every=2/3; impostorArmed=false errors=0
+  Zomboid\console.txt:16408:LOG  : General      f:0> [ChadPerfHud] 60s F8 overlay: on shown=no frames shown=0 
+toggles=0 errors=0 | frames: none yet, presents seen=1076128 | rows hidden: none | bind: ok (line height 20) | patched 
+zombie.core.Core.EndFrameUI (overlay call before the cursor; pin 920a9545a41d)
+  Zomboid\console.txt:16409:LOG  : General      f:0> [ChadAnimCache] ChadAnimCache status 
+2026-12-21T17:14:58.773501600Z | clip cache: live in C:\Users\USER\Zomboid\ChadAnimCache, build 
+codec1|classes=be28316578081998e5b73050b | hits=11853 misses=0 stored=0 written=0 rejected=0 notStored=0 dropped=0 
+writeFailed=0 pendingWrites=0 | bytes read=1032438045 written=0 keyframes served=18511458 | ms on hits=33178 (2.80 per 
+file) on misses=0 (lookup + store, excludes the stock import), stock import on misses=0 | cached files with stock bone 
+warnings=73 (1297 channels) | building check: skipped outside debug mode, skipped=0 ran=3
+  Zomboid\console.txt:16410:LOG  : General      f:0> [ChadGarbageGame] ChadGarbageGame status 
+2026-12-21T17:14:58.799693400Z | floatBoxesAvoided=5872965 spritesKept=13467995 spriteReleases=187886 spriteSlack=2048 
+tickBoxesAvoided=1616 tagArraysAvoided=2055694 tagArraysMade=3 comparatorsReused=4238 comparatorsMade=1 
+listClearsInPlace=571976 enumArraysAvoided=780295 | items [clothtags:Clothing=APPLIED; enumvalues:Blending=APPLIED; 
+enumvalues:IsoTree=APPLIED; shaderfloat:ShaderParameter=APPLIED; spriteslots:GenericSpriteRenderState=APPLIED; 
+staggerlist:DepthStagger=APPLIED; transsort:FBORenderCell=APPLIED; walktick:WalkTowardState=APPLIED]
+  Zomboid\console.txt:16411:LOG  : General      f:0> [ChadHugePages] ChadHugePages status 
+2026-12-21T17:14:58.836935800Z | state=off(flag not on this start's launch line) | os=windows flag=-XX:+UseLargePages 
+requested=no jvm=off | lpRight=not-granted heapLarge=no commitAtStart=836 heapCommittedAtStart=620 maxHeap=8192 | 
+untested=windows | errors=0
+  Zomboid\console.txt:16412:LOG  : General      f:0> [ChadPopin] ChadPopin status 2026-12-21T17:14:58.836935800Z | 
+state=on parts=WorldStreamer+NetworkZombieSimulator+VehicleManager | chunk_net_ms(cn_win_n=0 cn_win_p50=0 cn_win_p95=0 
+cn_win_max=0 cn_all_n=0 cn_all_p50=0 cn_all_p95=0 cn_all_max=0 win_asked=0 all_asked=0) | chunk_load_ms(cl_win_n=0 
+cl_win_p50=0 cl_win_p95=0 cl_win_max=0 cl_all_n=0 cl_all_p50=0 cl_all_p95=0 cl_all_max=0) | zombie_drop(zd_win_nosq=0 
+zd_win_fail=0 zd_all_nosq=0 zd_all_fail=0 zd_pending=0) | zombie_back_ms(zb_win_n=0 zb_win_p50=0 zb_win_p95=0 
+zb_win_max=0 zb_all_n=0 zb_all_p50=0 zb_all_p95=0 zb_all_max=0) | veh_park(vp_win_parked=0 vp_all_parked=0 
+vp_pending=0 vp_win_direct=0 vp_all_direct=0) | veh_wait_ms(vw_win_n=0 vw_win_p50=0 vw_win_p95=0 vw_win_max=0 
+vw_all_n=0 vw_all_p50=0 vw_all_p95=0 vw_all_max=0) | evicted=0 stale=0 | errors=0
+  Zomboid\console.txt:16413:LOG  : General      f:0> [ChadTexLeak] ChadTexLeak status 2026-12-21T17:14:58.836935800Z | 
+state=on | stale=252 released=252 estBytes=61349896 kept=0 alreadyBack=0 liveOff=0 guardCaught=0 errors=0 | threads 
+render=43200 off=0 | hold frames=1076211 holdFrames=4(game) held=252 holding=0 maxHeld=18 overflow=0 unheld=0 | 
+giveBack=hooked foreignRelease=0 aside=0
+  Zomboid\console.txt:16414:LOG  : General      f:0> [ChadRenderIdle] ChadRenderIdle status 
+2026-12-21T17:14:58.837935500Z | parts=RenderThread+SpriteRenderer | state=on | cpus=20 | passes=1077058 busy=178746 
+spins=896727 parks=1585 woken=2 timeouts=1583 wakes=2 parkedMs=2206 wakeLatUs=68 wakeLatMaxUs=83 marginUs=all 
+expectUs=1524 parkUs=1000 | handed=1076212 queued=462582 unarmed=18218097 liveOff=0 aside=18779 errors=0
+> Zomboid\console.txt:16415:LOG  : General      f:0> [ChadErrShield] ChadErrShield status 
+2026-12-21T17:14:58.837935500Z | parts=12 report sites | state=on | show=5 shown=0 quiet=0 quietReports=0 sites=0 
+noSite=0 debugMode=31 liveOff=0 full=0 lostReports=0 luaStates=0 rethrows=0 errors=0 | top: none
+  Zomboid\console.txt:16416:LOG  : General      f:0> [ChadScreenSwaps] ChadScreenSwaps status 
+2026-12-21T17:14:58.838938500Z | state=APPLIED | swaps=1095371 other=0 errors=0 window filter on
+  Zomboid\console.txt:16417:LOG  : General      f:0> [ChadCrashTrail] ChadCrashTrail status 
+2026-12-21T17:14:58.838938500Z | state=APPLIED | samples=5640 minutes=94 errors=0 mean us/sample=290 max us=53579 
+(stack reads max us=52038, flush max us=14369; on this thread, not the game thread's) liveOff=0 inHandlerRecords=0 
+threads=render/game | aside=none
+  Zomboid\console.txt:16418:LOG  : General      f:0> [ChadCsReuse] ChadCsReuse status 2026-12-21T17:14:58.838938500Z | 
+state=on | reuses=0 creates=0 parks=0 cachedSizes=0 bytes=0 evictions=0 stockDeletes=0 stale=0 | errors=0
+> Zomboid\console.txt:16419:LOG  : General      f:0> [ChadLuaStr] ChadLuaStr status 2026-12-21T17:14:58.839939200Z | 
+find: on=true findHit=4836244 findMiss=45298397 matchHit=581478 matchMiss=333862 | gsub: on=true gsubHit=146349 
+gsubNoMatch=581908 | pool: on=true arenaAlloc=714667009 arenaCold=200644804 | errors=0 | parts [find=APPLIED; 
+gsub=APPLIED; pool=APPLIED]
+  Zomboid\console.txt:16420:LOG  : General      f:0> [ChadSnowSeason] ChadSnowSeason status 
+2026-12-21T17:14:58.839939200Z | state=on ground=on sprites=on | gridsBuiltOutOfSeason=0 gridsWinter=0 
+gridsClearedNoSnow=794 gridsStockLiveOff=0 seasonFlips=0 spritesOutOfSeason=0 spritesStockLiveOff=0 | errors=0
+  Zomboid\console.txt:16421:LOG  : General      f:0> [ChadSafeFree] ChadSafeFree status 2026-12-21T17:14:58.839939200Z 
+| state=on | handovers=1076212 queued=0 freed=1097 canceled=0 wait=5 inflight=3 | skipped(bound=15297 replay=431 
+protected=0 healCooldown=0) | checker(subs=361 targets=1027 worldHeal=0) first=[other 256x256 x1, other 1920x1080 x1] 
+| errors=0
+  Zomboid\console.txt:16422:LOG  : General      f:0> [ChadVramWarm] ChadVramWarm status 2026-12-21T17:14:58.841259500Z 
+| state=on | vramMb=2425 minVramMb=352 hint=NVX driver estimate (2425 MB free). Shared RAM use and paging unknown 
+vpEstMb=1051 shrinkTier=0 shrinks=15 restores=2 vramSamples=94 | warmup=eligible warmed=135 lampResizes=1 warmMs=730 
+skippedUsed=3 skippedCompute=0 skippedBudget=0 vpEstSkipped=0 | gl{renderer=NVIDIA GeForce RTX 4070/PCIe/SSE2 
+vendor=NVIDIA Corporation version=4.6.0 NVIDIA 610.88} | errors=0 glErrors=0 | ramTier=0 freeRamMb=8307 procMb=22310
+  Zomboid\console.txt:16423:LOG  : General      f:0> [ChadVpFrameTimes] ChadVpFrameTimes status 
+2026-12-21T17:14:58.842269800Z | state=on | skipped=0 timed=1092496 | errors=0
+  Zomboid\console.txt:16424:LOG  : General      f:0> [ChadRenderDist] ChadRenderDist status 
+2026-12-21T17:14:58.843269300Z | state=armed | mode=Off (Full) | tier=off | radius=full | chunks=0/0 | actors=0/0 | 
+csmap=0 spSim=0 | errors=0
+  Zomboid\console.txt:16425:LOG  : General      f:0> [ChadVpImmMap] ChadVpImmMap status 2026-12-21T17:14:58.843269300Z 
+| state=SKIPPED(3D map mod not loaded) | routed=0 fallbacks=0 | errors=0
+  Zomboid\console.txt:16426:LOG  : General      f:0> [ChadBasementFast] ChadBasementFast status 
+2026-12-21T17:14:58.843269300Z | [ChadBasementFast] status=APPLIED metaRuns=1 metaHits=1966 metaFallbacks=0 
+chunkHits=1722 chunkFallbacks=0 placementBuilds=1
+  Zomboid\console.txt:16427:LOG  : General      f:0> [ChadIsoRoom] ChadIsoRoom status 2026-12-21T17:14:58.843269300Z | 
+state=on | rooms=647 containsHit=0 containsMiss=6715 removeHit=7034 removeMiss=3994 small=50362 resyncs=0 | errors=0
+  Zomboid\console.txt:16428:LOG  : General      f:0> [ChadMpVeh] ChadMpVeh status 2026-12-21T17:14:58.844777100Z | 
+parts=VehicleIDMap+VehicleManager dedup=0(full=0,pos=0) passed=0 retried=0 passthrough=0 cleared=0(sync=0,unreg=0) 
+resets=2 evicted=0 bypassed=0 errors=0
+  Zomboid\console.txt:16429:LOG  : General      f:0> [ChadCoopJvm] ChadCoopJvm status 2026-12-21T17:14:58.844777100Z | 
+state=on | tuned=0 flagsAdded=0 unchanged=0 skipped=0 stockLiveOff=0 errors=0
+  Zomboid\console.txt:16430:LOG  : General      f:0> [ChadPngDecode] ChadPngDecode status 
+2026-12-21T17:14:58.845786900Z | hits=1323648 paeth=1043319 sub=183764 avg=76064 mask=20501 fallbacks=0 errors=0 
+grid=ok
+  Zomboid\console.txt:16431:LOG  : General      f:0> [ChadLazyIcons] ChadLazyIcons status 
+2026-12-21T17:14:58.845786900Z | [ChadLazyIcons] status: live=on applied=IVFLR deferred=54557 loadDeferred=2592 
+foodDeferred=9195 resolved=10262 foodResolved=3062 recipeDeferred=5853 recipeResolved=0 workerDeferred=0 invHydrated=0 
+off=0 flushed=0 pending=27402 recipePending=0 invPending=0
+  Zomboid\console.txt:16438:LOG  : General      f:0> [ChadVpGround] ChadVpGround status 2026-12-21T17:14:58.850189100Z 
+| state=on | frames=23018 sharp=12815 far=434 held=1134 waiting sharp=22 far=0 | card ms per piece sharp=0.16 
+far=1.95, allowed per frame 1.50, rest of the picture 0.00 | errors=0
+  Zomboid\console.txt:16439:LOG  : General      f:0> [ChadTexUploadPace] ChadTexUploadPace status 
+2026-12-21T17:14:58.850189100Z | [ChadTexUploadPace] 60s: paced=0 deferred=0 completed=0 pending=0 bypassed=0 
+drainMs=0 maxDrainMs=0.0 errors=0; state=on
+  Zomboid\console.txt:16440:LOG  : General      f:0> [ChadShaderCompile] ChadShaderCompile status 
+2026-12-21T17:14:58.851188600Z | state=on | hits=466 deferred=0 deduped=0 fallback=0 prewarmed=58 compiled=58 inline=0 
+skipped=1 cache=59 epoch=2 errors=0 async=aside
+  Zomboid\console.txt:16441:LOG  : General      f:0> [ChadSwapPacing] ChadSwapPacing status 
+2026-12-21T17:14:58.851188600Z | state=on | interval=0 ext=unprobed sync=gl32-sync depth=1 adaptiveApplied=0 
+fenceWaits=1095370 fenceImmediate=1089121 fenceBlocked=6249 fenceTimeouts=0 fenceWarmups=1 skipped=2 fallback=0 | 
+errors=0
+  Zomboid\console.txt:16442:LOG  : General      f:0> [ChadFmodStream] ChadFmodStream status 
+2026-12-21T17:14:58.852187900Z | state=on | promoted=1 released=0 reaped=1 sampleFallbacks=4330 capFallbacks=0 
+perFileFallbacks=0 slowOpens=0 probes=0 loopFlushes=0 active=0 cached=1 skipped=0 | errors=0
+> Zomboid\console.txt:16443:LOG  : General      f:0> [ChadLuaGarbage] ChadLuaGarbage status 
+2026-12-21T17:14:58.872655400Z | pairs: on=true forIn=26274948 reused=26111142 made=163806 ended=26111143 pooled=1 
+stockSites=3 otherTable=0 otherThread=285054 compilerArmed=0 | errors=0 | parts [pairs=APPLIED]
+  Zomboid\console.txt:16444:LOG  : General      f:0> [ChadNativeTrim] ChadNativeTrim status 
+2026-12-21T17:14:59.102723500Z | state=on | compactHeaders=on | trims=8 jePurges=8 libcTrims=8 g1Tightens=1 
+g1Restores=0 skipped=0 errors=0 inplayTrims=4 followupTrims=1
+  Zomboid\console.txt:16445:LOG  : General      f:0> [ChadMetaGridMem] ChadMetaGridMem status 
+2026-12-21T17:14:59.102723500Z | [ChadMetaGridMem] status internedArrays=56506 savedRefs=91954 lazyCells=1970 
+lazyChunks=0 internedStrings=1861913 lazyContainers=176544 trimmedLists=16904 compactedMaps=2366 fallbacks=0 skipped=0 
+errors=0 appliedTargets=6/6
+> Zomboid\console.txt:16446:LOG  : General      f:0> [ChadKahluaCompact] ChadKahluaCompact status 
+2026-12-21T17:14:59.103726400Z | state=on | tables=52473698 denseArr=18215909 flatSmall=13601201 compactHash=889615 
+skippedClosures=0 trimmedDist=17740 fallback=0 errors=0
+  Zomboid\console.txt:16447:LOG  : General      f:0> [ChadScriptCompact] ChadScriptCompact status 
+2026-12-21T17:14:59.103726400Z | state=on | compressedObjs=84134 compressedSavedKb=45212 droppedLoadData=252312 
+trimmedLists=594309 smallSets=137489 sharedFilters=25952 canonStrings=512070 clearedRecipeMaps=0 clearedXuiTotals=6 
+skipped=0 | errors=0
+  Zomboid\console.txt:16448:LOG  : General      f:0> [ChadTcpJoin] ChadTcpJoin status 2026-12-21T17:14:59.103726400Z | 
+state=armed | sessions=0 chunks=0 applied=0 bytes=0 fallbacks=0 crcErrors=0 | errors=0
+  Zomboid\console.txt:16449:LOG  : General      f:0> [ChadKnownRecipes] ChadKnownRecipes status 
+2026-12-21T17:14:59.104726700Z | state=armed | created=390 hits=809773 fallbacks=0 | errors=0
+  Zomboid\console.txt:16450:LOG  : General      f:0> [ChadALifeCodec] ChadALifeCodec status 
+2026-12-21T17:14:59.105232200Z | state=on patched=true tap=true publishes=3 reads=2 readLines=231376 decodes=7 
+decodeRecords=3894 decodeFields=336363 errors=0
+  Zomboid\console.txt:16451:LOG  : General      f:0> [ChadALifeSidecar] ChadALifeSidecar status 
+2026-12-21T17:14:59.105232200Z | live=true patched=true tap=true publishes=3 sq=96041 modloot=1(13420) road=1/0/0 
+sight=0 errors=0
+  Zomboid\console.txt:16452:LOG  : General      f:0> [ChadTexEvict] ChadTexEvict status 2026-12-21T17:14:59.106238800Z 
+| state=on | evicted=7091 exitEvicted=7091 inworldEvicted=0 revived=0 fenceCancelled=0 vpInworldAside=64 
+estBytesFreed=5501108224 trackedEvicted=7091 errors=0
+  Zomboid\console.txt:16453:LOG  : General      f:0> [ChadTexSetup] status state=on shaders=on patched=6/6 
+filterCalls=211499005 filterCollapsed=0 filterSkips=0 filterWrites=424253605 filterInval=5821487 uniformCalls=16251885 
+uniformSkips=0 uniformWrites=31592831 errors=0
+> Zomboid\console.txt:16454:LOG  : General      f:0> [ChadProtoGuard] [ChadProtoGuard] status analysed=0 guardable=0 
+evaluated=0 skipped=0 fallbacks=0 (open=0 call=0 table=0 type=0 shape=0 java=0 omitted=0) muted=0 mutes=0 plain=0 
+debug=98182076 errors=0 | skips by event:
+> Zomboid\console.txt:16455:LOG  : General      f:0> [ChadSrvRate] events=[OnZombieUpdate,OnPlayerUpdate] state=armed 
+srvClosures=0 stepped=0 ran=0 skipped=0 firstCalls=0 excluded=0 unreadable=0 lua=ready luaStepping=false errors=0 | 
+k=1 frames=7444 stockFrames=7444 stockCalls=0 portCalls=156524 portSkips=0 chadfixCalls=0 mpCalls=0 luaHandlers=17 
+luaExcluded=0 luaUnreadable=0 luaStates=1
+  Zomboid\console.txt:16456:LOG  : General      f:0> [ChadWorldSound] ChadWorldSound status 
+2026-12-21T17:14:59.290213600Z | worldsound ambient stream update rate limit + listener-square parameter keep 
+installed in zombie.AmbientStreamManager (pin ff66fa8e954b); worldsound addSound chunk walk bounds + update sweep gate 
++ getBiggestSoundZomb hearing hoist installed in zombie.WorldSoundManager (pin e235b19ab369); worldsound wall emitter 
+update rate limit installed in zombie.audio.FMODAmbientWalls (pin ae385999b17e); worldsound zombie parameter update 
+rate limit installed in zombie.audio.FMODParameterList (pin fb343ad115da); worldsound ambient slot update rate limit + 
+ambient chunk walk replay installed in zombie.audio.ObjectAmbientEmitters (pin ea527afbfb1f); worldsound zone 
+parameter memo + zone query share installed in zombie.audio.parameters.ParameterZone (pin 8bbd7232b943); worldsound 
+player network AI field cache installed in zombie.characters.IsoPlayer (pin a0eac6432d3d); worldsound alarm world 
+sound refresh installed in zombie.iso.Alarm (pin 73cb8d8be054); worldsound addSoundNoise memo installed in 
+zombie.iso.FishSchoolManager (pin 306631374abc); worldsound zombie vocals range & listener hoist installed in 
+zombie.iso.IsoCell (pin 46d715e0ae65); worldsound updateSounds single pass installed in zombie.iso.IsoChunk (pin 
+257abf277d84) | addSound walks=4440 smaller=1983 fallbacks=0 | chunk lookups stock=4860848 now=618652 saved=4242196 | 
+est. time saved=84.8 ms | sweep: frames swept=3153 skipped=4291 chunk calls=1116023 (empty list=214054, sounds 
+removed=614521) | fish noise: walked=0 memo hits=0 memo drops=7447 | hearing hoist: multiplier computed=75967 
+reused=532198 square computed=17728 reused=26085 | tick 60 Hz: zombie param lists run=55886 skipped=9 (lists: 
+zombie=223 other=109) ambient run=7444 skipped=0 walls run=7444 skipped=0 | ambient stream on: run=246057 
+skipped=822051 | alarm on: calls=1190 sounds added=150 kept=1040 | zone params on: computed=26040 reused=26061 | 
+zvocals: ran=137165 fastAdded=758597 skipped=272632 serverSkips=0 stock=0 | ambscan on 10.0 Hz: walks=4728 (due=4632 
+chunksChanged=95) replays=2716 pairsReplayed=196578 | ambrange on: pairs outOfRange=53476 (skipped) toAddObject=143102 
+rangeFallbacks=0 | soundcost: zoneshare on copies=23334 queries=2706 stock=0 | tileparam on kept=7550 runs=14779 
+stock=0 | errors=0 | per second (last 60 s): walks=0
+  Zomboid\console.txt:16457:LOG  : General      f:0> [ChadTiered] ChadTiered status 2026-12-21T17:15:04.597786100Z | 
+scheduler polled 5632 times, was off 0 times, corrections=0 (stock option was already on every time: nothing to do) | 
+errors=0 | moving objects per level (avg of 5632 samples): FULL=29.0 HALF=1.2 QUARTER=3.1 EIGHTH=0.6 SIXTEENTH=40.7 | 
+stock tiering skips 41.6 of 74.7 object updates per frame (56%, estimate: sampled while the game thread works) | last 
+60 s: corrections=0
+  Zomboid\console.txt:16458:LOG  : General      f:0> [ChadLightMemo] ChadLightMemo status 
+2026-12-21T17:15:05.852412200Z | patched zombie.iso.LightingJNI (updateChunk: 3 vision calls through the per-chunk 
+answers) (supplied bytes carry other agents' edits; the resource is the pin and our sites are intact) | chunk 
+updates=21491 squares~1969979 | vision answers: cardinal=7879916 diagonal=7879916 | one-step tests run=18256484 
+(outside the chunk ring 0) reused=30781942 | stock would run 56918342 (67.9% avoided) | per square: 9.3 tests instead 
+of 28.9 | stock path (up/down, other callers)=3939958 | rooms: APPLIED (updateVisibleRooms: visible-room list kept 
+while the room ids are the same; Live flag lightrooms) rooms_kept=81054 (ids 284753) rooms_built=3607 rooms_missed=0 
+rooms_stock=0
+  Zomboid\console.txt:16459:LOG  : General      f:0> [ChadLightBudget] ChadLightBudget status 
+2026-12-21T17:15:06.831470100Z | patched zombie.iso.LightingJNI (update: frame start, chunk refresh, lightCheck store) 
+(supplied bytes carry other agents' edits; the resource is the pin and our sites are intact) | bind=bound at the first 
+chunk refresh | budget=2.0ms maxInARow=3 | refreshes=21491 deferrals=2136 offscreenNew=1231 offscreenNew3d=4 
+framesWithDeferral=14 forcedFrames=2 | never deferred: neverLit=3 newLevel=5 firstDraw=0 | worstWait=3 frames/1250.7ms 
+worstWaitLastPeriod=0 frames/0.0ms staleWaits=0 | errors=0
+  Zomboid\console.txt:16460:LOG  : General      f:0> [ChadSmcFast] ChadSmcFast status 2026-12-21T17:15:06.835980800Z | 
+entity patched, character patched | getters on: zombie.characters.component.StateMachineComponent returns final fields 
+(live=true) | state machine component references filled by the stock lookup=391 undone by the re-check=0 cleared by 
+component writes=1292 | cached answers are not counted (no counter on the fast path) | per second (last 60 s): fills=0 
+clears=0
+  Zomboid\console.txt:16461:LOG  : General      f:0> [ChadHotTrim] ChadHotTrim status 2026-12-21T17:15:06.838979300Z | 
+parts sleep=on (memo per frame on) vehicles=on fmod=on updaters=off | IsoPlayer: patched zombie.characters.IsoPlayer 
+(sleep) (supplied bytes carry other agents' edits; the resource is the pin and our site is intact) | IsoZombie: 
+patched zombie.characters.IsoZombie (vehicles) (supplied bytes carry other agents' edits; the resource is the pin and 
+our site is intact) | fmod: 4 of 4 classes edited [patched zombie.audio.FMODParameter (fmod), patched 
+zombie.audio.parameters.ParameterCharacterMovementSpeed (fmod), patched zombie.audio.parameters.ParameterShoeType 
+(fmod), patched zombie.audio.parameters.ParameterVehicleHitLocation (fmod)] | updaters: IsoGameCharacter: left stock: 
+off (parked, opt in with -Dchad.hottrim.updaters=on or ~/Zomboid/chad-hottrim-updaters.on); proof left stock: off 
+(parked, opt in with -Dchad.hottrim.updaters=on or ~/Zomboid/chad-hottrim-updaters.on) | sleep: nobodyAsleep=85059 
+stock=0 (memo misses when the memo is on; memo hits not counted) | vehicles: noVehicles=0 stock=74876 | fmod: 
+skipped=183327 recalculated=3405
+> Zomboid\console.txt:16462:LOG  : General      f:0> [ChadLuaWarm] ChadLuaWarm status 2026-12-21T17:15:06.846489Z | 
+LuaManager patched, LexState patched | workers=8 | passes=7 files=27250 | compiled ahead=27152 (worker compile errors 
+0) | hits=27150 misses=98 (not ready 98, worker failed 0, input differed 0) | main thread waited 15.7 ms | 
+saved~114989 ms (compile time of the served files minus the waits)
+  Zomboid\console.txt:16463:LOG  : General      f:0> [ChadDepthPar] ChadDepthPar status 2026-12-21T17:15:06.846489Z | 
+LoadTask patched zombie.tileDepth.TileDepthTextures$LoadTask (call: per-tileset lock, synchronized get) | 
+TileDepthTextures patched zombie.tileDepth.TileDepthTextures (createTileset: synchronized put) | TileDepthTexture 
+patched zombie.tileDepth.TileDepthTexture (flags=16 no-MipMapLevel, zero-float[] fastUpload) | tasks started=742 depth 
+maps loaded=736 reused (already loaded)=0 stockLock=0 lockKindWaits=0 joins=0 | fastTiles=24763 pending=0 fallbacks=7 
+stockRetries=0 switchedOff=0 | load ms summed=24763 peak parallel loads=12 (stock 1) | first task at +155750 ms, last 
+finished at +157826 ms (since the first class of this feature loaded) | last 60 s: loaded=0
+  Zomboid\console.txt:16464:LOG  : General      f:0> [ChadLoadThreads] ChadLoadThreads status 
+2026-12-21T17:15:06.847491400Z | patched zombie.fileSystem.FileSystemImpl (<init>: Executors.newFixedThreadPool -> 
+Hook.pool; updateAsyncTransactions: in-flight limit 16 -> Hook.inflight()) | threads=12 (stock 4, machine CPUs 20) | 
+tasks submitted=36977 done=36977 | asset loading wall ms (work pending)=80018 task ms summed=746586 mean threads 
+busy=9.33 | peak in flight=64 peak running=12 | pump: updateAsyncTransactions: in-flight limit 16 -> Hook.inflight() 
+limit=64 outside the world (stock 16) calls=2141730 raised=1980852 | last 60 s: done=0 loading wall ms=0
+  Zomboid\console.txt:16465:LOG  : General      f:0> [ChadItemLookup] ChadItemLookup status 
+2026-12-21T17:15:06.870936Z | cache on | ScriptManager: patched | ScriptModule: patched | ScriptBucket: patched | 
+ScriptBucketCollection: patched | LuaManager$GlobalObject: patched | FindItem calls=11208071 answered from the 
+cache=11180662 looked up=27408 stored=27408 during a table write=0 not cacheable=0 threw=0 | table writer runs=315429 
+running now=0 | game-thread cache bound to MainThread answered=1789188 (equal name, other String=173411) filled=81917 
+| cached answers=888 cache resets=3 | hit rate 99.8% | per second (last 60 s): calls=0 from the cache=0
+  Zomboid\console.txt:16466:LOG  : General      f:0> [ChadChunkWarm] chunkmap=patched (seam+pace) | pace(on sp1=true 
+staged=4550 released=4408 paced=3503 forced=1729 dropped=142 now=0 max=104 waitMax=427606ms flushes=0) | 
+load(chunks=1663 avg=2.8ms max=142.9ms worstUpdate=142.9ms worstWork=142.9ms updates>8ms=107 updates>16ms=92) | 
+seam(db=3 mp1=false mpseam=on holds=111 mpHolds=0 hits=15 passes=95) | reentry(unloads=1663 hits=441 ms=350.4 
+ring=1153/2048) | drop(live beats=2417 shifts=95 all=4 errors=0) | slice(on patched inProgress=0 chunks=1450 done=1450 
+slices=3334 forcedBy(unload/save/near/access/horizon)=42/0/6/0/2 other=0 vehicle=0 wholeBusy=43 lightHeld=1450 
+lightDeferred=3755 lightReleased=1450 worstSliceMs=93.6 stopBefore=47 maxChunkMs=98.5 worstWorkMs=142.9 errors=0) | 
+ahead(on inVeh=0 kmh=0 ring=3 urgent=3 aheadReleased=0 aheadUrgent=0 aheadPaced=0 aheadNow=0 pacedMax=0 
+heldForVehicle=0 vehWaitMaxMs=0 waitMaxSegMs=0 sliceVeh=0 seamSteps=0 samples=2062 errors=0 checkErrors=0) | errors=0
+  Zomboid\console.txt:16467:LOG  : General      f:0> [ChadFastCores] state=placed fast=0-11 slow=12-19 basis=core type 
+placed=[MainThread:tid28544->0-11] pending=[RenderThread] left-alone=[] inherited-masks-reset=0
+
+========== Callframe at ==========
+
+

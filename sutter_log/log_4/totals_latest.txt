@@ -1,0 +1,9 @@
+Rukx Stutter Watch - whole-session totals (rewritten every 10 s)
+frames 193108 | stutters (>40 ms) 9905
+
+Lua time by mod:
+      173.6ms total  calls   11481  worst   0.8ms  (java)
+
+Lua time by function:
+      172.8ms total  calls   11415  worst   0.8ms  (java) | LuaJavaInvoker
+        0.8ms total  calls      66  worst   0.2ms  (java) | null
