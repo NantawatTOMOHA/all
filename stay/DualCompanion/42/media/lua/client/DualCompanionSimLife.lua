@@ -224,12 +224,70 @@ local function normalizeProfile(profile, id)
     for key, value in pairs(profile.hobbies.dislikes) do
         if type(key) ~= "string" or value ~= true or not ACTIVITIES[key] then profile.hobbies.dislikes[key] = nil end
     end
-    if type(profile.habits) ~= "table" then profile.habits = {} end
-    if type(profile.activityCounts) ~= "table" then profile.activityCounts = {} end
-    if type(profile.recentActivities) ~= "table" then profile.recentActivities = {} end
-    while #profile.recentActivities > SL.MAX_RECENT_ACTIVITIES do table.remove(profile.recentActivities, 1) end
-    if type(profile.memories) ~= "table" then profile.memories = {} end
-    while #profile.memories > SL.MAX_MEMORIES do table.remove(profile.memories, 1) end
+    -- Rebuild bounded collections from the known activity catalog. Save files can
+    -- be edited, partially written, or carry obsolete keys; never let arbitrary
+    -- keys/sparse arrays grow persistent profile state without a hard bound.
+    local cleanHabits = {}
+    if type(profile.habits) == "table" then
+        for activity, habit in pairs(profile.habits) do
+            if type(activity) == "string" and ACTIVITIES[activity] and type(habit) == "table" then
+                cleanHabits[activity] = {
+                    count=clamp(habit.count, 0, 2147483647),
+                    strength=clamp(habit.strength, 0, 100),
+                    lastAt=finite(habit.lastAt) and math.max(0, habit.lastAt) or 0,
+                }
+            end
+        end
+    end
+    profile.habits = cleanHabits
+
+    local cleanCounts = {}
+    if type(profile.activityCounts) == "table" then
+        for activity, count in pairs(profile.activityCounts) do
+            if type(activity) == "string" and ACTIVITIES[activity] then
+                cleanCounts[activity] = clamp(count, 0, 2147483647)
+            end
+        end
+    end
+    profile.activityCounts = cleanCounts
+
+    local cleanRecent = {}
+    if type(profile.recentActivities) == "table" then
+        for _, activity in ipairs(profile.recentActivities) do
+            if type(activity) == "string" and ACTIVITIES[activity] then
+                cleanRecent[#cleanRecent + 1] = activity
+            end
+        end
+    end
+    while #cleanRecent > SL.MAX_RECENT_ACTIVITIES do table.remove(cleanRecent, 1) end
+    profile.recentActivities = cleanRecent
+
+    local cleanMemories = {}
+    if type(profile.memories) == "table" then
+        for _, memory in ipairs(profile.memories) do
+            if type(memory) == "table" then
+                if memory.kind == "activity" and ACTIVITIES[memory.activity]
+                        and (memory.outcome == "completed" or memory.outcome == "interrupted"
+                            or memory.outcome == "failed" or memory.outcome == "declined") then
+                    cleanMemories[#cleanMemories + 1] = {
+                        at=finite(memory.at) and math.max(0, memory.at) or 0,
+                        kind="activity", activity=memory.activity, outcome=memory.outcome,
+                        note=type(memory.note) == "string" and memory.note:sub(1, SL.MAX_MEMORY_TEXT) or nil,
+                        mood=MOODS[memory.mood] and memory.mood or "neutral",
+                    }
+                elseif memory.kind == "mood" and MOODS[memory.mood] then
+                    cleanMemories[#cleanMemories + 1] = {
+                        at=finite(memory.at) and math.max(0, memory.at) or 0,
+                        kind="mood", mood=memory.mood,
+                        intensity=clamp(memory.intensity, 0, 100),
+                        reason=type(memory.reason) == "string" and memory.reason:sub(1, SL.MAX_MEMORY_TEXT) or "mood_changed",
+                    }
+                end
+            end
+        end
+    end
+    while #cleanMemories > SL.MAX_MEMORIES do table.remove(cleanMemories, 1) end
+    profile.memories = cleanMemories
     profile.totalActivities = clamp(profile.totalActivities, 0, 2147483647)
     profile.createdAt = finite(profile.createdAt) and profile.createdAt or nowMs()
     profile.updatedAt = finite(profile.updatedAt) and profile.updatedAt or nowMs()
@@ -247,7 +305,10 @@ local function ensureProfile(slot)
         profile = newProfile(id)
         root.profiles[id] = profile
     else
-        if type(profile) == "table" and cleanId(profile.actorId) ~= id then
+        if type(profile) == "table" and finite(tonumber(profile.schema))
+                and tonumber(profile.schema) > SL.VERSION then
+            return nil, "companion profile schema is newer than this addon"
+        elseif type(profile) == "table" and cleanId(profile.actorId) ~= id then
             local backupKey = id .. ":corrupt-profile"
             if root.profiles[backupKey] == nil then root.profiles[backupKey] = copy(profile) end
             profile = newProfile(id)
