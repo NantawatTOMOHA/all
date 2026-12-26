@@ -192,3 +192,14 @@ Automated coverage in `tests/lua/test_dual_companion_lifecycle.lua` verifies:
 - A valid goal can still be committed and requested, and existing retry/completion semantics remain intact.
 
 On a copied B42.23 save, repeat Follow and queued-move tests on flat ground, stairs, and multi-floor buildings. This is state-machine validation only; PathFindBehavior2 still owns the actual route and corridor-level collision avoidance remains unimplemented.
+
+
+## Sim Life profile and decision regression
+
+- Start with a copied B42.23 Single Player save containing both saved companion identities.
+- Confirm each identity receives its own profile, personality, primary hobby, needs, mood, habits and bounded memories; mutating a returned snapshot must not mutate stored data or the other companion.
+- Set the same neutral personality values for both candidate activities, give one activity high learned affinity and the other low affinity, and verify the high-affinity activity is selected. Reverse the affinity and verify the choice reverses.
+- Verify an older profile with no affinity key uses the neutral baseline (50), not a negative penalty.
+- Verify explicit dislike remains stronger than learned affinity, unsafe-location selection overrides leisure choices, and invalid/newer save schemas are preserved rather than downgraded.
+- Save, quit, reload the copied save, and verify affinity and profile identity persist for both companions.
+- This decision suite does not prove autonomous action execution. A selected activity must not be reported as completed until an actor-owned task adapter performs and verifies the engine action.
