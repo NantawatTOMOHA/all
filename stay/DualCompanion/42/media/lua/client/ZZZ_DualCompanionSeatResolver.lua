@@ -22,8 +22,8 @@ end
 
 local function call(object, method, ...)
     if object == nil then return false, nil end
-    local fn = object[method]
-    if type(fn) ~= "function" then return false, nil end
+    local lookupOK, fn = pcall(function() return object[method] end)
+    if not lookupOK or type(fn) ~= "function" then return false, nil end
     return pcall(fn, object, ...)
 end
 
@@ -154,16 +154,12 @@ local function occupied(object, body)
         local itemOK, item = call(movers, "get", i)
         if itemOK and item ~= nil and item ~= body then
             local instance = rawget(_G, "instanceof")
-            if type(instance) == "function" then
-                local instanceOK, isCharacter = pcall(instance, item, "IsoGameCharacter")
-                if instanceOK and isCharacter then
-                    local deadOK, dead = call(item, "isDead")
-                    if not deadOK or dead ~= true then return true end
-                end
-            else
-                -- Without the engine type predicate, do not guess that a moving
-                -- object is harmless or a character. A positive occupancy API
-                -- result above remains authoritative; otherwise continue.
+            if type(instance) ~= "function" then return true end
+            local instanceOK, isCharacter = pcall(instance, item, "IsoGameCharacter")
+            if not instanceOK then return true end
+            if isCharacter then
+                local deadOK, dead = call(item, "isDead")
+                if not deadOK or dead ~= true then return true end
             end
         end
     end
