@@ -67,12 +67,20 @@ The designated reference source is `StayWithMeViewpointPatch/42/` in the `main` 
 | Sandbox settings | `42/media/sandbox-options.txt`, `42/mod.info` |
 | Animation definitions | `42/media/AnimSets/zombie/bumped/na_swm*.xml` and matching `common/media/AnimSets/zombie/bumped/` assets |
 
-The source tree inspected on 2026-12-26 contains 32 Lua/translation files under the Viewpoint patch Lua tree. Key files inspected directly:
-- `StayWithMeLife.lua` (955 lines): documents Normal, Story-find, and Surprise recruitment modes.
-- `StayWithMeRoutine.lua` (81 lines): time-block-based home routine, with needs taking priority.
-- `StayWithMeWorkout.lua` (381 lines): companion workout behavior tied to the player's workout.
+The source tree inspected on 2026-12-26 contains 32 Lua/translation files under the Viewpoint patch Lua tree. The most useful behavior files and their actual responsibilities are:
 
-Treat these as behavior/design references. Before implementing a behavior, inspect the full relevant function and its dependencies, animation names, sandbox options, and compatibility guards. Do not copy an implementation blindly: verify B42.23 APIs and actor type compatibility for an IsoZombie/humanized companion.
+- `StayWithMeLife.lua` (955 lines): encounter/recruitment and relationship entry flows (Normal, Story-find, Surprise), friend-box/bottle actions, dismissal, gender/look hooks, and menu integration. It is not the daily routine executor.
+- `StayWithMeChill.lua`: the main at-home autonomous activity system. Owns the `SWMChill` state, home/base location, needs, activity queue, world/object scans, safety checks, sitting/resting/cooking/cleaning/shower/sleep and other action selection/execution. Inspect this before implementing real autonomous home life.
+- `StayWithMeRoutine.lua` (81 lines): a schedule overlay. It wraps `SWMChill.rawWeights` with clock-based blocks (wake-up, breakfast, chores, lunch, free time, dinner, evening, bedtime); it does not execute actions itself. Needs and availability still come from Chill.
+- `StayWithMeWorkout.lua` (381 lines): a player-linked workout state machine; detects the player's exercise/kit, selects a nearby exercise spot, chooses moves, and advances the companion workout.
+- `StayWithMeExtras.lua`: additional small life behaviors such as pet interaction and lifestyle-flavored extras; inspect optional-provider guards before adapting.
+- `StayWithMeCompat.lua`: compatibility hooks that connect Sim Life menus/events and existing Stay With Me actions; useful for understanding where optional systems are detected.
+- `StayWithMeViewpointPatch.lua`: Viewpoint integration and interaction glue.
+- `StayWithMeDebugLog.lua` and `StayWithMeGuide.lua`: diagnostics and player-facing guidance.
+
+**State ownership warning:** these reference scripts are written around Original's singleton `Bridge.body`, `Bridge.store`, `BridgeTask`, and shared `SWMChill` state. They are behavior references, not safe drop-in multi-actor APIs. Extract the desired behavior and reimplement with per-actor state, explicit body parameters, leases, rollback, and generation checks. In particular, do not call `SWMChill` or `SWMWorkout` as if they were Companion-2-safe.
+
+Treat these as behavior/design references. Before implementing a behavior, inspect the full relevant function and its dependencies, animation names, sandbox options, and compatibility guards. Verify B42.23 APIs and actor type compatibility for a humanized IsoZombie.
 
 ## 5. Dual Companion add-on source map
 
