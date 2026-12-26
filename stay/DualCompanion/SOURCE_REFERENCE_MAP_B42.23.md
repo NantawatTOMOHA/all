@@ -1,0 +1,128 @@
+# Source Reference Map — Stay With Me Dual Companion (B42.23)
+
+**Purpose:** durable handoff for future developers and ChatGPT continuation sessions. This file identifies the authoritative source for each behavior, the first files to inspect, and the rules for transferring behavior into the Dual Companion add-on. It is a navigation and architecture guide, not a claim that every upstream function has been audited or that all features are implemented.
+
+**Last source-tree inspection:** 2026-12-26  
+**Target branch:** `feature/stay-with-me-dual-companion-b42-23`
+
+## 1. Authoritative source locations
+
+| Source | URL | Role | Runtime dependency? |
+|---|---|---|---|
+| Stay With Me Original | https://github.com/rdflwr13/stay-with-me | Primary source of the original mod, Companion 1, its systems and assets | Yes. Mod ID `Bridge` is the add-on's only required dependency |
+| Stay With Me Original fallback mirror in project repo | https://github.com/NantawatTOMOHA/all/tree/feature/stay-with-me-dual-companion-b42-23/stay | Use if primary Original repository is inaccessible. In this branch, everything under `stay/` except `DualCompanion/` is Original source; `DualCompanion/` is the add-on | No separate dependency; it is a source fallback |
+| Viewpoint Stay With Me: Sim Life | https://github.com/NantawatTOMOHA/all/tree/main/StayWithMeViewpointPatch | Design/behavior reference for Sim Life, daily routine, hobbies, lifestyle and animations | **No. Reference-only.** Never add as a required or optional hard runtime dependency |
+| Dual Companion add-on | https://github.com/NantawatTOMOHA/all/tree/feature/stay-with-me-dual-companion-b42-23/stay/DualCompanion | Our implementation of Companion 2 and its extensions | The add-on itself; requires only `Bridge` |
+
+If the Original repository cannot be fetched, switch to the fallback path above. Do not conclude the Original source is unavailable until this fallback has been checked.
+
+## 2. Dependency architecture — non-negotiable
+
+1. **Stay With Me Original (`Bridge`)** is the main mod and owns Companion 1 and its existing behavior.
+2. **Stay With Me – Dual Companion (`StayWithMeDualCompanion`)** is an add-on. Its `42/mod.info` must retain exactly `require=Bridge`; it owns Companion 2 and extension-only state.
+3. **Viewpoint Stay With Me: Sim Life** is a source/design reference only. No imports, `require`, file-path assumptions, or runtime calls that presume it is installed.
+4. **Lifestyle: Hobbies** and **Lean & Lie** are optional integrations. Core startup and core Companion 2 operation must work when either is absent or incompatible. Integrations must be isolated, capability-detected adapters based on verified APIs.
+5. **Project A-Life, ZombieBuddy, and TDDUP** are compatibility targets, not dependencies. Do not disable their AI, population, work, combat, detection, following, adoption, or lifecycle systems to make this add-on work.
+
+Never edit or overwrite Original files as part of the add-on. Do not port Original singleton handlers in a way that lets Companion 2 mutate Companion 1. Preserve save compatibility and existing Companion 1 ownership.
+
+## 3. Original source map — where to inspect first
+
+Primary repository root contains the mod at `Contents/mods/Bridge/`. In the project fallback mirror the equivalent root is `stay/Bridge/`.
+
+| Concern | First source files/directories | Why |
+|---|---|---|
+| Mod architecture / AI integration contract | `AI_AGENTS.md` | Upstream's own system guide and intended control boundaries. Read before changing behavior |
+| Main client initialization / feature wiring | `common/media/lua/client/BridgeMain.lua`, `BridgePregame.lua` | Main client initialization and integration points |
+| Companion identity / body discovery | `common/media/lua/shared/BridgeCompanion.lua`, `BridgeData.lua` | Shared companion identity and data model |
+| Actor movement / following / pathing | `client/movement/BridgeMove.lua`, `BridgeRoute.lua`, `BridgeDoors.lua`, `BridgeLadder.lua` | Follow and movement behavior; inspect callers and state transitions together |
+| Combat / targeting / weapons | `client/combat/BridgeFight.lua`, `BridgeAim.lua`, `BridgeMelee.lua`, `BridgeGun*.lua`, `BridgeLOSCombat.lua`; `shared/combat/BridgeGunRules.lua` | Combat decisions, target selection, LOS, weapon behavior |
+| Work/task scheduler | `client/work/BridgeTask.lua`, `BridgeWorkSelect.lua`, `BridgeChores.lua` | Task queue, work selection, task lifecycle |
+| Individual work activities | `client/work/tasks/BridgeTask*.lua` | Task-specific behavior; inspect the matching task file rather than guessing from task names |
+| Sit / lay / bed behavior | `client/work/tasks/BridgeTaskSeat.lua`, `client/work/BridgeSleep.lua` | Seat/bed selection, approach and pose behavior; do not copy unsafe placement shortcuts |
+| Health / care / hygiene | `client/work/BridgeHeal.lua`, `BridgeBath.lua`, `BridgeShower.lua`, `BridgeWash.lua`; `shared/work/BridgeCare.lua` | Care actions and work selection |
+| Inventory / equipment / clothing | `client/inventory/BridgeInventory.lua`, `BridgeEquip.lua`, `BridgeGear.lua`, `BridgeClothing.lua`, `BridgeFetch.lua`; `shared/inventory/*` | Item ownership, equipment, clothing and transfers |
+| Appearance / looks | `client/ui/BridgeAppearance.lua`, `BridgeLooks.lua`, `client/social/BridgeOutfit.lua` | Appearance UI and actor outfit operations |
+| Social / dialogue / relationships | `client/social/BridgeSocial.lua`, `BridgeChat.lua`, `BridgeSpeech.lua`, `BridgeMeet.lua`, `BridgeMoments.lua`; `shared/social/*` | Social state, dialogue, speech and relationship-adjacent behavior |
+| Home / world awareness | `client/world/BridgeHome.lua`, `BridgeBuildingScan.lua`, `BridgeObjectScan.lua`, `BridgeScan.lua`, `BridgeSight.lua`, `BridgeSound.lua` | Home context and environmental discovery |
+| Server authority / persistence | `server/BridgeServer.lua`, `server/state/BridgeStateServer.lua`, `server/social/BridgeSocialServer.lua`, `server/work/*` | Server-side state and persistence; check before assuming client-only behavior |
+| Compatibility patterns | `client/compat/*`, `shared/compat/*`, especially `BridgeALifeCompat.lua` | Upstream examples of optional integration boundaries |
+
+**Important:** `BridgeMain.lua` and `BridgeTask.lua` are large files. Search for the exact function/constant and trace callers/callees; do not read only the file header or assume similarly named functions are interchangeable. Check both client and server/shared implementations where persistence or multiplayer authority may matter.
+
+## 4. Viewpoint Sim Life source map — reference only
+
+The designated reference source is `StayWithMeViewpointPatch/42/` in the `main` branch of the project repository.
+
+| Concern | Reference files |
+|---|---|
+| Sim Life modes / how companions are encountered or recruited | `media/lua/client/StayWithMeLife.lua` |
+| Daily home routine / time blocks / activity selection | `media/lua/client/StayWithMeRoutine.lua` |
+| Hobbies, relaxation and chill behavior | `media/lua/client/StayWithMeChill.lua` |
+| Exercise / working out together | `media/lua/client/StayWithMeWorkout.lua` |
+| Extra lifestyle activities | `media/lua/client/StayWithMeExtras.lua` |
+| Sim Life / Viewpoint integration glue | `media/lua/client/StayWithMeViewpointPatch.lua`, `StayWithMeCompat.lua` |
+| Guidance / player-facing help | `media/lua/client/StayWithMeGuide.lua` |
+| Debugging and diagnostics | `media/lua/client/StayWithMeDebugLog.lua` |
+| Sandbox settings | `42/media/sandbox-options.txt`, `42/mod.info` |
+| Animation definitions | `42/media/AnimSets/zombie/bumped/na_swm*.xml` and matching `common/media/AnimSets/zombie/bumped/` assets |
+
+The source tree inspected on 2026-12-26 contains 32 Lua/translation files under the Viewpoint patch Lua tree. Key files inspected directly:
+- `StayWithMeLife.lua` (955 lines): documents Normal, Story-find, and Surprise recruitment modes.
+- `StayWithMeRoutine.lua` (81 lines): time-block-based home routine, with needs taking priority.
+- `StayWithMeWorkout.lua` (381 lines): companion workout behavior tied to the player's workout.
+
+Treat these as behavior/design references. Before implementing a behavior, inspect the full relevant function and its dependencies, animation names, sandbox options, and compatibility guards. Do not copy an implementation blindly: verify B42.23 APIs and actor type compatibility for an IsoZombie/humanized companion.
+
+## 5. Dual Companion add-on source map
+
+Root: `stay/DualCompanion/` on `feature/stay-with-me-dual-companion-b42-23`.
+
+| Concern | Add-on source |
+|---|---|
+| Main Companion 2 controller, spawn/identity and lifecycle wiring | `42/media/lua/client/DualCompanion.lua` |
+| Sim Life actor-local profiles, needs/personality/memory/decision data | `42/media/lua/client/DualCompanionSimLife.lua` |
+| Social extensions | `42/media/lua/client/DualCompanionSocial.lua` |
+| Actor-owned task queue and execution boundary | `42/media/lua/client/DualCompanionTaskRuntime.lua` |
+| World coordination | `42/media/lua/client/DualCompanionWorldCoordinator.lua` |
+| Pose state controller | `42/media/lua/client/ZZZ_DualCompanionPoseController.lua` |
+| Seat/bed discovery and resolution | `42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua` |
+| Dependency and integration roles | `DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md` |
+| Normative architecture | `ARCHITECTURE_CONTRACT_B42.23.md` |
+| Full behavior specification | `FULL_DUAL_COMPANION_SPEC.md` |
+| Implementation status ledger | `IMPLEMENTATION_CHECKLIST_B42.23.md` |
+
+Current design boundary: task runtime is an actor-owned execution boundary, not a direct port of Original's global `BridgeTask`/work handlers. A task must not be marked executable until a specific actor-safe handler is audited and registered. Companion 2 must have independent identity, queues, reservations, pose state, and cleanup. Companion 1's singleton state and handlers remain owned by Original.
+
+## 6. Behavior-to-source research workflow
+
+For every feature or bug:
+1. Identify the behavior owner: Original, Viewpoint reference, or Dual Companion add-on.
+2. Inspect the corresponding Original source first when the behavior already exists in Original. Inspect Viewpoint files for Sim Life design/behavior references.
+3. Trace the full call path: registration/event hook → UI/order → scheduler/controller → task handler → actor/engine API → completion/cancel/failure cleanup → save/load if state persists.
+4. Record exact source path, function names, upstream assumptions, and any relevant B42.23 engine API evidence.
+5. Design Companion 2 implementation with actor-local state and explicit ownership. Do not call or mutate Companion 1 singleton handlers.
+6. Add tests for normal, absent optional mod, malformed API, interruption, actor removal, chunk unload/reload, save/load, and duplicate event registration where relevant.
+7. Run static/fixture/CI checks, then report separately what is source-verified, test-verified, and live-game-verified.
+
+Never infer an API from a function name. Check the implementation and callers. For animation work, verify the animation asset and the actor's animation set/state compatibility. For bed/seat work, distinguish object metadata from an actual animation/state transition. Accessors such as `setOnBed` or `setBed` alone do not prove that a character is physically positioned or animated on a bed.
+
+## 7. Safety and non-regression rules
+
+- Do not edit Original source in the add-on PR.
+- Do not add Viewpoint, Lifestyle, Lean & Lie, Project A-Life, ZombieBuddy, or TDDUP to `require=`.
+- Do not make optional-mod absence fatal; isolate adapters and fail closed.
+- Do not mutate `Bridge.body` or route Companion 2 through Companion 1's singleton controller.
+- Do not disable collision, directly set actor X/Y/Z to fake task completion, or replace pathfinding with teleportation. Any exceptional catch-up warp must be a separately specified, guarded recovery behavior and must not substitute for normal navigation.
+- Preserve save data and Original Companion 1 behavior.
+- Do not claim gameplay parity or live-game success from source inspection, Lua fixtures, or CI alone.
+- Check the current target build (B42.23) before relying on APIs or third-party mod integrations.
+
+## 8. Source revision tracking
+
+The following Git tree revisions were observed during the 2026-12-26 inspection:
+- Viewpoint source tree (`NantawatTOMOHA/all`, `main`): `986da49986282e67c889495edcf3977ceaf297be`.
+- Original source tree (`rdflwr13/stay-with-me`, `main`): `6712e500d88755a091247ad1cfead1f038193c8c`.
+- Project fallback/add-on branch tree (`NantawatTOMOHA/all`, `feature/stay-with-me-dual-companion-b42-23`): `a6f0b6fe148646580e975be2fe59b752dd1083ee`.
+
+These are inspection snapshots, not permanent pins. Re-fetch current branch trees before a future implementation if upstream sources may have changed. When this guide is updated, record the new inspection date and tree revisions.
