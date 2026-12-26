@@ -917,7 +917,8 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [x] Rebuild memory history from recognized mood/activity records, validate outcomes, clamp timestamps/intensity, bound note/reason text, and enforce the memory cap.
 - [x] Reject a per-profile schema newer than the running addon without rewriting or downgrading the stored profile.
 - [x] Added regressions for unknown activity keys, malformed history records, bounded memory text, and preservation of future-schema markers.
-- [~] Awaiting Push and PR CI on this exact code/test head.
+- [x] Push CI on the code/test head passed all three jobs: Lua 5.1 syntax, Dual Companion B42.23 runtime/lifecycle, and SmartZOptimizer Java 25 compile.
+- [~] PR CI has passed runtime/lifecycle and Lua 5.1 syntax; SmartZOptimizer Java 25 compile is still in progress.
 - [ ] Exercise migrations and recovery against copied real save data with both companions present; automated fixtures do not prove save compatibility in-game.
 
 
