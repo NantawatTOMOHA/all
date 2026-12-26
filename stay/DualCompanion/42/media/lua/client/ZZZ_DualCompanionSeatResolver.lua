@@ -459,6 +459,7 @@ local function bedInfo(object)
         object=headObject, square=headSquare, spriteName=headSpriteName,
         x=x, y=y, z=z, facing=facingName,
         stepX=rule.stepX, stepY=rule.stepY,
+        gridX=sqX - posX, gridY=sqY - posY, gridWidth=width, gridHeight=height,
         lieX=x + 0.5, lieY=y + 0.5,
     }
 end
@@ -477,9 +478,17 @@ end
 
 local function bedOccupied(info, body, cell)
     if occupied(info.object, body) then return true end
-    local footSquare = squareAt(cell, info.x + info.stepX, info.y + info.stepY, info.z)
-    if footSquare ~= nil and footSquare ~= info.square and occupiedSquare(footSquare, body) then
-        return true
+    if not integer(info.gridX) or not integer(info.gridY)
+            or not integer(info.gridWidth) or not integer(info.gridHeight)
+            or info.gridWidth < 1 or info.gridHeight < 1
+            or info.gridWidth * info.gridHeight > 64 then return true end
+    -- Check every tile in the bed's sprite grid, not just the head/foot pair.
+    -- A partially unloaded multi-tile bed is not considered safely available.
+    for dx = 0, info.gridWidth - 1 do
+        for dy = 0, info.gridHeight - 1 do
+            local square = squareAt(cell, info.gridX + dx, info.gridY + dy, info.z)
+            if square == nil or occupiedSquare(square, body) then return true end
+        end
     end
     return false
 end
