@@ -1,0 +1,93 @@
+name: CamRecorder B42.23 Java Bridge Audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "CamRecorder/**"
+      - "pz42.23/projectzomboid.jar"
+      - "ZombieBuddy/**"
+      - "Viewpoint/**"
+      - ".github/workflows/camrecorder-b42.23-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  java-bridge-audit:
+    name: Inspect CamRecorder bridge against B42.23 runtime
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Verify bridge and runtime inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s CamRecorder/42/media/java/client/CamRecorder.jar
+          test -s pz42.23/projectzomboid.jar
+          test -s ZombieBuddy/libs/ZombieBuddy.jar
+          test -s Viewpoint/42/media/java/client/Viewpoint.jar
+          jar tf CamRecorder/42/media/java/client/CamRecorder.jar > "$RUNNER_TEMP/camrecorder-entries.txt"
+          for class in camrecorder/Main.class camrecorder/VideoLab.class camrecorder/FixedProbe.class camrecorder/ViewpointApi.class; do
+            grep -Fx "$class" "$RUNNER_TEMP/camrecorder-entries.txt"
+          done
+          grep -Fx "javaPkgName=camrecorder" CamRecorder/42/mod.info
+          grep -Fx "javaJarFile=media/java/client/CamRecorder.jar" CamRecorder/42/mod.info
+          grep -Fx "versionMax=42.23" CamRecorder/42/mod.info
+          grep -Fqx 'require=\ZombieBuddy,\Viewpoint,\PZVoxelStudioViewpoint' CamRecorder/42/mod.info
+
+      - name: Check Lua loader and sandbox compatibility contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fqx 'require "CamRecorderDiagnostics"' CamRecorder/42/media/lua/client/CamRecorder.lua
+          grep -Fq 'return SandboxVars.CamRecorder or SandboxVars.PZVideoLab' CamRecorder/42/media/lua/client/CamRecorderPlayback.lua
+          grep -Fq 'local v=SandboxVars and (SandboxVars.CamRecorder or SandboxVars.PZVideoLab) or {}' CamRecorder/42/media/lua/client/PZVideoNetworkClient.lua
+          grep -Fq 'local v=SandboxVars and (SandboxVars.CamRecorder or SandboxVars.PZVideoLab) or {}' CamRecorder/42/media/lua/server/PZVideoServer.lua
+          grep -Fq 'pcall(function() return ZombieBuddy.getJavaModStatus("CamRecorder") end)' CamRecorder/42/media/lua/client/CamRecorderDiagnostics.lua
+          grep -Fq 'Sandbox config: "..sandboxStatus())' CamRecorder/42/media/lua/client/CamRecorderDiagnostics.lua
+          echo "CamRecorder Lua loader, legacy sandbox fallback, and guarded diagnostics contracts are present."
+
+      - name: Check Java class format and Lua-facing API contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          CP="CamRecorder/42/media/java/client/CamRecorder.jar:ZombieBuddy/libs/ZombieBuddy.jar:Viewpoint/42/media/java/client/Viewpoint.jar:pz42.23/projectzomboid.jar"
+          javap -classpath "$CP" -p camrecorder.Main camrecorder.VideoLab camrecorder.FixedProbe camrecorder.ViewpointApi > "$RUNNER_TEMP/camrecorder-api.txt"
+
+          # These are called directly by the Lua loader/UI and startup diagnostics.
+          grep -Fq 'public static void main(java.lang.String[]);' "$RUNNER_TEMP/camrecorder-api.txt"
+          grep -Fq 'public static java.lang.String status();' "$RUNNER_TEMP/camrecorder-api.txt"
+          grep -Fq 'public static boolean startSized(java.lang.String, int, int);' "$RUNNER_TEMP/camrecorder-api.txt"
+          grep -Fq 'public static boolean setRange(int);' "$RUNNER_TEMP/camrecorder-api.txt"
+          echo "Required Lua-facing Java entry points are present."
+
+          for class in camrecorder.Main camrecorder.VideoLab camrecorder.FixedProbe camrecorder.ViewpointApi; do
+            major=$(javap -classpath "$CP" -verbose "$class" | awk '/major version:/ {print $3; exit}')
+            test -n "$major"
+            if [ "$major" -gt 69 ]; then
+              echo "$class bytecode major $major is newer than Java 25 (69)."
+              exit 1
+            fi
+            echo "$class bytecode major: $major"
+          done
+
+      - name: Detect missing Project Zomboid and ZombieBuddy classes
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="CamRecorder/42/media/java/client/CamRecorder.jar"
+          CP="ZombieBuddy/libs/ZombieBuddy.jar:Viewpoint/42/media/java/client/Viewpoint.jar:pz42.23/projectzomboid.jar"
+          jdeps --multi-release base --missing-deps --class-path "$CP" "$JAR" | tee "$RUNNER_TEMP/camrecorder-missing-deps.txt" || true
+          if grep -E -- '-> (zombie\.|me\.zed_0xff\.zombie_buddy\.)' "$RUNNER_TEMP/camrecorder-missing-deps.txt"; then
+            echo "CamRecorder references a missing PZ or ZombieBuddy class."
+            exit 1
+          fi
+          echo "No missing Project Zomboid or ZombieBuddy class references detected."

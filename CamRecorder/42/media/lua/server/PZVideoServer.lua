@@ -63,7 +63,7 @@ local reconciledUploads={}
 local finishRecording
 local transfers=CamRecorderTransferBudget.new(function() return getTimestampMs() end)
 local function configureTransfers()
-    local v=SandboxVars and SandboxVars.CamRecorder or {}
+    local v=SandboxVars and (SandboxVars.CamRecorder or SandboxVars.PZVideoLab) or {}
     local rates={128,256,512,1024,2048,4096}
     transfers:configure((rates[v.ServerUploadRate or 4] or 1024)*1024,(rates[v.ServerDownloadRate or 5] or 2048)*1024,({1,2,3,4,8,16})[v.UploadClients or 4] or 4)
 end
