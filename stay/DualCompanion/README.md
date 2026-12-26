@@ -43,8 +43,10 @@ See [DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md](DEPENDENCY_AND_INTEGRATION_C
 
 ## v0.6.12 follow-up — learned Sim Life activity affinity
 - Completed activities already accumulated per-actor affinity; the decision scorer now consumes that affinity instead of leaving learned preference inert.
-- Activity affinity is scored around a neutral baseline of 50 for older profiles without an explicit value. Repeated completed activities gradually move the score; explicit likes/dislikes remain stronger.
-- Lifecycle regressions verify that high affinity can change the chosen activity, the reason string reports the learned-affinity contribution, and reversing affinity reverses the choice.
+- Activity affinity is scored around a neutral baseline of 50 for older profiles without an explicit value. The first completed activity starts at 50 and moves to 52; it is never initialized at zero merely because no history exists.
+- Setting or clearing an explicit Like/Dislike does not manufacture, erase, or reset learned affinity. Explicit preferences remain stronger independent modifiers.
+- Invalid safety, indoor, hour, weather-type, and availability context is rejected safely; malformed availability cannot accidentally enable every activity. Unsafe-location selection takes priority.
+- Lifecycle regressions cover affinity-based choice changes, reversed affinity, neutral first-use learning, preference/learning separation, interrupted activity, malformed context, empty availability, and safety priority.
 - This is a decision-quality improvement only. The selected activity is still not dispatched into a real task, animation, or autonomous routine; CI and copied-save validation remain separate gates.
 
 ## v0.6.11 — Original immortality protection preserved
