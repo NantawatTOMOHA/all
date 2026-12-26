@@ -2802,6 +2802,40 @@ assert(simLife.getProfile(2).needs.energy == 49,
     "reading completion must apply its declared energy cost to the modeled energy need")
 assert(simLife.getProfile(2).needs.fun >= 76,
     "reading completion must continue to improve the fun need")
+
+-- Normalize hostile/obsolete persisted collections into bounded, known catalogs.
+simStoredProfile.habits.unknown_activity = {count=999, strength=100, lastAt=clock}
+simStoredProfile.activityCounts.unknown_activity = 999
+simStoredProfile.recentActivities = {"reading", "not_an_activity", "music"}
+simStoredProfile.memories = {
+    {kind="activity", activity="unknown_activity", outcome="completed", at=clock},
+    {kind="activity", activity="reading", outcome="completed", at=clock, note=string.rep("x", 300)},
+}
+local sanitizedSimProfile = assert(simLife.getProfile(2))
+assert(sanitizedSimProfile.habits.unknown_activity == nil
+    and sanitizedSimProfile.activityCounts.unknown_activity == nil,
+    "unknown activity keys must be removed from persistent habit/count maps")
+assert(#sanitizedSimProfile.recentActivities == 2
+    and sanitizedSimProfile.recentActivities[1] == "reading"
+    and sanitizedSimProfile.recentActivities[2] == "music",
+    "recent activity history must be compacted to known activity identifiers")
+assert(#sanitizedSimProfile.memories == 1
+    and sanitizedSimProfile.memories[1].activity == "reading"
+    and #sanitizedSimProfile.memories[1].note <= simLife.MAX_MEMORY_TEXT,
+    "memory history must reject invalid records and bound retained text")
+
+-- A profile created by a newer addon must be preserved and rejected, never
+-- silently downgraded to this addon's schema.
+local savedProfileSchema = simStoredProfile.schema
+simStoredProfile.schema = simLife.VERSION + 1
+local futureProfile, futureProfileError = simLife.getProfile(2)
+assert(futureProfile == nil and tostring(futureProfileError):find("newer than this addon", 1, true) ~= nil,
+    "newer profile schemas must fail closed without destructive downgrade")
+assert(simStoredProfile.schema == simLife.VERSION + 1,
+    "future profile schema marker must remain unchanged after rejection")
+simStoredProfile.schema = savedProfileSchema
+assert(simLife.getProfile(2) ~= nil,
+    "profile access must recover after restoring the supported schema")
 assert(simLife.setMood(1, "excited", 60, 1, "short_event") == true)
 clock = clock + 2
 assert(simLife.getProfile(1).mood.current == "neutral",
