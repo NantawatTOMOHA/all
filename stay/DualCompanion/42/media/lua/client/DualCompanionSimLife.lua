@@ -375,6 +375,12 @@ function SL.ensure(slot)
     return true, {slot=slot, actorId=id, schema=profile.schema, hobby=profile.hobbies.primary}
 end
 
+function SL.isAutonomyEnabled(slot)
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return false, err end
+    return profile.autonomyEnabled == true
+end
+
 function SL.getProfile(slot)
     local profile, err = ensureProfile(slot)
     if profile == nil then return nil, err end
