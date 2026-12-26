@@ -262,7 +262,7 @@ function W.isReserved(targetKey)
     if finite(at) and at >= 0 then W.prune(at) end
     local lease = W._leases[targetKey]
     if not lease then return false end
-    return true, lease.ownerId, lease.taskId, lease.expiresAt
+    return true, lease.ownerId, lease.taskId, lease.expiresAt, lease.token
 end
 
 function W.snapshot()
