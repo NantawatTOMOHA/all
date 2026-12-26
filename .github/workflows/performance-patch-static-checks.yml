@@ -295,6 +295,12 @@ jobs:
               | grep -n -B10 -A22 -E 'LayAwake|LayAsleep|FloorLayAwake|FloorLayAsleep|OnBedStarted' \
               | head -n 100 || true
           done < "$bed_classes"
+          # The discovered vanilla state is explicitly PlayerOnBedState.
+          # Keep its IsoPlayer-only dependency visible so an IsoZombie companion
+          # cannot be routed into a player-only state by a future adapter.
+          javap -classpath "$jar" -c -p zombie.ai.states.PlayerOnBedState > "$RUNNER_TEMP/PlayerOnBedState.txt"
+          grep -F 'IsoPlayer.pressedMovement' "$RUNNER_TEMP/PlayerOnBedState.txt"
+          grep -F 'OnBedStarted' "$RUNNER_TEMP/PlayerOnBedState.txt"
           grep -F 'isFree' "$RUNNER_TEMP/IsoGridSquare.txt"
           grep -F 'isSolidFloor' "$RUNNER_TEMP/IsoGridSquare.txt"
           grep -F 'HasStairs' "$RUNNER_TEMP/IsoGridSquare.txt"
