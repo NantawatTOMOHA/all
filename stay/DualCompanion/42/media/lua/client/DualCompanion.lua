@@ -3315,6 +3315,9 @@ local function simLifeThreatSafe(body, context)
     return finish(true)
 end
 
+D.SimLifeSafety = D.SimLifeSafety or {}
+D.SimLifeSafety.threatSafe = simLifeThreatSafe
+
 local function updateSecondary(body)
     if not valid(body) then return end
     local bridge = rawget(_G, "Bridge")
