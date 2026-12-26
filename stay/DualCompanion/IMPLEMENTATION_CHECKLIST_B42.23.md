@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 537 done, 55 partial, 128 open (720 total; strict checked-box ratio 74.58%). The latest PR/Push CI results are recorded below; no live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 542 done, 56 partial, 132 open (730 total; strict checked-box ratio 74.25%). The latest CI and engine-fixture evidence is recorded below; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1043,3 +1043,13 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Lifecycle regressions cover chair and bed occupancy exceptions/non-boolean values, a partially unloaded multi-tile bed, and an unreasonable sprite-grid footprint.
 - [x] CI runtime gate checks the exact B42.23 bed state API and statically rejects upstream `BridgeTask`/primary-singleton references plus direct coordinate or collision mutation in the actor-owned pose resolver.
 - [ ] This does not implement Bed Lay/GetUp. No bed animation handler is registered; actual engine animation transitions and safe GetUp semantics still require an engine-backed implementation/test. Do not mark Bed Lay/GetUp complete based on the API-presence probe.
+
+
+## Bed/seat failure-path and B42.23 engine-state audit — 2026-12-26
+
+- [x] Bed approach cancellation regression verifies the exact slot-2 PathFindBehavior2 route is stopped before its pose reservation is released.
+- [x] The same regression suite asserts zero direct `setX/setY/setZ` and zero `setCollidable` writes during chair/bed approach and cancellation.
+- [x] Exact B42.23.0 bytecode inspection confirms `setOnBed` and `setBed` are simple field accessors; neither starts animation nor moves the actor.
+- [x] The only B42.23 class found containing vanilla `OnBedStarted`/bed animation identifiers is `zombie.ai.states.PlayerOnBedState`; its update path calls `IsoPlayer.pressedMovement`. This is a player-specific state and is not safe to invoke on the humanized IsoZombie companion.
+- [ ] Implement and verify an IsoZombie-compatible bed animation/transition path that preserves normal collision and does not teleport. Until such a path is demonstrated, do not register a Lay/GetUp handler or mark bed parity complete.
+- [x] No duplicate function declarations were found in the reviewed SeatResolver, PoseController, or TaskRuntime modules; the occupancy hardening extends the existing shared helper rather than introducing a second occupancy manager.
