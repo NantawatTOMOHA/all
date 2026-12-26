@@ -227,6 +227,7 @@ Decision-core invariants added in the current continuation:
 - Low hunger prioritizes cooking/shared meals; low household-order prioritizes cleaning. Hygiene remains a tracked simulated need but must not be satisfied by a fake cleaning score; add a shower/wash activity only with a verified actor-owned task adapter.
 
 Before extending Sim Life, read this section and the current tests around the `Sim Life profiles` block in `tests/lua/test_dual_companion_lifecycle.lua`. Do not call Viewpoint's Chill or Compat runtime for slot 2.
+For activity extraction, also read the **Viewpoint Chill action extraction map** in `SOURCE_REFERENCE_MAP_B42.23.md`: it records `A.cook`, `A.sleep`, `A.shower`, `A.tidy`, `A.rest`, `A.gym`, the `tryJob/chooseNext` scheduler, and the specific primary-singleton/coordinate-mutation hazards. The Original/Viewpoint action names are not evidence that their handlers are safe for IsoZombie Companion 2.
 
 ---
 
