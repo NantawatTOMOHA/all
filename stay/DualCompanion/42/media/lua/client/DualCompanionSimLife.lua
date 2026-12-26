@@ -30,6 +30,8 @@ local HOBBY_LIST = {
     "cooking", "reading", "gardening", "exercise", "crafting",
     "music", "watching_tv", "collecting", "fishing", "animal_care",
 }
+local HOBBIES = {}
+for _, hobby in ipairs(HOBBY_LIST) do HOBBIES[hobby] = true end
 local ACTIVITY_MOOD = {
     cooking="happy", reading="relaxed", gardening="relaxed", exercise="excited",
     crafting="happy", music="happy", watching_tv="relaxed", collecting="curious",
@@ -37,7 +39,7 @@ local ACTIVITY_MOOD = {
     shared_meal="happy", resting="relaxed", cleaning="neutral",
 }
 local ACTIVITY_NEEDS = {
-    cooking={hunger=8, fun=2}, reading={fun=6, rest=-1},
+    cooking={hunger=8, fun=2}, reading={fun=6, energy=-1},
     gardening={fun=4, stress=-3}, exercise={energy=-8, fun=5, stress=-2},
     crafting={fun=6, stress=-2}, music={fun=7, stress=-3},
     watching_tv={fun=5, energy=2}, collecting={fun=5},
@@ -200,7 +202,7 @@ local function normalizeProfile(profile, id)
         else profile.needs[need] = clamp(profile.needs[need], 0, 100) end
     end
     if type(profile.hobbies) ~= "table" then profile.hobbies = {} end
-    if not ACTIVITIES[profile.hobbies.primary] then profile.hobbies.primary = defaults.hobbies.primary end
+    if not HOBBIES[profile.hobbies.primary] then profile.hobbies.primary = defaults.hobbies.primary end
     if type(profile.hobbies.likes) ~= "table" then profile.hobbies.likes = {} end
     if type(profile.hobbies.dislikes) ~= "table" then profile.hobbies.dislikes = {} end
     if type(profile.hobbies.affinity) ~= "table" then profile.hobbies.affinity = {} end
