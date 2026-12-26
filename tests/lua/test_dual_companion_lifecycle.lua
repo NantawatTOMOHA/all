@@ -241,6 +241,7 @@ local staleGeneration = secondaryRecord.generation
 local actorContext, actorGeneration = addon.Registry.getContext(2, secondaryId, staleGeneration)
 assert(actorContext ~= nil and actorGeneration == staleGeneration,
     "actor context must require the exact persistent identity and generation")
+local function runPoseSeatRegressionTests(addon, secondary, secondaryRecord)
 -- Actor-owned pose reservation foundation: exact identity/generation, exclusive
 -- world lease, action token, safe close and no engine pose mutation.
 local poseController = assert(addon.PoseController)
@@ -667,6 +668,10 @@ secondary.square = {}
 local seatContextAfter = assert(addon.getControllerState(2))
 assert(seatContextAfter.control.hasActiveAction == false,
     "seat cancellation must leave no active actor action token")
+
+
+end
+runPoseSeatRegressionTests(addon, secondary, secondaryRecord)
 
 local postPoseTaskControllerState = assert(addon.getControllerState(2))
 assert(type(postPoseTaskControllerState.task.jobs) == "table"
