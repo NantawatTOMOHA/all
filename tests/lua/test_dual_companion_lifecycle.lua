@@ -3490,7 +3490,11 @@ for trait, value in pairs(affinityTraits) do savedTraits[trait] = value; affinit
 local savedPrimaryHobby = simTwoStored.hobbies.primary
 local savedReadingAffinity = simTwoStored.hobbies.affinity.reading
 local savedCookingAffinity = simTwoStored.hobbies.affinity.cooking
+local savedReadingLike, savedCookingLike = simTwoStored.hobbies.likes.reading, simTwoStored.hobbies.likes.cooking
+local savedReadingDislike, savedCookingDislike = simTwoStored.hobbies.dislikes.reading, simTwoStored.hobbies.dislikes.cooking
 simTwoStored.hobbies.primary = "exercise"
+simTwoStored.hobbies.likes.reading, simTwoStored.hobbies.likes.cooking = nil, nil
+simTwoStored.hobbies.dislikes.reading, simTwoStored.hobbies.dislikes.cooking = nil, nil
 simTwoStored.hobbies.affinity.reading = 100
 simTwoStored.hobbies.affinity.cooking = 0
 local affinityChoice = assert(simLife.chooseActivity(2, {
@@ -3511,6 +3515,8 @@ assert(reversedAffinityChoice.activity == "cooking",
 simTwoStored.hobbies.primary = savedPrimaryHobby
 simTwoStored.hobbies.affinity.reading = savedReadingAffinity
 simTwoStored.hobbies.affinity.cooking = savedCookingAffinity
+simTwoStored.hobbies.likes.reading, simTwoStored.hobbies.likes.cooking = savedReadingLike, savedCookingLike
+simTwoStored.hobbies.dislikes.reading, simTwoStored.hobbies.dislikes.cooking = savedReadingDislike, savedCookingDislike
 for trait, value in pairs(savedTraits) do affinityTraits[trait] = value end
 
 -- A primary hobby must come from the dedicated hobby catalog, not any activity.
