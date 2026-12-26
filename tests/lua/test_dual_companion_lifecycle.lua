@@ -3792,7 +3792,7 @@ do
     assert(secondStart == true and queuedCalls == 2,
         "scheduler must permit a later bounded rest decision")
     schedulerState = assert(actorContext.simLifeScheduler)
-    actorContext.task.jobQueue = {{id=schedulerState.taskId, kind="sitSeat"}}
+    actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat"}
     local interrupted = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", false, false)
     assert(interrupted == true and standCalls == 2,
