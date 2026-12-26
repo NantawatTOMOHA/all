@@ -3263,6 +3263,58 @@ function D.stopSecondaryPath(slot, persistentIdValue, generation)
         context.path.abortPending == true and "path cleanup remains pending" or nil
 end
 
+-- Sim Life safety gate: a bounded nearby-zombie scan is required before a
+-- stationary routine may start or continue. Unknown JNI/list state is unsafe.
+local function simLifeThreatSafe(body, context)
+    local now = nowMs()
+    if now == nil then return false end
+    local cache = context.simLifeThreatCache
+    if type(cache) == "table" and finiteNumber(cache.at) ~= nil
+            and now >= cache.at and now - cache.at < 250
+            and type(cache.safe) == "boolean" then
+        return cache.safe
+    end
+    local function finish(safe)
+        context.simLifeThreatCache = {at=now, safe=safe == true}
+        return safe == true
+    end
+    local bridge = rawget(_G, "Bridge")
+    local primary = type(bridge) == "table" and bridge.body or nil
+    local bx, by, bz = nil, nil, nil
+    local bodyOK = pcall(function()
+        bx, by, bz = finiteNumber(body:getX()), finiteNumber(body:getY()), finiteNumber(body:getZ())
+    end)
+    if not bodyOK or bx == nil or by == nil or bz == nil then return finish(false) end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return finish(false) end
+    local listOK, list = pcall(function() return cell:getZombieList() end)
+    if not listOK or list == nil then return finish(false) end
+    local sizeOK, size = pcall(function() return list:size() end)
+    if not sizeOK or finiteNumber(size) == nil or size < 0 or size ~= math.floor(size)
+            or size > 256 then return finish(false) end
+    for index = 0, size - 1 do
+        local itemOK, candidate = pcall(function() return list:get(index) end)
+        if not itemOK or candidate == nil then return finish(false) end
+        if candidate ~= body and candidate ~= primary then
+            local deadOK, dead = pcall(function() return candidate:isDead() end)
+            if not deadOK or type(dead) ~= "boolean" then return finish(false) end
+            if not dead then
+                local x, y, z
+                local positionOK = pcall(function()
+                    x, y, z = finiteNumber(candidate:getX()),
+                        finiteNumber(candidate:getY()), finiteNumber(candidate:getZ())
+                end)
+                if not positionOK or x == nil or y == nil or z == nil then return finish(false) end
+                if math.abs(z - bz) < 1.0 then
+                    local dx, dy = x - bx, y - by
+                    if dx * dx + dy * dy <= 64 then return finish(false) end
+                end
+            end
+        end
+    end
+    return finish(true)
+end
+
 local function updateSecondary(body)
     if not valid(body) then return end
     local bridge = rawget(_G, "Bridge")
@@ -3352,10 +3404,42 @@ local function updateSecondary(body)
                 D.lastTaskRuntimeError = tostring(taskAdvanced)
                 print("[DualCompanion] actor task runtime error: " .. tostring(taskAdvanced))
             end
-        elseif taskAdvanced == true then
-            return
         end
     end
+
+    -- Opt-in Sim Life currently dispatches only a verified chair-rest adapter.
+    -- It never pre-empts a user task, queued move, combat target, traversal, or
+    -- non-neutral action. Nearby threats / unreadable world state fail closed.
+    local simLife = D.SimLife
+    local schedulerState = s.simLifeScheduler
+    local autonomyEnabled = false
+    if type(simLife) == "table" and type(simLife.isAutonomyEnabled) == "function" then
+        if type(schedulerState) == "table" then
+            autonomyEnabled = true -- keep ticking an owned task even if autonomy was just disabled
+        else
+            local enabledOK, enabled = pcall(simLife.isAutonomyEnabled, 2)
+            autonomyEnabled = enabledOK and enabled == true
+        end
+    end
+    if autonomyEnabled and type(simLife.updateActor) == "function" then
+        local threatSafe = simLifeThreatSafe(body, s)
+        local hasQueuedMoveForLife = type(s.task.queue) == "table" and #s.task.queue > 0
+        local hasTaskJob = type(s.task.activeJob) == "table"
+            or (type(s.task.jobQueue) == "table" and #s.task.jobQueue > 0)
+        local traversalBusy = type(s.traversal) == "table"
+            and (s.traversal.phase == "interacting" or s.traversal.phase == "climbing")
+        local canStart = s.mode == "stay" and not hasQueuedMoveForLife and not hasTaskJob
+            and not traversalBusy and not (type(s.combat) == "table" and s.combat.targetKey ~= nil)
+            and not busy(body)
+        local lifeOK, lifeOwnsActor, lifeStatus = pcall(simLife.updateActor,
+            2, actorRecord.persistentId, actorRecord.generation, s.mode, threatSafe, canStart)
+        if lifeOK and lifeOwnsActor == true then return end
+        if not lifeOK and D.lastSimLifeSchedulerError ~= tostring(lifeOwnsActor) then
+            D.lastSimLifeSchedulerError = tostring(lifeOwnsActor)
+            print("[DualCompanion] Sim Life scheduler deferred: " .. D.lastSimLifeSchedulerError)
+        end
+    end
+    if taskAdvanced == true then return end
 
     local hasQueuedMove = type(s.task.queue) == "table" and #s.task.queue > 0
     if s.mode ~= "follow" then
