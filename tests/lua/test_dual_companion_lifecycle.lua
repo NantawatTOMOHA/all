@@ -2759,6 +2759,12 @@ assert(simLife.getProfile(2).mood.current == "neutral",
     "changing Companion 1 mood must not mutate Companion 2")
 assert(simLife.setPreference(2, "exercise", "dislike") == true,
     "each companion must be able to persist a personal dislike")
+local simTwoStored = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+simTwoStored.hobbies.likes.exercise = true -- simulate a conflicting/corrupt persisted preference
+local conflictResolved = assert(simLife.getProfile(2))
+assert(conflictResolved.hobbies.dislikes.exercise == true
+    and conflictResolved.hobbies.likes.exercise == nil,
+    "a conflicting persisted like/dislike must normalize with dislike precedence")
 assert(simLife.recordActivity(2, "reading", "completed", "finished a chapter") == true,
     "completed activity must be recorded")
 local simTwoAfter = assert(simLife.getProfile(2))
