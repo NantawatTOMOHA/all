@@ -239,8 +239,8 @@ jobs:
           grep -F 'isOnKillDone' "$RUNNER_TEMP/IsoZombie.txt" "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F ' E;' "$RUNNER_TEMP/IsoDirections.txt"
           grep -F ' S;' "$RUNNER_TEMP/IsoDirections.txt"
-          # Actor-owned chair/bed resolver API contract: inspect the exact B42.23
-          # runtime before any future animation adapter is allowed to call these methods.
+          # Actor-owned chair/bed resolver and Sit/Stand adapter contract: inspect the exact B42.23
+          # runtime before the addon is allowed to invoke these animation and rollback methods.
           grep -F 'setSitOnFurnitureObject' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setSitOnFurnitureDirection' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setSittingOnFurniture' "$RUNNER_TEMP/IsoGameCharacter.txt"
@@ -249,6 +249,14 @@ jobs:
           grep -F 'setBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getBumpType' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getBed' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'isSitOnFurnitureObject' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'isSittingOnFurniture' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getVariableBoolean' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'clearVariable' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'fromString' "$RUNNER_TEMP/IsoDirections.txt"
+          grep -F 'RotRight' "$RUNNER_TEMP/IsoDirections.txt"
+          grep -F 'RotLeft' "$RUNNER_TEMP/IsoDirections.txt"
           grep -F 'setSatChair' "$RUNNER_TEMP/IsoObject.txt"
           grep -F 'isFurnitureOccupied' "$RUNNER_TEMP/IsoObject.txt"
           grep -F 'getMovingObjects' "$RUNNER_TEMP/IsoGridSquare.txt"
