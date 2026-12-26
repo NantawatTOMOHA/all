@@ -3458,6 +3458,26 @@ assert(simTwoAfter.habits.reading ~= nil and simTwoAfter.habits.reading.count ==
     "completed activity must strengthen only that actor's habit")
 assert(simTwoAfter.totalActivities == 1 and #simTwoAfter.memories > 0,
     "activity completion must create bounded personal memory")
+
+-- Explicit preferences must not manufacture learned experience. A first
+-- completed activity starts at the neutral midpoint and only then learns.
+simTwoStored.hobbies.affinity.conversation = nil
+assert(simLife.setPreference(2, "conversation", "like") == true,
+    "an explicit like must be accepted independently of learned affinity")
+assert(simTwoStored.hobbies.affinity.conversation == nil,
+    "setting a like must not create a zero-affinity penalty")
+assert(simLife.setPreference(2, "conversation", "neutral") == true,
+    "an explicit preference can be cleared")
+assert(simTwoStored.hobbies.affinity.conversation == nil,
+    "clearing a preference must not create learned affinity")
+assert(simLife.recordActivity(2, "conversation", "interrupted") == true,
+    "interrupted activities must be recorded")
+assert(simTwoStored.hobbies.affinity.conversation == nil,
+    "interrupted activities must not create learned affinity")
+assert(simLife.recordActivity(2, "conversation", "completed") == true,
+    "first completed activity must be recorded")
+assert(simTwoStored.hobbies.affinity.conversation == 52,
+    "first completed activity must learn from neutral affinity 50, not zero")
 local choice = assert(simLife.chooseActivity(2, {
     safe=true, hour=14, indoor=true, weather="clear",
     available={"exercise","resting"},
@@ -3475,6 +3495,18 @@ assert(sparseChoice.activity == "resting",
 local emergencyChoice = assert(simLife.chooseActivity(2, {safe=false}))
 assert(emergencyChoice.activity == "seek_safety",
     "unsafe environment must override hobby and leisure selection")
+local malformedAvailability, malformedAvailabilityError = simLife.chooseActivity(2, {
+    safe=true, available="all",
+})
+assert(malformedAvailability == nil
+    and tostring(malformedAvailabilityError):find("available activities context", 1, true) ~= nil,
+    "malformed availability providers must fail closed instead of enabling every activity")
+local invalidHour, invalidHourError = simLife.chooseActivity(2, {safe=true, hour=24})
+assert(invalidHour == nil and tostring(invalidHourError):find("hour context", 1, true) ~= nil,
+    "out-of-range hours must be rejected instead of silently selecting a midday routine")
+local invalidIndoor, invalidIndoorError = simLife.chooseActivity(2, {safe=true, indoor="inside"})
+assert(invalidIndoor == nil and tostring(invalidIndoorError):find("indoor context", 1, true) ~= nil,
+    "malformed indoor context must not silently change activity scoring")
 local stablePersonality = simLife.getProfile(2).personality
 simLife.ensure(2)
 local stableAgain = simLife.getProfile(2).personality
