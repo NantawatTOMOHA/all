@@ -361,3 +361,12 @@ This remains adjacent-only leaf behavior. It does not scan rooms, path to distan
 - Moves the thirteen deterministic candidate offsets into a module-local constant, avoiding repeated nested-table allocation on every secondary zombie update.
 - Adds regressions for wrong-floor grid lookup, cross-floor primary handling, blocked candidates, JNI exceptions, and recovery.
 - This remains bounded endpoint validation, not dynamic collision avoidance, pairwise route reservation, or complete traversal parity.
+
+
+## Opt-in Sim Life activity dispatch (2026-12-26)
+
+- Added `DualCompanionSimLifeScheduler.lua`: an actor-owned scheduler connected to the existing TaskRuntime and SeatResolver. It currently dispatches **only chair rest** through `enqueueSitSeat(2, 5)`; it does not call Viewpoint's `SWMChill` or Original `BridgeTask` singletons.
+- Autonomy is persisted per Companion 2 profile and is **disabled by default**. Enable/disable through `DualCompanion.SimLife.setAutonomy(2, true/false)`. A radial/UI toggle is not implemented yet.
+- The scheduler runs only in explicit `stay` mode, with no other active/queued task, no queued movement, no combat target, no active traversal, and a neutral actor state. A bounded nearby-zombie scan examines at most 256 entries and treats unreadable/oversized results as unsafe; living same-floor threats within 8 tiles block or interrupt rest.
+- A rest lasts at most 90 seconds, decisions are rate-limited to 30 seconds, and the chair search radius is 5 tiles. It records a completed activity only after SeatResolver reports the stand-up/exit cleanup complete. Threat, mode change, disable, or missing task causes interruption; pending cleanup retains ownership.
+- This is the first working decision-to-task adapter, not full Sim Life parity. Cooking, meals, cleaning, hobbies, shower/wash, bed sleep, daily passive needs, dialogue and other activities remain unimplemented. In-game B42.23 verification is still required.
