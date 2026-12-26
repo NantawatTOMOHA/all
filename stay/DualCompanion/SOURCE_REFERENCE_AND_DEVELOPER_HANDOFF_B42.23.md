@@ -273,3 +273,22 @@ Read in this order:
 6. The exact Original source files and, for Sim Life, the user-designated `StayWithMeViewpointPatch` source folder.
 
 The source links in Section 1 are the owner-designated locations. Preserve them in any future handoff or PR description.
+
+
+## 10. Latest Sim Life scheduler continuation state — 2026-12-26
+
+The decision scorer now has one narrow actor-owned execution path:
+- New file: `42/media/lua/client/DualCompanionSimLifeScheduler.lua`.
+- `DualCompanion.lua` invokes the scheduler only after the exact slot-2 update and TaskRuntime tick. It supplies a bounded threat result and a separate `canStart` gate.
+- `SL.setAutonomy(2, true/false)` persists the explicit per-profile opt-in. Default is false; there is no radial/UI toggle yet.
+- Only `resting` is currently dispatched, using `SeatResolver.enqueueSitSeat(2, 5)`; it remains actor-owned through the existing chair task. Rest duration is 90 seconds and decision cooldown is 30 seconds.
+- The threat gate scans at most 256 loaded-cell zombie-list entries. Unreadable/oversized lists and JNI getter failures fail closed; any living same-floor zombie within 8 tiles blocks or interrupts rest. This is conservative and may also pause near friendly humanized NPCs.
+- The scheduler records completion only after the SeatResolver stand-up/exit cleanup returns success. Early exit is interrupted; a missing task never receives a completion reward. Pending stand-up retains scheduler ownership.
+- New regression cases cover stale generation, Follow/unsafe/competing-task gates, queued/active task ownership, deferred stand-up, completion postcondition, threat interruption and disabling autonomy.
+
+Important remaining work:
+1. Add a user-facing radial/menu toggle for autonomy without changing the meaning of Follow/Wait/Stay.
+2. Verify the chair Sit/Stand animation and threat interruption in a copied B42.23 save, including ZombieBuddy, Project A-Life and TDDUP active.
+3. Implement separate adapters for bed sleep, cooking/shared meal, cleaning, shower/wash, hobbies, animal care and dialogue only after their engine APIs, ownership, leases, cancellation and postconditions are audited.
+4. Add passive needs/time progression and actual in-game time-block sampling; the current scorer has weights but the rest adapter only offers resting.
+5. Reconcile save/reload, chunk unload, threat-scan edge cases and the full copied-save matrix. Do not claim autonomy parity or release readiness.
