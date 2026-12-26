@@ -285,7 +285,7 @@ jobs:
           mkdir -p "$bed_root"
           (cd "$bed_root" && jar xf "$GITHUB_WORKSPACE/$jar")
           grep -R -a -l -E 'LayAwake|LayAsleep|FloorLayAwake|FloorLayAsleep|OnBedStarted' "$bed_root" \
-            | sed "s#^$bed_root/##; s#/#.#g; s#[.]class$##" > "$bed_classes" || true
+            | sed -e "s#^$bed_root/##" -e 's#/#.#g' -e 's/[.]class$//' > "$bed_classes" || true
           echo "=== B42.23 classes containing vanilla bed animation identifiers ==="
           cat "$bed_classes"
           while IFS= read -r class_name; do
