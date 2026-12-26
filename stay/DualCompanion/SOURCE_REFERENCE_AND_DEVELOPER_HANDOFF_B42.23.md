@@ -214,6 +214,7 @@ The user-designated Viewpoint reference was fetched directly from `StayWithMeVie
 - `StayWithMeCompat.lua` (blob `05ff98544ccb6e164d0a6772774ddb373b885ef0`) is an Original integration patch with primary-singleton assumptions; it is not a reusable secondary adapter.
 
 Current add-on separation: `DualCompanionSimLife.lua` owns actor-local profile and activity decision scoring; `DualCompanionTaskRuntime.lua` plus task adapters must own actual engine actions. Keep these concerns separate.
+A call-site audit on the current branch confirms that `DualCompanion.lua` only initializes saved profiles and lazily ensures slot 2's profile. No module currently calls `chooseActivity()` or dispatches its result; TaskRuntime also has no Sim Life calls. Therefore routine/mood/needs scoring is a tested decision core, **not an autonomous life system yet**. The next integration must add a single actor-owned scheduler with bounded cadence, exact slot-2 identity/generation checks, safe context collection, action-token/lease ownership, and TaskRuntime adapters. Record activity completion only after the engine action's postcondition is verified.
 
 Decision-core invariants added in the current continuation:
 - Missing/legacy learned affinity is neutral 50, and the first completed activity moves it to 52.
