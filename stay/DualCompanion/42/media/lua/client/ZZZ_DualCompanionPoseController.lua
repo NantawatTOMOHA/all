@@ -123,8 +123,9 @@ function PC.validate(slot, persistentId, generation, actionToken)
         slot, persistentId, generation, actionToken, "pose-controller")
     if actionOK ~= true then return false, action end
     local world = D.WorldCoordinator
-    local reserved, ownerId, taskId = world.isReserved(pose.targetKey)
-    if reserved ~= true or ownerId ~= tostring(persistentId) or taskId ~= pose.taskId then
+    local reserved, ownerId, taskId, _, leaseToken = world.isReserved(pose.targetKey)
+    if reserved ~= true or ownerId ~= tostring(persistentId) or taskId ~= pose.taskId
+            or leaseToken ~= pose.leaseToken then
         return false, "pose world-resource lease is no longer owned"
     end
     return true, {
