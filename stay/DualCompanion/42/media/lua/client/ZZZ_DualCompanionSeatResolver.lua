@@ -752,7 +752,7 @@ local function approachTargetHandler(kind)
             end
             local arrived, status = approach(2, context.identity.persistentId,
                 context.identity.generation, approachX, approachY,
-                job.payload.z, 0.65)
+                job.payload.z, kind == "seat" and 0.25 or 0.65)
             if arrived == true then
                 clearTaskPose(context, job, "approached")
                 job.state.phase = "completed"
