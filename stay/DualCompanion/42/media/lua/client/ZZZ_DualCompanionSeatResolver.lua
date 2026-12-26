@@ -667,8 +667,10 @@ local function validateApproachTarget(kind, body, context, job, allowActive)
         return false, "invalid actor-owned pose task context"
     end
     local pose = context.pose
-    if pose.phase ~= "idle" and not (allowActive == true
-            and pose.phase == "approaching" and pose.taskId == job.id and pose.kind == kind) then
+    local activePosePhase = pose.phase == "approaching" or pose.phase == "animating"
+        or pose.phase == "sitting"
+    if pose.phase ~= "idle" and not (allowActive == true and activePosePhase
+            and pose.taskId == job.id and pose.kind == kind) then
         return false, "actor already owns a different pose action"
     end
     if type(context.control) == "table" and context.control.action ~= nil then
@@ -684,9 +686,8 @@ local function validateApproachTarget(kind, body, context, job, allowActive)
     local object, square = findExactObject(cell, payload)
     local plan
     if kind == "seat" then
-        local attachedOK, attached = allowActive == true
-            and call(body, "isSitOnFurnitureObject", object) or false, false
-        if allowActive == true then
+        local attachedOK, attached = false, false
+        if allowActive == true and object ~= nil then
             attachedOK, attached = call(body, "isSitOnFurnitureObject", object)
         end
         local actorOwnsSeat = allowActive == true and attachedOK and attached == true
@@ -1003,7 +1004,9 @@ local function chairPoseHandler()
                 clearTaskPose(context, job, reason or "cancelled")
                 return true
             end
-            local object, objectSquare = findExactObject(assert(getCell()), job.payload)
+            local cellOK, cell = pcall(getCell)
+            if not cellOK or cell == nil then return false, "world cell unavailable during stand-up" end
+            local object = findExactObject(cell, job.payload)
             if object == nil then return false, "reserved chair disappeared during stand-up" end
             if state.cancelPhase == nil then
                 local attachedOK, attached = call(body, "isSitOnFurnitureObject", object)
@@ -1070,6 +1073,18 @@ local function registerApproach(kind)
     return taskRuntime.register(taskKind, approachTargetHandler(kind))
 end
 
+local sitSeatRegistered, sitSeatRegisterError = false, nil
+if type(taskRuntime) == "table" and type(taskRuntime.register) == "function"
+        and type(taskRuntime._handlers) == "table" then
+    if taskRuntime._handlers.sitSeat ~= nil then
+        sitSeatRegistered = true
+    else
+        sitSeatRegistered, sitSeatRegisterError = taskRuntime.register("sitSeat", chairPoseHandler())
+    end
+end
+SR.SIT_SEAT_REGISTERED = sitSeatRegistered == true
+if not sitSeatRegistered then SR.SIT_SEAT_ERROR = tostring(sitSeatRegisterError or "task runtime unavailable") end
+
 local seatRegistered, seatRegisterError = registerApproach("seat")
 SR.APPROACH_SEAT_REGISTERED = seatRegistered == true
 if not seatRegistered then SR.APPROACH_SEAT_ERROR = tostring(seatRegisterError) end
@@ -1077,7 +1092,7 @@ local bedRegistered, bedRegisterError = registerApproach("bed")
 SR.APPROACH_BED_REGISTERED = bedRegistered == true
 if not bedRegistered then SR.APPROACH_BED_ERROR = tostring(bedRegisterError) end
 
-local function enqueueApproach(slot, radius, kind)
+local function enqueueApproach(slot, radius, kind, taskKindOverride)
     local record, _, body, actorError = actor(slot)
     if record == nil then return false, actorError end
     local registered, registrationError
@@ -1086,8 +1101,11 @@ local function enqueueApproach(slot, radius, kind)
     else
         registered, registrationError = SR.APPROACH_BED_REGISTERED, SR.APPROACH_BED_ERROR
     end
+    if taskKindOverride == "sitSeat" then
+        registered, registrationError = SR.SIT_SEAT_REGISTERED, SR.SIT_SEAT_ERROR
+    end
     if registered ~= true then
-        return false, registrationError or ("actor-owned " .. kind .. " approach task is unavailable")
+        return false, registrationError or ("actor-owned " .. kind .. " task is unavailable")
     end
     local candidate, reason
     if kind == "seat" then
@@ -1124,10 +1142,10 @@ local function enqueueApproach(slot, radius, kind)
     end
     if plan == nil then return false, kind .. " changed or became occupied before task enqueue" end
     return taskRuntime.enqueue(slot, record.persistentId, record.generation,
-        "approach" .. (kind == "seat" and "Seat" or "Bed"), targetKey, {
+        taskKindOverride or ("approach" .. (kind == "seat" and "Seat" or "Bed")), targetKey, {
             x=candidate.x, y=candidate.y, z=candidate.z,
             objectId=candidate.objectId,
-        }, {timeoutMs=120000})
+        }, {timeoutMs=taskKindOverride == "sitSeat" and 3600000 or 120000})
 end
 
 function SR.enqueueApproachSeat(slot, radius)
@@ -1136,6 +1154,28 @@ end
 
 function SR.enqueueApproachBed(slot, radius)
     return enqueueApproach(slot, radius, "bed")
+end
+
+function SR.enqueueSitSeat(slot, radius)
+    return enqueueApproach(slot, radius, "seat", "sitSeat")
+end
+
+function SR.stand(slot)
+    local record, _, _, actorError = actor(slot)
+    if record == nil then return false, actorError end
+    local registry = D.Registry
+    local contextOK, context, generation = pcall(
+        registry.getContext, slot, record.persistentId, record.generation)
+    if not contextOK or type(context) ~= "table" or generation ~= record.generation
+            or type(context.task) ~= "table" or type(context.task.activeJob) ~= "table" then
+        return false, "no active actor-owned chair pose to stand from"
+    end
+    local active = context.task.activeJob
+    if active.kind ~= "sitSeat" then
+        return false, "active task is not a chair sit action"
+    end
+    return taskRuntime.cancel(slot, record.persistentId, record.generation,
+        active.id, "stand-requested")
 end
 
 print("[DualCompanion] actor-scoped seat resolver loaded (v" .. tostring(SR.VERSION) .. ")")
