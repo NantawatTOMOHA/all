@@ -194,3 +194,23 @@ The source also confirms that `sit` and `lay` contain player-together flows. A s
 - Keep the existing eight adjacent-only world-toggle handlers as the only registered task-kind adapters.
 - Do not register `sit`, `read`, `gift`, `roam` or `lay` until their complete state, animation, inventory and callback ownership has been extracted and tested.
 - The Sim Life selector remains a decision/data layer. These source findings do not turn its activity choices into executed hobbies or daily routines.
+
+## 10. Inventory/gift source audit — outbound handoff is not implemented by the apparent helper (2026-12-26)
+
+Audited `stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua` (6,372 lines) and the `gift` task body in `BridgeTaskSeat.lua`.
+
+- `BridgeTask.kinds.gift.update(body)` at `BridgeTaskSeat.lua:1877` conditionally calls `BridgeInventory.giftHanded(body, nil)` only when that member exists.
+- A full scan of the current `BridgeInventory.lua` source finds no `giftHanded` definition. The call is protected by `pcall` and its result is ignored, so this branch can silently do nothing rather than report a successful handoff.
+- Existing `BridgeInventory.handed(item, source)` at `BridgeInventory.lua:3035` is a different direction and contract: it derives the companion using the local `body()` helper, which returns `Bridge.body`, then invokes `BridgeSocial.received(item, source)`. It is not a secondary-to-player transfer API.
+- `BridgeInventory.gifted(b, item)` at `BridgeInventory.lua:3019` is a notification for an item already worn/equipped and may call `BridgeSocial.dressed`; it does not move an item between inventories.
+- The transfer-action wrapper at `BridgeInventory.lua` uses `self.character`, `self.srcContainer`, and `self.destContainer` for actual inventory transfer callbacks, but also applies primary-only bookkeeping (`body()`, `Bridge.body`, outfit persistence and loot/social hooks). Reusing it for slot 2 without an actor-aware transaction boundary risks assigning the wrong owner and triggering primary-only side effects.
+
+### Decision / required transaction contract
+
+- Do not call `BridgeInventory.giftHanded` as if it were a verified upstream API.
+- Do not substitute `BridgeInventory.handed` or `gifted`; neither implements Companion-2-to-player transfer.
+- A future dual-actor gift adapter must validate the exact source item instance and source container, recipient inventory, actor generation, ownership/permission, item condition/stack quantity, and destination capacity before starting the engine transfer action.
+- Completion must be confirmed from the transfer action's terminal result and the item's actual destination container; on failure, do not delete/recreate the item or claim success. Roll back only if the item remains in the transaction's original source and no third-party move occurred.
+- Social 'received/gifted' callbacks must be invoked only after verified transfer, with actor identity passed explicitly; never call the existing primary-only callback as a shortcut.
+
+This is a newly documented upstream gap and a reason the `gift` adapter remains unregistered. It does not modify the Original mod or change its immortal companion protection.
