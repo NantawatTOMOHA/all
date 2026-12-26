@@ -118,7 +118,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 clearState(state)
                 return false, "scheduler task ownership mismatch"
             end
-            if mode ~= "stay" or threatSafe ~= true
+            if profile.autonomyEnabled ~= true or mode ~= "stay" or threatSafe ~= true
                     or (state.startedAt ~= nil and now - state.startedAt >= Scheduler.REST_DURATION_MS) then
                 if location == "queued" then
                     if type(runtime) ~= "table" or type(runtime.cancel) ~= "function" then
