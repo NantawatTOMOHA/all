@@ -8,7 +8,7 @@
 - Chair and bed discovery share a bounded same-floor scan (20,000 inspected objects, 128 retained candidates) and deterministic nearest-candidate ordering.
 - `enqueueApproachSeat` and `enqueueApproachBed` use the existing TaskRuntime lease and actor-owned PathFindBehavior2 route to reach the exact SeatingManager chair position or a safe bed-adjacent stand square; occupancy is rechecked every update and cancellation uses retryable cleanup.
 - The Companion 2 radial submenu exposes `Sit on nearest chair` and switches to `Stand up` while that actor-owned sit task is active. The task approaches with Companion 2's PathFindBehavior2, starts the B42.23 chair-down pose, holds the exact chair lease while seated, and performs a retryable stand-up + path exit before releasing the chair. Bed Lay/GetUp is still outstanding.
-- Approach and chair Sit/Stand never write actor coordinates or collision state directly. A partial Java setter failure is rolled back before the chair lease is released. Automated regressions cover normal Sit/Stand and partial-failure cleanup; fresh CI and live B42.23 animation behavior are still pending.
+- Approach and chair Sit/Stand never write actor coordinates or collision state directly. A partial Java setter failure is rolled back before the chair lease is released. Automated regressions and all three CI jobs passed on the current code head; live B42.23 animation behavior and full mod-stack testing remain pending.
 
 ## Actor-owned pose reservation foundation
 - Added a slot-2-only pose reservation controller using the existing Actor Registry, action-token arbiter, and WorldCoordinator.
