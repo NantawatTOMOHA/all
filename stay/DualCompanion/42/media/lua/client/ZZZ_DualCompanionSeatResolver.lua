@@ -634,4 +634,172 @@ function SR.releaseBed(slot, persistentId, generation, actionToken, result)
     return D.PoseController.release(slot, persistentId, generation, actionToken, result)
 end
 
+
+local function clearTaskPose(context, job, status)
+    local pose = type(context) == "table" and context.pose or nil
+    if type(pose) ~= "table" or pose.taskId ~= job.id then return false end
+    pose.last = {
+        kind=pose.kind, targetKey=pose.targetKey, status=status,
+        closedAt=type(getTimestampMs) == "function" and getTimestampMs() or nil,
+    }
+    pose.phase = "idle"
+    pose.kind, pose.targetKey, pose.objectId = nil, nil, nil
+    pose.x, pose.y, pose.z = nil, nil, nil
+    pose.actionToken, pose.leaseToken, pose.taskId = nil, nil, nil
+    pose.standX, pose.standY, pose.startedAt = nil, nil, nil
+    return true
+end
+
+local function validateApproachSeat(body, context, job, allowActive)
+    if type(context) ~= "table" or type(context.identity) ~= "table"
+            or context.identity.slot ~= 2 or type(context.pose) ~= "table"
+            or type(job) ~= "table" or type(job.payload) ~= "table"
+            or type(job.id) ~= "string" or type(job.targetKey) ~= "string" then
+        return false, "invalid actor-owned seat task context"
+    end
+    local pose = context.pose
+    if pose.phase ~= "idle" and not (allowActive == true
+            and pose.phase == "approaching" and pose.taskId == job.id) then
+        return false, "actor already owns a different pose action"
+    end
+    local payload = job.payload
+    if not integer(payload.x) or not integer(payload.y) or not integer(payload.z)
+            or type(payload.objectId) ~= "string" or payload.objectId == "" then
+        return false, "seat task payload has no exact object identity"
+    end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return false, "world cell unavailable" end
+    local object, square = findExactObject(cell, payload)
+    if object == nil or not isSeat(object) or occupied(object, body) then
+        return false, "seat target is missing, invalid, or occupied"
+    end
+    local plan = adjacentPlan(body, object, square, cell)
+    if plan == nil then return false, "seat target has no safe adjacent stand square" end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.makeTargetKey) ~= "function"
+            or type(world.isReserved) ~= "function" then
+        return false, "world-resource coordinator unavailable"
+    end
+    local keyOK, expectedKey = pcall(
+        world.makeTargetKey, "seat", payload.x, payload.y, payload.z, payload.objectId)
+    if not keyOK or expectedKey ~= job.targetKey then
+        return false, "seat task target key does not match its payload"
+    end
+    local leaseOK, reserved, ownerId, taskId = pcall(world.isReserved, job.targetKey)
+    if not leaseOK or reserved ~= true
+            or ownerId ~= tostring(context.identity.persistentId) or taskId ~= job.id then
+        return false, "seat task does not own the exact world lease"
+    end
+    return true, {object=object,square=square,plan=plan,cell=cell}
+end
+
+local function approachSeatHandler()
+    return {
+        validate = function(body, context, job)
+            local valid, reason = validateApproachSeat(body, context, job, false)
+            if not valid then return false, reason end
+            return true
+        end,
+        start = function(body, context, job)
+            local valid, detail = validateApproachSeat(body, context, job, false)
+            if not valid then return false, detail end
+            local pose = context.pose
+            pose.phase = "approaching"
+            pose.kind = "seat"
+            pose.targetKey = job.targetKey
+            pose.objectId = job.payload.objectId
+            pose.x, pose.y, pose.z = job.payload.x, job.payload.y, job.payload.z
+            pose.standX, pose.standY = detail.plan.standX, detail.plan.standY
+            pose.taskId = job.id
+            pose.actionToken, pose.leaseToken = nil, nil
+            pose.startedAt = type(getTimestampMs) == "function" and getTimestampMs() or nil
+            job.state.phase = "approaching"
+            return "running"
+        end,
+        update = function(body, context, job)
+            local valid, detail = validateApproachSeat(body, context, job, true)
+            if not valid then return false, detail end
+            local pose = context.pose
+            pose.standX, pose.standY = detail.plan.standX, detail.plan.standY
+            local approach = D.approachSecondary
+            if type(approach) ~= "function" then return false, "actor-owned approach controller unavailable" end
+            local arrived, status = approach(2, context.identity.persistentId,
+                context.identity.generation, detail.plan.standX, detail.plan.standY,
+                job.payload.z, 0.65)
+            if arrived == true then
+                clearTaskPose(context, job, "approached")
+                job.state.phase = "completed"
+                return "completed"
+            end
+            if arrived == false then
+                job.state.phase = "approaching"
+                job.state.lastApproachStatus = tostring(status)
+                return "running"
+            end
+            return false, status or "seat approach failed"
+        end,
+        cancel = function(body, context, job, reason)
+            local pose = type(context) == "table" and context.pose or nil
+            if type(pose) ~= "table" or pose.taskId ~= job.id then return true end
+            local stop = D.stopSecondaryPath
+            if type(stop) ~= "function" then return false end
+            local stopped = stop(2, context.identity.persistentId, context.identity.generation)
+            if stopped ~= true then
+                job.state.phase = "cleanup-pending"
+                job.state.cleanupReason = tostring(reason or "cancelled")
+                return false
+            end
+            clearTaskPose(context, job, "cancelled")
+            job.state.phase = "cancelled"
+            return true
+        end,
+    }
+end
+
+local taskRuntime = D.TaskRuntime
+if type(taskRuntime) == "table" and type(taskRuntime.register) == "function"
+        and type(taskRuntime._handlers) == "table"
+        and taskRuntime._handlers.approachSeat == nil then
+    local registered, registerError = taskRuntime.register("approachSeat", approachSeatHandler())
+    SR.APPROACH_SEAT_REGISTERED = registered == true
+    if not registered then
+        SR.APPROACH_SEAT_ERROR = tostring(registerError)
+    end
+else
+    SR.APPROACH_SEAT_REGISTERED = type(taskRuntime) == "table"
+        and type(taskRuntime._handlers) == "table"
+        and taskRuntime._handlers.approachSeat ~= nil
+end
+
+function SR.enqueueApproachSeat(slot, radius)
+    local record, _, body, actorError = actor(slot)
+    if record == nil then return false, actorError end
+    if SR.APPROACH_SEAT_REGISTERED ~= true then
+        return false, SR.APPROACH_SEAT_ERROR or "actor-owned seat approach task is unavailable"
+    end
+    local candidate, reason = SR.findNearest(slot, radius)
+    if candidate == nil then return false, reason or "no safe unoccupied seat found" end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.makeTargetKey) ~= "function" then
+        return false, "world-resource coordinator unavailable"
+    end
+    local keyOK, targetKey, keyError = pcall(
+        world.makeTargetKey, "seat", candidate.x, candidate.y, candidate.z, candidate.objectId)
+    if not keyOK or type(targetKey) ~= "string" then
+        return false, keyError or "seat target key unavailable"
+    end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return false, "world cell unavailable before queueing seat approach" end
+    local exactObject, exactSquare = findExactObject(cell, candidate)
+    if exactObject == nil or not isSeat(exactObject) or occupied(exactObject, body)
+            or adjacentPlan(body, exactObject, exactSquare, cell) == nil then
+        return false, "seat changed or became occupied before task enqueue"
+    end
+    return taskRuntime.enqueue(slot, record.persistentId, record.generation,
+        "approachSeat", targetKey, {
+            x=candidate.x, y=candidate.y, z=candidate.z,
+            objectId=candidate.objectId,
+        }, {timeoutMs=120000})
+end
+
 print("[DualCompanion] actor-scoped seat resolver loaded (v" .. tostring(SR.VERSION) .. ")")
