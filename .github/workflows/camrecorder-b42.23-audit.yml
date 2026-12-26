@@ -7,6 +7,7 @@ on:
       - "CamRecorder/**"
       - "pz42.23/projectzomboid.jar"
       - "ZombieBuddy/**"
+      - "Viewpoint/**"
       - ".github/workflows/camrecorder-b42.23-audit.yml"
   workflow_dispatch:
 
@@ -32,6 +33,7 @@ jobs:
           test -s CamRecorder/42/media/java/client/CamRecorder.jar
           test -s pz42.23/projectzomboid.jar
           test -s ZombieBuddy/libs/ZombieBuddy.jar
+          test -s Viewpoint/42/media/java/client/Viewpoint.jar
           jar tf CamRecorder/42/media/java/client/CamRecorder.jar > "$RUNNER_TEMP/camrecorder-entries.txt"
           for class in camrecorder/Main.class camrecorder/VideoLab.class camrecorder/FixedProbe.class camrecorder/ViewpointApi.class; do
             grep -Fx "$class" "$RUNNER_TEMP/camrecorder-entries.txt"
@@ -43,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CP="CamRecorder/42/media/java/client/CamRecorder.jar:ZombieBuddy/libs/ZombieBuddy.jar:pz42.23/projectzomboid.jar"
+          CP="CamRecorder/42/media/java/client/CamRecorder.jar:ZombieBuddy/libs/ZombieBuddy.jar:Viewpoint/42/media/java/client/Viewpoint.jar:pz42.23/projectzomboid.jar"
           javap -classpath "$CP" -p camrecorder.Main camrecorder.VideoLab camrecorder.FixedProbe camrecorder.ViewpointApi
           major=$(javap -classpath "$CP" -verbose camrecorder.Main | awk '/major version:/ {print $3; exit}')
           test -n "$major"
@@ -58,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           JAR="CamRecorder/42/media/java/client/CamRecorder.jar"
-          CP="ZombieBuddy/libs/ZombieBuddy.jar:pz42.23/projectzomboid.jar"
+          CP="ZombieBuddy/libs/ZombieBuddy.jar:Viewpoint/42/media/java/client/Viewpoint.jar:pz42.23/projectzomboid.jar"
           jdeps --multi-release base --missing-deps --class-path "$CP" "$JAR" | tee "$RUNNER_TEMP/camrecorder-missing-deps.txt" || true
           if grep -E -- '-> (zombie\.|me\.zed_0xff\.zombie_buddy\.)' "$RUNNER_TEMP/camrecorder-missing-deps.txt"; then
             echo "CamRecorder references a missing PZ or ZombieBuddy class."
