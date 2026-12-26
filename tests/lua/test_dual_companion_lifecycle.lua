@@ -447,9 +447,10 @@ local bedSprite = {
     getName = function() return "beds_test_head" end,
     getSpriteGrid = function() return bedGrid end,
 }
+local bedFacing = "E"
 local bedProperties = {
     has = function(_, flag) return flag == IsoFlagType.bed end,
-    get = function(_, key) if key == "Facing" then return "E" end return nil end,
+    get = function(_, key) if key == "Facing" then return bedFacing end return nil end,
 }
 local bedObject = {
     getSprite = function() return bedSprite end,
@@ -458,6 +459,10 @@ local bedObject = {
     isFurnitureOccupied = function() return bedOccupiedFlag end,
 }
 bedSquare.objects = javaList({bedObject})
+bedFacing = nil
+assert(seatResolver.findNearestBed(2, 4) == nil,
+    "bed discovery must reject unknown facing instead of guessing head/foot orientation")
+bedFacing = "E"
 local bedCandidate, bedFindError, bedCount = seatResolver.findNearestBed(2, 4)
 assert(bedCandidate ~= nil and bedFindError == nil and bedCount == 1,
     "bed resolver must find a multi-tile bed through sprite-grid geometry")
