@@ -1,0 +1,67 @@
+name: CamRecorder B42.23 Java Bridge Audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "CamRecorder/**"
+      - "pz42.23/projectzomboid.jar"
+      - "ZombieBuddy/**"
+      - ".github/workflows/camrecorder-b42.23-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  java-bridge-audit:
+    name: Inspect CamRecorder bridge against B42.23 runtime
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Verify bridge and runtime inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s CamRecorder/42/media/java/client/CamRecorder.jar
+          test -s pz42.23/projectzomboid.jar
+          test -s ZombieBuddy/libs/ZombieBuddy.jar
+          jar tf CamRecorder/42/media/java/client/CamRecorder.jar > "$RUNNER_TEMP/camrecorder-entries.txt"
+          for class in camrecorder/Main.class camrecorder/VideoLab.class camrecorder/FixedProbe.class camrecorder/ViewpointApi.class; do
+            grep -Fx "$class" "$RUNNER_TEMP/camrecorder-entries.txt"
+          done
+          grep -Fx "javaPkgName=camrecorder" CamRecorder/42/mod.info
+          grep -Fx "javaJarFile=media/java/client/CamRecorder.jar" CamRecorder/42/mod.info
+
+      - name: Check Java class format and entry points
+        shell: bash
+        run: |
+          set -euo pipefail
+          CP="CamRecorder/42/media/java/client/CamRecorder.jar:ZombieBuddy/libs/ZombieBuddy.jar:pz42.23/projectzomboid.jar"
+          javap -classpath "$CP" -p camrecorder.Main camrecorder.VideoLab camrecorder.FixedProbe camrecorder.ViewpointApi
+          major=$(javap -classpath "$CP" -verbose camrecorder.Main | awk '/major version:/ {print $3; exit}')
+          test -n "$major"
+          if [ "$major" -gt 69 ]; then
+            echo "CamRecorder bytecode major $major is newer than Java 25 (69)."
+            exit 1
+          fi
+          echo "CamRecorder Main class bytecode major: $major"
+
+      - name: Detect missing Project Zomboid and ZombieBuddy classes
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="CamRecorder/42/media/java/client/CamRecorder.jar"
+          CP="ZombieBuddy/libs/ZombieBuddy.jar:pz42.23/projectzomboid.jar"
+          jdeps --multi-release base --missing-deps --class-path "$CP" "$JAR" | tee "$RUNNER_TEMP/camrecorder-missing-deps.txt" || true
+          if grep -E -- '-> (zombie\\.|me\\.zed_0xff\\.zombie_buddy\\.)' "$RUNNER_TEMP/camrecorder-missing-deps.txt"; then
+            echo "CamRecorder references a missing PZ or ZombieBuddy class."
+            exit 1
+          fi
+          echo "No missing Project Zomboid or ZombieBuddy class references detected."
