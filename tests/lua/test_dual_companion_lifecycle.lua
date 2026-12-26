@@ -595,7 +595,8 @@ holdApproach = true
 local interruptedMoving, interruptedMovingStatus = addon.TaskRuntime.update(
     2, secondaryRecord.persistentId, secondaryRecord.generation)
 assert(interruptedMoving == true and interruptedMovingStatus == "running",
-    "seat approach must retain its lease while the actor is moving")
+    "seat approach must retain its lease while the actor is moving: "
+        .. tostring(interruptedMoving) .. "/" .. tostring(interruptedMovingStatus))
 seatOccupied = true
 local interruptedUpdate = addon.TaskRuntime.update(2,
     secondaryRecord.persistentId, secondaryRecord.generation)
