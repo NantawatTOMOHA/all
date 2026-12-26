@@ -154,3 +154,12 @@ Stay With Me Original (rdflwr13/stay-with-me, default branch):
 - Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskSeat.lua: 69ac6efac70869e70c661d978f65ad25fb83d8b3.
 
 A blob SHA identifies the exact file content inspected at that moment; it does not guarantee the remote branch will remain at that revision. Re-fetch and compare before using the source for a new implementation.
+
+### Sim Life behavior ownership verified from source (2026-12-26)
+
+- Viewpoint `StayWithMeRoutine.lua` (blob `0447247e2c587d5094ddd1c35d96fc3db542089e`) defines clock blocks (night, morning, breakfast, chores, lunch, free time, dinner, evening, bedtime) and wraps `SWMChill.rawWeights` to apply time-block weights and availability/need filters. It is a schedule-weight layer, not an independent actor/task executor.
+- Viewpoint `StayWithMeChill.lua` (blob `b441ec2661c1a06100d74b9a8c61d8f7203aeb54`, 6,600 lines) owns the large home-activity runtime: world scans, safe spots, furniture/bed/shower/stove/fridge detection, approach/pathing, pose phases, sound/voice, and activity cleanup. Its local `body()` resolves `Bridge.body`; it directly coordinates `BridgeTask`, `BridgeMove`, and `Bridge.setPose`. **Do not call its runtime helpers for Companion 2.** Reimplement only the behavior through actor-scoped TaskRuntime/PoseController adapters.
+- Viewpoint `StayWithMeLife.lua` (blob `834f0e317aac4fd7655bc92681e18fb2a6ea9248`) owns recruitment/relationship/story entry and lifecycle hooks, not the daily routine executor. Keep its scope separate from autonomous home activities.
+- Viewpoint `StayWithMeCompat.lua` (blob `05ff98544ccb6e164d0a6772774ddb373b885ef0`) patches Original menus, travel/home hooks, and Original helpers; it is a compatibility layer with explicit singleton references, not a Companion 2 adapter.
+- Add-on `DualCompanionSimLife.lua` owns persistent per-identity personality, needs, mood, habits, memories, preferences, learned affinity, and candidate scoring. It intentionally does not execute engine actions. `DualCompanionTaskRuntime.lua` and actor-owned task adapters must own actual world actions; do not merge decision scoring into the task executor.
+- Recent Sim Life regression fixes: absent affinity is neutral (50); first completed activity moves 50 to 52; setting/clearing an explicit like/dislike does not create or reset learned affinity; malformed availability/safety/indoor/hour contexts fail closed.
