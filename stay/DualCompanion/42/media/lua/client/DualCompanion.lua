@@ -3188,6 +3188,81 @@ local function maintainOriginalProtection(bridge, body, context)
     return true
 end
 
+-- Actor-owned approach primitive used by pose/task adapters. It reuses the
+-- existing secondary PathFindBehavior2 route state and never writes actor position.
+local function resolveSecondaryRoute(slot, persistentIdValue, generation)
+    if slot ~= 2 then return nil, nil, "only addon-owned slot 2 may approach targets" end
+    local record, status = ActorRegistry.resolve(slot)
+    if status ~= "loaded" or type(record) ~= "table" or record.body == nil
+            or tostring(record.persistentId) ~= tostring(persistentIdValue)
+            or record.generation ~= generation then
+        return nil, nil, "secondary actor identity or generation changed"
+    end
+    local internal = actorRecordBySlot[slot]
+    if internal == nil or internal.context == nil or internal.body ~= record.body then
+        return nil, nil, "secondary actor route context unavailable"
+    end
+    local context = internal.context
+    local owner = {slot=2,persistentId=record.persistentId,generation=record.generation}
+    local bound, bindError = Movement.bind(context.path, owner)
+    if not bound then return nil, nil, bindError or "secondary route ownership unavailable" end
+    return record, context, nil
+end
+
+function D.approachSecondary(slot, persistentIdValue, generation, gx, gy, gz, stopDistance)
+    gx, gy, gz = finiteNumber(gx), finiteNumber(gy), finiteNumber(gz)
+    stopDistance = stopDistance == nil and D.TASK_ARRIVAL_DISTANCE or finiteNumber(stopDistance)
+    if gx == nil or gy == nil or gz == nil or gz ~= math.floor(gz)
+            or stopDistance == nil or stopDistance < 0.1 or stopDistance > 2.0 then
+        return nil, "invalid actor approach destination or stop distance"
+    end
+    local record, context, actorError = resolveSecondaryRoute(
+        slot, persistentIdValue, generation)
+    if record == nil then return nil, actorError end
+    local body, path = record.body, context.path
+    if busy(body) then return false, "actor-busy" end
+    if path.abortPending == true and not retryPendingPathAbort(body, context) then
+        return false, "path-cleanup-pending"
+    end
+    local bx, by, bz = bodyPosition(body)
+    if bx == nil or by == nil or bz == nil then return nil, "actor position unavailable" end
+    if math.floor(bz) ~= gz then return nil, "cross-floor pose approach is unsupported" end
+    if distance(bx, by, gx, gy) <= stopDistance then
+        cancelPath(body, context, true)
+        if path.abortPending == true then return false, "path-cleanup-pending" end
+        return true, "arrived"
+    end
+    local now = nowMs()
+    if now == nil then return nil, "monotonic clock unavailable" end
+    if path.retryAt ~= nil and now < path.retryAt and path.active ~= true then
+        return false, "path-retry-deferred"
+    end
+    if Movement.shouldRepath(path, gx, gy, now) then
+        if not requestActorPath(body, context, gx, gy, gz, now, "pose") then
+            return false, "path-request-retry"
+        end
+    end
+    local advanced, pathResult = advanceActorPath(body, context, now, "pose")
+    if not advanced then return false, "path-update-retry: " .. tostring(pathResult) end
+    bx, by, bz = bodyPosition(body)
+    if bx == nil or by == nil or bz == nil then return nil, "actor position unreadable after path update" end
+    if math.floor(bz) == gz and distance(bx, by, gx, gy) <= stopDistance then
+        cancelPath(body, context, true)
+        if path.abortPending == true then return false, "path-cleanup-pending" end
+        return true, "arrived"
+    end
+    return false, "moving"
+end
+
+function D.stopSecondaryPath(slot, persistentIdValue, generation)
+    local record, context, actorError = resolveSecondaryRoute(
+        slot, persistentIdValue, generation)
+    if record == nil then return false, actorError end
+    cancelPath(record.body, context, true)
+    return context.path.abortPending ~= true,
+        context.path.abortPending == true and "path cleanup remains pending" or nil
+end
+
 local function updateSecondary(body)
     if not valid(body) then return end
     local bridge = rawget(_G, "Bridge")
