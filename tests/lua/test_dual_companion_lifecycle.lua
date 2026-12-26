@@ -3742,6 +3742,39 @@ do
         "scheduler test requires the exact actor context")
     local originalQueue, originalActive = actorContext.task.jobQueue, actorContext.task.activeJob
     actorContext.task.jobQueue, actorContext.task.activeJob = {}, nil
+
+    -- Exercise the actual production threat scanner, not only the scheduler's
+    -- injected boolean gate. Unknown/oversized lists and JNI failures are unsafe.
+    local safety = assert(addon.SimLifeSafety)
+    local originalZombieList = cell.getZombieList
+    cell.getZombieList = function() return javaList({primary, secondary}) end
+    actorContext.simLifeThreatCache = nil
+    assert(safety.threatSafe(secondary, actorContext) == true,
+        "threat scan must accept a bounded list containing only the two companions")
+    local nearbyThreat = makeBody(880, secondary.x + 1, secondary.y)
+    cell.getZombieList = function() return javaList({primary, secondary, nearbyThreat}) end
+    actorContext.simLifeThreatCache = nil
+    assert(safety.threatSafe(secondary, actorContext) == false,
+        "living same-floor zombie within eight tiles must block Sim Life rest")
+    nearbyThreat.dead = true
+    actorContext.simLifeThreatCache = nil
+    assert(safety.threatSafe(secondary, actorContext) == true,
+        "dead nearby zombies must not block Sim Life rest")
+    nearbyThreat.dead = false
+    local originalThreatGetX = nearbyThreat.getX
+    nearbyThreat.getX = function() error("simulated threat coordinate JNI failure") end
+    actorContext.simLifeThreatCache = nil
+    assert(safety.threatSafe(secondary, actorContext) == false,
+        "unreadable nearby threat coordinates must fail closed")
+    nearbyThreat.getX = originalThreatGetX
+    local oversizedThreatList = {}
+    for i = 1, 257 do oversizedThreatList[i] = primary end
+    cell.getZombieList = function() return javaList(oversizedThreatList) end
+    actorContext.simLifeThreatCache = nil
+    assert(safety.threatSafe(secondary, actorContext) == false,
+        "oversized nearby threat lists must fail closed before scanning")
+    cell.getZombieList = originalZombieList
+    actorContext.simLifeThreatCache = nil
     local standCalls, queuedCalls = 0, 0
     local standPendingOnce = true
     seatResolver.enqueueSitSeat = function(slot, radius)
