@@ -1018,7 +1018,7 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
 - [x] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the actor-owned chair Sit/Stand animation/rollback API.
 - [~] Implement actor-owned chair/bed approach movement and Follow route handoff through the existing PathFindBehavior2 state; harness tests pass, but full in-game path preemption and Follow replan remain unverified.
-- [x] Current PR #46 head `435e3b3b4d0d54af94ac575555d7ec1f7bce2e3c` passed both PR CI run `51930013113` and Push CI run `51930006638`; all three jobs passed in each run (B42.23 runtime/lifecycle, changed-file Lua 5.1 syntax, and Java 25 compile).
+- [x] Latest completed PR/Push CI for code head `4f36388fd0b2b0c11c8f7a6023172200e5f03da5` passed PR run `51930718400` and Push run `51930713813`; all three jobs passed in each run (B42.23 runtime/lifecycle, changed-file Lua 5.1 syntax, and Java 25 compile). Subsequent checklist/README-only commits do not change the tested Lua implementation.
 - [x] Implement actor-owned chair Sit/Stand through TaskRuntime: exact slot-2 body, exact chair lease, verified animation flags, retryable stand animation and PathFindBehavior2 exit; partial setter failures roll back before releasing the chair. Regression coverage includes normal Sit/Stand, injected mid-transaction setter failure, radial Sit/Stand menu state, no collision mutation and no direct coordinate writes.
 - [~] Validate bed approach arbitration and full multi-tile occupancy in the live game; harness coverage exists, but B42.23 in-game behavior is unverified.
 - [ ] Implement Lay/GetUp animation lifecycle and bed-part cleanup.
