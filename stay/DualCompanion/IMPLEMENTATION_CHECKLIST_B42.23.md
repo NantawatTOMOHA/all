@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head; Sim Life sparse-provider and contradictory-preference fixes are committed, awaiting fresh CI. Current ledger: 500 done, 52 partial, 122 open (674 total; strict checked-box ratio 74.18%). No live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 528 done, 53 partial, 131 open (712 total; strict checked-box ratio 74.16%). The latest complete code CI must be checked separately; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -984,7 +984,7 @@ Current ledger recount after section 60: 470 done, 44 partial, 112 open (626 tot
 - [x] Added lifecycle regressions for reservation, duplicate reservation rejection, exact lease-token validation, stale generation, wrong token, malformed coordinates, lease renewal, completed/cancelled cleanup and slot-1 rejection.
 - [x] Added the new module to the B42.23 CI Lua syntax gate.
 - [~] Fresh Push/PR CI for the exact final source/test/documentation head must pass before this foundation is considered verified.
-- [ ] Add engine-backed seat/bed object resolution, occupancy checks, actor-specific approach routes and verified B42.23 pose/animation entry points.
+- [x] Add engine-backed chair/bed object discovery, exact object revalidation, occupancy checks and actor-owned reservations through SeatResolver; actor-specific approach and pose animation remain separate incomplete work.
 - [ ] Add interrupt-safe partial rollback for real Java pose/seat state; retain the reservation until engine state is positively restored.
 - [ ] Add independent C1/C2 seat/bed contention, save/load, chunk unload/reload and copied-save tests.
 - [ ] Only after the above gates, register sit, lay, read and Sim Life rest/hobby actions. This foundation is a reservation state machine, not a playable Sit/Lay feature.
@@ -1009,6 +1009,7 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Adds nearest-bed discovery, exact head-tile reservation, validation, renewal and cancellation APIs through the existing PoseController/WorldCoordinator.
 - [x] Adds lifecycle regressions for discovery, object identity, stand-square selection, occupancy changes, cancellation, primary-slot rejection and invalid radius.
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
+- [x] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the Sit/Bed/occupancy APIs used by the future animation adapter.
 - [ ] Implement actor-owned approach movement and preemption/restore of Follow routing without duplicating PathFindBehavior2 ownership.
 - [ ] Implement chair Sit/Stand animation lifecycle with collision left unchanged and verified rollback of every Java-side state mutation.
 - [ ] Implement actor-owned bed approach arbitration and a safe multi-tile bed occupancy lifecycle in game.
