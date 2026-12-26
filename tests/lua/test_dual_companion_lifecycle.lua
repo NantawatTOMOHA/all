@@ -177,6 +177,7 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua")
 dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionPoseController.lua")
+dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
 assert(type(addon) == "table" and addon.VERSION == "0.6.12", "addon must load")
@@ -310,6 +311,110 @@ assert(cancelledPose.phase == "idle" and cancelledPose.last.status == "cancelled
     "cancelled pose action must leave no active reservation")
 local wrongSlotPose = poseController.reserve(1, 1, 1, "seat", 1, 1, 0, "primary-seat")
 assert(wrongSlotPose == false, "pose controller must never mutate primary slot")
+
+-- Actor-scoped seat discovery: real square/object identity, engine adjacent
+-- position, occupancy revalidation, exact lease and slot-2-only ownership.
+local seatResolver = assert(addon.SeatResolver)
+assert(seatResolver.VERSION == 1, "seat resolver must load")
+local savedGetCell, savedSeatingManager, savedVector3f = getCell, SeatingManager, Vector3f
+local savedIsoFlagType, savedInstanceof = IsoFlagType, instanceof
+local seatSquares = {}
+local function testSquare(x, y, z)
+    local sq = {x=x,y=y,z=z,objects=javaList({}),movers=javaList({})}
+    sq.getX = function(self) return self.x end
+    sq.getY = function(self) return self.y end
+    sq.getZ = function(self) return self.z end
+    sq.getObjects = function(self) return self.objects end
+    sq.getMovingObjects = function(self) return self.movers end
+    sq.isFree = function() return true end
+    sq.isSolidFloor = function() return true end
+    sq.HasStairs = function() return false end
+    sq.isWallTo = function() return false end
+    sq.getDoorTo = function() return nil end
+    sq.getWindowTo = function() return nil end
+    sq.isHoppableTo = function() return false end
+    seatSquares[x .. ":" .. y .. ":" .. z] = sq
+    return sq
+end
+local actorSquare = testSquare(10, 10, 0)
+local standSquare = testSquare(11, 10, 0)
+local seatSquare = testSquare(12, 10, 0)
+secondary.square = actorSquare
+local seatOccupied = false
+local seatSprite = {
+    getName = function() return "furniture_seat_test" end,
+    getSpriteGrid = function() return nil end,
+}
+local seatProperties = {
+    has = function(_, flag) return false end,
+    get = function() return nil end,
+}
+local seatObject = {
+    getSprite = function() return seatSprite end,
+    getProperties = function() return seatProperties end,
+    getSquare = function() return seatSquare end,
+    isFurnitureOccupied = function() return seatOccupied end,
+}
+seatSquare.objects = javaList({seatObject})
+getCell = function()
+    return {
+        getGridSquare = function(_, x, y, z)
+            return seatSquares[x .. ":" .. y .. ":" .. z]
+        end,
+    }
+end
+Vector3f = {
+    new = function()
+        local value = {px=11.5,py=10.5}
+        value.x = function(self) return self.px end
+        value.y = function(self) return self.py end
+        return value
+    end,
+}
+SeatingManager = {
+    getInstance = function()
+        return {
+            getTilePositionCount = function(_, object) return object == seatObject and 1 or 0 end,
+            getAdjacentPosition = function(_, body, object, direction, side, stateName, animation, position)
+                position.px, position.py = 11.5, 10.5
+                return body == secondary and object == seatObject
+            end,
+        }
+    end,
+}
+IsoFlagType = {bed="bed"}
+instanceof = function() return false end
+local seatCandidate, seatFindError, seatCount = seatResolver.findNearest(2, 4)
+assert(seatCandidate ~= nil and seatFindError == nil and seatCount == 1,
+    "seat resolver must find one safe nearby chair without touching Bridge.body")
+assert(seatCandidate.objectId:find("furniture_seat_test", 1, true) ~= nil
+    and seatCandidate.standSquareX == 11 and seatCandidate.standSquareY == 10,
+    "seat candidate must retain exact object identity and a valid adjacent stand square")
+local seatReserveOK, seatReservation = seatResolver.reserveNearest(2, 4)
+assert(seatReserveOK == true and type(seatReservation.actionToken) == "string",
+    "seat resolver must reserve the exact candidate through PoseController")
+assert(seatResolver.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, seatReservation.actionToken) == true,
+    "seat reservation must re-resolve the exact object and stand square")
+seatOccupied = true
+assert(seatResolver.validate(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, seatReservation.actionToken) == false,
+    "seat reservation must fail closed when the real furniture becomes occupied")
+seatOccupied = false
+assert(seatResolver.release(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, seatReservation.actionToken, "cancelled") == true,
+    "seat resolver must release the exact reservation on cancellation")
+local noSeat, noSeatReason = seatResolver.findNearest(1, 4)
+assert(noSeat == nil and tostring(noSeatReason):find("slot 2", 1, true) ~= nil,
+    "seat resolver must never discover or control the primary companion")
+assert(seatResolver.findNearest(2, 0) == nil,
+    "seat resolver must reject an unsafe search radius")
+getCell, SeatingManager, Vector3f = savedGetCell, savedSeatingManager, savedVector3f
+IsoFlagType, instanceof = savedIsoFlagType, savedInstanceof
+secondary.square = {}
+local seatContextAfter = assert(addon.getControllerState(2))
+assert(seatContextAfter.control.hasActiveAction == false,
+    "seat cancellation must leave no active actor action token")
 
 local initialControllerState = assert(addon.getControllerState(2))
 assert(type(initialControllerState.task.jobs) == "table"
