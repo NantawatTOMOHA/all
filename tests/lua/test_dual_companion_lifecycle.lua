@@ -703,6 +703,31 @@ local bedApproachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(bedApproachPose.phase == "idle" and bedApproachPose.targetKey == nil,
     "completed bed approach must release actor pose ownership")
+-- Bed approach cancellation must stop the exact secondary path before releasing
+-- its pose lease; it must not leave a stale route running after user cancellation.
+secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
+holdApproach = true
+local bedCancelQueued, bedCancelJobId = seatResolver.enqueueApproachBed(2, 4)
+assert(bedCancelQueued == true and type(bedCancelJobId) == "string",
+    "bed approach must be queueable for cancellation regression")
+assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true,
+    "bed approach cancellation regression must start")
+local bedCancelRunning, bedCancelRunningStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(bedCancelRunning == true and bedCancelRunningStatus == "running",
+    "bed approach cancellation regression must own a live path")
+local bedCancelCountBefore = pathCancelCount
+assert(addon.TaskRuntime.cancel(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, bedCancelJobId, "bed-cancel-regression") == true,
+    "bed approach cancellation must complete its path rollback")
+assert(pathCancelCount > bedCancelCountBefore,
+    "bed approach cancellation must stop PathFindBehavior2 before releasing ownership")
+holdApproach = false
+local bedCancelledPose = assert(poseController.snapshot(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(bedCancelledPose.phase == "idle" and bedCancelledPose.targetKey == nil,
+    "cancelled bed approach must clear its exact actor pose reservation")
 assert(directPositionWrites == 0,
     "chair/bed approach must never teleport by calling setX/setY/setZ")
 assert(collisionWrites == 0,
