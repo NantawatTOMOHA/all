@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 536 done, 56 partial, 128 open (720 total; strict checked-box ratio 74.44%). The latest complete code CI must be checked separately; no live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 537 done, 55 partial, 128 open (720 total; strict checked-box ratio 74.58%). The latest complete code CI must be checked separately; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1018,7 +1018,7 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
 - [x] Adds exact B42.23 runtime-fixture probes for SeatingManager tile-position/adjacent-position methods and the actor-owned chair Sit/Stand animation/rollback API.
 - [~] Implement actor-owned chair/bed approach movement and Follow route handoff through the existing PathFindBehavior2 state; harness tests pass, but full in-game path preemption and Follow replan remain unverified.
-- [~] Latest PR CI for the current head has passed the B42.23 runtime/lifecycle job; changed-file Lua syntax and Java 25 compile jobs are still running and must both finish successfully.
+- [x] Current PR #46 head `435e3b3b4d0d54af94ac575555d7ec1f7bce2e3c` passed both PR CI run `51930013113` and Push CI run `51930006638`; all three jobs passed in each run (B42.23 runtime/lifecycle, changed-file Lua 5.1 syntax, and Java 25 compile).
 - [x] Implement actor-owned chair Sit/Stand through TaskRuntime: exact slot-2 body, exact chair lease, verified animation flags, retryable stand animation and PathFindBehavior2 exit; partial setter failures roll back before releasing the chair. Regression coverage includes normal Sit/Stand, injected mid-transaction setter failure, radial Sit/Stand menu state, no collision mutation and no direct coordinate writes.
 - [~] Validate bed approach arbitration and full multi-tile occupancy in the live game; harness coverage exists, but B42.23 in-game behavior is unverified.
 - [ ] Implement Lay/GetUp animation lifecycle and bed-part cleanup.
