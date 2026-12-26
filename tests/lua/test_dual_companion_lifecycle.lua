@@ -485,6 +485,49 @@ local racedBedReserve = seatResolver.reserveNearestBed(2, 4)
 assert(racedBedReserve == false,
     "bed resolver must recheck full-grid occupancy after discovery and before acquiring a lease")
 bedObject.isFurnitureOccupied = originalBedOccupancy
+
+assert(seatResolver.APPROACH_SEAT_REGISTERED == true,
+    "SeatResolver must register its actor-owned approach task exactly once")
+local savedPathGetter = secondary.getPathFindBehavior2
+local savedSecondaryX, savedSecondaryY, savedSecondaryZ = secondary.x, secondary.y, secondary.z
+local approachTarget
+local approachPath = {
+    pathToLocationF = function(_, x, y, z) approachTarget = {x=x,y=y,z=z} end,
+    update = function()
+        assert(approachTarget ~= nil, "approach path must be requested before update")
+        secondary.x, secondary.y, secondary.z = approachTarget.x, approachTarget.y, approachTarget.z
+        return "Succeeded"
+    end,
+    cancel = function() end,
+    reset = function() end,
+}
+secondary.getPathFindBehavior2 = function() return approachPath end
+secondary.action = "idle"
+secondary.x, secondary.y, secondary.z = 10, 10, 0
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true,
+    "approach test must begin with the actor-owned path state safely neutralized")
+local approachQueued, approachJobId = seatResolver.enqueueApproachSeat(2, 4)
+assert(approachQueued == true and type(approachJobId) == "string",
+    "seat approach must enqueue through the existing TaskRuntime and exact world lease")
+local approachStartOK, approachStartStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(approachStartOK == true and approachStartStatus == "started",
+    "seat approach task must validate its target lease and start")
+local approachDone, approachDoneStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(approachDone == true and approachDoneStatus == "completed",
+    "seat approach task must advance the actor-owned route and complete at the stand square")
+assert(math.abs(secondary.x - 11.5) < 0.01 and math.abs(secondary.y - 10.5) < 0.01,
+    "seat approach must move through PathFindBehavior2 to the engine-derived stand square")
+local approachPose = assert(poseController.snapshot(
+    2, secondaryRecord.persistentId, secondaryRecord.generation))
+assert(approachPose.phase == "idle" and approachPose.targetKey == nil,
+    "completed seat approach must release actor pose state")
+secondary.getPathFindBehavior2 = savedPathGetter
+secondary.x, secondary.y, secondary.z = savedSecondaryX, savedSecondaryY, savedSecondaryZ
+secondary.action = nil
+
 local noSeat, noSeatReason = seatResolver.findNearest(1, 4)
 assert(noSeat == nil and tostring(noSeatReason):find("slot 2", 1, true) ~= nil,
     "seat resolver must never discover or control the primary companion")
