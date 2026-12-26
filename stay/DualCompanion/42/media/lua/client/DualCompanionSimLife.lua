@@ -544,8 +544,18 @@ function SL.chooseActivity(slot, context)
                 if activity == "resting" or activity == "watching_tv" or activity == "reading" then add(22, "low_energy") end
                 if activity == "exercise" then add(-35, "low_energy") end
             end
+            if n.hunger < 30 and (activity == "cooking" or activity == "shared_meal") then
+                add(24, "hunger_need")
+            elseif n.hunger < 50 and (activity == "cooking" or activity == "shared_meal") then
+                add(12, "hunger_need")
+            end
             if n.social < 30 and (activity == "conversation" or activity == "shared_meal" or activity == "animal_care") then add(20, "social_need") end
             if n.fun < 30 and activity ~= "cleaning" then add(14, "fun_need") end
+            if n.order < 30 and activity == "cleaning" then
+                add(18, "order_need")
+            elseif n.order < 50 and activity == "cleaning" then
+                add(9, "order_need")
+            end
             if n.stress > 65 and (activity == "resting" or activity == "music" or activity == "fishing" or activity == "reading") then add(18, "stress_relief") end
             if indoor and (activity == "gardening" or activity == "fishing" or activity == "exercise") then add(-8, "indoors") end
             if rain and (activity == "gardening" or activity == "fishing") then add(-18, "weather") end
