@@ -15,10 +15,18 @@ local function apiStatus(api,name)
     return ok and tostring(value) or (name.." status error: "..tostring(value))
 end
 
+local function sandboxStatus()
+    if not SandboxVars then return "SandboxVars unavailable" end
+    if SandboxVars.CamRecorder then return "CamRecorder" end
+    if SandboxVars.PZVideoLab then return "PZVideoLab (legacy fallback)" end
+    return "no CamRecorder/PZVideoLab table"
+end
+
 local function report()
     print("[CamRecorder][diagnostic] Java mod: "..javaModStatus())
     print("[CamRecorder][diagnostic] VideoLab: "..apiStatus(VideoLab,"VideoLab"))
     print("[CamRecorder][diagnostic] FixedProbe: "..apiStatus(FixedProbe,"FixedProbe"))
+    print("[CamRecorder][diagnostic] Sandbox config: "..sandboxStatus())
     print("[CamRecorder][diagnostic] Runtime side: client="..tostring(isClient and isClient() or false)
         ..", server="..tostring(isServer and isServer() or false))
 end
