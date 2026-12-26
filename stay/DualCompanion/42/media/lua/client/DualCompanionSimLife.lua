@@ -204,7 +204,7 @@ local function newProfile(id)
             hunger=SL.DEFAULT_NEED, hygiene=SL.DEFAULT_NEED, stress=20, order=50},
         hobbies={primary=hobby, likes={[hobby]=true}, dislikes={}, affinity={[hobby]=10}},
         habits={}, activityCounts={}, recentActivities={}, memories={},
-        totalActivities=0, autonomyEnabled=false, createdAt=nowMs(), updatedAt=nowMs(),
+        totalActivities=0, autonomyEnabled=false, lastRestNight=nil, createdAt=nowMs(), updatedAt=nowMs(),
     }
 end
 
@@ -338,6 +338,9 @@ local function normalizeProfile(profile, id)
     profile.memories = cleanMemories
     profile.totalActivities = clamp(profile.totalActivities, 0, 2147483647)
     profile.autonomyEnabled = profile.autonomyEnabled == true
+    if type(profile.lastRestNight) ~= "string" or #profile.lastRestNight > 32 then
+        profile.lastRestNight = nil
+    end
     profile.createdAt = finite(profile.createdAt) and profile.createdAt or nowMs()
     profile.updatedAt = finite(profile.updatedAt) and profile.updatedAt or nowMs()
     profile.schema = SL.VERSION
@@ -373,6 +376,18 @@ function SL.ensure(slot)
     local profile, err, id = ensureProfile(slot)
     if profile == nil then return false, err end
     return true, {slot=slot, actorId=id, schema=profile.schema, hobby=profile.hobbies.primary}
+end
+
+function SL.markRestNight(slot, nightKey)
+    if slot ~= 2 then return false, "only Companion 2 may persist an autonomous rest night" end
+    if type(nightKey) ~= "string" or nightKey == "" or #nightKey > 32 then
+        return false, "invalid in-game night identity"
+    end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return false, err end
+    profile.lastRestNight = nightKey
+    profile.updatedAt = nowMs()
+    return true
 end
 
 function SL.isAutonomyEnabled(slot)
