@@ -27,6 +27,12 @@ local function call(object, method, ...)
     return pcall(fn, object, ...)
 end
 
+local function methodAvailable(object, method)
+    if object == nil then return false end
+    local ok, fn = pcall(function() return object[method] end)
+    return ok and type(fn) == "function"
+end
+
 local function actor(slot)
     local controller = D.PoseController
     if type(controller) ~= "table" or type(controller.resolveActor) ~= "function" then
@@ -924,11 +930,28 @@ local function chairPoseHandler()
             local asleepOK, asleep = call(body, "isAsleep")
             local vehicleOK, vehicle = call(body, "getVehicle")
             local deadOK, dead = call(body, "isDead")
+            local animationVariableOK, animationFinished =
+                call(body, "getVariableBoolean", "BumpAnimFinished")
             if not actionOK or action ~= "idle" or not bumpOK or bump ~= ""
                     or not sittingOK or sitting ~= false or not bedOK or bed ~= nil
                     or not asleepOK or asleep ~= false or not vehicleOK or vehicle ~= nil
                     or not deadOK or dead ~= false then
                 return false, "chair sit requires a live, awake, vehicle-free idle actor with no active pose"
+            end
+            if not animationVariableOK or type(animationFinished) ~= "boolean"
+                    or not methodAvailable(detail.object, "setSatChair")
+                    or not methodAvailable(body, "setSitOnFurnitureObject")
+                    or not methodAvailable(body, "setSitOnFurnitureDirection")
+                    or not methodAvailable(body, "setIsResting")
+                    or not methodAvailable(body, "setBed")
+                    or not methodAvailable(body, "setSittingOnFurniture")
+                    or not methodAvailable(body, "setVariable")
+                    or not methodAvailable(body, "clearVariable")
+                    or not methodAvailable(body, "setBumpType") then
+                return false, "B42.23 actor-owned chair animation/rollback API is incomplete"
+            end
+            if sitFace(detail.plan) == nil then
+                return false, "B42.23 chair-facing enum is unavailable"
             end
             return true
         end,
