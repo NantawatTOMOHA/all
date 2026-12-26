@@ -4477,6 +4477,23 @@ function D.installRadialIntegration()
             entries[#entries + 1] = actionEntry("Stay",
                 radial.ICONS and radial.ICONS.keep,
                 function() return D.setMode(2, "stay") end)
+            local seatResolver = D.SeatResolver
+            if type(seatResolver) == "table"
+                    and type(seatResolver.enqueueSitSeat) == "function"
+                    and type(seatResolver.stand) == "function" then
+                local stateOK, actorState = pcall(D.getControllerState, 2)
+                local jobs = stateOK and type(actorState) == "table"
+                    and type(actorState.task) == "table" and actorState.task.jobs or nil
+                if type(jobs) == "table" and jobs.activeKind == "sitSeat" then
+                    entries[#entries + 1] = actionEntry("Stand up",
+                        radial.ICONS and radial.ICONS.keep,
+                        function() return seatResolver.stand(2) end)
+                else
+                    entries[#entries + 1] = actionEntry("Sit on nearest chair",
+                        radial.ICONS and radial.ICONS.keep,
+                        function() return seatResolver.enqueueSitSeat(2) end)
+                end
+            end
             entries[#entries + 1] = actionEntry("Formation: Left",
                 radial.ICONS and radial.ICONS.follow,
                 function() return D.setFormationSlot(2, "left") end)
