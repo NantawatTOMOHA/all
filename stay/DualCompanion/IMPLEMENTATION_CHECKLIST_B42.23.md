@@ -1004,7 +1004,8 @@ Progress note: no collision, position, animation, or primary-companion state is 
 - [x] Builds a coordinate/sprite/object-index identity and re-resolves that exact object before accepting a reservation.
 - [x] Adds nearest-seat discovery, reservation through the existing PoseController/WorldCoordinator, renewal and exact revalidation/release APIs.
 - [x] Adds multi-tile real-bed head/foot resolution using sprite-grid width/height, sprite-grid tile position and Facing/SeatingManager direction; reservation identity is bound to the resolved head object, not the scanned foot tile.
-- [x] Checks both bed head and foot squares for other moving characters and revalidates bed occupancy before retaining the reservation.
+- [x] Checks every tile in the bed sprite-grid footprint for other moving characters, requires the full grid to be loaded, and revalidates occupancy before retaining the reservation.
+- [x] Shares one bounded nearby-world-object scan and deterministic candidate sorter between chair and bed discovery; both enforce a 20,000-object scan cap and 128-candidate cap.
 - [x] Adds nearest-bed discovery, exact head-tile reservation, validation, renewal and cancellation APIs through the existing PoseController/WorldCoordinator.
 - [x] Adds lifecycle regressions for discovery, object identity, stand-square selection, occupancy changes, cancellation, primary-slot rejection and invalid radius.
 - [x] Adds the SeatResolver file to the B42.23 Lua 5.1 CI syntax gate.
