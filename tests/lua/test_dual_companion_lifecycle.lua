@@ -3778,7 +3778,7 @@ do
     assert(waiting == true and standCalls == 0,
         "queued rest must retain ownership without standing prematurely")
     actorContext.task.jobQueue = {}
-    actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat"}
+    actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat", handlerState={phase="sitting", seatedAt=clock}}
     local active = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, false)
     assert(active == true and standCalls == 0,
