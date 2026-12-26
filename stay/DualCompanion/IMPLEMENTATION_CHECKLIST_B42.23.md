@@ -1,6 +1,6 @@
 # Dual Companion B42.23 — Implementation Checklist
 
-Last reconciled 2026-12-26 against PR #46 head. Current ledger: 542 done, 56 partial, 132 open (730 total; strict checked-box ratio 74.25%). The latest CI and engine-fixture evidence is recorded below; no live B42.23 gameplay pass is implied.
+Last reconciled 2026-12-26 against PR #46 head. Current ledger: 545 done, 56 partial, 132 open (733 total; strict checked-box ratio 74.35%). The latest CI and engine-fixture evidence is recorded below; no live B42.23 gameplay pass is implied.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
