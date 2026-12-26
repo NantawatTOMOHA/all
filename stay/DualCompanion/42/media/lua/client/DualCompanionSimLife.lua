@@ -180,6 +180,20 @@ local function newProfile(id)
     }
 end
 
+local function orderedValues(source)
+    local indexed = {}
+    if type(source) ~= "table" then return indexed end
+    for key, value in pairs(source) do
+        if type(key) == "number" and finite(key) and key >= 1 and key == math.floor(key) then
+            indexed[#indexed + 1] = {index=key, value=value}
+        end
+    end
+    table.sort(indexed, function(a, b) return a.index < b.index end)
+    local values = {}
+    for _, entry in ipairs(indexed) do values[#values + 1] = entry.value end
+    return values
+end
+
 local function normalizeProfile(profile, id)
     if type(profile) ~= "table" then return newProfile(id) end
     if cleanId(profile.actorId) ~= id then return newProfile(id) end
@@ -253,7 +267,7 @@ local function normalizeProfile(profile, id)
 
     local cleanRecent = {}
     if type(profile.recentActivities) == "table" then
-        for _, activity in ipairs(profile.recentActivities) do
+        for _, activity in ipairs(orderedValues(profile.recentActivities)) do
             if type(activity) == "string" and ACTIVITIES[activity] then
                 cleanRecent[#cleanRecent + 1] = activity
             end
@@ -264,7 +278,7 @@ local function normalizeProfile(profile, id)
 
     local cleanMemories = {}
     if type(profile.memories) == "table" then
-        for _, memory in ipairs(profile.memories) do
+        for _, memory in ipairs(orderedValues(profile.memories)) do
             if type(memory) == "table" then
                 if memory.kind == "activity" and ACTIVITIES[memory.activity]
                         and (memory.outcome == "completed" or memory.outcome == "interrupted"
