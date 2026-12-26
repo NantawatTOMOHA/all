@@ -1110,7 +1110,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added regression cases for neutral-first learning, preference/learning separation, interrupted outcomes, malformed contexts, empty availability and emergency safety priority.
 - [x] Added regression cases proving explicit Like beats the lowest learned affinity and explicit Dislike beats the highest learned affinity without resetting the learned value.
 - [x] Updated Source Reference Map, Developer Handoff, README and TEST_PLAN with exact Viewpoint blob revisions and the new decision-core invariants.
-- [x] Push run 51939753083 passed changed-file Lua 5.1 syntax and the B42.23 runtime/lifecycle regression step for the neutral-affinity and invalid-context fixes; Java compile and later hunger/order extensions are tracked separately.
+- [x] Push run 51940204049 passed all three jobs (changed-file Lua 5.1 syntax/regressions, B42.23 runtime/lifecycle/API fixture, and Java 25 compile), including neutral-first affinity, malformed context, and explicit preference precedence.
 - [ ] Validate affinity and preference persistence across save/quit/reload on a copied B42.23 save; verify no migration or identity aliasing in an existing Original save.
 
 
@@ -1121,7 +1121,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added bounded mood/intensity activity modifiers for happy, sad, stressed, bored, angry, relaxed, excited and tired states.
 - [x] Added regression coverage for breakfast/cooking, chores/cleaning, evening/TV, bedtime/rest and bored-mood/leisure selection with a neutral profile snapshot restored after the test.
 - [x] Documented the distinction between Viewpoint schedule weights, Viewpoint activity execution, add-on Sim Life decision scoring and actor-owned task execution in README, Source Map, Handoff and TEST_PLAN.
-- [x] Push run 51939753083 passed the Lua lifecycle suite including the nine-block routine and mood regressions; the full runtime/API job and subsequent hunger/order extension are tracked separately.
+- [x] Push run 51940204049 passed all three jobs, including the nine-block routine, mood, hunger/order, and explicit preference precedence regressions.
 - [ ] Connect the decision output to safe actor-owned activity/task adapters and verify real-world task completion, interruption and persistence in a copied B42.23 save.
 
 
@@ -1131,7 +1131,7 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [x] Added household-order scoring: low order favors cleaning; moderate order gives a smaller preference.
 - [x] Added regression assertions for selected activity and explanation reasons (`hunger_need`, `order_need`).
 - [x] Audited all current add-on call sites: profile initialization exists, but no scheduler calls `chooseActivity()` or dispatches decisions; documented this as a remaining autonomy integration gate.
-- [x] Code/test-head Push run 51939865509 passed all three jobs: full B42.23 runtime/lifecycle/API fixture, changed-file Lua 5.1 syntax/regressions, and SmartZOptimizer Java 25 compile. The later commits are documentation/checklist-only.
+- [x] Code/test-head Push run 51940204049 passed all three jobs: full B42.23 runtime/lifecycle/API fixture, changed-file Lua 5.1 syntax/regressions, and SmartZOptimizer Java 25 compile. The later commits are documentation/checklist-only.
 - [ ] Verify needs and decisions persist correctly through save/quit/reload in a copied B42.23 save. Hygiene remains tracked but intentionally has no fake cleaning substitute; it requires a real shower/wash adapter.
 
 Test correction note: the first routine-enabled run 51939638312 exposed an interaction in the affinity test because lunchtime correctly favors cooking. The affinity comparison was moved to the free-time block to isolate learned affinity from meal scheduling; the corrected combined suite passed in 51939865509.
