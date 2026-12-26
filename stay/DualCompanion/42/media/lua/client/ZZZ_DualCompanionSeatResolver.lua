@@ -28,23 +28,13 @@ local function call(object, method, ...)
 end
 
 local function actor(slot)
-    if slot ~= 2 then return nil, nil, nil, "only addon-owned slot 2 can resolve seats" end
-    local registry = D.Registry
-    if type(registry) ~= "table" or type(registry.resolve) ~= "function"
-            or type(registry.getContext) ~= "function" then
-        return nil, nil, nil, "actor registry unavailable"
+    local controller = D.PoseController
+    if type(controller) ~= "table" or type(controller.resolveActor) ~= "function" then
+        return nil, nil, nil, "pose actor resolver unavailable"
     end
-    local ok, record, status = pcall(registry.resolve, slot)
-    if not ok or type(record) ~= "table" or status ~= "loaded" or record.body == nil then
-        return nil, nil, nil, "secondary actor is not loaded"
-    end
-    local contextOK, context, generation = pcall(
-        registry.getContext, slot, record.persistentId, record.generation)
-    if not contextOK or type(context) ~= "table" or generation ~= record.generation
-            or type(context.pose) ~= "table" then
-        return nil, nil, nil, "secondary actor context is unavailable"
-    end
-    return record, context, record.body, nil
+    local record, body, reason = controller.resolveActor(slot)
+    if record == nil then return nil, nil, nil, reason end
+    return record, nil, body, nil
 end
 
 local function spriteInfo(object)
