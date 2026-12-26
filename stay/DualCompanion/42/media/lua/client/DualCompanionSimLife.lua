@@ -138,7 +138,12 @@ local function actorId(slot)
     local bridge = rawget(_G, "Bridge")
     local saved = type(bridge) == "table" and type(bridge.store) == "table" and bridge.store or nil
     if saved == nil then return nil end
-    local id = slot == 1 and saved.bodyId or saved.dualCompanionBodyId
+    local id
+    if slot == 1 then
+        id = saved.bodyId
+    else
+        id = saved.dualCompanionBodyId
+    end
     return cleanId(id)
 end
 
