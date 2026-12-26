@@ -3824,9 +3824,12 @@ do
         "rest completion must be recognized only after TaskRuntime settles stand rollback and lease release")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 1,
         "rest affinity/needs may advance only after verified stand-up")
+    assert(simLife.getProfile(2).lastRestNight == "1",
+        "completed rest night must persist in the Companion 2 profile")
     actorContext.task.activeJob = nil
     actorContext.task.jobQueue = {}
     clock = clock + simLife.Scheduler.DECISION_INTERVAL_MS + 1
+    actorContext.simLifeScheduler = nil -- simulate controller/context recreation after chunk reload
     local sameNight = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(sameNight == false and queuedCalls == 1,
