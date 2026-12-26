@@ -1,5 +1,9 @@
 # Dual Companion — Full Two-NPC Architecture and Acceptance Contract
 
+## Normative dependency and integration roles
+
+Follow [`DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md`](DEPENDENCY_AND_INTEGRATION_CONTRACT_B42.23.md) as the single source of truth: Stay With Me Original (`Bridge`) is the Main Mod and Required Dependency; Dual Companion is an Add-on / Extension; Viewpoint Stay With Me: Sim Life is a development-time reference only; Lifestyle: Hobbies and Lean & Lie are optional integrations; Project A-Life, ZombieBuddy, and TDDUP are compatibility targets, not dependencies. The addon must operate without optional integrations and must preserve all compatibility-target systems. Do not add reference/optional/compatibility projects to `require=`.
+
 Status: design contract for the full release. The current v0.5.6 branch is still an experimental second follower with partial actor-owned foundations and does not satisfy this contract.
 
 ## User-visible outcome
