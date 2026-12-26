@@ -523,17 +523,44 @@ bedSquare.objects = originalBedObjects
 assert(seatResolver.APPROACH_SEAT_REGISTERED == true,
     "SeatResolver must register its actor-owned approach task exactly once")
 local savedPathGetter = secondary.getPathFindBehavior2
+local savedSetX, savedSetY, savedSetZ, savedSetCollidable =
+    secondary.setX, secondary.setY, secondary.setZ, secondary.setCollidable
 local savedSecondaryX, savedSecondaryY, savedSecondaryZ = secondary.x, secondary.y, secondary.z
-local approachTarget
+local approachTarget, holdApproach, pathCancelCount = nil, false, 0
+local directPositionWrites, collisionWrites = 0, 0
+secondary.setX = function(self, value)
+    directPositionWrites = directPositionWrites + 1
+    if type(savedSetX) == "function" then return savedSetX(self, value) end
+    self.x = value
+end
+secondary.setY = function(self, value)
+    directPositionWrites = directPositionWrites + 1
+    if type(savedSetY) == "function" then return savedSetY(self, value) end
+    self.y = value
+end
+secondary.setZ = function(self, value)
+    directPositionWrites = directPositionWrites + 1
+    if type(savedSetZ) == "function" then return savedSetZ(self, value) end
+    self.z = value
+end
+secondary.setCollidable = function() collisionWrites = collisionWrites + 1 end
 local approachPath = {
     pathToLocationF = function(_, x, y, z) approachTarget = {x=x,y=y,z=z} end,
     update = function()
         assert(approachTarget ~= nil, "approach path must be requested before update")
+        if holdApproach then
+            secondary.action = "pathfind"
+            return "Working"
+        end
         secondary.x, secondary.y, secondary.z = approachTarget.x, approachTarget.y, approachTarget.z
+        secondary.action = "idle"
         return "Succeeded"
     end,
-    cancel = function() end,
-    reset = function() end,
+    cancel = function()
+        pathCancelCount = pathCancelCount + 1
+        secondary.action = "idle"
+    end,
+    reset = function() approachTarget = nil end,
 }
 secondary.getPathFindBehavior2 = function() return approachPath end
 secondary.action = "idle"
@@ -551,9 +578,9 @@ assert(approachStartOK == true and approachStartStatus == "started",
 local approachDone, approachDoneStatus = addon.TaskRuntime.update(
     2, secondaryRecord.persistentId, secondaryRecord.generation)
 assert(approachDone == true and approachDoneStatus == "completed",
-    "seat approach task must advance the actor-owned route and complete at the stand square")
+    "seat approach task must advance the actor-owned route and complete at the SeatingManager position")
 assert(math.abs(secondary.x - 11.5) < 0.01 and math.abs(secondary.y - 10.5) < 0.01,
-    "seat approach must move through PathFindBehavior2 to the engine-derived stand square")
+    "seat approach must use PathFindBehavior2 to reach the exact engine-derived chair position")
 local approachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(approachPose.phase == "idle" and approachPose.targetKey == nil,
@@ -563,12 +590,19 @@ assert(interruptedQueued == true, "seat approach must be queueable after prior c
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
     secondaryRecord.generation) == true,
     "interrupted seat approach must start")
+holdApproach = true
+local interruptedMoving, interruptedMovingStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(interruptedMoving == true and interruptedMovingStatus == "running",
+    "seat approach must retain its lease while the actor is moving")
 seatOccupied = true
-local interruptedUpdate = addon.TaskRuntime.update(2, secondaryRecord.persistentId,
-    secondaryRecord.generation)
+local interruptedUpdate = addon.TaskRuntime.update(2,
+    secondaryRecord.persistentId, secondaryRecord.generation)
 assert(interruptedUpdate == false,
     "seat approach must abort when the reserved furniture becomes occupied")
-seatOccupied = false
+assert(pathCancelCount > 0,
+    "occupancy interruption must cancel the active actor-owned PathFindBehavior2 route")
+holdApproach, seatOccupied = false, false
 local interruptedPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(interruptedPose.phase == "idle" and interruptedPose.targetKey == nil,
@@ -578,9 +612,18 @@ assert(cancelQueued == true, "seat approach must be queueable after occupancy ro
 assert(addon.TaskRuntime.update(2, secondaryRecord.persistentId,
     secondaryRecord.generation) == true,
     "cancellable seat approach must start")
+holdApproach = true
+local cancelMoving, cancelMovingStatus = addon.TaskRuntime.update(
+    2, secondaryRecord.persistentId, secondaryRecord.generation)
+assert(cancelMoving == true and cancelMovingStatus == "running",
+    "cancellable seat approach must own a live route before cancellation")
+local cancelCountBefore = pathCancelCount
 assert(addon.TaskRuntime.cancel(2, secondaryRecord.persistentId,
     secondaryRecord.generation, cancelJobId, "regression-cancel") == true,
     "TaskRuntime cancellation must invoke the seat approach rollback")
+assert(pathCancelCount > cancelCountBefore,
+    "explicit cancellation must stop the active actor-owned route")
+holdApproach = false
 local cancelledApproachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(cancelledApproachPose.phase == "idle" and cancelledApproachPose.targetKey == nil,
@@ -604,6 +647,10 @@ local bedApproachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(bedApproachPose.phase == "idle" and bedApproachPose.targetKey == nil,
     "completed bed approach must release actor pose ownership")
+assert(directPositionWrites == 0,
+    "chair/bed approach must never teleport by calling setX/setY/setZ")
+assert(collisionWrites == 0,
+    "chair/bed approach must never mutate collision state")
 secondary.getPathFindBehavior2 = savedPathGetter
 secondary.x, secondary.y, secondary.z = savedSecondaryX, savedSecondaryY, savedSecondaryZ
 secondary.action = nil
