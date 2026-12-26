@@ -1069,3 +1069,12 @@ Scope note: this is a runtime-contract gate only. No bed animation handler or ga
 - [ ] Implement and verify an IsoZombie-compatible bed animation/transition path that preserves normal collision and does not teleport. Until such a path is demonstrated, do not register a Lay/GetUp handler or mark bed parity complete.
 - [x] No duplicate function declarations were found in the reviewed SeatResolver, PoseController, or TaskRuntime modules; the occupancy hardening extends the existing shared helper rather than introducing a second occupancy manager.
 - [~] Bed orientation now fails closed when neither the sprite `Facing` property nor `SeatingManager.getFacingDirection` can resolve head/foot direction; regression added, awaiting the latest PR CI run.
+
+
+## 72. Sim Life learned-activity affinity — 2026-12-26
+
+- [x] Source audit found that completed activities increased the actor-local `hobbies.affinity` value, but `chooseActivity()` did not read that value; learned experience was persisted but had no effect on future choices.
+- [x] Added a bounded affinity contribution to activity scoring, with a neutral midpoint (50) for legacy/uninitialized activity entries. Explicit likes/dislikes remain stronger modifiers.
+- [x] Added lifecycle regressions proving a high learned affinity changes the preferred activity, the explanation includes `learned_affinity`, and reversing the affinity reverses the choice.
+- [~] Await fresh Push and PR CI for the exact code/test head; no test pass is claimed before workflow completion.
+- [ ] Validate preference/affinity persistence through a copied B42.23 save and confirm actual activity adapters consume decisions; the scorer still does not execute chores, hobbies, or animations.
