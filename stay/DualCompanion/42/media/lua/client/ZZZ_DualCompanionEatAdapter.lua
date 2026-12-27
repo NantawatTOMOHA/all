@@ -1,0 +1,286 @@
+-- Stay With Me - Dual Companion: actor-owned eating adapter (B42.23).
+-- Only food already inside Companion 2's own inventory is eligible. This adapter
+-- deliberately does not fetch items, transfer containers, or touch Companion 1.
+DualCompanion = DualCompanion or {}
+local D = DualCompanion
+local RT = D.TaskRuntime
+local EA = D.EatAdapter or {}
+D.EatAdapter = EA
+
+EA.VERSION = 1
+EA.TASK_KIND = "eatFood"
+EA.ANIMATION = "Eat"
+EA.DURATION_WORLD_HOURS = 6 / 3600
+EA.MAX_INVENTORY_ITEMS = 512
+
+local function finite(value)
+    return type(value) == "number" and value == value
+        and value ~= math.huge and value ~= -math.huge
+end
+
+local function validInteger(value)
+    return finite(value) and value >= 0 and value == math.floor(value)
+end
+
+local function safeCall(object, method, ...)
+    if object == nil then return false, nil end
+    local ok, fn = pcall(function() return object[method] end)
+    if not ok or type(fn) ~= "function" then return false, nil end
+    return pcall(fn, object, ...)
+end
+
+local function worldAgeHours()
+    local scheduler = type(D.SimLife) == "table" and D.SimLife.Scheduler or nil
+    if type(scheduler) ~= "table" or type(scheduler.readGameClock) ~= "function" then
+        return nil
+    end
+    local ok, _, _, age = pcall(scheduler.readGameClock)
+    if not ok or not finite(age) or age < 0 then return nil end
+    return age
+end
+
+local function validActorBody(body, requireIdle)
+    local isInstance = rawget(_G, "instanceof")
+    if type(isInstance) ~= "function" then return false, "IsoZombie type inspection unavailable" end
+    local typeOK, isZombie = pcall(isInstance, body, "IsoZombie")
+    if not typeOK or isZombie ~= true then return false, "actor is not a verified IsoZombie" end
+
+    local ok, dead, square, vehicle, asleep, action, bump = pcall(function()
+        return body:isDead(), body:getCurrentSquare(), body:getVehicle(),
+            body:isAsleep(), body:getActionStateName(), body:getBumpType()
+    end)
+    if not ok or dead ~= false or square == nil then
+        return false, "actor lifecycle or loaded square is unreadable"
+    end
+    if vehicle ~= nil or asleep == true then return false, "actor is in a vehicle or asleep" end
+    if requireIdle and action ~= "idle" then return false, "actor is not idle" end
+    if type(bump) ~= "string" then return false, "actor bump state is unreadable" end
+    if requireIdle and bump ~= "" then return false, "actor already owns a bump animation" end
+    return true
+end
+
+local function inventoryOf(body)
+    local ok, inventory = safeCall(body, "getInventory")
+    if not ok or inventory == nil then return nil, "actor inventory unavailable" end
+    local listOK, list = safeCall(inventory, "getItems")
+    if not listOK or list == nil then return nil, "actor inventory item list unavailable" end
+    local sizeOK, size = safeCall(list, "size")
+    if not sizeOK or not validInteger(size) or size > EA.MAX_INVENTORY_ITEMS then
+        return nil, "actor inventory list is unreadable or exceeds the safe scan limit"
+    end
+    return {container=inventory, list=list, size=size}
+end
+
+local function foodIsSafe(item)
+    local foodOK, isFood = safeCall(item, "IsFood")
+    if not foodOK or isFood ~= true then return false end
+
+    local burntOK, burnt = safeCall(item, "isBurnt")
+    local frozenOK, frozen = safeCall(item, "isFrozen")
+    local cookedOK, cooked = safeCall(item, "isCooked")
+    if not burntOK or type(burnt) ~= "boolean"
+            or not frozenOK or type(frozen) ~= "boolean"
+            or not cookedOK or type(cooked) ~= "boolean" then
+        return false
+    end
+    if burnt or frozen then return false end
+
+    local social = rawget(_G, "BridgeSocial")
+    if type(social) ~= "table" or type(social.itemRotten) ~= "function"
+            or type(social.isRawMeat) ~= "function" then
+        return false
+    end
+    local rottenOK, rotten = pcall(social.itemRotten, item)
+    local rawOK, rawMeat = pcall(social.isRawMeat, item)
+    if not rottenOK or type(rotten) ~= "boolean"
+            or not rawOK or type(rawMeat) ~= "boolean" then
+        return false
+    end
+    return not rotten and not rawMeat
+end
+
+local function itemIdentity(item, inventory)
+    if item == nil then return nil end
+    local idOK, id = safeCall(item, "getID")
+    local typeOK, fullType = safeCall(item, "getFullType")
+    local containerOK, container = safeCall(item, "getContainer")
+    if not idOK or not validInteger(id) or not typeOK
+            or type(fullType) ~= "string" or fullType == "" or #fullType > 128
+            or not containerOK or container ~= inventory then
+        return nil
+    end
+    return {itemId=id, itemFullType=fullType}
+end
+
+local function findItem(body, itemId, itemFullType, requireSafe)
+    if not validInteger(itemId) or type(itemFullType) ~= "string"
+            or itemFullType == "" or #itemFullType > 128 then
+        return nil, "invalid food identity"
+    end
+    local view, err = inventoryOf(body)
+    if view == nil then return nil, err end
+    local found = nil
+    for index = 0, view.size - 1 do
+        local itemOK, item = safeCall(view.list, "get", index)
+        if not itemOK then return nil, "actor inventory enumeration failed" end
+        if item ~= nil then
+            local identity = itemIdentity(item, view.container)
+            if identity ~= nil and identity.itemId == itemId
+                    and identity.itemFullType == itemFullType then
+                if found ~= nil then return nil, "food identity is ambiguous in actor inventory" end
+                found = item
+            end
+        end
+    end
+    if found == nil then return nil, "food item is no longer in Companion 2 inventory" end
+    if requireSafe and not foodIsSafe(found) then return nil, "food is unsafe or no longer edible" end
+    return found, nil
+end
+
+function EA.findFood(body)
+    local valid, reason = validActorBody(body, true)
+    if not valid then return nil, reason end
+    local view, err = inventoryOf(body)
+    if view == nil then return nil, err end
+    for index = 0, view.size - 1 do
+        local itemOK, item = safeCall(view.list, "get", index)
+        if not itemOK then return nil, "actor inventory enumeration failed" end
+        if item ~= nil and foodIsSafe(item) then
+            local identity = itemIdentity(item, view.container)
+            if identity ~= nil then return identity end
+        end
+    end
+    return nil, "no safe food in Companion 2's own inventory"
+end
+
+function EA.hasFood(slot)
+    if slot ~= 2 then return false, "only Companion 2 may use this adapter" end
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
+        return false, "actor registry unavailable"
+    end
+    local ok, record, status = pcall(registry.resolve, 2)
+    if not ok or status ~= "loaded" or type(record) ~= "table" then
+        return false, "Companion 2 is not uniquely loaded"
+    end
+    local identity, reason = EA.findFood(record.body)
+    return identity ~= nil, reason
+end
+
+local function clearOwnedAnimation(body)
+    local ok, bump = safeCall(body, "getBumpType")
+    if not ok or type(bump) ~= "string" then return false end
+    if bump ~= EA.ANIMATION then return true end
+    local setOK = safeCall(body, "setBumpType", "")
+    if not setOK then return false end
+    local verifyOK, after = safeCall(body, "getBumpType")
+    return verifyOK and after ~= EA.ANIMATION
+end
+
+local handler = {
+    validate = function(body, _, job)
+        local valid, reason = validActorBody(body, true)
+        if not valid then return false, reason end
+        local payload = type(job) == "table" and job.payload or nil
+        if type(payload) ~= "table" then return false, "food task payload unavailable" end
+        local item, itemError = findItem(body, payload.itemId, payload.itemFullType, true)
+        if item == nil then return false, itemError end
+        return true
+    end,
+
+    start = function(body, _, job)
+        local valid, reason = validActorBody(body, true)
+        if not valid then return false, reason end
+        local payload = job.payload
+        local item, itemError = findItem(body, payload.itemId, payload.itemFullType, true)
+        if item == nil then return false, itemError end
+        local startedAt = worldAgeHours()
+        if startedAt == nil then return false, "B42.23 GameTime world age unavailable" end
+
+        -- Persist rollback intent before changing the actor animation state.
+        job.state.itemId = payload.itemId
+        job.state.itemFullType = payload.itemFullType
+        job.state.startedAtWorldAgeHours = startedAt
+        job.state.animationOwned = true
+        local variableOK = safeCall(body, "setVariable", "BumpAnimFinished", false)
+        if not variableOK then return false, "Eat animation variable API failed" end
+        local bumpOK = safeCall(body, "setBumpType", EA.ANIMATION)
+        if not bumpOK then return false, "Eat bump animation could not start" end
+        local verifyOK, bump = safeCall(body, "getBumpType")
+        if not verifyOK or bump ~= EA.ANIMATION then
+            return false, "Eat bump animation start could not be verified"
+        end
+        return "running"
+    end,
+
+    update = function(body, _, job)
+        local valid, reason = validActorBody(body, false)
+        if not valid then return false, reason end
+        local state = job.state
+        if type(state) ~= "table" or state.animationOwned ~= true
+                or state.commitAttempted == true then
+            return false, "food task state is invalid or already committed"
+        end
+        local item, itemError = findItem(body, state.itemId, state.itemFullType, true)
+        if item == nil then return false, itemError end
+        local bumpOK, bump = safeCall(body, "getBumpType")
+        if not bumpOK or bump ~= EA.ANIMATION then
+            return false, "Eat animation ownership was lost"
+        end
+        local now = worldAgeHours()
+        if now == nil or not finite(state.startedAtWorldAgeHours) or now < state.startedAtWorldAgeHours then
+            return false, "GameTime rollback or unreadable world age interrupted eating"
+        end
+        if now - state.startedAtWorldAgeHours < EA.DURATION_WORLD_HOURS then
+            return "running"
+        end
+
+        -- End the animation before the irreversible engine commit. Mark the
+        -- attempt first so a thrown/false Eat() can never consume the same item twice.
+        if not clearOwnedAnimation(body) then return false, "Eat animation cleanup failed before consume" end
+        state.animationOwned = false
+        state.commitAttempted = true
+        local eatOK, consumed = safeCall(body, "Eat", item, 1.0)
+        if not eatOK or consumed ~= true then
+            return false, eatOK and "IsoGameCharacter.Eat rejected the food item"
+                or ("IsoGameCharacter.Eat threw: " .. tostring(consumed))
+        end
+        state.committed = true
+        return "completed"
+    end,
+
+    cancel = function(body, _, job)
+        local state = type(job) == "table" and job.state or nil
+        if type(state) ~= "table" or state.animationOwned ~= true then return true end
+        local valid = validActorBody(body, false)
+        if not valid then return false, "actor unavailable for Eat animation rollback" end
+        if not clearOwnedAnimation(body) then return false, "Eat animation rollback is pending" end
+        state.animationOwned = false
+        return true
+    end,
+}
+
+local registered = type(RT) == "table" and type(RT.register) == "function"
+    and (RT._handlers[EA.TASK_KIND] ~= nil or RT.register(EA.TASK_KIND, handler) == true)
+EA.registered = registered
+
+function EA.enqueue(slot)
+    if slot ~= 2 then return false, "only Companion 2 may eat autonomously" end
+    if not registered or type(RT.enqueue) ~= "function" then
+        return false, "actor-owned Eat task handler unavailable"
+    end
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
+        return false, "actor registry unavailable"
+    end
+    local ok, record, status = pcall(registry.resolve, 2)
+    if not ok or status ~= "loaded" or type(record) ~= "table" then
+        return false, "Companion 2 is not uniquely loaded"
+    end
+    local identity, reason = EA.findFood(record.body)
+    if identity == nil then return false, reason end
+    return RT.enqueue(2, record.persistentId, record.generation,
+        EA.TASK_KIND, nil, identity)
+end
+
+print("[DualCompanion] actor-owned eating adapter loaded (v" .. tostring(EA.VERSION) .. ")")
