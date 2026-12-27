@@ -4270,13 +4270,15 @@ local eatSourceFile = assert(io.open(
     "cannot read actor-owned Eat adapter source")
 local eatSource = eatSourceFile:read("*a")
 eatSourceFile:close()
-assert(not eatSource:find("Bridge.body", 1, true)
-    and not eatSource:find("BridgeTask.", 1, true)
-    and not eatSource:find("BridgeInventory", 1, true)
-    and not eatSource:find("BridgeCare.consume", 1, true)
-    and not eatSource:find(":Remove(", 1, true)
-    and not eatSource:find("setCollidable(false)", 1, true),
-    "Eat adapter must use exact secondary inventory and IsoGameCharacter.Eat without singleton or manual transfer")
+local executableEatSource = eatSource:gsub("%-%-[^\\n]*", "")
+assert(not executableEatSource:find("Bridge.body", 1, true)
+    and not executableEatSource:find("BridgeTask.", 1, true)
+    and not executableEatSource:find("BridgeInventory", 1, true)
+    and not executableEatSource:find("BridgeCare.consume", 1, true)
+    and not executableEatSource:find("setCollidable(false)", 1, true)
+    and executableEatSource:find('safeCall(view.container, "Remove", item)', 1, true) ~= nil
+    and executableEatSource:find('safeCall(body, "Eat"', 1, true) == nil,
+    "Eat adapter must remove only the exact secondary inventory item without singleton, transfer, or vanilla Stats calls")
 
 assert(addon.removeSecond() == true, "registered secondary must be removable")
 
