@@ -287,12 +287,17 @@ The decision scorer now has one narrow actor-owned execution path:
 - The scheduler records completion only after the SeatResolver stand-up/exit cleanup returns success. Early exit is interrupted; a missing task never receives a completion reward. Pending stand-up retains scheduler ownership.
 - New regression cases cover stale generation, Follow/unsafe/competing-task gates, queued/active task ownership, deferred stand-up, completion postcondition, threat interruption and disabling autonomy.
 
+## Current continuation state — v0.6.16 (2026-12-27)
+
+- The radial Enable/Disable Sim Life autonomy toggle is implemented for Companion 2; it does not change Follow/Wait/Stay semantics.
+- Passive needs progression is implemented in `DualCompanionSimLife.advanceNeeds` and called from the existing actor scheduler only when opt-in autonomy is enabled. It uses GameTime world age, preserves fractional drift, bounds catch-up, and never mutates vanilla moodles, health, inventory, movement, or Companion 1.
+- Exact B42.23 runtime CI now checks `GameTime.getWorldAgeHours()`, `getTimeOfDay()`, and `getNightsSurvived()`.
+- Current activity execution remains limited to the verified actor-owned chair-rest adapter. Scoring other catalog activities does not mean their task adapters exist.
+
 Important remaining work:
-1. Add a user-facing radial/menu toggle for autonomy without changing the meaning of Follow/Wait/Stay.
-2. Verify the chair Sit/Stand animation and threat interruption in a copied B42.23 save, including ZombieBuddy, Project A-Life and TDDUP active.
-3. Implement separate adapters for bed sleep, cooking/shared meal, cleaning, shower/wash, hobbies, animal care and dialogue only after their engine APIs, ownership, leases, cancellation and postconditions are audited.
-4. Add passive needs/time progression and actual in-game time-block sampling; the current scorer has weights but the rest adapter only offers resting.
-5. Reconcile save/reload, chunk unload, threat-scan edge cases and the full copied-save matrix. Do not claim autonomy parity or release readiness.
+1. Verify chair Sit/Stand animation, passive-needs tuning, save/reload and threat interruption in a copied B42.23 save, with ZombieBuddy, Project A-Life and TDDUP active.
+2. Implement separate adapters for bed sleep, cooking/shared meal, cleaning, shower/wash, hobbies, animal care and dialogue only after exact engine/source APIs, actor ownership, leases, cancellation and postconditions are audited. Bed Lay/GetUp remains blocked until an IsoZombie-compatible engine transition is proven.
+3. Expand actual in-game time-block activity execution; the scorer has routine weights but only resting currently has a verified autonomous task adapter.
+4. Reconcile save/reload, chunk unload, threat-scan edge cases and the full copied-save matrix. Do not claim autonomy parity or release readiness.
 
-
-Clock source reference: B42.23 `GameTime.getTimeOfDay()` / `getNightsSurvived()` are documented at https://projectzomboid.com/modding/zombie/GameTime.html; vanilla code demonstrates `GameTime.getInstance():getTimeOfDay()` in https://github.com/Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua/blob/main/server/Farming/SFarmingSystem.lua. Runtime calls must remain protected and fail closed.
+Clock source reference: B42.23 `GameTime.getTimeOfDay()`, `getNightsSurvived()`, and `getWorldAgeHours()` are documented at https://projectzomboid.com/modding/zombie/GameTime.html; vanilla code demonstrates `GameTime.getInstance():getTimeOfDay()` in https://github.com/Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua/blob/main/server/Farming/SFarmingSystem.lua. Runtime calls must remain protected and fail closed.
