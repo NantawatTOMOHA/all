@@ -3903,6 +3903,7 @@ do
     schedulerState = assert(actorContext.simLifeScheduler)
     actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat",
         handlerState={phase="sitting", seatedAt=clock}}
+    clock = clock + simLife.Scheduler.REST_DURATION_MS + 1
     pendingThreatStand = true
     local interrupted = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", false, false)
