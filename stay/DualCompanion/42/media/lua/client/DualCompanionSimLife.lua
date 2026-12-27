@@ -464,10 +464,15 @@ function SL.advanceNeeds(slot, worldAgeHours, resting)
         local whole = accumulated >= 0
             and math.floor(accumulated + 0.000000001)
             or math.ceil(accumulated - 0.000000001)
-        if whole ~= 0 then
-            profile.needs[need] = clamp(profile.needs[need] + whole, 0, 100)
+        local nextValue = whole ~= 0
+            and clamp(profile.needs[need] + whole, 0, 100) or profile.needs[need]
+        profile.needs[need] = nextValue
+        if (nextValue == 0 and accumulated < 0) or (nextValue == 100 and accumulated > 0) then
+            -- Do not bank overflow while a need is already at its hard bound.
+            profile.needsDrift[need] = 0
+        else
+            profile.needsDrift[need] = accumulated - whole
         end
-        profile.needsDrift[need] = accumulated - whole
     end
     profile.updatedAt = nowMs()
     return true, {elapsedHours=elapsed, appliedHours=applied, capped=elapsed > NEED_DRIFT_MAX_HOURS}
