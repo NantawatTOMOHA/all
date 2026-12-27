@@ -698,6 +698,9 @@ assert(arbiterBlockedPose.phase == "idle" and arbiterBlockedPose.targetKey == ni
     "arbiter rejection must not leak a pose reservation")
 assert(seatResolver.APPROACH_BED_REGISTERED == true,
     "SeatResolver must register its actor-owned bed approach task")
+assert(addon.TaskRuntime._handlers.layBed == nil
+    and addon.TaskRuntime._handlers.getUpBed == nil,
+    "unverified IsoZombie bed Lay/GetUp transitions must remain unavailable")
 secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
 local bedApproachQueued, bedApproachJobId = seatResolver.enqueueApproachBed(2, 4)
 assert(bedApproachQueued == true and type(bedApproachJobId) == "string",
