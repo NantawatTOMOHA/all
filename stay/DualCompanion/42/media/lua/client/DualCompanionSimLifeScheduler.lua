@@ -40,7 +40,11 @@ local function readGameClock()
             or not nightOK or not finite(night) or night < 0 or night ~= math.floor(night) then
         return nil, nil
     end
-    return hour, tostring(night)
+    local ageOK, worldAgeHours = pcall(function() return gameTime:getWorldAgeHours() end)
+    if not ageOK or not finite(worldAgeHours) or worldAgeHours < 0 then
+        worldAgeHours = nil
+    end
+    return hour, tostring(night), worldAgeHours
 end
 
 local function resolveActor(slot, persistentId, generation)
@@ -125,6 +129,24 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
     local seats = D.SeatResolver
     local now = nowMs()
     if now == nil then return false, "monotonic clock unavailable" end
+
+    -- Simulate profile needs from world age only while the player has explicitly
+    -- enabled Companion 2 autonomy. This is profile data, not vanilla health or
+    -- moodle mutation; a verified sitting phase changes only energy recovery.
+    if profile.autonomyEnabled == true then
+        local _, _, worldAgeHours = readGameClock()
+        if worldAgeHours ~= nil and type(SL.advanceNeeds) == "function" then
+            local active = task.activeJob
+            local handlerState = type(active) == "table"
+                and type(active.handlerState) == "table" and active.handlerState or nil
+            local isResting = type(active) == "table" and active.kind == "sitSeat"
+                and handlerState ~= nil and handlerState.phase == "sitting"
+            local advanced = SL.advanceNeeds(slot, worldAgeHours, isResting)
+            if advanced == true then
+                profile = SL.getProfile(slot) or profile
+            end
+        end
+    end
 
     if state.taskId ~= nil then
         local present, location = taskContains(task, state.taskId)
