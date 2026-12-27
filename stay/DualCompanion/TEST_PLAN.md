@@ -257,3 +257,16 @@ Run the lifecycle suite with the scheduler's actual actor context and TaskRuntim
 - Verify bed approach remains distinct from bed Lay/GetUp: the approach handler may path to an adjacent square, but no `layBed` or `getUpBed` handler may be registered without an exact IsoZombie-safe B42.23 animation transition.
 - Keep copied-save gameplay validation as a separate release gate; mocked state tests do not prove animation behavior.
 
+## Companion 2 passive needs progression — v0.6.16
+
+- Use a deterministic GameTime mock with independent `getWorldAgeHours()`, `getTimeOfDay()`, and `getNightsSurvived()`.
+- Verify only slot 2 can advance needs; slot 1 remains Original-owned and unchanged.
+- Verify fractional per-need drift accumulates across sub-hour updates rather than being rounded away every tick.
+- Verify awake progression changes only energy, hunger, social, fun, and hygiene using the documented rates; stress/order are untouched.
+- Verify verified `sitSeat` handler phase `sitting` selects the resting energy rate, but does not pause hunger/social/fun/hygiene.
+- Verify world-age rollback resets baseline/remainders with no reverse or duplicate adjustment.
+- Verify a world-age jump over 24 hours applies at most 24 hours once and advances the baseline to the current world age.
+- Verify malformed time values and missing/throwing GameTime methods skip progression without falling back to wall-clock time.
+- Verify the production scheduler advances profile needs when autonomy is enabled, including Follow mode, without dispatching a new task; with autonomy disabled, no passive progression is invoked.
+- Run B42.23 fixture CI to verify the exact GameTime method signatures, then validate rates and save persistence in a copied live save.
+
