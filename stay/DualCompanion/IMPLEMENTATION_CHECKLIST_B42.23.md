@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-27 against PR #46 head. Current ledger: 632 done, 63 partial, 151 open (846 total; strict checked-box ratio 74.70%).
+Last reconciled 2026-12-27 against PR #46 head. Current ledger: 644 done, 66 partial, 154 open (864 total; strict checked-box ratio 74.54%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1223,4 +1223,27 @@ Scope: this fixes a real asynchronous TaskRuntime settlement bug in the existing
 - [ ] Validate the selected need rates and persistence across save/reload in a copied B42.23 save with the user's full mod stack.
 
 Scope: this adds profile-level needs progression. It does not implement food consumption, social interactions, hygiene actions, vanilla moodles, or the full Sim Life daily routine.
+
+## 83. Companion 2 autonomous eating — v0.6.17 (2026-12-27)
+
+- [x] Added a dedicated actor-owned `eatFood` handler registered after the existing TaskRuntime; no new queue or scheduler core was created.
+- [x] Restricted the adapter to the exact loaded Companion 2 `IsoZombie` identity/generation; Companion 1 is rejected.
+- [x] Scans only Companion 2's direct inventory item list with a bounded 512-item scan; no player/primary/ground/other-container access.
+- [x] Captures primitive item ID + full type only, then re-resolves the exact item and verifies its container at validation, start and commit.
+- [x] Rejects rotten, raw meat, burnt, frozen, missing, moved, ambiguous, malformed and unreadable food; unavailable safety helpers fail closed.
+- [x] Uses the verified B42.23 `IsoGameCharacter.Eat(InventoryItem,float)` method and the actor-owned `Eat` bump animation; no manual item removal or upstream singleton consume path.
+- [x] Added one-shot commit protection before the irreversible engine call; cancellation before commit clears only the owned animation and leaves food untouched.
+- [x] Added scheduler dispatch only when autonomy is enabled, mode is Stay, nearby threat scan is safe, actor can start, hunger is below 45 and safe own-inventory food exists.
+- [x] Records the `eating` activity and +12 Sim Life profile hunger only after TaskRuntime confirms a newer settled `completed` revision.
+- [x] Added regressions for unsafe-food filtering, slot-1 isolation, animation start, one-shot consumption, pre-commit cancellation, moved/missing food, and scheduler settlement.
+- [x] Added exact B42.23 runtime API gates for IsoZombie inheritance, Eat, bump animation, actor inventory, ItemContainer item list and Food safety methods.
+- [x] Updated README, source map, developer handoff, test plan, mod description and metadata to `0.6.17`.
+- [~] Actual IsoZombie Eat animation and engine-side inventory/Nutrition/Stats effects still require copied-save gameplay verification.
+- [~] Six-second game-age animation duration and +12 profile hunger recovery are initial tuning values; validate pacing against actual food nutrition and time acceleration.
+- [~] Save/reload, chunk transitions and full compatibility stack (ZombieBuddy, Project A-Life, Viewpoint, TDDUP) remain unverified in game.
+- [ ] Add cooking/preparation and shared-meal tasks only after their exact B42.23 world/inventory APIs and multi-actor ownership contracts are audited.
+- [ ] Add nested bag/container food selection only with a stable recursive inventory identity and no duplicate/foreign ownership ambiguity.
+- [ ] Add meal sharing/transfer only with explicit consent, actor-specific leases, cancellation, and postcondition verification.
+
+Scope: this is safe autonomous eating from food already held directly by Companion 2. It is not cooking, shared meals, food preparation, inventory transfer, nested-container search, multiplayer, or release approval.
 
