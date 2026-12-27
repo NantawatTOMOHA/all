@@ -239,3 +239,14 @@ Copied-save B42.23 validation still required:
 5. Save/reload with autonomy both enabled and disabled; verify the setting remains bound to Companion 2's persistent ID and no scheduler task is duplicated.
 
 Do not count mocked regressions as proof of in-game animation, threat detection, or save/reload behavior. The scheduler currently supports chair rest only; other Sim Life activities must not be reported as implemented.
+
+## Sim Life rest regression — 2026-12-27
+
+Run the lifecycle suite with the scheduler's actual actor context and TaskRuntime settlement:
+- Complete a chair rest, recreate the transient scheduler context, keep Energy below 25, and verify the same in-game night does not enqueue a second rest.
+- Exercise deferred stand cleanup; the first tick must retain task ownership, and the later TaskRuntime-settled tick must return a settled outcome without falling through into another decision.
+- Verify activity history is not advanced while stand cleanup is pending, and the once-per-night marker is written only after a completed outcome.
+- Verify interrupted rest never earns the completed-only result.
+- Run both Push and PR-event workflows for the exact head SHA; do not reuse older CI evidence.
+
+
