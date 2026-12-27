@@ -4237,13 +4237,18 @@ do
     actorContext.task.jobStatus = "idle"
     actorContext.task.jobRevision = (actorContext.task.jobRevision or 0) + 1
     actorContext.simLifeScheduler = nil
-    local profile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+    local profileKey = tostring(Bridge.store.dualCompanionBodyId)
+    assert(profileKey == tostring(record.persistentId),
+        "test profile key must match the current Companion 2 persistent identity")
+    local profile = Bridge.store.dualCompanionSimLife.profiles[profileKey]
     assert(type(profile) == "table", "eating scheduler requires the persisted Companion 2 profile")
     profile.needs = {energy=70, hunger=20, social=70, fun=70, hygiene=70, stress=20, order=50}
     profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
     profile.needsUpdatedAtWorldHours = worldAgeHours
     gameHour, gameNight = 12, 4
-    addon.SimLife.setAutonomy(2, true)
+    assert(addon.SimLife.setAutonomy(2, true) == true
+        and addon.SimLife.getProfile(2).autonomyEnabled == true,
+        "Companion 2 autonomy must be enabled in the canonical profile before scheduler dispatch")
     clock = clock + addon.SimLife.Scheduler.DECISION_INTERVAL_MS + 1
     local eatingCount = profile.activityCounts.eating or 0
     local scanHasFood, scanFoodReason = addon.EatAdapter.hasFood(2)
