@@ -175,13 +175,16 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                         and "actor-owned chair rest completed and stand-up postcondition verified"
                         or "chair rest ended early; stand-up postcondition verified"
                     local recorded, recordError = SL.recordActivity(slot, "resting", outcome, note)
+                    if not recorded then return false, recordError end
                     if outcome == "completed" then
                         state.lastRestNight = state.nightKey
-                        SL.markRestNight(slot, state.nightKey)
+                        local marked, markError = SL.markRestNight(slot, state.nightKey)
+                        if marked ~= true then
+                            return false, markError or "rest night persistence failed"
+                        end
                     end
                     state.lastDecisionAt = now
                     clearState(state)
-                    if not recorded then return false, recordError end
                     return true, outcome == "completed" and (detail or "rest completed")
                         or "rest interrupted safely"
                 end
@@ -199,16 +202,26 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
         if state.activity == "resting" and state.phase ~= "queued" then
             local completed = standSettled and state.requestedOutcome == "completed"
                 and profile.autonomyEnabled == true and mode == "stay" and threatSafe == true
-            SL.recordActivity(slot, "resting", completed and "completed" or "interrupted",
+            local recorded, recordError = SL.recordActivity(slot, "resting",
+                completed and "completed" or "interrupted",
                 completed and "actor-owned chair rest completed; TaskRuntime confirmed stand rollback and lease release"
                     or "rest task ended without a verified completed-rest transaction")
+            if not recorded then return false, recordError end
             if completed then
                 state.lastRestNight = state.nightKey
-                SL.markRestNight(slot, state.nightKey)
+                local marked, markError = SL.markRestNight(slot, state.nightKey)
+                if marked ~= true then
+                    return false, markError or "rest night persistence failed"
+                end
             end
         end
         state.lastDecisionAt = now
         clearState(state)
+        if state.activity == "resting" then
+            return true, standSettled and state.requestedOutcome == "completed"
+                and "rest completed after TaskRuntime settlement"
+                or "rest interruption settled"
+        end
     end
 
     if profile.autonomyEnabled ~= true then
@@ -231,7 +244,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
     if not bedtime and not lowEnergy then
         return false, "rest is not due at this time or energy level"
     end
-    if profile.lastRestNight == nightKey and not lowEnergy then
+    if profile.lastRestNight == nightKey then
         return false, "rest already completed during this in-game night"
     end
     state.lastDecisionAt = now
