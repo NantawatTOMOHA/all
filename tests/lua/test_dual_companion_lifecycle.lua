@@ -3868,6 +3868,28 @@ do
     assert(simLife.setAutonomy(2, "true") == false, "autonomy setting must require a boolean")
     assert(simLife.setAutonomy(2, true) == true, "Companion 2 autonomy opt-in must persist")
     assert(simLife.isAutonomyEnabled(2) == true, "autonomy status must read the saved opt-in")
+
+    -- Verify the production actor-update hook advances profile needs only while
+    -- opt-in is enabled, including Follow mode, without dispatching an activity.
+    local schedulerProfile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+    local savedNeeds = simLife.getProfile(2).needs
+    local savedDrift = simLife.getProfile(2).needsDrift
+    local savedNeedsAge = schedulerProfile.needsUpdatedAtWorldHours
+    local savedWorldAge = worldAgeHours
+    schedulerProfile.needs = {energy=70, hunger=70, social=70, fun=70, hygiene=70, stress=20, order=50}
+    schedulerProfile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
+    schedulerProfile.needsUpdatedAtWorldHours = 20
+    worldAgeHours = 22
+    local needsTick = simLife.updateActor(2, record.persistentId, record.generation,
+        "follow", true, true)
+    assert(needsTick == false and schedulerProfile.needs.hunger == 68
+        and schedulerProfile.needs.energy == 68,
+        "actor update must advance passive needs from world age without starting a Follow-mode activity")
+    schedulerProfile.needs = savedNeeds
+    schedulerProfile.needsDrift = savedDrift
+    schedulerProfile.needsUpdatedAtWorldHours = savedNeedsAge
+    worldAgeHours = savedWorldAge
+
     local beforeRestCount = simLife.getProfile(2).activityCounts.resting or 0
     local staleTick = simLife.updateActor(2, record.persistentId, record.generation + 1,
         "stay", true, true)
