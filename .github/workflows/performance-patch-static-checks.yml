@@ -198,6 +198,10 @@ jobs:
         run: |
           set -euo pipefail
           jar="pz42.23/projectzomboid.jar"
+          javap -classpath "$jar" -p zombie.GameTime > "$RUNNER_TEMP/GameTime.txt"
+          grep -F 'double getWorldAgeHours();' "$RUNNER_TEMP/GameTime.txt"
+          grep -F 'float getTimeOfDay();' "$RUNNER_TEMP/GameTime.txt"
+          grep -F 'int getNightsSurvived();' "$RUNNER_TEMP/GameTime.txt"
           javap -classpath "$jar" -p zombie.characters.IsoGameCharacter > "$RUNNER_TEMP/IsoGameCharacter.txt"
           javap -classpath "$jar" -p zombie.characters.IsoZombie > "$RUNNER_TEMP/IsoZombie.txt"
           javap -classpath "$jar" -p zombie.iso.IsoMovingObject > "$RUNNER_TEMP/IsoMovingObject.txt"
