@@ -4132,6 +4132,8 @@ do
         }
         item.getID = function(self) return self.id end
         item.getCount = function(self) return flags.count or 1 end
+        item.IsDrainable = function(self) return flags.drainable == true end
+        item.getCurrentUses = function(self) return flags.currentUses or 1 end
         item.getFullType = function(self) return self.fullType end
         item.getContainer = function(self) return self.container end
         item.IsFood = function() return true end
@@ -4221,7 +4223,10 @@ do
     local replacementFood = foodItem(7009, "Base.CannedSoup", {replaceOnUse="EmptyTinCan"})
     local requiredFood = foodItem(7010, "Base.BottleWater", {requiredItem="Base.BottleEmpty"})
     local stackedFood = foodItem(7011, "Base.Apple", {count=4})
-    eatBody.inventoryItems = {rotten, rawMeat, burnt, frozen, replacementFood, requiredFood, stackedFood}
+    local drainableFood = foodItem(7013, "Base.Milk", {drainable=true,currentUses=4})
+    local multiUseFood = foodItem(7014, "Base.Soup", {currentUses=3})
+    eatBody.inventoryItems = {rotten, rawMeat, burnt, frozen, replacementFood, requiredFood,
+        stackedFood, drainableFood, multiUseFood}
     local noSafeFood = adapter.hasFood(2)
     assert(noSafeFood == false, "unsafe, replacement-container, or hand-required-only inventory must not trigger autonomous eating")
 
