@@ -1173,3 +1173,16 @@ This section adds 11 completed implementation/test items, 2 partial items and 2 
 - [ ] Do not merge helpers solely to reduce repeated names; only consolidate after identical error, ownership, load-order and fallback semantics are proven with regression coverage.
 
 The 316 count includes 140 DualCompanion, 24 SimLife, 8 SimLifeScheduler, 23 Social, 48 TaskRuntime, 14 WorldCoordinator, 11 PoseController and 48 SeatResolver declarations. No new shared helper module was added.
+
+## 80. Sim Life rest settlement hardening — 2026-12-27
+
+- [x] Reproduced the latest PR CI failure from run 51949624592: lifecycle regression failed at the deferred stand-settlement assertion (line 3856); Lua syntax parsing itself passed.
+- [x] Fixed the deferred scheduler settlement path so it preserves the settled activity/outcome before clearing transient state and returns a settled result instead of falling through into a new decision.
+- [x] Reordered successful rest persistence so the activity outcome is recorded before the once-per-night marker is committed; a failed profile write is surfaced instead of silently treating the activity as complete.
+- [x] Tightened the once-per-night guard: low energy no longer bypasses a rest already completed during the same in-game night.
+- [x] Extended the regression to recreate the scheduler context with Energy still below 25 after a completed rest; a second rest must not be queued that night.
+- [x] Bumped runtime/mod metadata and lifecycle version assertion to 0.6.14.
+- [ ] Verify both Push and PR-event CI on head `939d8519224238903304b54c11dcfb2b678927d3`; runs `52065477273` and `52065481395` were queued at the time of this update.
+- [ ] Verify the scheduler settlement and once-per-night behavior in a copied B42.23 save; CI fixtures do not establish live gameplay behavior.
+
+Scope note: this is a narrow scheduler correctness fix. It does not add a new activity adapter or claim bed Lay/GetUp support.
