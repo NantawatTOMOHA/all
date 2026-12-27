@@ -2,7 +2,7 @@
 
 **Purpose:** durable handoff for future developers and ChatGPT continuation sessions. This file identifies the authoritative source for each behavior, the first files to inspect, and the rules for transferring behavior into the Dual Companion add-on. It is a navigation and architecture guide, not a claim that every upstream function has been audited or that all features are implemented.
 
-**Last source-tree inspection:** 2026-12-26  
+**Last source-tree inspection:** 2026-12-27  
 **Target branch:** `feature/stay-with-me-dual-companion-b42-23`
 
 ## 1. Authoritative source locations
