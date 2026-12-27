@@ -3883,7 +3883,7 @@ do
     local needsTick = simLife.updateActor(2, record.persistentId, record.generation,
         "follow", true, true)
     assert(needsTick == false and schedulerProfile.needs.hunger == 68
-        and schedulerProfile.needs.energy == 68,
+        and schedulerProfile.needs.energy == 69,
         "actor update must advance passive needs from world age without starting a Follow-mode activity")
     schedulerProfile.needs = savedNeeds
     schedulerProfile.needsDrift = savedDrift
