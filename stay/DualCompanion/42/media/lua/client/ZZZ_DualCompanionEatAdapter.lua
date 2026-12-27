@@ -49,10 +49,11 @@ local function validActorBody(body, requireIdle)
         return body:isDead(), body:getCurrentSquare(), body:getVehicle(),
             body:isAsleep(), body:getActionStateName(), body:getBumpType()
     end)
-    if not ok or dead ~= false or square == nil
-            or type(asleep) ~= "boolean" or type(action) ~= "string" then
-        return false, "actor lifecycle or loaded square is unreadable"
-    end
+    if not ok then return false, "actor state read failed: " .. tostring(dead) end
+    if dead ~= false then return false, "actor is dead or liveness is unreadable" end
+    if square == nil then return false, "actor has no loaded square" end
+    if type(asleep) ~= "boolean" then return false, "actor asleep state is unreadable" end
+    if type(action) ~= "string" then return false, "actor action state is unreadable" end
     if vehicle ~= nil or asleep then return false, "actor is in a vehicle or asleep" end
     if requireIdle and action ~= "idle" then return false, "actor is not idle" end
     if bump ~= nil and type(bump) ~= "string" then return false, "actor bump state is unreadable" end
