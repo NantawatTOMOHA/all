@@ -108,18 +108,6 @@ local function nowMs()
     return 0
 end
 
--- GameTime world age is the authoritative simulation clock for passive needs.
--- Wall-clock time and Bridge ticks must never advance a persistent life profile.
-local function readWorldAgeHours()
-    local getter = rawget(_G, "getGameTime")
-    if type(getter) ~= "function" then return nil end
-    local ok, gameTime = pcall(getter)
-    if not ok or gameTime == nil then return nil end
-    local ageOK, age = pcall(function() return gameTime:getWorldAgeHours() end)
-    if not ageOK or not finite(age) or age < 0 then return nil end
-    return age
-end
-
 local NEED_DRIFT_KEYS = {"energy", "hunger", "social", "fun", "hygiene"}
 local NEED_DRIFT_MAX_HOURS = 24
 local NEED_DRIFT_RATES = {
@@ -222,7 +210,6 @@ local function newProfile(id)
         needs={energy=SL.DEFAULT_NEED, social=SL.DEFAULT_NEED, fun=SL.DEFAULT_NEED,
             hunger=SL.DEFAULT_NEED, hygiene=SL.DEFAULT_NEED, stress=20, order=50},
         needsDrift={energy=0, hunger=0, social=0, fun=0, hygiene=0},
-        needsUpdatedAtWorldHours=readWorldAgeHours(),
         hobbies={primary=hobby, likes={[hobby]=true}, dislikes={}, affinity={[hobby]=10}},
         habits={}, activityCounts={}, recentActivities={}, memories={},
         totalActivities=0, autonomyEnabled=false, lastRestNight=nil, createdAt=nowMs(), updatedAt=nowMs(),
@@ -281,7 +268,7 @@ local function normalizeProfile(profile, id)
     end
     profile.needsDrift = cleanNeedsDrift
     if not finite(profile.needsUpdatedAtWorldHours) or profile.needsUpdatedAtWorldHours < 0 then
-        profile.needsUpdatedAtWorldHours = readWorldAgeHours()
+        profile.needsUpdatedAtWorldHours = nil
     end
     if type(profile.hobbies) ~= "table" then profile.hobbies = {} end
     if not HOBBIES[profile.hobbies.primary] then profile.hobbies.primary = defaults.hobbies.primary end
