@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-27 against PR #46 head. Current ledger: 646 done, 66 partial, 154 open (866 total; strict checked-box ratio 74.60%).
+Last reconciled 2026-12-27 against PR #46 head. Current ledger: 647 done, 66 partial, 154 open (867 total; strict checked-box ratio 74.63%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1235,6 +1235,7 @@ Scope: this adds profile-level needs progression. It does not implement food con
 - [x] Uses the actor-owned `Eat` bump animation and `ItemContainer:Remove(item)` only on the exact Companion 2 inventory; rejects `replaceOnUse` and hand-required foods until safe replacement handling exists. It does not call vanilla Eat/Stats or Original's singleton fallback.
 - [x] Added one-shot commit protection before the irreversible engine call; cancellation before commit clears only the owned animation and leaves food untouched.
 - [x] Restores the `BumpAnimFinished` animation latch on completion/cancellation and retains cleanup ownership if that setter fails.
+- [x] Reuses the existing bounded `D.SimLifeSafety.threatSafe` scanner at Eat start and before commit, with its cache persisted in handler state; a new threat interrupts before item removal.
 - [x] Added scheduler dispatch only when autonomy is enabled, mode is Stay, nearby threat scan is safe, actor can start, hunger is below 45 and safe own-inventory food exists.
 - [x] Records the `eating` activity and +12 Sim Life profile hunger only after TaskRuntime confirms a newer settled `completed` revision.
 - [x] Added regressions for unsafe-food filtering, slot-1 isolation, animation start, one-shot consumption, pre-commit cancellation, moved/missing food, and scheduler settlement.
