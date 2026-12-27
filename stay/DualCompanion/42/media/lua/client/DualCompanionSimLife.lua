@@ -269,11 +269,17 @@ local function normalizeProfile(profile, id)
         if profile.needs[need] == nil then profile.needs[need] = defaults.needs[need]
         else profile.needs[need] = clamp(profile.needs[need], 0, 100) end
     end
-    if type(profile.needsDrift) ~= "table" then profile.needsDrift = {} end
-    for _, need in ipairs(NEED_DRIFT_KEYS) do
-        local remainder = profile.needsDrift[need]
-        profile.needsDrift[need] = finite(remainder) and math.max(-0.999999, math.min(0.999999, remainder)) or 0
+    local cleanNeedsDrift = {}
+    if type(profile.needsDrift) == "table" then
+        for _, need in ipairs(NEED_DRIFT_KEYS) do
+            local remainder = profile.needsDrift[need]
+            cleanNeedsDrift[need] = finite(remainder)
+                and math.max(-0.999999, math.min(0.999999, remainder)) or 0
+        end
+    else
+        for _, need in ipairs(NEED_DRIFT_KEYS) do cleanNeedsDrift[need] = 0 end
     end
+    profile.needsDrift = cleanNeedsDrift
     if not finite(profile.needsUpdatedAtWorldHours) or profile.needsUpdatedAtWorldHours < 0 then
         profile.needsUpdatedAtWorldHours = readWorldAgeHours()
     end
