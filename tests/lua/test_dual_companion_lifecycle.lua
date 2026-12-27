@@ -4113,6 +4113,10 @@ do
     local actorContext, generation = addon.Registry.getContext(2, record.persistentId, record.generation)
     assert(type(actorContext) == "table" and generation == record.generation,
         "Eat adapter test requires the exact secondary actor context")
+    actorContext.task.jobQueue, actorContext.task.activeJob = {}, nil
+    actorContext.task.jobStatus = "idle"
+    actorContext.task.jobRevision = (actorContext.task.jobRevision or 0) + 1
+    actorContext.task.jobCancelling, actorContext.task.jobUpdating = nil, nil
 
     local function foodItem(id, fullType, flags)
         flags = flags or {}
