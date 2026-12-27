@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-27 against PR #46 head. Current ledger: 644 done, 66 partial, 154 open (864 total; strict checked-box ratio 74.54%).
+Last reconciled 2026-12-27 against PR #46 head. Current ledger: 645 done, 66 partial, 154 open (865 total; strict checked-box ratio 74.57%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1230,6 +1230,7 @@ Scope: this adds profile-level needs progression. It does not implement food con
 - [x] Restricted the adapter to the exact loaded Companion 2 `IsoZombie` identity/generation; Companion 1 is rejected.
 - [x] Scans only Companion 2's direct inventory item list with a bounded 512-item scan; no player/primary/ground/other-container access.
 - [x] Captures primitive item ID + full type only, then re-resolves the exact item and verifies its container at validation, start and commit.
+- [x] Rejects multi-count food stacks (`getCount() != 1`) so a single eating action cannot remove several stacked units.
 - [x] Rejects rotten, raw meat, burnt, frozen, missing, moved, ambiguous, malformed and unreadable food; unavailable safety helpers fail closed.
 - [x] Uses the actor-owned `Eat` bump animation and `ItemContainer:Remove(item)` only on the exact Companion 2 inventory; rejects `replaceOnUse` and hand-required foods until safe replacement handling exists. It does not call vanilla Eat/Stats or Original's singleton fallback.
 - [x] Added one-shot commit protection before the irreversible engine call; cancellation before commit clears only the owned animation and leaves food untouched.
