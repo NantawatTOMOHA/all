@@ -3695,6 +3695,9 @@ assert(simLife.getProfile(2).needs.fun >= 76,
 -- consume Windows time or Companion 1's Original-owned profile.
 do
     local profile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+    local originalNeeds = simLife.getProfile(2).needs
+    local originalDrift = simLife.getProfile(2).needsDrift
+    local originalNeedsWorldAge = profile.needsUpdatedAtWorldHours
     profile.needs = {energy=70, hunger=70, social=70, fun=70, hygiene=70, stress=20, order=50}
     profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
     profile.needsUpdatedAtWorldHours = 10
@@ -3710,6 +3713,7 @@ do
     assert(profile.needs.social == 70 and profile.needs.fun == 70,
         "sub-point social and fun drift must remain fractional until earned")
     local energyBeforeRest = profile.needs.energy
+    profile.needsDrift.energy = 0
     assert(simLife.advanceNeeds(2, 13.5, true) == true)
     assert(profile.needs.energy == energyBeforeRest + 1,
         "verified resting state must recover energy using in-game hours")
@@ -3733,6 +3737,9 @@ do
         "resting state must require an explicit boolean")
     assert(simLife.getProfile(1).needs.hunger == primaryBefore,
         "Companion 1 profile needs must remain untouched")
+    profile.needs = originalNeeds
+    profile.needsDrift = originalDrift
+    profile.needsUpdatedAtWorldHours = originalNeedsWorldAge
 end
 
 -- Normalize hostile/obsolete persisted collections into bounded, known catalogs.
