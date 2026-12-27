@@ -2,7 +2,9 @@
 -- This is intentionally read-only: it never changes mod approvals or recording state.
 local function javaModStatus()
     if not ZombieBuddy then return "ZombieBuddy API unavailable" end
-    local ok,status=pcall(function() return ZombieBuddy.getJavaModStatus("CamRecorder") end)
+    local statusFn=ZombieBuddy.getJavaModStatus
+    if statusFn==nil then return "ZombieBuddy status API unavailable" end
+    local ok,status=pcall(function() return statusFn("CamRecorder") end)
     if not ok then return "status query failed: "..tostring(status) end
     if type(status)~="table" then return "not reported by ZombieBuddy" end
     if status.loaded==true then return "loaded" end
@@ -11,7 +13,9 @@ end
 
 local function apiStatus(api,name)
     if api==nil then return "missing" end
-    local ok,value=pcall(function() return api.status() end)
+    local statusFn=api.status
+    if statusFn==nil then return name.." status API unavailable" end
+    local ok,value=pcall(function() return statusFn() end)
     return ok and tostring(value) or (name.." status error: "..tostring(value))
 end
 
