@@ -257,8 +257,8 @@ Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dua
 
 ### Engine/source references
 
-- `IsoZombie` is a direct subclass of `IsoGameCharacter`; the inherited Lua-facing health interface exposes `Eat(InventoryItem,float)`: https://www.projectzomboid.com/modding/zombie/characters/IsoGameCharacter.html
-- Exact `Eat(InventoryItem,float)` signature: https://www.projectzomboid.com/modding/zombie/characters/IsoGameCharacter.html
+- `IsoZombie` is a direct subclass of `IsoGameCharacter`, so it inherits the actor inventory and bump-animation APIs: https://www.projectzomboid.com/modding/zombie/characters/IsoGameCharacter.html
+- `ItemContainer.Remove(InventoryItem)` and `getItems()` are documented APIs: https://www.projectzomboid.com/modding/zombie/inventory/ItemContainer.html
 - Food-specific rotten/frozen methods: https://www.projectzomboid.com/modding/zombie/inventory/types/Food.html
 - Inventory item identity and container methods: https://www.projectzomboid.com/modding/zombie/inventory/InventoryItem.html
 - Container item-list API: https://www.projectzomboid.com/modding/zombie/inventory/ItemContainer.html
@@ -268,7 +268,7 @@ Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dua
 - The adapter scans only Companion 2's direct `getInventory():getItems()` list, capped at 512 entries. It does not recurse into bags, ground containers, player inventory, Companion 1, or any other actor.
 - Persistent handler state stores only primitive item ID/full type, never a Java object reference. Each phase re-resolves the exact item and verifies `item:getContainer() == body:getInventory()`.
 - Rotten, raw meat, burnt, frozen, missing, moved, ambiguous, or unreadable items are rejected. If the safety API is unavailable, eating is unavailable rather than permissive.
-- The engine `Eat` call is the only consume path. The adapter does not manually call `ItemContainer:Remove`, `BridgeTask.applyEat`, `BridgeCare.consume`, or a primary singleton.
+- The exact actor inventory `ItemContainer:Remove(item)` is the only consume path. The adapter does not call `IsoGameCharacter.Eat` (which would alter vanilla Stats), `BridgeTask.applyEat`, `BridgeCare.consume`, or a primary singleton. Foods with `replaceOnUse` or `getRequireInHandOrInventory` are rejected until their replacement transaction is implemented.
 - The `Eat` bump animation is actor-owned and cancellable before commit. `commitAttempted` is persisted before the irreversible engine call so an exception/false return cannot cause a duplicate consume attempt.
 - Profile hunger/activity recovery is not awarded when the task is queued or merely animated; the scheduler requires a newer TaskRuntime `completed` revision with no active job.
 - This is not cooking, shared meal, food preparation, item transfer, nested-container search, multiplayer, or live gameplay parity. Validate actual animation, consumption, save/reload and full-mod-stack behavior in a copied B42.23 save.
