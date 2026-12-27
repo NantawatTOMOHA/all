@@ -95,7 +95,11 @@ end
 local function foodIsSafe(item)
     local foodOK, isFood = safeCall(item, "IsFood")
     local countOK, count = safeCall(item, "getCount")
-    if not foodOK or isFood ~= true or not countOK or not finite(count) or count ~= 1 then
+    local drainableOK, drainable = safeCall(item, "IsDrainable")
+    local usesOK, currentUses = safeCall(item, "getCurrentUses")
+    if not foodOK or isFood ~= true or not countOK or not isEatInteger(count) or count ~= 1
+            or not drainableOK or type(drainable) ~= "boolean" or drainable
+            or not usesOK or not isEatInteger(currentUses) or currentUses > 1 then
         return false
     end
 
