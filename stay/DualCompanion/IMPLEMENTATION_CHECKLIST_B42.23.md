@@ -1164,15 +1164,15 @@ Test correction note: the first routine-enabled run 51939638312 exposed an inter
 This section adds 11 completed implementation/test items, 2 partial items and 2 remaining release/parity items to the previous 589/60/141 ledger. The updated strict checkbox ratio is bookkeeping only and is not feature parity or release readiness.
 
 
-## 79. Eight-module declaration and helper-duplication audit — 2026-12-26
+## 79. Eight-module declaration and helper-duplication audit — 2026-12-27
 
 - [x] Re-scanned all eight core/runtime modules, including the new Sim Life scheduler: 316 function declarations total.
 - [x] No duplicate fully-qualified function declaration names occur within any individual module.
 - [x] Repeated local helper names across module boundaries were identified: `finiteNumber`, `nowMs`, `add`, `finish`, `finite`, `clamp`, `cleanId`, and `actor`. They remain local and do not collide as exported APIs.
-- [~] Some helpers are intentionally not consolidated because their contracts differ: notably SimLife's `nowMs` has a tick/zero fallback while the scheduler's `nowMs` returns nil when no reliable clock exists; actor resolvers also enforce different identity/context contracts. A full semantic-equivalence/unused-code audit is still outstanding.
+- [~] Some helpers are intentionally not consolidated because their contracts differ: notably SimLife's `nowMs` has a tick/zero fallback while the scheduler's `nowMs` returns nil when no reliable clock exists; actor resolvers also enforce different identity/context contracts. The duplicate GameTime reader introduced during passive-needs work was removed so only the scheduler reads `getWorldAgeHours()`. A full semantic-equivalence/unused-code audit is still outstanding.
 - [ ] Do not merge helpers solely to reduce repeated names; only consolidate after identical error, ownership, load-order and fallback semantics are proven with regression coverage.
 
-The 316 count includes 140 DualCompanion, 24 SimLife, 8 SimLifeScheduler, 23 Social, 48 TaskRuntime, 14 WorldCoordinator, 11 PoseController and 48 SeatResolver declarations. No new shared helper module was added.
+The current 316 count includes 139 DualCompanion, 25 SimLife, 8 SimLifeScheduler, 23 Social, 48 TaskRuntime, 14 WorldCoordinator, 11 PoseController and 48 SeatResolver declarations. No new shared helper module was added.
 
 ## 80. Sim Life rest settlement hardening — 2026-12-27
 
