@@ -94,8 +94,18 @@ local function foodIsSafe(item)
     end
     local rottenOK, rotten = pcall(social.itemRotten, item)
     local rawOK, rawMeat = pcall(social.isRawMeat, item)
+    local replaceOK, replaceOnUse = safeCall(item, "getReplaceOnUse")
+    local requiredOK, requiredItem = safeCall(item, "getRequireInHandOrInventory")
     if not rottenOK or type(rotten) ~= "boolean"
-            or not rawOK or type(rawMeat) ~= "boolean" then
+            or not rawOK or type(rawMeat) ~= "boolean"
+            or not replaceOK or (replaceOnUse ~= nil and type(replaceOnUse) ~= "string")
+            or not requiredOK or (requiredItem ~= nil and type(requiredItem) ~= "string") then
+        return false
+    end
+    -- The first safe slice deliberately avoids replacement containers and
+    -- hand-required foods until their exact add/ownership transaction is covered.
+    if (type(replaceOnUse) == "string" and replaceOnUse ~= "")
+            or (type(requiredItem) == "string" and requiredItem ~= "") then
         return false
     end
     return not rotten and not rawMeat
@@ -239,15 +249,23 @@ local handler = {
             return "running"
         end
 
-        -- End the animation before the irreversible engine commit. Mark the
-        -- attempt first so a thrown/false Eat() can never consume the same item twice.
+        -- Mirror Original BridgeTask.applyEat's actor-owned removal, but never
+        -- use Bridge.body/BridgeCare or a foreign container. This adapter accepts
+        -- only direct-inventory foods without replacement/hand-required items.
         if not clearOwnedAnimation(body) then return false, "Eat animation cleanup failed before consume" end
         state.animationOwned = false
+        local view, inventoryError = inventoryOf(body)
+        if view == nil then return false, inventoryError end
+        local containerOK, currentContainer = safeCall(item, "getContainer")
+        if not containerOK or currentContainer ~= view.container then
+            return false, "food left Companion 2 inventory before consume"
+        end
         state.commitAttempted = true
-        local eatOK, consumed = safeCall(body, "Eat", item, 1.0)
-        if not eatOK or consumed ~= true then
-            return false, eatOK and "IsoGameCharacter.Eat rejected the food item"
-                or ("IsoGameCharacter.Eat threw: " .. tostring(consumed))
+        local removeOK, removeError = safeCall(view.container, "Remove", item)
+        local afterOK, afterContainer = safeCall(item, "getContainer")
+        if not afterOK or afterContainer ~= nil then
+            return false, removeOK and "ItemContainer.Remove did not detach the exact food item"
+                or ("ItemContainer.Remove failed: " .. tostring(removeError))
         end
         state.committed = true
         return "completed"
