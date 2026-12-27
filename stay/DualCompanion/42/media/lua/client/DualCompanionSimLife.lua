@@ -108,6 +108,25 @@ local function nowMs()
     return 0
 end
 
+-- GameTime world age is the authoritative simulation clock for passive needs.
+-- Wall-clock time and Bridge ticks must never advance a persistent life profile.
+local function readWorldAgeHours()
+    local getter = rawget(_G, "getGameTime")
+    if type(getter) ~= "function" then return nil end
+    local ok, gameTime = pcall(getter)
+    if not ok or gameTime == nil then return nil end
+    local ageOK, age = pcall(function() return gameTime:getWorldAgeHours() end)
+    if not ageOK or not finite(age) or age < 0 then return nil end
+    return age
+end
+
+local NEED_DRIFT_KEYS = {"energy", "hunger", "social", "fun", "hygiene"}
+local NEED_DRIFT_MAX_HOURS = 24
+local NEED_DRIFT_RATES = {
+    awake={energy=-0.8, hunger=-1.0, social=-0.35, fun=-0.5, hygiene=-0.25},
+    resting={energy=0.5, hunger=-1.0, social=-0.35, fun=-0.5, hygiene=-0.25},
+}
+
 local function hash(text)
     local value = 5381
     for i = 1, #text do
@@ -202,6 +221,8 @@ local function newProfile(id)
         mood={current="neutral", intensity=0, changedAt=nowMs(), untilAt=0},
         needs={energy=SL.DEFAULT_NEED, social=SL.DEFAULT_NEED, fun=SL.DEFAULT_NEED,
             hunger=SL.DEFAULT_NEED, hygiene=SL.DEFAULT_NEED, stress=20, order=50},
+        needsDrift={energy=0, hunger=0, social=0, fun=0, hygiene=0},
+        needsUpdatedAtWorldHours=readWorldAgeHours(),
         hobbies={primary=hobby, likes={[hobby]=true}, dislikes={}, affinity={[hobby]=10}},
         habits={}, activityCounts={}, recentActivities={}, memories={},
         totalActivities=0, autonomyEnabled=false, lastRestNight=nil, createdAt=nowMs(), updatedAt=nowMs(),
@@ -247,6 +268,14 @@ local function normalizeProfile(profile, id)
     for _, need in ipairs({"energy","social","fun","hunger","hygiene","stress","order"}) do
         if profile.needs[need] == nil then profile.needs[need] = defaults.needs[need]
         else profile.needs[need] = clamp(profile.needs[need], 0, 100) end
+    end
+    if type(profile.needsDrift) ~= "table" then profile.needsDrift = {} end
+    for _, need in ipairs(NEED_DRIFT_KEYS) do
+        local remainder = profile.needsDrift[need]
+        profile.needsDrift[need] = finite(remainder) and math.max(-0.999999, math.min(0.999999, remainder)) or 0
+    end
+    if not finite(profile.needsUpdatedAtWorldHours) or profile.needsUpdatedAtWorldHours < 0 then
+        profile.needsUpdatedAtWorldHours = readWorldAgeHours()
     end
     if type(profile.hobbies) ~= "table" then profile.hobbies = {} end
     if not HOBBIES[profile.hobbies.primary] then profile.hobbies.primary = defaults.hobbies.primary end
@@ -394,6 +423,54 @@ function SL.isAutonomyEnabled(slot)
     local profile, err = ensureProfile(slot)
     if profile == nil then return false, err end
     return profile.autonomyEnabled == true
+end
+
+-- Passive needs are profile-only simulation: they never alter vanilla moodles,
+-- health, inventory, or movement. Only Companion 2 may advance this autonomous
+-- profile, and only from the caller-supplied GameTime world-age clock.
+function SL.advanceNeeds(slot, worldAgeHours, resting)
+    if slot ~= 2 then return false, "passive needs are restricted to Companion 2" end
+    if not finite(worldAgeHours) or worldAgeHours < 0 then
+        return false, "world age must be a finite non-negative number"
+    end
+    if type(resting) ~= "boolean" then return false, "resting flag must be boolean" end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return false, err end
+    local previous = profile.needsUpdatedAtWorldHours
+    if not finite(previous) or previous < 0 then
+        profile.needsUpdatedAtWorldHours = worldAgeHours
+        profile.updatedAt = nowMs()
+        return true, {initialized=true, elapsedHours=0, appliedHours=0}
+    end
+    if worldAgeHours < previous then
+        -- World rollback/load migration: reset the baseline and fractional
+        -- accumulators instead of applying negative or duplicate need changes.
+        profile.needsUpdatedAtWorldHours = worldAgeHours
+        for _, need in ipairs(NEED_DRIFT_KEYS) do profile.needsDrift[need] = 0 end
+        profile.updatedAt = nowMs()
+        return true, {clockReset=true, elapsedHours=0, appliedHours=0}
+    end
+    local elapsed = worldAgeHours - previous
+    profile.needsUpdatedAtWorldHours = worldAgeHours
+    if elapsed <= 0 then
+        return true, {elapsedHours=0, appliedHours=0}
+    end
+    -- Bound a corrupt or unexpectedly large world-age jump. The baseline is
+    -- still moved forward, so a bad timestamp cannot repeatedly drain needs.
+    local applied = math.min(elapsed, NEED_DRIFT_MAX_HOURS)
+    local rates = resting and NEED_DRIFT_RATES.resting or NEED_DRIFT_RATES.awake
+    for _, need in ipairs(NEED_DRIFT_KEYS) do
+        local accumulated = profile.needsDrift[need] + applied * rates[need]
+        local whole = accumulated >= 0
+            and math.floor(accumulated + 0.000000001)
+            or math.ceil(accumulated - 0.000000001)
+        if whole ~= 0 then
+            profile.needs[need] = clamp(profile.needs[need] + whole, 0, 100)
+        end
+        profile.needsDrift[need] = accumulated - whole
+    end
+    profile.updatedAt = nowMs()
+    return true, {elapsedHours=elapsed, appliedHours=applied, capped=elapsed > NEED_DRIFT_MAX_HOURS}
 end
 
 function SL.getProfile(slot)
