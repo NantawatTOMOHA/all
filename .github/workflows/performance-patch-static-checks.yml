@@ -155,6 +155,7 @@ jobs:
           luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionTaskRuntime.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionPoseController.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua
           lua5.1 tests/lua/test_dual_companion_lifecycle.lua
           lua5.1 tests/lua/test_dual_companion_social.lua
           lua5.1 tests/lua/test_dual_companion_world_coordinator.lua
@@ -204,6 +205,22 @@ jobs:
           grep -F 'int getNightsSurvived();' "$RUNNER_TEMP/GameTime.txt"
           javap -classpath "$jar" -p zombie.characters.IsoGameCharacter > "$RUNNER_TEMP/IsoGameCharacter.txt"
           javap -classpath "$jar" -p zombie.characters.IsoZombie > "$RUNNER_TEMP/IsoZombie.txt"
+          javap -classpath "$jar" -p zombie.inventory.InventoryItem > "$RUNNER_TEMP/InventoryItem.txt"
+          javap -classpath "$jar" -p zombie.inventory.ItemContainer > "$RUNNER_TEMP/ItemContainer.txt"
+          grep -F 'extends zombie.characters.IsoGameCharacter' "$RUNNER_TEMP/IsoZombie.txt"
+          grep -F 'boolean Eat(zombie.inventory.InventoryItem, float);' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'String getBumpType();' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'void setBumpType(java.lang.String);' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getInventory();' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'getItems();' "$RUNNER_TEMP/ItemContainer.txt"
+          grep -F 'getID();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'getFullType();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'IsFood();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'isRotten();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'isBurnt();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'isFrozen();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'isCooked();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'getContainer();' "$RUNNER_TEMP/InventoryItem.txt"
           javap -classpath "$jar" -p zombie.iso.IsoMovingObject > "$RUNNER_TEMP/IsoMovingObject.txt"
           javap -classpath "$jar" -p zombie.iso.IsoCell > "$RUNNER_TEMP/IsoCell.txt"
           javap -classpath "$jar" -p zombie.iso.IsoGridSquare > "$RUNNER_TEMP/IsoGridSquare.txt"
