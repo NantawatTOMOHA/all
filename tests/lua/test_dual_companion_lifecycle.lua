@@ -3706,6 +3706,11 @@ do
     local primaryBefore = simLife.getProfile(1).needs.hunger
     assert(simLife.advanceNeeds(1, 11, false) == false,
         "passive needs must not advance Original-owned Companion 1")
+    profile.needsUpdatedAtWorldHours = nil
+    local legacyHunger = profile.needs.hunger
+    assert(simLife.advanceNeeds(2, 10, false) == true
+        and profile.needsUpdatedAtWorldHours == 10 and profile.needs.hunger == legacyHunger,
+        "legacy profiles must establish the first opt-in baseline without retroactive drain")
     assert(simLife.advanceNeeds(2, 10.5, false) == true)
     assert(profile.needs.hunger == 70 and profile.needsDrift.hunger == -0.5,
         "fractional hunger drift must accumulate instead of rounding away every tick")
