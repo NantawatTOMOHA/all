@@ -103,7 +103,7 @@ end
 local function sandbox()
     if not SandboxVars then return nil end
     -- Old worlds keep their saved technical table; new worlds use the public CamRecorder id.
-    return SandboxVars.CamRecorder or SandboxVars.CamRecorder
+    return SandboxVars.CamRecorder or SandboxVars.PZVideoLab
 end
 local frameRates={2,5,8,10,15}
 local camcorderFrameRates={10,15,20,30,60}
