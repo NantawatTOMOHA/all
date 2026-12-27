@@ -4144,7 +4144,8 @@ do
     local meal = foodItem(7005, "Base.Apple")
     eatBody.inventoryItems = {rotten, rawMeat, burnt, frozen, meal}
     local adapter = assert(addon.EatAdapter)
-    local selected = assert(adapter.findFood(eatBody))
+    local selected, selectError = adapter.findFood(eatBody)
+    assert(selected ~= nil, tostring(selectError))
     assert(selected.itemId == meal.id and selected.itemFullType == meal.fullType,
         "Eat adapter must reject rotten, raw meat, burnt and frozen food")
     assert(adapter.hasFood(1) == false, "Eat adapter must never operate on Companion 1")
