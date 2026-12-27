@@ -100,17 +100,22 @@ local function foodIsSafe(item)
     local rottenOK, rotten = pcall(social.itemRotten, item)
     local rawOK, rawMeat = pcall(social.isRawMeat, item)
     local replaceOK, replaceOnUse = safeCall(item, "getReplaceOnUse")
-    local requiredOK, requiredItem = safeCall(item, "getRequireInHandOrInventory")
+    local requiredOK, requiredItems = safeCall(item, "getRequireInHandOrInventory")
     if not rottenOK or type(rotten) ~= "boolean"
             or not rawOK or type(rawMeat) ~= "boolean"
             or not replaceOK or (replaceOnUse ~= nil and type(replaceOnUse) ~= "string")
-            or not requiredOK or (requiredItem ~= nil and type(requiredItem) ~= "string") then
+            or not requiredOK then
         return false
+    end
+    local requiredCount = 0
+    if requiredItems ~= nil then
+        local countOK, count = safeCall(requiredItems, "size")
+        if not countOK or not validInteger(count) or count > 64 then return false end
+        requiredCount = count
     end
     -- The first safe slice deliberately avoids replacement containers and
     -- hand-required foods until their exact add/ownership transaction is covered.
-    if (type(replaceOnUse) == "string" and replaceOnUse ~= "")
-            or (type(requiredItem) == "string" and requiredItem ~= "") then
+    if (type(replaceOnUse) == "string" and replaceOnUse ~= "") or requiredCount > 0 then
         return false
     end
     return not rotten and not rawMeat
