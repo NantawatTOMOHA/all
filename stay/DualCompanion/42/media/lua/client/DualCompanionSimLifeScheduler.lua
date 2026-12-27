@@ -199,8 +199,10 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
             and task.jobStatus == "cancelled"
             and finite(task.jobRevision) and finite(state.standRevisionBefore)
             and task.jobRevision > state.standRevisionBefore
-        if state.activity == "resting" and state.phase ~= "queued" then
-            local completed = standSettled and state.requestedOutcome == "completed"
+        local settledRest = state.activity == "resting" and state.phase ~= "queued"
+        local settledOutcome = state.requestedOutcome
+        if settledRest then
+            local completed = standSettled and settledOutcome == "completed"
                 and profile.autonomyEnabled == true and mode == "stay" and threatSafe == true
             local recorded, recordError = SL.recordActivity(slot, "resting",
                 completed and "completed" or "interrupted",
@@ -217,8 +219,8 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
         end
         state.lastDecisionAt = now
         clearState(state)
-        if state.activity == "resting" then
-            return true, standSettled and state.requestedOutcome == "completed"
+        if settledRest then
+            return true, standSettled and settledOutcome == "completed"
                 and "rest completed after TaskRuntime settlement"
                 or "rest interruption settled"
         end
