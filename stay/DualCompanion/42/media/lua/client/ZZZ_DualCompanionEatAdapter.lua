@@ -171,7 +171,9 @@ end
 
 local function clearOwnedAnimation(body)
     local ok, bump = safeCall(body, "getBumpType")
-    if not ok or type(bump) ~= "string" then return false end
+    if not ok then return false end
+    if bump == nil then return true end
+    if type(bump) ~= "string" then return false end
     if bump ~= EA.ANIMATION then return true end
     local setOK = safeCall(body, "setBumpType", "")
     if not setOK then return false end
