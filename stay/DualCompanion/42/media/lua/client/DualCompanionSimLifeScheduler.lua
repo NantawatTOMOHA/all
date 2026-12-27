@@ -1,6 +1,6 @@
 -- Stay With Me - Dual Companion: opt-in, actor-owned Sim Life scheduler (B42.23)
 -- The scheduler intentionally starts with autonomy disabled. Enabling it is an
--- explicit per-companion choice; only the verified chair-rest adapter is dispatched.
+-- explicit per-companion choice; verified chair-rest and own-inventory eating adapters are dispatched.
 DualCompanion = DualCompanion or {}
 local D = DualCompanion
 local SL = D.SimLife or {}
@@ -46,6 +46,9 @@ local function readGameClock()
     end
     return hour, tostring(night), worldAgeHours
 end
+
+-- Shared by actor-owned adapters so GameTime is read through one guarded API.
+Scheduler.readGameClock = readGameClock
 
 local function resolveActor(slot, persistentId, generation)
     if slot ~= 2 then return nil, nil, "only Companion 2 has an autonomous scheduler" end
@@ -272,20 +275,103 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
         end
     end
 
+    -- Eating is a separate actor-owned job from chair rest. It may consume
+    -- only an exact safe food item already inside Companion 2's own inventory.
+    if state.eatTaskId ~= nil then
+        local present, location = taskContains(task, state.eatTaskId)
+        if present then
+            local active = task.activeJob
+            if location == "active" and (type(active) ~= "table" or active.kind ~= "eatFood") then
+                return false, "scheduler Eat task ownership mismatch"
+            end
+            if profile.autonomyEnabled ~= true or mode ~= "stay" or threatSafe ~= true then
+                if type(runtime) ~= "table" or type(runtime.cancel) ~= "function" then
+                    return true, "Eat task cancellation adapter unavailable"
+                end
+                local cancelled = runtime.cancel(slot, persistentId, generation, state.eatTaskId,
+                    mode ~= "stay" and "mode-changed" or "eat-interrupted")
+                if cancelled ~= true then return true, "Eat task rollback/cleanup pending" end
+                if location == "queued" then
+                    state.eatTaskId, state.eatRevisionBefore, state.eatStarted = nil, nil, nil
+                    return true, "queued Eat task cancelled"
+                end
+                if state.eatStarted == true then
+                    local recorded, recordError = SL.recordActivity(slot, "eating", "interrupted",
+                        "eating was interrupted; actor-owned animation cleanup settled")
+                    if not recorded then return false, recordError end
+                end
+                state.eatTaskId, state.eatRevisionBefore, state.eatStarted = nil, nil, nil
+                return true, "Eat task cancelled safely"
+            end
+            if location == "active" then state.eatStarted = true end
+            return true, location == "queued" and "Eat task queued" or "Eat task owns Companion 2"
+        end
+
+        local settled = task.activeJob == nil and finite(task.jobRevision)
+            and finite(state.eatRevisionBefore) and task.jobRevision > state.eatRevisionBefore
+        if settled then
+            local status = task.jobStatus
+            local outcome = status == "completed" and "completed"
+                or status == "failed" and "failed" or "interrupted"
+            if state.eatStarted == true or outcome == "completed" then
+                local recorded, recordError = SL.recordActivity(slot, "eating", outcome,
+                    outcome == "completed" and "Companion 2 consumed a verified safe inventory food item"
+                        or "actor-owned eating task ended before verified completion")
+                if not recorded then return false, recordError end
+            end
+            state.eatTaskId, state.eatRevisionBefore, state.eatStarted = nil, nil, nil
+            if outcome == "completed" then
+                state.lastDecisionAt = now
+                return true, "eating completed after TaskRuntime settlement"
+            end
+        else
+            -- An invalidated generation or a corrupt/missing job is not proof
+            -- that food was consumed. Drop only this transient scheduler pointer.
+            state.eatTaskId, state.eatRevisionBefore, state.eatStarted = nil, nil, nil
+        end
+    end
+
     if profile.autonomyEnabled ~= true then
         context.simLifeScheduler = nil
         return false, "autonomous rest is disabled"
     end
     if mode ~= "stay" or threatSafe ~= true or canStart ~= true then
-        return false, "autonomous rest is not currently eligible"
+        return false, "autonomous Sim Life activity is not currently eligible"
     end
     if now < (finite(state.lastDecisionAt) and state.lastDecisionAt or 0)
             or now - (finite(state.lastDecisionAt) and state.lastDecisionAt or 0)
                 < Scheduler.DECISION_INTERVAL_MS then
         return false, "decision interval not elapsed"
     end
-    local hour, nightKey = readGameClock()
+    local hour, nightKey, worldAgeHours = readGameClock()
     if hour == nil or nightKey == nil then return false, "in-game clock unavailable" end
+
+    local lowHunger = type(profile.needs) == "table"
+        and finite(profile.needs.hunger) and profile.needs.hunger < 45
+    local eatAdapter = D.EatAdapter
+    if lowHunger and type(eatAdapter) == "table"
+            and type(eatAdapter.hasFood) == "function" and type(eatAdapter.enqueue) == "function" then
+        local foodOK, hasFood = pcall(eatAdapter.hasFood, slot)
+        if foodOK and hasFood == true then
+            local decision, decisionError = SL.chooseActivity(slot, {
+                safe=true, hour=hour, available={eating=true},
+            })
+            if type(decision) == "table" and decision.activity == "eating" then
+                local revisionBefore = finite(task.jobRevision) and task.jobRevision or 0
+                local queued, taskId = eatAdapter.enqueue(slot)
+                if queued == true and type(taskId) == "string" and taskId ~= "" then
+                    state.lastDecisionAt = now
+                    state.eatTaskId = taskId
+                    state.eatRevisionBefore = revisionBefore
+                    state.eatStarted = false
+                    return true, "Eat task queued"
+                end
+                state.lastDecisionAt = now
+                return false, taskId or decisionError or "actor-owned Eat task could not be queued"
+            end
+        end
+    end
+
     local lowEnergy = type(profile.needs) == "table"
         and finite(profile.needs.energy) and profile.needs.energy < 25
     local bedtime = hour >= 22 or hour < 6
