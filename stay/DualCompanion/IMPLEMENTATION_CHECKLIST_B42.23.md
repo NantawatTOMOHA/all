@@ -1231,7 +1231,7 @@ Scope: this adds profile-level needs progression. It does not implement food con
 - [x] Scans only Companion 2's direct inventory item list with a bounded 512-item scan; no player/primary/ground/other-container access.
 - [x] Captures primitive item ID + full type only, then re-resolves the exact item and verifies its container at validation, start and commit.
 - [x] Rejects rotten, raw meat, burnt, frozen, missing, moved, ambiguous, malformed and unreadable food; unavailable safety helpers fail closed.
-- [x] Uses the verified B42.23 `IsoGameCharacter.Eat(InventoryItem,float)` method and the actor-owned `Eat` bump animation; no manual item removal or upstream singleton consume path.
+- [x] Uses the actor-owned `Eat` bump animation and `ItemContainer:Remove(item)` only on the exact Companion 2 inventory; rejects `replaceOnUse` and hand-required foods until safe replacement handling exists. It does not call vanilla Eat/Stats or Original's singleton fallback.
 - [x] Added one-shot commit protection before the irreversible engine call; cancellation before commit clears only the owned animation and leaves food untouched.
 - [x] Added scheduler dispatch only when autonomy is enabled, mode is Stay, nearby threat scan is safe, actor can start, hunger is below 45 and safe own-inventory food exists.
 - [x] Records the `eating` activity and +12 Sim Life profile hunger only after TaskRuntime confirms a newer settled `completed` revision.
