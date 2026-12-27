@@ -2,12 +2,13 @@
 -- Run from repository root: lua5.1 tests/lua/test_dual_companion_lifecycle.lua
 
 local clock = 10000
-local gameHour, gameNight = 23, 1
+local gameHour, gameNight, worldAgeHours = 23, 1, 0
 getTimestampMs = function() return clock end
 getGameTime = function()
     return {
         getTimeOfDay = function() return gameHour end,
         getNightsSurvived = function() return gameNight end,
+        getWorldAgeHours = function() return worldAgeHours end,
     }
 end
 
@@ -188,7 +189,7 @@ dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.15", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.16", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
@@ -3689,6 +3690,50 @@ assert(simLife.getProfile(2).needs.energy == 49,
     "reading completion must apply its declared energy cost to the modeled energy need")
 assert(simLife.getProfile(2).needs.fun >= 76,
     "reading completion must continue to improve the fun need")
+
+-- Passive needs use world-age hours, retain fractional progress, and never
+-- consume Windows time or Companion 1's Original-owned profile.
+do
+    local profile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+    profile.needs = {energy=70, hunger=70, social=70, fun=70, hygiene=70, stress=20, order=50}
+    profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
+    profile.needsUpdatedAtWorldHours = 10
+    local primaryBefore = simLife.getProfile(1).needs.hunger
+    assert(simLife.advanceNeeds(1, 11, false) == false,
+        "passive needs must not advance Original-owned Companion 1")
+    assert(simLife.advanceNeeds(2, 10.5, false) == true)
+    assert(profile.needs.hunger == 70 and profile.needsDrift.hunger == -0.5,
+        "fractional hunger drift must accumulate instead of rounding away every tick")
+    assert(simLife.advanceNeeds(2, 11.5, false) == true)
+    assert(profile.needs.hunger == 69 and profile.needs.energy == 69,
+        "awake world-age progression must apply bounded hunger and energy decay")
+    assert(profile.needs.social == 70 and profile.needs.fun == 70,
+        "sub-point social and fun drift must remain fractional until earned")
+    local energyBeforeRest = profile.needs.energy
+    assert(simLife.advanceNeeds(2, 13.5, true) == true)
+    assert(profile.needs.energy == energyBeforeRest + 1,
+        "verified resting state must recover energy using in-game hours")
+    local beforeRollback = profile.needs.hunger
+    assert(simLife.advanceNeeds(2, 12, false) == true)
+    assert(profile.needs.hunger == beforeRollback and profile.needsUpdatedAtWorldHours == 12,
+        "world-age rollback must reset the baseline without reversing or duplicating needs")
+    for _, need in ipairs({"energy","hunger","social","fun","hygiene"}) do
+        assert(profile.needsDrift[need] == 0,
+            "world-age rollback must clear fractional drift for " .. need)
+    end
+    profile.needs = {energy=70, hunger=70, social=70, fun=70, hygiene=70, stress=20, order=50}
+    profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
+    profile.needsUpdatedAtWorldHours = 100
+    local cappedOK, cappedInfo = simLife.advanceNeeds(2, 1000, false)
+    assert(cappedOK == true and cappedInfo.capped == true and cappedInfo.appliedHours == 24,
+        "large world-age jumps must be capped to the documented catch-up window")
+    assert(profile.needs.hunger == 46 and profile.needsUpdatedAtWorldHours == 1000,
+        "capped catch-up must advance the baseline once and avoid repeated drain")
+    assert(simLife.advanceNeeds(2, 1001, "yes") == false,
+        "resting state must require an explicit boolean")
+    assert(simLife.getProfile(1).needs.hunger == primaryBefore,
+        "Companion 1 profile needs must remain untouched")
+end
 
 -- Normalize hostile/obsolete persisted collections into bounded, known catalogs.
 simStoredProfile.habits.unknown_activity = {count=999, strength=100, lastAt=clock}
