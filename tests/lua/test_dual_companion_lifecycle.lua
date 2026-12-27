@@ -188,7 +188,7 @@ dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.14", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.15", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
@@ -3777,6 +3777,7 @@ do
     actorContext.simLifeThreatCache = nil
     local standCalls, queuedCalls = 0, 0
     local standPendingOnce = true
+    local pendingThreatStand = false
     seatResolver.enqueueSitSeat = function(slot, radius)
         assert(slot == 2 and radius == addon.SimLife.Scheduler.SEAT_RADIUS,
             "scheduler must enqueue only its bounded Companion 2 chair adapter")
@@ -3786,8 +3787,27 @@ do
     seatResolver.stand = function(slot)
         assert(slot == 2, "scheduler must stand only Companion 2")
         standCalls = standCalls + 1
-        if standPendingOnce then standPendingOnce = false; return false, "stand cleanup pending" end
-        return true, "stand postcondition verified"
+        if standPendingOnce then
+            standPendingOnce = false
+            assert(type(actorContext.task.activeJob) == "table",
+                "pending stand fixture requires the exact active actor task")
+            actorContext.task.activeJob.cleanupPending = true
+            actorContext.task.jobStatus = "cancel-callback-failed"
+            actorContext.task.jobRevision = actorContext.task.jobRevision + 1
+            -- Production SeatResolver returns true here because the request was
+            -- accepted, although TaskRuntime still owns the active job and lease.
+            return true, "chair stand-up started; animation/path cleanup is pending"
+        end
+        if pendingThreatStand then
+            pendingThreatStand = false
+            assert(type(actorContext.task.activeJob) == "table",
+                "threat-interruption fixture requires the active actor task")
+            actorContext.task.activeJob.cleanupPending = true
+            actorContext.task.jobStatus = "cancel-callback-failed"
+            actorContext.task.jobRevision = actorContext.task.jobRevision + 1
+            return true, "chair stand-up started; animation/path cleanup is pending"
+        end
+        return true, "stand request accepted"
     end
     assert(simLife.setAutonomy(1, true) == false, "autonomy must never control Original-owned Companion 1")
     assert(simLife.setAutonomy(2, "true") == false, "autonomy setting must require a boolean")
@@ -3844,13 +3864,15 @@ do
     local pendingStand = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, false)
     assert(pendingStand == true and standCalls == 1,
-        "a pending stand-up must retain scheduler ownership")
+        "an accepted-but-pending stand-up must retain scheduler ownership")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount,
-        "rest must not be recorded while stand-up cleanup is pending")
+        "accepted stand request must not be mistaken for completed TaskRuntime cleanup")
     local revisionBeforeStand = schedulerState.standRevisionBefore
+    assert(actorContext.task.activeJob.cleanupPending == true,
+        "pending stand fixture must preserve the active TaskRuntime job/lease")
     actorContext.task.activeJob = nil
     actorContext.task.jobStatus = "cancelled"
-    actorContext.task.jobRevision = revisionBeforeStand + 1
+    actorContext.task.jobRevision = revisionBeforeStand + 2
     local completed = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, false)
     assert(completed == true and standCalls == 1,
@@ -3876,11 +3898,30 @@ do
     assert(secondStart == true and queuedCalls == 2,
         "scheduler must permit one bounded rest decision in a later in-game night")
     schedulerState = assert(actorContext.simLifeScheduler)
-    actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat"}
+    actorContext.task.activeJob = {id=schedulerState.taskId, kind="sitSeat",
+        handlerState={phase="sitting", seatedAt=clock}}
+    pendingThreatStand = true
     local interrupted = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", false, false)
     assert(interrupted == true and standCalls == 2,
-        "new nearby threat must force a safe stand-up")
+        "new nearby threat must request a safe stand-up")
+    local interruptedOutcome = schedulerState.requestedOutcome
+    assert(interruptedOutcome == "interrupted",
+        "the first threat interruption reason must be frozen while rollback is pending")
+    local safeAgain = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(safeAgain == true and schedulerState.requestedOutcome == "interrupted",
+        "a later safe scan must not upgrade an already interrupted rest to completed")
+    local interruptRevision = schedulerState.standRevisionBefore
+    assert(actorContext.task.activeJob.cleanupPending == true,
+        "interrupted stand must retain TaskRuntime ownership while rollback is pending")
+    actorContext.task.activeJob = nil
+    actorContext.task.jobStatus = "cancelled"
+    actorContext.task.jobRevision = interruptRevision + 2
+    local interruptedSettled = simLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(interruptedSettled == true and actorContext.simLifeScheduler.taskId == nil,
+        "interrupted activity must settle only after TaskRuntime confirms cancellation and lease release")
     assert((simLife.getProfile(2).activityCounts.resting or 0) == beforeRestCount + 2,
         "interrupted rest must be recorded without granting a completed-only affinity bonus")
     actorContext.task.activeJob, actorContext.task.jobQueue = nil, {}
