@@ -211,3 +211,25 @@ The source uses `A[name]` as a registry of job-start functions and `chooseNext` 
 - Regression added for context recreation while Energy remains below 25.
 - CI failure was reproduced on prior head `f3e6e2a84248fd5de0ec261aa332227489dfdbee` in run `51949624592`; exact failed assertion was deferred rest settlement. The fix is committed on the same PR branch; current CI must be read from its own head.
 - No bed handler is registered. Original bed code remains reference-only; no IsoZombie-compatible collision-preserving Lay/GetUp transition has been demonstrated.
+
+## B42.23 bed transition gate and stand-settlement source audit — 2026-12-27
+
+Exact engine evidence from the successful PR runtime job `52065529014`, job `160988143236`, using the pinned `pz42.23/projectzomboid.jar` fixture (`zombie.GitVersion = bda9fe80f6`):
+
+- `IsoGameCharacter.isOnBed()` bytecode only reads the `onBed` boolean field.
+- `IsoGameCharacter.setOnBed(boolean)` bytecode only writes the `onBed` boolean field.
+- `IsoGameCharacter.getBed()` returns the `bed` field; `setBed(IsoObject)` writes that field. These are state accessors, not a demonstrated Lay/GetUp animation transition.
+- The only class found by the runtime scan for `LayAwake`, `LayAsleep`, `FloorLayAwake`, `FloorLayAsleep`, or `OnBedStarted` was `zombie.ai.states.PlayerOnBedState`.
+- Its bytecode directly invokes `IsoPlayer.pressedMovement(boolean)` and sets `forceGetUp` / `OnBedStarted` animation variables. Companion 2 is an `IsoZombie`; routing it into this player-only state is not a valid adapter.
+- Therefore the existing `findNearestBed` / `reserveNearestBed` / `enqueueApproachBed` code is bed discovery and actor-owned path-to-adjacent-square only. It does not implement lying down or sleeping. No `layBed` / `getUpBed` handler is registered; lifecycle tests now enforce this boundary.
+- Do not copy Original `BridgeTaskSeat.lua` bed Lay/GetUp: the upstream path uses primary singleton state and direct placement/collision mutation that this PR explicitly forbids.
+
+Stand-settlement audit:
+- `TaskRuntime.finish()` leaves `task.activeJob` and its lease in place when handler rollback or lease release is pending.
+- `TaskRuntime.cancel()` returns false for that pending transaction.
+- `SeatResolver.stand()` intentionally converts the cleanup-pending case into `true, "chair stand-up started; ... pending"` to mean request accepted. That boolean is not a settled postcondition.
+- The Sim Life scheduler now re-resolves the exact actor context and checks active-job removal, `jobStatus == "cancelled"`, and a newer `jobRevision` before recording activity.
+- The initial requested outcome is frozen at the first stand request so a later safe scan cannot turn an interrupted rest into a completed rest.
+
+Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dual Companion runtime job section that inspects the exact B42.23 fixture and dumps IsoGameCharacter / PlayerOnBedState bytecode. Previous evidence is CI runtime/API inspection only; a live in-game animation test remains required.
+
