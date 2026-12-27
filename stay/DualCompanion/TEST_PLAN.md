@@ -284,6 +284,7 @@ Automated coverage is in `tests/lua/test_dual_companion_lifecycle.lua`; exact en
 - Verify no item is fetched from the ground, player, Companion 1, or nested containers; no manual `ItemContainer:Remove`, `BridgeTask`, or `BridgeCare.consume` path is used.
 - Verify the exact IsoZombie receives the `Eat` bump animation, waits the bounded world-age duration, and removes only the exact item through its own `ItemContainer:Remove(item)` exactly once; vanilla `Eat`/Nutrition/Stats must remain untouched.
 - Cancel before commit and verify the owned animation is cleared, the food remains, and no activity/hunger recovery is recorded.
+- Introduce a nearby threat during the Eat animation; verify the adapter's shared threat scan interrupts before `ItemContainer:Remove`, clears the owned bump animation/latch, and preserves the food.
 - Remove or move the exact item during the animation; verify the task fails safely and does not consume a different item.
 - Verify GameTime rollback/missing API interrupts the task without wall-clock fallback or duplicate consumption.
 - Verify the scheduler queues eating only in opt-in Stay mode, with hunger below 45, safe nearby conditions, no other task, and safe food in Companion 2's inventory.
