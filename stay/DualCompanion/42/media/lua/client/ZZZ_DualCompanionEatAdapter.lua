@@ -54,8 +54,10 @@ local function validActorBody(body, requireIdle)
     end
     if vehicle ~= nil or asleep == true then return false, "actor is in a vehicle or asleep" end
     if requireIdle and action ~= "idle" then return false, "actor is not idle" end
-    if type(bump) ~= "string" then return false, "actor bump state is unreadable" end
-    if requireIdle and bump ~= "" then return false, "actor already owns a bump animation" end
+    if bump ~= nil and type(bump) ~= "string" then return false, "actor bump state is unreadable" end
+    if requireIdle and bump ~= nil and bump ~= "" then
+        return false, "actor already owns a bump animation"
+    end
     return true
 end
 
