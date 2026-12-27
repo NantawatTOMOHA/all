@@ -4214,7 +4214,8 @@ do
     actorContext.task.jobStatus = "idle"
     actorContext.task.jobRevision = (actorContext.task.jobRevision or 0) + 1
     actorContext.simLifeScheduler = nil
-    local profile = assert(addon.SimLife.getProfile(2))
+    local profile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+    assert(type(profile) == "table", "eating scheduler requires the persisted Companion 2 profile")
     profile.needs = {energy=70, hunger=20, social=70, fun=70, hygiene=70, stress=20, order=50}
     profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
     profile.needsUpdatedAtWorldHours = worldAgeHours
@@ -4237,8 +4238,9 @@ do
         and actorContext.task.jobStatus == "completed")
     local settled = addon.SimLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
-    assert(settled == true and (profile.activityCounts.eating or 0) == eatingCount + 1
-        and profile.needs.hunger == 32 and eatBody.removeCalls == 2 and eatBody.eatCalls == 0,
+    local settledProfile = addon.SimLife.getProfile(2)
+    assert(settled == true and (settledProfile.activityCounts.eating or 0) == eatingCount + 1
+        and settledProfile.needs.hunger == 32 and eatBody.removeCalls == 2 and eatBody.eatCalls == 0,
         "Sim Life may award profile-only hunger recovery only after exact item removal and TaskRuntime completion")
 
     instanceof, BridgeSocial = savedInstanceof, savedBridgeSocial
