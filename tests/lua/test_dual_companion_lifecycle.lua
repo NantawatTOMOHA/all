@@ -3733,6 +3733,16 @@ do
         "large world-age jumps must be capped to the documented catch-up window")
     assert(profile.needs.hunger == 46 and profile.needsUpdatedAtWorldHours == 1000,
         "capped catch-up must advance the baseline once and avoid repeated drain")
+    profile.needs.hunger, profile.needsDrift.hunger = 0, 0
+    assert(simLife.advanceNeeds(2, 1001, false) == true
+        and profile.needs.hunger == 0 and profile.needsDrift.hunger == 0,
+        "a need already at zero must not bank negative overflow")
+    profile.needs.energy, profile.needsDrift.energy = 100, 0
+    assert(simLife.advanceNeeds(2, 1002, true) == true
+        and profile.needs.energy == 100 and profile.needsDrift.energy == 0,
+        "a need already at one hundred must not bank positive overflow")
+    assert(simLife.advanceNeeds(2, -1, false) == false,
+        "world age must reject negative values")
     assert(simLife.advanceNeeds(2, 1001, "yes") == false,
         "resting state must require an explicit boolean")
     assert(simLife.getProfile(1).needs.hunger == primaryBefore,
@@ -4005,10 +4015,18 @@ do
     actorContext.task.activeJob, actorContext.task.jobQueue = nil, {}
     assert(simLife.setAutonomy(2, false) == true and simLife.isAutonomyEnabled(2) == false,
         "autonomy must be explicitly disableable")
+    local disabledProfile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+    disabledProfile.needs = {energy=70, hunger=70, social=70, fun=70, hygiene=70, stress=20, order=50}
+    disabledProfile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
+    disabledProfile.needsUpdatedAtWorldHours = 40
+    worldAgeHours = 42
     local disabled = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(disabled == false and queuedCalls == 2,
         "disabled autonomy must not enqueue new activities")
+    assert(disabledProfile.needs.hunger == 70 and disabledProfile.needs.energy == 70
+        and disabledProfile.needsUpdatedAtWorldHours == 40,
+        "disabled autonomy must not advance passive profile needs")
     local function findAutonomyEntry(expectedLabel)
         local entries = BridgeRadial.ringEntries("dualcompanion", 0)
         for _, entry in ipairs(entries) do
