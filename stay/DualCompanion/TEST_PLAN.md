@@ -266,6 +266,7 @@ Run the lifecycle suite with the scheduler's actual actor context and TaskRuntim
 - Verify verified `sitSeat` handler phase `sitting` selects the resting energy rate, but does not pause hunger/social/fun/hygiene.
 - Verify world-age rollback resets baseline/remainders with no reverse or duplicate adjustment.
 - Verify a world-age jump over 24 hours applies at most 24 hours once and advances the baseline to the current world age.
+- Verify needs already at 0 or 100 do not accumulate hidden fractional overflow, and unknown drift keys are removed during normalization.
 - Verify malformed time values and missing/throwing GameTime methods skip progression without falling back to wall-clock time.
 - Verify the production scheduler advances profile needs when autonomy is enabled, including Follow mode, without dispatching a new task; with autonomy disabled, no passive progression is invoked.
 - Run B42.23 fixture CI to verify the exact GameTime method signatures, then validate rates and save persistence in a copied live save.
