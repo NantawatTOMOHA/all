@@ -63,6 +63,23 @@ local function validActorBody(body, requireIdle)
     return true
 end
 
+local function threatIsSafe(body, job)
+    local safety = D.SimLifeSafety
+    if type(safety) ~= "table" or type(safety.threatSafe) ~= "function"
+            or type(job) ~= "table" or type(job.state) ~= "table" then
+        return false, "shared Sim Life threat scanner unavailable"
+    end
+    -- Reuse the existing bounded threat scanner and persist its 250ms cache
+    -- inside the task's primitive handler state, not a second scanner/cache.
+    local cacheContext = {simLifeThreatCache=job.state.threatCache}
+    local ok, safe = pcall(safety.threatSafe, body, cacheContext)
+    if type(cacheContext.simLifeThreatCache) == "table" then
+        job.state.threatCache = cacheContext.simLifeThreatCache
+    end
+    if not ok or safe ~= true then return false, "nearby threat or unreadable safety scan" end
+    return true
+end
+
 local function inventoryOf(body)
     local ok, inventory = safeCall(body, "getInventory")
     if not ok or inventory == nil then return nil, "actor inventory unavailable" end
@@ -223,6 +240,8 @@ local handler = {
     start = function(body, _, job)
         local valid, reason = validActorBody(body, true)
         if not valid then return false, reason end
+        local safe, safetyError = threatIsSafe(body, job)
+        if not safe then return false, safetyError end
         local payload = job.payload
         local item, itemError = findItem(body, payload.itemId, payload.itemFullType, true)
         if item == nil then return false, itemError end
@@ -248,6 +267,8 @@ local handler = {
     update = function(body, _, job)
         local valid, reason = validActorBody(body, false)
         if not valid then return false, reason end
+        local safe, safetyError = threatIsSafe(body, job)
+        if not safe then return false, safetyError end
         local state = job.state
         if type(state) ~= "table" or state.animationOwned ~= true
                 or state.commitAttempted == true then
