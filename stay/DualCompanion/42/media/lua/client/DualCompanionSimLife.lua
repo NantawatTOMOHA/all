@@ -24,7 +24,7 @@ local MOODS = {
 local ACTIVITIES = {
     cooking=true, reading=true, gardening=true, exercise=true, crafting=true,
     music=true, watching_tv=true, collecting=true, fishing=true, animal_care=true,
-    conversation=true, shared_meal=true, resting=true, cleaning=true,
+    conversation=true, shared_meal=true, eating=true, resting=true, cleaning=true,
 }
 local HOBBY_LIST = {
     "cooking", "reading", "gardening", "exercise", "crafting",
@@ -36,7 +36,7 @@ local ACTIVITY_MOOD = {
     cooking="happy", reading="relaxed", gardening="relaxed", exercise="excited",
     crafting="happy", music="happy", watching_tv="relaxed", collecting="curious",
     fishing="relaxed", animal_care="happy", conversation="happy",
-    shared_meal="happy", resting="relaxed", cleaning="neutral",
+    shared_meal="happy", eating="happy", resting="relaxed", cleaning="neutral",
 }
 local ACTIVITY_NEEDS = {
     cooking={hunger=8, fun=2}, reading={fun=6, energy=-1},
@@ -45,6 +45,7 @@ local ACTIVITY_NEEDS = {
     watching_tv={fun=5, energy=2}, collecting={fun=5},
     fishing={fun=5, stress=-3}, animal_care={social=4, fun=3},
     conversation={social=9, fun=2}, shared_meal={social=6, hunger=8},
+    eating={hunger=12, fun=1},
     resting={energy=12, stress=-5}, cleaning={order=8, energy=-2},
 }
 
@@ -643,9 +644,9 @@ function SL.chooseActivity(slot, context)
             end
             -- Need values are satisfaction scales (0 = unmet, 100 = satisfied).
             -- Hygiene is deliberately not mapped to cleaning: no verified wash task exists yet.
-            if n.hunger < 30 and (activity == "cooking" or activity == "shared_meal") then
+            if n.hunger < 30 and (activity == "eating" or activity == "cooking" or activity == "shared_meal") then
                 add(24, "hunger_need")
-            elseif n.hunger < 50 and (activity == "cooking" or activity == "shared_meal") then
+            elseif n.hunger < 50 and (activity == "eating" or activity == "cooking" or activity == "shared_meal") then
                 add(12, "hunger_need")
             end
             if n.social < 30 and (activity == "conversation" or activity == "shared_meal" or activity == "animal_care") then add(20, "social_need") end
