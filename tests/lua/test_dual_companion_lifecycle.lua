@@ -4137,7 +4137,9 @@ do
         item.isCooked = function(self) return self.cooked end
         item.getType = function(self) return self.fullType:match("%.(.+)$") or self.fullType end
         item.getReplaceOnUse = function(self) return flags.replaceOnUse end
-        item.getRequireInHandOrInventory = function(self) return flags.requiredItem end
+        item.getRequireInHandOrInventory = function(self)
+            return flags.requiredItem and javaList({flags.requiredItem}) or javaList({})
+        end
         return item
     end
 
