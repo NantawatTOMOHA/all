@@ -211,6 +211,7 @@ jobs:
           grep -F 'extends zombie.characters.IsoGameCharacter' "$RUNNER_TEMP/IsoZombie.txt"
           grep -F 'String getBumpType();' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'void setBumpType(java.lang.String);' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setVariable(java.lang.String, boolean);' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getInventory();' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getItems();' "$RUNNER_TEMP/ItemContainer.txt"
           grep -F 'Remove(zombie.inventory.InventoryItem);' "$RUNNER_TEMP/ItemContainer.txt"
