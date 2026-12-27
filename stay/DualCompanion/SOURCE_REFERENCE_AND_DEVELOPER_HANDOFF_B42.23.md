@@ -290,7 +290,7 @@ The decision scorer now has one narrow actor-owned execution path:
 ## Current continuation state — v0.6.16 (2026-12-27)
 
 - The radial Enable/Disable Sim Life autonomy toggle is implemented for Companion 2; it does not change Follow/Wait/Stay semantics.
-- Passive needs progression is implemented in `DualCompanionSimLife.advanceNeeds` and called from the existing actor scheduler only when opt-in autonomy is enabled. It uses GameTime world age, preserves fractional drift, bounds catch-up, and never mutates vanilla moodles, health, inventory, movement, or Companion 1.
+- Passive needs progression is implemented in `DualCompanionSimLife.advanceNeeds` and called from the existing actor scheduler only when opt-in autonomy is enabled. It uses GameTime world age, preserves fractional drift, bounds catch-up, and never mutates vanilla moodles, health, inventory, movement, or Companion 1. Legacy profiles establish the baseline on their first opt-in scheduler advance without retroactive drain.
 - Exact B42.23 runtime CI now checks `GameTime.getWorldAgeHours()`, `getTimeOfDay()`, and `getNightsSurvived()`.
 - Current activity execution remains limited to the verified actor-owned chair-rest adapter. Scoring other catalog activities does not mean their task adapters exist.
 
