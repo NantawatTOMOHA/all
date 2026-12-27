@@ -4096,6 +4096,149 @@ do
 end
 
 
+-- Companion 2 eating: exact own-inventory item identity, safe-food filtering,
+-- B42.23 Eat animation ownership, one-shot engine commit, cancellation and scheduler settlement.
+do
+    local savedInstanceof, savedBridgeSocial = instanceof, BridgeSocial
+    instanceof = function(body, className) return className == "IsoZombie" and body == secondary end
+    BridgeSocial = {
+        itemRotten = function(item) return item.rotten == true end,
+        isRawMeat = function(item) return item.raw == true end,
+    }
+    secondary.inventoryItems = {}
+    secondary.bumpType = ""
+    secondary.action = nil
+    local record, status = addon.Registry.resolve(2)
+    assert(status == "loaded" and record ~= nil, "Eat adapter requires exact loaded Companion 2")
+    local actorContext, generation = addon.Registry.getContext(2, record.persistentId, record.generation)
+    assert(type(actorContext) == "table" and generation == record.generation,
+        "Eat adapter test requires the exact secondary actor context")
+
+    local function foodItem(id, fullType, flags)
+        flags = flags or {}
+        local item = {
+            id=id, fullType=fullType, container=secondary.inventory,
+            rotten=flags.rotten == true, raw=flags.raw == true,
+            burnt=flags.burnt == true, frozen=flags.frozen == true,
+            cooked=flags.cooked ~= false,
+        }
+        item.getID = function(self) return self.id end
+        item.getFullType = function(self) return self.fullType end
+        item.getContainer = function(self) return self.container end
+        item.IsFood = function() return true end
+        item.isRotten = function(self) return self.rotten end
+        item.isBurnt = function(self) return self.burnt end
+        item.isFrozen = function(self) return self.frozen end
+        item.isCooked = function(self) return self.cooked end
+        item.getType = function(self) return self.fullType:match("%.(.+)$") or self.fullType end
+        return item
+    end
+
+    local rotten = foodItem(7001, "Base.CannedBeans", {rotten=true})
+    local rawMeat = foodItem(7002, "Base.Steak", {raw=true,cooked=false})
+    local burnt = foodItem(7003, "Base.BurntFood", {burnt=true})
+    local frozen = foodItem(7004, "Base.FrozenFood", {frozen=true})
+    local meal = foodItem(7005, "Base.CannedBeans")
+    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen, meal}
+    local adapter = assert(addon.EatAdapter)
+    local selected = assert(adapter.findFood(secondary))
+    assert(selected.itemId == meal.id and selected.itemFullType == meal.fullType,
+        "Eat adapter must reject rotten, raw meat, burnt and frozen food")
+    assert(adapter.hasFood(1) == false, "Eat adapter must never operate on Companion 1")
+
+    local queued, eatJobId = adapter.enqueue(2)
+    assert(queued == true and type(eatJobId) == "string",
+        "Eat adapter must queue one exact inventory food identity")
+    local started = addon.TaskRuntime.update(2, record.persistentId, record.generation)
+    assert(started == true and secondary.bumpType == "Eat" and secondary.eatCalls == 0,
+        "Eat task must start the actor-owned animation before consuming the item")
+    local ageBeforeEat = worldAgeHours
+    worldAgeHours = ageBeforeEat + adapter.DURATION_WORLD_HOURS + 0.0001
+    local completed = addon.TaskRuntime.update(2, record.persistentId, record.generation)
+    assert(completed == true and actorContext.task.jobStatus == "completed"
+        and secondary.eatCalls == 1 and secondary.bumpType == "",
+        "Eat task must call the engine Eat API exactly once and clear its animation")
+    addon.TaskRuntime.update(2, record.persistentId, record.generation)
+    assert(secondary.eatCalls == 1,
+        "completed Eat task must never consume the same item twice")
+
+    local cancelFood = foodItem(7006, "Base.Apple")
+    secondary.inventoryItems = {cancelFood}
+    local cancelQueued, cancelJobId = adapter.enqueue(2)
+    assert(cancelQueued == true)
+    assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
+        and secondary.bumpType == "Eat")
+    local callsBeforeCancel = secondary.eatCalls
+    assert(addon.TaskRuntime.cancel(2, record.persistentId, record.generation,
+        cancelJobId, "user") == true)
+    assert(secondary.bumpType == "" and secondary.eatCalls == callsBeforeCancel,
+        "cancelling before commit must clear only the owned Eat animation and preserve food")
+
+    local lostFood = foodItem(7007, "Base.Carrots")
+    secondary.inventoryItems = {lostFood}
+    local lostQueued = adapter.enqueue(2)
+    assert(lostQueued == true)
+    assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true)
+    secondary.inventoryItems = {} -- another system moved the exact item before commit
+    worldAgeHours = worldAgeHours + adapter.DURATION_WORLD_HOURS + 0.0001
+    local lostResult = addon.TaskRuntime.update(2, record.persistentId, record.generation)
+    assert(lostResult == false and secondary.eatCalls == callsBeforeCancel and secondary.bumpType == "",
+        "missing or moved food must abort without consuming a replacement item")
+
+    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen}
+    local noSafeFood = adapter.hasFood(2)
+    assert(noSafeFood == false, "unsafe-only inventory must not trigger autonomous eating")
+
+    -- Exercise the production scheduler-to-TaskRuntime path, including the
+    -- post-completion revision gate before Sim Life awards hunger/affinity.
+    secondary.inventoryItems = {foodItem(7008, "Base.CannedSoup")}
+    actorContext.task.jobQueue, actorContext.task.activeJob = {}, nil
+    actorContext.task.jobStatus = "idle"
+    actorContext.task.jobRevision = (actorContext.task.jobRevision or 0) + 1
+    actorContext.simLifeScheduler = nil
+    local profile = assert(addon.SimLife.getProfile(2))
+    profile.needs = {energy=70, hunger=20, social=70, fun=70, hygiene=70, stress=20, order=50}
+    profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
+    profile.needsUpdatedAtWorldHours = worldAgeHours
+    gameHour, gameNight = 12, 4
+    addon.SimLife.setAutonomy(2, true)
+    clock = clock + addon.SimLife.Scheduler.DECISION_INTERVAL_MS + 1
+    local eatingCount = profile.activityCounts.eating or 0
+    local scheduled, scheduledReason = addon.SimLife.updateActor(2,
+        record.persistentId, record.generation, "stay", true, true)
+    assert(scheduled == true and scheduledReason == "Eat task queued"
+        and type(actorContext.simLifeScheduler.eatTaskId) == "string",
+        "low hunger plus safe own-inventory food must enqueue an autonomous Eat task")
+    assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
+        and secondary.bumpType == "Eat")
+    local owned = addon.SimLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, false)
+    assert(owned == true, "active Eat task must retain exclusive Companion 2 tick ownership")
+    worldAgeHours = worldAgeHours + adapter.DURATION_WORLD_HOURS + 0.0001
+    assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
+        and actorContext.task.jobStatus == "completed")
+    local settled = addon.SimLife.updateActor(2, record.persistentId, record.generation,
+        "stay", true, true)
+    assert(settled == true and (profile.activityCounts.eating or 0) == eatingCount + 1
+        and profile.needs.hunger == 32,
+        "Sim Life may award eating activity and hunger recovery only after TaskRuntime completion")
+
+    instanceof, BridgeSocial = savedInstanceof, savedBridgeSocial
+end
+
+local eatSourceFile = assert(io.open(
+    "stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua", "rb"),
+    "cannot read actor-owned Eat adapter source")
+local eatSource = eatSourceFile:read("*a")
+eatSourceFile:close()
+assert(not eatSource:find("Bridge.body", 1, true)
+    and not eatSource:find("BridgeTask.", 1, true)
+    and not eatSource:find("BridgeInventory", 1, true)
+    and not eatSource:find("BridgeCare.consume", 1, true)
+    and not eatSource:find(":Remove(", 1, true)
+    and not eatSource:find("setCollidable(false)", 1, true),
+    "Eat adapter must use exact secondary inventory and IsoGameCharacter.Eat without singleton or manual transfer")
+
 assert(addon.removeSecond() == true, "registered secondary must be removable")
 
 -- Unexpected multi-body creation must roll back every readable body.
