@@ -280,7 +280,7 @@ Automated coverage is in `tests/lua/test_dual_companion_lifecycle.lua`; exact en
 
 - Verify only slot 2 can enqueue `eatFood`; Companion 1's inventory and body remain untouched.
 - Give Companion 2 a safe food item directly in its own inventory; verify the task captures only item ID/full type, then re-resolves that exact item and exact container before start and commit.
-- Verify rotten, raw meat, burnt, frozen, multi-count stacks, replacement-on-use, hand-required, malformed, ambiguous, moved, removed, or otherwise unreadable items are rejected without consuming a replacement item.
+- Verify rotten, raw meat, burnt, frozen, multi-count stacks, drainable/multi-use items, replacement-on-use, hand-required, malformed, ambiguous, moved, removed, or otherwise unreadable items are rejected without consuming a replacement item.
 - Verify no item is fetched from the ground, player, Companion 1, or nested containers; no manual `ItemContainer:Remove`, `BridgeTask`, or `BridgeCare.consume` path is used.
 - Verify the exact IsoZombie receives the `Eat` bump animation, waits the bounded world-age duration, and removes only the exact item through its own `ItemContainer:Remove(item)` exactly once; vanilla `Eat`/Nutrition/Stats must remain untouched.
 - Cancel before commit and verify the owned animation is cleared, the food remains, and no activity/hunger recovery is recorded.
