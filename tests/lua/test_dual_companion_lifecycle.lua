@@ -4122,6 +4122,7 @@ do
             cooked=flags.cooked ~= false,
         }
         item.getID = function(self) return self.id end
+        item.getCount = function(self) return flags.count or 1 end
         item.getFullType = function(self) return self.fullType end
         item.getContainer = function(self) return self.container end
         item.IsFood = function() return true end
@@ -4192,7 +4193,8 @@ do
     secondary.inventoryItems = {rotten, rawMeat, burnt, frozen}
     local replacementFood = foodItem(7009, "Base.CannedSoup", {replaceOnUse="EmptyTinCan"})
     local requiredFood = foodItem(7010, "Base.BottleWater", {requiredItem="Base.BottleEmpty"})
-    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen, replacementFood, requiredFood}
+    local stackedFood = foodItem(7011, "Base.Apple", {count=4})
+    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen, replacementFood, requiredFood, stackedFood}
     local noSafeFood = adapter.hasFood(2)
     assert(noSafeFood == false, "unsafe, replacement-container, or hand-required-only inventory must not trigger autonomous eating")
 
