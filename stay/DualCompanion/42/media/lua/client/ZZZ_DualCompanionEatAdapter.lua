@@ -18,7 +18,7 @@ local function finite(value)
         and value ~= math.huge and value ~= -math.huge
 end
 
-local function validInteger(value)
+local function isEatInteger(value)
     return finite(value) and value >= 0 and value == math.floor(value)
 end
 
@@ -86,7 +86,7 @@ local function inventoryOf(body)
     local listOK, list = safeCall(inventory, "getItems")
     if not listOK or list == nil then return nil, "actor inventory item list unavailable" end
     local sizeOK, size = safeCall(list, "size")
-    if not sizeOK or not validInteger(size) or size > EA.MAX_INVENTORY_ITEMS then
+    if not sizeOK or not isEatInteger(size) or size > EA.MAX_INVENTORY_ITEMS then
         return nil, "actor inventory list is unreadable or exceeds the safe scan limit"
     end
     return {container=inventory, list=list, size=size}
@@ -127,7 +127,7 @@ local function foodIsSafe(item)
     local requiredCount = 0
     if requiredItems ~= nil then
         local countOK, count = safeCall(requiredItems, "size")
-        if not countOK or not validInteger(count) or count > 64 then return false end
+        if not countOK or not isEatInteger(count) or count > 64 then return false end
         requiredCount = count
     end
     -- The first safe slice deliberately avoids replacement containers and
@@ -143,7 +143,7 @@ local function itemIdentity(item, inventory)
     local idOK, id = safeCall(item, "getID")
     local typeOK, fullType = safeCall(item, "getFullType")
     local containerOK, container = safeCall(item, "getContainer")
-    if not idOK or not validInteger(id) or not typeOK
+    if not idOK or not isEatInteger(id) or not typeOK
             or type(fullType) ~= "string" or fullType == "" or #fullType > 128
             or not containerOK or container ~= inventory then
         return nil
@@ -152,7 +152,7 @@ local function itemIdentity(item, inventory)
 end
 
 local function findItem(body, itemId, itemFullType, requireSafe)
-    if not validInteger(itemId) or type(itemFullType) ~= "string"
+    if not isEatInteger(itemId) or type(itemFullType) ~= "string"
             or itemFullType == "" or #itemFullType > 128 then
         return nil, "invalid food identity"
     end
