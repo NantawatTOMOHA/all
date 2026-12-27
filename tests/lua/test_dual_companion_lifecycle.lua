@@ -29,6 +29,9 @@ local function makeBody(id, x, y)
         inventoryItems = {}, bumpType = "", eatCalls = 0,
         hp = 100, protection = { shootable = nil, invulnerable = nil, godMode = nil, avoidDamage = nil },
     }
+    body.inventory = {
+        getItems = function() return javaList(body.inventoryItems) end,
+    }
     local path = {
         pathToLocationF = function(_, gx, gy, gz)
             body.pathCalls = body.pathCalls + 1
@@ -58,11 +61,7 @@ local function makeBody(id, x, y)
     body.getActionStateName = function() return body.action or "idle" end
     body.getBumpType = function() return body.bumpType end
     body.setBumpType = function(_, value) body.bumpType = value end
-    body.getInventory = function()
-        return {
-            getItems = function() return javaList(body.inventoryItems) end,
-        }
-    end
+    body.getInventory = function() return body.inventory end
     body.Eat = function(self, item, percentage)
         if percentage ~= 1.0 or item == nil or item.container ~= self.getInventory() then return false end
         for i = #self.inventoryItems, 1, -1 do
