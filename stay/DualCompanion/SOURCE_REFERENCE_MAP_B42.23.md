@@ -243,3 +243,33 @@ Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dua
 - Legacy profiles receive a current-world-age baseline on the first scheduler advance after opt-in; they are not retroactively drained. A world-age rollback resets the baseline and fractional accumulators. Missing/throwing GameTime APIs skip progression (fail closed).
 - Regression coverage includes fractional accumulation, awake decay, chair-rest energy recovery, clock rollback, 24-hour catch-up cap, invalid inputs, slot-1 isolation, and the production scheduler hook. Live in-game tuning and copied-save persistence still require validation.
 
+## Companion 2 autonomous eating — v0.6.17 (2026-12-27)
+
+### Code references inspected
+
+- Original Stay With Me mirror: `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskEat.lua` — upstream food selection, Eat bump animation and refusal rules. Use as a behavior reference only; do not port its singleton queue or inventory-transfer assumptions.
+- Original Stay With Me mirror: `stay/Bridge/common/media/lua/client/work/BridgeTask.lua` — `eatRefusal`, `eatCooldownLeft`, and `applyEat`. `applyEat` manually removes an item and may call `BridgeCare.consume`; the Dual Companion adapter intentionally does not reuse that path.
+- Original Stay With Me mirror: `stay/Bridge/common/media/lua/client/social/BridgeSocial.lua` — `itemRotten` and `isRawMeat` are used as pure validation helpers; the adapter requires them to be present and fail-closed.
+- Add-on implementation: `stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua` — exact Companion 2 inventory scan, item identity, safe-food filtering, animation ownership, one-shot Eat commit and cancellation.
+- Add-on integration: `DualCompanionSimLifeScheduler.lua` dispatches eating only in opt-in Stay mode when hunger is below 45 and the actor is otherwise safe/idle; `DualCompanionSimLife.lua` records `eating` and +12 profile hunger only after the TaskRuntime completion revision settles.
+- Tests: `tests/lua/test_dual_companion_lifecycle.lua` covers safe-food selection, slot-1 exclusion, exact-item revalidation, cancellation, missing-item failure, one-shot consumption, and scheduler completion settlement.
+- Runtime gate: `.github/workflows/performance-patch-static-checks.yml` uses the pinned `pz42.23/projectzomboid.jar` to inspect `IsoZombie extends IsoGameCharacter`, `IsoGameCharacter.Eat(InventoryItem,float)`, bump-type methods, `getInventory`, `ItemContainer.getItems`, and food-item identity/safety methods.
+
+### Engine/source references
+
+- `IsoZombie` is a direct subclass of `IsoGameCharacter`; the inherited Lua-facing health interface exposes `Eat(InventoryItem,float)`: https://www.projectzomboid.com/modding/zombie/characters/IsoGameCharacter.html
+- Exact `Eat(InventoryItem,float)` signature: https://www.projectzomboid.com/modding/zombie/characters/IsoGameCharacter.html
+- Food-specific rotten/frozen methods: https://www.projectzomboid.com/modding/zombie/inventory/types/Food.html
+- Inventory item identity and container methods: https://www.projectzomboid.com/modding/zombie/inventory/InventoryItem.html
+- Container item-list API: https://www.projectzomboid.com/modding/zombie/inventory/ItemContainer.html
+
+### Ownership and failure contract
+
+- The adapter scans only Companion 2's direct `getInventory():getItems()` list, capped at 512 entries. It does not recurse into bags, ground containers, player inventory, Companion 1, or any other actor.
+- Persistent handler state stores only primitive item ID/full type, never a Java object reference. Each phase re-resolves the exact item and verifies `item:getContainer() == body:getInventory()`.
+- Rotten, raw meat, burnt, frozen, missing, moved, ambiguous, or unreadable items are rejected. If the safety API is unavailable, eating is unavailable rather than permissive.
+- The engine `Eat` call is the only consume path. The adapter does not manually call `ItemContainer:Remove`, `BridgeTask.applyEat`, `BridgeCare.consume`, or a primary singleton.
+- The `Eat` bump animation is actor-owned and cancellable before commit. `commitAttempted` is persisted before the irreversible engine call so an exception/false return cannot cause a duplicate consume attempt.
+- Profile hunger/activity recovery is not awarded when the task is queued or merely animated; the scheduler requires a newer TaskRuntime `completed` revision with no active job.
+- This is not cooking, shared meal, food preparation, item transfer, nested-container search, multiplayer, or live gameplay parity. Validate actual animation, consumption, save/reload and full-mod-stack behavior in a copied B42.23 save.
+
