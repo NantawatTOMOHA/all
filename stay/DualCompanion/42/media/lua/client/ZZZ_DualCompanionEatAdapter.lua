@@ -192,13 +192,21 @@ end
 local function clearOwnedAnimation(body)
     local ok, bump = safeCall(body, "getBumpType")
     if not ok then return false end
-    if bump == nil then return true end
-    if type(bump) ~= "string" then return false end
-    if bump ~= EA.ANIMATION then return true end
-    local setOK = safeCall(body, "setBumpType", "")
-    if not setOK then return false end
-    local verifyOK, after = safeCall(body, "getBumpType")
-    return verifyOK and after ~= EA.ANIMATION
+    if bump ~= nil and type(bump) ~= "string" then return false end
+    if bump ~= nil and bump ~= "" and bump ~= EA.ANIMATION then
+        -- Another system replaced our animation; never clear or rewrite it.
+        return true
+    end
+    if bump == EA.ANIMATION then
+        local setOK = safeCall(body, "setBumpType", "")
+        if not setOK then return false end
+        local verifyOK, after = safeCall(body, "getBumpType")
+        if not verifyOK or after == EA.ANIMATION then return false end
+    end
+    -- Restore the animation completion latch we changed at task start. Keep
+    -- animationOwned true until this succeeds so TaskRuntime can retry cleanup.
+    local variableOK = safeCall(body, "setVariable", "BumpAnimFinished", true)
+    return variableOK == true
 end
 
 local handler = {
