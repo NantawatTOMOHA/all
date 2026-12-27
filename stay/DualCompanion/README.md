@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-Current add-on version: **0.6.15** (`modversion=0.6.15`).
+Current add-on version: **0.6.16** (`modversion=0.6.16`).
 
 ## Dependency and integration contract (normative)
 
@@ -373,3 +373,13 @@ This remains adjacent-only leaf behavior. It does not scan rooms, path to distan
 - Rest is considered only during the in-game bedtime window (22:00–06:00) or when the saved energy need is below 25; the scheduler reads the actual game clock and fails closed if it cannot. A completed rest night is persisted per Companion 2 profile to prevent repeated night rests after context/chunk recreation (unless energy is still critically low).
 - A rest lasts at most 90 seconds **after the chair handler confirms the actor is actually seated**; approach and sit-down animation time do not consume the rest duration. Decisions are rate-limited to 30 seconds after task settlement, and the chair search radius is 5 tiles. It records a completed activity only after TaskRuntime confirms stand-up rollback and lease release. Threat, mode change, disable, or missing task causes interruption; pending cleanup retains ownership.
 - This is the first working decision-to-task adapter, not full Sim Life parity. Cooking, meals, cleaning, hobbies, shower/wash, bed sleep, daily passive needs, dialogue and other activities remain unimplemented. In-game B42.23 verification is still required.
+
+
+## Companion 2 passive needs progression (v0.6.16)
+
+- When Companion 2 autonomy is explicitly enabled, the existing actor scheduler advances profile-only needs using `GameTime:getWorldAgeHours()`.
+- Awake and verified chair-sitting use separate energy rates; hunger, social, fun and hygiene continue to progress with in-game world age.
+- Fractional drift is persisted, needs remain bounded to 0–100, large catch-up is capped at 24 world hours, and world-age rollback resets the baseline safely.
+- This does not change vanilla moodles, health, inventory, movement, or Companion 1. It does not yet provide food consumption, hygiene actions, social interactions, or a complete daily routine.
+- The exact B42.23 GameTime method signatures are checked by the runtime workflow. Need rates are initial tuning values and require copied-save gameplay validation.
+
