@@ -4139,7 +4139,7 @@ do
     local rawMeat = foodItem(7002, "Base.Steak", {raw=true,cooked=false})
     local burnt = foodItem(7003, "Base.BurntFood", {burnt=true})
     local frozen = foodItem(7004, "Base.FrozenFood", {frozen=true})
-    local meal = foodItem(7005, "Base.CannedBeans")
+    local meal = foodItem(7005, "Base.Apple")
     secondary.inventoryItems = {rotten, rawMeat, burnt, frozen, meal}
     local adapter = assert(addon.EatAdapter)
     local selected = assert(adapter.findFood(secondary))
@@ -4198,7 +4198,7 @@ do
 
     -- Exercise the production scheduler-to-TaskRuntime path, including the
     -- post-completion revision gate before Sim Life awards hunger/affinity.
-    secondary.inventoryItems = {foodItem(7008, "Base.CannedSoup")}
+    secondary.inventoryItems = {foodItem(7008, "Base.Apple")}
     actorContext.task.jobQueue, actorContext.task.activeJob = {}, nil
     actorContext.task.jobStatus = "idle"
     actorContext.task.jobRevision = (actorContext.task.jobRevision or 0) + 1
