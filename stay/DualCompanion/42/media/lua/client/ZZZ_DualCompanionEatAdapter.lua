@@ -75,7 +75,10 @@ end
 
 local function foodIsSafe(item)
     local foodOK, isFood = safeCall(item, "IsFood")
-    if not foodOK or isFood ~= true then return false end
+    local countOK, count = safeCall(item, "getCount")
+    if not foodOK or isFood ~= true or not countOK or not finite(count) or count ~= 1 then
+        return false
+    end
 
     local burntOK, burnt = safeCall(item, "isBurnt")
     local frozenOK, frozen = safeCall(item, "isFrozen")
