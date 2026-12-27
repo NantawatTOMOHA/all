@@ -26,6 +26,7 @@ local function makeBody(id, x, y)
         id = id, x = x or 10, y = y or 10, z = 0,
         dead = false, square = {}, data = {}, humanized = false,
         pathCalls = 0, pathUpdates = 0, pathCancels = 0, pathResets = 0, pathDetaches = 0, variables = {}, removed = false,
+        inventoryItems = {}, bumpType = "", eatCalls = 0,
         hp = 100, protection = { shootable = nil, invulnerable = nil, godMode = nil, avoidDamage = nil },
     }
     local path = {
@@ -55,6 +56,25 @@ local function makeBody(id, x, y)
     body.setGodMod = function(_, value) body.protection.godMode = value end
     body.setAvoidDamage = function(_, value) body.protection.avoidDamage = value end
     body.getActionStateName = function() return body.action or "idle" end
+    body.getBumpType = function() return body.bumpType end
+    body.setBumpType = function(_, value) body.bumpType = value end
+    body.getInventory = function()
+        return {
+            getItems = function() return javaList(body.inventoryItems) end,
+        }
+    end
+    body.Eat = function(self, item, percentage)
+        if percentage ~= 1.0 or item == nil or item.container ~= self.getInventory() then return false end
+        for i = #self.inventoryItems, 1, -1 do
+            if self.inventoryItems[i] == item then
+                table.remove(self.inventoryItems, i)
+                item.container = nil
+                self.eatCalls = self.eatCalls + 1
+                return true
+            end
+        end
+        return false
+    end
     body.CanSee = function(self, target) return target ~= nil and target.visible ~= false end
     body.climbOverFence = function(self, direction)
         self.lastClimbDirection = direction
@@ -187,9 +207,11 @@ dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua")
 dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionPoseController.lua")
 dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua")
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
+dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.16", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.17", "addon must load")
+assert(addon.EatAdapter.registered == true, "actor-owned eating handler must register after TaskRuntime")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
