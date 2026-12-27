@@ -1186,3 +1186,19 @@ The 316 count includes 140 DualCompanion, 24 SimLife, 8 SimLifeScheduler, 23 Soc
 - [ ] Verify the scheduler settlement and once-per-night behavior in a copied B42.23 save; CI fixtures do not establish live gameplay behavior.
 
 Scope note: this is a narrow scheduler correctness fix. It does not add a new activity adapter or claim bed Lay/GetUp support.
+
+## 81. Sim Life stand settlement and B42.23 bed-state gate — 2026-12-27
+
+- [x] Re-audited the actual production call chain: `DualCompanionSimLifeScheduler -> SeatResolver.stand -> TaskRuntime.cancel -> finish`.
+- [x] Found a concrete contract mismatch: `SeatResolver.stand()` can return `true` when cancellation was accepted but `activeJob.cleanupPending` still owns the actor and world lease. The scheduler previously interpreted that boolean as completed cleanup and could record rest too early.
+- [x] Scheduler now re-resolves the exact slot-2 context after the stand request and requires `activeJob == nil`, `jobStatus == "cancelled"`, and `jobRevision > standRevisionBefore` before recording activity or persisting the completed-night marker.
+- [x] The first stand reason is immutable while rollback is pending. A threat/mode/autonomy interruption cannot turn into a completed rest merely because the world becomes safe again during a later retry.
+- [x] Regression tests now model the production accepted-but-pending return (`true` + `cleanupPending`), retain the active task/lease, and require the later TaskRuntime settlement revision before recording.
+- [x] Regression tests cover threat interruption followed by a safe scan during pending cleanup; the final result must remain interrupted.
+- [x] Added a source-level guard that prevents registering `layBed` / `getUpBed` until a verified IsoZombie-compatible engine transition exists.
+- [x] Bumped runtime/mod metadata and lifecycle assertion to `0.6.15`.
+- [ ] Verify Push and PR-event CI for the exact current head; do not reuse the previous 0.6.14 green run.
+- [ ] Verify real chair stand animation, threat interruption and resource release in a copied B42.23 save with the full mod stack.
+- [ ] Bed Lay/GetUp remains blocked: see the exact B42.23 bytecode evidence in SOURCE_REFERENCE_MAP. Do not substitute `setOnBed` / `setBed` accessors or Player-only state.
+
+Scope: this fixes a real asynchronous TaskRuntime settlement bug in the existing chair-rest activity. It does not claim bed sleeping support or full Sim Life parity.
