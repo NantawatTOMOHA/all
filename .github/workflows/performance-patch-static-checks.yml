@@ -216,6 +216,7 @@ jobs:
           grep -F 'Remove(zombie.inventory.InventoryItem);' "$RUNNER_TEMP/ItemContainer.txt"
           grep -F 'getID();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'getFullType();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'getCount();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'IsFood();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'isBurnt();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'isCooked();' "$RUNNER_TEMP/InventoryItem.txt"
