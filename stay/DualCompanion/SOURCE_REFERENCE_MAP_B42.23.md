@@ -267,7 +267,7 @@ Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dua
 
 - The adapter scans only Companion 2's direct `getInventory():getItems()` list, capped at 512 entries. It does not recurse into bags, ground containers, player inventory, Companion 1, or any other actor.
 - Persistent handler state stores only primitive item ID/full type, never a Java object reference. Each phase re-resolves the exact item and verifies `item:getContainer() == body:getInventory()`.
-- Rotten, raw meat, burnt, frozen, missing, moved, ambiguous, or unreadable items are rejected. If the safety API is unavailable, eating is unavailable rather than permissive.
+- Rotten, raw meat, burnt, frozen, multi-count stacks, replacement-on-use foods, hand-required foods, missing, moved, ambiguous, or unreadable items are rejected. If the safety API is unavailable, eating is unavailable rather than permissive.
 - The exact actor inventory `ItemContainer:Remove(item)` is the only consume path. The adapter does not call `IsoGameCharacter.Eat` (which would alter vanilla Stats), `BridgeTask.applyEat`, `BridgeCare.consume`, or a primary singleton. Foods with `replaceOnUse` or `getRequireInHandOrInventory` are rejected until their replacement transaction is implemented.
 - The `Eat` bump animation is actor-owned and cancellable before commit. `commitAttempted` is persisted before the irreversible engine call so an exception/false return cannot cause a duplicate consume attempt.
 - Profile hunger/activity recovery is not awarded when the task is queued or merely animated; the scheduler requires a newer TaskRuntime `completed` revision with no active job.
