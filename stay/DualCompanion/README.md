@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-Current add-on version: **0.6.14** (`modversion=0.6.14`).
+Current add-on version: **0.6.15** (`modversion=0.6.15`).
 
 ## Dependency and integration contract (normative)
 
