@@ -1,6 +1,6 @@
 # Stay With Me – Dual Companion (B42.23)
 
-Current add-on version: **0.6.16** (`modversion=0.6.16`).
+Current add-on version: **0.6.17** (`modversion=0.6.17`).
 
 ## Dependency and integration contract (normative)
 
@@ -372,7 +372,7 @@ This remains adjacent-only leaf behavior. It does not scan rooms, path to distan
 - The scheduler runs only in explicit `stay` mode, with no other active/queued task, no queued movement, no combat target, no active traversal, and a neutral actor state. A bounded nearby-zombie scan examines at most 256 entries and treats unreadable/oversized results as unsafe; living same-floor threats within 8 tiles block or interrupt rest.
 - Rest is considered only during the in-game bedtime window (22:00–06:00) or when the saved energy need is below 25; the scheduler reads the actual game clock and fails closed if it cannot. A completed rest night is persisted per Companion 2 profile to prevent repeated night rests after context/chunk recreation (unless energy is still critically low).
 - A rest lasts at most 90 seconds **after the chair handler confirms the actor is actually seated**; approach and sit-down animation time do not consume the rest duration. Decisions are rate-limited to 30 seconds after task settlement, and the chair search radius is 5 tiles. It records a completed activity only after TaskRuntime confirms stand-up rollback and lease release. Threat, mode change, disable, or missing task causes interruption; pending cleanup retains ownership.
-- This is the first working decision-to-task adapter, not full Sim Life parity. Cooking, meals, cleaning, hobbies, shower/wash, bed sleep, daily passive needs, dialogue and other activities remain unimplemented. In-game B42.23 verification is still required.
+- This is an incremental decision-to-task layer, not full Sim Life parity. The verified autonomous task adapters currently cover chair rest and eating safe food already inside Companion 2's own direct inventory. Cooking, shared meals, food preparation/transfer, cleaning, hobbies, shower/wash, bed sleep, dialogue and other activities remain unimplemented. In-game B42.23 verification is still required.
 
 
 ## Companion 2 passive needs progression (v0.6.16)
@@ -383,3 +383,12 @@ This remains adjacent-only leaf behavior. It does not scan rooms, path to distan
 - This does not change vanilla moodles, health, inventory, movement, or Companion 1. It does not yet provide food consumption, hygiene actions, social interactions, or a complete daily routine.
 - The exact B42.23 GameTime method signatures are checked by the runtime workflow. Need rates are initial tuning values and require copied-save gameplay validation.
 
+
+
+## Companion 2 autonomous eating (v0.6.17)
+
+- When opt-in autonomy is enabled in Stay mode and profile hunger falls below 45, the scheduler may queue one actor-owned `eatFood` task if a safe food item exists in Companion 2's own direct inventory.
+- Food is re-resolved by item ID + full type and must still belong to the exact actor inventory at validation, start and commit. Rotten, raw meat, burnt and frozen food is rejected; unreadable safety APIs fail closed.
+- The adapter uses the B42.23 `IsoGameCharacter.Eat(InventoryItem, float)` API on the exact `IsoZombie` body and its `Eat` bump animation. It does not manually remove items, use `BridgeTask`, call `BridgeCare.consume`, transfer items, or access Companion 1.
+- The task is one-shot and cancellable before commit. Sim Life records the eating activity and hunger recovery only after TaskRuntime reports a newer, settled `completed` revision.
+- This is not cooking or shared-meal support. It does not search containers, ground items, or another actor's inventory. Live animation, item consumption, save/reload and full-mod-stack checks remain release gates.
