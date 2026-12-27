@@ -201,3 +201,13 @@ The source uses `A[name]` as a registry of job-start functions and `chooseNext` 
 
 
 - The in-game clock adapter reads `getGameTime():getTimeOfDay()` and `getNightsSurvived()`; these are B42.23 GameTime methods. Cross-check against the [B42.23 GameTime API](https://projectzomboid.com/modding/zombie/GameTime.html) and vanilla's [SFarmingSystem.lua clock usage](https://github.com/Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua/blob/main/server/Farming/SFarmingSystem.lua). Do not substitute wall-clock time for game time.
+
+## Sim Life scheduler settlement correction — 2026-12-27
+
+- Latest reviewed add-on scheduler source: `DualCompanionSimLifeScheduler.lua` (post-fix blob SHA `4bfe3d794bf7ba3c3bbc39ec5a8c10c1b3d75125`).
+- Latest runtime/version update: `DualCompanion.lua` / `42/mod.info` = `0.6.14`.
+- A deferred TaskRuntime stand settlement must snapshot whether the activity is resting and its requested outcome before clearing the scheduler's transient state. Otherwise the completion branch can be lost after cleanup.
+- Once-per-night is unconditional after a completed rest: low energy is an eligibility condition only before a rest is completed, not an override to repeat the activity.
+- Regression added for context recreation while Energy remains below 25.
+- CI failure was reproduced on prior head `f3e6e2a84248fd5de0ec261aa332227489dfdbee` in run `51949624592`; exact failed assertion was deferred rest settlement. The fix is committed on the same PR branch; current CI must be read from its own head.
+- No bed handler is registered. Original bed code remains reference-only; no IsoZombie-compatible collision-preserving Lay/GetUp transition has been demonstrated.
