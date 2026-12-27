@@ -3699,8 +3699,10 @@ do
     local originalDrift = simLife.getProfile(2).needsDrift
     local originalNeedsWorldAge = profile.needsUpdatedAtWorldHours
     profile.needs = {energy=70, hunger=70, social=70, fun=70, hygiene=70, stress=20, order=50}
-    profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0}
+    profile.needsDrift = {energy=0, hunger=0, social=0, fun=0, hygiene=0, unknown_need=999}
     profile.needsUpdatedAtWorldHours = 10
+    assert(simLife.getProfile(2).needsDrift.unknown_need == nil,
+        "unknown passive-needs drift keys must be removed during profile normalization")
     local primaryBefore = simLife.getProfile(1).needs.hunger
     assert(simLife.advanceNeeds(1, 11, false) == false,
         "passive needs must not advance Original-owned Companion 1")
