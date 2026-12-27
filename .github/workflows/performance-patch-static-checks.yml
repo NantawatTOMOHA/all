@@ -219,6 +219,8 @@ jobs:
           grep -F 'getFullType();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'getCount();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'IsFood();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'IsDrainable();' "$RUNNER_TEMP/InventoryItem.txt"
+          grep -F 'getCurrentUses();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'isBurnt();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'isCooked();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'getContainer();' "$RUNNER_TEMP/InventoryItem.txt"
