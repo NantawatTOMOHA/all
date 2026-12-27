@@ -42,7 +42,7 @@ This plan is required before calling the addon release-ready. The v0.6.10 Push a
 
 ## Current scope boundary
 
-The current v0.6.10 implementation is an experimental second follower with actor-owned movement, bounded endpoint formation selection, traversal state and failure guards, combat target-ownership foundations, an actor-owned job lifecycle boundary, and defensive social/resource coordination. Eight of 35 Task Kinds have actor-owned handlers, limited to adjacent light, curtain, simple single-door, and window leaf actions; these do not navigate to targets or provide full upstream task parity. The addon does not execute melee/firearm attacks or run autonomous combat target selection. Full Stay With Me jobs/chores, inventory mutation, appearance persistence/UI, dynamic crowd avoidance, and complete traversal-handler parity remain incomplete. A passing automated test does not imply those features exist or that the addon has passed live gameplay validation.
+The current v0.6.10 implementation is an experimental second follower with actor-owned movement, bounded endpoint formation selection, traversal state and failure guards, combat target-ownership foundations, an actor-owned job lifecycle boundary, and defensive social/resource coordination. Nine of 35 Task Kinds have actor-owned handlers: adjacent light, curtain, simple single-door, and window leaf actions, plus safe eating from Companion 2's own direct inventory. World-object actions do not navigate to targets, and eating is not cooking/shared-meal or general inventory parity. The addon does not execute melee/firearm attacks or run autonomous combat target selection. Full Stay With Me jobs/chores, inventory mutation, appearance persistence/UI, dynamic crowd avoidance, and complete traversal-handler parity remain incomplete. A passing automated test does not imply those features exist or that the addon has passed live gameplay validation.
 
 
 ## v0.4.17 performance regression
@@ -272,3 +272,22 @@ Run the lifecycle suite with the scheduler's actual actor context and TaskRuntim
 - Verify the production scheduler advances profile needs when autonomy is enabled, including Follow mode, without dispatching a new task; with autonomy disabled, no passive progression is invoked.
 - Run B42.23 fixture CI to verify the exact GameTime method signatures, then validate rates and save persistence in a copied live save.
 
+
+
+## v0.6.17 actor-owned eating regression and copied-save checks
+
+Automated coverage is in `tests/lua/test_dual_companion_lifecycle.lua`; exact engine API signatures are checked against the committed B42.23.0 `projectzomboid.jar` fixture.
+
+- Verify only slot 2 can enqueue `eatFood`; Companion 1's inventory and body remain untouched.
+- Give Companion 2 a safe food item directly in its own inventory; verify the task captures only item ID/full type, then re-resolves that exact item and exact container before start and commit.
+- Verify rotten, raw meat, burnt, frozen, malformed, ambiguous, moved, removed, or otherwise unreadable items are rejected without consuming a replacement item.
+- Verify no item is fetched from the ground, player, Companion 1, or nested containers; no manual `ItemContainer:Remove`, `BridgeTask`, or `BridgeCare.consume` path is used.
+- Verify the exact IsoZombie receives the `Eat` bump animation, waits the bounded world-age duration, and invokes `IsoGameCharacter.Eat(item, 1.0)` exactly once.
+- Cancel before commit and verify the owned animation is cleared, the food remains, and no activity/hunger recovery is recorded.
+- Remove or move the exact item during the animation; verify the task fails safely and does not consume a different item.
+- Verify GameTime rollback/missing API interrupts the task without wall-clock fallback or duplicate consumption.
+- Verify the scheduler queues eating only in opt-in Stay mode, with hunger below 45, safe nearby conditions, no other task, and safe food in Companion 2's inventory.
+- Verify Sim Life records `eating` and +12 profile hunger only after TaskRuntime has removed the active job, set `completed`, and advanced the job revision.
+- In a copied B42.23 save, observe the actual animation, inventory removal/replace-on-use behavior, Nutrition/Stats changes, cancel timing, save/reload, and repeated attempts. Repeat with ZombieBuddy, Project A-Life, Viewpoint and TDDUP enabled.
+
+Scope boundary: this adapter does not cook, prepare food, share meals, transfer inventory, search containers, or support multiplayer. The 6-second game-time animation and +12 Sim Life profile hunger delta are initial tuning values requiring live validation.
