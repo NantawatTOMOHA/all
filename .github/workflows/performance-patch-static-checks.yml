@@ -220,6 +220,7 @@ jobs:
           grep -F 'isBurnt();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'isCooked();' "$RUNNER_TEMP/InventoryItem.txt"
           grep -F 'getContainer();' "$RUNNER_TEMP/InventoryItem.txt"
+          javap -classpath "$jar" -c -p zombie.characters.IsoGameCharacter | grep -A55 -F 'Eat(zombie.inventory.InventoryItem, float);'
           grep -F 'isRotten();' "$RUNNER_TEMP/Food.txt"
           grep -F 'isFrozen();' "$RUNNER_TEMP/Food.txt"
           javap -classpath "$jar" -p zombie.iso.IsoMovingObject > "$RUNNER_TEMP/IsoMovingObject.txt"
