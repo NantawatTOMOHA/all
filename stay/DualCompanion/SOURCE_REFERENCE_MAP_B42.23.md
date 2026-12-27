@@ -233,3 +233,13 @@ Stand-settlement audit:
 
 Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dual Companion runtime job section that inspects the exact B42.23 fixture and dumps IsoGameCharacter / PlayerOnBedState bytecode. Previous evidence is CI runtime/API inspection only; a live in-game animation test remains required.
 
+## Companion 2 passive-needs clock and ownership contract — 2026-12-27
+
+- The passive-needs clock is `GameTime:getWorldAgeHours()`, not Windows time, `getTimestampMs()`, or Bridge ticks. The official Project Zomboid Java API documents `getWorldAgeHours()` as a double-valued world-age clock and exposes `getTimeOfDay()` / `getNightsSurvived()`: https://www.projectzomboid.com/modding/zombie/GameTime.html
+- The PR's pinned B42.23.0 fixture is `pz42.23/projectzomboid.jar` with GitVersion `bda9fe80f6`. The runtime workflow now runs `javap` against `zombie.GameTime` and requires the exact `double getWorldAgeHours();`, `float getTimeOfDay();`, and `int getNightsSurvived();` signatures.
+- `DualCompanionSimLife.advanceNeeds(slot, worldAgeHours, resting)` is profile-only and restricted to slot 2. It never changes vanilla moodles, health, inventory, collision, animation, or movement.
+- Passive progression is only invoked by `DualCompanionSimLifeScheduler.updateActor` when Companion 2 has explicitly enabled autonomy. It can advance in Follow mode as profile simulation, but it cannot dispatch an activity outside Stay mode and the existing safety/task gates.
+- Rates are an initial tunable simulation model, not claims about vanilla survival physiology: awake per world hour `energy -0.8, hunger -1.0, social -0.35, fun -0.5, hygiene -0.25`; verified chair-sitting changes only energy to `+0.5`. Needs remain bounded to 0–100, fractional drift is persisted, and catch-up is capped at 24 world hours per update.
+- Legacy profiles receive a current-world-age baseline on first normalization; they are not retroactively drained. A world-age rollback resets the baseline and fractional accumulators. Missing/throwing GameTime APIs skip progression (fail closed).
+- Regression coverage includes fractional accumulation, awake decay, chair-rest energy recovery, clock rollback, 24-hour catch-up cap, invalid inputs, slot-1 isolation, and the production scheduler hook. Live in-game tuning and copied-save persistence still require validation.
+
