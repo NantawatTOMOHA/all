@@ -26,11 +26,21 @@ local function makeBody(id, x, y)
         id = id, x = x or 10, y = y or 10, z = 0,
         dead = false, square = {}, data = {}, humanized = false,
         pathCalls = 0, pathUpdates = 0, pathCancels = 0, pathResets = 0, pathDetaches = 0, variables = {}, removed = false,
-        inventoryItems = {}, bumpType = "", eatCalls = 0,
+        inventoryItems = {}, bumpType = "", eatCalls = 0, removeCalls = 0,
         hp = 100, protection = { shootable = nil, invulnerable = nil, godMode = nil, avoidDamage = nil },
     }
     body.inventory = {
         getItems = function() return javaList(body.inventoryItems) end,
+        Remove = function(_, item)
+            for i = #body.inventoryItems, 1, -1 do
+                if body.inventoryItems[i] == item then
+                    table.remove(body.inventoryItems, i)
+                    item.container = nil
+                    body.removeCalls = body.removeCalls + 1
+                    return
+                end
+            end
+        end,
     }
     local path = {
         pathToLocationF = function(_, gx, gy, gz)
@@ -62,18 +72,7 @@ local function makeBody(id, x, y)
     body.getBumpType = function() return body.bumpType end
     body.setBumpType = function(_, value) body.bumpType = value end
     body.getInventory = function() return body.inventory end
-    body.Eat = function(self, item, percentage)
-        if percentage ~= 1.0 or item == nil or item.container ~= self.getInventory() then return false end
-        for i = #self.inventoryItems, 1, -1 do
-            if self.inventoryItems[i] == item then
-                table.remove(self.inventoryItems, i)
-                item.container = nil
-                self.eatCalls = self.eatCalls + 1
-                return true
-            end
-        end
-        return false
-    end
+    body.Eat = function() body.eatCalls = body.eatCalls + 1; return true end
     body.CanSee = function(self, target) return target ~= nil and target.visible ~= false end
     body.climbOverFence = function(self, direction)
         self.lastClimbDirection = direction
@@ -4131,6 +4130,8 @@ do
         item.isFrozen = function(self) return self.frozen end
         item.isCooked = function(self) return self.cooked end
         item.getType = function(self) return self.fullType:match("%.(.+)$") or self.fullType end
+        item.getReplaceOnUse = function(self) return flags.replaceOnUse end
+        item.getRequireInHandOrInventory = function(self) return flags.requiredItem end
         return item
     end
 
@@ -4156,11 +4157,12 @@ do
     worldAgeHours = ageBeforeEat + adapter.DURATION_WORLD_HOURS + 0.0001
     local completed = addon.TaskRuntime.update(2, record.persistentId, record.generation)
     assert(completed == true and actorContext.task.jobStatus == "completed"
-        and secondary.eatCalls == 1 and secondary.bumpType == "",
-        "Eat task must call the engine Eat API exactly once and clear its animation")
+        and secondary.removeCalls == 1 and secondary.eatCalls == 0 and secondary.bumpType == ""
+        and meal.container == nil,
+        "Eat task must remove only the exact actor-owned food item and clear its animation")
     addon.TaskRuntime.update(2, record.persistentId, record.generation)
-    assert(secondary.eatCalls == 1,
-        "completed Eat task must never consume the same item twice")
+    assert(secondary.removeCalls == 1 and secondary.eatCalls == 0,
+        "completed Eat task must never remove the same item twice or mutate vanilla Eat stats")
 
     local cancelFood = foodItem(7006, "Base.Apple")
     secondary.inventoryItems = {cancelFood}
@@ -4171,7 +4173,8 @@ do
     local callsBeforeCancel = secondary.eatCalls
     assert(addon.TaskRuntime.cancel(2, record.persistentId, record.generation,
         cancelJobId, "user") == true)
-    assert(secondary.bumpType == "" and secondary.eatCalls == callsBeforeCancel,
+    assert(secondary.bumpType == "" and secondary.eatCalls == 0
+        and secondary.removeCalls == 1 and cancelFood.container == secondary.inventory,
         "cancelling before commit must clear only the owned Eat animation and preserve food")
 
     local lostFood = foodItem(7007, "Base.Carrots")
@@ -4182,12 +4185,16 @@ do
     secondary.inventoryItems = {} -- another system moved the exact item before commit
     worldAgeHours = worldAgeHours + adapter.DURATION_WORLD_HOURS + 0.0001
     local lostResult = addon.TaskRuntime.update(2, record.persistentId, record.generation)
-    assert(lostResult == false and secondary.eatCalls == callsBeforeCancel and secondary.bumpType == "",
-        "missing or moved food must abort without consuming a replacement item")
+    assert(lostResult == false and secondary.eatCalls == 0
+        and secondary.removeCalls == 1 and secondary.bumpType == "",
+        "missing or moved food must abort without removing a replacement item")
 
     secondary.inventoryItems = {rotten, rawMeat, burnt, frozen}
+    local replacementFood = foodItem(7009, "Base.CannedSoup", {replaceOnUse="EmptyTinCan"})
+    local requiredFood = foodItem(7010, "Base.BottleWater", {requiredItem="Base.BottleEmpty"})
+    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen, replacementFood, requiredFood}
     local noSafeFood = adapter.hasFood(2)
-    assert(noSafeFood == false, "unsafe-only inventory must not trigger autonomous eating")
+    assert(noSafeFood == false, "unsafe, replacement-container, or hand-required-only inventory must not trigger autonomous eating")
 
     -- Exercise the production scheduler-to-TaskRuntime path, including the
     -- post-completion revision gate before Sim Life awards hunger/affinity.
@@ -4220,8 +4227,8 @@ do
     local settled = addon.SimLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(settled == true and (profile.activityCounts.eating or 0) == eatingCount + 1
-        and profile.needs.hunger == 32,
-        "Sim Life may award eating activity and hunger recovery only after TaskRuntime completion")
+        and profile.needs.hunger == 32 and secondary.removeCalls == 2 and secondary.eatCalls == 0,
+        "Sim Life may award profile-only hunger recovery only after exact item removal and TaskRuntime completion")
 
     instanceof, BridgeSocial = savedInstanceof, savedBridgeSocial
 end
