@@ -255,7 +255,7 @@ Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dua
 - Add-on implementation: `stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua` — exact Companion 2 inventory scan, item identity, safe-food filtering, animation ownership, one-shot Eat commit and cancellation.
 - Add-on integration: `DualCompanionSimLifeScheduler.lua` dispatches eating only in opt-in Stay mode when hunger is below 45 and the actor is otherwise safe/idle; `DualCompanionSimLife.lua` records `eating` and +12 profile hunger only after the TaskRuntime completion revision settles.
 - Tests: `tests/lua/test_dual_companion_lifecycle.lua` covers safe-food selection, slot-1 exclusion, exact-item revalidation, cancellation, missing-item failure, one-shot consumption, and scheduler completion settlement.
-- Runtime gate: `.github/workflows/performance-patch-static-checks.yml` uses the pinned `pz42.23/projectzomboid.jar` to inspect `IsoZombie extends IsoGameCharacter`, `IsoGameCharacter.Eat(InventoryItem,float)`, bump-type methods, `getInventory`, `ItemContainer.getItems`, and food-item identity/safety methods.
+- Runtime gate: `.github/workflows/performance-patch-static-checks.yml` uses the pinned `pz42.23/projectzomboid.jar` to inspect `IsoZombie extends IsoGameCharacter`, bump-type and `setVariable` methods, `getInventory`, `ItemContainer.getItems/Remove`, and `InventoryItem`/`Food` identity, stack, replacement, drainable and safety methods.
 
 ### Engine/source references
 
