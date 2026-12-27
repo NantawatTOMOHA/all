@@ -4167,7 +4167,7 @@ do
     local completed = addon.TaskRuntime.update(2, record.persistentId, record.generation)
     assert(completed == true and actorContext.task.jobStatus == "completed"
         and eatBody.removeCalls == 1 and eatBody.eatCalls == 0 and eatBody.bumpType == ""
-        and meal.container == nil,
+        and eatBody.variables.BumpAnimFinished == true and meal.container == nil,
         "Eat task must remove only the exact actor-owned food item and clear its animation")
     addon.TaskRuntime.update(2, record.persistentId, record.generation)
     assert(eatBody.removeCalls == 1 and eatBody.eatCalls == 0,
@@ -4183,6 +4183,7 @@ do
     assert(addon.TaskRuntime.cancel(2, record.persistentId, record.generation,
         cancelJobId, "user") == true)
     assert(eatBody.bumpType == "" and eatBody.eatCalls == 0
+        and eatBody.variables.BumpAnimFinished == true
         and eatBody.removeCalls == 1 and cancelFood.container == eatBody.inventory,
         "cancelling before commit must clear only the owned Eat animation and preserve food")
 
