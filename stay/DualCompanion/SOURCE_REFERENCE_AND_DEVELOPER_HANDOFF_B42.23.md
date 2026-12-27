@@ -287,16 +287,16 @@ The decision scorer now has one narrow actor-owned execution path:
 - The scheduler records completion only after the SeatResolver stand-up/exit cleanup returns success. Early exit is interrupted; a missing task never receives a completion reward. Pending stand-up retains scheduler ownership.
 - New regression cases cover stale generation, Follow/unsafe/competing-task gates, queued/active task ownership, deferred stand-up, completion postcondition, threat interruption and disabling autonomy.
 
-## Current continuation state — v0.6.16 (2026-12-27)
+## Current continuation state — v0.6.17 (2026-12-27)
 
 - The radial Enable/Disable Sim Life autonomy toggle is implemented for Companion 2; it does not change Follow/Wait/Stay semantics.
 - Passive needs progression is implemented in `DualCompanionSimLife.advanceNeeds` and called from the existing actor scheduler only when opt-in autonomy is enabled. It uses GameTime world age, preserves fractional drift, bounds catch-up, and never mutates vanilla moodles, health, inventory, movement, or Companion 1. Legacy profiles establish the baseline on their first opt-in scheduler advance without retroactive drain.
 - Exact B42.23 runtime CI now checks `GameTime.getWorldAgeHours()`, `getTimeOfDay()`, and `getNightsSurvived()`.
-- Current activity execution remains limited to the verified actor-owned chair-rest adapter. Scoring other catalog activities does not mean their task adapters exist.
+- Verified actor-owned activity adapters now include chair rest and safe food consumption from Companion 2's own direct inventory. The `eatFood` handler revalidates item ID/full type/container, rejects rotten/raw/burnt/frozen food, uses the exact IsoZombie's B42.23 `Eat(InventoryItem,float)` method, owns and clears only its Eat bump animation, and is cancellable before the one-shot commit. The scheduler records eating and hunger recovery only after TaskRuntime completion settlement.
 
 Important remaining work:
-1. Verify chair Sit/Stand animation, passive-needs tuning, save/reload and threat interruption in a copied B42.23 save, with ZombieBuddy, Project A-Life and TDDUP active.
-2. Implement separate adapters for bed sleep, cooking/shared meal, cleaning, shower/wash, hobbies, animal care and dialogue only after exact engine/source APIs, actor ownership, leases, cancellation and postconditions are audited. Bed Lay/GetUp remains blocked until an IsoZombie-compatible engine transition is proven.
+1. Verify chair Sit/Stand and Eat animations, actual item consumption/hunger effects, cancellation, passive-needs tuning, save/reload and threat interruption in a copied B42.23 save, with ZombieBuddy, Project A-Life and TDDUP active.
+2. Implement separate adapters for cooking/shared meal, food preparation/transfer, cleaning, shower/wash, hobbies, animal care and dialogue only after exact engine/source APIs, actor ownership, leases, cancellation and postconditions are audited. Bed Lay/GetUp remains blocked until an IsoZombie-compatible engine transition is proven.
 3. Expand actual in-game time-block activity execution; the scorer has routine weights but only resting currently has a verified autonomous task adapter.
 4. Reconcile save/reload, chunk unload, threat-scan edge cases and the full copied-save matrix. Do not claim autonomy parity or release readiness.
 
