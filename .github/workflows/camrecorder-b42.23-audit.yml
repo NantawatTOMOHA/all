@@ -51,7 +51,8 @@ jobs:
           grep -Fq 'return SandboxVars.CamRecorder or SandboxVars.PZVideoLab' CamRecorder/42/media/lua/client/CamRecorderPlayback.lua
           grep -Fq 'local v=SandboxVars and (SandboxVars.CamRecorder or SandboxVars.PZVideoLab) or {}' CamRecorder/42/media/lua/client/PZVideoNetworkClient.lua
           grep -Fq 'local v=SandboxVars and (SandboxVars.CamRecorder or SandboxVars.PZVideoLab) or {}' CamRecorder/42/media/lua/server/PZVideoServer.lua
-          grep -Fq 'pcall(function() return ZombieBuddy.getJavaModStatus("CamRecorder") end)' CamRecorder/42/media/lua/client/CamRecorderDiagnostics.lua
+          grep -Fq 'local statusFn=ZombieBuddy.getJavaModStatus' CamRecorder/42/media/lua/client/CamRecorderDiagnostics.lua
+          grep -Fq 'if statusFn==nil then return "ZombieBuddy status API unavailable" end' CamRecorder/42/media/lua/client/CamRecorderDiagnostics.lua
           grep -Fq 'Sandbox config: "..sandboxStatus())' CamRecorder/42/media/lua/client/CamRecorderDiagnostics.lua
           echo "CamRecorder Lua loader, legacy sandbox fallback, and guarded diagnostics contracts are present."
 
