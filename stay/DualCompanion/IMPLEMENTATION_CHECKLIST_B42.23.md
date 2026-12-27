@@ -1202,3 +1202,24 @@ Scope note: this is a narrow scheduler correctness fix. It does not add a new ac
 - [ ] Bed Lay/GetUp remains blocked: see the exact B42.23 bytecode evidence in SOURCE_REFERENCE_MAP. Do not substitute `setOnBed` / `setBed` accessors or Player-only state.
 
 Scope: this fixes a real asynchronous TaskRuntime settlement bug in the existing chair-rest activity. It does not claim bed sleeping support or full Sim Life parity.
+
+## 82. Companion 2 passive needs progression — v0.6.16
+
+- [x] Added a GameTime world-age reader using `getWorldAgeHours()`; no Windows clock or Bridge tick fallback is used for needs.
+- [x] Added bounded passive progression for energy, hunger, social, fun, and hygiene, with separate awake/resting energy rates.
+- [x] Added persistent fractional drift so frequent actor updates do not round away sub-point changes.
+- [x] Added 0–100 need bounds and cleared overflow at hard bounds to prevent hidden fractional debt.
+- [x] Added a 24-world-hour maximum catch-up window and baseline advancement after a large jump.
+- [x] Added safe world-age rollback handling that resets baseline and fractional accumulators without reversing needs.
+- [x] Added legacy-profile baseline initialization without retroactive drain.
+- [x] Restricted the API to Companion 2; Companion 1's Original-owned profile remains unchanged.
+- [x] Integrated progression into the existing actor scheduler only when opt-in autonomy is enabled; Follow mode advances profile state but does not dispatch autonomous activities.
+- [x] Verified the resting energy rate is selected only from the existing `sitSeat` handler's confirmed `phase == "sitting"`.
+- [x] Added deterministic regressions for fractional accumulation, awake decay, resting recovery, rollback, large-gap cap, invalid inputs, Companion 1 isolation, and scheduler integration.
+- [x] Bumped addon and mod metadata to `0.6.16`.
+- [x] Added exact B42.23 `GameTime` signature checks to runtime CI and documented the official API source.
+- [ ] Verify Push and PR CI for the exact v0.6.16 head.
+- [ ] Validate the selected need rates and persistence across save/reload in a copied B42.23 save with the user's full mod stack.
+
+Scope: this adds profile-level needs progression. It does not implement food consumption, social interactions, hygiene actions, vanilla moodles, or the full Sim Life daily routine.
+
