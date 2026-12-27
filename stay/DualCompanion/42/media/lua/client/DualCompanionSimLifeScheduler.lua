@@ -162,14 +162,38 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 if type(seats) ~= "table" or type(seats.stand) ~= "function" then
                     return true, "chair stand adapter unavailable; retaining task ownership"
                 end
-                local completed = profile.autonomyEnabled == true and mode == "stay"
-                    and threatSafe == true and state.startedAt ~= nil
-                    and now - state.startedAt >= Scheduler.REST_DURATION_MS
-                state.phase = "standing"
-                state.requestedOutcome = completed and "completed" or "interrupted"
-                state.standRevisionBefore = finite(task.jobRevision) and task.jobRevision or 0
+                -- Freeze the first reason for leaving. A threat/mode/autonomy
+                -- interruption must never turn into a completed rest merely because
+                -- the world becomes safe again while TaskRuntime rollback is pending.
+                if state.phase ~= "standing" then
+                    local completed = profile.autonomyEnabled == true and mode == "stay"
+                        and threatSafe == true and state.startedAt ~= nil
+                        and now - state.startedAt >= Scheduler.REST_DURATION_MS
+                    state.phase = "standing"
+                    state.requestedOutcome = completed and "completed" or "interrupted"
+                    state.standRevisionBefore = finite(task.jobRevision) and task.jobRevision or 0
+                end
                 local stood, detail = seats.stand(slot)
                 if stood == true then
+                    -- SeatResolver.stand() reports that a stand request was accepted
+                    -- even when its TaskRuntime cancellation is still pending. Never
+                    -- infer completion from that boolean: re-read the exact actor
+                    -- context and require activeJob removal + cancelled status +
+                    -- a newer job revision (the TaskRuntime lease-release boundary).
+                    local settledOK, settledContext, settledGeneration = pcall(
+                        D.Registry.getContext, slot, persistentId, generation)
+                    local settledTask = settledOK and type(settledContext) == "table"
+                        and settledContext.task or nil
+                    local settled = settledGeneration == generation
+                        and type(settledTask) == "table"
+                        and settledTask.activeJob == nil
+                        and settledTask.jobStatus == "cancelled"
+                        and finite(settledTask.jobRevision)
+                        and finite(state.standRevisionBefore)
+                        and settledTask.jobRevision > state.standRevisionBefore
+                    if not settled then
+                        return true, detail or "stand-up accepted; TaskRuntime cleanup/lease settlement pending"
+                    end
                     local outcome = state.requestedOutcome
                     local note = outcome == "completed"
                         and "actor-owned chair rest completed and stand-up postcondition verified"
