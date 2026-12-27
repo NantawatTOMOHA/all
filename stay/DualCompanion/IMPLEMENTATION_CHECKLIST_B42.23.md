@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-27 against PR #46 head. Current ledger: 631 done, 63 partial, 151 open (845 total; strict checked-box ratio 74.67%).
+Last reconciled 2026-12-27 against PR #46 head. Current ledger: 632 done, 63 partial, 151 open (846 total; strict checked-box ratio 74.70%).
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1209,6 +1209,7 @@ Scope: this fixes a real asynchronous TaskRuntime settlement bug in the existing
 - [x] Added bounded passive progression for energy, hunger, social, fun, and hygiene, with separate awake/resting energy rates.
 - [x] Added persistent fractional drift so frequent actor updates do not round away sub-point changes.
 - [x] Added 0–100 need bounds and cleared overflow at hard bounds to prevent hidden fractional debt.
+- [x] Rebuilt the fractional-drift table from the known need catalog so hostile/obsolete keys cannot persist.
 - [x] Added a 24-world-hour maximum catch-up window and baseline advancement after a large jump.
 - [x] Added safe world-age rollback handling that resets baseline and fractional accumulators without reversing needs.
 - [x] Added legacy-profile baseline initialization without retroactive drain.
