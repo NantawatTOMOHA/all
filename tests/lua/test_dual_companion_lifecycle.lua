@@ -4099,16 +4099,17 @@ end
 -- B42.23 Eat animation ownership, one-shot engine commit, cancellation and scheduler settlement.
 do
     local savedInstanceof, savedBridgeSocial = instanceof, BridgeSocial
-    instanceof = function(body, className) return className == "IsoZombie" and body == secondary end
     BridgeSocial = {
         itemRotten = function(item) return item.rotten == true end,
         isRawMeat = function(item) return item.raw == true end,
     }
-    secondary.inventoryItems = {}
-    secondary.bumpType = ""
-    secondary.action = nil
     local record, status = addon.Registry.resolve(2)
     assert(status == "loaded" and record ~= nil, "Eat adapter requires exact loaded Companion 2")
+    local eatBody = record.body
+    instanceof = function(body, className) return className == "IsoZombie" and body == eatBody end
+    eatBody.inventoryItems = {}
+    eatBody.bumpType = ""
+    eatBody.action = nil
     local actorContext, generation = addon.Registry.getContext(2, record.persistentId, record.generation)
     assert(type(actorContext) == "table" and generation == record.generation,
         "Eat adapter test requires the exact secondary actor context")
@@ -4116,7 +4117,7 @@ do
     local function foodItem(id, fullType, flags)
         flags = flags or {}
         local item = {
-            id=id, fullType=fullType, container=secondary.inventory,
+            id=id, fullType=fullType, container=eatBody.inventory,
             rotten=flags.rotten == true, raw=flags.raw == true,
             burnt=flags.burnt == true, frozen=flags.frozen == true,
             cooked=flags.cooked ~= false,
@@ -4141,9 +4142,9 @@ do
     local burnt = foodItem(7003, "Base.BurntFood", {burnt=true})
     local frozen = foodItem(7004, "Base.FrozenFood", {frozen=true})
     local meal = foodItem(7005, "Base.Apple")
-    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen, meal}
+    eatBody.inventoryItems = {rotten, rawMeat, burnt, frozen, meal}
     local adapter = assert(addon.EatAdapter)
-    local selected = assert(adapter.findFood(secondary))
+    local selected = assert(adapter.findFood(eatBody))
     assert(selected.itemId == meal.id and selected.itemFullType == meal.fullType,
         "Eat adapter must reject rotten, raw meat, burnt and frozen food")
     assert(adapter.hasFood(1) == false, "Eat adapter must never operate on Companion 1")
@@ -4152,55 +4153,55 @@ do
     assert(queued == true and type(eatJobId) == "string",
         "Eat adapter must queue one exact inventory food identity")
     local started = addon.TaskRuntime.update(2, record.persistentId, record.generation)
-    assert(started == true and secondary.bumpType == "Eat" and secondary.eatCalls == 0,
+    assert(started == true and eatBody.bumpType == "Eat" and eatBody.eatCalls == 0,
         "Eat task must start the actor-owned animation before consuming the item")
     local ageBeforeEat = worldAgeHours
     worldAgeHours = ageBeforeEat + adapter.DURATION_WORLD_HOURS + 0.0001
     local completed = addon.TaskRuntime.update(2, record.persistentId, record.generation)
     assert(completed == true and actorContext.task.jobStatus == "completed"
-        and secondary.removeCalls == 1 and secondary.eatCalls == 0 and secondary.bumpType == ""
+        and eatBody.removeCalls == 1 and eatBody.eatCalls == 0 and eatBody.bumpType == ""
         and meal.container == nil,
         "Eat task must remove only the exact actor-owned food item and clear its animation")
     addon.TaskRuntime.update(2, record.persistentId, record.generation)
-    assert(secondary.removeCalls == 1 and secondary.eatCalls == 0,
+    assert(eatBody.removeCalls == 1 and eatBody.eatCalls == 0,
         "completed Eat task must never remove the same item twice or mutate vanilla Eat stats")
 
     local cancelFood = foodItem(7006, "Base.Apple")
-    secondary.inventoryItems = {cancelFood}
+    eatBody.inventoryItems = {cancelFood}
     local cancelQueued, cancelJobId = adapter.enqueue(2)
     assert(cancelQueued == true)
     assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
-        and secondary.bumpType == "Eat")
-    local callsBeforeCancel = secondary.eatCalls
+        and eatBody.bumpType == "Eat")
+    local callsBeforeCancel = eatBody.eatCalls
     assert(addon.TaskRuntime.cancel(2, record.persistentId, record.generation,
         cancelJobId, "user") == true)
-    assert(secondary.bumpType == "" and secondary.eatCalls == 0
-        and secondary.removeCalls == 1 and cancelFood.container == secondary.inventory,
+    assert(eatBody.bumpType == "" and eatBody.eatCalls == 0
+        and eatBody.removeCalls == 1 and cancelFood.container == eatBody.inventory,
         "cancelling before commit must clear only the owned Eat animation and preserve food")
 
     local lostFood = foodItem(7007, "Base.Carrots")
-    secondary.inventoryItems = {lostFood}
+    eatBody.inventoryItems = {lostFood}
     local lostQueued = adapter.enqueue(2)
     assert(lostQueued == true)
     assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true)
-    secondary.inventoryItems = {} -- another system moved the exact item before commit
+    eatBody.inventoryItems = {} -- another system moved the exact item before commit
     worldAgeHours = worldAgeHours + adapter.DURATION_WORLD_HOURS + 0.0001
     local lostResult = addon.TaskRuntime.update(2, record.persistentId, record.generation)
-    assert(lostResult == false and secondary.eatCalls == 0
-        and secondary.removeCalls == 1 and secondary.bumpType == "",
+    assert(lostResult == false and eatBody.eatCalls == 0
+        and eatBody.removeCalls == 1 and eatBody.bumpType == "",
         "missing or moved food must abort without removing a replacement item")
 
-    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen}
+    eatBody.inventoryItems = {rotten, rawMeat, burnt, frozen}
     local replacementFood = foodItem(7009, "Base.CannedSoup", {replaceOnUse="EmptyTinCan"})
     local requiredFood = foodItem(7010, "Base.BottleWater", {requiredItem="Base.BottleEmpty"})
     local stackedFood = foodItem(7011, "Base.Apple", {count=4})
-    secondary.inventoryItems = {rotten, rawMeat, burnt, frozen, replacementFood, requiredFood, stackedFood}
+    eatBody.inventoryItems = {rotten, rawMeat, burnt, frozen, replacementFood, requiredFood, stackedFood}
     local noSafeFood = adapter.hasFood(2)
     assert(noSafeFood == false, "unsafe, replacement-container, or hand-required-only inventory must not trigger autonomous eating")
 
     -- Exercise the production scheduler-to-TaskRuntime path, including the
     -- post-completion revision gate before Sim Life awards hunger/affinity.
-    secondary.inventoryItems = {foodItem(7008, "Base.Apple")}
+    eatBody.inventoryItems = {foodItem(7008, "Base.Apple")}
     actorContext.task.jobQueue, actorContext.task.activeJob = {}, nil
     actorContext.task.jobStatus = "idle"
     actorContext.task.jobRevision = (actorContext.task.jobRevision or 0) + 1
@@ -4219,7 +4220,7 @@ do
         and type(actorContext.simLifeScheduler.eatTaskId) == "string",
         "low hunger plus safe own-inventory food must enqueue an autonomous Eat task")
     assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
-        and secondary.bumpType == "Eat")
+        and eatBody.bumpType == "Eat")
     local owned = addon.SimLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, false)
     assert(owned == true, "active Eat task must retain exclusive Companion 2 tick ownership")
@@ -4229,7 +4230,7 @@ do
     local settled = addon.SimLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(settled == true and (profile.activityCounts.eating or 0) == eatingCount + 1
-        and profile.needs.hunger == 32 and secondary.removeCalls == 2 and secondary.eatCalls == 0,
+        and profile.needs.hunger == 32 and eatBody.removeCalls == 2 and eatBody.eatCalls == 0,
         "Sim Life may award profile-only hunger recovery only after exact item removal and TaskRuntime completion")
 
     instanceof, BridgeSocial = savedInstanceof, savedBridgeSocial
