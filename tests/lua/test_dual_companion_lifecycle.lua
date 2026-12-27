@@ -3927,11 +3927,28 @@ do
         "rest must not be scheduled during the daytime without low-energy need")
     gameHour = savedHour
     local savedClockGetter = getGameTime
+    local missingAgeProfile = Bridge.store.dualCompanionSimLife.profiles[simTwo.actorId]
+    local missingAgeNeeds = simLife.getProfile(2).needs
+    local missingAgeBaseline = missingAgeProfile.needsUpdatedAtWorldHours
     getGameTime = nil
     local missingClock = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(missingClock == false and queuedCalls == 0,
         "unreadable in-game clock must fail closed")
+    assert(missingAgeProfile.needs.hunger == missingAgeNeeds.hunger
+        and missingAgeProfile.needsUpdatedAtWorldHours == missingAgeBaseline,
+        "missing GameTime must not fall back to Windows time or Bridge ticks for needs")
+    getGameTime = function()
+        return {
+            getTimeOfDay = function() return gameHour end,
+            getNightsSurvived = function() return gameNight end,
+        }
+    end
+    local noWorldAge = simLife.updateActor(2, record.persistentId, record.generation,
+        "follow", true, true)
+    assert(noWorldAge == false and missingAgeProfile.needs.hunger == missingAgeNeeds.hunger
+        and missingAgeProfile.needsUpdatedAtWorldHours == missingAgeBaseline,
+        "a GameTime object without getWorldAgeHours must skip passive progression")
     getGameTime = savedClockGetter
     local started, startReason = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
