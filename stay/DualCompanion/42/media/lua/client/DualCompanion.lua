@@ -3412,7 +3412,7 @@ local function updateSecondary(body)
         end
     end
 
-    -- Opt-in Sim Life currently dispatches only a verified chair-rest adapter.
+    -- Opt-in Sim Life dispatches only verified chair-rest and own-inventory eating adapters.
     -- It never pre-empts a user task, queued move, combat target, traversal, or
     -- non-neutral action. Nearby threats / unreadable world state fail closed.
     local simLife = D.SimLife
