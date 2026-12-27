@@ -4270,7 +4270,7 @@ local eatSourceFile = assert(io.open(
     "cannot read actor-owned Eat adapter source")
 local eatSource = eatSourceFile:read("*a")
 eatSourceFile:close()
-local executableEatSource = eatSource:gsub("%-%-[^\\n]*", "")
+local executableEatSource = eatSource:gsub("%-%-[^\n]*", "")
 assert(not executableEatSource:find("Bridge.body", 1, true)
     and not executableEatSource:find("BridgeTask.", 1, true)
     and not executableEatSource:find("BridgeInventory", 1, true)
