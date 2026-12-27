@@ -379,7 +379,7 @@ This remains adjacent-only leaf behavior. It does not scan rooms, path to distan
 
 - When Companion 2 autonomy is explicitly enabled, the existing actor scheduler advances profile-only needs using `GameTime:getWorldAgeHours()`.
 - Awake and verified chair-sitting use separate energy rates; hunger, social, fun and hygiene continue to progress with in-game world age.
-- Fractional drift is persisted, needs remain bounded to 0–100, large catch-up is capped at 24 world hours, and world-age rollback resets the baseline safely.
+- Fractional drift is persisted, needs remain bounded to 0–100, large catch-up is capped at 24 world hours, and world-age rollback resets the baseline safely. A legacy profile establishes its baseline on the first opt-in scheduler update without retroactive drain.
 - This does not change vanilla moodles, health, inventory, movement, or Companion 1. It does not yet provide food consumption, hygiene actions, social interactions, or a complete daily routine.
 - The exact B42.23 GameTime method signatures are checked by the runtime workflow. Need rates are initial tuning values and require copied-save gameplay validation.
 
