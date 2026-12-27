@@ -249,4 +249,11 @@ Run the lifecycle suite with the scheduler's actual actor context and TaskRuntim
 - Verify interrupted rest never earns the completed-only result.
 - Run both Push and PR-event workflows for the exact head SHA; do not reuse older CI evidence.
 
+## Sim Life accepted-but-pending stand settlement — 2026-12-27
+
+- Mock the production SeatResolver contract where `stand()` returns true to indicate an accepted request while the exact active job remains present with `cleanupPending=true`.
+- Verify the scheduler does not call `recordActivity`, award completed-only affinity, or persist `lastRestNight` until TaskRuntime removes the active job, sets `jobStatus=cancelled`, and advances `jobRevision` beyond the original stand request revision.
+- Inject a threat interruption, then make the next threat scan safe while rollback is still pending. Verify the originally requested outcome remains `interrupted` and cannot be upgraded to completed.
+- Verify bed approach remains distinct from bed Lay/GetUp: the approach handler may path to an adjacent square, but no `layBed` or `getUpBed` handler may be registered without an exact IsoZombie-safe B42.23 animation transition.
+- Keep copied-save gameplay validation as a separate release gate; mocked state tests do not prove animation behavior.
 
