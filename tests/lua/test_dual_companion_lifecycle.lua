@@ -4246,11 +4246,18 @@ do
     addon.SimLife.setAutonomy(2, true)
     clock = clock + addon.SimLife.Scheduler.DECISION_INTERVAL_MS + 1
     local eatingCount = profile.activityCounts.eating or 0
+    local scanHasFood, scanFoodReason = addon.EatAdapter.hasFood(2)
+    local scanDecision = addon.SimLife.chooseActivity(2, {safe=true,hour=12,available={eating=true}})
     local scheduled, scheduledReason = addon.SimLife.updateActor(2,
         record.persistentId, record.generation, "stay", true, true)
     assert(scheduled == true and scheduledReason == "Eat task queued"
         and type(actorContext.simLifeScheduler.eatTaskId) == "string",
-        "low hunger plus safe own-inventory food must enqueue an autonomous Eat task")
+        "low hunger plus safe own-inventory food must enqueue an autonomous Eat task; reason="
+            .. tostring(scheduledReason) .. "; hasFood=" .. tostring(scanHasFood)
+            .. "; foodReason=" .. tostring(scanFoodReason)
+            .. "; decision=" .. tostring(type(scanDecision) == "table" and scanDecision.activity or nil)
+            .. "; autonomy=" .. tostring(addon.SimLife.getProfile(2).autonomyEnabled)
+            .. "; hunger=" .. tostring(addon.SimLife.getProfile(2).needs.hunger))
     assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
         and eatBody.bumpType == "Eat")
     local owned = addon.SimLife.updateActor(2, record.persistentId, record.generation,
