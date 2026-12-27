@@ -4099,6 +4099,10 @@ end
 -- B42.23 Eat animation ownership, one-shot engine commit, cancellation and scheduler settlement.
 do
     local savedInstanceof, savedBridgeSocial = instanceof, BridgeSocial
+    local savedThreatSafe = addon.SimLifeSafety and addon.SimLifeSafety.threatSafe
+    local eatThreatSafe = true
+    addon.SimLifeSafety = addon.SimLifeSafety or {}
+    addon.SimLifeSafety.threatSafe = function() return eatThreatSafe end
     BridgeSocial = {
         itemRotten = function(item) return item.rotten == true end,
         isRawMeat = function(item) return item.raw == true end,
@@ -4187,6 +4191,20 @@ do
         and eatBody.removeCalls == 1 and cancelFood.container == eatBody.inventory,
         "cancelling before commit must clear only the owned Eat animation and preserve food")
 
+    local threatFood = foodItem(7012, "Base.Potato")
+    eatBody.inventoryItems = {threatFood}
+    local threatQueued, threatJobId = adapter.enqueue(2)
+    assert(threatQueued == true)
+    assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
+        and eatBody.bumpType == "Eat")
+    eatThreatSafe = false -- simulate a threat entering the scan radius during the animation
+    local threatResult = addon.TaskRuntime.update(2, record.persistentId, record.generation)
+    assert(threatResult == false and eatBody.bumpType == ""
+        and eatBody.variables.BumpAnimFinished == true
+        and eatBody.removeCalls == 1 and threatFood.container == eatBody.inventory,
+        "a threat detected before commit must interrupt eating and preserve the food item")
+    eatThreatSafe = true
+
     local lostFood = foodItem(7007, "Base.Carrots")
     eatBody.inventoryItems = {lostFood}
     local lostQueued = adapter.enqueue(2)
@@ -4244,6 +4262,7 @@ do
         "Sim Life may award profile-only hunger recovery only after exact item removal and TaskRuntime completion")
 
     instanceof, BridgeSocial = savedInstanceof, savedBridgeSocial
+    addon.SimLifeSafety.threatSafe = savedThreatSafe
 end
 
 local eatSourceFile = assert(io.open(
