@@ -188,7 +188,7 @@ dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSeatResolver.lua
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
 local addon = DualCompanion
 local social = DualCompanion.Social
-assert(type(addon) == "table" and addon.VERSION == "0.6.13", "addon must load")
+assert(type(addon) == "table" and addon.VERSION == "0.6.14", "addon must load")
 BridgeDoors = {
     key = function(object) return object.key end,
     isDoor = function(object) return object.kind == "door" end,
@@ -3863,10 +3863,13 @@ do
     actorContext.task.jobQueue = {}
     clock = clock + simLife.Scheduler.DECISION_INTERVAL_MS + 1
     actorContext.simLifeScheduler = nil -- simulate controller/context recreation after chunk reload
+    local restProfile = assert(simLife.getProfile(2))
+    restProfile.needs.energy = 10
     local sameNight = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
     assert(sameNight == false and queuedCalls == 1,
-        "scheduler must not repeatedly rest during the same in-game night")
+        "scheduler must not repeat a completed rest in the same night even when energy remains critical")
+    restProfile.needs.energy = 70
     gameNight = 2
     local secondStart = simLife.updateActor(2, record.persistentId, record.generation,
         "stay", true, true)
