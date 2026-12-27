@@ -248,6 +248,7 @@ Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dua
 ### Code references inspected
 
 - Original Stay With Me mirror: `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskEat.lua` — upstream food selection, Eat bump animation and refusal rules. Use as a behavior reference only; do not port its singleton queue or inventory-transfer assumptions.
+- Original Stay With Me mirror: `stay/Bridge/common/media/lua/client/work/BridgeTask.lua` — defines `EAT_TICKS = 360`, `EAT_ANIM = "Eat"`, and `EAT_SOUND = "Eating"`; the adapter uses the same animation and a six-second world-age duration (360 ticks at 60 ticks/second), without depending on Bridge's global tick/fast-forward helper.
 - Original Stay With Me mirror: `stay/Bridge/common/media/lua/client/work/BridgeTask.lua` — `eatRefusal`, `eatCooldownLeft`, and `applyEat`. `applyEat` manually removes an item and may call `BridgeCare.consume`; the Dual Companion adapter intentionally does not reuse that path.
 - Original Stay With Me mirror: `stay/Bridge/common/media/lua/client/social/BridgeSocial.lua` — `itemRotten` and `isRawMeat` are used as pure validation helpers; the adapter requires them to be present and fail-closed.
 - Original Stay With Me v0.7 changelog: eating is explicitly described as cosmetic, and a bug fix prevents eating from consuming plates/pans; this informs the current profile-only hunger model and conservative rejection of `replaceOnUse` foods: https://github.com/rdflwr13/stay-with-me/blob/main/Contents/mods/Bridge/common/ChangeLog.txt.
