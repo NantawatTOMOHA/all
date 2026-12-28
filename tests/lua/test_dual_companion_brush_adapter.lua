@@ -587,8 +587,14 @@ job={id="job-nested-inventory",kind="brushTeeth",targetKey=queued.targetKey,
     payload=queued.payload,state={}}
 assert(handler.validate(body,context,job)==true,
     "Brush Teeth validation must re-resolve the exact toothbrush inside its nested owner container")
+assert(handler.start(body,context,job)=="running",
+    "Brush Teeth must be able to equip the exact nested-inventory toothbrush for Companion 2")
+assert(primary==nestedBrush and secondary==nil and bump=="BrushTeeth",
+    "nested toothbrush start must mutate only Companion 2 hand and animation state")
 assert(handler.cancel(body,context,job,"nested-inventory-test")==true,
-    "nested-inventory preflight task must release its own sink binding")
+    "nested-inventory active task must restore hands and release its own sink binding")
+assert(primary==nil and secondary==nil and bump=="",
+    "nested-inventory cancellation must roll back only the adapter-owned hand and animation state")
 assert(DualCompanion.SinkDiscovery.boundKey==nil,
     "nested-inventory task cleanup must not strand the sink object binding")
 
