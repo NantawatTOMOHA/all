@@ -344,11 +344,22 @@ local function approachToSink(context, job)
         job.state.pathOwned = true
         return false
     end
-    job.state.pathOwned = false
-    if status == "path-retry-deferred" or status == "path-request-retry"
-            or status:find("^path%-update%-retry:") then
+    if status == "path-cleanup-pending" then
+        -- Preserve a prior true ownership marker so cancel() retries this task's
+        -- own deferred abort; a fresh task never claims another task's cleanup.
+        return nil, status
+    end
+    if status:find("^path%-update%-retry:") then
+        -- The route was already token-owned before update failed. Keep cleanup
+        -- ownership even if the controller has deferred its engine abort.
+        job.state.pathOwned = true
         return false
     end
+    if status == "path-retry-deferred" or status == "path-request-retry" then
+        job.state.pathOwned = false
+        return false
+    end
+    job.state.pathOwned = false
     return nil, status
 end
 
