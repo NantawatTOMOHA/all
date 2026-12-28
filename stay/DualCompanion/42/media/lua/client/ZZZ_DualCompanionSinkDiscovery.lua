@@ -165,10 +165,14 @@ function SD.bindCandidate(candidate)
     if existing == nil and count >= SD.MAX_BOUND_OBJECTS then
         return false, "active sink lease identity capacity reached"
     end
+    local expiresAt = now + SD.BOUND_OBJECT_TTL_MS
+    if not finite(expiresAt) or expiresAt <= now then
+        return false, "sink lease identity expiry is invalid"
+    end
     boundObjects[key] = {
         object=candidate.object, square=candidate.square, targetKey=key,
         objectIndex=index, x=candidate.x, y=candidate.y, z=candidate.z,
-        expiresAt=now + SD.BOUND_OBJECT_TTL_MS,
+        expiresAt=expiresAt,
     }
     return true
 end
