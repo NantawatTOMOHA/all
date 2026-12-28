@@ -3274,9 +3274,14 @@ function D.stopSecondaryPath(slot, persistentIdValue, generation, ownerToken)
     if ownerToken ~= nil and (type(ownerToken) ~= "string" or ownerToken == "" or #ownerToken > 128) then
         return false, "invalid secondary path owner token"
     end
-    -- A task with a stale token cannot stop a newer task's route. The legacy
-    -- no-token form remains a no-op whenever a token-scoped task owns the path.
-    if path.approachOwnerToken ~= nil and path.approachOwnerToken ~= ownerToken then
+    -- A token-scoped task may stop only a route carrying that exact token.
+    -- A nil token means no task-owned route is present; never infer ownership
+    -- from the actor identity or from a route that another controller started.
+    if ownerToken ~= nil then
+        if path.approachOwnerToken ~= ownerToken then
+            return true, "path is not owned by this task"
+        end
+    elseif path.approachOwnerToken ~= nil then
         return true, "path is owned by another task"
     end
     cancelPath(record.body, context, true)
