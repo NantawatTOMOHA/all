@@ -716,15 +716,15 @@ local handler = {
             if not finite(elapsedTicks) or elapsedTicks < 0 then
                 return false, "Original BrushTeeth elapsed tick calculation is invalid"
             end
-            if elapsedTicks < state.durationTicks then
-                if tick - state.soundAtTick >= state.soundIntervalTicks then
-                    local soundStopped, soundError = stopBrushSound(body, job)
-                    if not soundStopped then return false, soundError end
-                    playBrushSound(body, job, state.soundBase)
-                    state.soundAtTick = tick
-                end
-                return "running"
+            -- Original updates the sound timer before checking animation
+            -- completion; preserve that ordering, including the final short SFX.
+            if tick - state.soundAtTick >= state.soundIntervalTicks then
+                local soundStopped, soundError = stopBrushSound(body, job)
+                if not soundStopped then return false, soundError end
+                playBrushSound(body, job, state.soundBase)
+                state.soundAtTick = tick
             end
+            if elapsedTicks < state.durationTicks then return "running" end
             local soundStopped, soundError = stopBrushSound(body, job)
             if not soundStopped then return false, soundError end
             if not clearOwnedAnimation(body, job) then
