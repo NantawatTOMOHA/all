@@ -37,12 +37,16 @@ local function safeErrorText(value)
 end
 
 local function releaseSinkBinding(discovery, targetKey, bindingToken)
-    if type(discovery) ~= "table" or type(discovery.release) ~= "function"
+    if type(discovery) ~= "table"
             or type(targetKey) ~= "string" or targetKey == ""
             or type(bindingToken) ~= "string" or bindingToken == "" then
         return false, "sink binding release identity or API unavailable"
     end
-    local ok, released, reason = pcall(discovery.release, targetKey, bindingToken)
+    local methodOK, releaseFn = pcall(function() return discovery.release end)
+    if not methodOK or type(releaseFn) ~= "function" then
+        return false, "sink binding release API unavailable"
+    end
+    local ok, released, reason = pcall(releaseFn, targetKey, bindingToken)
     if not ok then
         return false, "sink binding release threw: " .. safeErrorText(released)
     end
