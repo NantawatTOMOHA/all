@@ -57,6 +57,12 @@ local function actorPosition(body)
 end
 
 local function sinkIdentity(object, square, x, y, z)
+    local sxOK, sx = call(square, "getX")
+    local syOK, sy = call(square, "getY")
+    local szOK, sz = call(square, "getZ")
+    if not sxOK or not syOK or not szOK or sx ~= x or sy ~= y or sz ~= z then
+        return nil, "sink square coordinates changed"
+    end
     local squareOK, objectSquare = call(object, "getSquare")
     if not squareOK or objectSquare ~= square then return nil, "sink square identity changed" end
     local indexOK, index = call(object, "getObjectIndex")
