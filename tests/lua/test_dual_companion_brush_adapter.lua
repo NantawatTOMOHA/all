@@ -1,0 +1,181 @@
+-- Actor-owned Brush Teeth adapter regression tests (Lua 5.1).
+local now = 10000
+local worldAge = 24
+getTimestampMs = function() return now end
+instanceof = function(_, className) return className == "IsoZombie" end
+
+local square = {getX=function() return 10 end,getY=function() return 10 end,getZ=function() return 0 end}
+local inventory = {}
+local brush = {
+    getID=function() return 7 end,
+    getFullType=function() return "Base.Toothbrush" end,
+    getContainer=function() return inventory end,
+}
+local items = {brush}
+inventory.getItems = function()
+    return {size=function() return #items end,get=function(_,i) return items[i+1] end}
+end
+local primary, secondary, bump = nil, nil, ""
+local body = {
+    getInventory=function() return inventory end,
+    isDead=function() return false end,
+    getCurrentSquare=function() return square end,
+    getVehicle=function() return nil end,
+    isAsleep=function() return false end,
+    getActionStateName=function() return "idle" end,
+    getBumpType=function() return bump end,
+    setBumpType=function(_,v) bump=v end,
+    getPrimaryHandItem=function() return primary end,
+    getSecondaryHandItem=function() return secondary end,
+    setPrimaryHandItem=function(_,v) primary=v end,
+    setSecondaryHandItem=function(_,v) secondary=v end,
+    resetModelNextFrame=function() return true end,
+    faceLocationF=function() return true end,
+    getX=function() return 10.5 end,
+    getY=function() return 10.5 end,
+    getZ=function() return 0 end,
+}
+local record={body=body,persistentId="secondary-1",generation=3}
+local candidate={object={},square={},targetKey="sink:12:10:0:4",objectIndex=4,
+    x=12,y=10,z=0,waterUnits=80}
+local stand={x=10.5,y=10.5,z=0}
+local queued
+local handler
+DualCompanion = {
+    Registry={resolve=function(slot)
+        assert(slot==2)
+        return record,"loaded"
+    end},
+    TaskRuntime={
+        _handlers={},
+        register=function(kind,value)
+            assert(kind=="brushTeeth" and handler==nil)
+            handler=value
+            DualCompanion.TaskRuntime._handlers[kind]=value
+            return true
+        end,
+        enqueue=function(slot,pid,generation,kind,targetKey,payload,options)
+            queued={slot=slot,pid=pid,generation=generation,kind=kind,
+                targetKey=targetKey,payload=payload,options=options}
+            return true,"job-1"
+        end,
+    },
+    SimLife={
+        Scheduler={readGameClock=function() return 0,0,worldAge end},
+        cooldownLeft=function(slot,key,age)
+            assert(slot==2 and key=="brush_teeth" and age==worldAge)
+            return 0
+        end,
+        setCooldown=function(slot,key,untilAge)
+            assert(slot==2 and key=="brush_teeth")
+            DualCompanion.SimLife.cooldownUntil=untilAge
+            return true
+        end,
+        recordActivity=function(slot,activity,outcome,note)
+            assert(slot==2 and activity=="brushing_teeth" and outcome=="completed")
+            DualCompanion.SimLife.activity=activity
+            return true
+        end,
+    },
+    SimLifeSafety={threatSafe=function() return true end},
+    SinkDiscovery={
+        discover=function(_,opts)
+            assert(opts.radius==5)
+            return {candidates={candidate}}
+        end,
+        resolveAdjacent=function(_,c)
+            assert(c==candidate)
+            return stand
+        end,
+        resolveExact=function(_,_,_,_,_,key)
+            assert(key==candidate.targetKey)
+            return candidate
+        end,
+    },
+    approachSecondary=function(slot,pid,generation,x,y,z,distance)
+        assert(slot==2 and pid=="secondary-1" and generation==3)
+        assert(x==10.5 and y==10.5 and z==0 and distance==0.25)
+        return true,"arrived"
+    end,
+    stopSecondaryPath=function() return true end,
+}
+local RT = DualCompanion.TaskRuntime
+dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionZZBrushAdapter.lua")
+local BA = DualCompanion.BrushAdapter
+assert(BA.registered and handler~=nil,"Brush Teeth handler must register")
+local ok, jobId = BA.enqueue(2)
+assert(ok and jobId=="job-1" and queued.kind=="brushTeeth","Companion 2 task must enqueue")
+assert(queued.targetKey==candidate.targetKey and queued.payload.objectIndex==4,
+    "task lease and payload must use exact sink identity")
+assert(queued.payload.brushId==7 and queued.payload.brushFullType=="Base.Toothbrush",
+    "payload must store primitive brush identity only")
+assert(queued.options.timeoutMs==180000,"task must have a bounded path/animation timeout")
+assert(BA.enqueue(1)==false,"Companion 1 must never be controlled by this adapter")
+
+local context={identity={slot=2,persistentId="secondary-1",generation=3}}
+local job={id="job-1",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
+local valid, validateReason = handler.validate(body,context,job)
+assert(valid==true,validateReason)
+local started, startReason = handler.start(body,context,job)
+assert(started=="running",startReason)
+assert(bump=="BrushTeeth" and primary==brush and secondary==nil,
+    "start must equip Companion 2 brush and own BrushTeeth animation")
+local state = job.state
+for key,value in pairs(state) do
+    assert(type(value)=="string" or type(value)=="number" or type(value)=="boolean",
+        "handler state must contain only primitive values")
+end
+assert(handler.update(body,context,job)=="running","brush task must wait for its duration")
+now = now + BA.DURATION_MS
+assert(handler.update(body,context,job)=="completed","brush task must complete after its duration")
+assert(bump=="" and primary==nil and secondary==nil,
+    "completion must clear owned animation and restore both hands")
+assert(DualCompanion.SimLife.cooldownUntil==worldAge+12,
+    "completion must persist a 12-hour profile-local cooldown")
+assert(DualCompanion.SimLife.activity=="brushing_teeth",
+    "completion must record the hygiene activity exactly once")
+
+-- A foreign animation replacing BrushTeeth is never cleared by cancellation.
+now = now + 1
+queued=nil
+assert(BA.enqueue(2)==true)
+job={id="job-2",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+bump="ClimbFence"
+assert(handler.cancel(body,context,job,"foreign-controller")==true)
+assert(bump=="ClimbFence","foreign bump animation must remain untouched")
+
+-- Path cleanup is retryable; no animation/hands are changed while stop is pending.
+local approachResult=false
+DualCompanion.approachSecondary=function() return false,"moving" end
+assert(BA.enqueue(2)==true)
+job={id="job-3",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
+bump=""
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+assert(job.state.pathOwned==true,"approach phase must mark the shared path as owned")
+local stopCount=0
+DualCompanion.stopSecondaryPath=function()
+    stopCount=stopCount+1
+    return stopCount>1, stopCount>1 and nil or "abort pending"
+end
+assert(handler.cancel(body,context,job,"test")==false,"failed path abort must retain cleanup")
+assert(job.state.pathOwned==true,"failed path abort must remain retryable")
+assert(handler.cancel(body,context,job,"test")==true,"path abort retry must settle cleanup")
+assert(job.state.pathOwned==false,"successful path abort must clear path ownership")
+
+-- Threat interruption fails the task before further animation work.
+DualCompanion.approachSecondary=function() return true,"arrived" end
+DualCompanion.stopSecondaryPath=function() return true end
+assert(BA.enqueue(2)==true)
+job={id="job-4",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+DualCompanion.SimLifeSafety.threatSafe=function() return false end
+local interrupted = handler.update(body,context,job)
+assert(interrupted==false,"nearby threat must interrupt stationary brushing")
+assert(handler.cancel(body,context,job,"threat")==true,"threat interruption must roll back owned animation")
+assert(bump=="" and primary==nil and secondary==nil,
+    "threat rollback must restore owned animation and hands")
+print("Dual Companion Brush Teeth adapter tests passed")
