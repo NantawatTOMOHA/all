@@ -373,7 +373,7 @@ Source-of-truth references:
 - Original BridgeTask.lua, SHA d077967e9f5367ab34860bb4db394caca26c8c38: Brush item list/constants, recursive item lookup, unsafe holdFillItem and singleton cooldown.
 - Original BridgeWash.lua, SHA d0eb53d757ca038a8387aef965d0d2b074e332b2: water object/rank/amount, feeding trough filter, global waterList cache and unsafe spotNear/owner substitution.
 - New sink resolver: ZZZ_DualCompanionSinkDiscovery.lua, SHA 70ae65d58f19902039bde2391be694904eaf800b.
-- New task adapter: ZZZ_DualCompanionZZBrushAdapter.lua, SHA 20ba8ce0c591511644a5faedb420e869028d7663.
+- New task adapter: ZZZ_DualCompanionZZBrushAdapter.lua, SHA fd59e0458f7b87b776baf866d9aa8ea51d3a5ecf. Its hand rollback is retry-safe across partial setter failures and preserves foreign secondary-hand ownership.
 - Sim Life profile cooldown and brushing activity: DualCompanionSimLife.lua, SHA 8a3653ac168a1dd617bc3d354551bdad6d778f5a.
 - Opt-in scheduler dispatch/ownership: DualCompanionSimLifeScheduler.lua, SHA 2fe246743ee0437942f66b63399519d8772302c0.
 - Regression suites: test_dual_companion_sink_discovery.lua, test_dual_companion_brush_adapter.lua, test_dual_companion_sim_life_cooldowns.lua, and test_dual_companion_sim_life_scheduler_brush.lua. Current test blob SHAs are recorded in SOURCE_REFERENCE_MAP_B42.23.md.
