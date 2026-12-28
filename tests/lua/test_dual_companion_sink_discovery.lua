@@ -73,6 +73,10 @@ assert(duplicateBind==false and type(duplicateBindError)=="string",
 -- Re-resolution uses only primitive coordinates/object identity, not persisted userdata.
 assert(SD.release(found.candidates[1].targetKey,"stale-token")==true,
     "stale task release must not clear a newer active sink object binding")
+local wrongToken, wrongTokenError=SD.resolveExact(body,12,10,0,4,
+    found.candidates[1].targetKey,"stale-token")
+assert(wrongToken==nil and type(wrongTokenError)=="string",
+    "a stale task token must not resolve the active sink object binding")
 local exact, exactError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey,bindingToken)
 assert(exact and exactError==nil and exact.object==target and exact.square==targetSquare,
     "exact sink resolver must recover the same live object from primitive identity")
