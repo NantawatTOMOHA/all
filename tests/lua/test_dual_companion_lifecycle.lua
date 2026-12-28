@@ -4223,6 +4223,24 @@ do
     assert(eatBody.bumpType == "" and eatBody.variables.BumpAnimFinished == true,
         "test fixture must restore the actor to idle after foreign animation ownership assertions")
 
+    -- A foreign controller may finish and clear its bump before our cleanup
+    -- callback runs. The empty bump does not transfer its completion latch back
+    -- to Eat; preserve the foreign false latch in that race as well.
+    local endedForeignFood = foodItem(7016, "Base.Apple")
+    eatBody.inventoryItems = {endedForeignFood}
+    local endedForeignQueued, endedForeignJobId = adapter.enqueue(2)
+    assert(endedForeignQueued == true)
+    assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
+        and eatBody.bumpType == "Eat")
+    eatBody:setBumpType("") -- foreign controller completed between adapter ticks
+    eatBody:setVariable("BumpAnimFinished", false)
+    assert(addon.TaskRuntime.cancel(2, record.persistentId, record.generation,
+        endedForeignJobId, "foreign-animation-already-finished") == true)
+    assert(eatBody.bumpType == "" and eatBody.variables.BumpAnimFinished == false
+        and endedForeignFood.container == eatBody.inventory and eatBody.removeCalls == 1,
+        "Eat cleanup must preserve a foreign completion latch after its bump type has cleared")
+    eatBody:setVariable("BumpAnimFinished", true)
+
     local threatFood = foodItem(7012, "Base.Potato")
     eatBody.inventoryItems = {threatFood}
     local threatQueued, threatJobId = adapter.enqueue(2)
