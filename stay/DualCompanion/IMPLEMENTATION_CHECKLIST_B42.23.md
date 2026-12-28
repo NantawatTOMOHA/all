@@ -1452,3 +1452,11 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Reused the helper across actor-state reads, inventory visitor exceptions, cooldown reads, task validation, profile cooldown/activity commits, and enqueue exceptions; no parallel per-call formatter was introduced.
 - [x] Added a regression injecting an error object whose __tostring throws through Companion 2's actor-state getter; BA.enqueue must return a safe rejection without leaking an exception.
 - [~] Current-head Push and PR CI must execute the new regression. This is a mocked Lua adapter boundary test; JNI behavior and full in-game mod-stack integration remain unverified.
+
+## Brush Teeth enqueue ambiguity and sink-binding ownership — 2026-12-29
+
+- [x] Corrected the adapter's enqueue settlement boundary: only an explicit `queued ~= true` result proves rejection and permits immediate release of the sink Java-object binding.
+- [x] A `true` acceptance without a stable task ID now retains the binding until SinkDiscovery's bounded expiry; the adapter cannot safely cancel an accepted job without its ID.
+- [x] An exception thrown by TaskRuntime after a possible post-commit enqueue is now treated as ambiguous and retains the binding rather than opening a concurrent same-sink race.
+- [x] Added regressions for accepted-without-ID, simulated post-commit exception, and explicit queue-full rejection; tests assert exact-token binding retention/release behavior.
+- [~] Automated mocked boundary coverage is added; live Java object lifecycle, TTL expiry under a running game, and full B42.23 mod-stack behavior still require in-game validation.
