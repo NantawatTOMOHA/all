@@ -215,7 +215,8 @@ local function clearOwnedAnimation(body)
     if not ok then return false end
     if bump ~= nil and type(bump) ~= "string" then return false end
     if bump ~= nil and bump ~= "" and bump ~= EA.ANIMATION then
-        -- Another system replaced our animation; never clear or rewrite it.
+        -- Another system replaced our animation. We no longer own either its
+        -- bump state or its completion latch; leave both untouched.
         return true
     end
     if bump == EA.ANIMATION then
