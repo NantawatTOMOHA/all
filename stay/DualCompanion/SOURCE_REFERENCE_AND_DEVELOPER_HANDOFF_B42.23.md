@@ -362,3 +362,29 @@ This audit does not register or claim a BrushTeeth handler. It prevents an unsaf
 A first isolated implementation slice now exists at `42/media/lua/client/ZZZ_DualCompanionSinkDiscovery.lua`. It scans only around the exact supplied Companion 2 body, with radius 1–8 (default 5), maximum 289 squares, 128 objects per square, 4096 total objects, and 32 candidates. Any unreadable enumeration or cap overflow returns no result rather than a partial list. It does not use Original's module-global water-list cache or `spotNear` owner substitution. Candidate classification is intentionally narrow: Original water-object helper + water rank 3 (sink/tap/bath/toilet), at least one fluid unit, readable untainted-water state, exact square identity, and an object-index-backed WorldCoordinator target key. Wells, generic fluid objects, natural-water proxies, empty and tainted sources are excluded.
 
 Regression source: `tests/lua/test_dual_companion_sink_discovery.lua`. The static workflow now parses and runs this test. The code now includes an exact-actor adjacent-square resolver: `resolveAdjacent` calls `AdjacentFreeTileFinder.Find(candidate.square, body)` with Companion 2, rejects non-adjacent/different-floor results, and rechecks sink object/square identity. Tests assert that the finder receives Companion 2. The code is still not a BrushTeeth adapter: actor-owned path lifecycle, lease lifecycle, arrival/during-path revalidation, hand/animation transaction, threat interruption, and profile cooldown remain unimplemented. Keep the handler unregistered and do not report hygiene as supported until those stages pass.
+
+
+## 2026-12-28 — Brush Teeth implementation supersedes the earlier unregistered-handler audit
+
+The earlier sections above accurately record the state before the Brush Teeth handler existed. They are now superseded for the narrow Brush Teeth path only: the add-on registers task kind brushTeeth, the Sim Life scheduler can dispatch it when opt-in autonomy is enabled and profile hygiene is low, and the adapter uses the shared TaskRuntime, WorldCoordinator, threat scanner, and secondary path controller.
+
+Source-of-truth references:
+- Original BrushTeeth task: rdflwr13/stay-with-me, Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskBrushTeeth.lua, SHA 8a3bc5aa754578c70d0198a8636aa6f996eca636.
+- Original BridgeTask.lua, SHA d077967e9f5367ab34860bb4db394caca26c8c38: Brush item list/constants, recursive item lookup, unsafe holdFillItem and singleton cooldown.
+- Original BridgeWash.lua, SHA d0eb53d757ca038a8387aef965d0d2b074e332b2: water object/rank/amount, feeding trough filter, global waterList cache and unsafe spotNear/owner substitution.
+- New sink resolver: ZZZ_DualCompanionSinkDiscovery.lua, SHA 70ae65d58f19902039bde2391be694904eaf800b.
+- New task adapter: ZZZ_DualCompanionZZBrushAdapter.lua, SHA 20ba8ce0c591511644a5faedb420e869028d7663.
+- Sim Life profile cooldown and brushing activity: DualCompanionSimLife.lua, SHA 8a3653ac168a1dd617bc3d354551bdad6d778f5a.
+- Opt-in scheduler dispatch/ownership: DualCompanionSimLifeScheduler.lua, SHA 2fe246743ee0437942f66b63399519d8772302c0.
+- Regression suites: test_dual_companion_sink_discovery.lua, test_dual_companion_brush_adapter.lua, test_dual_companion_sim_life_cooldowns.lua, and test_dual_companion_sim_life_scheduler_brush.lua. Current test blob SHAs are recorded in SOURCE_REFERENCE_MAP_B42.23.md.
+
+Implementation rules:
+1. Never call Original BridgeTask.kinds.brushTeeth.update/leave, BridgeTask.holdFillItem, BridgeTask.setBrushCooldown, BridgeWash.findBrushWater, BridgeWash.spotNear, BridgeWash.waterList, or BridgeWash.clean for Companion 2.
+2. Do not store Java userdata in TaskRuntime payload/handler state. Store primitive sink coordinates/object index/target key and re-resolve the exact object before use.
+3. The WorldCoordinator lease is acquired by TaskRuntime before handler validation/start and renewed while active. Handler cancel must stop the shared secondary path, clear only an owned BrushTeeth animation, and restore hands only when the toothbrush is still the exact item held by Companion 2. Runtime rollback must settle before lease release.
+4. Threat interruption, mode changes, task timeout, invalid sink/water state, stale object identity, path cleanup failure, and hand restore failure all fail closed. Do not clear another controller's bump animation or overwrite hands after another controller takes ownership.
+5. Original does not consume sink water or the toothbrush. The add-on preserves that. Cooldown is 12 world-age hours in Companion 2's own Sim Life profile; successful brushing adds 12 to profile hygiene.
+6. Current implementation is intentionally narrower than Original parity: toothbrush lookup is direct-inventory only (512 item cap, no nested bag traversal); Original sound playback is not ported; animation duration is fixed at 12 seconds rather than randomized 600–960 ticks. Do not describe it as exact audio/timing parity.
+7. The B42.23 workflow parses and executes mocked regression suites and checks exact Java API names for hand setters/model refresh/facing. A green CI run is not a copied-save gameplay test. Keep PR #46 Draft until latest-head CI is green and the real B42.23 in-game matrix passes with ZombieBuddy, Viewpoint, Project A-Life, and TDDUP enabled.
+
+The latest test failure encountered before this handoff was a fixture-order error: the foreign ClimbFence test left its simulated actor busy before the next enqueue. The test was corrected to reset the fixture before enqueue. Re-check the latest branch head and both Push/PR workflow runs before treating the tests as passed.
