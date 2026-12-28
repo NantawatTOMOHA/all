@@ -254,4 +254,25 @@ assert(DualCompanion.SinkDiscovery.boundKey==nil
         and DualCompanion.SinkDiscovery.releaseCount==releaseBefore+1,
     "missing TaskRuntime ID must release the newly created sink object binding")
 RT.enqueue=normalEnqueue
+
+local normalReleaseCount=DualCompanion.SinkDiscovery.releaseCount
+RT.enqueue=function() return false,"queue full" end
+local queueFull, queueFullReason=BA.enqueue(2)
+assert(queueFull==false and queueFullReason=="queue full",
+    "TaskRuntime queue rejection must fail Brush enqueue")
+assert(DualCompanion.SinkDiscovery.boundKey==nil
+        and DualCompanion.SinkDiscovery.releaseCount==normalReleaseCount+1,
+    "queue rejection must release only the newly created sink binding")
+RT.enqueue=normalEnqueue
+
+assert(BA.enqueue(2)==true)
+job={id="job-validate-fail",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+DualCompanion.SimLifeSafety.threatSafe=function() return false end
+local rejected, rejectedReason=handler.validate(body,context,job)
+assert(rejected==false and type(rejectedReason)=="string",
+    "unsafe threat state must reject Brush task during validation")
+assert(DualCompanion.SinkDiscovery.boundKey==nil,
+    "validation rejection must release its own sink object binding")
+DualCompanion.SimLifeSafety.threatSafe=function() return true end
 print("Dual Companion Brush Teeth adapter tests passed")
