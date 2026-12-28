@@ -292,33 +292,41 @@ local function restoreHands(body, job)
         return false, "current primary-hand item identity unreadable during restore"
     end
     if currentIdentity == nil or currentIdentity.itemId ~= state.brushId
-            or currentIdentity.itemFullType ~= state.brushFullType or currentSecondary ~= nil then
-        -- A different controller has changed either hand. Do not overwrite it.
+            or currentIdentity.itemFullType ~= state.brushFullType then
+        -- Another controller owns the primary hand now. Do not overwrite it.
         state.handsChanged = false
         return true
     end
-    local view, err = inventoryOf(body)
-    if view == nil then return false, err end
+
+    -- Restore the primary hand only while our exact toothbrush is still held.
+    -- The secondary hand may still contain the original item if clearing it
+    -- failed, or may have been changed by another controller after start.
+    -- Never overwrite a newly equipped foreign secondary-hand item.
     local primary = nil
     if state.savedPrimaryId ~= 0 then
         primary = findItem(body, state.savedPrimaryId, state.savedPrimaryType)
         if primary == nil then return false, "saved primary-hand item is no longer available for restore" end
     end
-    local secondary = nil
-    if state.savedSecondaryId ~= 0 then
+    local restoreSecondary = currentSecondary == nil
+    local secondary = currentSecondary
+    if restoreSecondary and state.savedSecondaryId ~= 0 then
         secondary = findItem(body, state.savedSecondaryId, state.savedSecondaryType)
         if secondary == nil then return false, "saved secondary-hand item is no longer available for restore" end
     end
+
     local setPrimary = call(body, "setPrimaryHandItem", primary)
     if not setPrimary then return false, "primary hand restore failed" end
-    local setSecondary = call(body, "setSecondaryHandItem", secondary)
-    if not setSecondary then return false, "secondary hand restore failed" end
+    if restoreSecondary then
+        local setSecondary = call(body, "setSecondaryHandItem", secondary)
+        if not setSecondary then return false, "secondary hand restore failed" end
+    end
     local reset = call(body, "resetModelNextFrame")
     if not reset then return false, "hand restore model refresh failed" end
     local verifyPrimaryOK, verifyPrimary = call(body, "getPrimaryHandItem")
     local verifySecondaryOK, verifySecondary = call(body, "getSecondaryHandItem")
+    local expectedSecondary = restoreSecondary and secondary or currentSecondary
     if not verifyPrimaryOK or verifyPrimary ~= primary
-            or not verifySecondaryOK or verifySecondary ~= secondary then
+            or not verifySecondaryOK or verifySecondary ~= expectedSecondary then
         return false, "restored hand state could not be verified"
     end
     state.handsChanged = false
