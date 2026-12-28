@@ -251,7 +251,7 @@ local function brushTiming()
         if minimum > 960 then minimum = 600 end
         maximum = 960
     end
-    if not integer(soundEvery, 1, 3600) then soundEvery = 180 end
+    if not integer(soundEvery, 1, 3600) then soundEvery = nil end
     if type(soundBase) ~= "string" or soundBase == "" or #soundBase > 64 then
         soundBase = "NA_BrushTeeth"
     end
@@ -264,7 +264,7 @@ local function brushTiming()
         end
     end
     local duration = (minimum + offset) * (1000 / 60)
-    local interval = soundEvery * (1000 / 60)
+    local interval = soundEvery ~= nil and soundEvery * (1000 / 60) or BA.SOUND_INTERVAL_MS
     if not finite(duration) or duration < 10000 or duration > 16000
             or not finite(interval) or interval < 100 or interval > 60000 then
         return nil, nil, nil, "Original BrushTeeth timing constants are outside safe bounds"
