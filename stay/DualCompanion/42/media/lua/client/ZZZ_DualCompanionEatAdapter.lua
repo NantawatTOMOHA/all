@@ -210,23 +210,32 @@ function EA.hasFood(slot)
     return identity ~= nil, reason
 end
 
-local function clearOwnedAnimation(body)
+local function clearOwnedAnimation(body, state)
     local ok, bump = safeCall(body, "getBumpType")
     if not ok then return false end
     if bump ~= nil and type(bump) ~= "string" then return false end
+
     if bump ~= nil and bump ~= "" and bump ~= EA.ANIMATION then
-        -- Another system replaced our animation. We no longer own either its
-        -- bump state or its completion latch; leave both untouched.
+        -- Another controller owns the current animation and its completion
+        -- latch. Never mutate either, even while rolling back our own task.
         return true
     end
+
     if bump == EA.ANIMATION then
         local setOK = safeCall(body, "setBumpType", "")
         if not setOK then return false end
         local verifyOK, after = safeCall(body, "getBumpType")
         if not verifyOK or after == EA.ANIMATION then return false end
+    elseif type(state) == "table" and state.animationStarted == true then
+        -- We had verified our Eat animation, but it is no longer present.
+        -- It may have been replaced and already completed between ticks. An
+        -- empty bump type is not proof that we still own BumpAnimFinished.
+        return true
     end
-    -- Restore the animation completion latch we changed at task start. Keep
-    -- animationOwned true until this succeeds so TaskRuntime can retry cleanup.
+
+    -- Only restore the latch when clearing our still-current Eat animation,
+    -- or when start failed before an Eat animation was ever verified. In the
+    -- latter case we own the false latch but never acquired a foreign bump.
     local variableOK = safeCall(body, "setVariable", "BumpAnimFinished", true)
     return variableOK == true
 end
@@ -258,6 +267,7 @@ local handler = {
         job.state.itemFullType = payload.itemFullType
         job.state.startedAtWorldAgeHours = startedAt
         job.state.animationOwned = true
+        job.state.animationStarted = false
         local variableOK = safeCall(body, "setVariable", "BumpAnimFinished", false)
         if not variableOK then return false, "Eat animation variable API failed" end
         local bumpOK = safeCall(body, "setBumpType", EA.ANIMATION)
@@ -266,6 +276,7 @@ local handler = {
         if not verifyOK or bump ~= EA.ANIMATION then
             return false, "Eat bump animation start could not be verified"
         end
+        job.state.animationStarted = true
         return "running"
     end,
 
@@ -296,7 +307,7 @@ local handler = {
         -- Mirror Original BridgeTask.applyEat's actor-owned removal, but never
         -- use Bridge.body/BridgeCare or a foreign container. This adapter accepts
         -- only direct-inventory foods without replacement/hand-required items.
-        if not clearOwnedAnimation(body) then return false, "Eat animation cleanup failed before consume" end
+        if not clearOwnedAnimation(body, state) then return false, "Eat animation cleanup failed before consume" end
         state.animationOwned = false
         local view, inventoryError = inventoryOf(body)
         if view == nil then return false, inventoryError end
@@ -320,7 +331,7 @@ local handler = {
         if type(state) ~= "table" or state.animationOwned ~= true then return true end
         local valid = validActorBody(body, false)
         if not valid then return false, "actor unavailable for Eat animation rollback" end
-        if not clearOwnedAnimation(body) then return false, "Eat animation rollback is pending" end
+        if not clearOwnedAnimation(body, state) then return false, "Eat animation rollback is pending" end
         state.animationOwned = false
         return true
     end,
