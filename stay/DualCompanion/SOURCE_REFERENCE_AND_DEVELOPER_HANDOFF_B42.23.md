@@ -370,7 +370,7 @@ The earlier sections above accurately record the state before the Brush Teeth ha
 
 Source-of-truth references:
 - Original BrushTeeth task: rdflwr13/stay-with-me, Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskBrushTeeth.lua, SHA 8a3bc5aa754578c70d0198a8636aa6f996eca636.
-- Original BridgeTask.lua, SHA d077967e9f5367ab34860bb4db394caca26c8c38: Brush item list/constants, recursive item lookup, unsafe holdFillItem and singleton cooldown.
+- Original BridgeTask.lua, SHA d077967e9f5367ab34860bb4db394caca26c8c38: `U.ffMult()`/`BridgeTask.ffMult` at lines 23–30 (true multiplier clamped to 1–10); Brush item list/constants at lines 263–274; recursive item lookup, unsafe holdFillItem and singleton cooldown.
 - Original BridgeWash.lua, SHA d0eb53d757ca038a8387aef965d0d2b074e332b2: water object/rank/amount, feeding trough filter, global waterList cache and unsafe spotNear/owner substitution.
 - New sink resolver: ZZZ_DualCompanionSinkDiscovery.lua, SHA 26dfedacf5d8747553d83e296f9819d6004cdf1. The active object binding is task-token scoped; stale cleanup is idempotent and cannot clear a newer binding after expiry. It pins the selected Java object wrapper in a bounded 16-entry/180-second active-lease identity map, rejects same-index replacement objects, and rejects duplicate binding attempts so a second enqueue cannot overwrite the first task's identity.
 - Shared secondary path owner: `DualCompanion.lua`, SHA `ae99e7e2306781af7ebe90b09b72cfc20ee39d38`. `approachSecondary` accepts a per-task token and will not take over an active route carrying a different token; `stopSecondaryPath` is a no-op for stale tokens or absent ownership. `Movement.cleaned` clears ownership only after the engine path cleanup succeeds.
