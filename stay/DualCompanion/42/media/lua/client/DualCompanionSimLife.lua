@@ -7,6 +7,7 @@ local SL = D.SimLife or {}
 D.SimLife = SL
 
 SL.VERSION = 1
+SL.MAX_ACTIVITY_RECEIPTS = 32
 SL.MAX_MEMORIES = 48
 SL.MAX_RECENT_ACTIVITIES = 8
 SL.MAX_ACTIVITY_KEY = 48
@@ -212,7 +213,7 @@ local function newProfile(id)
             hunger=SL.DEFAULT_NEED, hygiene=SL.DEFAULT_NEED, stress=20, order=50},
         needsDrift={energy=0, hunger=0, social=0, fun=0, hygiene=0},
         hobbies={primary=hobby, likes={[hobby]=true}, dislikes={}, affinity={[hobby]=10}},
-        habits={}, activityCounts={}, recentActivities={}, memories={},
+        habits={}, activityCounts={}, recentActivities={}, memories={}, activityReceipts={},
         totalActivities=0, autonomyEnabled=false, lastRestNight=nil, createdAt=nowMs(), updatedAt=nowMs(),
     }
 end
@@ -372,6 +373,26 @@ local function normalizeProfile(profile, id)
         end
     end
     profile.cooldowns = cleanCooldowns
+    local receiptEntries = {}
+    if type(profile.activityReceipts) == "table" then
+        for operationId, recordedAt in pairs(profile.activityReceipts) do
+            if type(operationId) == "string" and #operationId > 0 and #operationId <= 128
+                    and operationId:match("^[%w_:%-%.]+$") ~= nil
+                    and finite(recordedAt) and recordedAt >= 0 then
+                receiptEntries[#receiptEntries + 1] = {id=operationId, at=recordedAt}
+            end
+        end
+    end
+    table.sort(receiptEntries, function(a, b)
+        if a.at ~= b.at then return a.at > b.at end
+        return a.id < b.id
+    end)
+    local cleanReceipts = {}
+    for index = 1, math.min(SL.MAX_ACTIVITY_RECEIPTS, #receiptEntries) do
+        local entry = receiptEntries[index]
+        cleanReceipts[entry.id] = entry.at
+    end
+    profile.activityReceipts = cleanReceipts
     profile.totalActivities = clamp(profile.totalActivities, 0, 2147483647)
     profile.autonomyEnabled = profile.autonomyEnabled == true
     if type(profile.lastRestNight) ~= "string" or #profile.lastRestNight > 32 then
@@ -570,13 +591,20 @@ function SL.setPreference(slot, activity, preference)
     return true
 end
 
-function SL.recordActivity(slot, activity, outcome, note)
+function SL.recordActivity(slot, activity, outcome, note, operationId)
     if not ACTIVITIES[activity] then return false, "unknown activity" end
     if outcome ~= "completed" and outcome ~= "interrupted" and outcome ~= "failed" and outcome ~= "declined" then
         return false, "invalid activity outcome"
     end
+    if operationId ~= nil and (type(operationId) ~= "string" or #operationId == 0
+            or #operationId > 128 or operationId:match("^[%w_:%-%.]+$") == nil) then
+        return false, "invalid activity idempotency key"
+    end
     local profile, err = ensureProfile(slot)
     if profile == nil then return false, err end
+    if operationId ~= nil and profile.activityReceipts[operationId] ~= nil then
+        return true, "already-recorded"
+    end
     local at = nowMs()
     local count = clamp(profile.activityCounts[activity], 0, 2147483647)
     profile.activityCounts[activity] = count + 1
@@ -617,6 +645,20 @@ function SL.recordActivity(slot, activity, outcome, note)
         mood=profile.mood.current,
     }
     while #profile.memories > SL.MAX_MEMORIES do table.remove(profile.memories, 1) end
+    if operationId ~= nil then
+        local count, oldestId, oldestAt = 0, nil, math.huge
+        for existingId, recordedAt in pairs(profile.activityReceipts) do
+            count = count + 1
+            if recordedAt < oldestAt or (recordedAt == oldestAt
+                    and (oldestId == nil or existingId < oldestId)) then
+                oldestId, oldestAt = existingId, recordedAt
+            end
+        end
+        if count >= SL.MAX_ACTIVITY_RECEIPTS and oldestId ~= nil then
+            profile.activityReceipts[oldestId] = nil
+        end
+        profile.activityReceipts[operationId] = at
+    end
     profile.updatedAt = at
     return true
 end
