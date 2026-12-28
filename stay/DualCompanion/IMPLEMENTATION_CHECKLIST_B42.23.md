@@ -1437,3 +1437,11 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Protect error-string conversion with `pcall(tostring, error)`; malformed error objects cannot throw while the scheduler is trying to convert the original callback failure into a bounded result.
 - [x] Add a regression where `advanceNeeds` clears the scheduler state and recursively invokes `updateActor`; nested update must still be rejected and the actor-context lock must clear after the outer call.
 - [~] Current branch CI is required to validate the new regression on exact HEAD. This is a mocked Lua boundary test; live engine callback ordering and full-mod-stack integration remain unverified.
+
+
+## Task Runtime hostile-error containment — 2026-12-29
+
+- [x] Added one bounded `safeErrorText` helper to convert arbitrary callback error objects under `pcall(tostring, value)`, cap diagnostic text at 256 characters, and provide a fixed fallback if the object's `__tostring` metamethod throws.
+- [x] Reused the helper across TaskRuntime callback, validation, coordinator, cancellation, and update exception reporting paths instead of duplicating ad-hoc unsafe conversions.
+- [x] Added a Lua regression with an error object whose `__tostring` throws; the public `RT.update` boundary must return a bounded failure, run rollback, and release the exact lease without throwing to its caller.
+- [~] New hostile-error regression awaits current-head Push and PR CI. This does not prove JNI callback or full-mod-stack behavior in the live game.
