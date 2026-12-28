@@ -357,3 +357,22 @@ Updated blobs: Eat adapter `8fe86b811ec72dbef18ce6a61074d03970c85af9`; lifecycle
 
 No BrushTeeth or WashSink handler is registered in Dual Companion. Do not mark hygiene as satisfied by cleaning, and do not register a cosmetic brush task that cannot safely reserve a sink, walk, own/restore the actor's hands, arbitrate the bump animation, and persist a per-companion cooldown. The next implementation step is a standalone actor-owned brush adapter using the shared TaskRuntime and WorldCoordinator, with exact sink identity/lease, bounded source scan, saved-hand snapshot/restore on the same body, animation ownership tracking like the Eat adapter, threat interruption, and TaskRuntime settlement tests. Wash/hygiene remains a separate later transaction because it mutates body visual state and sink water.
 
+
+## 2026-12-28 — exact sink-discovery and actor-routing audit (follow-up)
+
+Primary source: `rdflwr13/stay-with-me` / fallback mirror `stay/Bridge/common/media/lua/client/work/BridgeWash.lua`, blob SHA `d0eb53d757ca038a8387aef965d0d2b074e332b2`.
+
+Exact source locations (line numbers refer to that blob):
+
+- `BridgeWash.waterList`: line 410. Its default radius comes from `RADIUS = 15` at line 22. With no rectangle override, its nested coordinate loops visit up to 31 × 31 = 961 grid squares before accounting for the number of objects on each square. The object-list loop has no explicit per-square or aggregate candidate cap. A surrounding `pcall` prevents propagation but does not impose a work budget or report partial/overflow status. This helper is not a bounded scanner suitable for an autonomous per-tick secondary task.
+- The water-list cache is four module-level singleton variables (`waterListBody`, `waterListKey`, `waterListTick`, `waterListOut`; immediately before line 410). It caches only one body/key result globally, uses `Bridge.tick`, and is shared by all callers. It is not a per-actor cache and cannot be treated as an independent Companion 2 scan state.
+- `spotNear(body, sink)`: line 820. Lines 827–830 can replace the supplied body with `BridgeData.owner()` whenever `BridgeMove.keepFar()` is true. Line 834 then passes that substituted actor to `AdjacentFreeTileFinder.Find`. Therefore `findBrushWater(body)` at line 842 is not guaranteed to return a stand square selected for the supplied Companion 2 body. Do not call it as the secondary's path target resolver.
+- `BridgeTaskBrushTeeth.update(body)`: Original task file line 20; calls `holdFillItem(body, brush)` at line 103 and global `BridgeTask.setBrushCooldown()` at line 154. The adapter must not reuse those singleton side effects.
+- `BridgeWash.clean` sends its client water command through `BridgeData.owner()` (BridgeWash line 965), another reason not to reuse it for Companion 2 without an explicit actor-aware protocol.
+
+### Decision
+
+The previous source audit is strengthened: the Original sink discovery pair is not merely singleton-cache-based; it also has an unbounded default scan and a primary-owner stand-position fallback. Neither `BridgeWash.waterList` nor `BridgeWash.findBrushWater` will be called by the Companion 2 autonomous adapter. A safe replacement must own a bounded grid/object scan, reject overflow rather than return a partial best candidate, use the exact secondary body in the adjacent-position API, validate the returned square and sink again at arrival, and reserve the exact sink with WorldCoordinator before pathing. Do not use a generated proxy/natural-water square as a sink because Original BrushTeeth requires a real water object and its current flow does not define a water-drain transaction.
+
+No runtime code was changed in this audit. It is a source-derived safety gate, not a completed BrushTeeth implementation.
+
