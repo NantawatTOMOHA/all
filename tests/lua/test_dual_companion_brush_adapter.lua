@@ -101,6 +101,8 @@ DualCompanion = {
         end,
         resolveExact=function(_,_,_,_,_,key)
             assert(key==candidate.targetKey)
+            assert(DualCompanion.SinkDiscovery.boundKey==key,
+                "exact sink re-resolution must require the active object binding")
             return candidate
         end,
     },
