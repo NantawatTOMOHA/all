@@ -162,7 +162,10 @@ function SD.bindCandidate(candidate)
     end
     local count = pruneBoundObjects(now)
     local existing = boundObjects[key]
-    if existing == nil and count >= SD.MAX_BOUND_OBJECTS then
+    if existing ~= nil then
+        return false, "sink already has an active Java object lease binding"
+    end
+    if count >= SD.MAX_BOUND_OBJECTS then
         return false, "active sink lease identity capacity reached"
     end
     local expiresAt = now + SD.BOUND_OBJECT_TTL_MS
