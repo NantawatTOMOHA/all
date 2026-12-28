@@ -393,7 +393,7 @@ Primary Original source references (B42.23 package under `stay/Bridge/common`):
 - `work/BridgeTask.lua`, blob SHA `d077967e9f5367ab34860bb4db394caca26c8c38`: Original recursive brush inventory helper, hand mutation helper, and singleton cooldown; do not call from Companion 2.
 
 New add-on source:
-- `ZZZ_DualCompanionSinkDiscovery.lua`, blob SHA `091a9e00629e6057517b88bb9114945120861d01`: bounded square/object/candidate enumeration, Companion 2 position anchor, exact square/object-index target key, only Original water rank 3 sink class, positive fluid amount and readable untainted water; no global cache and no natural-water proxy.
+- `ZZZ_DualCompanionSinkDiscovery.lua`, blob SHA `a88e5114b8c95a7ec18945c6f6cecd9abbb4b5a1`: bounded square/object/candidate enumeration, Companion 2 position anchor, exact square/object-index target key, only Original water rank 3 sink class, positive fluid amount and readable untainted water; no global cache and no natural-water proxy.
 - `tests/lua/test_dual_companion_sink_discovery.lua`, blob SHA `0c5acfa3d03e71289a0a26f5b431fb6c8eb6ba4c`: deterministic mocked tests for exact sink identity, radius accounting, tainted/empty/well/proxy exclusion, JNI enumeration failure, per-square overflow and invalid radius.
 - `.github/workflows/performance-patch-static-checks.yml`, blob SHA `19456bde94cf0ca1ec8aaaeede459396ca07d8c1`: sparse-checkout, Lua parse and execution gates for the new discovery slice.
 
