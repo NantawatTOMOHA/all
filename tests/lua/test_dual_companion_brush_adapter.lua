@@ -181,6 +181,7 @@ assert(bump=="" and primary==nil and secondary==nil,
 
 -- A partial hand mutation (primary set succeeds, secondary clear throws) must
 -- restore the exact prior primary and preserve the untouched secondary item.
+DualCompanion.SimLifeSafety.threatSafe=function() return true end
 local oldPrimary={getID=function() return 20 end,getFullType=function() return "Base.Knife" end,
     getContainer=function() return inventory end}
 local oldSecondary={getID=function() return 21 end,getFullType=function() return "Base.WaterBottle" end,
