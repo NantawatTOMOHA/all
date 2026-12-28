@@ -10,7 +10,8 @@ BA.VERSION = 1
 BA.TASK_KIND = "brushTeeth"
 BA.COOLDOWN_KEY = "brush_teeth"
 BA.COOLDOWN_HOURS = 12
-BA.DURATION_MS = 12000
+BA.DURATION_MS = 12000 -- nominal midpoint; each job samples Original 600–960 ticks
+BA.SOUND_INTERVAL_MS = 3000 -- Original BRUSH_SOUND_EVERY=180 ticks at 60 ticks/s
 BA.MAX_INVENTORY_ITEMS = 512
 BA.ANIMATION = "BrushTeeth"
 BA.BRUSH_TYPES = {
@@ -239,6 +240,74 @@ local function adjacentSpot(body, payload, candidate)
     return spot
 end
 
+local function brushTiming()
+    local original = rawget(_G, "BridgeTask")
+    local minimum = type(original) == "table" and original.BRUSH_TICKS_MIN or 600
+    local maximum = type(original) == "table" and original.BRUSH_TICKS_MAX or 960
+    local soundEvery = type(original) == "table" and original.BRUSH_SOUND_EVERY or 180
+    local soundBase = type(original) == "table" and original.BRUSH_SOUND or "NA_BrushTeeth"
+    if not integer(minimum, 1, 3600) then minimum = 600 end
+    if not integer(maximum, minimum, 3600) then maximum = 960 end
+    if not integer(soundEvery, 1, 3600) then soundEvery = 180 end
+    if type(soundBase) ~= "string" or soundBase == "" or #soundBase > 64 then
+        soundBase = "NA_BrushTeeth"
+    end
+    local offset = math.floor((maximum - minimum) / 2)
+    local random = rawget(_G, "ZombRand")
+    if type(random) == "function" then
+        local randomOK, randomValue = pcall(random, maximum - minimum + 1)
+        if randomOK and integer(randomValue, 0, maximum - minimum) then
+            offset = randomValue
+        end
+    end
+    local duration = (minimum + offset) * (1000 / 60)
+    local interval = soundEvery * (1000 / 60)
+    if not finite(duration) or duration < 10000 or duration > 16000
+            or not finite(interval) or interval < 100 or interval > 60000 then
+        return nil, nil, nil, "Original BrushTeeth timing constants are outside safe bounds"
+    end
+    return duration, interval, soundBase
+end
+
+local function playBrushSound(body, job)
+    local _, _, soundBase = brushTiming()
+    if soundBase == nil then return true end
+    local suffix = 1
+    local random = rawget(_G, "ZombRand")
+    if type(random) == "function" then
+        local randomOK, randomValue = pcall(random, 4)
+        if randomOK and integer(randomValue, 0, 3) then suffix = randomValue + 1 end
+    end
+    local emitterOK, emitter = call(body, "getEmitter")
+    if not emitterOK or emitter == nil then return true end -- audio is optional
+    local played, soundId = call(emitter, "playSound", soundBase .. tostring(suffix))
+    if played and finite(soundId) and soundId > 0 and soundId == math.floor(soundId)
+            and soundId <= 2147483647 then
+        job.state.soundId = soundId
+    else
+        job.state.soundId = nil
+    end
+    return true
+end
+
+local function stopBrushSound(body, job)
+    local soundId = job.state.soundId
+    if soundId == nil then return true end
+    if not integer(soundId, 1, 2147483647) then
+        return false, "brush sound handle is invalid"
+    end
+    local emitterOK, emitter = call(body, "getEmitter")
+    if not emitterOK then return false, "brush sound emitter is unreadable during cleanup" end
+    if emitter == nil then
+        job.state.soundId = nil -- actor emitter vanished; engine owns final teardown
+        return true
+    end
+    local stopped = call(emitter, "stopSound", soundId)
+    if not stopped then return false, "brush sound stop failed" end
+    job.state.soundId = nil
+    return true
+end
+
 local function currentNearStand(body, payload)
     local ok, x, y, z = pcall(function() return body:getX(), body:getY(), body:getZ() end)
     if not ok or not finite(x) or not finite(y) or not finite(z)
@@ -461,13 +530,20 @@ local function beginBrushing(body, context, job)
     if not handsOK then return false, handsError end
     job.state.phase = "brushing"
     job.state.startedAtMs = nowMs()
-    job.state.durationMs = BA.DURATION_MS
+    local duration, soundInterval, soundBase, timingError = brushTiming()
     if not finite(job.state.startedAtMs) then return false, "monotonic clock unavailable for brush animation" end
+    if duration == nil or soundInterval == nil or soundBase == nil then
+        return false, timingError or "Original BrushTeeth timing is unavailable"
+    end
+    job.state.durationMs = duration
+    job.state.soundIntervalMs = soundInterval
+    job.state.nextSoundAtMs = job.state.startedAtMs + soundInterval
     job.state.animationStarted = true
     local bumpSet = call(body, "setBumpType", BA.ANIMATION)
     if not bumpSet then return false, "BrushTeeth animation could not start" end
     local bumpOK, bump = call(body, "getBumpType")
     if not bumpOK or bump ~= BA.ANIMATION then return false, "BrushTeeth animation ownership not verified" end
+    playBrushSound(body, job)
     return true
 end
 
@@ -581,7 +657,17 @@ local handler = {
             if now == nil or now < state.startedAtMs then
                 return false, "monotonic clock reset during brushing"
             end
-            if now - state.startedAtMs < state.durationMs then return "running" end
+            if now - state.startedAtMs < state.durationMs then
+                if finite(state.nextSoundAtMs) and now >= state.nextSoundAtMs then
+                    local soundStopped, soundError = stopBrushSound(body, job)
+                    if not soundStopped then return false, soundError end
+                    playBrushSound(body, job)
+                    state.nextSoundAtMs = now + state.soundIntervalMs
+                end
+                return "running"
+            end
+            local soundStopped, soundError = stopBrushSound(body, job)
+            if not soundStopped then return false, soundError end
             if not clearOwnedAnimation(body, job) then
                 return false, "brush animation cleanup pending"
             end
@@ -664,6 +750,8 @@ local handler = {
                     and type(targetKey) == "string" then discovery.release(targetKey, job.payload.bindingToken) end
             return true
         end
+        local soundStopped, soundError = stopBrushSound(body, job)
+        if not soundStopped then return false, soundError end
         if state.pathOwned == true then
             local stop = D.stopSecondaryPath
             if type(stop) ~= "function" then return false, "secondary path cleanup API unavailable" end
