@@ -1300,3 +1300,18 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 
 The checkbox ledger remains 663 done, 70 partial, 158 open (891 total; strict checked-box ratio 74.41%). The four newly checked items are source-audit/documentation work, not a completed BrushTeeth or WashSink feature. The three newly listed implementation gates remain open. This ratio is not feature parity or release readiness.
 
+
+## 2026-12-28 — exact Original sink-discovery audit
+
+- [x] Traced Original `BridgeWash.waterList` to its default radius 15 and recorded the 961-square upper grid footprint before object iteration.
+- [x] Identified its single module-global body/key/tick/output cache and confirmed it is not per-actor state.
+- [x] Traced `spotNear` and confirmed `BridgeMove.keepFar()` may replace the supplied body with `BridgeData.owner()`, invalidating Companion 2 stand-position ownership.
+- [x] Traced Original `BridgeWash.clean` client water command and confirmed it addresses `BridgeData.owner()`; prohibited direct reuse from the secondary adapter.
+- [ ] Implement a bounded Companion 2 sink scan with hard square/object/candidate caps and overflow-fail-closed semantics.
+- [ ] Implement secondary-body adjacent-position resolution and verify B42.23 stand-square/path contracts.
+- [ ] Implement exact sink object identity, WorldCoordinator lease, arrival revalidation, water quality/amount checks, and cancellation-safe lease cleanup.
+- [ ] Add regression tests for scan overflow, JNI failures, cache interference, primary-owner substitution, stale/moved sink, tainted/empty water, concurrent reservation, actor generation change, and cleanup retries.
+- [ ] Implement and test actor-owned brush/hand/animation/cooldown transaction only after the discovery and path contracts are verified.
+
+The four completed entries above are source-audit findings only; no BrushTeeth runtime feature is claimed. Reconcile the literal checkbox ledger after this section is appended.
+
