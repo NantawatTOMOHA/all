@@ -187,6 +187,11 @@ for key,value in pairs(state) do
         "handler state must contain only primitive values")
 end
 assert(handler.update(body,context,job)=="running","brush task must wait for its duration")
+now = now + BA.SOUND_INTERVAL_MS
+assert(handler.update(body,context,job)=="running",
+    "BrushTeeth sound loop must continue while animation is active")
+assert(soundPlays==2 and soundStops==1,
+    "sound loop must stop the previous Companion 2 emitter handle before replay")
 now = now + BA.DURATION_MS
 assert(handler.update(body,context,job)=="completed","brush task must complete after its duration")
 assert(bump=="" and primary==nil and secondary==nil,
@@ -195,8 +200,8 @@ assert(DualCompanion.SimLife.cooldownUntil==worldAge+12,
     "completion must persist a 12-hour profile-local cooldown")
 assert(DualCompanion.SimLife.activity=="brushing_teeth",
     "completion must record the hygiene activity exactly once")
-assert(soundStops==1,
-    "completion must stop only the sound handle started on Companion 2's emitter")
+assert(soundStops==2,
+    "completion must stop only the current sound handle on Companion 2's emitter")
 assert(DualCompanion.SinkDiscovery.boundKey==nil
         and DualCompanion.SinkDiscovery.releaseCount==1,
     "successful completion must release the active Java sink object binding")
