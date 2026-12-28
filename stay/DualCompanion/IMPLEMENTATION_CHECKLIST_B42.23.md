@@ -1263,3 +1263,16 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 - [ ] Verify Push and PR-event CI for the exact new head; do not infer success from the preceding v0.6.17 run.
 - [~] The regression uses mocked B42.23 actor APIs. Confirm actual engine animation-variable interactions and concurrent controller takeover in a copied B42.23 save.
 - [ ] Continue to keep Bed Lay/GetUp blocked until an IsoZombie-compatible engine transition is proven without coordinate writes or collision changes.
+
+
+## 85. Foreign-animation test isolation and cooking source audit — 2026-12-28
+
+- [x] Trace failed CI assertion to the exact lifecycle test and determine why the next Eat enqueue was refused.
+- [x] Preserve the production idle guard; do not allow Eating to overwrite a foreign bump animation.
+- [x] Add a negative regression asserting enqueue is refused while `ClimbFence` remains active and the queue is unchanged.
+- [x] Restore the mock actor to idle through `setBumpType` and `setVariable` before the independent threat-interruption test.
+- [x] Enumerate Original fallback task files and the primary Original repository tree; confirm no cooking/Shared Meal task source exists in either inspected tree.
+- [x] Record exact Source blobs and the reason Cooking/Shared Meal must not be fabricated from Eat semantics.
+- [ ] Verify fresh Push and PR CI on the new commit head; include Lua lifecycle and Java 25 build.
+- [~] Cooking/Shared Meal adapter remains blocked pending a real B42.23 cooking execution reference and an audited inventory transaction.
+- [~] The lifecycle tests remain mocked; copied-save in-game verification is still required for engine animation arbitration.
