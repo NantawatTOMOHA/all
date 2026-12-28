@@ -142,7 +142,7 @@ end
 
 function SD.bindCandidate(candidate)
     if type(candidate) ~= "table" or candidate.object == nil or candidate.square == nil
-            or type(candidate.targetKey) ~= "string" or candidate.targetKey == ""
+            or type(candidate.targetKey) ~= "string" or candidate.targetKey == "" or #candidate.targetKey > 256
             or not integer(candidate.x, -1000000, 1000000)
             or not integer(candidate.y, -1000000, 1000000)
             or not integer(candidate.z, -8, 32)
