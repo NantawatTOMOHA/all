@@ -4210,6 +4210,19 @@ do
         and foreignAnimFood.container == eatBody.inventory and eatBody.removeCalls == 1,
         "Eat cleanup must not overwrite a foreign animation or its completion latch")
 
+    -- A foreign animation must continue to block new Eat work until its owner
+    -- releases it. Verify rejection does not enqueue a stale job, then restore
+    -- the mock actor to idle to isolate the following threat-interruption case.
+    local queueBeforeForeignGuard = #actorContext.task.jobQueue
+    local foreignBlocked, foreignBlockReason = adapter.enqueue(2)
+    assert(foreignBlocked == false and type(foreignBlockReason) == "string"
+        and #actorContext.task.jobQueue == queueBeforeForeignGuard,
+        "Eat adapter must refuse to enqueue while a foreign bump animation is active")
+    eatBody:setBumpType("")
+    eatBody:setVariable("BumpAnimFinished", true)
+    assert(eatBody.bumpType == "" and eatBody.variables.BumpAnimFinished == true,
+        "test fixture must restore the actor to idle after foreign animation ownership assertions")
+
     local threatFood = foodItem(7012, "Base.Potato")
     eatBody.inventoryItems = {threatFood}
     local threatQueued, threatJobId = adapter.enqueue(2)
