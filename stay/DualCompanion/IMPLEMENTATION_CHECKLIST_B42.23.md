@@ -1298,7 +1298,7 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 - [ ] Add failure-injection tests for stale sink, moved/removed sink, zero/tainted/unreadable water, missing toothbrush, foreign hand/animation takeover, cleanup retry, actor generation change, and concurrent Companion 1 sink ownership.
 - [ ] Audit WashSink water/visual mutation and client/server persistence separately; do not reuse singleton `BridgeTask` or `BridgeWash.clean` until its transaction/rollback contract is actor-safe.
 
-The historical count in this paragraph predates the following sink-discovery section. Recalculated against the complete file at branch head `9c21bd6ff6be44be7b4f6cd8e53b1b4a3b11f9fe`: **671 done, 70 partial, 167 open (908 total; strict checked-box ratio 73.90%)**. This is a checkbox ratio only, not feature parity or release readiness. The source-audit items do not constitute a BrushTeeth or WashSink runtime feature.
+Recalculated against the complete file at branch head `134d30c185e2870027b66b279cb22fc3c88d72d4`: **684 done, 72 partial, 173 open (929 total; strict checked-box ratio 73.63%)**. This is a checkbox ratio only, not feature parity or release readiness. The sink-discovery code is not an end-to-end BrushTeeth or WashSink feature.
 
 
 ## 2026-12-28 — exact Original sink-discovery audit
@@ -1346,3 +1346,12 @@ The four completed entries above are source-audit findings only; no BrushTeeth r
 - [~] This slice is discovery only. It is deliberately not registered as a BrushTeeth task and does not claim a completed hygiene feature.
 
 Scope: the discovery helper is a bounded, fail-closed primitive only. It is not end-to-end BrushTeeth functionality, and no water is consumed by this slice.
+
+
+## 2026-12-28 — latest sink discovery regression hardening
+
+- [x] Require Companion 2's finite X/Y/Z position to agree with the exact loaded current-square coordinates before scanning.
+- [x] Add a regression for body/current-square coordinate mismatch; the scan must fail closed.
+- [x] Extend failure-injection coverage to unreadable taint state, candidate overflow, and aggregate object overflow across multiple squares.
+- [ ] Verify the latest exact HEAD `134d30c185e2870027b66b279cb22fc3c88d72d4` on both Push and PR CI; earlier queued runs target older commits and do not validate this HEAD.
+- [~] The new scanner and tests are committed, but CI has not yet completed. No live-game test or BrushTeeth task registration is claimed.
