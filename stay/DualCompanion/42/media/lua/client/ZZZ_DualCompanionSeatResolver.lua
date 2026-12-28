@@ -774,7 +774,7 @@ local function approachTargetHandler(kind)
             end
             local arrived, status = approach(2, context.identity.persistentId,
                 context.identity.generation, approachX, approachY,
-                job.payload.z, kind == "seat" and 0.25 or 0.65)
+                job.payload.z, kind == "seat" and 0.25 or 0.65, job.id)
             if arrived == true then
                 clearTaskPose(context, job, "approached")
                 job.state.phase = "completed"
@@ -792,7 +792,7 @@ local function approachTargetHandler(kind)
             if type(pose) ~= "table" or pose.taskId ~= job.id then return true end
             local stop = D.stopSecondaryPath
             if type(stop) ~= "function" then return false end
-            local stopped = stop(2, context.identity.persistentId, context.identity.generation)
+            local stopped = stop(2, context.identity.persistentId, context.identity.generation, job.id)
             if stopped ~= true then
                 job.state.phase = "cleanup-pending"
                 job.state.cleanupReason = tostring(reason or "cancelled")
@@ -982,7 +982,7 @@ local function chairPoseHandler()
                 if type(approach) ~= "function" then return false, "actor-owned path adapter unavailable" end
                 local arrived, status = approach(2, context.identity.persistentId,
                     context.identity.generation, detail.plan.seatX, detail.plan.seatY,
-                    job.payload.z, 0.25)
+                    job.payload.z, 0.25, job.id)
                 if arrived == true then
                     local started, startError = beginChairSit(body, detail, context, job)
                     if not started then return false, startError end
@@ -1038,7 +1038,7 @@ local function chairPoseHandler()
             if state.mutationStarted ~= true then
                 local stop = D.stopSecondaryPath
                 if type(stop) ~= "function" then return false end
-                local stopped = stop(2, context.identity.persistentId, context.identity.generation)
+                local stopped = stop(2, context.identity.persistentId, context.identity.generation, job.id)
                 if stopped ~= true then return false end
                 clearTaskPose(context, job, reason or "cancelled")
                 return true
@@ -1086,7 +1086,7 @@ local function chairPoseHandler()
                 local approach = D.approachSecondary
                 if type(approach) ~= "function" then return false, "actor-owned exit path adapter unavailable" end
                 local arrived, status = approach(2, context.identity.persistentId,
-                    context.identity.generation, pose.exitX, pose.exitY, job.payload.z, 0.25)
+                    context.identity.generation, pose.exitX, pose.exitY, job.payload.z, 0.25, job.id)
                 if arrived ~= true then
                     if arrived == false then return false, "leaving chair: " .. tostring(status) end
                     return false, status or "chair exit path failed"
