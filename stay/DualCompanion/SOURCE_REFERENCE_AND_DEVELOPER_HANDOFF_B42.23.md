@@ -347,3 +347,12 @@ The primary Original task references have now been retrieved and hash-checked ag
 
 The Original BrushTeeth flow is not a safe direct adapter: it depends on singleton task phase/target/queue state, uses `holdFillItem` (weapon put-away, hand mutation, shared prop and redress), and defaults its cooldown to `Bridge.store`. The sink lookup is parameterized by body but its boundedness and world-target validation are not yet established. The WashSink flow has even broader side effects: hand/weapon transitions, visual dirt/blood mutation, sink-fluid mutation, and save-outfit behavior. Therefore neither handler is marked implemented in this revision. No unsupported handler or fake hygiene completion was added. See `SOURCE_REFERENCE_MAP_B42.23.md` for the exact source paths, SHAs and implementation gate.
 
+
+## 2026-12-28 — sink discovery is not safe to reuse for Companion 2
+
+A line-level review of Original `BridgeWash.lua` (blob SHA `d0eb53d757ca038a8387aef965d0d2b074e332b2`) found three independent hazards: `waterList` at line 410 defaults to radius 15 (up to 961 squares) and has no explicit object/candidate budget; its cache is a single module-global body/key/output tuple using `Bridge.tick`; and `spotNear` at lines 820–834 can replace its body argument with `BridgeData.owner()` when `BridgeMove.keepFar()` is true. Thus directly calling Original `findBrushWater(body)` is not a valid Companion 2 implementation. Original `BridgeWash.clean` also sends the water command using `BridgeData.owner()` at line 965.
+
+Required implementation: write a bounded secondary-owned scan (hard caps for squares, objects per square, total objects, and candidates; overflow fails closed), use Companion 2 itself in adjacent-position resolution, reject proxies and tainted/empty/unreadable sources, derive a stable exact sink target key, reserve it through WorldCoordinator, then revalidate the same object/square/adjacent tile before and during pathing. The sink must remain leased through animation and cleanup. Do not call Original `waterList`, `findBrushWater`, `spotNear`, `holdFillItem`, `BridgeTask.setBrushCooldown`, or `BridgeWash.clean` from the secondary adapter.
+
+This audit does not register or claim a BrushTeeth handler. It prevents an unsafe direct port while defining the next implementable slice. See Source Reference Map for exact source lines and SHAs.
+
