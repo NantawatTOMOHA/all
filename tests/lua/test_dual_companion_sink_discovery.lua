@@ -65,6 +65,9 @@ assert(found.scannedSquares==25,"radius-two scan must inspect exactly 25 squares
 
 assert(SD.bindCandidate(found.candidates[1])==true,
     "selected candidate must be pinned to its exact live Java object for the active lease")
+local duplicateBind, duplicateBindError=SD.bindCandidate(found.candidates[1])
+assert(duplicateBind==false and type(duplicateBindError)=="string",
+    "a second task must not overwrite an already active sink object binding")
 
 -- Re-resolution uses only primitive coordinates/object identity, not persisted userdata.
 local exact, exactError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
