@@ -1474,3 +1474,12 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Confirmed the existing Brush Teeth SinkDiscovery can be reused only for bounded sink identity/discovery concepts; it is not a wash executor and must not be mistaken for complete `washSink` support.
 - [x] Blocked direct reuse of `BridgeWash.clean` for Companion 2: client water consumption is routed through `BridgeData.owner()`, inventory replacement and worn-item refresh have additional global side effects, and the Original function has no transaction token or rollback contract.
 - [ ] Extract and test actor-owned wash planning, per-item reservation/transaction rollback, secondary-addressed water consumption, and profile completion before registering `washSink`.
+
+
+## Sim Life scheduler actor-context identity hardening — 2026-12-29
+
+- [x] Verify the scheduler's resolved actor record, the persistent ID returned by Registry.getContext, and context.identity all match the requested Companion 2 persistent ID.
+- [x] Require the returned context identity to remain bound to slot 2 and the exact actor generation before needs progression, scheduler settlement, or new task dispatch can run.
+- [x] Protect identity string conversion with pcall(tostring, ...); malformed values fail closed instead of escaping the scheduler boundary.
+- [x] Add a regression that injects a context whose identity belongs to a different persistent ID and asserts that no task is enqueued and task revision remains unchanged.
+- [~] Current-head CI and full runtime validation are pending. This test uses a mocked ActorRegistry; it does not prove JNI wrapper recreation or chunk reload behavior in the live game.
