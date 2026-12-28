@@ -356,3 +356,9 @@ Required implementation: write a bounded secondary-owned scan (hard caps for squ
 
 This audit does not register or claim a BrushTeeth handler. It prevents an unsafe direct port while defining the next implementable slice. See Source Reference Map for exact source lines and SHAs.
 
+
+## Bounded sink discovery implementation — 2026-12-28
+
+A first isolated implementation slice now exists at `42/media/lua/client/ZZZ_DualCompanionSinkDiscovery.lua`. It scans only around the exact supplied Companion 2 body, with radius 1–8 (default 5), maximum 289 squares, 128 objects per square, 4096 total objects, and 32 candidates. Any unreadable enumeration or cap overflow returns no result rather than a partial list. It does not use Original's module-global water-list cache or `spotNear` owner substitution. Candidate classification is intentionally narrow: Original water-object helper + water rank 3 (sink/tap/bath/toilet), at least one fluid unit, readable untainted-water state, exact square identity, and an object-index-backed WorldCoordinator target key. Wells, generic fluid objects, natural-water proxies, empty and tainted sources are excluded.
+
+Regression source: `tests/lua/test_dual_companion_sink_discovery.lua`. The static workflow now parses and runs this test. The code is not yet a BrushTeeth adapter: no adjacent-tile/path contract, lease lifecycle, arrival revalidation, hand/animation transaction, threat interruption, or profile cooldown is implemented. Keep the handler unregistered and do not report hygiene as supported until those stages pass.
