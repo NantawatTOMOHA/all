@@ -98,4 +98,38 @@ squares["10:9:0"]=nil
 
 assert(SD.discover(body,{radius=SD.MAX_RADIUS+1})==nil,"radius above hard cap must reject")
 assert(SD.discover(nil)==nil,"missing actor must reject")
+
+-- A sink with unreadable quality must fail the entire discovery, not be assumed clean.
+local unreadableSquare=square(10,9,0,list({}))
+local unreadable=sink(unreadableSquare,7,30,false)
+unreadable.isTaintedWater=function() error("simulated JNI taint read failure") end
+unreadableSquare.getObjects=function() return list({unreadable}) end
+squares["10:9:0"]=unreadableSquare
+local qualityResult, qualityError=SD.discover(body,{radius=2})
+assert(qualityResult==nil and qualityError:find("quality is unreadable"),
+    "unreadable water quality must fail closed")
+squares["10:9:0"]=nil
+
+-- Candidate overflow must not leak a partial list.
+local crowdedSquare=square(10,9,0,list({}))
+local crowded={}
+for i=1,SD.MAX_CANDIDATES+1 do crowded[i]=sink(crowdedSquare,i,10,false) end
+crowdedSquare.getObjects=function() return list(crowded) end
+squares["10:9:0"]=crowdedSquare
+local crowdedResult, crowdedError=SD.discover(body,{radius=2})
+assert(crowdedResult==nil and crowdedError:find("candidate cap"),
+    "candidate overflow must fail closed")
+squares["10:9:0"]=nil
+
+-- The aggregate object budget applies across squares, not independently per square.
+getCell=function()
+    return {getGridSquare=function(_,x,y,z)
+        local items={}
+        for i=1,SD.MAX_OBJECTS_PER_SQUARE do items[i]={rank=4} end
+        return square(x,y,z,list(items))
+    end}
+end
+local aggregate, aggregateError=SD.discover(body,{radius=5})
+assert(aggregate==nil and aggregateError:find("total sink object scan cap"),
+    "aggregate object cap must fail closed")
 print("Dual Companion bounded sink-discovery tests passed")
