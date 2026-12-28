@@ -179,6 +179,36 @@ assert(handler.cancel(body,context,job,"threat")==true,"threat interruption must
 assert(bump=="" and primary==nil and secondary==nil,
     "threat rollback must restore owned animation and hands")
 
+-- A partial hand mutation (primary set succeeds, secondary clear throws) must
+-- restore the exact prior primary and preserve the untouched secondary item.
+local oldPrimary={getID=function() return 20 end,getFullType=function() return "Base.Knife" end,
+    getContainer=function() return inventory end}
+local oldSecondary={getID=function() return 21 end,getFullType=function() return "Base.WaterBottle" end,
+    getContainer=function() return inventory end}
+items[#items+1]=oldPrimary
+items[#items+1]=oldSecondary
+primary,secondary,bump=oldPrimary,oldSecondary,""
+local normalSetSecondary=body.setSecondaryHandItem
+local failSecondaryOnce=true
+body.setSecondaryHandItem=function(self,value)
+    if value==nil and failSecondaryOnce then
+        failSecondaryOnce=false
+        error("simulated secondary-hand setter failure")
+    end
+    return normalSetSecondary(self,value)
+end
+assert(BA.enqueue(2)==true)
+job={id="job-5",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+local partialStart=handler.start(body,context,job)
+assert(partialStart==false,"injected secondary-hand setter failure must abort task start")
+assert(handler.cancel(body,context,job,"partial-hand-start")==true,
+    "partial hand mutation must roll back through retry-safe cancellation")
+assert(primary==oldPrimary and secondary==oldSecondary and bump=="",
+    "rollback must restore primary and preserve the untouched secondary item")
+body.setSecondaryHandItem=normalSetSecondary
+primary,secondary,bump=nil,nil,""
+
 BridgeTask.BRUSH_TEETH_ENABLED=0
 local disabled, disabledReason=BA.hasBrush(2)
 assert(disabled==false and disabledReason:find("disabled"),
