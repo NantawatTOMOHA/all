@@ -238,4 +238,15 @@ local disabled, disabledReason=BA.hasBrush(2)
 assert(disabled==false and disabledReason:find("disabled"),
     "Original Brush Teeth disabled setting must be respected")
 BridgeTask.BRUSH_TEETH_ENABLED=1
+
+local normalEnqueue=RT.enqueue
+local releaseBefore=DualCompanion.SinkDiscovery.releaseCount
+RT.enqueue=function() return true,nil end
+local noId, noIdReason=BA.enqueue(2)
+assert(noId==false and noIdReason:find("stable task ID"),
+    "adapter must reject a TaskRuntime success without a stable job ID")
+assert(DualCompanion.SinkDiscovery.boundKey==nil
+        and DualCompanion.SinkDiscovery.releaseCount==releaseBefore+1,
+    "missing TaskRuntime ID must release the newly created sink object binding")
+RT.enqueue=normalEnqueue
 print("Dual Companion Brush Teeth adapter tests passed")
