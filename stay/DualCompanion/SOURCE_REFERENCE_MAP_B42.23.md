@@ -334,3 +334,26 @@ The adapter now persists `job.state.animationStarted` only after `setBumpType("E
 The lifecycle regression covers both an active foreign `ClimbFence` and the harder case where the foreign bump has already cleared but its completion latch remains false. It also verifies that enqueue is rejected while the foreign bump is still active and that the mock actor is explicitly returned to idle before the next independent scenario.
 
 Updated blobs: Eat adapter `8fe86b811ec72dbef18ce6a61074d03970c85af9`; lifecycle test `e6648062ab6141c1c02493867dae405655e9e222`. Re-run current-head CI before marking this hardening complete.
+
+## 2026-12-28 — BrushTeeth / WashSink actor-ownership audit
+
+### Exact Original source references
+
+- Primary Original repository: `rdflwr13/stay-with-me`, `Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskBrushTeeth.lua`, blob SHA `8a3bc5aa754578c70d0198a8636aa6f996eca636`. The checked-in fallback mirror `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskBrushTeeth.lua` is byte-identical (same blob SHA).
+- Primary Original repository: `Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskWashSink.lua`, blob SHA `1748e8e59653d393ba58c4a8648306beb5c934aa`; fallback mirror is byte-identical.
+- Primary Original repository: `Contents/mods/Bridge/common/media/lua/client/work/BridgeWash.lua`, blob SHA `d0eb53d757ca038a8387aef965d0d2b074e332b2`; fallback mirror is byte-identical.
+- Primary Original repository: `Contents/mods/Bridge/common/media/lua/client/work/BridgeTask.lua`, blob SHA `d077967e9f5367ab34860bb4db394caca26c8c38`.
+
+### Findings that block a safe direct port
+
+- `BridgeTaskBrushTeeth.update(body)` does receive a body parameter, but it also reads/writes singleton task fields (`BridgeTask.brushSink/brushSpot/brushPhase/brushSince/brushTicks/brushSoundId`), calls singleton `BridgeTask.walkTo`, clears global `Bridge.target`, and routes completion through `BridgeTask.finish()`. These are not safe for a second concurrent actor.
+- `BridgeTask.brushItem(body)` searches recursively with `getFirstTypeRecurse`; the task then calls `holdFillItem(body, brush)`. That helper calls `BridgeWeapon.putAway(body)`, changes both hand slots, may create/use a shared fill prop, calls `BridgeInventory.redress(body)`, and has hand-restoration state elsewhere on the singleton `BridgeTask`. The Add-on must not call this helper or borrow its mutable saved-hand fields.
+- `BridgeTask.setBrushCooldown(rec, hours)` defaults to `Bridge.store` and may send a `Bridge` client command. A secondary adapter must persist cooldown in its own Companion 2 profile and must not call the default form.
+- `BridgeWash.findBrushWater(body)` delegates to `BridgeWash.waterList(body, ...)` and `spotNear(body, object)`. It is a promising actor-parameterized discovery reference, but its scan budget, world-object validation, and path/target behavior still need separate audit before being called from an Add-on adapter.
+- Original brushing checks `BridgeWash.waterUnits(sink)`, runs the `BrushTeeth` bump animation, and sets a 12-hour cooldown. It does not prove that the sink water is consumed by brushing. Do not invent a water-consumption side effect.
+- `BridgeTaskWashSink.update(body)` has the same singleton task/queue/phase dependencies and additionally invokes `beginCleanHands`, `clearPoseHands`, `BridgeWash.clean(body, sink, scope)`, `Bridge.saveOutfit()`, and singleton dialogue/emote paths. `BridgeWash.clean` modifies body human-visual blood/dirt state and sink fluid; its exact per-pass water transaction, client/server behavior, and rollback semantics must be audited before implementing hygiene.
+
+### Add-on decision
+
+No BrushTeeth or WashSink handler is registered in Dual Companion. Do not mark hygiene as satisfied by cleaning, and do not register a cosmetic brush task that cannot safely reserve a sink, walk, own/restore the actor's hands, arbitrate the bump animation, and persist a per-companion cooldown. The next implementation step is a standalone actor-owned brush adapter using the shared TaskRuntime and WorldCoordinator, with exact sink identity/lease, bounded source scan, saved-hand snapshot/restore on the same body, animation ownership tracking like the Eat adapter, threat interruption, and TaskRuntime settlement tests. Wash/hygiene remains a separate later transaction because it mutates body visual state and sink water.
+
