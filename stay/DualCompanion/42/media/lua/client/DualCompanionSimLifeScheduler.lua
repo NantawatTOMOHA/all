@@ -65,11 +65,29 @@ local function resolveActor(slot, persistentId, generation)
             or record.generation ~= generation then
         return nil, nil, "secondary actor identity or generation changed"
     end
-    local contextOK, context, contextGeneration = pcall(
+    local contextOK, context, contextGeneration, contextId = pcall(
         registry.getContext, slot, persistentId, generation)
     if not contextOK or type(context) ~= "table" or contextGeneration ~= generation
             or type(context.task) ~= "table" then
         return nil, nil, "secondary actor context unavailable"
+    end
+
+    -- Registry.getContext is the authoritative identity boundary. Do not trust
+    -- only the returned record: a stale/replaced context must never receive a
+    -- scheduler tick for a different actor generation or persistent identity.
+    local expectedIdOK, expectedId = pcall(tostring, persistentId)
+    local recordIdOK, recordId = pcall(tostring, record.persistentId)
+    local contextIdOK, returnedId = pcall(tostring, contextId)
+    local identity = context.identity
+    local identityIdOK, identityId = false, nil
+    if type(identity) == "table" then
+        identityIdOK, identityId = pcall(tostring, identity.persistentId)
+    end
+    if not expectedIdOK or not recordIdOK or not contextIdOK or not identityIdOK
+            or expectedId == "" or recordId ~= expectedId or returnedId ~= expectedId
+            or type(identity) ~= "table" or identity.slot ~= 2
+            or identity.generation ~= generation or identityId ~= expectedId then
+        return nil, nil, "secondary actor context identity mismatch"
     end
     return record, context, nil
 end
