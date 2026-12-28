@@ -1276,3 +1276,8 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 - [ ] Verify fresh Push and PR CI on the new commit head; include Lua lifecycle and Java 25 build.
 - [~] Cooking/Shared Meal adapter remains blocked pending a real B42.23 cooking execution reference and an audited inventory transaction.
 - [~] The lifecycle tests remain mocked; copied-save in-game verification is still required for engine animation arbitration.
+
+
+- [x] Audited primary Original `BridgeTask.applyEat` and `BridgeCare.consume` exact implementations; documented the distinction between inventory consumption and Sim Life profile-only hunger recovery.
+- [x] Verified the autonomous Eat regression awards +12 profile hunger only after TaskRuntime reports completion and settlement (20 -> 32), while never invoking vanilla `body.Eat()`.
+- [~] Drainable/fluid foods, `replaceOnUse` foods, and hand-required foods remain intentionally excluded pending an actor-owned transactional implementation.
