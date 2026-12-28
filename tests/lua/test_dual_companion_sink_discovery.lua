@@ -63,31 +63,34 @@ assert(found.candidates[1].object==target,"exact sink object identity must be re
 assert(found.candidates[1].targetKey=="sink:12:10:0:4","sink target key must include exact square/object index")
 assert(found.scannedSquares==25,"radius-two scan must inspect exactly 25 squares")
 
-assert(SD.bindCandidate(found.candidates[1])==true,
+local bindingToken="sink-test-token-1"
+assert(SD.bindCandidate(found.candidates[1],bindingToken)==true,
     "selected candidate must be pinned to its exact live Java object for the active lease")
-local duplicateBind, duplicateBindError=SD.bindCandidate(found.candidates[1])
+local duplicateBind, duplicateBindError=SD.bindCandidate(found.candidates[1],"sink-test-token-2")
 assert(duplicateBind==false and type(duplicateBindError)=="string",
     "a second task must not overwrite an already active sink object binding")
 
 -- Re-resolution uses only primitive coordinates/object identity, not persisted userdata.
-local exact, exactError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
+assert(SD.release(found.candidates[1].targetKey,"stale-token")==true,
+    "stale task release must not clear a newer active sink object binding")
+local exact, exactError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey,bindingToken)
 assert(exact and exactError==nil and exact.object==target and exact.square==targetSquare,
     "exact sink resolver must recover the same live object from primitive identity")
-local stale, staleError=SD.resolveExact(body,12,10,0,99,found.candidates[1].targetKey)
+local stale, staleError=SD.resolveExact(body,12,10,0,99,found.candidates[1].targetKey,bindingToken)
 assert(stale==nil and type(staleError)=="string",
     "replacement or changed object index must not inherit the old sink lease identity")
 
 local replacement=sink(targetSquare,4,80,false)
 targetSquare.getObjects=function() return list({replacement}) end
-local replaced, replacedError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
+local replaced, replacedError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey,bindingToken)
 assert(replaced==nil and type(replacedError)=="string",
     "a replacement object reusing the same square/index/key must not inherit the active sink lease")
 targetSquare.getObjects=function() return list({target}) end
 clock=clock+SD.BOUND_OBJECT_TTL_MS+1
-local expiredBinding, expiredBindingError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
+local expiredBinding, expiredBindingError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey,bindingToken)
 assert(expiredBinding==nil and type(expiredBindingError)=="string",
     "expired active object binding must fail closed rather than accept a stale sink")
-assert(SD.release(found.candidates[1].targetKey)==true,
+assert(SD.release(found.candidates[1].targetKey,bindingToken)==true,
     "terminal sink lease cleanup must release the exact object binding")
 
 -- Adjacent resolution must pass the exact Companion 2 body to the engine finder.
