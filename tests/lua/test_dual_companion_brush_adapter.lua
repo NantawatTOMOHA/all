@@ -19,6 +19,7 @@ inventory.getItems = function()
 end
 local primary, secondary, bump = nil, nil, ""
 local soundPlays, soundStops, nextSoundId = 0, 0, 100
+local failSoundStopOnce = false
 local emitter = {
     playSound=function(_,name)
         assert(name:match("^NA_BrushTeeth[1-4]$"),"Original BrushTeeth sound name must be used")
@@ -28,6 +29,10 @@ local emitter = {
     end,
     stopSound=function(_,id)
         assert(type(id)=="number" and id>0)
+        if failSoundStopOnce then
+            failSoundStopOnce=false
+            error("simulated sound stop failure")
+        end
         soundStops=soundStops+1
         return true
     end,
@@ -228,6 +233,26 @@ assert(DualCompanion.SimLife.cooldownUntil==worldAge+BA.COOLDOWN_HOURS,
     "successful retry must persist the original bounded cooldown expiry")
 assert(DualCompanion.SinkDiscovery.boundKey==nil,
     "successful retried completion must release the exact sink binding")
+
+-- Sound cleanup is part of the actor-owned transaction. A failed emitter stop
+-- retains its handle and lease so TaskRuntime can retry without losing ownership.
+now=now+1
+assert(BA.enqueue(2)==true)
+job={id="job-sound-cleanup",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+local ownedSoundId=job.state.soundId
+assert(type(ownedSoundId)=="number" and ownedSoundId>0)
+failSoundStopOnce=true
+assert(handler.cancel(body,context,job,"sound-stop-retry")==false,
+    "failed emitter stop must keep Brush task cleanup pending")
+assert(job.state.soundId==ownedSoundId and DualCompanion.SinkDiscovery.boundKey==candidate.targetKey,
+    "failed sound cleanup must retain exact sound handle and sink binding")
+assert(handler.cancel(body,context,job,"sound-stop-retry-again")==true,
+    "sound cleanup must settle on retry")
+assert(job.state.soundId==nil and DualCompanion.SinkDiscovery.boundKey==nil,
+    "successful sound cleanup retry must clear handle and release sink binding")
 
 -- A foreign animation replacing BrushTeeth is never cleared by cancellation.
 now = now + 1
