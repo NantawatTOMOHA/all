@@ -93,6 +93,13 @@ local function classifySink(object, square)
     -- Original rank 3 is the sink/tap/bath/toilet class. Wells, dispensers,
     -- generic fluid objects and natural-water proxies are intentionally excluded.
     if isWater ~= true or rank ~= 3 then return false end
+    if type(wash.isFeedingTrough) == "function" then
+        local troughOK, trough = pcall(wash.isFeedingTrough, object)
+        if not troughOK or type(trough) ~= "boolean" then
+            return nil, "sink feeding-trough classification is unreadable"
+        end
+        if trough then return false end
+    end
     if not finite(amount) or amount < 1 then return false end
     local taintOK, tainted = call(object, "isTaintedWater")
     if not taintOK or type(tainted) ~= "boolean" then
