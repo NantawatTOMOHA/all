@@ -117,7 +117,7 @@ end
 -- threatSafe is supplied by the actor update hook after a bounded nearby-zombie
 -- scan. canStart is a separate gate so a seated companion is not mistaken for
 -- an unsafe/foreign action merely because its sit animation is active.
-function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canStart)
+local function updateActorInternal(slot, persistentId, generation, mode, threatSafe, canStart)
     local record, context, actorError = resolveActor(slot, persistentId, generation)
     if record == nil then return false, actorError end
     local profile, profileError = SL.getProfile(slot)
@@ -462,6 +462,31 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
     state.nightKey = nightKey
     state.reason = decision.reason
     return true, "rest queued"
+end
+
+-- Scheduler callbacks may call back into the actor update path (for example
+-- profile persistence hooks or optional integrations). Serialize the whole
+-- decision/settlement pass per actor so a nested tick cannot enqueue a second
+-- activity or clear the state owned by the outer tick.
+function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canStart)
+    local record, context, actorError = resolveActor(slot, persistentId, generation)
+    if record == nil then return false, actorError end
+    local state = context.simLifeScheduler
+    if type(state) ~= "table" then
+        state = {lastDecisionAt=0}
+        context.simLifeScheduler = state
+    end
+    if state.schedulerUpdating == true then
+        return false, "scheduler update already active"
+    end
+    state.schedulerUpdating = true
+    local ok, result, detail = pcall(updateActorInternal,
+        slot, persistentId, generation, mode, threatSafe, canStart)
+    state.schedulerUpdating = nil
+    if not ok then
+        return false, "scheduler update callback failed: " .. tostring(result)
+    end
+    return result, detail
 end
 
 print("[DualCompanion] opt-in Sim Life scheduler loaded (v" .. tostring(Scheduler.VERSION) .. ")")
