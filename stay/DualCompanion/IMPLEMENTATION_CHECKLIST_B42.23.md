@@ -1251,3 +1251,15 @@ Scope: this adds profile-level needs progression. It does not implement food con
 
 Scope: this is safe autonomous eating from food already held directly by Companion 2. It is not cooking, shared meals, food preparation, inventory transfer, nested-container search, multiplayer, or release approval.
 
+
+
+## 84. Eat animation ownership handoff hardening — 2026-12-28
+
+- [x] Re-audited `ZZZ_DualCompanionEatAdapter.lua` cleanup against the actor-owned animation contract.
+- [x] Fixed a foreign-animation takeover bug: when another controller replaces `Eat` with a different bump animation, cleanup no longer forces `BumpAnimFinished=true`. The adapter now leaves both the foreign bump animation and its completion latch untouched.
+- [x] Added a regression that starts Eating, simulates another controller taking over with `ClimbFence` and `BumpAnimFinished=false`, cancels the Eat task, and asserts both foreign values remain unchanged and the food item remains in Companion 2 inventory.
+- [x] Kept the existing owned-animation cleanup path unchanged: the adapter clears only its own `Eat` bump type and restores the completion latch only while it still owns that animation.
+- [x] No new task kind, scheduler, queue, clock reader, inventory scanner, or shared helper was introduced.
+- [ ] Verify Push and PR-event CI for the exact new head; do not infer success from the preceding v0.6.17 run.
+- [~] The regression uses mocked B42.23 actor APIs. Confirm actual engine animation-variable interactions and concurrent controller takeover in a copied B42.23 save.
+- [ ] Continue to keep Bed Lay/GetUp blocked until an IsoZombie-compatible engine transition is proven without coordinate writes or collision changes.
