@@ -319,3 +319,12 @@ Do not "fix" this by weakening `validActorBody` or allowing Eat to replace anoth
 A source audit of both the repository fallback task directory and the primary `rdflwr13/stay-with-me` main tree found no `BridgeTaskCook.lua` or Shared Meal task implementation. The available Original work-task references include Eat and Seat, not Cook. Cooking/Shared Meal must remain unimplemented until an actual B42.23 cooking execution source and item-transaction contract are found. Never infer a cook handler from the filename or from Eat semantics.
 
 Latest test file blob after this fix: `23a3eb850c4fc050752823b0817260e261d49b55`. The next action is to verify fresh Push and PR CI for the new head, including the Lua lifecycle suite. Java compilation failure on the prior run was an external Maven Central HTTP 429 dependency-resolution failure; retry before treating it as a code defect.
+
+
+### 2026-12-28 — Exact Eat consumption semantics
+
+Follow-up source inspection corrected an easy-to-make assumption: Original `BridgeTask.applyEat` is an inventory-consumption helper, not a direct IsoZombie nutrition-stat update. In primary Original `BridgeTask.lua` (blob `d077967e9f5367ab34860bb4db394caca26c8c38`), it removes the item, falls back to `BridgeCare.consume` when needed, and creates a `replaceOnUse` item. `BridgeCare.consume` (blob `9c5a4f2412ff942b7a20901a4b88606c02f8a4a9`) handles fluid amount/drainable use and container removal.
+
+The Add-on's intentionally narrow Eat path removes one exact, safe, non-drainable, single-count item from Companion 2's own inventory. Sim Life hunger is profile data, not vanilla player nutrition: the configured +12 hunger recovery is awarded only after TaskRuntime confirms completed removal and settles the task/lease. The lifecycle regression verifies hunger 20 -> 32 after settlement and verifies that `body.Eat()` is never invoked.
+
+Keep drainable/fluid items, replacement items, and hand-required foods excluded until their complete secondary-actor transaction and rollback are separately implemented and tested.
