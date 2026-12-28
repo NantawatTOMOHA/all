@@ -306,3 +306,17 @@ Relevant exact references:
 - Original fallback Eat: `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskEat.lua`, blob `6bfa91fd1e22ac7be3c71a24e8b216ee518203ed`.
 - Add-on Eat adapter: `stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua`, blob `407f36a9990a197e892f56f6887afbf1b75fbd63`.
 - Lifecycle regression: `tests/lua/test_dual_companion_lifecycle.lua`, updated blob `23a3eb850c4fc050752823b0817260e261d49b55`.
+
+
+## Eat consumption contract — exact Original helper audit (2026-12-28)
+
+The primary Original source audit was extended beyond `BridgeTaskEat.lua` into `BridgeTask.lua` and `BridgeCare.lua`:
+
+- `rdflwr13/stay-with-me`: `Contents/mods/Bridge/common/media/lua/client/work/BridgeTask.lua`, blob `d077967e9f5367ab34860bb4db394caca26c8c38`.
+- `rdflwr13/stay-with-me`: `Contents/mods/Bridge/common/media/lua/shared/work/BridgeCare.lua`, blob `9c5a4f2412ff942b7a20901a4b88606c02f8a4a9`.
+- `BridgeTask.applyEat` removes the item from its container; if direct removal fails it falls back to `BridgeCare.consume`, and it creates a `replaceOnUse` replacement item when configured.
+- `BridgeCare.consume` handles fluid amount reduction and drainable `Use/UseAndSync`, or removes an item from its container. These helpers do not provide a separate IsoZombie nutrition-stat update.
+- The Add-on intentionally supports only a narrow safe subset: one non-drainable, single-count food item directly in Companion 2's own inventory, with no `replaceOnUse` or hand-required dependencies. It removes only that exact identity.
+- Sim Life hunger recovery is profile-only: `recordActivity("eating", "completed")` applies the configured +12 hunger delta only after TaskRuntime confirms exact item removal, task settlement, and lease cleanup. The lifecycle test asserts the profile hunger moves from 20 to 32 only after settlement and that the vanilla `body.Eat()` method is never called.
+
+Do not describe this as changing vanilla player nutrition or invoke Original `BridgeTask.applyEat` against Companion 1's singleton. Drainable/fluid/replacement foods remain deliberately unsupported until their exact transaction and rollback semantics are implemented for the secondary actor.
