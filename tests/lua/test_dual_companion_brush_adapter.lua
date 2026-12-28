@@ -148,11 +148,10 @@ assert(handler.cancel(body,context,job,"foreign-controller")==true)
 assert(bump=="ClimbFence","foreign bump animation must remain untouched")
 
 -- Path cleanup is retryable; no animation/hands are changed while stop is pending.
-local approachResult=false
+bump=""
 DualCompanion.approachSecondary=function() return false,"moving" end
 assert(BA.enqueue(2)==true)
 job={id="job-3",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
-bump=""
 assert(handler.validate(body,context,job)==true)
 assert(handler.start(body,context,job)=="running")
 assert(job.state.pathOwned==true,"approach phase must mark the shared path as owned")
