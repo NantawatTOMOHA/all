@@ -50,8 +50,10 @@ local function actorPosition(body)
             or not integer(sz, -1000, 1000) then
         return nil, "Companion 2 current-square coordinates are unreadable"
     end
-    return {x=math.floor(x), y=math.floor(y), z=math.floor(z),
-        squareX=sx, squareY=sy, squareZ=sz}
+    if math.floor(x) ~= sx or math.floor(y) ~= sy or math.floor(z) ~= sz then
+        return nil, "Companion 2 coordinates do not match its current square"
+    end
+    return {x=sx, y=sy, z=sz}
 end
 
 local function sinkIdentity(object, square, x, y, z)
