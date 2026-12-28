@@ -393,8 +393,8 @@ Primary Original source references (B42.23 package under `stay/Bridge/common`):
 - `work/BridgeTask.lua`, blob SHA `d077967e9f5367ab34860bb4db394caca26c8c38`: Original recursive brush inventory helper, hand mutation helper, and singleton cooldown; do not call from Companion 2.
 
 New add-on source:
-- `ZZZ_DualCompanionSinkDiscovery.lua`, blob SHA `3e1ef8f1c4aee87bb4d15035c9b737e0b55dac42`: bounded square/object/candidate enumeration, Companion 2 position anchor, exact square/object-index target key, only Original water rank 3 sink class, positive fluid amount and readable untainted water; no global cache and no natural-water proxy.
-- `tests/lua/test_dual_companion_sink_discovery.lua`, blob SHA `8dc4b2a71c563316eb2fb865b76fc6c256f1d181`: deterministic mocked tests for exact sink identity, radius accounting, tainted/empty/well/proxy exclusion, JNI enumeration failure, per-square overflow and invalid radius.
+- `ZZZ_DualCompanionSinkDiscovery.lua`, blob SHA `091a9e00629e6057517b88bb9114945120861d01`: bounded square/object/candidate enumeration, Companion 2 position anchor, exact square/object-index target key, only Original water rank 3 sink class, positive fluid amount and readable untainted water; no global cache and no natural-water proxy.
+- `tests/lua/test_dual_companion_sink_discovery.lua`, blob SHA `0c5acfa3d03e71289a0a26f5b431fb6c8eb6ba4c`: deterministic mocked tests for exact sink identity, radius accounting, tainted/empty/well/proxy exclusion, JNI enumeration failure, per-square overflow and invalid radius.
 - `.github/workflows/performance-patch-static-checks.yml`, blob SHA `19456bde94cf0ca1ec8aaaeede459396ca07d8c1`: sparse-checkout, Lua parse and execution gates for the new discovery slice.
 
 Important boundary: the module now resolves an adjacent square by calling `AdjacentFreeTileFinder.Find(sinkSquare, exactCompanion2Body)` directly, then verifies same-floor adjacency and rechecks exact sink identity. It does not path, acquire/renew a lease, start BrushTeeth animation, mutate hands, consume water, or set cooldown. Do not register it as a task handler until those remaining contracts and failure paths are implemented.
