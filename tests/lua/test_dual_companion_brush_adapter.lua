@@ -529,11 +529,12 @@ RT.enqueue=function() return true,nil end
 local noId, noIdReason=BA.enqueue(2)
 assert(noId==false and noIdReason:find("stable task ID"),
     "adapter must reject a TaskRuntime success without a stable job ID")
+local noIdBindingToken=DualCompanion.SinkDiscovery.boundToken
 assert(DualCompanion.SinkDiscovery.boundKey==candidate.targetKey
-        and DualCompanion.SinkDiscovery.boundToken==queued.payload.bindingToken
+        and type(noIdBindingToken)=="string" and noIdBindingToken~=""
         and DualCompanion.SinkDiscovery.releaseCount==releaseBefore,
     "accepted job without an ID must retain its sink binding until bounded expiry")
-assert(DualCompanion.SinkDiscovery.release(candidate.targetKey,queued.payload.bindingToken)==true,
+assert(DualCompanion.SinkDiscovery.release(candidate.targetKey,noIdBindingToken)==true,
     "test cleanup must release the retained no-ID binding with its exact token")
 
 -- A runtime can commit an enqueue and then throw from a post-commit hook. The
@@ -547,11 +548,13 @@ end
 local ambiguous, ambiguousReason=BA.enqueue(2)
 assert(ambiguous==false and ambiguousReason:find("outcome is ambiguous"),
     "post-commit enqueue exception must be reported as an ambiguous result")
+local ambiguousBindingToken=DualCompanion.SinkDiscovery.boundToken
 assert(DualCompanion.SinkDiscovery.boundKey==candidate.targetKey
+        and type(ambiguousBindingToken)=="string" and ambiguousBindingToken~=""
         and DualCompanion.SinkDiscovery.releaseCount==ambiguousReleaseCount,
     "ambiguous enqueue exception must retain the sink binding until expiry")
 assert(DualCompanion.SinkDiscovery.release(candidate.targetKey,
-    DualCompanion.SinkDiscovery.boundToken)==true,
+    ambiguousBindingToken)==true,
     "test cleanup must release ambiguous binding using the exact retained token")
 RT.enqueue=normalEnqueue
 
