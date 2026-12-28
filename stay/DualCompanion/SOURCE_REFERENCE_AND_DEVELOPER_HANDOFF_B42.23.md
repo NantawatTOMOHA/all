@@ -372,8 +372,8 @@ Source-of-truth references:
 - Original BrushTeeth task: rdflwr13/stay-with-me, Contents/mods/Bridge/common/media/lua/client/work/tasks/BridgeTaskBrushTeeth.lua, SHA 8a3bc5aa754578c70d0198a8636aa6f996eca636.
 - Original BridgeTask.lua, SHA d077967e9f5367ab34860bb4db394caca26c8c38: Brush item list/constants, recursive item lookup, unsafe holdFillItem and singleton cooldown.
 - Original BridgeWash.lua, SHA d0eb53d757ca038a8387aef965d0d2b074e332b2: water object/rank/amount, feeding trough filter, global waterList cache and unsafe spotNear/owner substitution.
-- New sink resolver: ZZZ_DualCompanionSinkDiscovery.lua, SHA 70ae65d58f19902039bde2391be694904eaf800b.
-- New task adapter: ZZZ_DualCompanionZZBrushAdapter.lua, SHA e77ee72a85f3aeb2a11e29a0cb162d9298d166a9. Its hand rollback is retry-safe across partial setter failures and preserves foreign secondary-hand ownership; the regression suite injects a secondary-hand setter exception after the primary brush is equipped and verifies the original hands are restored.
+- New sink resolver: ZZZ_DualCompanionSinkDiscovery.lua, SHA 0e28a172df6355c75e996ba8f1753a78d57d339d. It pins the selected Java object wrapper in a bounded 16-entry/180-second active-lease identity map and rejects same-index replacement objects.
+- New task adapter: ZZZ_DualCompanionZZBrushAdapter.lua, SHA 7dd3b5e5c343154ff4ac15f358ed5e3fa1735dac. Its hand rollback is retry-safe across partial setter failures and preserves foreign secondary-hand ownership; the regression suite injects a secondary-hand setter exception after the primary brush is equipped and verifies the original hands are restored.
 - Sim Life profile cooldown and brushing activity: DualCompanionSimLife.lua, SHA 8a3653ac168a1dd617bc3d354551bdad6d778f5a.
 - Opt-in scheduler dispatch/ownership: DualCompanionSimLifeScheduler.lua, SHA 1e34942960db3ab0b111db818ffbc176d3e93011.
 - Regression suites: test_dual_companion_sink_discovery.lua, test_dual_companion_brush_adapter.lua, test_dual_companion_sim_life_cooldowns.lua, and test_dual_companion_sim_life_scheduler_brush.lua. Current test blob SHAs are recorded in SOURCE_REFERENCE_MAP_B42.23.md.
