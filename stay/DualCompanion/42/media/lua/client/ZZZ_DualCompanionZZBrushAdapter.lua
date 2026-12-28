@@ -533,7 +533,7 @@ local function restoreHands(body, job)
         local primaryOK, currentPrimary = call(body, "getPrimaryHandItem")
         if not primaryOK then return false, "current primary hand unreadable during restore" end
         local currentIdentity = currentPrimary ~= nil
-            and itemIdentity(currentPrimary, view.container) or nil
+            and itemIdentity(currentPrimary, nil, view.container) or nil
         if currentPrimary ~= nil and currentIdentity == nil then
             return false, "current primary-hand item identity unreadable during restore"
         end
@@ -571,7 +571,7 @@ local function restoreHands(body, job)
         local primaryOK, currentPrimary = call(body, "getPrimaryHandItem")
         if not primaryOK then return false, "primary hand unreadable during delayed secondary restore" end
         local currentIdentity = currentPrimary ~= nil
-            and itemIdentity(currentPrimary, view.container) or nil
+            and itemIdentity(currentPrimary, nil, view.container) or nil
         if currentPrimary ~= nil and currentIdentity == nil then
             return false, "primary hand identity unreadable during delayed secondary restore"
         end
@@ -585,7 +585,7 @@ local function restoreHands(body, job)
         local secondaryOK, currentSecondary = call(body, "getSecondaryHandItem")
         if not secondaryOK then return false, "current secondary hand unreadable during restore" end
         local currentIdentity = currentSecondary ~= nil
-            and itemIdentity(currentSecondary, view.container) or nil
+            and itemIdentity(currentSecondary, nil, view.container) or nil
         if currentSecondary ~= nil and currentIdentity == nil then
             return false, "current secondary-hand item identity unreadable during restore"
         end
