@@ -140,9 +140,10 @@ local function pruneBoundObjects(now)
     return count
 end
 
-function SD.bindCandidate(candidate)
+function SD.bindCandidate(candidate, bindingToken)
     if type(candidate) ~= "table" or candidate.object == nil or candidate.square == nil
             or type(candidate.targetKey) ~= "string" or candidate.targetKey == "" or #candidate.targetKey > 256
+            or type(bindingToken) ~= "string" or bindingToken == "" or #bindingToken > 128
             or not integer(candidate.x, -1000000, 1000000)
             or not integer(candidate.y, -1000000, 1000000)
             or not integer(candidate.z, -8, 32)
@@ -174,27 +175,34 @@ function SD.bindCandidate(candidate)
     end
     boundObjects[key] = {
         object=candidate.object, square=candidate.square, targetKey=key,
-        objectIndex=index, x=candidate.x, y=candidate.y, z=candidate.z,
+        bindingToken=bindingToken, objectIndex=index, x=candidate.x, y=candidate.y, z=candidate.z,
         expiresAt=expiresAt,
     }
     return true
 end
 
-function SD.release(targetKey)
-    if type(targetKey) ~= "string" or targetKey == "" or #targetKey > 256 then
-        return false, "invalid sink lease identity"
+function SD.release(targetKey, bindingToken)
+    if type(targetKey) ~= "string" or targetKey == "" or #targetKey > 256
+            or type(bindingToken) ~= "string" or bindingToken == "" or #bindingToken > 128 then
+        return false, "invalid sink lease identity or binding token"
     end
+    local current = boundObjects[targetKey]
+    if current == nil then return true end
+    -- An expired task may finish cleanup after a newer task has rebound the
+    -- same key. Treat that as an idempotent no-op; never clear the newer token.
+    if current.bindingToken ~= bindingToken then return true end
     boundObjects[targetKey] = nil
     return true
 end
 
 -- Re-resolve a candidate from primitive identity on every lifecycle boundary.
 -- The caller never needs to persist Java userdata in TaskRuntime payload/state.
-function SD.resolveExact(body, x, y, z, objectIndex, targetKey)
+function SD.resolveExact(body, x, y, z, objectIndex, targetKey, bindingToken)
     if body == nil or not integer(x, -1000000, 1000000)
             or not integer(y, -1000000, 1000000) or not integer(z, -8, 32)
             or not integer(objectIndex, 0, 2147483647)
-            or type(targetKey) ~= "string" or targetKey == "" or #targetKey > 256 then
+            or type(targetKey) ~= "string" or targetKey == "" or #targetKey > 256
+            or type(bindingToken) ~= "string" or bindingToken == "" or #bindingToken > 128 then
         return fail("invalid exact sink identity")
     end
     local position, positionError = actorPosition(body)
@@ -234,7 +242,8 @@ function SD.resolveExact(body, x, y, z, objectIndex, targetKey)
         return fail("active sink lease object binding is missing or expired")
     end
     if found ~= bound.object or square ~= bound.square
-            or bound.targetKey ~= targetKey or bound.objectIndex ~= objectIndex
+            or bound.targetKey ~= targetKey or bound.bindingToken ~= bindingToken
+            or bound.objectIndex ~= objectIndex
             or bound.x ~= x or bound.y ~= y or bound.z ~= z then
         return fail("sink Java object identity changed during active lease")
     end
