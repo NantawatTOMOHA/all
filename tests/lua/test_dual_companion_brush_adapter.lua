@@ -4,7 +4,8 @@ local worldAge = 24
 getTimestampMs = function() return now end
 ZombRand = function(maximum) return maximum == 361 and 120 or 0 end
 instanceof = function(_, className) return className == "IsoZombie" end
-BridgeTask = {BRUSH_TEETH_ENABLED=1}
+BridgeTask = {BRUSH_TEETH_ENABLED=1,BRUSH_TICKS_MIN=600,BRUSH_TICKS_MAX=960,BRUSH_SOUND_EVERY=180,BRUSH_SOUND="NA_BrushTeeth"}
+Bridge = {time=1000}
 
 local squareX = 10
 local square = {getX=function() return squareX end,getY=function() return 10 end,getZ=function() return 0 end}
@@ -202,12 +203,12 @@ for key,value in pairs(state) do
         "handler state must contain only primitive values")
 end
 assert(handler.update(body,context,job)=="running","brush task must wait for its duration")
-now = now + BA.SOUND_INTERVAL_MS
+Bridge.time = Bridge.time + 180
 assert(handler.update(body,context,job)=="running",
     "BrushTeeth sound loop must continue while animation is active")
 assert(soundPlays==2 and soundStops==1,
     "sound loop must stop the previous Companion 2 emitter handle before replay")
-now = now + BA.DURATION_MS
+Bridge.time = Bridge.time + 720
 assert(handler.update(body,context,job)=="completed","brush task must complete after its duration")
 assert(bump=="" and primary==nil and secondary==nil,
     "completion must clear owned animation and restore both hands")
@@ -234,7 +235,7 @@ job={id="job-profile-retry",kind="brushTeeth",targetKey=queued.targetKey,
     payload=queued.payload,state={}}
 assert(handler.validate(body,context,job)==true)
 assert(handler.start(body,context,job)=="running")
-now=now+BA.DURATION_MS
+Bridge.time=Bridge.time+720
 assert(handler.update(body,context,job)=="running",
     "injected cooldown failure must keep task in retryable completion phase")
 assert(job.state.phase=="committing" and bump=="" and primary==nil and secondary==nil,
@@ -295,6 +296,27 @@ assert(handler.start(body,context,job)=="running")
 assert(job.state.durationMs==16000,"maximum Original brush duration must be 960 ticks")
 assert(handler.cancel(body,context,job,"maximum-duration-test")==true)
 ZombRand=originalZombRand
+
+-- Original U.ffMult semantics are reproduced from getGameTime():getTrueMultiplier().
+local originalGetGameTime=getGameTime
+getGameTime=function()
+    return {getTrueMultiplier=function() return 4 end}
+end
+now=now+1
+assert(BA.enqueue(2)==true)
+job={id="job-fast-forward",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+assert(job.state.durationTicks==720,
+    "fast-forward test must use the same randomized Original tick duration")
+Bridge.time=Bridge.time+180
+assert(handler.update(body,context,job)=="completed",
+    "4x true multiplier must complete 720 brush ticks after 180 Bridge.time ticks")
+assert(DualCompanion.SinkDiscovery.boundKey==nil,
+    "fast-forward completion must release the exact sink object binding")
+getGameTime=originalGetGameTime
+
 
 -- A foreign animation replacing BrushTeeth is never cleared by cancellation.
 now = now + 1
