@@ -75,6 +75,11 @@ assert(spot and spotError==nil and finderActor==body,
     "adjacent finder must receive Companion 2, never the primary owner")
 assert(spot.square==standSquare and spot.x==13.5 and spot.y==10.5 and spot.z==0,
     "resolved stand spot must be the exact adjacent square center")
+local oldSquareX=targetSquare.getX
+targetSquare.getX=function() return 99 end
+assert(SD.resolveAdjacent(body,found.candidates[1])==nil,
+    "changed sink-square coordinates must invalidate the candidate")
+targetSquare.getX=oldSquareX
 
 -- A different-floor or non-adjacent finder result is rejected.
 AdjacentFreeTileFinder.Find=function() return square(13,10,1,list({})) end
