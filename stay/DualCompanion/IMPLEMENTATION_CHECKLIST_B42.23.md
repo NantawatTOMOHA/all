@@ -1429,3 +1429,11 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Convert unexpected internal scheduler callback exceptions into a bounded failure result and always release the scheduler lock, allowing a later tick to recover.
 - [x] Added regression coverage for nested update rejection, callback exception recovery, lock release, and subsequent tick acceptance.
 - [~] This closes scheduler callback reentrancy at the Lua scheduler boundary; it does not replace TaskRuntime's separate callback guard or prove live engine callback ordering under the full mod stack.
+
+
+## Scheduler actor-context lock hardening — 2026-12-29
+
+- [x] Move Sim Life scheduler reentrancy ownership from the replaceable `context.simLifeScheduler` state table to the stable actor context. A callback that clears/replaces scheduler state can no longer bypass the active-tick lock by creating a new state table.
+- [x] Protect error-string conversion with `pcall(tostring, error)`; malformed error objects cannot throw while the scheduler is trying to convert the original callback failure into a bounded result.
+- [x] Add a regression where `advanceNeeds` clears the scheduler state and recursively invokes `updateActor`; nested update must still be rejected and the actor-context lock must clear after the outer call.
+- [~] Current branch CI is required to validate the new regression on exact HEAD. This is a mocked Lua boundary test; live engine callback ordering and full-mod-stack integration remain unverified.
