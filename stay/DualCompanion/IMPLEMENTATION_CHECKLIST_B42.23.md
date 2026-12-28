@@ -1298,7 +1298,7 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 - [ ] Add failure-injection tests for stale sink, moved/removed sink, zero/tainted/unreadable water, missing toothbrush, foreign hand/animation takeover, cleanup retry, actor generation change, and concurrent Companion 1 sink ownership.
 - [ ] Audit WashSink water/visual mutation and client/server persistence separately; do not reuse singleton `BridgeTask` or `BridgeWash.clean` until its transaction/rollback contract is actor-safe.
 
-Recalculated against the complete file at branch head `134d30c185e2870027b66b279cb22fc3c88d72d4`: **684 done, 72 partial, 173 open (929 total; strict checked-box ratio 73.63%)**. This is a checkbox ratio only, not feature parity or release readiness. The sink-discovery code is not an end-to-end BrushTeeth or WashSink feature.
+Recalculated against the complete file at branch head `1884bc638dba257208180f32110cd79620efa2c9`: **687 done, 73 partial, 174 open (934 total; strict checked-box ratio 73.55%)**. This is a checkbox ratio only, not feature parity or release readiness. The sink-discovery code is not an end-to-end BrushTeeth or WashSink feature.
 
 
 ## 2026-12-28 — exact Original sink-discovery audit
