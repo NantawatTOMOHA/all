@@ -568,6 +568,30 @@ assert(DualCompanion.SinkDiscovery.boundKey==nil
     "explicit queue rejection must release only the newly created sink binding")
 RT.enqueue=normalEnqueue
 
+-- A throwing sink-release callback must not escape the adapter boundary or
+-- erase ownership evidence. The binding remains until exact-token cleanup or
+-- its bounded expiry.
+local normalRelease=DualCompanion.SinkDiscovery.release
+RT.enqueue=function() return false,"queue full" end
+DualCompanion.SinkDiscovery.release=function() error("injected sink release failure") end
+local releaseThrowOK, releaseThrowAccepted, releaseThrowReason=pcall(BA.enqueue,2)
+assert(releaseThrowOK==true and releaseThrowAccepted==false
+        and releaseThrowReason:find("cleanup is pending"),
+    "throwing sink release must be contained at the Brush enqueue boundary")
+local retainedReleaseToken=DualCompanion.SinkDiscovery.boundToken
+assert(DualCompanion.SinkDiscovery.boundKey==candidate.targetKey
+        and type(retainedReleaseToken)=="string" and retainedReleaseToken~="",
+    "failed sink release must retain exact binding until expiry")
+DualCompanion.SinkDiscovery.release=normalRelease
+assert(normalRelease(candidate.targetKey,retainedReleaseToken)==true,
+    "test cleanup must release retained binding with exact token")
+RT.enqueue=normalEnqueue
+
+local malformedCancelOK, malformedCancelResult = pcall(handler.cancel, body, context,
+    {state=nil}, "malformed-payload")
+assert(malformedCancelOK==true and malformedCancelResult==false,
+    "cancel with a missing payload must fail closed without throwing")
+
 assert(BA.enqueue(2)==true)
 job={id="job-validate-fail",kind="brushTeeth",targetKey=queued.targetKey,
     payload=queued.payload,state={}}
