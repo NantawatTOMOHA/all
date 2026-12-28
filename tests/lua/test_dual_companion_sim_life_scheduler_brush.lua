@@ -109,4 +109,38 @@ assert(doneOK==true and doneReason=="Brush Teeth completed after TaskRuntime set
     "scheduler must recognize completed Brush Teeth TaskRuntime transaction")
 assert(state.brushTaskId==nil and activityCount==0,
     "scheduler must not duplicate the adapter's profile hygiene commit")
+-- Reentrant callbacks must not enter a second scheduler decision pass.
+-- The outer call owns the actor lock while advanceNeeds is running.
+local originalAdvanceNeeds=SL.advanceNeeds
+local nestedResult=nil
+SL.advanceNeeds=function()
+    nestedResult={SL.updateActor(2,"secondary",5,"stay",true,true)}
+    return false
+end
+now=now+1
+local outerOK, outerReason=SL.updateActor(2,"secondary",5,"follow",true,true)
+assert(outerOK==false and outerReason=="autonomous Sim Life activity is not currently eligible",
+    "outer scheduler pass must complete normally after rejecting a nested callback")
+assert(type(nestedResult)=="table" and nestedResult[1]==false
+        and nestedResult[2]=="scheduler update already active",
+    "nested scheduler tick must be rejected while the actor decision pass is active")
+assert(context.simLifeScheduler.schedulerUpdating==nil,
+    "scheduler lock must always clear after the outer decision pass")
+SL.advanceNeeds=originalAdvanceNeeds
+
+-- An unexpected callback exception must not leave the scheduler permanently locked.
+SL.advanceNeeds=function() error("injected needs persistence failure") end
+now=now+1
+local failedOK, failedReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(failedOK==false and tostring(failedReason):find("scheduler update callback failed:",1,true),
+    "scheduler must convert callback exceptions into a bounded failure result")
+assert(context.simLifeScheduler.schedulerUpdating==nil,
+    "scheduler lock must clear even when an internal callback throws")
+SL.advanceNeeds=originalAdvanceNeeds
+now=now+1
+local recoveredOK, recoveredReason=SL.updateActor(2,"secondary",5,"follow",true,true)
+assert(recoveredOK==false and recoveredReason=="autonomous Sim Life activity is not currently eligible",
+    "scheduler must accept a later tick after callback failure")
+print("PASS: Sim Life scheduler rejects reentrant ticks and releases its lock after callback exceptions")
+
 print("Dual Companion Sim Life Brush Teeth scheduler tests passed")
