@@ -341,6 +341,23 @@ local function restoreHands(body, job)
         end
     end
 
+    if state.primaryRestorePending ~= true and state.secondaryRestorePending == true then
+        -- If primary restore already settled on an earlier cleanup attempt,
+        -- confirm that another controller has not since taken that hand before
+        -- completing a delayed secondary restore.
+        local primaryOK, currentPrimary = call(body, "getPrimaryHandItem")
+        if not primaryOK then return false, "primary hand unreadable during delayed secondary restore" end
+        local currentIdentity = currentPrimary ~= nil
+            and itemIdentity(currentPrimary, view.container) or nil
+        if currentPrimary ~= nil and currentIdentity == nil then
+            return false, "primary hand identity unreadable during delayed secondary restore"
+        end
+        local primaryStillOwned = state.savedPrimaryId == 0 and currentPrimary == nil
+            or currentIdentity ~= nil and currentIdentity.itemId == state.savedPrimaryId
+                and currentIdentity.itemFullType == state.savedPrimaryType
+        if not primaryStillOwned then state.secondaryRestorePending = false end
+    end
+
     if state.secondaryRestorePending == true then
         local secondaryOK, currentSecondary = call(body, "getSecondaryHandItem")
         if not secondaryOK then return false, "current secondary hand unreadable during restore" end
