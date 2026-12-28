@@ -376,3 +376,11 @@ The previous source audit is strengthened: the Original sink discovery pair is n
 
 No runtime code was changed in this audit. It is a source-derived safety gate, not a completed BrushTeeth implementation.
 
+
+### Additional exact BrushTeeth helper locations
+
+- Original `BridgeTask.brushItem(body)`: `BridgeTask.lua` lines 5700–5712; searches with `getFirstTypeRecurse` from the supplied body's inventory. This is a recursive search with no explicit scan cap in this helper. A future adapter should use a bounded, actor-owned item scan rather than treating this helper as a bounded contract.
+- Original cooldown: `BridgeTask.brushCooldownLeft(rec)` lines 5737 onward and `setBrushCooldown(rec, hours)` at line 5748. The setter defaults to `Bridge.store`, writes `rec.brushUntil`, and in MP sends a state command to `BridgeData.owner()`. Companion 2 must use its own profile field and must not call this setter.
+- Original `holdFillItem(body, item)`: `BridgeTask.lua` lines 2515–2532; calls `BridgeWeapon.putAway(body)`, assigns primary/secondary hand items, and calls `BridgeInventory.redress(body)`. It is not an animation-only helper. Original exports it as `BridgeTask.holdFillItem` at line 6629. Do not call it from the add-on.
+- Original BrushTeeth invokes `holdFillItem` at `BridgeTaskBrushTeeth.lua` line 103 and calls `BridgeTask.setBrushCooldown()` at line 154. The latter omits `rec`, so it necessarily takes the primary store default in this single-player path.
+
