@@ -1,0 +1,112 @@
+-- Sim Life scheduler integration for actor-owned Brush Teeth tasks (Lua 5.1).
+local now = 60000
+local worldAge = 30
+getTimestampMs = function() return now end
+getGameTime = function()
+    return {
+        getTimeOfDay=function() return 12 end,
+        getNightsSurvived=function() return 2 end,
+        getWorldAgeHours=function() return worldAge end,
+    }
+end
+
+local profile={autonomyEnabled=true,lastRestNight=nil,
+    needs={hygiene=20,hunger=80,energy=80}}
+local context={task={jobQueue={},jobRevision=4,activeJob=nil}}
+local record={body={}}
+local enqueueCount, cancelCount, activityCount = 0, 0, 0
+local queuedId="brush-job-1"
+DualCompanion={
+    Registry={
+        resolve=function(slot) assert(slot==2); return record,"loaded" end,
+        getContext=function(slot,pid,generation)
+            assert(slot==2 and pid=="secondary" and generation==5)
+            return context,generation
+        end,
+    },
+    SimLife={
+        getProfile=function(slot) assert(slot==2); return profile end,
+        advanceNeeds=function() return false end,
+        chooseActivity=function(slot,opts)
+            assert(slot==2 and opts.available.brushing_teeth==true)
+            return {activity="brushing_teeth",reason="hygiene_need"}
+        end,
+        recordActivity=function() activityCount=activityCount+1; return true end,
+        markRestNight=function() return true end,
+    },
+    BrushAdapter={
+        hasBrush=function(slot) assert(slot==2); return true end,
+        enqueue=function(slot)
+            assert(slot==2)
+            enqueueCount=enqueueCount+1
+            return true,queuedId
+        end,
+    },
+    TaskRuntime={
+        cancel=function(slot,pid,generation,id,reason)
+            assert(slot==2 and pid=="secondary" and generation==5 and id==queuedId)
+            cancelCount=cancelCount+1
+            context.task.jobQueue={}
+            context.task.activeJob=nil
+            context.task.jobStatus="cancelled"
+            context.task.jobRevision=context.task.jobRevision+1
+            return true
+        end,
+    },
+}
+dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
+local SL=DualCompanion.SimLife
+local ok, reason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(ok==true and reason=="Brush Teeth task queued",
+    "low hygiene must queue the actor-owned Brush Teeth task")
+local state=context.simLifeScheduler
+assert(state.brushTaskId==queuedId and state.brushRevisionBefore==4
+        and state.brushStarted==false,"scheduler must retain task ID/revision ownership")
+assert(enqueueCount==1,"one hygiene decision must enqueue exactly one Brush Teeth job")
+
+-- A queued task remains owned by the scheduler; mode changes cancel through TaskRuntime.
+context.task.jobQueue={{id=queuedId,kind="brushTeeth"}}
+now=now+30000
+local queuedOK, queuedReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(queuedOK==true and queuedReason=="Brush Teeth task queued",
+    "queued Brush Teeth job must not be duplicated")
+assert(enqueueCount==1,"queued Brush Teeth task must suppress duplicate scheduling")
+
+local cancelOK, cancelReason=SL.updateActor(2,"secondary",5,"follow",true,true)
+assert(cancelOK==true and cancelReason=="Brush Teeth task cancelled safely",
+    "leaving Stay mode must cancel the queued hygiene job")
+assert(cancelCount==1 and state.brushTaskId==nil,
+    "successful TaskRuntime cancellation must clear only the scheduler pointer")
+
+-- An active Brush Teeth task is cancelled through the same actor-owned rollback path.
+queuedId="brush-job-2"
+now=now+30000
+local activeQueued, activeReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(activeQueued==true and activeReason=="Brush Teeth task queued")
+context.task.jobQueue={}
+context.task.activeJob={id=queuedId,kind="brushTeeth",handlerState={phase="brushing"}}
+now=now+30000
+local activeOK, activeStatus=SL.updateActor(2,"secondary",5,"wait",true,true)
+assert(activeOK==true and activeStatus=="Brush Teeth task cancelled safely",
+    "mode interruption must route active Brush Teeth through TaskRuntime.cancel")
+assert(cancelCount==2 and state.brushTaskId==nil,
+    "active task cancellation must clear scheduler ownership only after rollback settles")
+
+-- Successful adapter completion already writes hygiene/cooldown; scheduler only
+-- observes TaskRuntime settlement and must not record the activity a second time.
+queuedId="brush-job-3"
+now=now+30000
+local finalQueued, finalReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(finalQueued==true and finalReason=="Brush Teeth task queued")
+local beforeRevision=state.brushRevisionBefore
+context.task.jobQueue={}
+context.task.activeJob=nil
+context.task.jobStatus="completed"
+context.task.jobRevision=beforeRevision+1
+now=now+30000
+local doneOK, doneReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(doneOK==true and doneReason=="Brush Teeth completed after TaskRuntime settlement",
+    "scheduler must recognize completed Brush Teeth TaskRuntime transaction")
+assert(state.brushTaskId==nil and activityCount==0,
+    "scheduler must not duplicate the adapter's profile hygiene commit")
+print("Dual Companion Sim Life Brush Teeth scheduler tests passed")
