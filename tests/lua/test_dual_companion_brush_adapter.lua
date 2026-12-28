@@ -637,4 +637,20 @@ local overflowBrush, overflowError = BA.findBrush(body)
 assert(overflowBrush==nil and tostring(overflowError):find("total item cap"),
     "nested traversal must enforce one total item budget across all containers")
 
+-- Error objects may implement a hostile __tostring metamethod. The adapter's
+-- public validation boundary must still return a bounded failure instead of
+-- throwing while formatting the original JNI/callback exception.
+local originalIsDead = body.isDead
+local hostileError = setmetatable({}, {
+    __tostring=function() error("hostile error stringifier") end,
+})
+body.isDead = function() error(hostileError) end
+local hostileCallOK, hostileAccepted, hostileReason = pcall(BA.enqueue, 2)
+assert(hostileCallOK == true and hostileAccepted == false,
+    "hostile actor getter error must not escape the Brush adapter boundary")
+assert(type(hostileReason) == "string"
+        and hostileReason:find("unprintable callback error", 1, true) ~= nil,
+    "hostile error object must produce the fixed safe diagnostic fallback")
+body.isDead = originalIsDead
+
 print("Dual Companion Brush Teeth adapter tests passed")
