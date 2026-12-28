@@ -195,14 +195,15 @@ local started, startReason = handler.start(body,context,job)
 assert(started=="running",startReason)
 assert(bump=="BrushTeeth" and primary==brush and secondary==nil,
     "start must equip Companion 2 brush and own BrushTeeth animation")
-assert(job.state.durationMs==BA.DURATION_MS and soundPlays==1,
-    "task must use randomized Original tick timing and start actor-bound brush sound")
+assert(job.state.durationMs==BA.DURATION_MS and soundPlays==0,
+    "task must use randomized Original tick timing without playing sound before the Original tick gate")
 local state = job.state
 for key,value in pairs(state) do
     assert(type(value)=="string" or type(value)=="number" or type(value)=="boolean",
         "handler state must contain only primitive values")
 end
 assert(handler.update(body,context,job)=="running","brush task must wait for its duration")
+assert(soundPlays==1,"Original zero-based sound timer must play once after the first eligible tick")
 Bridge.time = Bridge.time + 180
 assert(handler.update(body,context,job)=="running",
     "BrushTeeth sound loop must continue while animation is active")
@@ -263,6 +264,8 @@ job={id="job-sound-cleanup",kind="brushTeeth",targetKey=queued.targetKey,
     payload=queued.payload,state={}}
 assert(handler.validate(body,context,job)==true)
 assert(handler.start(body,context,job)=="running")
+assert(handler.update(body,context,job)=="running",
+    "sound cleanup test must first create an actor-owned emitter handle")
 local ownedSoundId=job.state.soundId
 assert(type(ownedSoundId)=="number" and ownedSoundId>0)
 failSoundStopOnce=true
