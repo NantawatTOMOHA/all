@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after Original Bridge.time/ffMult timing parity implementation. Current ledger: 720 done, 81 partial, 180 open (981 total; strict checked-box ratio 73.39%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after path re-request cleanup ownership hardening. Current ledger: 721 done, 81 partial, 180 open (982 total; strict checked-box ratio 73.42%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1399,8 +1399,9 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Require Companion 2's current square to match the reserved adjacent stand square before BrushTeeth starts and while it runs; add a wrong-square rejection regression.
 - [x] Add lifecycle regressions proving a foreign token cannot take over or stop an active route and a stale owner cannot stop a newer route after reacquisition.
 - [x] Preserve task-owned path cleanup through path-update failure and deferred engine abort; add failure-injection tests for both retry paths.
+- [x] Preserve an existing path owner token when a route re-request is deferred; test cancellation after re-request failure.
 - [x] Add failure-injection regressions for cooldown failure, activity failure after cooldown success, retry completion, and path cancellation when the task never owned a route.
-- [~] Add tests for exact object replacement, active binding TTL/token ownership, stale release after rebind, duplicate enqueue, queue rejection, validation failure, exact stand-square rejection, adapter start/update/completion, foreign animation preservation, partial hand setter rollback, delayed secondary restore with later foreign primary takeover, path cleanup retry/token isolation/deferred abort, threat interruption, Original enable flag, profile cooldown bounds, idempotent activity receipt replay/cap, randomized 600/960 tick bounds, 4x fast-forward timing, periodic sound restart/stop retry, and scheduler duplicate/cancel/settlement behavior. Latest full test result is not yet green.
+- [~] Add tests for exact object replacement, active binding TTL/token ownership, stale release after rebind, duplicate enqueue, queue rejection, validation failure, exact stand-square rejection, adapter start/update/completion, foreign animation preservation, partial hand setter rollback, delayed secondary restore with later foreign primary takeover, path cleanup retry/token isolation/deferred abort/re-request, threat interruption, Original enable flag, profile cooldown bounds, idempotent activity receipt replay/cap, randomized 600/960 tick bounds, 4x fast-forward timing, periodic sound restart/stop retry, and scheduler duplicate/cancel/settlement behavior. Latest full test result is not yet green.
 - [~] Add CI syntax/runtime execution and exact B42.23 Java API-name gates for setPrimaryHandItem, setSecondaryHandItem, resetModelNextFrame and faceLocationF. Latest-head results are pending.
 - [ ] Verify latest-head Push and PR CI both green, including exact B42.23 runtime API inspection.
 - [ ] Run copied-save in-game tests with the actual Original mod and Companion 2: find sink, walk to adjacent tile, verify brush animation/hand restoration, 12-hour cooldown, hygiene gain, threat interruption, mode change, save/load and chunk unload.
