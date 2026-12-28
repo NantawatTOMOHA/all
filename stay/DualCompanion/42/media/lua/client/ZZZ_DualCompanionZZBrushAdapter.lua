@@ -155,6 +155,21 @@ function BA.findBrush(body)
     return nil, "no supported toothbrush in Companion 2's direct inventory"
 end
 
+
+local function cooldownLeft()
+    local age = worldAgeHours()
+    local sim = D.SimLife
+    if age == nil or type(sim) ~= "table" or type(sim.cooldownLeft) ~= "function" then
+        return nil, "Sim Life world-age cooldown service unavailable"
+    end
+    local ok, left, reason = pcall(sim.cooldownLeft, 2, BA.COOLDOWN_KEY, age)
+    if not ok or not finite(left) or left < 0 then
+        return nil, ok and (reason or "brush cooldown unreadable") or tostring(left)
+    end
+    return left
+end
+
+
 function BA.hasBrush(slot)
     if slot ~= 2 then return false, "only Companion 2 may use this adapter" end
     local registry = D.Registry
@@ -171,19 +186,6 @@ function BA.hasBrush(slot)
     if left == nil then return false, cooldownError end
     if left > 0 then return false, "brush cooldown active" end
     return true
-end
-
-local function cooldownLeft()
-    local age = worldAgeHours()
-    local sim = D.SimLife
-    if age == nil or type(sim) ~= "table" or type(sim.cooldownLeft) ~= "function" then
-        return nil, "Sim Life world-age cooldown service unavailable"
-    end
-    local ok, left, reason = pcall(sim.cooldownLeft, 2, BA.COOLDOWN_KEY, age)
-    if not ok or not finite(left) or left < 0 then
-        return nil, ok and (reason or "brush cooldown unreadable") or tostring(left)
-    end
-    return left
 end
 
 local function exactSink(body, payload)
