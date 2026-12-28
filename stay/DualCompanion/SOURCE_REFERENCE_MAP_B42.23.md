@@ -288,3 +288,21 @@ The add-on intentionally does not call the Original singleton. Its cancellation 
 - The regression for this handoff is in `tests/lua/test_dual_companion_lifecycle.lua`; it verifies that cancelling Eat after a foreign animation takeover preserves the foreign animation/latch and leaves the food untouched.
 
 This is a narrow rollback ownership fix, not proof of actual engine animation arbitration. Live B42.23 copied-save verification remains required.
+ 
+
+## 2026-12-28 — Eat foreign-animation regression isolation and cooking source audit
+
+The CI failure on head `4fdda5008c8b1c70d616ae6a46ff74be96a99819` was traced to the lifecycle test fixture, not to a reason to weaken the adapter's animation guard. After the foreign-animation test correctly preserved `ClimbFence` and `BumpAnimFinished=false`, the same mock actor was immediately reused for a new Eat enqueue. `validActorBody(..., true)` correctly rejected that enqueue because the actor was still in a non-idle bump state.
+
+The regression now explicitly verifies that Eat enqueue is rejected while a foreign bump animation remains active and that no task is added to the queue. It then restores the mock actor to idle through the actor API before starting the independent threat-interruption test. This is test-fixture isolation only; production behavior is not relaxed.
+
+Cooking reference audit:
+- Enumerated the complete `stay/Bridge/common/media/lua/client/work/tasks/` fallback directory at branch `feature/stay-with-me-dual-companion-b42-23`.
+- The directory contains `BridgeTaskEat.lua` and `BridgeTaskSeat.lua`, but no `BridgeTaskCook.lua`, `BridgeTaskMeal.lua`, or cooking task implementation.
+- Enumerated the primary Original repository tree at `rdflwr13/stay-with-me` main; it likewise contains `BridgeTaskEat.lua` and `BridgeTaskSeat.lua` but no cooking task source.
+- Therefore do not invent a `BridgeTaskCook` contract or copy a nonexistent adapter. Cooking/Shared Meal remains blocked pending an actual Viewpoint/vanilla B42.23 cooking execution reference and a separately audited inventory transaction design.
+
+Relevant exact references:
+- Original fallback Eat: `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskEat.lua`, blob `6bfa91fd1e22ac7be3c71a24e8b216ee518203ed`.
+- Add-on Eat adapter: `stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua`, blob `407f36a9990a197e892f56f6887afbf1b75fbd63`.
+- Lifecycle regression: `tests/lua/test_dual_companion_lifecycle.lua`, updated blob `23a3eb850c4fc050752823b0817260e261d49b55`.
