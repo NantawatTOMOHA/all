@@ -6,7 +6,8 @@ ZombRand = function(maximum) return maximum == 361 and 120 or 0 end
 instanceof = function(_, className) return className == "IsoZombie" end
 BridgeTask = {BRUSH_TEETH_ENABLED=1}
 
-local square = {getX=function() return 10 end,getY=function() return 10 end,getZ=function() return 0 end}
+local squareX = 10
+local square = {getX=function() return squareX end,getY=function() return 10 end,getZ=function() return 0 end}
 local inventory = {}
 local brush = {
     getID=function() return 7 end,
@@ -179,6 +180,16 @@ local context={identity={slot=2,persistentId="secondary-1",generation=3}}
 local job={id="job-1",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
 local valid, validateReason = handler.validate(body,context,job)
 assert(valid==true,validateReason)
+squareX=11
+local wrongStand, wrongStandReason=handler.start(body,context,job)
+assert(wrongStand==false and wrongStandReason=="Companion 2 is not at the sink stand square",
+    "BrushTeeth must reject a character whose current square differs from the reserved stand square")
+assert(handler.cancel(body,context,job,"wrong-stand-square")==true,
+    "wrong stand square rejection must release only its task binding")
+squareX=10
+assert(BA.enqueue(2)==true,"Brush task must be queueable again after wrong-stand rejection")
+job={id="job-1b",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true,"requeued Brush task must validate after exact stand square is restored")
 local started, startReason = handler.start(body,context,job)
 assert(started=="running",startReason)
 assert(bump=="BrushTeeth" and primary==brush and secondary==nil,
