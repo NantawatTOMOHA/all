@@ -402,7 +402,9 @@ local function clearOwnedAnimation(body, job)
     end
     if bump ~= BA.ANIMATION then
         -- Empty means our animation ended; a foreign non-empty bump belongs to
-        -- another controller. Neither case authorizes clearing its state.
+        -- another controller. In either case ownership is gone and cleanup must
+        -- not attempt to clear the current controller's animation later.
+        state.animationStarted = false
         return true
     end
     local cleared = call(body, "setBumpType", "")
@@ -546,28 +548,45 @@ local handler = {
             end
             return false, status or "secondary approach failed"
         end
-        if state.phase ~= "brushing" or state.animationStarted ~= true
-                or not finite(state.startedAtMs) or not finite(state.durationMs)
-                or state.durationMs < 10000 or state.durationMs > 16000 then
-            return false, "brush animation lifecycle state is invalid"
+        if state.phase == "brushing" then
+            if state.animationStarted ~= true or not finite(state.startedAtMs)
+                    or not finite(state.durationMs)
+                    or state.durationMs < 10000 or state.durationMs > 16000 then
+                return false, "brush animation lifecycle state is invalid"
+            end
+            if not currentNearStand(body, job.payload) then
+                return false, "Companion 2 moved away from the reserved sink"
+            end
+            local bumpOK, bump = call(body, "getBumpType")
+            if not bumpOK or bump ~= BA.ANIMATION then
+                return false, "BrushTeeth animation ownership was lost"
+            end
+            local now = nowMs()
+            if now == nil or now < state.startedAtMs then
+                return false, "monotonic clock reset during brushing"
+            end
+            if now - state.startedAtMs < state.durationMs then return "running" end
+            if not clearOwnedAnimation(body, job) then
+                return false, "brush animation cleanup pending"
+            end
+            -- Persist the phase before hand restoration. If a setter or JNI
+            -- read fails, the next update retries restoration without requiring
+            -- the BrushTeeth bump to still be active.
+            state.phase = "restoring"
         end
-        if not currentNearStand(body, job.payload) then
-            return false, "Companion 2 moved away from the reserved sink"
-        end
-        local bumpOK, bump = call(body, "getBumpType")
-        if not bumpOK or bump ~= BA.ANIMATION then
-            return false, "BrushTeeth animation ownership was lost"
-        end
-        local now = nowMs()
-        if now == nil or now < state.startedAtMs then return false, "monotonic clock reset during brushing" end
-        if now - state.startedAtMs < state.durationMs then return "running" end
 
-        -- The Original task does not consume water or the toothbrush. Its
-        -- audited completion side effects are a 12h cooldown and finish().
-        -- Sim Life records only Companion 2's profile-local hygiene improvement.
-        if not clearOwnedAnimation(body, job) then return false, "brush animation cleanup pending" end
-        local handsOK, handsError = restoreHands(body, job)
-        if not handsOK then return false, handsError end
+        if state.phase == "restoring" then
+            local handsOK, handsError = restoreHands(body, job)
+            if not handsOK then return false, handsError end
+            state.phase = "committing"
+        end
+
+        if state.phase ~= "committing" then
+            return false, "brush completion phase is invalid"
+        end
+        -- Profile commits are independently retryable. Do not set a combined
+        -- committed flag before either operation succeeds: TaskRuntime retries
+        -- a failed update, and a premature flag would silently skip hygiene.
         local age = worldAgeHours()
         if age == nil then return false, "world-age clock unavailable at brush completion" end
         local sim = D.SimLife
@@ -575,19 +594,30 @@ local handler = {
                 or type(sim.recordActivity) ~= "function" then
             return false, "Sim Life profile completion APIs unavailable"
         end
-        if state.profileCommitted ~= true then
-            state.profileCommitted = true
-            local cooldownOK, cooldownError = pcall(sim.setCooldown, 2,
-                BA.COOLDOWN_KEY, age + BA.COOLDOWN_HOURS)
-            if not cooldownOK or cooldownError ~= true then
-                return false, "profile cooldown commit failed: " .. tostring(cooldownError)
+        if state.cooldownCommitted ~= true then
+            if not finite(state.cooldownUntilWorldAge) then
+                state.cooldownUntilWorldAge = age + BA.COOLDOWN_HOURS
             end
+            if not finite(state.cooldownUntilWorldAge)
+                    or state.cooldownUntilWorldAge < age then
+                return false, "profile cooldown expiry is invalid"
+            end
+            local cooldownOK, cooldownResult, cooldownError = pcall(sim.setCooldown, 2,
+                BA.COOLDOWN_KEY, state.cooldownUntilWorldAge)
+            if not cooldownOK or cooldownResult ~= true then
+                return false, "profile cooldown commit failed: "
+                    .. tostring(cooldownOK and cooldownError or cooldownResult)
+            end
+            state.cooldownCommitted = true
+        end
+        if state.activityCommitted ~= true then
             local activityOK, activityResult, activityError = pcall(sim.recordActivity,
                 2, "brushing_teeth", "completed", "sink")
             if not activityOK or activityResult ~= true then
                 return false, "profile hygiene activity commit failed: "
                     .. tostring(activityOK and activityError or activityResult)
             end
+            state.activityCommitted = true
         end
         local discovery = D.SinkDiscovery
         if type(discovery) ~= "table" or type(discovery.release) ~= "function"
