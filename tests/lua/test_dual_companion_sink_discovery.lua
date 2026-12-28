@@ -62,6 +62,14 @@ assert(found.candidates[1].object==target,"exact sink object identity must be re
 assert(found.candidates[1].targetKey=="sink:12:10:0:4","sink target key must include exact square/object index")
 assert(found.scannedSquares==25,"radius-two scan must inspect exactly 25 squares")
 
+-- Re-resolution uses only primitive coordinates/object identity, not persisted userdata.
+local exact, exactError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
+assert(exact and exactError==nil and exact.object==target and exact.square==targetSquare,
+    "exact sink resolver must recover the same live object from primitive identity")
+local stale, staleError=SD.resolveExact(body,12,10,0,99,found.candidates[1].targetKey)
+assert(stale==nil and type(staleError)=="string",
+    "replacement or changed object index must not inherit the old sink lease identity")
+
 -- Adjacent resolution must pass the exact Companion 2 body to the engine finder.
 local standSquare=square(13,10,0,list({}))
 local finderActor=nil
