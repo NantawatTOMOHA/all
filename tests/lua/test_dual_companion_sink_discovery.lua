@@ -62,6 +62,29 @@ assert(found.candidates[1].object==target,"exact sink object identity must be re
 assert(found.candidates[1].targetKey=="sink:12:10:0:4","sink target key must include exact square/object index")
 assert(found.scannedSquares==25,"radius-two scan must inspect exactly 25 squares")
 
+-- Adjacent resolution must pass the exact Companion 2 body to the engine finder.
+local standSquare=square(13,10,0,list({}))
+local finderActor=nil
+AdjacentFreeTileFinder={Find=function(sinkSq,actor)
+    assert(sinkSq==targetSquare,"finder must receive the exact sink square")
+    finderActor=actor
+    return standSquare
+end}
+local spot, spotError=SD.resolveAdjacent(body,found.candidates[1])
+assert(spot and spotError==nil and finderActor==body,
+    "adjacent finder must receive Companion 2, never the primary owner")
+assert(spot.square==standSquare and spot.x==13.5 and spot.y==10.5 and spot.z==0,
+    "resolved stand spot must be the exact adjacent square center")
+
+-- A different-floor or non-adjacent finder result is rejected.
+AdjacentFreeTileFinder.Find=function() return square(13,10,1,list({})) end
+assert(SD.resolveAdjacent(body,found.candidates[1])==nil,
+    "different-floor adjacent result must reject")
+AdjacentFreeTileFinder.Find=function() return square(14,10,0,list({})) end
+assert(SD.resolveAdjacent(body,found.candidates[1])==nil,
+    "non-adjacent result must reject")
+AdjacentFreeTileFinder.Find=function() return standSquare end
+
 -- Tainted, empty, non-sink fluid, and proxy-like objects are excluded.
 local taintedSquare=square(10,11,0,list({}))
 local tainted=sink(taintedSquare,1,40,true)
