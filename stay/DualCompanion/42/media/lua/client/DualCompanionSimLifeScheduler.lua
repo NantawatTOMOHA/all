@@ -61,8 +61,7 @@ local function resolveActor(slot, persistentId, generation)
     if not ok or status ~= "loaded" or type(record) ~= "table" or record.body == nil then
         return nil, nil, "secondary actor is not uniquely loaded"
     end
-    if tostring(record.persistentId) ~= tostring(persistentId)
-            or record.generation ~= generation then
+    if record.generation ~= generation then
         return nil, nil, "secondary actor identity or generation changed"
     end
     local contextOK, context, contextGeneration, contextId = pcall(
