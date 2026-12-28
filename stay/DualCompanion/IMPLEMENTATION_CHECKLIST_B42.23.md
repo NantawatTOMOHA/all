@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after Eat animation-ownership race hardening. Current ledger: 671 done, 70 partial, 167 open (908 total; strict checked-box ratio 73.90%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after Brush Teeth adapter, Sim Life cooldown, and scheduler integration updates. Current ledger: 704 done, 80 partial, 181 open (965 total; strict checked-box ratio 72.95%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1371,3 +1371,24 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [~] Adjacent resolution is implemented and mocked; live IsoZombie finder behavior still requires copied-save gameplay verification.
 
 - [x] Added regression for a sink whose square coordinates change between discovery and adjacent resolution; stale candidate is rejected.
+
+
+## 2026-12-28 — Brush Teeth task and Sim Life integration
+
+- [x] Re-audit primary Original B42.23 BridgeTaskBrushTeeth, BridgeTask and BridgeWash source before porting behavior; record exact source blob SHAs and line references in SOURCE_REFERENCE_MAP_B42.23.md.
+- [x] Add exact primitive-identity sink re-resolution for one square, object index and WorldCoordinator target key; do not persist Java userdata in TaskRuntime payload/state.
+- [x] Reject feeding troughs in addition to tainted, empty, well, generic-fluid and natural-water proxy candidates.
+- [x] Preserve bounded discovery caps and fail closed on JNI/list/quality/identity errors.
+- [x] Keep adjacent-square lookup actor-owned: AdjacentFreeTileFinder receives the exact Companion 2 body; no BridgeData.owner substitution.
+- [x] Reuse the existing TaskRuntime lease acquisition/renewal/release, WorldCoordinator, D.approachSecondary / D.stopSecondaryPath, and shared Sim Life threat scanner. No duplicate queue, scheduler, path controller or lease manager added.
+- [~] Implement and register Companion 2 Brush Teeth handler with bounded direct-inventory toothbrush lookup, exact sink validation, path approach, BrushTeeth animation ownership, primitive hand snapshot, conditional hand restoration, cancellation rollback and 12-second duration. Current-head regression CI is pending after correcting one test-fixture ordering failure.
+- [~] Add profile-local 12-world-hour cooldown storage (16-key cap) and brushing_teeth activity (+12 profile hygiene); current-head regression CI is pending.
+- [~] Integrate low-hygiene scheduling when Companion 2 autonomy is explicitly enabled, mode is Stay, and the shared threat gate is safe; scheduler retains job ID/revision and delegates cancellation to TaskRuntime. Current-head scheduler regression CI is pending.
+- [x] Do not consume sink water or toothbrush: Original BrushTeeth does neither; preserve its verified side-effect contract.
+- [~] Add tests for adapter start/update/completion, foreign animation preservation, hand restore, path cleanup retry, threat interruption, Original enable flag, profile cooldown bounds, and scheduler duplicate/cancel/settlement behavior. Latest full test result is not yet green.
+- [~] Add CI syntax/runtime execution and exact B42.23 Java API-name gates for setPrimaryHandItem, setSecondaryHandItem, resetModelNextFrame and faceLocationF. Latest-head results are pending.
+- [ ] Verify latest-head Push and PR CI both green, including exact B42.23 runtime API inspection.
+- [ ] Run copied-save in-game tests with the actual Original mod and Companion 2: find sink, walk to adjacent tile, verify brush animation/hand restoration, 12-hour cooldown, hygiene gain, threat interruption, mode change, save/load and chunk unload.
+- [ ] Run full integration matrix with ZombieBuddy, Viewpoint, Project A-Life and TDDUP enabled; verify Companion 1 is unchanged and all NPC/A-Life systems remain active.
+- [ ] Add bounded nested-container toothbrush search only after exact B42.23 container traversal APIs and rollback ownership are verified; current adapter intentionally supports direct inventory only.
+- [ ] Port Original brush sound playback and randomized 600–960 tick timing only after sound/clock APIs are verified; current adapter uses a fixed 12-second monotonic duration and does not claim audio/timing parity.
