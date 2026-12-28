@@ -259,6 +259,28 @@ assert(handler.cancel(body,context,job,"sound-stop-retry-again")==true,
 assert(job.state.soundId==nil and DualCompanion.SinkDiscovery.boundKey==nil,
     "successful sound cleanup retry must clear handle and release sink binding")
 
+-- Verify the full upstream randomized 600–960 tick-equivalent duration range.
+local originalZombRand=ZombRand
+ZombRand=function(maximum) return maximum==361 and 0 or 0 end
+now=now+1
+assert(BA.enqueue(2)==true)
+job={id="job-min-duration",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+assert(job.state.durationMs==10000,"minimum Original brush duration must be 600 ticks")
+assert(handler.cancel(body,context,job,"minimum-duration-test")==true)
+ZombRand=function(maximum) return maximum==361 and 360 or 0 end
+now=now+1
+assert(BA.enqueue(2)==true)
+job={id="job-max-duration",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+assert(job.state.durationMs==16000,"maximum Original brush duration must be 960 ticks")
+assert(handler.cancel(body,context,job,"maximum-duration-test")==true)
+ZombRand=originalZombRand
+
 -- A foreign animation replacing BrushTeeth is never cleared by cancellation.
 now = now + 1
 queued=nil
