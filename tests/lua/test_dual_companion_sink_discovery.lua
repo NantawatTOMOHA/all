@@ -97,6 +97,18 @@ assert(expiredBinding==nil and type(expiredBindingError)=="string",
 assert(SD.release(found.candidates[1].targetKey,bindingToken)==true,
     "terminal sink lease cleanup must release the exact object binding")
 
+local nextToken="sink-test-token-3"
+assert(SD.bindCandidate(found.candidates[1],nextToken)==true,
+    "a new task may bind the same sink after the previous identity expires")
+assert(SD.release(found.candidates[1].targetKey,bindingToken)==true,
+    "late cleanup from the expired task must not clear the newer task binding")
+local nextExact, nextExactError=SD.resolveExact(body,12,10,0,4,
+    found.candidates[1].targetKey,nextToken)
+assert(nextExact and nextExactError==nil,
+    "new task binding must remain resolvable after stale cleanup")
+assert(SD.release(found.candidates[1].targetKey,nextToken)==true,
+    "new task must release only its own binding token")
+
 -- Adjacent resolution must pass the exact Companion 2 body to the engine finder.
 local standSquare=square(13,10,0,list({}))
 local finderActor=nil
