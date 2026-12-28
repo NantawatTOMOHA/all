@@ -1,0 +1,178 @@
+-- Companion 2-owned bounded discovery of real, fluid-backed sink objects.
+-- No Original waterList/cache, spotNear/owner substitution, or natural-water proxies.
+DualCompanion = DualCompanion or {}
+local D = DualCompanion
+local SD = D.SinkDiscovery or {}
+D.SinkDiscovery = SD
+
+SD.VERSION = 1
+SD.DEFAULT_RADIUS = 5
+SD.MAX_RADIUS = 8
+SD.MAX_SQUARES = 289
+SD.MAX_OBJECTS_PER_SQUARE = 128
+SD.MAX_TOTAL_OBJECTS = 4096
+SD.MAX_CANDIDATES = 32
+
+local function finite(value)
+    return type(value) == "number" and value == value
+        and value ~= math.huge and value ~= -math.huge
+end
+
+local function integer(value, minimum, maximum)
+    return finite(value) and value == math.floor(value)
+        and value >= minimum and value <= maximum
+end
+
+local function call(object, method, ...)
+    if object == nil then return false, nil end
+    local ok, fn = pcall(function() return object[method] end)
+    if not ok or type(fn) ~= "function" then return false, nil end
+    return pcall(fn, object, ...)
+end
+
+local function fail(reason)
+    return nil, reason
+end
+
+local function actorPosition(body)
+    local ok, x, y, z, square = pcall(function()
+        return body:getX(), body:getY(), body:getZ(), body:getCurrentSquare()
+    end)
+    if not ok or not finite(x) or not finite(y) or not finite(z)
+            or square == nil then
+        return nil, "Companion 2 position or loaded square is unreadable"
+    end
+    local sxOK, sx = call(square, "getX")
+    local syOK, sy = call(square, "getY")
+    local szOK, sz = call(square, "getZ")
+    if not sxOK or not syOK or not szOK or not integer(sx, -9007199254740991, 9007199254740991)
+            or not integer(sy, -9007199254740991, 9007199254740991)
+            or not integer(sz, -1000, 1000) then
+        return nil, "Companion 2 current-square coordinates are unreadable"
+    end
+    return {x=math.floor(x), y=math.floor(y), z=math.floor(z),
+        squareX=sx, squareY=sy, squareZ=sz}
+end
+
+local function sinkIdentity(object, square, x, y, z)
+    local squareOK, objectSquare = call(object, "getSquare")
+    if not squareOK or objectSquare ~= square then return nil, "sink square identity changed" end
+    local indexOK, index = call(object, "getObjectIndex")
+    if not indexOK or not integer(index, 0, 2147483647) then
+        return nil, "sink object index unavailable"
+    end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.makeTargetKey) ~= "function" then
+        return nil, "world target-key service unavailable"
+    end
+    local keyOK, key = pcall(world.makeTargetKey, "sink", x, y, z, index)
+    if not keyOK or type(key) ~= "string" then return nil, "sink target key invalid" end
+    return key, index
+end
+
+local function classifySink(object, square)
+    local wash = rawget(_G, "BridgeWash")
+    if type(wash) ~= "table" or type(wash.isWaterObject) ~= "function"
+            or type(wash.waterRank) ~= "function" or type(wash.waterUnits) ~= "function" then
+        return nil, "Original water classification helpers unavailable"
+    end
+    local waterOK, isWater = pcall(wash.isWaterObject, object)
+    local rankOK, rank = pcall(wash.waterRank, object)
+    local amountOK, amount = pcall(wash.waterUnits, object)
+    if not waterOK or not rankOK or not amountOK then
+        return nil, "sink fluid classification threw"
+    end
+    -- Original rank 3 is the sink/tap/bath/toilet class. Wells, dispensers,
+    -- generic fluid objects and natural-water proxies are intentionally excluded.
+    if isWater ~= true or rank ~= 3 then return false end
+    if not finite(amount) or amount < 1 then return false end
+    local taintOK, tainted = call(object, "isTaintedWater")
+    if not taintOK or type(tainted) ~= "boolean" then
+        return nil, "sink water quality is unreadable"
+    end
+    if tainted then return false end
+    local squareOK, objectSquare = call(object, "getSquare")
+    if not squareOK or objectSquare ~= square then
+        return nil, "sink object no longer belongs to scanned square"
+    end
+    return {waterUnits=amount}
+end
+
+-- Returns nil on any incomplete/overflowing scan. A partial candidate list is
+-- never returned as if it were complete, preventing a missed nearer sink from
+-- being silently treated as the best target.
+function SD.discover(body, options)
+    if body == nil then return fail("Companion 2 body unavailable") end
+    if options ~= nil and type(options) ~= "table" then
+        return fail("sink discovery options must be a table")
+    end
+    local radius = options ~= nil and options.radius or SD.DEFAULT_RADIUS
+    if not integer(radius, 1, SD.MAX_RADIUS) then
+        return fail("sink scan radius outside safe bounds")
+    end
+    local position, positionError = actorPosition(body)
+    if position == nil then return fail(positionError) end
+    local width = radius * 2 + 1
+    local squareBudget = width * width
+    if squareBudget > SD.MAX_SQUARES then return fail("sink square budget exceeded") end
+    local getCellOK, cell = pcall(getCell)
+    if not getCellOK or cell == nil then return fail("world cell unavailable") end
+    local candidates, scannedSquares, scannedObjects = {}, 0, 0
+
+    for x = position.x - radius, position.x + radius do
+        for y = position.y - radius, position.y + radius do
+            scannedSquares = scannedSquares + 1
+            if scannedSquares > SD.MAX_SQUARES then return fail("sink square scan overflow") end
+            local squareOK, square = call(cell, "getGridSquare", x, y, position.z)
+            if not squareOK then return fail("grid-square lookup failed") end
+            if square ~= nil then
+                local objectsOK, objects = call(square, "getObjects")
+                if not objectsOK or objects == nil then return fail("square object list unavailable") end
+                local sizeOK, size = call(objects, "size")
+                if not sizeOK or not integer(size, 0, SD.MAX_OBJECTS_PER_SQUARE) then
+                    return fail("square object list unreadable or exceeds per-square cap")
+                end
+                if scannedObjects + size > SD.MAX_TOTAL_OBJECTS then
+                    return fail("total sink object scan cap exceeded")
+                end
+                for index = 0, size - 1 do
+                    local objectOK, object = call(objects, "get", index)
+                    if not objectOK then return fail("square object enumeration failed") end
+                    scannedObjects = scannedObjects + 1
+                    if object ~= nil then
+                        local classified, detail = classifySink(object, square)
+                        if classified == nil then return fail(detail) end
+                        if type(classified) == "table" then
+                            local key, objectIndex = sinkIdentity(object, square, x, y, position.z)
+                            if key == nil then return fail(objectIndex) end
+                            local dx, dy = (x + 0.5) - (position.x + 0.5),
+                                (y + 0.5) - (position.y + 0.5)
+                            candidates[#candidates + 1] = {
+                                object=object, square=square, targetKey=key,
+                                objectIndex=objectIndex, x=x, y=y, z=position.z,
+                                waterUnits=classified.waterUnits,
+                                distanceSquared=dx * dx + dy * dy,
+                            }
+                            if #candidates > SD.MAX_CANDIDATES then
+                                return fail("sink candidate cap exceeded")
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    table.sort(candidates, function(a, b)
+        if a.distanceSquared ~= b.distanceSquared then
+            return a.distanceSquared < b.distanceSquared
+        end
+        if a.x ~= b.x then return a.x < b.x end
+        if a.y ~= b.y then return a.y < b.y end
+        return a.objectIndex < b.objectIndex
+    end)
+    return {candidates=candidates, scannedSquares=scannedSquares,
+        scannedObjects=scannedObjects, actorX=position.x, actorY=position.y,
+        actorZ=position.z, radius=radius}, nil
+end
+
