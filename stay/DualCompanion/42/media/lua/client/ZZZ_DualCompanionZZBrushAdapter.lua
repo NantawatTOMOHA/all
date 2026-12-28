@@ -330,7 +330,8 @@ local function approachToSink(context, job)
     end
     local arrived, status = approach(2, context.identity.persistentId,
         context.identity.generation, job.payload.standX + 0.5,
-        job.payload.standY + 0.5, job.payload.standZ, 0.25)
+        job.payload.standY + 0.5, job.payload.standZ, 0.25,
+        job.payload.bindingToken)
     if arrived == true then
         job.state.pathOwned = false
         return true
@@ -764,7 +765,8 @@ local handler = {
         if state.pathOwned == true then
             local stop = D.stopSecondaryPath
             if type(stop) ~= "function" then return false, "secondary path cleanup API unavailable" end
-            local stopped, stopError = stop(2, context.identity.persistentId, context.identity.generation)
+            local stopped, stopError = stop(2, context.identity.persistentId,
+                context.identity.generation, job.payload.bindingToken)
             if stopped ~= true then
                 state.phase = "cleanup-pending"
                 return false
