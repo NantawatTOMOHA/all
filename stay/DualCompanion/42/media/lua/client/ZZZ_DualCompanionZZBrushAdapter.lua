@@ -247,7 +247,10 @@ local function brushTiming()
     local soundEvery = type(original) == "table" and original.BRUSH_SOUND_EVERY or 180
     local soundBase = type(original) == "table" and original.BRUSH_SOUND or "NA_BrushTeeth"
     if not integer(minimum, 1, 3600) then minimum = 600 end
-    if not integer(maximum, minimum, 3600) then maximum = 960 end
+    if not integer(maximum, minimum, 3600) then
+        if minimum > 960 then minimum = 600 end
+        maximum = 960
+    end
     if not integer(soundEvery, 1, 3600) then soundEvery = 180 end
     if type(soundBase) ~= "string" or soundBase == "" or #soundBase > 64 then
         soundBase = "NA_BrushTeeth"
