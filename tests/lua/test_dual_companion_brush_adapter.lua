@@ -238,6 +238,39 @@ assert(job.state.pathOwned==true,"failed path abort must remain retryable")
 assert(handler.cancel(body,context,job,"test")==true,"path abort retry must settle cleanup")
 assert(job.state.pathOwned==false,"successful path abort must clear path ownership")
 
+-- A busy actor must not be mistaken for a route owned by this task. Cancelling
+-- this rejected start must not stop an unrelated secondary path/action.
+local stopsBeforeBusy=stopCount
+DualCompanion.approachSecondary=function() return false,"actor-busy" end
+assert(BA.enqueue(2)==true)
+job={id="job-busy-path",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+local busyStart,busyReason=handler.start(body,context,job)
+assert(busyStart==false and busyReason=="actor-busy",
+    "busy actor must reject Brush Teeth instead of waiting with false path ownership")
+assert(job.state.pathOwned==false,
+    "failed busy approach must not claim the shared secondary path")
+assert(handler.cancel(body,context,job,"busy-start-rejected")==true,
+    "busy start rejection must clean only the sink binding")
+assert(stopCount==stopsBeforeBusy,
+    "cleanup must not stop a path that this Brush task never owned")
+
+-- A controller retry with no active route may wait, but it must not claim a
+-- path until a later call positively reports "moving".
+DualCompanion.approachSecondary=function() return false,"path-request-retry" end
+assert(BA.enqueue(2)==true)
+job={id="job-path-retry",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+assert(job.state.pathOwned==false,
+    "path request retry without an active route must not claim path ownership")
+assert(handler.cancel(body,context,job,"path-retry-cancel")==true)
+assert(stopCount==stopsBeforeBusy,
+    "cancelling a no-route retry must not stop a foreign path")
+
+
 -- Threat interruption fails the task before further animation work.
 DualCompanion.approachSecondary=function() return true,"arrived" end
 DualCompanion.stopSecondaryPath=function() return true end
