@@ -91,6 +91,14 @@ local function threatIsSafe(body, job)
     return true
 end
 
+local function brushEnabled()
+    local task = rawget(_G, "BridgeTask")
+    if type(task) ~= "table" or task.BRUSH_TEETH_ENABLED ~= 1 then
+        return false, "Original Brush Teeth setting is disabled or unavailable"
+    end
+    return true
+end
+
 local function inventoryOf(body)
     local ok, inventory = call(body, "getInventory")
     if not ok or inventory == nil then return nil, "actor inventory unavailable" end
@@ -172,6 +180,8 @@ end
 
 function BA.hasBrush(slot)
     if slot ~= 2 then return false, "only Companion 2 may use this adapter" end
+    local enabled, enabledError = brushEnabled()
+    if not enabled then return false, enabledError end
     local registry = D.Registry
     if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
         return false, "actor registry unavailable"
@@ -362,6 +372,8 @@ end
 
 local handler = {
     validate = function(body, context, job)
+        local enabled, enabledError = brushEnabled()
+        if not enabled then return false, enabledError end
         local valid, reason = validActorBody(body, true)
         if not valid then return false, reason end
         local safe, safetyError = threatIsSafe(body, job)
@@ -380,6 +392,8 @@ local handler = {
     end,
 
     start = function(body, context, job)
+        local enabled, enabledError = brushEnabled()
+        if not enabled then return false, enabledError end
         local valid, reason = validActorBody(body, true)
         if not valid then return false, reason end
         local safe, safetyError = threatIsSafe(body, job)
@@ -408,6 +422,8 @@ local handler = {
     end,
 
     update = function(body, context, job)
+        local enabled, enabledError = brushEnabled()
+        if not enabled then return false, enabledError end
         local valid, reason = validActorBody(body, false)
         if not valid then return false, reason end
         local safe, safetyError = threatIsSafe(body, job)
@@ -518,6 +534,8 @@ if not registered then BA.registrationError = "task runtime unavailable or handl
 
 function BA.enqueue(slot, radius)
     if slot ~= 2 then return false, "only Companion 2 may brush teeth autonomously" end
+    local enabled, enabledError = brushEnabled()
+    if not enabled then return false, enabledError end
     if not registered or type(RT.enqueue) ~= "function" then
         return false, BA.registrationError or "actor-owned Brush Teeth task unavailable"
     end
