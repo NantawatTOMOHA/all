@@ -51,6 +51,7 @@ local function newBindingToken(record)
     if now == nil or type(record) ~= "table"
             or type(record.persistentId) ~= "string" or record.persistentId == ""
             or #record.persistentId > 48
+            or record.persistentId:match("^[%w_:%-%.]+$") == nil
             or not integer(record.generation, 0, 2147483647) then
         return nil, "actor identity or monotonic clock unavailable for sink binding token"
     end
