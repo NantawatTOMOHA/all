@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after Brush Teeth adapter, Sim Life cooldown, and scheduler integration updates. Current ledger: 704 done, 80 partial, 181 open (965 total; strict checked-box ratio 72.95%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after exact Java sink object lease binding. Current ledger: 706 done, 81 partial, 181 open (968 total; strict checked-box ratio 72.93%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1380,6 +1380,9 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Reject feeding troughs in addition to tainted, empty, well, generic-fluid and natural-water proxy candidates.
 - [x] Preserve bounded discovery caps and fail closed on JNI/list/quality/identity errors.
 - [x] Keep adjacent-square lookup actor-owned: AdjacentFreeTileFinder receives the exact Companion 2 body; no BridgeData.owner substitution.
+- [x] Pin the selected Java sink object wrapper in a bounded active-lease identity map (16 entries / 180-second TTL), separate from scan caching and never serialized into TaskRuntime payload/state.
+- [x] Reject a replacement Java object that reuses the same square coordinates and object index while an active lease is bound.
+- [~] Release active object bindings on validation/enqueue failure, completion and successful active cancellation; queued cancellation relies on the bounded TTL. Current-head CI is pending.
 - [x] Reuse the existing TaskRuntime lease acquisition/renewal/release, WorldCoordinator, D.approachSecondary / D.stopSecondaryPath, and shared Sim Life threat scanner. No duplicate queue, scheduler, path controller or lease manager added.
 - [~] Implement and register Companion 2 Brush Teeth handler with bounded direct-inventory toothbrush lookup, exact sink validation, path approach, BrushTeeth animation ownership, primitive hand snapshot, conditional hand restoration, cancellation rollback and 12-second duration. Current-head regression CI is pending after correcting fixture-ordering and threat-state reset issues; the expanded partial-hand-setter rollback case is included in the latest test source.
 - [~] Add profile-local 12-world-hour cooldown storage (16-key cap) and brushing_teeth activity (+12 profile hygiene); current-head regression CI is pending.
