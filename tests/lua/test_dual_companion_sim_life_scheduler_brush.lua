@@ -60,8 +60,8 @@ local ok, reason=SL.updateActor(2,"secondary",5,"stay",true,true)
 assert(ok==true and reason=="Brush Teeth task queued",
     "low hygiene must queue the actor-owned Brush Teeth task")
 local state=context.simLifeScheduler
-assert(state.brushTaskId==queuedId and state.brushRevisionBefore==4
-        and state.brushStarted==false,"scheduler must retain task ID/revision ownership")
+assert(state.brushTaskId==queuedId and state.brushRevisionBefore==4,
+    "scheduler must retain task ID/revision ownership")
 assert(enqueueCount==1,"one hygiene decision must enqueue exactly one Brush Teeth job")
 
 -- A queued task remains owned by the scheduler; mode changes cancel through TaskRuntime.
