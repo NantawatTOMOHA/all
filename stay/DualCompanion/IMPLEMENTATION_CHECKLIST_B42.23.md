@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after path re-request cleanup ownership hardening. Current ledger: 721 done, 81 partial, 180 open (982 total; strict checked-box ratio 73.42%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after bounded nested inventory traversal and B42.23 API-gate work. Current ledger: 723 done, 81 partial, 178 open (982 total; strict checked-box ratio 73.63%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1406,6 +1406,9 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [ ] Verify latest-head Push and PR CI both green, including exact B42.23 runtime API inspection.
 - [ ] Run copied-save in-game tests with the actual Original mod and Companion 2: find sink, walk to adjacent tile, verify brush animation/hand restoration, 12-hour cooldown, hygiene gain, threat interruption, mode change, save/load and chunk unload.
 - [ ] Run full integration matrix with ZombieBuddy, Viewpoint, Project A-Life and TDDUP enabled; verify Companion 1 is unchanged and all NPC/A-Life systems remain active.
-- [ ] Add bounded nested-container toothbrush search only after exact B42.23 container traversal APIs and rollback ownership are verified; current adapter intentionally supports direct inventory only.
+- [~] Implement bounded depth-first nested toothbrush search for Companion 2 (512 total items, 64 containers, depth 4) using the exact B42.23 `InventoryContainer.getInventory()` and `ItemContainer.getOutermostContainer()` APIs; mocked tests cover nested lookup, foreign-root rejection, overflow, nested equip and cancellation rollback. Actual in-game bag/hand behavior remains unverified.
 - [x] Verify Original `BridgeSound.sfx(body, sound)` and `na_brushteeth.xml`; implement `NA_BrushTeeth1`–`4` playback/stopping through Companion 2's own emitter with per-task sound-handle ownership and retryable stop cleanup.
 - [x] Match Original `Bridge.time` elapsed-tick calculation and `getGameTime():getTrueMultiplier()` [1,10] clamp from `BridgeTask.ffMult()`; match zero-based 180-tick sound timer; test 600/960 tick bounds, periodic restart, failed stop retry, and 4x fast-forward completion.
+- [x] Add bounded recursive inventory traversal with aggregate item/container/depth caps; verify every nested item belongs to its enumerated container and its outermost container is Companion 2's root inventory.
+- [x] Add nested inventory failure-injection regressions for nested lookup, foreign outermost owner, total-item overflow, nested Brush Teeth validation/equip, and cancellation hand/animation rollback.
+- [x] Verify exact B42.23 runtime signatures for `ItemContainer.getItems()`, `ItemContainer.getOutermostContainer()`, `ItemContainer.getFirstTypeRecurse(String)`, and `InventoryContainer.getInventory()` in the Java runtime CI gate (Push run 52327818847; PR run 52327827617).
