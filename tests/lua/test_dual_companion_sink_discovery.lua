@@ -98,6 +98,12 @@ squares["10:9:0"]=nil
 
 assert(SD.discover(body,{radius=SD.MAX_RADIUS+1})==nil,"radius above hard cap must reject")
 assert(SD.discover(nil)==nil,"missing actor must reject")
+local oldGetX=body.getX
+body.getX=function() return 20.5 end
+local mismatch, mismatchError=SD.discover(body,{radius=2})
+assert(mismatch==nil and mismatchError:find("do not match"),
+    "actor coordinate/current-square mismatch must fail closed")
+body.getX=oldGetX
 
 -- A sink with unreadable quality must fail the entire discovery, not be assumed clean.
 local unreadableSquare=square(10,9,0,list({}))
