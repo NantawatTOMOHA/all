@@ -155,6 +155,24 @@ function BA.findBrush(body)
     return nil, "no supported toothbrush in Companion 2's direct inventory"
 end
 
+function BA.hasBrush(slot)
+    if slot ~= 2 then return false, "only Companion 2 may use this adapter" end
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
+        return false, "actor registry unavailable"
+    end
+    local ok, record, status = pcall(registry.resolve, 2)
+    if not ok or status ~= "loaded" or type(record) ~= "table" then
+        return false, "Companion 2 is not uniquely loaded"
+    end
+    local brush, reason = BA.findBrush(record.body)
+    if brush == nil then return false, reason end
+    local left, cooldownError = cooldownLeft()
+    if left == nil then return false, cooldownError end
+    if left > 0 then return false, "brush cooldown active" end
+    return true
+end
+
 local function cooldownLeft()
     local age = worldAgeHours()
     local sim = D.SimLife
