@@ -335,3 +335,15 @@ Keep drainable/fluid items, replacement items, and hand-required foods excluded 
 The Eat adapter now records `job.state.animationStarted=true` only after its `Eat` bump is positively read back. During cleanup, an empty bump type after a verified start is not treated as restored ownership: a different controller may have taken over and finished between ticks. In that state, preserve `BumpAnimFinished` rather than forcing it true. Only clear/restore the latch while the current bump is still the adapter's `Eat`, or restore the latch after a failed start that never verified an Eat bump and has no foreign bump active.
 
 The regression now covers both a still-active foreign `ClimbFence` and a foreign animation that has already cleared while its latch remains false. It also verifies no new Eat job enters the queue while the foreign bump is active. Source and test blobs: `8fe86b811ec72dbef18ce6a61074d03970c85af9` and `e6648062ab6141c1c02493867dae405655e9e222`.
+
+## 2026-12-28 — BrushTeeth / WashSink implementation gate
+
+The primary Original task references have now been retrieved and hash-checked against the repository fallback mirror:
+
+- `BridgeTaskBrushTeeth.lua`: `8a3bc5aa754578c70d0198a8636aa6f996eca636`.
+- `BridgeTaskWashSink.lua`: `1748e8e59653d393ba58c4a8648306beb5c934aa`.
+- `BridgeWash.lua`: `d0eb53d757ca038a8387aef965d0d2b074e332b2`.
+- `BridgeTask.lua`: `d077967e9f5367ab34860bb4db394caca26c8c38`.
+
+The Original BrushTeeth flow is not a safe direct adapter: it depends on singleton task phase/target/queue state, uses `holdFillItem` (weapon put-away, hand mutation, shared prop and redress), and defaults its cooldown to `Bridge.store`. The sink lookup is parameterized by body but its boundedness and world-target validation are not yet established. The WashSink flow has even broader side effects: hand/weapon transitions, visual dirt/blood mutation, sink-fluid mutation, and save-outfit behavior. Therefore neither handler is marked implemented in this revision. No unsupported handler or fake hygiene completion was added. See `SOURCE_REFERENCE_MAP_B42.23.md` for the exact source paths, SHAs and implementation gate.
+
