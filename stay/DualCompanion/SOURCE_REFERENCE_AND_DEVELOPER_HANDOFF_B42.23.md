@@ -301,3 +301,10 @@ Important remaining work:
 4. Reconcile save/reload, chunk unload, threat-scan edge cases and the full copied-save matrix. Do not claim autonomy parity or release readiness.
 
 Clock source reference: B42.23 `GameTime.getTimeOfDay()`, `getNightsSurvived()`, and `getWorldAgeHours()` are documented at https://projectzomboid.com/modding/zombie/GameTime.html; vanilla code demonstrates `GameTime.getInstance():getTimeOfDay()` in https://github.com/Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua/blob/main/server/Farming/SFarmingSystem.lua. Runtime calls must remain protected and fail closed.
+
+
+### 2026-12-28 — Eat animation ownership follow-up
+
+A cancellation regression now covers a second controller taking over the bump animation while the Eat task is active. The adapter must preserve both the foreign bump type and its completion latch; it must not clear a `ClimbFence` animation or force `BumpAnimFinished=true`. Only the adapter's own `Eat` animation may be cleared/restored. The exact regression lives in `tests/lua/test_dual_companion_lifecycle.lua`.
+
+The code and regression have been committed separately. Verify fresh Push and PR CI on the new branch head before marking the checklist item green. This mock regression still requires copied-save validation in B42.23.
