@@ -606,6 +606,7 @@ function SL.recordActivity(slot, activity, outcome, note, operationId)
         return true, "already-recorded"
     end
     local at = nowMs()
+    if not finite(at) or at < 0 then return false, "activity clock unavailable" end
     local count = clamp(profile.activityCounts[activity], 0, 2147483647)
     profile.activityCounts[activity] = count + 1
     profile.totalActivities = clamp(profile.totalActivities + 1, 0, 2147483647)
