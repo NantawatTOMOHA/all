@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after bounded nested inventory and Seat/Bed path-token regression work. Current ledger: 724 done, 81 partial, 178 open (983 total; strict checked-box ratio 73.65%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after bounded nested inventory, Seat/Bed path-token regression work, and current-head CI verification. Current ledger before this reconciliation: 724 done, 81 partial, 178 open (983 total; strict checked-box ratio 73.65%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -120,7 +120,7 @@ Important: upstream B42.23 melee and firearms are singleton-based. The source au
 - [x] Lease acquisition fails closed when the monotonic clock is missing, throws, or returns NaN; expiry pruning never invents a timestamp.
 - [x] Lease owner/task/object identities accept only stable string or finite numeric IDs; table/userdata/boolean addresses cannot become resource keys.
 - [x] Expiry pruning also removes corrupt leases with missing/non-finite/non-integer tokens or malformed owner/task identities, preventing permanently stranded reservations.
-- [~] Secondary bounded waypoint executor plus generic actor-owned job lifecycle runtime; the first four upstream leaf kinds (`lightsOn`/`lightsOff`/`openCurtains`/`closeCurtains`) are now registered, but the other 31 kinds remain unregistered.
+- [~] Secondary bounded waypoint executor plus generic actor-owned job lifecycle runtime; eight upstream leaf kinds (`lightsOn`/`lightsOff`/`openCurtains`/`closeCurtains`/`openDoors`/`closeDoors`/`openWindows`/`closeWindows`) are registered as adjacent-only actions. The other 27 upstream task kinds remain unregistered.
 - [~] Full upstream job catalogue inventory is now mapped at the registration/file level; full per-kind dependency/side-effect audits and actor-safe task-family migration remain incomplete.
 - [~] Generic job start/update/cancel/timeout/resource-contention retry and actor-invalidation cleanup are implemented and regression-tested; per-family retry/interruption semantics and live death/chunk-unload job behavior still need in-game validation.
 - [ ] Loot, cleaning, farming, crafting, chopping, first aid, home chores and autonomous activities.
@@ -1387,8 +1387,8 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [~] Release active object bindings on validation/enqueue failure, completion and successful active cancellation; queued cancellation relies on the bounded TTL. Current-head CI is pending.
 - [x] Reuse the existing TaskRuntime lease acquisition/renewal/release, WorldCoordinator, D.approachSecondary / D.stopSecondaryPath, and shared Sim Life threat scanner. No duplicate queue, scheduler, path controller or lease manager added.
 - [~] Implement and register Companion 2 Brush Teeth handler with bounded recursive toothbrush lookup (512 total items / 64 containers / depth 4), exact sink validation, token-scoped path ownership, BrushTeeth animation ownership, primitive hand snapshot, conditional hand restoration, retry-safe cleanup, randomized 600–960 tick-equivalent duration, Original fast-forward multiplier semantics, and actor-bound sound. Automated regression and B42.23 API gates are passing on recent commits; latest full Push/PR CI and copied-save gameplay confirmation remain pending.
-- [~] Add profile-local 12-world-hour cooldown storage (16-key cap) and brushing_teeth activity (+12 profile hygiene); independent completion commits and bounded retry logic are implemented, but current-head regression CI is pending.
-- [~] Integrate low-hygiene scheduling when Companion 2 autonomy is explicitly enabled, mode is Stay, and the shared threat gate is safe; scheduler retains job ID/revision and delegates cancellation to TaskRuntime. Current-head scheduler regression CI is pending.
+- [x] Add profile-local 12-world-hour cooldown storage (16-key cap) and brushing_teeth activity (+12 profile hygiene); independent completion commits, bounded retry logic, and current-head automated regressions are implemented. Copied-save gameplay remains pending.
+- [x] Integrate low-hygiene scheduling when Companion 2 autonomy is explicitly enabled, mode is Stay, and the shared threat gate is safe; scheduler retains job ID/revision and delegates cancellation to TaskRuntime. Current-head scheduler regression CI passes; copied-save gameplay remains pending.
 - [x] Do not consume sink water or toothbrush: Original BrushTeeth does neither; preserve its verified side-effect contract.
 - [x] Split BrushTeeth completion into explicit brushing, restoring and committing phases; retries after animation cleanup do not require the BrushTeeth bump to remain active.
 - [x] Track cooldown and hygiene commits independently, freeze the 12-hour cooldown expiry before first attempt, and bound transient profile-commit retries.
@@ -1403,8 +1403,8 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Preserve an existing path owner token when a route re-request is deferred; test cancellation after re-request failure.
 - [x] Add failure-injection regressions for cooldown failure, activity failure after cooldown success, retry completion, and path cancellation when the task never owned a route.
 - [~] Add tests for exact object replacement, active binding TTL/token ownership, stale release after rebind, duplicate enqueue, queue rejection, validation failure, exact stand-square rejection, adapter start/update/completion, foreign animation preservation, partial hand setter rollback, delayed secondary restore with later foreign primary takeover, path cleanup retry/token isolation/deferred abort/re-request, threat interruption, Original enable flag, profile cooldown bounds, idempotent activity receipt replay/cap, randomized 600/960 tick bounds, 4x fast-forward timing, periodic sound restart, final sound-before-completion ordering, stop retry, and scheduler duplicate/cancel/settlement behavior. Latest full test result is not yet green.
-- [~] Add CI syntax/runtime execution and exact B42.23 Java API-name gates for setPrimaryHandItem, setSecondaryHandItem, resetModelNextFrame and faceLocationF. Latest-head results are pending.
-- [ ] Verify latest-head Push and PR CI both green, including exact B42.23 runtime API inspection.
+- [x] Add CI syntax/runtime execution and exact B42.23 Java API-name gates for setPrimaryHandItem, setSecondaryHandItem, resetModelNextFrame and faceLocationF. Latest-head Push and PR-event workflows both pass.
+- [x] Verify latest-head Push and PR CI both green, including exact B42.23 runtime API inspection (HEAD `fb9cab29709aec5f14c68578a375efae9b9fda22`; Push run `52328909432`; PR run `52328919589`; all 3 jobs passed in each run).
 - [ ] Run copied-save in-game tests with the actual Original mod and Companion 2: find sink, walk to adjacent tile, verify brush animation/hand restoration, 12-hour cooldown, hygiene gain, threat interruption, mode change, save/load and chunk unload.
 - [ ] Run full integration matrix with ZombieBuddy, Viewpoint, Project A-Life and TDDUP enabled; verify Companion 1 is unchanged and all NPC/A-Life systems remain active.
 - [~] Implement bounded depth-first nested toothbrush search for Companion 2 (512 total items, 64 containers, depth 4) using the exact B42.23 `InventoryContainer.getInventory()` and `ItemContainer.getOutermostContainer()` APIs; mocked tests cover nested lookup, foreign-root rejection, overflow, nested equip and cancellation rollback. Actual in-game bag/hand behavior remains unverified.
@@ -1413,3 +1413,12 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Add bounded recursive inventory traversal with aggregate item/container/depth caps; verify every nested item belongs to its enumerated container and its outermost container is Companion 2's root inventory.
 - [x] Add nested inventory failure-injection regressions for nested lookup, foreign outermost owner, throwing `getInventory()`, cycle detection, total-item overflow, nested Brush Teeth validation/equip, and cancellation hand/animation rollback.
 - [x] Verify exact B42.23 runtime signatures for `ItemContainer.getItems()`, `ItemContainer.getOutermostContainer()`, `ItemContainer.getFirstTypeRecurse(String)`, and `InventoryContainer.getInventory()` in the Java runtime CI gate (Push run 52327818847; PR run 52327827617).
+
+
+## Current-head CI reconciliation — 2026-12-28
+
+- [x] Re-fetched PR #46 and confirmed the tested branch head is `fb9cab29709aec5f14c68578a375efae9b9fda22`.
+- [x] Push run `52328909432` completed successfully: all three jobs passed (Dual Companion B42.23 runtime/lifecycle/API checks, changed-PR Lua 5.1 syntax/regressions, and SmartZOptimizer Java 25 compile).
+- [x] PR-event run `52328919589` completed successfully: the same three jobs passed.
+- [x] Rechecked that the exact nested-inventory API guard and Seat/Bed path ownership assertions are included in the tested branch files.
+- [~] CI green is automated evidence only. It does not close live B42.23 copied-save tests, full 35-kind task parity, combat execution, inventory/appearance parity, or full mod-stack integration.
