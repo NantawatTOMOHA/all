@@ -292,7 +292,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 local cancelled = runtime.cancel(slot, persistentId, generation, state.brushTaskId,
                     mode ~= "stay" and "mode-changed" or "brush-interrupted")
                 if cancelled ~= true then return true, "Brush Teeth rollback/cleanup pending" end
-                state.brushTaskId, state.brushRevisionBefore = nil, nil, nil
+                state.brushTaskId, state.brushRevisionBefore = nil, nil
                 return true, "Brush Teeth task cancelled safely"
             end
             return true, location == "queued" and "Brush Teeth task queued"
@@ -301,7 +301,7 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
         local settled = task.activeJob == nil and finite(task.jobRevision)
             and finite(state.brushRevisionBefore) and task.jobRevision > state.brushRevisionBefore
         local completed = settled and task.jobStatus == "completed"
-        state.brushTaskId, state.brushRevisionBefore = nil, nil, nil
+        state.brushTaskId, state.brushRevisionBefore = nil, nil
         if completed then
             state.lastDecisionAt = now
             return true, "Brush Teeth completed after TaskRuntime settlement"
