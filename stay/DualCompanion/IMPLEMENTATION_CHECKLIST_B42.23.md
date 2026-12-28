@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after token-scoped path cleanup retry hardening. Current ledger: 717 done, 81 partial, 180 open (978 total; strict checked-box ratio 73.31%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after strict task-token path-stop authorization. Current ledger: 718 done, 81 partial, 180 open (979 total; strict checked-box ratio 73.34%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1394,6 +1394,7 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Track cooldown and hygiene commits independently, freeze the 12-hour cooldown expiry before first attempt, and bound transient profile-commit retries.
 - [x] Claim secondary path ownership only after the shared controller reports a live moving route; actor-busy and no-route retry states do not trigger foreign path cancellation.
 - [x] Pass the unique task token through shared secondary path acquisition and cleanup; reject active-route takeover and make stale-token/no-owner stop requests no-ops.
+- [x] Make the exported secondary path stop API a strict no-op without an exact task token; test that unscoped callers cannot cancel a token-owned route.
 - [x] Add lifecycle regressions proving a foreign token cannot take over or stop an active route and a stale owner cannot stop a newer route after reacquisition.
 - [x] Preserve task-owned path cleanup through path-update failure and deferred engine abort; add failure-injection tests for both retry paths.
 - [x] Add failure-injection regressions for cooldown failure, activity failure after cooldown success, retry completion, and path cancellation when the task never owned a route.
