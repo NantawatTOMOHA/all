@@ -27,6 +27,15 @@ local function finite(value)
         and value ~= math.huge and value ~= -math.huge
 end
 
+local function safeErrorText(value)
+    local ok, message = pcall(tostring, value)
+    if ok and type(message) == "string" then
+        if #message > 256 then return message:sub(1, 256) end
+        return message
+    end
+    return "unprintable callback error"
+end
+
 local function nowMs()
     if type(getTimestampMs) ~= "function" then return nil end
     local ok, value = pcall(getTimestampMs)
@@ -275,12 +284,12 @@ local function invokeHandler(handler, method, record, context, job, reason, pers
     if persistState then
         if type(view.state) ~= "table" then
             return false, ok and "handler state must remain a table"
-                or (tostring(result) .. "; handler state must remain a table")
+                or (safeErrorText(result) .. "; handler state must remain a table")
         end
         local stateCopy, stateError = clonePayload(view.state)
         if stateError ~= nil or type(stateCopy) ~= "table" then
             local reasonText = stateError or "handler state is invalid"
-            return false, ok and reasonText or (tostring(result) .. "; " .. reasonText)
+            return false, ok and reasonText or (safeErrorText(result) .. "; " .. reasonText)
         end
         job.handlerState = stateCopy
     end
@@ -357,7 +366,7 @@ local function finish(task, record, context, job, status, reason, callCancel)
 end
 
 local function callbackResult(ok, result)
-    if not ok then return "failed", tostring(result) end
+    if not ok then return "failed", safeErrorText(result) end
     if result == "completed" then return "completed", nil end
     if result == true or result == "running" then return "running", nil end
     if result == false then return "failed", "handler rejected task" end
@@ -482,7 +491,7 @@ function RT.cancel(slot, persistentId, generation, jobId, reason)
     if not callOK then
         task.jobStatus = "cancel-runtime-error"
         task.jobRevision = task.jobRevision + 1
-        return false, tostring(result)
+        return false, safeErrorText(result)
     end
     return result, detail
 end
@@ -548,7 +557,7 @@ local function updateJob(slot, persistentId, generation)
                 task.jobQueue[#task.jobQueue + 1] = nextJob
                 task.jobStatus = "waiting-resource"
                 task.jobRevision = task.jobRevision + 1
-                return false, "target unavailable: " .. tostring(acquireOK and leaseStatus or claimed)
+                return false, "target unavailable: " .. safeErrorText(acquireOK and leaseStatus or claimed)
             end
             nextJob.leaseToken = token
             if not validLeaseToken(token) then
@@ -571,7 +580,7 @@ local function updateJob(slot, persistentId, generation)
                 -- validation-only rejection.
                 task.jobStatus = released and "validation-failed" or "lease-release-failed"
                 task.jobRevision = task.jobRevision + 1
-                return false, validOK and (validReason or "task validation rejected") or tostring(validResult)
+                return false, validOK and (validReason or "task validation rejected") or safeErrorText(validResult)
             end
         end
         nextJob.startedAt = now
@@ -685,7 +694,7 @@ function RT.update(slot, persistentId, generation)
             local active = task.activeJob
             if type(active) == "table" then
                 finish(task, record, context, active, "failed",
-                    "task runtime exception: " .. tostring(result), true)
+                    "task runtime exception: " .. safeErrorText(result), true)
             else
                 task.jobStatus = "runtime-error"
                 task.jobRevision = task.jobRevision + 1
@@ -700,7 +709,7 @@ function RT.update(slot, persistentId, generation)
                 task.jobRevision = (finite(task.jobRevision) and task.jobRevision or 0) + 1
             end)
         end
-        return false, tostring(result)
+        return false, safeErrorText(result)
     end
     return result, reason
 end
@@ -973,7 +982,7 @@ local function makeWorldToggleHandler(label, prefix, resolve, toggle, desiredSta
             local afterObject, afterState = resolve(payload.x, payload.y, payload.z, body)
             if afterObject ~= nil and afterState == desiredState then return "completed" end
             return false, toggleOK and (label .. " did not reach requested state")
-                or (label .. " toggle failed: " .. tostring(toggleResult))
+                or (label .. " toggle failed: " .. safeErrorText(toggleResult))
         end,
         update = function(body, _, job)
             local state = job.state
