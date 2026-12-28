@@ -42,6 +42,8 @@ local candidate={object={},square={},targetKey="sink:12:10:0:4",objectIndex=4,
 local stand={x=10.5,y=10.5,z=0}
 local queued
 local handler
+local cooldownCalls, activityCalls = 0, 0
+local failCooldownOnce, failActivityOnce = false, false
 DualCompanion = {
     Registry={resolve=function(slot)
         assert(slot==2)
@@ -69,11 +71,21 @@ DualCompanion = {
         end,
         setCooldown=function(slot,key,untilAge)
             assert(slot==2 and key=="brush_teeth")
+            cooldownCalls=cooldownCalls+1
+            if failCooldownOnce then
+                failCooldownOnce=false
+                return false,"injected cooldown failure"
+            end
             DualCompanion.SimLife.cooldownUntil=untilAge
             return true
         end,
         recordActivity=function(slot,activity,outcome,note)
             assert(slot==2 and activity=="brushing_teeth" and outcome=="completed")
+            activityCalls=activityCalls+1
+            if failActivityOnce then
+                failActivityOnce=false
+                return false,"injected activity failure"
+            end
             DualCompanion.SimLife.activity=activity
             return true
         end,
@@ -163,6 +175,39 @@ assert(DualCompanion.SimLife.activity=="brushing_teeth",
 assert(DualCompanion.SinkDiscovery.boundKey==nil
         and DualCompanion.SinkDiscovery.releaseCount==1,
     "successful completion must release the active Java sink object binding")
+
+-- Completion must remain retryable after animation cleanup, hand restoration,
+-- cooldown commit failure, and a later activity commit failure.
+now=now+1
+worldAge=30
+queued=nil
+failCooldownOnce=true
+failActivityOnce=true
+local cooldownCallsBefore, activityCallsBefore=cooldownCalls,activityCalls
+assert(BA.enqueue(2)==true)
+job={id="job-profile-retry",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+now=now+BA.DURATION_MS
+assert(handler.update(body,context,job)==false,
+    "injected cooldown failure must keep task in retryable completion phase")
+assert(job.state.phase=="committing" and bump=="" and primary==nil and secondary==nil,
+    "animation and hand cleanup must settle before profile commit retries")
+assert(handler.update(body,context,job)==false,
+    "injected activity failure must retry without repeating the successful cooldown")
+assert(job.state.cooldownCommitted==true and job.state.activityCommitted~=true,
+    "cooldown and activity commits must track independent success")
+assert(handler.update(body,context,job)=="completed",
+    "profile activity retry must complete the Brush Teeth task")
+assert(cooldownCalls==cooldownCallsBefore+2,
+    "cooldown must retry once after failure and must not repeat after success")
+assert(activityCalls==activityCallsBefore+2,
+    "activity must retry once after failure and must not be double-recorded")
+assert(DualCompanion.SimLife.cooldownUntil==worldAge+BA.COOLDOWN_HOURS,
+    "successful retry must persist the original bounded cooldown expiry")
+assert(DualCompanion.SinkDiscovery.boundKey==nil,
+    "successful retried completion must release the exact sink binding")
 
 -- A foreign animation replacing BrushTeeth is never cleared by cancellation.
 now = now + 1
