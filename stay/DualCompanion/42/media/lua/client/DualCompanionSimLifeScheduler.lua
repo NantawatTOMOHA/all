@@ -275,6 +275,40 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
         end
     end
 
+    -- Brush Teeth is a separate actor-owned sink task. The adapter itself
+    -- commits the profile cooldown and hygiene benefit only after animation,
+    -- hand restoration, and sink postconditions have all succeeded.
+    if state.brushTaskId ~= nil then
+        local present, location = taskContains(task, state.brushTaskId)
+        if present then
+            local active = task.activeJob
+            if location == "active" and (type(active) ~= "table" or active.kind ~= "brushTeeth") then
+                return false, "scheduler Brush Teeth task ownership mismatch"
+            end
+            if profile.autonomyEnabled ~= true or mode ~= "stay" or threatSafe ~= true then
+                if type(runtime) ~= "table" or type(runtime.cancel) ~= "function" then
+                    return true, "Brush Teeth cancellation adapter unavailable"
+                end
+                local cancelled = runtime.cancel(slot, persistentId, generation, state.brushTaskId,
+                    mode ~= "stay" and "mode-changed" or "brush-interrupted")
+                if cancelled ~= true then return true, "Brush Teeth rollback/cleanup pending" end
+                state.brushTaskId, state.brushRevisionBefore, state.brushStarted = nil, nil, nil
+                return true, "Brush Teeth task cancelled safely"
+            end
+            if location == "active" then state.brushStarted = true end
+            return true, location == "queued" and "Brush Teeth task queued"
+                or "Brush Teeth task owns Companion 2"
+        end
+        local settled = task.activeJob == nil and finite(task.jobRevision)
+            and finite(state.brushRevisionBefore) and task.jobRevision > state.brushRevisionBefore
+        local completed = settled and task.jobStatus == "completed"
+        state.brushTaskId, state.brushRevisionBefore, state.brushStarted = nil, nil, nil
+        if completed then
+            state.lastDecisionAt = now
+            return true, "Brush Teeth completed after TaskRuntime settlement"
+        end
+    end
+
     -- Eating is a separate actor-owned job from chair rest. It may consume
     -- only an exact safe food item already inside Companion 2's own inventory.
     if state.eatTaskId ~= nil then
@@ -368,6 +402,33 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
                 end
                 state.lastDecisionAt = now
                 return false, taskId or decisionError or "actor-owned Eat task could not be queued"
+            end
+        end
+    end
+
+    local lowHygiene = type(profile.needs) == "table"
+        and finite(profile.needs.hygiene) and profile.needs.hygiene < 45
+    local brushAdapter = D.BrushAdapter
+    if lowHygiene and type(brushAdapter) == "table"
+            and type(brushAdapter.hasBrush) == "function"
+            and type(brushAdapter.enqueue) == "function" then
+        local readyOK, ready = pcall(brushAdapter.hasBrush, slot)
+        if readyOK and ready == true then
+            local decision, decisionError = SL.chooseActivity(slot, {
+                safe=true, hour=hour, available={brushing_teeth=true},
+            })
+            if type(decision) == "table" and decision.activity == "brushing_teeth" then
+                local revisionBefore = finite(task.jobRevision) and task.jobRevision or 0
+                local queued, taskId = brushAdapter.enqueue(slot)
+                if queued == true and type(taskId) == "string" and taskId ~= "" then
+                    state.lastDecisionAt = now
+                    state.brushTaskId = taskId
+                    state.brushRevisionBefore = revisionBefore
+                    state.brushStarted = false
+                    return true, "Brush Teeth task queued"
+                end
+                state.lastDecisionAt = now
+                return false, taskId or decisionError or "actor-owned Brush Teeth task could not be queued"
             end
         end
     end
