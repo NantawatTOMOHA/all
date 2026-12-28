@@ -220,6 +220,13 @@ jobs:
           javap -classpath "$jar" -p zombie.inventory.InventoryItem > "$RUNNER_TEMP/InventoryItem.txt"
           javap -classpath "$jar" -p zombie.inventory.types.Food > "$RUNNER_TEMP/Food.txt"
           javap -classpath "$jar" -p zombie.inventory.ItemContainer > "$RUNNER_TEMP/ItemContainer.txt"
+          # Nested inventory traversal is gated against the exact committed B42.23 fixture.
+          inventory_container_class="zombie.inventory.types.InventoryContainer"
+          javap -classpath "$jar" -p "$inventory_container_class" > "$RUNNER_TEMP/InventoryContainer.txt"
+          grep -F 'getInventory();' "$RUNNER_TEMP/InventoryContainer.txt"
+          grep -F 'getItems();' "$RUNNER_TEMP/ItemContainer.txt"
+          grep -F 'getOutermostContainer();' "$RUNNER_TEMP/ItemContainer.txt"
+          grep -F 'getFirstTypeRecurse' "$RUNNER_TEMP/ItemContainer.txt"
           grep -F 'extends zombie.characters.IsoGameCharacter' "$RUNNER_TEMP/IsoZombie.txt"
           grep -F 'String getBumpType();' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'void setBumpType(java.lang.String);' "$RUNNER_TEMP/IsoGameCharacter.txt"
