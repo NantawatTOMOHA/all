@@ -1309,6 +1309,7 @@ Recalculated against the complete file at branch head `a1fc08752049443b8b1d5690a
 - [x] Traced Original `BridgeWash.clean` client water command and confirmed it addresses `BridgeData.owner()`; prohibited direct reuse from the secondary adapter.
 - [ ] Implement a bounded Companion 2 sink scan with hard square/object/candidate caps and overflow-fail-closed semantics.
 - [x] Implement secondary-body adjacent-square resolution using `AdjacentFreeTileFinder.Find(sinkSquare, exactCompanion2Body)`; verify same-floor one-tile adjacency and recheck exact sink identity after the finder call.
+- [x] Read the Java class proxy's `Find` member under `pcall` instead of requiring the proxy itself to have Lua type `table`; this preserves compatibility with Kahlua Java proxy types.
 - [ ] Verify the complete B42.23 stand-square/path lifecycle and implement actor-owned pathing plus arrival/during-path revalidation.
 - [ ] Implement exact sink object identity, WorldCoordinator lease, arrival revalidation, water quality/amount checks, and cancellation-safe lease cleanup.
 - [ ] Add regression tests for scan overflow, JNI failures, cache interference, primary-owner substitution, stale/moved sink, tainted/empty water, concurrent reservation, actor generation change, and cleanup retries.
