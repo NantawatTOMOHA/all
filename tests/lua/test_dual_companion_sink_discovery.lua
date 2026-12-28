@@ -63,6 +63,9 @@ assert(found.candidates[1].object==target,"exact sink object identity must be re
 assert(found.candidates[1].targetKey=="sink:12:10:0:4","sink target key must include exact square/object index")
 assert(found.scannedSquares==25,"radius-two scan must inspect exactly 25 squares")
 
+assert(SD.bindCandidate(found.candidates[1])==true,
+    "selected candidate must be pinned to its exact live Java object for the active lease")
+
 -- Re-resolution uses only primitive coordinates/object identity, not persisted userdata.
 local exact, exactError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
 assert(exact and exactError==nil and exact.object==target and exact.square==targetSquare,
@@ -70,6 +73,15 @@ assert(exact and exactError==nil and exact.object==target and exact.square==targ
 local stale, staleError=SD.resolveExact(body,12,10,0,99,found.candidates[1].targetKey)
 assert(stale==nil and type(staleError)=="string",
     "replacement or changed object index must not inherit the old sink lease identity")
+
+local replacement=sink(targetSquare,4,80,false)
+targetSquare.getObjects=function() return list({replacement}) end
+local replaced, replacedError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
+assert(replaced==nil and type(replacedError)=="string",
+    "a replacement object reusing the same square/index/key must not inherit the active sink lease")
+targetSquare.getObjects=function() return list({target}) end
+assert(SD.release(found.candidates[1].targetKey)==true,
+    "terminal sink lease cleanup must release the exact object binding")
 
 -- Adjacent resolution must pass the exact Companion 2 body to the engine finder.
 local standSquare=square(13,10,0,list({}))
