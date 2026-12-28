@@ -328,3 +328,10 @@ Follow-up source inspection corrected an easy-to-make assumption: Original `Brid
 The Add-on's intentionally narrow Eat path removes one exact, safe, non-drainable, single-count item from Companion 2's own inventory. Sim Life hunger is profile data, not vanilla player nutrition: the configured +12 hunger recovery is awarded only after TaskRuntime confirms completed removal and settles the task/lease. The lifecycle regression verifies hunger 20 -> 32 after settlement and verifies that `body.Eat()` is never invoked.
 
 Keep drainable/fluid items, replacement items, and hand-required foods excluded until their complete secondary-actor transaction and rollback are separately implemented and tested.
+
+
+### 2026-12-28 — Foreign animation completion race
+
+The Eat adapter now records `job.state.animationStarted=true` only after its `Eat` bump is positively read back. During cleanup, an empty bump type after a verified start is not treated as restored ownership: a different controller may have taken over and finished between ticks. In that state, preserve `BumpAnimFinished` rather than forcing it true. Only clear/restore the latch while the current bump is still the adapter's `Eat`, or restore the latch after a failed start that never verified an Eat bump and has no foreign bump active.
+
+The regression now covers both a still-active foreign `ClimbFence` and a foreign animation that has already cleared while its latch remains false. It also verifies no new Eat job enters the queue while the foreign bump is active. Source and test blobs: `8fe86b811ec72dbef18ce6a61074d03970c85af9` and `e6648062ab6141c1c02493867dae405655e9e222`.
