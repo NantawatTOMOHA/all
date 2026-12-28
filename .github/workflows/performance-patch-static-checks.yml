@@ -143,6 +143,7 @@ jobs:
             tests/lua/test_dual_companion_sink_discovery.lua
             tests/lua/test_dual_companion_brush_adapter.lua
             tests/lua/test_dual_companion_sim_life_cooldowns.lua
+            tests/lua/test_dual_companion_sim_life_scheduler_brush.lua
             pz42.23/projectzomboid.jar
           sparse-checkout-cone-mode: false
       - name: Install Lua 5.1
@@ -165,10 +166,12 @@ jobs:
           lua5.1 tests/lua/test_dual_companion_task_runtime.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSinkDiscovery.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionZZBrushAdapter.lua
           lua5.1 tests/lua/test_dual_companion_sink_discovery.lua
           lua5.1 tests/lua/test_dual_companion_brush_adapter.lua
           lua5.1 tests/lua/test_dual_companion_sim_life_cooldowns.lua
+          lua5.1 tests/lua/test_dual_companion_sim_life_scheduler_brush.lua
       - name: Validate Dual Companion dependency classifications
         shell: bash
         run: |
