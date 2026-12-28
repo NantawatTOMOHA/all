@@ -314,11 +314,23 @@ local function stopBrushSound(body, job)
 end
 
 local function currentNearStand(body, payload)
+    if type(payload) ~= "table" or not integer(payload.standX, -1000000, 1000000)
+            or not integer(payload.standY, -1000000, 1000000)
+            or not integer(payload.standZ, -1000, 1000) then return false end
     local ok, x, y, z = pcall(function() return body:getX(), body:getY(), body:getZ() end)
     if not ok or not finite(x) or not finite(y) or not finite(z)
             or math.floor(z) ~= payload.standZ then return false end
+    local squareOK, square = call(body, "getCurrentSquare")
+    if not squareOK or square == nil then return false end
+    local xOK, squareX = call(square, "getX")
+    local yOK, squareY = call(square, "getY")
+    local zOK, squareZ = call(square, "getZ")
+    if not xOK or not yOK or not zOK or squareX ~= payload.standX
+            or squareY ~= payload.standY or squareZ ~= payload.standZ then
+        return false
+    end
     local dx, dy = x - (payload.standX + 0.5), y - (payload.standY + 0.5)
-    return dx * dx + dy * dy <= 2.25
+    return dx * dx + dy * dy <= 1.0
 end
 
 -- Mark the shared path as owned only after the controller confirms a live
