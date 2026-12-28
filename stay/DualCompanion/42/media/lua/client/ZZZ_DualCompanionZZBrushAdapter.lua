@@ -648,7 +648,11 @@ local handler = {
         if state.phase == "brushing" then
             if state.animationStarted ~= true or not finite(state.startedAtMs)
                     or not finite(state.durationMs)
-                    or state.durationMs < 10000 or state.durationMs > 16000 then
+                    or state.durationMs < 10000 or state.durationMs > 16000
+                    or not finite(state.soundIntervalMs)
+                    or state.soundIntervalMs < 100 or state.soundIntervalMs > 60000
+                    or not finite(state.nextSoundAtMs)
+                    or type(state.soundBase) ~= "string" or #state.soundBase > 64 then
                 return false, "brush animation lifecycle state is invalid"
             end
             if not currentNearStand(body, job.payload) then
