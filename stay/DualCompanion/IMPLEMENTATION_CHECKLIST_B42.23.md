@@ -1467,3 +1467,10 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Completion, rollback/cancel, state-less cancel, and explicit enqueue rejection now share the same guarded release boundary; malformed rollback payloads fail closed instead of dereferencing missing fields.
 - [x] Added regressions for a throwing release callback and malformed cancel payload; failed release retains the exact binding until retry/expiry instead of leaking an exception or clearing ownership evidence.
 - [~] Automated mocked callback tests are added; actual JNI-backed object binding, release retry timing, and full in-game mod-stack lifecycle remain unverified.
+
+## Wash Sink task-family source audit — 2026-12-29
+
+- [~] Audited `BridgeTaskWashSink.lua` and `BridgeWash.lua` against the bundled B42.23 source; mapped the shared task/route/animation state, water selection, cleaning side effects, and primary-player server command ownership.
+- [x] Confirmed the existing Brush Teeth SinkDiscovery can be reused only for bounded sink identity/discovery concepts; it is not a wash executor and must not be mistaken for complete `washSink` support.
+- [x] Blocked direct reuse of `BridgeWash.clean` for Companion 2: client water consumption is routed through `BridgeData.owner()`, inventory replacement and worn-item refresh have additional global side effects, and the Original function has no transaction token or rollback contract.
+- [ ] Extract and test actor-owned wash planning, per-item reservation/transaction rollback, secondary-addressed water consumption, and profile completion before registering `washSink`.
