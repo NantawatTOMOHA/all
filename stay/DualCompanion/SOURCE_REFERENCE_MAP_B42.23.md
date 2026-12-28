@@ -384,3 +384,17 @@ No runtime code was changed in this audit. It is a source-derived safety gate, n
 - Original `holdFillItem(body, item)`: `BridgeTask.lua` lines 2515–2532; calls `BridgeWeapon.putAway(body)`, assigns primary/secondary hand items, and calls `BridgeInventory.redress(body)`. It is not an animation-only helper. Original exports it as `BridgeTask.holdFillItem` at line 6629. Do not call it from the add-on.
 - Original BrushTeeth invokes `holdFillItem` at `BridgeTaskBrushTeeth.lua` line 103 and calls `BridgeTask.setBrushCooldown()` at line 154. The latter omits `rec`, so it necessarily takes the primary store default in this single-player path.
 
+
+## 2026-12-28 — bounded Companion 2 sink discovery slice
+
+Primary Original source references (B42.23 package under `stay/Bridge/common`):
+- `work/BridgeWash.lua`, blob SHA `d0eb53d757ca038a8387aef965d0d2b074e332b2`: `isWaterObject` / `waterUnits` / `waterSquare` / `waterProxy` around lines 260–330; `waterRank` around lines 360–400; `waterList` around lines 410–520; `spotNear` / `findBrushWater` around lines 820–850; client water command in `clean` around line 965.
+- `work/tasks/BridgeTaskBrushTeeth.lua`, blob SHA `8a3bc5aa754578c70d0198a8636aa6f996eca636`: source task lifecycle; water/brush preflight and approach around lines 60–105; hand mutation around line 103; completion/cooldown around lines 145–155.
+- `work/BridgeTask.lua`, blob SHA `d077967e9f5367ab34860bb4db394caca26c8c38`: Original recursive brush inventory helper, hand mutation helper, and singleton cooldown; do not call from Companion 2.
+
+New add-on source:
+- `ZZZ_DualCompanionSinkDiscovery.lua`, blob SHA `8078d253e29993b7e3224de4ba709091ff21367a`: bounded square/object/candidate enumeration, Companion 2 position anchor, exact square/object-index target key, only Original water rank 3 sink class, positive fluid amount and readable untainted water; no global cache and no natural-water proxy.
+- `tests/lua/test_dual_companion_sink_discovery.lua`, blob SHA `8343de8113bdd9fe8942696d97df517f0e16e296`: deterministic mocked tests for exact sink identity, radius accounting, tainted/empty/well/proxy exclusion, JNI enumeration failure, per-square overflow and invalid radius.
+- `.github/workflows/performance-patch-static-checks.yml`, blob SHA `19456bde94cf0ca1ec8aaae459396ca07d8c1`: sparse-checkout, Lua parse and execution gates for the new discovery slice.
+
+Important boundary: this is discovery only. It does not resolve an adjacent tile, path, acquire a lease, start BrushTeeth animation, mutate hands, consume water, or set cooldown. Do not register it as a task handler until those contracts and failure paths are implemented.
