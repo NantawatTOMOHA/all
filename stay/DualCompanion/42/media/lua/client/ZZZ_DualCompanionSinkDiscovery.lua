@@ -113,6 +113,74 @@ local function classifySink(object, square)
     return {waterUnits=amount}
 end
 
+-- A tiny active-lease identity registry pins the selected Java object wrapper
+-- only for the lifetime of its TaskRuntime reservation. It is not a scan cache,
+-- is never copied into job payload/state, and is cleared on completion/cancel.
+local boundObjects = {}
+SD.MAX_BOUND_OBJECTS = 16
+SD.BOUND_OBJECT_TTL_MS = 180000
+
+local function clockMs()
+    if type(getTimestampMs) ~= "function" then return nil end
+    local ok, value = pcall(getTimestampMs)
+    if not ok or not finite(value) or value < 0 then return nil end
+    return value
+end
+
+local function pruneBoundObjects(now)
+    local count = 0
+    for key, entry in pairs(boundObjects) do
+        if type(entry) ~= "table" or not finite(entry.expiresAt)
+                or entry.expiresAt <= now then
+            boundObjects[key] = nil
+        else
+            count = count + 1
+        end
+    end
+    return count
+end
+
+function SD.bindCandidate(candidate)
+    if type(candidate) ~= "table" or candidate.object == nil or candidate.square == nil
+            or type(candidate.targetKey) ~= "string" or candidate.targetKey == ""
+            or not integer(candidate.x, -1000000, 1000000)
+            or not integer(candidate.y, -1000000, 1000000)
+            or not integer(candidate.z, -8, 32)
+            or not integer(candidate.objectIndex, 0, 2147483647) then
+        return false, "invalid candidate for active sink lease binding"
+    end
+    local now = clockMs()
+    if now == nil then return false, "monotonic clock unavailable for sink lease binding" end
+    local key, index = sinkIdentity(candidate.object, candidate.square,
+        candidate.x, candidate.y, candidate.z)
+    if key == nil or key ~= candidate.targetKey or index ~= candidate.objectIndex then
+        return false, "candidate identity changed before lease binding"
+    end
+    local quality, qualityError = classifySink(candidate.object, candidate.square)
+    if quality == nil or type(quality) ~= "table" then
+        return false, qualityError or "candidate is no longer a clean water sink"
+    end
+    local count = pruneBoundObjects(now)
+    local existing = boundObjects[key]
+    if existing == nil and count >= SD.MAX_BOUND_OBJECTS then
+        return false, "active sink lease identity capacity reached"
+    end
+    boundObjects[key] = {
+        object=candidate.object, square=candidate.square, targetKey=key,
+        objectIndex=index, x=candidate.x, y=candidate.y, z=candidate.z,
+        expiresAt=now + SD.BOUND_OBJECT_TTL_MS,
+    }
+    return true
+end
+
+function SD.release(targetKey)
+    if type(targetKey) ~= "string" or targetKey == "" or #targetKey > 256 then
+        return false, "invalid sink lease identity"
+    end
+    boundObjects[targetKey] = nil
+    return true
+end
+
 -- Re-resolve a candidate from primitive identity on every lifecycle boundary.
 -- The caller never needs to persist Java userdata in TaskRuntime payload/state.
 function SD.resolveExact(body, x, y, z, objectIndex, targetKey)
@@ -151,6 +219,18 @@ function SD.resolveExact(body, x, y, z, objectIndex, targetKey)
         end
     end
     if found == nil then return fail("exact sink object no longer exists") end
+    local bound = boundObjects[targetKey]
+    local now = clockMs()
+    if type(bound) ~= "table" or now == nil or not finite(bound.expiresAt)
+            or bound.expiresAt <= now then
+        boundObjects[targetKey] = nil
+        return fail("active sink lease object binding is missing or expired")
+    end
+    if found ~= bound.object or square ~= bound.square
+            or bound.targetKey ~= targetKey or bound.objectIndex ~= objectIndex
+            or bound.x ~= x or bound.y ~= y or bound.z ~= z then
+        return fail("sink Java object identity changed during active lease")
+    end
     local key, currentIndex = sinkIdentity(found, square, x, y, z)
     if key == nil or key ~= targetKey or currentIndex ~= objectIndex then
         return fail("exact sink target identity changed")
