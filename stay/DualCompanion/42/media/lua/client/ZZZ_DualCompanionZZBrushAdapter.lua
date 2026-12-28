@@ -387,7 +387,9 @@ local function approachToSink(context, job)
         return false
     end
     if status == "path-retry-deferred" or status == "path-request-retry" then
-        job.state.pathOwned = false
+        -- Preserve ownership from an earlier successful request: a failed
+        -- re-request may itself have left a deferred abort for this token.
+        if job.state.pathOwned ~= true then job.state.pathOwned = false end
         return false
     end
     job.state.pathOwned = false
