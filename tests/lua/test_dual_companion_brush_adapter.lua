@@ -315,6 +315,37 @@ assert(job.state.pathOwned==true,"failed path abort must remain retryable")
 assert(handler.cancel(body,context,job,"test")==true,"path abort retry must settle cleanup")
 assert(job.state.pathOwned==false,"successful path abort must clear path ownership")
 
+-- A path-update failure may leave the engine abort deferred. Keep this task's
+-- token ownership so cancellation retries that exact route cleanup.
+DualCompanion.approachSecondary=function() return false,"path-update-retry: injected" end
+assert(BA.enqueue(2)==true)
+job={id="job-path-update-failure",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+assert(job.state.pathOwned==true,
+    "path-update failure must retain cleanup ownership of the previously requested route")
+local stopsBeforeUpdateFailure=stopCount
+assert(handler.cancel(body,context,job,"path-update-failure")==true)
+assert(stopCount==stopsBeforeUpdateFailure+1,
+    "cancel must retry cleanup for a route previously owned by this task")
+
+-- A deferred abort from a route already owned by this task must retain its
+-- ownership marker; a fresh task with no route must not claim it.
+DualCompanion.approachSecondary=function() return false,"moving" end
+assert(BA.enqueue(2)==true)
+job={id="job-path-deferred-abort",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+DualCompanion.approachSecondary=function() return false,"path-cleanup-pending" end
+assert(handler.update(body,context,job)==false,
+    "unsettled engine abort must fail closed")
+assert(job.state.pathOwned==true,
+    "cleanup-pending must preserve an already owned route for cancel retry")
+assert(handler.cancel(body,context,job,"deferred-abort-retry")==true)
+
+
 -- A busy actor must not be mistaken for a route owned by this task. Cancelling
 -- this rejected start must not stop an unrelated secondary path/action.
 local stopsBeforeBusy=stopCount
