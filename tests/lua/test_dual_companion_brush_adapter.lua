@@ -80,6 +80,17 @@ DualCompanion = {
     },
     SimLifeSafety={threatSafe=function() return true end},
     SinkDiscovery={
+        bindCandidate=function(c)
+            assert(c==candidate)
+            DualCompanion.SinkDiscovery.boundKey=c.targetKey
+            return true
+        end,
+        release=function(key)
+            assert(key==candidate.targetKey)
+            DualCompanion.SinkDiscovery.boundKey=nil
+            DualCompanion.SinkDiscovery.releaseCount=(DualCompanion.SinkDiscovery.releaseCount or 0)+1
+            return true
+        end,
         discover=function(_,opts)
             assert(opts.radius==5)
             return {candidates={candidate}}
@@ -135,6 +146,9 @@ assert(DualCompanion.SimLife.cooldownUntil==worldAge+12,
     "completion must persist a 12-hour profile-local cooldown")
 assert(DualCompanion.SimLife.activity=="brushing_teeth",
     "completion must record the hygiene activity exactly once")
+assert(DualCompanion.SinkDiscovery.boundKey==nil
+        and DualCompanion.SinkDiscovery.releaseCount==1,
+    "successful completion must release the active Java sink object binding")
 
 -- A foreign animation replacing BrushTeeth is never cleared by cancellation.
 now = now + 1
