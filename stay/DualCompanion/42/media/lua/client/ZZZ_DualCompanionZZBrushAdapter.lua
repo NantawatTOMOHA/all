@@ -269,9 +269,10 @@ local function brushTiming()
     return duration, interval, soundBase
 end
 
-local function playBrushSound(body, job)
-    local _, _, soundBase = brushTiming()
-    if soundBase == nil then return true end
+local function playBrushSound(body, job, soundBase)
+    if type(soundBase) ~= "string" or soundBase == "" or #soundBase > 64 then
+        return true
+    end
     local suffix = 1
     local random = rawget(_G, "ZombRand")
     if type(random) == "function" then
@@ -537,13 +538,14 @@ local function beginBrushing(body, context, job)
     end
     job.state.durationMs = duration
     job.state.soundIntervalMs = soundInterval
+    job.state.soundBase = soundBase
     job.state.nextSoundAtMs = job.state.startedAtMs + soundInterval
     job.state.animationStarted = true
     local bumpSet = call(body, "setBumpType", BA.ANIMATION)
     if not bumpSet then return false, "BrushTeeth animation could not start" end
     local bumpOK, bump = call(body, "getBumpType")
     if not bumpOK or bump ~= BA.ANIMATION then return false, "BrushTeeth animation ownership not verified" end
-    playBrushSound(body, job)
+    playBrushSound(body, job, soundBase)
     return true
 end
 
@@ -661,7 +663,7 @@ local handler = {
                 if finite(state.nextSoundAtMs) and now >= state.nextSoundAtMs then
                     local soundStopped, soundError = stopBrushSound(body, job)
                     if not soundStopped then return false, soundError end
-                    playBrushSound(body, job)
+                    playBrushSound(body, job, state.soundBase)
                     state.nextSoundAtMs = now + state.soundIntervalMs
                 end
                 return "running"
