@@ -235,3 +235,11 @@ The adapter now distinguishes three outcomes:
 - `pcall` failure: treat the result as ambiguous and retain the binding because the exception may have occurred after the queue commit.
 
 Regression tests cover all three outcomes and verify that only explicit rejection releases immediately. This is intentionally fail-closed: an ambiguous outcome can temporarily reserve a sink until expiry, but cannot create two active owners of the same sink object. It does not prove live JNI timing or replace in-game validation.
+
+## 13. Sink-binding release is a failure boundary too (2026-12-29)
+
+A second audit of the Brush Teeth completion/cancel paths found that `SinkDiscovery.release` was called directly from completion, rollback and the explicit queue-rejection branch. If that callback threw, it could escape the adapter while the TaskRuntime still expected a boolean rollback result. The state-less cancel branch also dereferenced `job.payload.bindingToken` without first proving `payload` was a table.
+
+The adapter now routes these operations through one local `releaseSinkBinding` helper. It validates the target key/token, protects the `release` method lookup (including a throwing metatable), invokes the callback under `pcall`, and reports a bounded diagnostic. A failed release remains pending; it does not claim cleanup success. A missing rollback payload returns failure so TaskRuntime retains its cleanup/lease state rather than assuming the sink is free.
+
+Tests inject a throwing release callback and a malformed state-less cancel payload. The same helper is reused across all four release sites; no second release manager or duplicate lease implementation was introduced. Runtime JNI behavior still requires in-game validation.
