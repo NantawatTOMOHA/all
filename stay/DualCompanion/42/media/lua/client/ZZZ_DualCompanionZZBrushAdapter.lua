@@ -433,8 +433,6 @@ local handler = {
         if not safe then return false, safetyError end
         job.state.phase = "approaching"
         job.state.targetKey = job.targetKey
-        job.state.sinkX, job.state.sinkY, job.state.sinkZ =
-            job.payload.sinkX, job.payload.sinkY, job.payload.sinkZ
         local approach, stop = D.approachSecondary, D.stopSecondaryPath
         if type(approach) ~= "function" or type(stop) ~= "function" then
             return false, "secondary path controller or cleanup API unavailable"
@@ -450,7 +448,6 @@ local handler = {
             return "running"
         end
         if arrived == false then
-            job.state.lastPathStatus = tostring(status)
             return "running"
         end
         return false, status or "secondary approach failed"
@@ -486,7 +483,6 @@ local handler = {
                 return "running"
             end
             if arrived == false then
-                state.lastPathStatus = tostring(status)
                 return "running"
             end
             return false, status or "secondary approach failed"
@@ -547,7 +543,6 @@ local handler = {
             local stopped, stopError = stop(2, context.identity.persistentId, context.identity.generation)
             if stopped ~= true then
                 state.phase = "cleanup-pending"
-                state.cleanupReason = tostring(stopError or reason or "cancelled")
                 return false
             end
             state.pathOwned = false
