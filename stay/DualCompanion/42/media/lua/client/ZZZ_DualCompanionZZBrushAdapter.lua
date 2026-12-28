@@ -27,6 +27,15 @@ local function finite(value)
         and value ~= math.huge and value ~= -math.huge
 end
 
+local function safeErrorText(value)
+    local ok, message = pcall(tostring, value)
+    if ok and type(message) == "string" then
+        if #message > 256 then return message:sub(1, 256) end
+        return message
+    end
+    return "unprintable callback error"
+end
+
 local function integer(value, minimum, maximum)
     return finite(value) and value == math.floor(value)
         and value >= minimum and value <= maximum
@@ -84,7 +93,7 @@ local function validActorBody(body, requireIdle)
         return body:isDead(), body:getCurrentSquare(), body:getVehicle(),
             body:isAsleep(), body:getActionStateName(), body:getBumpType()
     end)
-    if not ok then return false, "actor state read failed: " .. tostring(dead) end
+    if not ok then return false, "actor state read failed: " .. safeErrorText(dead) end
     if dead ~= false or square == nil or type(asleep) ~= "boolean"
             or type(action) ~= "string" then
         return false, "actor liveness, square, sleep, or action state is unreadable"
@@ -183,7 +192,7 @@ local function walkInventory(body, visitor)
                     return false, "nested inventory item identity or ownership is unreadable"
                 end
                 local visitOK, visitResult, visitError = pcall(visitor, item, identity)
-                if not visitOK then return false, tostring(visitResult) end
+                if not visitOK then return false, safeErrorText(visitResult) end
                 if visitResult == false then return false, visitError or "inventory visitor rejected item" end
 
                 local instanceOK, isContainer = pcall(isInstance, item, "InventoryContainer")
@@ -266,7 +275,7 @@ local function cooldownLeft()
     end
     local ok, left, reason = pcall(sim.cooldownLeft, 2, BA.COOLDOWN_KEY, age)
     if not ok or not finite(left) or left < 0 then
-        return nil, ok and (reason or "brush cooldown unreadable") or tostring(left)
+        return nil, ok and safeErrorText(reason or "brush cooldown unreadable") or safeErrorText(left)
     end
     return left
 end
@@ -700,7 +709,7 @@ local handler = {
     validate = function(body, context, job)
         local callOK, valid, reason = pcall(validateBrushTask, body, context, job)
         if not callOK then
-            reason, valid = tostring(valid), false
+            reason, valid = safeErrorText(valid), false
         end
         if valid ~= true then
             local discovery = D.SinkDiscovery
@@ -846,7 +855,7 @@ local handler = {
                     return "running"
                 end
                 return false, "profile cooldown commit failed after bounded retries: "
-                    .. tostring(cooldownOK and cooldownError or cooldownResult)
+                    .. safeErrorText(cooldownOK and cooldownError or cooldownResult)
             end
             state.cooldownCommitted = true
         end
@@ -860,7 +869,7 @@ local handler = {
                     return "running"
                 end
                 return false, "profile hygiene activity commit failed after bounded retries: "
-                    .. tostring(activityOK and activityError or activityResult)
+                    .. safeErrorText(activityOK and activityError or activityResult)
             end
             state.activityCommitted = true
         end
@@ -970,7 +979,7 @@ function BA.enqueue(slot, radius)
         record.generation, BA.TASK_KIND, candidate.targetKey, payload, {timeoutMs=180000})
     if not enqueueOK or queued ~= true or type(taskId) ~= "string" or taskId == "" then
         discovery.release(candidate.targetKey, token)
-        if not enqueueOK then return false, tostring(queued) end
+        if not enqueueOK then return false, safeErrorText(queued) end
         if queued ~= true then return false, taskId or "Brush Teeth task enqueue rejected" end
         return false, "TaskRuntime accepted Brush Teeth without a stable task ID"
     end
