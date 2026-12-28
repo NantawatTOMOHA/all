@@ -100,6 +100,62 @@ local function classifySink(object, square)
     return {waterUnits=amount}
 end
 
+-- Resolve a stand square with the exact supplied actor. This intentionally
+-- calls the engine finder directly instead of Original BridgeWash.spotNear,
+-- whose keepFar branch may substitute BridgeData.owner().
+function SD.resolveAdjacent(body, candidate)
+    if body == nil or type(candidate) ~= "table" or candidate.object == nil
+            or candidate.square == nil or type(candidate.targetKey) ~= "string" then
+        return nil, "invalid sink candidate or actor"
+    end
+    local objectKey, objectIndex = sinkIdentity(candidate.object, candidate.square,
+        candidate.x, candidate.y, candidate.z)
+    if objectKey == nil or objectKey ~= candidate.targetKey
+            or objectIndex ~= candidate.objectIndex then
+        return nil, "sink identity changed before adjacent resolution"
+    end
+    local quality, qualityError = classifySink(candidate.object, candidate.square)
+    if quality == nil then return nil, qualityError end
+    if type(quality) ~= "table" then return nil, "sink is no longer usable" end
+
+    local finder = rawget(_G, "AdjacentFreeTileFinder")
+    if type(finder) ~= "table" or type(finder.Find) ~= "function" then
+        return nil, "B42.23 adjacent free tile finder unavailable"
+    end
+    -- The exact Companion 2 body is passed as the finder actor. Never substitute
+    -- BridgeData.owner() or call the Original spotNear wrapper.
+    local findOK, standSquare = pcall(finder.Find, candidate.square, body)
+    if not findOK then return nil, "adjacent tile finder failed" end
+    if standSquare == nil then return nil, "no adjacent free square" end
+
+    local sinkXOK, sinkX = call(candidate.square, "getX")
+    local sinkYOK, sinkY = call(candidate.square, "getY")
+    local sinkZOK, sinkZ = call(candidate.square, "getZ")
+    local standXOK, standX = call(standSquare, "getX")
+    local standYOK, standY = call(standSquare, "getY")
+    local standZOK, standZ = call(standSquare, "getZ")
+    if not sinkXOK or not sinkYOK or not sinkZOK or not standXOK
+            or not standYOK or not standZOK or not integer(sinkX, -9007199254740991, 9007199254740991)
+            or not integer(sinkY, -9007199254740991, 9007199254740991)
+            or not integer(sinkZ, -1000, 1000) or not integer(standX, -9007199254740991, 9007199254740991)
+            or not integer(standY, -9007199254740991, 9007199254740991)
+            or not integer(standZ, -1000, 1000) then
+        return nil, "adjacent square coordinates are unreadable"
+    end
+    if standZ ~= sinkZ or (standX == sinkX and standY == sinkY)
+            or math.abs(standX - sinkX) > 1 or math.abs(standY - sinkY) > 1 then
+        return nil, "finder returned a non-adjacent or different-floor square"
+    end
+    -- Revalidate the same object once more after the engine finder call.
+    local finalKey, finalIndex = sinkIdentity(candidate.object, candidate.square,
+        candidate.x, candidate.y, candidate.z)
+    if finalKey ~= candidate.targetKey or finalIndex ~= candidate.objectIndex then
+        return nil, "sink moved during adjacent resolution"
+    end
+    return {x=standX + 0.5, y=standY + 0.5, z=standZ, square=standSquare,
+        targetKey=candidate.targetKey, object=candidate.object}
+end
+
 -- Returns nil on any incomplete/overflowing scan. A partial candidate list is
 -- never returned as if it were complete, preventing a missed nearer sink from
 -- being silently treated as the best target.
