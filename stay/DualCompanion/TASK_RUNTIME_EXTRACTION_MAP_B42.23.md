@@ -243,3 +243,24 @@ A second audit of the Brush Teeth completion/cancel paths found that `SinkDiscov
 The adapter now routes these operations through one local `releaseSinkBinding` helper. It validates the target key/token, protects the `release` method lookup (including a throwing metatable), invokes the callback under `pcall`, and reports a bounded diagnostic. A failed release remains pending; it does not claim cleanup success. A missing rollback payload returns failure so TaskRuntime retains its cleanup/lease state rather than assuming the sink is free.
 
 Tests inject a throwing release callback and a malformed state-less cancel payload. The same helper is reused across all four release sites; no second release manager or duplicate lease implementation was introduced. Runtime JNI behavior still requires in-game validation.
+
+## 14. Wash Sink task family — source audit and safe-port blockers (2026-12-29)
+
+Code references were fetched from the bundled Original B42.23 source:
+
+- `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskWashSink.lua` (blob `1748e8e59653d393ba58c4a8648306beb5c934aa`): `washSink.update` at lines 95–259 and `leave` at lines 261–277.
+- `stay/Bridge/common/media/lua/client/work/BridgeWash.lua` (blob `d0eb53d757ca038a8387aef965d0d2b074e332b2`): dirty-item enumeration at lines 159–195; soap and water calculation at 198–251; sink/water discovery at 285–399; cleaning transaction at 883–976.
+
+### Verified coupling and unsafe reuse
+
+- `BridgeTaskWashSink.update` mutates singleton task fields (`BridgeTask.current`, `queue`, `washSink`, `washPhase`, `washSince`, `washTicks`, `washSoundAt`, `washScope`, `info`) and shared movement/target state (`BridgeMove.forcedWalk`, `Bridge.target`). It invokes `BridgeTask.walkTo`, `dropTarget`, and `finish`; slot 2 must not call the Original update/leave handlers.
+- The wash action is not a single sink toggle. It discovers dirty skin/clothing/blood/rags, computes water need, checks soap, walks to a water source, runs a timed `washFace` animation, and mutates several different item classes.
+- `BridgeWash.clean(body, sink, scope)` is syntactically body-explicit but is not an actor-isolated transaction. In client mode, water consumption is sent through `sendClientCommand(BridgeData.owner(), "Bridge", "water", ...)`, which targets the Original player owner, not a secondary persistent ID plus action token.
+- Cleaning may remove/re-add item instances (`box:Remove(item)` / `box:AddItem(after)` or clean rag type), mutate clothing blood/dirt/wetness, and clear body visual dirt. The operations are wrapped in independent `pcall`s and do not provide a transaction log or rollback proof. A failure can leave a partial clean state while the helper still returns counters.
+- The function calls `BridgeInventory.applyWorn(body)`, `Bridge.itemsChanged()`, and body model refresh APIs after mutation. These need separate actor-ownership and cache invalidation audits; they cannot be assumed safe because a body parameter exists.
+- `BridgeWash.hasSoap` caches one `(body, Bridge.itemsChangedSeq)` tuple globally. A two-companion adapter must not use that cache as independent slot state without proving invalidation and wrapper replacement semantics.
+- `BridgeTaskWashSink` calls `Bridge.saveOutfit()` after cleaning, which is primary-body/store-bound. Companion 2 requires a separate per-ID outfit/appearance persistence path.
+
+### Safe implementation gate
+
+Do not register `washSink` by simply passing Companion 2 to `BridgeTask.kinds.washSink.update` or `BridgeWash.clean`. Reuse only audited leaf facts (item type classification, water requirement formulas, animation names/timing) after validation. A safe port needs an actor-owned dirty-item snapshot, stable item/container identity, reservations, staged per-item mutation with verified postconditions and rollback checkpoints, a secondary-addressed water-consumption protocol, actor-local animation/sound cleanup, and independent profile/outfit persistence. It must reject ambiguous item identity and any water API that cannot prove which actor owns the request. Existing SinkDiscovery and BrushAdapter remain separate: discovery may share bounded primitives, but wash mutation cannot share the Brush Teeth completion path.
