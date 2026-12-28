@@ -217,8 +217,8 @@ assert(DualCompanion.SimLife.cooldownUntil==worldAge+12,
     "completion must persist a 12-hour profile-local cooldown")
 assert(DualCompanion.SimLife.activity=="brushing_teeth",
     "completion must record the hygiene activity exactly once")
-assert(soundStops==2,
-    "completion must stop only the current sound handle on Companion 2's emitter")
+assert(soundStops==3 and soundPlays==3,
+    "Original sound timer must play then stop its final interval sound before completion")
 assert(DualCompanion.SinkDiscovery.boundKey==nil
         and DualCompanion.SinkDiscovery.releaseCount==1,
     "successful completion must release the active Java sink object binding")
