@@ -247,6 +247,37 @@ local function currentNearStand(body, payload)
     return dx * dx + dy * dy <= 2.25
 end
 
+-- Mark the shared path as owned only after the controller confirms a live
+-- "moving" route. Busy actors and stale abort cleanup must never be cancelled
+-- by this task merely because an approach was attempted.
+local function approachToSink(context, job)
+    local approach = D.approachSecondary
+    if type(approach) ~= "function" then
+        return nil, "secondary path controller unavailable"
+    end
+    local arrived, status = approach(2, context.identity.persistentId,
+        context.identity.generation, job.payload.standX + 0.5,
+        job.payload.standY + 0.5, job.payload.standZ, 0.25)
+    if arrived == true then
+        job.state.pathOwned = false
+        return true
+    end
+    if arrived ~= false or type(status) ~= "string" then
+        job.state.pathOwned = false
+        return nil, status or "secondary approach failed"
+    end
+    if status == "moving" then
+        job.state.pathOwned = true
+        return false
+    end
+    job.state.pathOwned = false
+    if status == "path-retry-deferred" or status == "path-request-retry"
+            or status:find("^path%-update%-retry:") then
+        return false
+    end
+    return nil, status
+end
+
 local function snapshotHand(item, inventory)
     if item == nil then return {itemId=0, itemFullType=""} end
     local identity = itemIdentity(item, inventory)
@@ -494,24 +525,17 @@ local handler = {
         if spot == nil then return false, spotError end
         job.state.phase = "approaching"
         job.state.targetKey = job.targetKey
-        local approach, stop = D.approachSecondary, D.stopSecondaryPath
-        if type(approach) ~= "function" or type(stop) ~= "function" then
-            return false, "secondary path controller or cleanup API unavailable"
+        if type(D.stopSecondaryPath) ~= "function" then
+            return false, "secondary path cleanup API unavailable"
         end
-        job.state.pathOwned = true
-        local arrived, status = approach(2, context.identity.persistentId,
-            context.identity.generation, job.payload.standX + 0.5,
-            job.payload.standY + 0.5, job.payload.standZ, 0.25)
+        local arrived, approachError = approachToSink(context, job)
         if arrived == true then
-            job.state.pathOwned = false
             local begun, beginError = beginBrushing(body, context, job)
             if not begun then return false, beginError end
             return "running"
         end
-        if arrived == false then
-            return "running"
-        end
-        return false, status or "secondary approach failed"
+        if arrived == false then return "running" end
+        return false, approachError or "secondary approach failed"
     end,
 
     update = function(body, context, job)
@@ -531,22 +555,14 @@ local handler = {
         -- It is checked at enqueue/validate and once again on arrival; pathing
         -- owns intermediate obstacle changes without an extra 2D world scan.
         if state.phase == "approaching" then
-            state.pathOwned = true
-            local approach = D.approachSecondary
-            if type(approach) ~= "function" then return false, "secondary path controller unavailable" end
-            local arrived, status = approach(2, context.identity.persistentId,
-                context.identity.generation, job.payload.standX + 0.5,
-                job.payload.standY + 0.5, job.payload.standZ, 0.25)
+            local arrived, approachError = approachToSink(context, job)
             if arrived == true then
-                state.pathOwned = false
                 local begun, beginError = beginBrushing(body, context, job)
                 if not begun then return false, beginError end
                 return "running"
             end
-            if arrived == false then
-                return "running"
-            end
-            return false, status or "secondary approach failed"
+            if arrived == false then return "running" end
+            return false, approachError or "secondary approach failed"
         end
         if state.phase == "brushing" then
             if state.animationStarted ~= true or not finite(state.startedAtMs)
