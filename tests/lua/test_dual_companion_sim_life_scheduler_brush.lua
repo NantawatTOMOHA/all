@@ -13,7 +13,7 @@ end
 local profile={autonomyEnabled=true,lastRestNight=nil,
     needs={hygiene=20,hunger=80,energy=80}}
 local context={task={jobQueue={},jobRevision=4,activeJob=nil}}
-local record={body={}}
+local record={body={},persistentId="secondary",generation=5}
 local enqueueCount, cancelCount, activityCount = 0, 0, 0
 local queuedId="brush-job-1"
 DualCompanion={
