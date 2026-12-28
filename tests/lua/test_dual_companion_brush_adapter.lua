@@ -147,9 +147,11 @@ DualCompanion = {
             return candidate
         end,
     },
-    approachSecondary=function(slot,pid,generation,x,y,z,distance)
+    approachSecondary=function(slot,pid,generation,x,y,z,distance,ownerToken)
         assert(slot==2 and pid=="secondary-1" and generation==3)
         assert(x==10.5 and y==10.5 and z==0 and distance==0.25)
+        assert(ownerToken==queued.payload.bindingToken,
+            "secondary path acquisition must use the same per-task ownership token")
         return true,"arrived"
     end,
     stopSecondaryPath=function() return true end,
@@ -301,7 +303,10 @@ assert(handler.validate(body,context,job)==true)
 assert(handler.start(body,context,job)=="running")
 assert(job.state.pathOwned==true,"approach phase must mark the shared path as owned")
 local stopCount=0
-DualCompanion.stopSecondaryPath=function()
+DualCompanion.stopSecondaryPath=function(slot,pid,generation,ownerToken)
+    assert(slot==2 and pid=="secondary-1" and generation==3)
+    assert(ownerToken==queued.payload.bindingToken,
+        "path cleanup must use the same task ownership token as acquisition")
     stopCount=stopCount+1
     return stopCount>1, stopCount>1 and nil or "abort pending"
 end
