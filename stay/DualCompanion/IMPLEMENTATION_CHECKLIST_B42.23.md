@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after bounded nested inventory traversal and B42.23 API-gate work. Current ledger: 723 done, 81 partial, 178 open (982 total; strict checked-box ratio 73.63%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after bounded nested inventory and Seat/Bed path-token regression work. Current ledger: 724 done, 81 partial, 178 open (983 total; strict checked-box ratio 73.65%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1399,6 +1399,7 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Require Companion 2's current square to match the reserved adjacent stand square before BrushTeeth starts and while it runs; add a wrong-square rejection regression.
 - [x] Add lifecycle regressions proving a foreign token cannot take over or stop an active route and a stale owner cannot stop a newer route after reacquisition.
 - [x] Preserve task-owned path cleanup through path-update failure and deferred engine abort; add failure-injection tests for both retry paths.
+- [x] Assert Seat approach, Bed cancellation, chair Sit approach, and chair exit-path calls propagate the exact TaskRuntime job ID as the shared PathFindBehavior2 ownership token; runtime/lifecycle regression passes on commit `238e78e95bad93580bf054a0ad9ab6e325ee0c49`.
 - [x] Preserve an existing path owner token when a route re-request is deferred; test cancellation after re-request failure.
 - [x] Add failure-injection regressions for cooldown failure, activity failure after cooldown success, retry completion, and path cancellation when the task never owned a route.
 - [~] Add tests for exact object replacement, active binding TTL/token ownership, stale release after rebind, duplicate enqueue, queue rejection, validation failure, exact stand-square rejection, adapter start/update/completion, foreign animation preservation, partial hand setter rollback, delayed secondary restore with later foreign primary takeover, path cleanup retry/token isolation/deferred abort/re-request, threat interruption, Original enable flag, profile cooldown bounds, idempotent activity receipt replay/cap, randomized 600/960 tick bounds, 4x fast-forward timing, periodic sound restart, final sound-before-completion ordering, stop retry, and scheduler duplicate/cancel/settlement behavior. Latest full test result is not yet green.
