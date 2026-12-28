@@ -125,12 +125,14 @@ function SD.resolveAdjacent(body, candidate)
     if type(quality) ~= "table" then return nil, "sink is no longer usable" end
 
     local finder = rawget(_G, "AdjacentFreeTileFinder")
-    if type(finder) ~= "table" or type(finder.Find) ~= "function" then
+    local finderReadOK, findFunction = pcall(function() return finder.Find end)
+    if not finderReadOK or type(findFunction) ~= "function" then
         return nil, "B42.23 adjacent free tile finder unavailable"
     end
     -- The exact Companion 2 body is passed as the finder actor. Never substitute
-    -- BridgeData.owner() or call the Original spotNear wrapper.
-    local findOK, standSquare = pcall(finder.Find, candidate.square, body)
+    -- BridgeData.owner() or call the Original spotNear wrapper. Do not require
+    -- the Java class proxy itself to have Lua type "table".
+    local findOK, standSquare = pcall(findFunction, candidate.square, body)
     if not findOK then return nil, "adjacent tile finder failed" end
     if standSquare == nil then return nil, "no adjacent free square" end
 
