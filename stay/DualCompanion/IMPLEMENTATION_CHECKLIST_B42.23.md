@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after retry-safe BrushTeeth completion and path ownership hardening. Current ledger: 712 done, 81 partial, 181 open (974 total; strict checked-box ratio 73.10%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after actor-bound BrushTeeth sound and randomized timing implementation. Current ledger: 714 done, 81 partial, 180 open (975 total; strict checked-box ratio 73.23%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1400,4 +1400,5 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [ ] Run copied-save in-game tests with the actual Original mod and Companion 2: find sink, walk to adjacent tile, verify brush animation/hand restoration, 12-hour cooldown, hygiene gain, threat interruption, mode change, save/load and chunk unload.
 - [ ] Run full integration matrix with ZombieBuddy, Viewpoint, Project A-Life and TDDUP enabled; verify Companion 1 is unchanged and all NPC/A-Life systems remain active.
 - [ ] Add bounded nested-container toothbrush search only after exact B42.23 container traversal APIs and rollback ownership are verified; current adapter intentionally supports direct inventory only.
-- [ ] Port Original brush sound playback and randomized 600–960 tick timing only after sound/clock APIs are verified; current adapter uses a fixed 12-second monotonic duration and does not claim audio/timing parity.
+- [x] Verify Original `BridgeSound.sfx(body, sound)` and `na_brushteeth.xml`; implement `NA_BrushTeeth1`–`4` playback/stopping through Companion 2's own emitter with per-task sound-handle ownership and retryable stop cleanup.
+- [x] Sample Original `BRUSH_TICKS_MIN/MAX` (600–960) into a bounded monotonic duration and replay sound every 180 tick-equivalent interval; test minimum/maximum durations, periodic restart, and failed stop retry. Fast-forward `U.ffMult()` parity remains open.
