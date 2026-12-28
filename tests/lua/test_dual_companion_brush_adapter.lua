@@ -100,8 +100,10 @@ DualCompanion = {
             DualCompanion.SimLife.cooldownUntil=untilAge
             return true
         end,
-        recordActivity=function(slot,activity,outcome,note)
+        recordActivity=function(slot,activity,outcome,note,operationId)
             assert(slot==2 and activity=="brushing_teeth" and outcome=="completed")
+            assert(type(operationId)=="string" and operationId==queued.payload.bindingToken,
+                "profile activity commit must use the exact Brush task idempotency token")
             activityCalls=activityCalls+1
             if failActivityOnce then
                 failActivityOnce=false
