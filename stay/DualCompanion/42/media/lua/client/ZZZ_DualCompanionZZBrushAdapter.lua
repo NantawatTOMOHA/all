@@ -428,7 +428,10 @@ end
 
 local handler = {
     validate = function(body, context, job)
-        local valid, reason = validateBrushTask(body, context, job)
+        local callOK, valid, reason = pcall(validateBrushTask, body, context, job)
+        if not callOK then
+            reason, valid = tostring(valid), false
+        end
         if valid ~= true then
             local discovery = D.SinkDiscovery
             local key = type(job) == "table" and type(job.payload) == "table"
