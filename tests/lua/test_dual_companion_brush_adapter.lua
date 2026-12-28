@@ -187,6 +187,9 @@ assert(wrongStand==false and wrongStandReason=="Companion 2 is not at the sink s
     "BrushTeeth must reject a character whose current square differs from the reserved stand square")
 assert(handler.cancel(body,context,job,"wrong-stand-square")==true,
     "wrong stand square rejection must release only its task binding")
+assert(DualCompanion.SinkDiscovery.boundKey==nil
+        and DualCompanion.SinkDiscovery.releaseCount==1,
+    "wrong-stand rejection must release its own active sink binding exactly once")
 squareX=10
 assert(BA.enqueue(2)==true,"Brush task must be queueable again after wrong-stand rejection")
 job={id="job-1b",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
@@ -220,8 +223,8 @@ assert(DualCompanion.SimLife.activity=="brushing_teeth",
 assert(soundStops==3 and soundPlays==3,
     "Original sound timer must play then stop its final interval sound before completion")
 assert(DualCompanion.SinkDiscovery.boundKey==nil
-        and DualCompanion.SinkDiscovery.releaseCount==1,
-    "successful completion must release the active Java sink object binding")
+        and DualCompanion.SinkDiscovery.releaseCount==2,
+    "successful completion must release its active Java sink binding after the earlier rejected task released its own binding")
 
 -- Completion must remain retryable after animation cleanup, hand restoration,
 -- cooldown commit failure, and a later activity commit failure.
