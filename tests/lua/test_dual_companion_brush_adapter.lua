@@ -80,17 +80,20 @@ DualCompanion = {
     },
     SimLifeSafety={threatSafe=function() return true end},
     SinkDiscovery={
-        bindCandidate=function(c)
-            assert(c==candidate)
+        bindCandidate=function(c,token)
+            assert(c==candidate and type(token)=="string" and token~="")
             if DualCompanion.SinkDiscovery.boundKey~=nil then
                 return false,"already bound"
             end
             DualCompanion.SinkDiscovery.boundKey=c.targetKey
+            DualCompanion.SinkDiscovery.boundToken=token
             return true
         end,
-        release=function(key)
+        release=function(key,token)
             assert(key==candidate.targetKey)
+            if DualCompanion.SinkDiscovery.boundToken~=token then return true end
             DualCompanion.SinkDiscovery.boundKey=nil
+            DualCompanion.SinkDiscovery.boundToken=nil
             DualCompanion.SinkDiscovery.releaseCount=(DualCompanion.SinkDiscovery.releaseCount or 0)+1
             return true
         end,
@@ -102,8 +105,10 @@ DualCompanion = {
             assert(c==candidate)
             return stand
         end,
-        resolveExact=function(_,_,_,_,_,key)
+        resolveExact=function(_,_,_,_,_,key,token)
             assert(key==candidate.targetKey)
+            assert(DualCompanion.SinkDiscovery.boundToken==token,
+                "exact sink re-resolution must use the owning task binding token")
             assert(DualCompanion.SinkDiscovery.boundKey==key,
                 "exact sink re-resolution must require the active object binding")
             return candidate
