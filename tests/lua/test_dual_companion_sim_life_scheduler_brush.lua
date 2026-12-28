@@ -12,7 +12,7 @@ end
 
 local profile={autonomyEnabled=true,lastRestNight=nil,
     needs={hygiene=20,hunger=80,energy=80}}
-local context={task={jobQueue={},jobRevision=4,activeJob=nil}}
+local context={identity={slot=2,persistentId="secondary",generation=5},task={jobQueue={},jobRevision=4,activeJob=nil}}
 local record={body={},persistentId="secondary",generation=5}
 local enqueueCount, cancelCount, activityCount = 0, 0, 0
 local queuedId="brush-job-1"
@@ -21,7 +21,7 @@ DualCompanion={
         resolve=function(slot) assert(slot==2); return record,"loaded" end,
         getContext=function(slot,pid,generation)
             assert(slot==2 and pid=="secondary" and generation==5)
-            return context,generation
+            return context,generation,context.identity.persistentId
         end,
     },
     SimLife={
@@ -56,6 +56,16 @@ DualCompanion={
 }
 dofile("stay/DualCompanion/42/media/lua/client/DualCompanionSimLifeScheduler.lua")
 local SL=DualCompanion.SimLife
+
+-- A valid Registry record is insufficient if getContext returns a stale or
+-- mismatched actor context. Reject it before needs/profile/task mutation.
+context.identity.persistentId="different-secondary"
+local mismatchOK,mismatchReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(mismatchOK==false and mismatchReason=="secondary actor context identity mismatch",
+    "scheduler must reject a context bound to a different persistent identity")
+assert(enqueueCount==0 and context.task.jobRevision==4,
+    "identity mismatch must not enqueue work or mutate task state")
+context.identity.persistentId="secondary"
 local ok, reason=SL.updateActor(2,"secondary",5,"stay",true,true)
 assert(ok==true and reason=="Brush Teeth task queued",
     "low hygiene must queue the actor-owned Brush Teeth task")
