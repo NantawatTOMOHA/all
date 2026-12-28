@@ -384,6 +384,24 @@ assert(job.state.pathOwned==true,
 assert(handler.cancel(body,context,job,"deferred-abort-retry")==true)
 
 
+-- A failed route re-request may leave the prior task's abort pending. Preserve
+-- the old ownership marker until token-scoped cancellation settles it.
+DualCompanion.approachSecondary=function() return false,"moving" end
+assert(BA.enqueue(2)==true)
+job={id="job-path-rerequest",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+DualCompanion.approachSecondary=function() return false,"path-request-retry" end
+assert(handler.update(body,context,job)=="running")
+assert(job.state.pathOwned==true,
+    "path re-request retry must preserve ownership from the prior successful route")
+local stopsBeforeRerequest=stopCount
+assert(handler.cancel(body,context,job,"path-rerequest-cleanup")==true)
+assert(stopCount==stopsBeforeRerequest+1,
+    "cancel must retry cleanup after a failed route re-request")
+
+
 -- A busy actor must not be mistaken for a route owned by this task. Cancelling
 -- this rejected start must not stop an unrelated secondary path/action.
 local stopsBeforeBusy=stopCount
