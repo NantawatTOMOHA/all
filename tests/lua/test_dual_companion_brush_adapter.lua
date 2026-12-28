@@ -190,11 +190,11 @@ job={id="job-profile-retry",kind="brushTeeth",targetKey=queued.targetKey,
 assert(handler.validate(body,context,job)==true)
 assert(handler.start(body,context,job)=="running")
 now=now+BA.DURATION_MS
-assert(handler.update(body,context,job)==false,
+assert(handler.update(body,context,job)=="running",
     "injected cooldown failure must keep task in retryable completion phase")
 assert(job.state.phase=="committing" and bump=="" and primary==nil and secondary==nil,
     "animation and hand cleanup must settle before profile commit retries")
-assert(handler.update(body,context,job)==false,
+assert(handler.update(body,context,job)=="running",
     "injected activity failure must retry without repeating the successful cooldown")
 assert(job.state.cooldownCommitted==true and job.state.activityCommitted~=true,
     "cooldown and activity commits must track independent success")
