@@ -1308,7 +1308,8 @@ Recalculated against the complete file at branch head `1884bc638dba257208180f321
 - [x] Traced `spotNear` and confirmed `BridgeMove.keepFar()` may replace the supplied body with `BridgeData.owner()`, invalidating Companion 2 stand-position ownership.
 - [x] Traced Original `BridgeWash.clean` client water command and confirmed it addresses `BridgeData.owner()`; prohibited direct reuse from the secondary adapter.
 - [ ] Implement a bounded Companion 2 sink scan with hard square/object/candidate caps and overflow-fail-closed semantics.
-- [ ] Implement secondary-body adjacent-position resolution and verify B42.23 stand-square/path contracts.
+- [x] Implement secondary-body adjacent-square resolution using `AdjacentFreeTileFinder.Find(sinkSquare, exactCompanion2Body)`; verify same-floor one-tile adjacency and recheck exact sink identity after the finder call.
+- [ ] Verify the complete B42.23 stand-square/path lifecycle and implement actor-owned pathing plus arrival/during-path revalidation.
 - [ ] Implement exact sink object identity, WorldCoordinator lease, arrival revalidation, water quality/amount checks, and cancellation-safe lease cleanup.
 - [ ] Add regression tests for scan overflow, JNI failures, cache interference, primary-owner substitution, stale/moved sink, tainted/empty water, concurrent reservation, actor generation change, and cleanup retries.
 - [ ] Implement and test actor-owned brush/hand/animation/cooldown transaction only after the discovery and path contracts are verified.
@@ -1355,3 +1356,14 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Extend failure-injection coverage to unreadable taint state, candidate overflow, and aggregate object overflow across multiple squares.
 - [ ] Verify the latest exact HEAD `134d30c185e2870027b66b279cb22fc3c88d72d4` on both Push and PR CI; earlier queued runs target older commits and do not validate this HEAD.
 - [~] The new scanner and tests are committed, but CI has not yet completed. No live-game test or BrushTeeth task registration is claimed.
+
+
+## 2026-12-28 — actor-owned adjacent sink position
+
+- [x] Added `SinkDiscovery.resolveAdjacent(body, candidate)` using the exact Companion 2 body as the engine finder's actor argument.
+- [x] Kept the Original `BridgeWash.spotNear` wrapper out of the call path, avoiding its optional `BridgeData.owner()` substitution.
+- [x] Validated the returned stand square is a different tile, within one tile on X/Y, and on the sink's exact Z floor.
+- [x] Revalidated sink object index and exact square identity after the engine finder returns.
+- [x] Added tests that assert the finder receives Companion 2, and reject different-floor and non-adjacent results.
+- [ ] Add/verify exact B42.23 path behavior and implement lease-protected movement, arrival revalidation, and during-path sink/stand-square checks.
+- [~] Adjacent resolution is implemented and mocked; live IsoZombie finder behavior still requires copied-save gameplay verification.
