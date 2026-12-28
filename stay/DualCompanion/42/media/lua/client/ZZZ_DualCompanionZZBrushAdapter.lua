@@ -13,6 +13,8 @@ BA.COOLDOWN_HOURS = 12
 BA.DURATION_MS = 12000 -- nominal midpoint; each job samples Original 600–960 ticks
 BA.SOUND_INTERVAL_MS = 3000 -- nominal 180-tick interval; runtime uses Original Bridge.time
 BA.MAX_INVENTORY_ITEMS = 512
+BA.MAX_INVENTORY_CONTAINERS = 64
+BA.MAX_INVENTORY_DEPTH = 4
 BA.ANIMATION = "BrushTeeth"
 BA.BRUSH_TYPES = {
     ["Base.Toothbrush"]=true,
@@ -131,16 +133,97 @@ local function inventoryOf(body)
     return {container=inventory, list=list, size=size}
 end
 
-local function itemIdentity(item, inventory)
+local function itemIdentity(item, expectedContainer, rootContainer)
     local idOK, id = call(item, "getID")
     local typeOK, fullType = call(item, "getFullType")
     local containerOK, container = call(item, "getContainer")
     if not idOK or not integer(id, 0, 2147483647)
             or not typeOK or type(fullType) ~= "string" or fullType == "" or #fullType > 128
-            or not containerOK or container ~= inventory then
+            or not containerOK or container == nil
+            or (expectedContainer ~= nil and container ~= expectedContainer) then
         return nil
     end
+    if rootContainer ~= nil and container ~= rootContainer then
+        local outerOK, outermost = call(container, "getOutermostContainer")
+        if not outerOK or outermost ~= rootContainer then return nil end
+    end
     return {itemId=id, itemFullType=fullType}
+end
+
+-- Bounded depth-first walk of Companion 2's own inventory tree. The exact
+-- B42.23 ItemContainer/InventoryContainer methods are checked in CI; each
+-- item must report its current container and the same root outermost owner.
+local function walkInventory(body, visitor)
+    local root, rootError = inventoryOf(body)
+    if root == nil then return false, rootError end
+    local isInstance = rawget(_G, "instanceof")
+    if type(isInstance) ~= "function" then
+        return false, "B42.23 InventoryContainer type guard unavailable"
+    end
+    local stack = {{container=root.container,list=root.list,size=root.size,depth=0}}
+    local seen = {[root.container]=true}
+    local containerCount, totalItems = 1, 0
+    while #stack > 0 do
+        local node = table.remove(stack)
+        if type(node) ~= "table" or node.container == nil
+                or not integer(node.depth, 0, BA.MAX_INVENTORY_DEPTH)
+                or not integer(node.size, 0, BA.MAX_INVENTORY_ITEMS) then
+            return false, "inventory traversal node is corrupt"
+        end
+        if totalItems + node.size > BA.MAX_INVENTORY_ITEMS then
+            return false, "nested inventory total item cap exceeded"
+        end
+        totalItems = totalItems + node.size
+        for index = 0, node.size - 1 do
+            local itemOK, item = call(node.list, "get", index)
+            if not itemOK then return false, "nested inventory enumeration failed" end
+            if item ~= nil then
+                local identity = itemIdentity(item, node.container, root.container)
+                if identity == nil then
+                    return false, "nested inventory item identity or ownership is unreadable"
+                end
+                local visitOK, visitResult, visitError = pcall(visitor, item, identity)
+                if not visitOK then return false, tostring(visitResult) end
+                if visitResult == false then return false, visitError or "inventory visitor rejected item" end
+
+                local instanceOK, isContainer = pcall(isInstance, item, "InventoryContainer")
+                if not instanceOK or type(isContainer) ~= "boolean" then
+                    return false, "nested inventory container classification is unreadable"
+                end
+                if isContainer then
+                    if node.depth >= BA.MAX_INVENTORY_DEPTH then
+                        return false, "nested inventory depth cap exceeded"
+                    end
+                    local childOK, child = call(item, "getInventory")
+                    if not childOK or child == nil then
+                        return false, "nested InventoryContainer inventory is unavailable"
+                    end
+                    if seen[child] then return false, "nested inventory cycle detected" end
+                    containerCount = containerCount + 1
+                    if containerCount > BA.MAX_INVENTORY_CONTAINERS then
+                        return false, "nested inventory container cap exceeded"
+                    end
+                    local outerOK, outermost = call(child, "getOutermostContainer")
+                    if not outerOK or outermost ~= root.container then
+                        return false, "nested inventory root ownership could not be verified"
+                    end
+                    local listOK, list = call(child, "getItems")
+                    if not listOK or list == nil then
+                        return false, "nested inventory item list unavailable"
+                    end
+                    local sizeOK, size = call(list, "size")
+                    if not sizeOK or not integer(size, 0, BA.MAX_INVENTORY_ITEMS) then
+                        return false, "nested inventory list unreadable or oversized"
+                    end
+                    seen[child] = true
+                    stack[#stack + 1] = {
+                        container=child,list=list,size=size,depth=node.depth + 1,
+                    }
+                end
+            end
+        end
+    end
+    return true
 end
 
 local function findItem(body, itemId, fullType)
@@ -148,39 +231,30 @@ local function findItem(body, itemId, fullType)
             or fullType == "" or #fullType > 128 then
         return nil, "invalid brush item identity"
     end
-    local view, err = inventoryOf(body)
-    if view == nil then return nil, err end
     local found = nil
-    for index = 0, view.size - 1 do
-        local itemOK, item = call(view.list, "get", index)
-        if not itemOK then return nil, "actor inventory enumeration failed" end
-        if item ~= nil then
-            local identity = itemIdentity(item, view.container)
-            if identity ~= nil and identity.itemId == itemId
-                    and identity.itemFullType == fullType then
-                if found ~= nil then return nil, "brush item identity is ambiguous" end
-                found = item
-            end
+    local walked, walkError = walkInventory(body, function(item, identity)
+        if identity.itemId == itemId and identity.itemFullType == fullType then
+            if found ~= nil then return false, "brush item identity is ambiguous" end
+            found = item
         end
-    end
+        return true
+    end)
+    if not walked then return nil, walkError end
     if found == nil then return nil, "brush item is no longer in Companion 2 inventory" end
     return found
 end
 
 function BA.findBrush(body)
-    local view, err = inventoryOf(body)
-    if view == nil then return nil, err end
-    for index = 0, view.size - 1 do
-        local itemOK, item = call(view.list, "get", index)
-        if not itemOK then return nil, "actor inventory enumeration failed" end
-        if item ~= nil then
-            local identity = itemIdentity(item, view.container)
-            if identity ~= nil and BA.BRUSH_TYPES[identity.itemFullType] then
-                return identity
-            end
+    local found = nil
+    local walked, walkError = walkInventory(body, function(_, identity)
+        if found == nil and BA.BRUSH_TYPES[identity.itemFullType] then
+            found = identity
         end
-    end
-    return nil, "no supported toothbrush in Companion 2's direct inventory"
+        return true
+    end)
+    if not walked then return nil, walkError end
+    if found == nil then return nil, "no supported toothbrush in Companion 2 inventory tree" end
+    return found
 end
 
 
@@ -398,7 +472,7 @@ end
 
 local function snapshotHand(item, inventory)
     if item == nil then return {itemId=0, itemFullType=""} end
-    local identity = itemIdentity(item, inventory)
+    local identity = itemIdentity(item, nil, inventory)
     if identity == nil then return nil end
     return identity
 end
@@ -423,7 +497,7 @@ local function prepareHands(body, job, brush)
             or type(secondaryFn) ~= "function" then
         return false, "B42.23 actor hand/model APIs unavailable"
     end
-    local brushIdentity = itemIdentity(brush, view.container)
+    local brushIdentity = itemIdentity(brush, nil, view.container)
     if brushIdentity == nil then return false, "brush left Companion 2 inventory" end
     state.savedPrimaryId, state.savedPrimaryType =
         primaryIdentity.itemId, primaryIdentity.itemFullType
