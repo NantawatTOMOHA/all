@@ -403,25 +403,42 @@ local function beginBrushing(body, context, job)
     return true
 end
 
+local function validateBrushTask(body, context, job)
+    local enabled, enabledError = brushEnabled()
+    if not enabled then return false, enabledError end
+    local valid, reason = validActorBody(body, true)
+    if not valid then return false, reason end
+    local safe, safetyError = threatIsSafe(body, job)
+    if not safe then return false, safetyError end
+    local left, cooldownError = cooldownLeft()
+    if left == nil then return false, cooldownError end
+    if left > 0 then return false, "brush cooldown active" end
+    if type(job) ~= "table" or type(job.payload) ~= "table"
+            or job.targetKey ~= job.payload.targetKey then
+        return false, "task target key does not match sink payload"
+    end
+    local brush, brushError = findItem(body, job.payload.brushId, job.payload.brushFullType)
+    if brush == nil then return false, brushError end
+    local candidate, sinkError = exactSink(body, job.payload)
+    if candidate == nil then return false, sinkError end
+    local spot, spotError = adjacentSpot(body, job.payload, candidate)
+    if spot == nil then return false, spotError end
+    return true
+end
+
 local handler = {
     validate = function(body, context, job)
-        local enabled, enabledError = brushEnabled()
-        if not enabled then return false, enabledError end
-        local valid, reason = validActorBody(body, true)
-        if not valid then return false, reason end
-        local safe, safetyError = threatIsSafe(body, job)
-        if not safe then return false, safetyError end
-        local left, cooldownError = cooldownLeft()
-        if left == nil then return false, cooldownError end
-        if left > 0 then return false, "brush cooldown active" end
-        local brush, brushError = findItem(body, job.payload.brushId, job.payload.brushFullType)
-        if brush == nil then return false, brushError end
-        if job.targetKey ~= job.payload.targetKey then return false, "task target key does not match sink payload" end
-        local candidate, sinkError = exactSink(body, job.payload)
-        if candidate == nil then return false, sinkError end
-        local spot, spotError = adjacentSpot(body, job.payload, candidate)
-        if spot == nil then return false, spotError end
-        return true
+        local valid, reason = validateBrushTask(body, context, job)
+        if valid ~= true then
+            local discovery = D.SinkDiscovery
+            local key = type(job) == "table" and type(job.payload) == "table"
+                and job.payload.targetKey or nil
+            if type(discovery) == "table" and type(discovery.release) == "function"
+                    and type(key) == "string" then
+                discovery.release(key)
+            end
+        end
+        return valid, reason
     end,
 
     start = function(body, context, job)
@@ -431,6 +448,10 @@ local handler = {
         if not valid then return false, reason end
         local safe, safetyError = threatIsSafe(body, job)
         if not safe then return false, safetyError end
+        local candidate, sinkError = exactSink(body, job.payload)
+        if candidate == nil then return false, sinkError end
+        local spot, spotError = adjacentSpot(body, job.payload, candidate)
+        if spot == nil then return false, spotError end
         job.state.phase = "approaching"
         job.state.targetKey = job.targetKey
         local approach, stop = D.approachSecondary, D.stopSecondaryPath
@@ -530,13 +551,25 @@ local handler = {
                     .. tostring(activityOK and activityError or activityResult)
             end
         end
+        local discovery = D.SinkDiscovery
+        if type(discovery) ~= "table" or type(discovery.release) ~= "function"
+                or discovery.release(job.payload.targetKey) ~= true then
+            return false, "active sink identity binding release failed"
+        end
         state.phase = "completed"
         return "completed"
     end,
 
     cancel = function(body, context, job, reason)
         local state = type(job) == "table" and job.state or nil
-        if type(state) ~= "table" then return true end
+        local discovery = D.SinkDiscovery
+        local targetKey = type(job) == "table" and type(job.payload) == "table"
+            and job.payload.targetKey or nil
+        if type(state) ~= "table" then
+            if type(discovery) == "table" and type(discovery.release) == "function"
+                    and type(targetKey) == "string" then discovery.release(targetKey) end
+            return true
+        end
         if state.pathOwned == true then
             local stop = D.stopSecondaryPath
             if type(stop) ~= "function" then return false, "secondary path cleanup API unavailable" end
@@ -550,6 +583,10 @@ local handler = {
         if not clearOwnedAnimation(body, job) then return false, "brush animation rollback pending" end
         local handsOK = restoreHands(body, job)
         if not handsOK then return false, "brush hand rollback pending" end
+        if type(discovery) ~= "table" or type(discovery.release) ~= "function"
+                or type(targetKey) ~= "string" or discovery.release(targetKey) ~= true then
+            return false, "active sink identity binding release failed"
+        end
         state.phase = "cancelled"
         return true
     end,
@@ -607,8 +644,15 @@ function BA.enqueue(slot, radius)
         standX=math.floor(spot.x), standY=math.floor(spot.y), standZ=spot.z,
         brushId=brush.itemId, brushFullType=brush.itemFullType,
     }
-    return RT.enqueue(2, record.persistentId, record.generation,
-        BA.TASK_KIND, candidate.targetKey, payload, {timeoutMs=180000})
+    local bound, bindingError = discovery.bindCandidate(candidate)
+    if bound ~= true then return false, bindingError end
+    local enqueueOK, queued, taskId = pcall(RT.enqueue, 2, record.persistentId,
+        record.generation, BA.TASK_KIND, candidate.targetKey, payload, {timeoutMs=180000})
+    if not enqueueOK or queued ~= true then
+        discovery.release(candidate.targetKey)
+        return false, enqueueOK and (taskId or "Brush Teeth task enqueue rejected") or tostring(queued)
+    end
+    return true, taskId
 end
 
 print("[DualCompanion] actor-owned Brush Teeth adapter loaded (v" .. tostring(BA.VERSION) .. ")")
