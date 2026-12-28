@@ -1168,4 +1168,23 @@ assert(not runtimeTextAgain:find("Bridge.body", 1, true))
 assert(not runtimeTextAgain:find("BridgeMove.toggleDoor(", 1, true))
 assert(not runtimeTextAgain:find("BridgeData.owner(", 1, true))
 
+-- Error objects may have a hostile __tostring metamethod. Error reporting
+-- must never throw while trying to handle the original callback exception.
+local hostileError = setmetatable({}, {
+    __tostring = function() error("injected tostring failure") end,
+})
+assert(RT.register("hostile-error-object", {
+    start = function() return "running" end,
+    update = function() error(hostileError) end,
+    cancel = function() return true end,
+}) == true)
+assert(RT.enqueue(2, 22, 4, "hostile-error-object", "tree:hostile-error", {}) == true)
+assert(RT.update(2, 22, 4) == true, "hostile error fixture must start")
+local hostileCallOK, hostileResult = pcall(RT.update, 2, 22, 4)
+assert(hostileCallOK == true and hostileResult == false,
+    "hostile error stringification must not escape the Task Runtime boundary")
+assert(context.task.activeJob == nil
+    and DualCompanion.WorldCoordinator._leases["tree:hostile-error"] == nil,
+    "hostile error object must still settle handler rollback and exact lease cleanup")
+
 print("PASS: actor-owned task queue, leases, lifecycle, light/curtain/door/window adapters, timeout, exception and invalidation")
