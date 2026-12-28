@@ -36,7 +36,7 @@ local ACTIVITY_MOOD = {
     cooking="happy", reading="relaxed", gardening="relaxed", exercise="excited",
     crafting="happy", music="happy", watching_tv="relaxed", collecting="curious",
     fishing="relaxed", animal_care="happy", conversation="happy",
-    shared_meal="happy", eating="happy", resting="relaxed", cleaning="neutral",
+    shared_meal="happy", eating="happy", resting="relaxed", cleaning="neutral", brushing_teeth="relaxed",
 }
 local ACTIVITY_NEEDS = {
     cooking={hunger=8, fun=2}, reading={fun=6, energy=-1},
@@ -46,7 +46,7 @@ local ACTIVITY_NEEDS = {
     fishing={fun=5, stress=-3}, animal_care={social=4, fun=3},
     conversation={social=9, fun=2}, shared_meal={social=6, hunger=8},
     eating={hunger=12, fun=1},
-    resting={energy=12, stress=-5}, cleaning={order=8, energy=-2},
+    resting={energy=12, stress=-5}, cleaning={order=8, energy=-2}, brushing_teeth={hygiene=12},
 }
 
 -- Viewpoint's Routine layer divides the day into nine blocks and adjusts the
