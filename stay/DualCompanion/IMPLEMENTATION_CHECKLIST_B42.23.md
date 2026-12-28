@@ -1281,3 +1281,8 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 - [x] Audited primary Original `BridgeTask.applyEat` and `BridgeCare.consume` exact implementations; documented the distinction between inventory consumption and Sim Life profile-only hunger recovery.
 - [x] Verified the autonomous Eat regression awards +12 profile hunger only after TaskRuntime reports completion and settlement (20 -> 32), while never invoking vanilla `body.Eat()`.
 - [~] Drainable/fluid foods, `replaceOnUse` foods, and hand-required foods remain intentionally excluded pending an actor-owned transactional implementation.
+
+
+- [x] Persist verified `animationStarted` state in the detached TaskRuntime job state; do not infer ownership from an empty bump type after a verified start.
+- [x] Add regression for a foreign animation that has already cleared while its completion latch remains false; preserve the foreign latch during Eat rollback.
+- [ ] Verify Push and PR CI on the new adapter/test head after this additional race regression.
