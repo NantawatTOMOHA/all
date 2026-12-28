@@ -308,3 +308,14 @@ Clock source reference: B42.23 `GameTime.getTimeOfDay()`, `getNightsSurvived()`,
 A cancellation regression now covers a second controller taking over the bump animation while the Eat task is active. The adapter must preserve both the foreign bump type and its completion latch; it must not clear a `ClimbFence` animation or force `BumpAnimFinished=true`. Only the adapter's own `Eat` animation may be cleared/restored. The exact regression lives in `tests/lua/test_dual_companion_lifecycle.lua`.
 
 The code and regression have been committed separately. Verify fresh Push and PR CI on the new branch head before marking the checklist item green. This mock regression still requires copied-save validation in B42.23.
+
+
+### 2026-12-28 — CI failure triage and cooking-reference audit
+
+The failed lifecycle assertion on prior head `4fdda5008c8b1c70d616ae6a46ff74be96a99819` was a test isolation defect. The test correctly left a simulated foreign `ClimbFence` bump animation and its `BumpAnimFinished=false` latch untouched, but attempted to enqueue another Eat job on that still-busy mock actor. The actor-idle guard correctly refused it. The updated test now asserts that this enqueue is rejected without queue mutation, then resets the mock actor to idle using `setBumpType` and `setVariable` before the unrelated threat-interruption test.
+
+Do not "fix" this by weakening `validActorBody` or allowing Eat to replace another controller's animation.
+
+A source audit of both the repository fallback task directory and the primary `rdflwr13/stay-with-me` main tree found no `BridgeTaskCook.lua` or Shared Meal task implementation. The available Original work-task references include Eat and Seat, not Cook. Cooking/Shared Meal must remain unimplemented until an actual B42.23 cooking execution source and item-transaction contract are found. Never infer a cook handler from the filename or from Eat semantics.
+
+Latest test file blob after this fix: `23a3eb850c4fc050752823b0817260e261d49b55`. The next action is to verify fresh Push and PR CI for the new head, including the Lua lifecycle suite. Java compilation failure on the prior run was an external Maven Central HTTP 429 dependency-resolution failure; retry before treating it as a code defect.
