@@ -36,6 +36,7 @@ BridgeWash = {
     isWaterObject=function(o) return o ~= nil and o.rank ~= 4 end,
     waterRank=function(o) return o.rank end,
     waterUnits=function(o) return o.amount end,
+    isFeedingTrough=function(o) return o.trough==true end,
 }
 local actorSquare=square(10,10,0,list({}))
 local body={
@@ -118,6 +119,16 @@ proxySquare.getObjects=function() return list({proxy}) end
 squares["9:10:0"]=proxySquare
 local filtered=SD.discover(body,{radius=2})
 assert(filtered and #filtered.candidates==1,"tainted/empty/well/proxy sources must not be selected")
+
+local troughSquare=square(11,11,0,list({}))
+local trough=sink(troughSquare,8,40,false)
+trough.trough=true
+troughSquare.getObjects=function() return list({trough}) end
+squares["11:11:0"]=troughSquare
+local noTrough, noTroughError=SD.discover(body,{radius=2})
+assert(noTrough and noTroughError==nil and #noTrough.candidates==1,
+    "feeding troughs must not be accepted as toothbrush sinks")
+squares["11:11:0"]=nil
 
 -- Enumeration failure and overflow fail closed; never return partial candidates.
 local brokenSquare=square(10,9,0,list({target},true))
