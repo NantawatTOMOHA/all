@@ -1286,3 +1286,17 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 - [x] Persist verified `animationStarted` state in the detached TaskRuntime job state; do not infer ownership from an empty bump type after a verified start.
 - [x] Add regression for a foreign animation that has already cleared while its completion latch remains false; preserve the foreign latch during Eat rollback.
 - [ ] Verify Push and PR CI on the new adapter/test head after this additional race regression.
+
+## 2026-12-28 — BrushTeeth / WashSink source audit and next gate
+
+- [x] Retrieved the primary Original BrushTeeth, WashSink, BridgeWash and BridgeTask source files and verified the fallback mirror blob SHAs match the primary source.
+- [x] Identified the singleton task phase/queue/target dependencies in Original BrushTeeth and WashSink; recorded the exact hand, weapon, prop, redress, save-outfit, and cooldown side effects that must not be called for Companion 2.
+- [x] Confirmed Original BrushTeeth checks sink water availability and sets a cooldown; it does not establish a water-consumption transaction. No invented water use was added.
+- [x] Kept hygiene separate from cleaning and did not register an unsafe BrushTeeth/WashSink handler.
+- [ ] Audit and bound `BridgeWash.waterList` / `spotNear` and B42.23 sink object identity before any adapter uses Original sink discovery.
+- [ ] Implement Companion 2-owned BrushTeeth state, exact sink lease, bounded sink scan, path/arrival validation, hand snapshot/restore, bump-animation ownership, threat interruption, and profile-local 12-hour cooldown.
+- [ ] Add failure-injection tests for stale sink, moved/removed sink, zero/tainted/unreadable water, missing toothbrush, foreign hand/animation takeover, cleanup retry, actor generation change, and concurrent Companion 1 sink ownership.
+- [ ] Audit WashSink water/visual mutation and client/server persistence separately; do not reuse singleton `BridgeTask` or `BridgeWash.clean` until its transaction/rollback contract is actor-safe.
+
+The checkbox ledger remains 663 done, 70 partial, 158 open (891 total; strict checked-box ratio 74.41%). The four newly checked items are source-audit/documentation work, not a completed BrushTeeth or WashSink feature. The three newly listed implementation gates remain open. This ratio is not feature parity or release readiness.
+
