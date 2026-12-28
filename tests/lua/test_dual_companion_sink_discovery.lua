@@ -83,6 +83,10 @@ local replaced, replacedError=SD.resolveExact(body,12,10,0,4,found.candidates[1]
 assert(replaced==nil and type(replacedError)=="string",
     "a replacement object reusing the same square/index/key must not inherit the active sink lease")
 targetSquare.getObjects=function() return list({target}) end
+clock=clock+SD.BOUND_OBJECT_TTL_MS+1
+local expiredBinding, expiredBindingError=SD.resolveExact(body,12,10,0,4,found.candidates[1].targetKey)
+assert(expiredBinding==nil and type(expiredBindingError)=="string",
+    "expired active object binding must fail closed rather than accept a stale sink")
 assert(SD.release(found.candidates[1].targetKey)==true,
     "terminal sink lease cleanup must release the exact object binding")
 
