@@ -82,6 +82,9 @@ DualCompanion = {
     SinkDiscovery={
         bindCandidate=function(c)
             assert(c==candidate)
+            if DualCompanion.SinkDiscovery.boundKey~=nil then
+                return false,"already bound"
+            end
             DualCompanion.SinkDiscovery.boundKey=c.targetKey
             return true
         end,
@@ -121,6 +124,10 @@ local ok, jobId = BA.enqueue(2)
 assert(ok and jobId=="job-1" and queued.kind=="brushTeeth","Companion 2 task must enqueue")
 assert(queued.targetKey==candidate.targetKey and queued.payload.objectIndex==4,
     "task lease and payload must use exact sink identity")
+local duplicateQueued, duplicateReason=BA.enqueue(2)
+assert(duplicateQueued==false and duplicateReason=="already bound"
+        and DualCompanion.SinkDiscovery.boundKey==candidate.targetKey,
+    "duplicate enqueue must not overwrite or release the first task's active sink binding")
 assert(queued.payload.brushId==7 and queued.payload.brushFullType=="Base.Toothbrush",
     "payload must store primitive brush identity only")
 assert(queued.options.timeoutMs==180000,"task must have a bounded path/animation timeout")
