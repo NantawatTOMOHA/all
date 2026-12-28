@@ -4193,6 +4193,23 @@ do
         and eatBody.removeCalls == 1 and cancelFood.container == eatBody.inventory,
         "cancelling before commit must clear only the owned Eat animation and preserve food")
 
+    -- If another controller takes over the bump animation, Eat cleanup must
+    -- preserve both that animation and its completion latch.
+    local foreignAnimFood = foodItem(7015, "Base.Apple")
+    eatBody.inventoryItems = {foreignAnimFood}
+    local foreignQueued, foreignJobId = adapter.enqueue(2)
+    assert(foreignQueued == true)
+    assert(addon.TaskRuntime.update(2, record.persistentId, record.generation) == true
+        and eatBody.bumpType == "Eat")
+    eatBody.bumpType = "ClimbFence"
+    eatBody.variables.BumpAnimFinished = false
+    assert(addon.TaskRuntime.cancel(2, record.persistentId, record.generation,
+        foreignJobId, "foreign-animation-takeover") == true)
+    assert(eatBody.bumpType == "ClimbFence"
+        and eatBody.variables.BumpAnimFinished == false
+        and foreignAnimFood.container == eatBody.inventory and eatBody.removeCalls == 1,
+        "Eat cleanup must not overwrite a foreign animation or its completion latch")
+
     local threatFood = foodItem(7012, "Base.Potato")
     eatBody.inventoryItems = {threatFood}
     local threatQueued, threatJobId = adapter.enqueue(2)
