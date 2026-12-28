@@ -605,6 +605,28 @@ nestedInventory.getOutermostContainer = function() return foreignRoot end
 local foreignNested, foreignNestedError = BA.findBrush(body)
 assert(foreignNested==nil and type(foreignNestedError)=="string",
     "foreign nested inventory ownership must be rejected")
+nestedInventory.getOutermostContainer = function() return inventory end
+
+local normalBagGetInventory = bag.getInventory
+bag.getInventory = function() error("simulated nested inventory getter failure") end
+local unreadableNested, unreadableNestedError = BA.findBrush(body)
+assert(unreadableNested==nil and tostring(unreadableNestedError):find("nested InventoryContainer inventory"),
+    "throwing nested inventory getter must fail closed")
+bag.getInventory = normalBagGetInventory
+
+-- A malformed cyclic inventory graph must never recurse indefinitely or
+-- revisit the root container as a nested child.
+local cyclicBag = {
+    isInventoryContainer=true,
+    getID=function() return 90 end,
+    getFullType=function() return "Base.CyclicBag" end,
+    getContainer=function() return nestedInventory end,
+    getInventory=function() return inventory end,
+}
+nestedItems = {nestedBrush,cyclicBag}
+local cyclicFound, cyclicError = BA.findBrush(body)
+assert(cyclicFound==nil and tostring(cyclicError):find("cycle detected"),
+    "cyclic nested inventory graph must be rejected")
 
 -- The total cap includes root and nested items; a large nested bag cannot
 -- bypass the 512-item budget merely because each individual list is small.
