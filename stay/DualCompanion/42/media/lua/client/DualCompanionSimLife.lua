@@ -694,7 +694,12 @@ function SL.chooseActivity(slot, context)
                 if activity == "exercise" then add(-35, "low_energy") end
             end
             -- Need values are satisfaction scales (0 = unmet, 100 = satisfied).
-            -- Hygiene is deliberately not mapped to cleaning: no verified wash task exists yet.
+            -- Hygiene is not inferred from generic cleaning. Only the actor-owned Brush Teeth task may improve it.
+            if n.hygiene < 30 and activity == "brushing_teeth" then
+                add(24, "hygiene_need")
+            elseif n.hygiene < 50 and activity == "brushing_teeth" then
+                add(12, "hygiene_need")
+            end
             if n.hunger < 30 and (activity == "eating" or activity == "cooking" or activity == "shared_meal") then
                 add(24, "hunger_need")
             elseif n.hunger < 50 and (activity == "eating" or activity == "cooking" or activity == "shared_meal") then
