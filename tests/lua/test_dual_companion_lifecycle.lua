@@ -664,6 +664,11 @@ local pathA, pathAStatus = addon.approachSecondary(2, secondaryRecord.persistent
 assert(pathA == false and pathAStatus == "moving",
     "first token must acquire and start the secondary approach route")
 local cancelCountBeforeForeign = pathCancelCount
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation) == true,
+    "unscoped path stop must be an idempotent no-op")
+assert(pathCancelCount == cancelCountBeforeForeign,
+    "unscoped path stop must not cancel a route without an exact owner token")
 local pathB, pathBStatus = addon.approachSecondary(2, secondaryRecord.persistentId,
     secondaryRecord.generation, 11.5, 10.5, 0, 0.25, pathOwnerB)
 assert(pathB == false and pathBStatus == "path-owned-by-other-task",
