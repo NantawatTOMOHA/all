@@ -24,7 +24,7 @@ local MOODS = {
 local ACTIVITIES = {
     cooking=true, reading=true, gardening=true, exercise=true, crafting=true,
     music=true, watching_tv=true, collecting=true, fishing=true, animal_care=true,
-    conversation=true, shared_meal=true, eating=true, resting=true, cleaning=true,
+    conversation=true, shared_meal=true, eating=true, resting=true, cleaning=true, brushing_teeth=true,
 }
 local HOBBY_LIST = {
     "cooking", "reading", "gardening", "exercise", "crafting",
@@ -359,6 +359,19 @@ local function normalizeProfile(profile, id)
     end
     while #cleanMemories > SL.MAX_MEMORIES do table.remove(cleanMemories, 1) end
     profile.memories = cleanMemories
+    local cleanCooldowns = {}
+    if type(profile.cooldowns) == "table" then
+        local count = 0
+        for key, untilHours in pairs(profile.cooldowns) do
+            if type(key) == "string" and #key > 0 and #key <= 48
+                    and key:match("^[%w_%-]+$") ~= nil
+                    and finite(untilHours) and untilHours >= 0 then
+                count = count + 1
+                if count <= 16 then cleanCooldowns[key] = untilHours end
+            end
+        end
+    end
+    profile.cooldowns = cleanCooldowns
     profile.totalActivities = clamp(profile.totalActivities, 0, 2147483647)
     profile.autonomyEnabled = profile.autonomyEnabled == true
     if type(profile.lastRestNight) ~= "string" or #profile.lastRestNight > 32 then
@@ -476,6 +489,44 @@ function SL.getProfile(slot)
     local profile, err = ensureProfile(slot)
     if profile == nil then return nil, err end
     return copy(profile)
+end
+
+-- Actor-local, save-persistent cooldowns use GameTime world-age hours.
+-- They are profile data, not Bridge.store singleton task fields.
+function SL.cooldownLeft(slot, key, worldAgeHours)
+    if slot ~= 2 then return nil, "only Companion 2 may read autonomous cooldowns" end
+    if type(key) ~= "string" or #key == 0 or #key > 48 or key:match("^[%w_%-]+$") == nil
+            or not finite(worldAgeHours) or worldAgeHours < 0 then
+        return nil, "invalid cooldown identity or world-age clock"
+    end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return nil, err end
+    local untilHours = profile.cooldowns[key]
+    if not finite(untilHours) or untilHours < 0 then return 0 end
+    local remaining = untilHours - worldAgeHours
+    if remaining <= 0 then
+        profile.cooldowns[key] = nil
+        profile.updatedAt = nowMs()
+        return 0
+    end
+    return remaining
+end
+
+function SL.setCooldown(slot, key, untilWorldAgeHours)
+    if slot ~= 2 then return false, "only Companion 2 may set autonomous cooldowns" end
+    if type(key) ~= "string" or #key == 0 or #key > 48 or key:match("^[%w_%-]+$") == nil
+            or not finite(untilWorldAgeHours) or untilWorldAgeHours < 0 then
+        return false, "invalid cooldown identity or expiry"
+    end
+    local profile, err = ensureProfile(slot)
+    if profile == nil then return false, err end
+    local exists = profile.cooldowns[key] ~= nil
+    local count = 0
+    for _ in pairs(profile.cooldowns) do count = count + 1 end
+    if not exists and count >= 16 then return false, "profile cooldown capacity reached" end
+    profile.cooldowns[key] = untilWorldAgeHours
+    profile.updatedAt = nowMs()
+    return true
 end
 
 function SL.setMood(slot, mood, intensity, durationMs, reason)
