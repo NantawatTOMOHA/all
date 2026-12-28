@@ -11,7 +11,7 @@ BA.TASK_KIND = "brushTeeth"
 BA.COOLDOWN_KEY = "brush_teeth"
 BA.COOLDOWN_HOURS = 12
 BA.DURATION_MS = 12000 -- nominal midpoint; each job samples Original 600–960 ticks
-BA.SOUND_INTERVAL_MS = 3000 -- Original BRUSH_SOUND_EVERY=180 ticks at 60 ticks/s
+BA.SOUND_INTERVAL_MS = 3000 -- nominal 180-tick interval; runtime uses Original Bridge.time
 BA.MAX_INVENTORY_ITEMS = 512
 BA.ANIMATION = "BrushTeeth"
 BA.BRUSH_TYPES = {
@@ -583,7 +583,7 @@ local function beginBrushing(body, context, job)
         return false, timingError or "Original BrushTeeth timing is unavailable"
     end
     job.state.startedAtTick = startedAtTick
-    job.state.soundAtTick = startedAtTick
+    job.state.soundAtTick = 0 -- Original starts brushSoundAt at zero
     job.state.durationTicks = durationTicks
     job.state.soundIntervalTicks = soundIntervalTicks
     job.state.durationMs = durationTicks * (1000 / 60) -- nominal display/test value only
@@ -594,7 +594,6 @@ local function beginBrushing(body, context, job)
     if not bumpSet then return false, "BrushTeeth animation could not start" end
     local bumpOK, bump = call(body, "getBumpType")
     if not bumpOK or bump ~= BA.ANIMATION then return false, "BrushTeeth animation ownership not verified" end
-    playBrushSound(body, job, soundBase)
     return true
 end
 
@@ -694,7 +693,7 @@ local handler = {
         if state.phase == "brushing" then
             if state.animationStarted ~= true or not finite(state.startedAtTick)
                     or state.startedAtTick < 0 or not finite(state.soundAtTick)
-                    or state.soundAtTick < state.startedAtTick
+                    or state.soundAtTick < 0
                     or not integer(state.durationTicks, 600, 960)
                     or not integer(state.soundIntervalTicks, 1, 3600)
                     or type(state.soundBase) ~= "string" or #state.soundBase > 64 then
