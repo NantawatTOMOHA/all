@@ -327,11 +327,11 @@ local function beginBrushing(body, context, job)
     job.state.startedAtMs = nowMs()
     job.state.durationMs = BA.DURATION_MS
     if not finite(job.state.startedAtMs) then return false, "monotonic clock unavailable for brush animation" end
+    job.state.animationStarted = true
     local bumpSet = call(body, "setBumpType", BA.ANIMATION)
     if not bumpSet then return false, "BrushTeeth animation could not start" end
     local bumpOK, bump = call(body, "getBumpType")
     if not bumpOK or bump ~= BA.ANIMATION then return false, "BrushTeeth animation ownership not verified" end
-    job.state.animationStarted = true
     return true
 end
 
@@ -346,6 +346,7 @@ local handler = {
         if left > 0 then return false, "brush cooldown active" end
         local brush, brushError = findItem(body, job.payload.brushId, job.payload.brushFullType)
         if brush == nil then return false, brushError end
+        if job.targetKey ~= job.payload.targetKey then return false, "task target key does not match sink payload" end
         local candidate, sinkError = exactSink(body, job.payload)
         if candidate == nil then return false, sinkError end
         local spot, spotError = adjacentSpot(body, job.payload, candidate)
