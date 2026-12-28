@@ -43,6 +43,24 @@ local function nowMs()
     return value
 end
 
+local bindingSequence = 0
+
+local function newBindingToken(record)
+    local now = nowMs()
+    if now == nil or type(record) ~= "table"
+            or type(record.persistentId) ~= "string" or record.persistentId == ""
+            or #record.persistentId > 48
+            or not integer(record.generation, 0, 2147483647) then
+        return nil, "actor identity or monotonic clock unavailable for sink binding token"
+    end
+    bindingSequence = bindingSequence + 1
+    if bindingSequence > 2147483646 then bindingSequence = 1 end
+    local token = record.persistentId .. ":" .. tostring(record.generation)
+        .. ":" .. tostring(math.floor(now)) .. ":" .. tostring(bindingSequence)
+    if #token > 128 then return nil, "sink binding token exceeds its length cap" end
+    return token
+end
+
 local function worldAgeHours()
     local scheduler = type(D.SimLife) == "table" and D.SimLife.Scheduler or nil
     if type(scheduler) ~= "table" or type(scheduler.readGameClock) ~= "function" then
@@ -204,7 +222,7 @@ local function exactSink(body, payload)
         return nil, "bounded exact sink resolver unavailable"
     end
     return discovery.resolveExact(body, payload.sinkX, payload.sinkY, payload.sinkZ,
-        payload.objectIndex, payload.targetKey)
+        payload.objectIndex, payload.targetKey, payload.bindingToken)
 end
 
 local function adjacentSpot(body, payload, candidate)
@@ -438,7 +456,7 @@ local handler = {
                 and job.payload.targetKey or nil
             if type(discovery) == "table" and type(discovery.release) == "function"
                     and type(key) == "string" then
-                discovery.release(key)
+                discovery.release(key, job.payload.bindingToken)
             end
         end
         return valid, reason
@@ -556,7 +574,7 @@ local handler = {
         end
         local discovery = D.SinkDiscovery
         if type(discovery) ~= "table" or type(discovery.release) ~= "function"
-                or discovery.release(job.payload.targetKey) ~= true then
+                or discovery.release(job.payload.targetKey, job.payload.bindingToken) ~= true then
             return false, "active sink identity binding release failed"
         end
         state.phase = "completed"
@@ -570,7 +588,7 @@ local handler = {
             and job.payload.targetKey or nil
         if type(state) ~= "table" then
             if type(discovery) == "table" and type(discovery.release) == "function"
-                    and type(targetKey) == "string" then discovery.release(targetKey) end
+                    and type(targetKey) == "string" then discovery.release(targetKey, job.payload.bindingToken) end
             return true
         end
         if state.pathOwned == true then
@@ -587,7 +605,8 @@ local handler = {
         local handsOK = restoreHands(body, job)
         if not handsOK then return false, "brush hand rollback pending" end
         if type(discovery) ~= "table" or type(discovery.release) ~= "function"
-                or type(targetKey) ~= "string" or discovery.release(targetKey) ~= true then
+                or type(targetKey) ~= "string"
+                or discovery.release(targetKey, job.payload.bindingToken) ~= true then
             return false, "active sink identity binding release failed"
         end
         state.phase = "cancelled"
@@ -641,18 +660,21 @@ function BA.enqueue(slot, radius)
     end
     if selected == nil then return false, "no safe adjacent sink found" end
     local candidate, spot = selected.candidate, selected.spot
+    local token, tokenError = newBindingToken(record)
+    if token == nil then return false, tokenError end
     local payload = {
         sinkX=candidate.x, sinkY=candidate.y, sinkZ=candidate.z,
         objectIndex=candidate.objectIndex, targetKey=candidate.targetKey,
+        bindingToken=token,
         standX=math.floor(spot.x), standY=math.floor(spot.y), standZ=spot.z,
         brushId=brush.itemId, brushFullType=brush.itemFullType,
     }
-    local bound, bindingError = discovery.bindCandidate(candidate)
+    local bound, bindingError = discovery.bindCandidate(candidate, token)
     if bound ~= true then return false, bindingError end
     local enqueueOK, queued, taskId = pcall(RT.enqueue, 2, record.persistentId,
         record.generation, BA.TASK_KIND, candidate.targetKey, payload, {timeoutMs=180000})
     if not enqueueOK or queued ~= true or type(taskId) ~= "string" or taskId == "" then
-        discovery.release(candidate.targetKey)
+        discovery.release(candidate.targetKey, token)
         if not enqueueOK then return false, tostring(queued) end
         if queued ~= true then return false, taskId or "Brush Teeth task enqueue rejected" end
         return false, "TaskRuntime accepted Brush Teeth without a stable task ID"
