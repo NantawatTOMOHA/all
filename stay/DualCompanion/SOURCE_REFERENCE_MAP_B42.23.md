@@ -395,6 +395,6 @@ Primary Original source references (B42.23 package under `stay/Bridge/common`):
 New add-on source:
 - `ZZZ_DualCompanionSinkDiscovery.lua`, blob SHA `8078d253e29993b7e3224de4ba709091ff21367a`: bounded square/object/candidate enumeration, Companion 2 position anchor, exact square/object-index target key, only Original water rank 3 sink class, positive fluid amount and readable untainted water; no global cache and no natural-water proxy.
 - `tests/lua/test_dual_companion_sink_discovery.lua`, blob SHA `8343de8113bdd9fe8942696d97df517f0e16e296`: deterministic mocked tests for exact sink identity, radius accounting, tainted/empty/well/proxy exclusion, JNI enumeration failure, per-square overflow and invalid radius.
-- `.github/workflows/performance-patch-static-checks.yml`, blob SHA `19456bde94cf0ca1ec8aaae459396ca07d8c1`: sparse-checkout, Lua parse and execution gates for the new discovery slice.
+- `.github/workflows/performance-patch-static-checks.yml`, blob SHA `19456bde94cf0ca1ec8aaaeede459396ca07d8c1`: sparse-checkout, Lua parse and execution gates for the new discovery slice.
 
 Important boundary: this is discovery only. It does not resolve an adjacent tile, path, acquire a lease, start BrushTeeth animation, mutate hands, consume water, or set cooldown. Do not register it as a task handler until those contracts and failure paths are implemented.
