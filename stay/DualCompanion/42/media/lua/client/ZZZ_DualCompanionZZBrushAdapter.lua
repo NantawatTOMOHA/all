@@ -621,7 +621,12 @@ local handler = {
             local cooldownOK, cooldownResult, cooldownError = pcall(sim.setCooldown, 2,
                 BA.COOLDOWN_KEY, state.cooldownUntilWorldAge)
             if not cooldownOK or cooldownResult ~= true then
-                return false, "profile cooldown commit failed: "
+                local attempts = finite(state.cooldownAttempts) and state.cooldownAttempts or 0
+                if attempts < 2 then
+                    state.cooldownAttempts = attempts + 1
+                    return "running"
+                end
+                return false, "profile cooldown commit failed after bounded retries: "
                     .. tostring(cooldownOK and cooldownError or cooldownResult)
             end
             state.cooldownCommitted = true
@@ -630,7 +635,12 @@ local handler = {
             local activityOK, activityResult, activityError = pcall(sim.recordActivity,
                 2, "brushing_teeth", "completed", "sink")
             if not activityOK or activityResult ~= true then
-                return false, "profile hygiene activity commit failed: "
+                local attempts = finite(state.activityAttempts) and state.activityAttempts or 0
+                if attempts < 2 then
+                    state.activityAttempts = attempts + 1
+                    return "running"
+                end
+                return false, "profile hygiene activity commit failed after bounded retries: "
                     .. tostring(activityOK and activityError or activityResult)
             end
             state.activityCommitted = true
