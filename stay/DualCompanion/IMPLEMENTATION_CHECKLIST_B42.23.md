@@ -1445,3 +1445,10 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Reused the helper across TaskRuntime callback, validation, coordinator, cancellation, and update exception reporting paths instead of duplicating ad-hoc unsafe conversions.
 - [x] Added a Lua regression with an error object whose `__tostring` throws; the public `RT.update` boundary must return a bounded failure, run rollback, and release the exact lease without throwing to its caller.
 - [~] New hostile-error regression awaits current-head Push and PR CI. This does not prove JNI callback or full-mod-stack behavior in the live game.
+
+## Brush Teeth hostile-error containment — 2026-12-29
+
+- [x] Added one bounded safeErrorText helper to the Brush Teeth adapter; arbitrary error objects are converted under pcall(tostring, value), diagnostics are capped at 256 characters, and hostile __tostring metamethods fall back to a fixed message.
+- [x] Reused the helper across actor-state reads, inventory visitor exceptions, cooldown reads, task validation, profile cooldown/activity commits, and enqueue exceptions; no parallel per-call formatter was introduced.
+- [x] Added a regression injecting an error object whose __tostring throws through Companion 2's actor-state getter; BA.enqueue must return a safe rejection without leaking an exception.
+- [~] Current-head Push and PR CI must execute the new regression. This is a mocked Lua adapter boundary test; JNI behavior and full in-game mod-stack integration remain unverified.
