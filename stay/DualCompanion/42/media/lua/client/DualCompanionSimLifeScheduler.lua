@@ -471,20 +471,21 @@ end
 function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canStart)
     local record, context, actorError = resolveActor(slot, persistentId, generation)
     if record == nil then return false, actorError end
-    local state = context.simLifeScheduler
-    if type(state) ~= "table" then
-        state = {lastDecisionAt=0}
-        context.simLifeScheduler = state
-    end
-    if state.schedulerUpdating == true then
+    -- Keep the lock on the actor context, not the replaceable scheduler
+    -- state table. Internal callbacks may reset simLifeScheduler (for example
+    -- when autonomy is disabled); a state-local lock could then be bypassed by
+    -- a nested tick that creates a fresh state table.
+    if context.simLifeSchedulerUpdating == true then
         return false, "scheduler update already active"
     end
-    state.schedulerUpdating = true
+    context.simLifeSchedulerUpdating = true
     local ok, result, detail = pcall(updateActorInternal,
         slot, persistentId, generation, mode, threatSafe, canStart)
-    state.schedulerUpdating = nil
+    context.simLifeSchedulerUpdating = nil
     if not ok then
-        return false, "scheduler update callback failed: " .. tostring(result)
+        local messageOK, message = pcall(tostring, result)
+        if not messageOK then message = "unprintable callback error" end
+        return false, "scheduler update callback failed: " .. message
     end
     return result, detail
 end
