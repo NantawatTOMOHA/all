@@ -420,7 +420,7 @@ Important boundary: the module now resolves an adjacent square by calling `Adjac
 
 
 - `ZZZ_DualCompanionZZBrushAdapter.lua` now uses a bounded recursive inventory walker rather than the Original unbounded `getFirstTypeRecurse` helper. The traversal is capped at 512 total items, 64 containers and depth 4; each nested container is checked with `instanceof(item, "InventoryContainer")`, `item:getInventory()`, and `getOutermostContainer() == Companion2:getInventory()`. Current adapter blob SHA: `7bd2c6bbbcc4da47457090eba3bc3770cca3c695`.
-- `tests/lua/test_dual_companion_brush_adapter.lua` adds nested-bag lookup, wrong outermost-owner rejection, total-item overflow, nested task validation, hand equip, and cancellation rollback. Current test blob SHA: `d5e3ff813aae67bf0168fb5fed0c2a056f1edaf7`.
+- `tests/lua/test_dual_companion_brush_adapter.lua` adds nested-bag lookup, wrong outermost-owner rejection, throwing nested getter, cycle rejection, total-item overflow, nested task validation, hand equip, and cancellation rollback. Current test blob SHA: `69981d45d776f4428f269eef776f42fb4ef81b75`.
 - `.github/workflows/performance-patch-static-checks.yml` inspects the exact B42.23 runtime signatures for `ItemContainer.getItems()`, `ItemContainer.getOutermostContainer()`, `ItemContainer.getFirstTypeRecurse(String)`, and `InventoryContainer.getInventory()`. The API gate passed in Push run `52327818847` and PR run `52327827617` at commit `a472ff20aa7e2421cf069b7eb30fde31d74d558d`.
 
 ### Exact behavior boundaries and remaining parity
