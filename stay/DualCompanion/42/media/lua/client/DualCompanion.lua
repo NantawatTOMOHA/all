@@ -1118,6 +1118,7 @@ function Movement.cleaned(path)
     path.abortPending = false
     path.goalX, path.goalY, path.goalZ = nil, nil, nil
     path.retryAt = nil
+    path.approachOwnerToken = nil
     path.routeStatus = "idle"
     path.routeRevision = movementRevision(path)
     return true
@@ -3209,20 +3210,30 @@ local function resolveSecondaryRoute(slot, persistentIdValue, generation)
     return record, context, nil
 end
 
-function D.approachSecondary(slot, persistentIdValue, generation, gx, gy, gz, stopDistance)
+function D.approachSecondary(slot, persistentIdValue, generation, gx, gy, gz, stopDistance, ownerToken)
     gx, gy, gz = finiteNumber(gx), finiteNumber(gy), finiteNumber(gz)
     stopDistance = stopDistance == nil and D.TASK_ARRIVAL_DISTANCE or finiteNumber(stopDistance)
     if gx == nil or gy == nil or gz == nil or gz ~= math.floor(gz)
-            or stopDistance == nil or stopDistance < 0.1 or stopDistance > 2.0 then
-        return nil, "invalid actor approach destination or stop distance"
+            or stopDistance == nil or stopDistance < 0.1 or stopDistance > 2.0
+            or type(ownerToken) ~= "string" or ownerToken == "" or #ownerToken > 128 then
+        return nil, "invalid actor approach destination, owner token, or stop distance"
     end
     local record, context, actorError = resolveSecondaryRoute(
         slot, persistentIdValue, generation)
     if record == nil then return nil, actorError end
     local body, path = record.body, context.path
     if busy(body) then return false, "actor-busy" end
-    if path.abortPending == true and not retryPendingPathAbort(body, context) then
-        return false, "path-cleanup-pending"
+    if path.abortPending == true then
+        if not retryPendingPathAbort(body, context) then
+            return false, "path-cleanup-pending"
+        end
+        -- Successful engine cleanup clears any previous route owner token.
+    end
+    if path.approachOwnerToken ~= nil and path.approachOwnerToken ~= ownerToken then
+        return false, "path-owned-by-other-task"
+    end
+    if path.active == true and path.approachOwnerToken ~= ownerToken then
+        return false, "path-owner-unknown"
     end
     local bx, by, bz = bodyPosition(body)
     if bx == nil or by == nil or bz == nil then return nil, "actor position unavailable" end
@@ -3241,6 +3252,7 @@ function D.approachSecondary(slot, persistentIdValue, generation, gx, gy, gz, st
         if not requestActorPath(body, context, gx, gy, gz, now, "pose") then
             return false, "path-request-retry"
         end
+        path.approachOwnerToken = ownerToken
     end
     local advanced, pathResult = advanceActorPath(body, context, now, "pose")
     if not advanced then return false, "path-update-retry: " .. tostring(pathResult) end
@@ -3254,10 +3266,19 @@ function D.approachSecondary(slot, persistentIdValue, generation, gx, gy, gz, st
     return false, "moving"
 end
 
-function D.stopSecondaryPath(slot, persistentIdValue, generation)
+function D.stopSecondaryPath(slot, persistentIdValue, generation, ownerToken)
     local record, context, actorError = resolveSecondaryRoute(
         slot, persistentIdValue, generation)
     if record == nil then return false, actorError end
+    local path = context.path
+    if ownerToken ~= nil and (type(ownerToken) ~= "string" or ownerToken == "" or #ownerToken > 128) then
+        return false, "invalid secondary path owner token"
+    end
+    -- A task with a stale token cannot stop a newer task's route. The legacy
+    -- no-token form remains a no-op whenever a token-scoped task owns the path.
+    if path.approachOwnerToken ~= nil and path.approachOwnerToken ~= ownerToken then
+        return true, "path is owned by another task"
+    end
     cancelPath(record.body, context, true)
     return context.path.abortPending ~= true,
         context.path.abortPending == true and "path cleanup remains pending" or nil
