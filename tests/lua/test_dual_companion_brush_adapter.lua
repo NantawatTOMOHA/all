@@ -299,7 +299,8 @@ job={id="job-max-duration",kind="brushTeeth",targetKey=queued.targetKey,
     payload=queued.payload,state={}}
 assert(handler.validate(body,context,job)==true)
 assert(handler.start(body,context,job)=="running")
-assert(job.state.durationMs==16000,"maximum Original brush duration must be 960 ticks")
+assert(job.state.durationTicks==960 and math.abs(job.state.durationMs-16000)<0.001,
+    "maximum Original brush duration must be 960 ticks (16,000 nominal ms)")
 assert(handler.cancel(body,context,job,"maximum-duration-test")==true)
 ZombRand=originalZombRand
 
