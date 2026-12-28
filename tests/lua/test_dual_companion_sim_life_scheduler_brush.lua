@@ -124,8 +124,8 @@ assert(outerOK==false and outerReason=="autonomous Sim Life activity is not curr
 assert(type(nestedResult)=="table" and nestedResult[1]==false
         and nestedResult[2]=="scheduler update already active",
     "nested scheduler tick must be rejected while the actor decision pass is active")
-assert(context.simLifeScheduler.schedulerUpdating==nil,
-    "scheduler lock must always clear after the outer decision pass")
+assert(context.simLifeSchedulerUpdating==nil,
+    "context scheduler lock must always clear after the outer decision pass")
 SL.advanceNeeds=originalAdvanceNeeds
 
 -- An unexpected callback exception must not leave the scheduler permanently locked.
@@ -134,9 +134,27 @@ now=now+1
 local failedOK, failedReason=SL.updateActor(2,"secondary",5,"stay",true,true)
 assert(failedOK==false and tostring(failedReason):find("scheduler update callback failed:",1,true),
     "scheduler must convert callback exceptions into a bounded failure result")
-assert(context.simLifeScheduler.schedulerUpdating==nil,
-    "scheduler lock must clear even when an internal callback throws")
+assert(context.simLifeSchedulerUpdating==nil,
+    "context scheduler lock must clear even when an internal callback throws")
 SL.advanceNeeds=originalAdvanceNeeds
+
+-- Replacing the mutable scheduler state from inside a callback must not allow
+-- a nested tick to bypass the actor-context lock.
+local nestedAfterReset=nil
+SL.advanceNeeds=function()
+    context.simLifeScheduler=nil
+    nestedAfterReset={SL.updateActor(2,"secondary",5,"stay",true,true)}
+    return false
+end
+now=now+1
+local resetOuterOK=SL.updateActor(2,"secondary",5,"follow",true,true)
+assert(resetOuterOK==false and nestedAfterReset[1]==false
+        and nestedAfterReset[2]=="scheduler update already active",
+    "nested tick must remain blocked even after callback replaces scheduler state")
+assert(context.simLifeSchedulerUpdating==nil,
+    "context lock must clear after scheduler state replacement")
+SL.advanceNeeds=originalAdvanceNeeds
+
 now=now+1
 local recoveredOK, recoveredReason=SL.updateActor(2,"secondary",5,"follow",true,true)
 assert(recoveredOK==false and recoveredReason=="autonomous Sim Life activity is not currently eligible",
