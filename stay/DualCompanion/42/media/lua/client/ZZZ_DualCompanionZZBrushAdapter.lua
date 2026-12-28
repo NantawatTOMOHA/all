@@ -651,9 +651,11 @@ function BA.enqueue(slot, radius)
     if bound ~= true then return false, bindingError end
     local enqueueOK, queued, taskId = pcall(RT.enqueue, 2, record.persistentId,
         record.generation, BA.TASK_KIND, candidate.targetKey, payload, {timeoutMs=180000})
-    if not enqueueOK or queued ~= true then
+    if not enqueueOK or queued ~= true or type(taskId) ~= "string" or taskId == "" then
         discovery.release(candidate.targetKey)
-        return false, enqueueOK and (taskId or "Brush Teeth task enqueue rejected") or tostring(queued)
+        if not enqueueOK then return false, tostring(queued) end
+        if queued ~= true then return false, taskId or "Brush Teeth task enqueue rejected" end
+        return false, "TaskRuntime accepted Brush Teeth without a stable task ID"
     end
     return true, taskId
 end
