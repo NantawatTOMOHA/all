@@ -596,6 +596,17 @@ local savedSetX, savedSetY, savedSetZ, savedSetCollidable =
 local savedSecondaryX, savedSecondaryY, savedSecondaryZ = secondary.x, secondary.y, secondary.z
 local approachTarget, holdApproach, pathCancelCount = nil, false, 0
 local directPositionWrites, collisionWrites = 0, 0
+local observedApproachOwners, observedStopOwners = {}, {}
+local originalApproachSecondary, originalStopSecondary =
+    addon.approachSecondary, addon.stopSecondaryPath
+addon.approachSecondary = function(slot, persistentId, generation, x, y, z, distance, ownerToken)
+    observedApproachOwners[#observedApproachOwners + 1] = ownerToken
+    return originalApproachSecondary(slot, persistentId, generation, x, y, z, distance, ownerToken)
+end
+addon.stopSecondaryPath = function(slot, persistentId, generation, ownerToken)
+    if ownerToken ~= nil then observedStopOwners[#observedStopOwners + 1] = ownerToken end
+    return originalStopSecondary(slot, persistentId, generation, ownerToken)
+end
 secondary.setX = function(self, value)
     directPositionWrites = directPositionWrites + 1
     if type(savedSetX) == "function" then return savedSetX(self, value) end
@@ -647,6 +658,8 @@ local approachDone, approachDoneStatus = addon.TaskRuntime.update(
     2, secondaryRecord.persistentId, secondaryRecord.generation)
 assert(approachDone == true and approachDoneStatus == "completed",
     "seat approach task must advance the actor-owned route and complete at the SeatingManager position")
+assert(observedApproachOwners[#observedApproachOwners] == approachJobId,
+    "SeatResolver must pass its exact TaskRuntime job ID as the path ownership token")
 assert(math.abs(secondary.x - 11.5) < 0.01 and math.abs(secondary.y - 10.5) < 0.01,
     "seat approach must use PathFindBehavior2 to reach the exact engine-derived chair position")
 local approachPose = assert(poseController.snapshot(
@@ -806,6 +819,8 @@ assert(addon.TaskRuntime.cancel(2, secondaryRecord.persistentId,
     "bed approach cancellation must complete its path rollback")
 assert(pathCancelCount > bedCancelCountBefore,
     "bed approach cancellation must stop PathFindBehavior2 before releasing ownership")
+assert(observedStopOwners[#observedStopOwners] == bedCancelJobId,
+    "BedResolver cancellation must stop only the path owned by its exact TaskRuntime job ID")
 holdApproach = false
 local bedCancelledPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
@@ -923,6 +938,8 @@ end
 assert(sitApproach == true and sitApproachStatus == "running"
     and secondary.bumpType == "SitChairDown",
     "chair sit task must approach the exact SeatingManager target before changing pose")
+assert(observedApproachOwners[#observedApproachOwners] == sitJobId,
+    "chair Sit/Stand lifecycle must pass its exact TaskRuntime job ID to the approach controller")
 assert(secondary.sitObject == seatObject and secondary.sitting == true
     and secondary.bed == seatObject and secondary.resting == true
     and secondary.bumpType == "SitChairDown" and seatReserved == true,
@@ -968,10 +985,13 @@ local finalSitContext = assert(addon.Registry.getContext(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(finalSitContext.pose.phase == "idle" and seatReserved == false,
     "chair reservation must release only after the actor-owned exit path completes")
+assert(observedApproachOwners[#observedApproachOwners] == sitJobId,
+    "chair exit-path request must retain the original Sit task ownership token")
 assert(radialHas("Sit on nearest chair"),
     "Companion 2 radial menu must return to Sit on nearest chair after stand cleanup")
 assert(collisionWrites == 0 and directPositionWrites == 0,
     "chair Sit/Stand must never disable collision or write actor coordinates directly")
+addon.approachSecondary, addon.stopSecondaryPath = originalApproachSecondary, originalStopSecondary
 secondary.getPathFindBehavior2 = savedSeatPathGetter
 secondary.setSitOnFurnitureObject, secondary.isSitOnFurnitureObject =
     savedPoseMethods.setSitOnFurnitureObject, savedPoseMethods.isSitOnFurnitureObject
