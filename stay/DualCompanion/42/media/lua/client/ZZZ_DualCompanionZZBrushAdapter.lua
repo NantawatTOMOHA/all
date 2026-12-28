@@ -1,0 +1,539 @@
+-- Actor-owned Brush Teeth adapter for Companion 2 (B42.23).
+-- Reuses the bounded SinkDiscovery, TaskRuntime lease, secondary path controller,
+-- shared threat scanner, and Sim Life profile. It never calls Original task globals.
+DualCompanion = DualCompanion or {}
+local D = DualCompanion
+local BA = D.BrushAdapter or {}
+D.BrushAdapter = BA
+
+BA.VERSION = 1
+BA.TASK_KIND = "brushTeeth"
+BA.COOLDOWN_KEY = "brush_teeth"
+BA.COOLDOWN_HOURS = 12
+BA.DURATION_MS = 12000
+BA.MAX_INVENTORY_ITEMS = 512
+BA.ANIMATION = "BrushTeeth"
+BA.BRUSH_TYPES = {
+    ["Base.Toothbrush"]=true,
+    ["Base.MakeshiftToothbrush"]=true,
+    ["Base.HomemadeToothbrush"]=true,
+}
+
+local function finite(value)
+    return type(value) == "number" and value == value
+        and value ~= math.huge and value ~= -math.huge
+end
+
+local function integer(value, minimum, maximum)
+    return finite(value) and value == math.floor(value)
+        and value >= minimum and value <= maximum
+end
+
+local function call(object, method, ...)
+    if object == nil then return false, nil end
+    local ok, fn = pcall(function() return object[method] end)
+    if not ok or type(fn) ~= "function" then return false, nil end
+    return pcall(fn, object, ...)
+end
+
+local function nowMs()
+    if type(getTimestampMs) ~= "function" then return nil end
+    local ok, value = pcall(getTimestampMs)
+    if not ok or not finite(value) or value < 0 then return nil end
+    return value
+end
+
+local function worldAgeHours()
+    local scheduler = type(D.SimLife) == "table" and D.SimLife.Scheduler or nil
+    if type(scheduler) ~= "table" or type(scheduler.readGameClock) ~= "function" then
+        return nil
+    end
+    local ok, _, _, age = pcall(scheduler.readGameClock)
+    if not ok or not finite(age) or age < 0 then return nil end
+    return age
+end
+
+local function validActorBody(body, requireIdle)
+    local isInstance = rawget(_G, "instanceof")
+    if type(isInstance) ~= "function" then return false, "IsoZombie type inspection unavailable" end
+    local typeOK, isZombie = pcall(isInstance, body, "IsoZombie")
+    if not typeOK or isZombie ~= true then return false, "actor is not a verified IsoZombie" end
+    local ok, dead, square, vehicle, asleep, action, bump = pcall(function()
+        return body:isDead(), body:getCurrentSquare(), body:getVehicle(),
+            body:isAsleep(), body:getActionStateName(), body:getBumpType()
+    end)
+    if not ok then return false, "actor state read failed: " .. tostring(dead) end
+    if dead ~= false or square == nil or type(asleep) ~= "boolean"
+            or type(action) ~= "string" then
+        return false, "actor liveness, square, sleep, or action state is unreadable"
+    end
+    if vehicle ~= nil or asleep then return false, "actor is in a vehicle or asleep" end
+    if requireIdle and action ~= "idle" then return false, "actor is not idle" end
+    if bump ~= nil and type(bump) ~= "string" then return false, "actor bump state is unreadable" end
+    if requireIdle and bump ~= nil and bump ~= "" then
+        return false, "actor already owns another bump animation"
+    end
+    return true
+end
+
+local function threatIsSafe(body, job)
+    local safety = D.SimLifeSafety
+    if type(safety) ~= "table" or type(safety.threatSafe) ~= "function"
+            or type(job) ~= "table" or type(job.state) ~= "table" then
+        return false, "shared Sim Life threat scanner unavailable"
+    end
+    local cacheContext = {simLifeThreatCache=job.state.threatCache}
+    local ok, safe = pcall(safety.threatSafe, body, cacheContext)
+    if type(cacheContext.simLifeThreatCache) == "table" then
+        job.state.threatCache = cacheContext.simLifeThreatCache
+    end
+    if not ok or safe ~= true then return false, "nearby threat or unreadable safety scan" end
+    return true
+end
+
+local function inventoryOf(body)
+    local ok, inventory = call(body, "getInventory")
+    if not ok or inventory == nil then return nil, "actor inventory unavailable" end
+    local listOK, list = call(inventory, "getItems")
+    if not listOK or list == nil then return nil, "actor inventory list unavailable" end
+    local sizeOK, size = call(list, "size")
+    if not sizeOK or not integer(size, 0, BA.MAX_INVENTORY_ITEMS) then
+        return nil, "actor inventory list unreadable or oversized"
+    end
+    return {container=inventory, list=list, size=size}
+end
+
+local function itemIdentity(item, inventory)
+    local idOK, id = call(item, "getID")
+    local typeOK, fullType = call(item, "getFullType")
+    local containerOK, container = call(item, "getContainer")
+    if not idOK or not integer(id, 0, 2147483647)
+            or not typeOK or type(fullType) ~= "string" or fullType == "" or #fullType > 128
+            or not containerOK or container ~= inventory then
+        return nil
+    end
+    return {itemId=id, itemFullType=fullType}
+end
+
+local function findItem(body, itemId, fullType)
+    if not integer(itemId, 0, 2147483647) or type(fullType) ~= "string"
+            or fullType == "" or #fullType > 128 then
+        return nil, "invalid brush item identity"
+    end
+    local view, err = inventoryOf(body)
+    if view == nil then return nil, err end
+    local found = nil
+    for index = 0, view.size - 1 do
+        local itemOK, item = call(view.list, "get", index)
+        if not itemOK then return nil, "actor inventory enumeration failed" end
+        if item ~= nil then
+            local identity = itemIdentity(item, view.container)
+            if identity ~= nil and identity.itemId == itemId
+                    and identity.itemFullType == fullType then
+                if found ~= nil then return nil, "brush item identity is ambiguous" end
+                found = item
+            end
+        end
+    end
+    if found == nil then return nil, "brush item is no longer in Companion 2 inventory" end
+    return found
+end
+
+function BA.findBrush(body)
+    local view, err = inventoryOf(body)
+    if view == nil then return nil, err end
+    for index = 0, view.size - 1 do
+        local itemOK, item = call(view.list, "get", index)
+        if not itemOK then return nil, "actor inventory enumeration failed" end
+        if item ~= nil then
+            local identity = itemIdentity(item, view.container)
+            if identity ~= nil and BA.BRUSH_TYPES[identity.itemFullType] then
+                return identity
+            end
+        end
+    end
+    return nil, "no supported toothbrush in Companion 2's direct inventory"
+end
+
+local function cooldownLeft()
+    local age = worldAgeHours()
+    local sim = D.SimLife
+    if age == nil or type(sim) ~= "table" or type(sim.cooldownLeft) ~= "function" then
+        return nil, "Sim Life world-age cooldown service unavailable"
+    end
+    local ok, left, reason = pcall(sim.cooldownLeft, 2, BA.COOLDOWN_KEY, age)
+    if not ok or not finite(left) or left < 0 then
+        return nil, ok and (reason or "brush cooldown unreadable") or tostring(left)
+    end
+    return left
+end
+
+local function exactSink(body, payload)
+    local discovery = D.SinkDiscovery
+    if type(discovery) ~= "table" or type(discovery.resolveExact) ~= "function" then
+        return nil, "bounded exact sink resolver unavailable"
+    end
+    return discovery.resolveExact(body, payload.sinkX, payload.sinkY, payload.sinkZ,
+        payload.objectIndex, payload.targetKey)
+end
+
+local function adjacentSpot(body, payload, candidate)
+    local discovery = D.SinkDiscovery
+    if type(discovery) ~= "table" or type(discovery.resolveAdjacent) ~= "function" then
+        return nil, "Companion 2 adjacent sink resolver unavailable"
+    end
+    local spot, reason = discovery.resolveAdjacent(body, candidate)
+    if spot == nil then return nil, reason end
+    if spot.z ~= payload.standZ or math.floor(spot.x) ~= payload.standX
+            or math.floor(spot.y) ~= payload.standY then
+        return nil, "sink adjacent stand square changed after task enqueue"
+    end
+    return spot
+end
+
+local function currentNearStand(body, payload)
+    local ok, x, y, z = pcall(function() return body:getX(), body:getY(), body:getZ() end)
+    if not ok or not finite(x) or not finite(y) or not finite(z)
+            or math.floor(z) ~= payload.standZ then return false end
+    local dx, dy = x - (payload.standX + 0.5), y - (payload.standY + 0.5)
+    return dx * dx + dy * dy <= 2.25
+end
+
+local function snapshotHand(item, inventory)
+    if item == nil then return {itemId=0, itemFullType=""} end
+    local identity = itemIdentity(item, inventory)
+    if identity == nil then return nil end
+    return identity
+end
+
+local function prepareHands(body, job, brush)
+    local state = job.state
+    local view, err = inventoryOf(body)
+    if view == nil then return false, err end
+    local primaryOK, primary = call(body, "getPrimaryHandItem")
+    local secondaryOK, secondary = call(body, "getSecondaryHandItem")
+    if not primaryOK or not secondaryOK then return false, "actor hand snapshot unavailable" end
+    local primaryIdentity = snapshotHand(primary, view.container)
+    local secondaryIdentity = snapshotHand(secondary, view.container)
+    if primaryIdentity == nil or secondaryIdentity == nil then
+        return false, "current hand item is not safely owned by Companion 2 inventory"
+    end
+    local resetOK, resetFn = pcall(function() return body.resetModelNextFrame end)
+    local primarySetOK, primaryFn = pcall(function() return body.setPrimaryHandItem end)
+    local secondarySetOK, secondaryFn = pcall(function() return body.setSecondaryHandItem end)
+    if not resetOK or type(resetFn) ~= "function" or not primarySetOK
+            or type(primaryFn) ~= "function" or not secondarySetOK
+            or type(secondaryFn) ~= "function" then
+        return false, "B42.23 actor hand/model APIs unavailable"
+    end
+    local brushIdentity = itemIdentity(brush, view.container)
+    if brushIdentity == nil then return false, "brush left Companion 2 inventory" end
+    state.savedPrimaryId, state.savedPrimaryType =
+        primaryIdentity.itemId, primaryIdentity.itemFullType
+    state.savedSecondaryId, state.savedSecondaryType =
+        secondaryIdentity.itemId, secondaryIdentity.itemFullType
+    state.brushId, state.brushFullType = brushIdentity.itemId, brushIdentity.itemFullType
+    state.handsChanged = true
+    local setPrimary = call(body, "setPrimaryHandItem", brush)
+    if not setPrimary then return false, "could not equip Companion 2 toothbrush" end
+    local setSecondary = call(body, "setSecondaryHandItem", nil)
+    if not setSecondary then return false, "could not clear Companion 2 secondary hand" end
+    local reset = call(body, "resetModelNextFrame")
+    if not reset then return false, "actor model refresh request failed" end
+    local verifyOK, held = call(body, "getPrimaryHandItem")
+    local secondaryVerifyOK, secondaryHeld = call(body, "getSecondaryHandItem")
+    if not verifyOK or held ~= brush or not secondaryVerifyOK or secondaryHeld ~= nil then
+        return false, "toothbrush hand ownership could not be verified"
+    end
+    return true
+end
+
+local function restoreHands(body, job)
+    local state = job.state
+    if state.handsChanged ~= true then return true end
+    local primaryOK, currentPrimary = call(body, "getPrimaryHandItem")
+    local secondaryOK, currentSecondary = call(body, "getSecondaryHandItem")
+    if not primaryOK or not secondaryOK then return false, "current hand ownership unreadable during restore" end
+    local currentIdentity = currentPrimary ~= nil and itemIdentity(currentPrimary,
+        (inventoryOf(body) or {}).container) or nil
+    if currentIdentity == nil or currentIdentity.itemId ~= state.brushId
+            or currentIdentity.itemFullType ~= state.brushFullType or currentSecondary ~= nil then
+        -- A different controller has changed either hand. Do not overwrite it.
+        state.handsChanged = false
+        return true
+    end
+    local view, err = inventoryOf(body)
+    if view == nil then return false, err end
+    local primary = nil
+    if state.savedPrimaryId ~= 0 then
+        primary = findItem(body, state.savedPrimaryId, state.savedPrimaryType)
+        if primary == nil then return false, "saved primary-hand item is no longer available for restore" end
+    end
+    local secondary = nil
+    if state.savedSecondaryId ~= 0 then
+        secondary = findItem(body, state.savedSecondaryId, state.savedSecondaryType)
+        if secondary == nil then return false, "saved secondary-hand item is no longer available for restore" end
+    end
+    local setPrimary = call(body, "setPrimaryHandItem", primary)
+    if not setPrimary then return false, "primary hand restore failed" end
+    local setSecondary = call(body, "setSecondaryHandItem", secondary)
+    if not setSecondary then return false, "secondary hand restore failed" end
+    local reset = call(body, "resetModelNextFrame")
+    if not reset then return false, "hand restore model refresh failed" end
+    local verifyPrimaryOK, verifyPrimary = call(body, "getPrimaryHandItem")
+    local verifySecondaryOK, verifySecondary = call(body, "getSecondaryHandItem")
+    if not verifyPrimaryOK or verifyPrimary ~= primary
+            or not verifySecondaryOK or verifySecondary ~= secondary then
+        return false, "restored hand state could not be verified"
+    end
+    state.handsChanged = false
+    return true
+end
+
+local function clearOwnedAnimation(body, job)
+    local state = job.state
+    if state.animationStarted ~= true then return true end
+    local bumpOK, bump = call(body, "getBumpType")
+    if not bumpOK or (bump ~= nil and type(bump) ~= "string") then
+        return false, "brush animation ownership unreadable"
+    end
+    if bump ~= BA.ANIMATION then
+        -- Empty means our animation ended; a foreign non-empty bump belongs to
+        -- another controller. Neither case authorizes clearing its state.
+        return true
+    end
+    local cleared = call(body, "setBumpType", "")
+    if not cleared then return false, "brush animation cleanup failed" end
+    local verifyOK, after = call(body, "getBumpType")
+    if not verifyOK or after == BA.ANIMATION then return false, "brush animation remained active" end
+    state.animationStarted = false
+    return true
+end
+
+local function beginBrushing(body, context, job)
+    local payload = job.payload
+    local candidate, reason = exactSink(body, payload)
+    if candidate == nil then return false, reason end
+    local spot, spotError = adjacentSpot(body, payload, candidate)
+    if spot == nil then return false, spotError end
+    if not currentNearStand(body, payload) then return false, "Companion 2 is not at the sink stand square" end
+    local brush, brushError = findItem(body, payload.brushId, payload.brushFullType)
+    if brush == nil then return false, brushError end
+    local faceOK = call(body, "faceLocationF", payload.sinkX + 0.5, payload.sinkY + 0.5)
+    if not faceOK then return false, "Companion 2 could not face the sink" end
+    local handsOK, handsError = prepareHands(body, job, brush)
+    if not handsOK then return false, handsError end
+    job.state.phase = "brushing"
+    job.state.startedAtMs = nowMs()
+    job.state.durationMs = BA.DURATION_MS
+    if not finite(job.state.startedAtMs) then return false, "monotonic clock unavailable for brush animation" end
+    local bumpSet = call(body, "setBumpType", BA.ANIMATION)
+    if not bumpSet then return false, "BrushTeeth animation could not start" end
+    local bumpOK, bump = call(body, "getBumpType")
+    if not bumpOK or bump ~= BA.ANIMATION then return false, "BrushTeeth animation ownership not verified" end
+    job.state.animationStarted = true
+    return true
+end
+
+local handler = {
+    validate = function(body, context, job)
+        local valid, reason = validActorBody(body, true)
+        if not valid then return false, reason end
+        local safe, safetyError = threatIsSafe(body, job)
+        if not safe then return false, safetyError end
+        local left, cooldownError = cooldownLeft()
+        if left == nil then return false, cooldownError end
+        if left > 0 then return false, "brush cooldown active" end
+        local brush, brushError = findItem(body, job.payload.brushId, job.payload.brushFullType)
+        if brush == nil then return false, brushError end
+        local candidate, sinkError = exactSink(body, job.payload)
+        if candidate == nil then return false, sinkError end
+        local spot, spotError = adjacentSpot(body, job.payload, candidate)
+        if spot == nil then return false, spotError end
+        return true
+    end,
+
+    start = function(body, context, job)
+        local valid, reason = validActorBody(body, true)
+        if not valid then return false, reason end
+        local safe, safetyError = threatIsSafe(body, job)
+        if not safe then return false, safetyError end
+        job.state.phase = "approaching"
+        job.state.targetKey = job.targetKey
+        job.state.sinkX, job.state.sinkY, job.state.sinkZ =
+            job.payload.sinkX, job.payload.sinkY, job.payload.sinkZ
+        job.state.pathOwned = true
+        local approach = D.approachSecondary
+        if type(approach) ~= "function" then return false, "secondary path controller unavailable" end
+        local arrived, status = approach(2, context.identity.persistentId,
+            context.identity.generation, job.payload.standX + 0.5,
+            job.payload.standY + 0.5, job.payload.standZ, 0.25)
+        if arrived == true then
+            job.state.pathOwned = false
+            local begun, beginError = beginBrushing(body, context, job)
+            if not begun then return false, beginError end
+            return "running"
+        end
+        if arrived == false then
+            job.state.lastPathStatus = tostring(status)
+            return "running"
+        end
+        return false, status or "secondary approach failed"
+    end,
+
+    update = function(body, context, job)
+        local valid, reason = validActorBody(body, false)
+        if not valid then return false, reason end
+        local safe, safetyError = threatIsSafe(body, job)
+        if not safe then return false, safetyError end
+        local state = job.state
+        if type(state) ~= "table" or state.targetKey ~= job.targetKey then
+            return false, "brush task state or target ownership is invalid"
+        end
+        local candidate, sinkError = exactSink(body, job.payload)
+        if candidate == nil then return false, sinkError end
+        local spot, spotError = adjacentSpot(body, job.payload, candidate)
+        if spot == nil then return false, spotError end
+        if state.phase == "approaching" then
+            state.pathOwned = true
+            local approach = D.approachSecondary
+            if type(approach) ~= "function" then return false, "secondary path controller unavailable" end
+            local arrived, status = approach(2, context.identity.persistentId,
+                context.identity.generation, job.payload.standX + 0.5,
+                job.payload.standY + 0.5, job.payload.standZ, 0.25)
+            if arrived == true then
+                state.pathOwned = false
+                local begun, beginError = beginBrushing(body, context, job)
+                if not begun then return false, beginError end
+                return "running"
+            end
+            if arrived == false then
+                state.lastPathStatus = tostring(status)
+                return "running"
+            end
+            return false, status or "secondary approach failed"
+        end
+        if state.phase ~= "brushing" or state.animationStarted ~= true
+                or not finite(state.startedAtMs) or not finite(state.durationMs)
+                or state.durationMs < 10000 or state.durationMs > 16000 then
+            return false, "brush animation lifecycle state is invalid"
+        end
+        if not currentNearStand(body, job.payload) then
+            return false, "Companion 2 moved away from the reserved sink"
+        end
+        local bumpOK, bump = call(body, "getBumpType")
+        if not bumpOK or bump ~= BA.ANIMATION then
+            return false, "BrushTeeth animation ownership was lost"
+        end
+        local now = nowMs()
+        if now == nil or now < state.startedAtMs then return false, "monotonic clock reset during brushing" end
+        if now - state.startedAtMs < state.durationMs then return "running" end
+
+        -- The Original task does not consume water or the toothbrush. Its
+        -- audited completion side effects are a 12h cooldown and finish().
+        -- Sim Life records only Companion 2's profile-local hygiene improvement.
+        if not clearOwnedAnimation(body, job) then return false, "brush animation cleanup pending" end
+        local handsOK, handsError = restoreHands(body, job)
+        if not handsOK then return false, handsError end
+        local age = worldAgeHours()
+        if age == nil then return false, "world-age clock unavailable at brush completion" end
+        local sim = D.SimLife
+        if type(sim) ~= "table" or type(sim.setCooldown) ~= "function"
+                or type(sim.recordActivity) ~= "function" then
+            return false, "Sim Life profile completion APIs unavailable"
+        end
+        if state.profileCommitted ~= true then
+            state.profileCommitted = true
+            local cooldownOK, cooldownError = pcall(sim.setCooldown, 2,
+                BA.COOLDOWN_KEY, age + BA.COOLDOWN_HOURS)
+            if not cooldownOK or cooldownError ~= true then
+                return false, "profile cooldown commit failed: " .. tostring(cooldownError)
+            end
+            local activityOK, activityResult, activityError = pcall(sim.recordActivity,
+                2, "brushing_teeth", "completed", "sink")
+            if not activityOK or activityResult ~= true then
+                return false, "profile hygiene activity commit failed: "
+                    .. tostring(activityOK and activityError or activityResult)
+            end
+        end
+        state.phase = "completed"
+        return "completed"
+    end,
+
+    cancel = function(body, context, job, reason)
+        local state = type(job) == "table" and job.state or nil
+        if type(state) ~= "table" then return true end
+        if state.pathOwned == true then
+            local stop = D.stopSecondaryPath
+            if type(stop) ~= "function" then return false, "secondary path cleanup API unavailable" end
+            local stopped, stopError = stop(2, context.identity.persistentId, context.identity.generation)
+            if stopped ~= true then
+                state.phase = "cleanup-pending"
+                state.cleanupReason = tostring(stopError or reason or "cancelled")
+                return false
+            end
+            state.pathOwned = false
+        end
+        if not clearOwnedAnimation(body, job) then return false, "brush animation rollback pending" end
+        local handsOK = restoreHands(body, job)
+        if not handsOK then return false, "brush hand rollback pending" end
+        state.phase = "cancelled"
+        return true
+    end,
+}
+
+local RT = D.TaskRuntime
+local registered = type(RT) == "table" and type(RT.register) == "function"
+    and type(RT._handlers) == "table"
+    and (RT._handlers[BA.TASK_KIND] ~= nil or RT.register(BA.TASK_KIND, handler) == true)
+BA.registered = registered
+if not registered then BA.registrationError = "task runtime unavailable or handler registration failed" end
+
+function BA.enqueue(slot, radius)
+    if slot ~= 2 then return false, "only Companion 2 may brush teeth autonomously" end
+    if not registered or type(RT.enqueue) ~= "function" then
+        return false, BA.registrationError or "actor-owned Brush Teeth task unavailable"
+    end
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function" then
+        return false, "actor registry unavailable"
+    end
+    local resolveOK, record, status = pcall(registry.resolve, 2)
+    if not resolveOK or status ~= "loaded" or type(record) ~= "table" then
+        return false, "Companion 2 is not uniquely loaded"
+    end
+    local valid, validError = validActorBody(record.body, true)
+    if not valid then return false, validError end
+    local left, cooldownError = cooldownLeft()
+    if left == nil then return false, cooldownError end
+    if left > 0 then return false, "brush cooldown active" end
+    local brush, brushError = BA.findBrush(record.body)
+    if brush == nil then return false, brushError end
+    local discovery = D.SinkDiscovery
+    if type(discovery) ~= "table" or type(discovery.discover) ~= "function" then
+        return false, "bounded sink discovery unavailable"
+    end
+    local scan, scanError = discovery.discover(record.body, {radius=radius or 5})
+    if scan == nil then return false, scanError end
+    local selected = nil
+    for index = 1, #scan.candidates do
+        local candidate = scan.candidates[index]
+        local spot = discovery.resolveAdjacent(record.body, candidate)
+        if spot ~= nil then
+            selected = {candidate=candidate, spot=spot}
+            break
+        end
+    end
+    if selected == nil then return false, "no safe adjacent sink found" end
+    local candidate, spot = selected.candidate, selected.spot
+    local payload = {
+        sinkX=candidate.x, sinkY=candidate.y, sinkZ=candidate.z,
+        objectIndex=candidate.objectIndex, targetKey=candidate.targetKey,
+        standX=math.floor(spot.x), standY=math.floor(spot.y), standZ=spot.z,
+        brushId=brush.itemId, brushFullType=brush.itemFullType,
+    }
+    return RT.enqueue(2, record.persistentId, record.generation,
+        BA.TASK_KIND, candidate.targetKey, payload, {timeoutMs=180000})
+end
+
+print("[DualCompanion] actor-owned Brush Teeth adapter loaded (v" .. tostring(BA.VERSION) .. ")")
