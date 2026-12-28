@@ -141,6 +141,7 @@ jobs:
             tests/lua/test_dual_companion_world_coordinator.lua
             tests/lua/test_dual_companion_task_runtime.lua
             tests/lua/test_dual_companion_sink_discovery.lua
+            tests/lua/test_dual_companion_brush_adapter.lua
             pz42.23/projectzomboid.jar
           sparse-checkout-cone-mode: false
       - name: Install Lua 5.1
@@ -162,7 +163,10 @@ jobs:
           lua5.1 tests/lua/test_dual_companion_world_coordinator.lua
           lua5.1 tests/lua/test_dual_companion_task_runtime.lua
           luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionSinkDiscovery.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/DualCompanionSimLife.lua
+          luac5.1 -p stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionZZBrushAdapter.lua
           lua5.1 tests/lua/test_dual_companion_sink_discovery.lua
+          lua5.1 tests/lua/test_dual_companion_brush_adapter.lua
       - name: Validate Dual Companion dependency classifications
         shell: bash
         run: |
@@ -215,6 +219,11 @@ jobs:
           grep -F 'String getBumpType();' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'void setBumpType(java.lang.String);' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'setVariable(java.lang.String, boolean);' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          # Brush Teeth uses only actor-owned hand setters and model refresh APIs.
+          grep -F 'setPrimaryHandItem' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'setSecondaryHandItem' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'resetModelNextFrame' "$RUNNER_TEMP/IsoGameCharacter.txt"
+          grep -F 'faceLocationF' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getInventory();' "$RUNNER_TEMP/IsoGameCharacter.txt"
           grep -F 'getItems();' "$RUNNER_TEMP/ItemContainer.txt"
           grep -F 'Remove(zombie.inventory.InventoryItem);' "$RUNNER_TEMP/ItemContainer.txt"
