@@ -254,8 +254,13 @@ local function restoreHands(body, job)
     local primaryOK, currentPrimary = call(body, "getPrimaryHandItem")
     local secondaryOK, currentSecondary = call(body, "getSecondaryHandItem")
     if not primaryOK or not secondaryOK then return false, "current hand ownership unreadable during restore" end
-    local currentIdentity = currentPrimary ~= nil and itemIdentity(currentPrimary,
-        (inventoryOf(body) or {}).container) or nil
+    local currentInventory, inventoryError = inventoryOf(body)
+    if currentInventory == nil then return false, inventoryError end
+    local currentIdentity = currentPrimary ~= nil
+        and itemIdentity(currentPrimary, currentInventory.container) or nil
+    if currentPrimary ~= nil and currentIdentity == nil then
+        return false, "current primary-hand item identity unreadable during restore"
+    end
     if currentIdentity == nil or currentIdentity.itemId ~= state.brushId
             or currentIdentity.itemFullType ~= state.brushFullType or currentSecondary ~= nil then
         -- A different controller has changed either hand. Do not overwrite it.
@@ -393,8 +398,9 @@ local handler = {
         end
         local candidate, sinkError = exactSink(body, job.payload)
         if candidate == nil then return false, sinkError end
-        local spot, spotError = adjacentSpot(body, job.payload, candidate)
-        if spot == nil then return false, spotError end
+        -- The adjacent-tile finder is intentionally not called every frame.
+        -- It is checked at enqueue/validate and once again on arrival; pathing
+        -- owns intermediate obstacle changes without an extra 2D world scan.
         if state.phase == "approaching" then
             state.pathOwned = true
             local approach = D.approachSecondary
