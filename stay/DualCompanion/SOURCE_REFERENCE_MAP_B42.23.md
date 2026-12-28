@@ -275,3 +275,16 @@ Reference workflow: `.github/workflows/performance-patch-static-checks.yml`, Dua
 - Profile hunger/activity recovery is not awarded when the task is queued or merely animated; the scheduler requires a newer TaskRuntime `completed` revision with no active job.
 - This is not cooking, shared meal, food preparation, item transfer, nested-container search, multiplayer, or live gameplay parity. Validate actual animation, consumption, save/reload and full-mod-stack behavior in a copied B42.23 save.
 
+
+
+## Eat animation ownership — 2026-12-28 follow-up
+
+The actor-owned adapter is `stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionEatAdapter.lua`; its upstream behavior reference is `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskEat.lua` (B42.23 Original source in this repository fallback mirror).
+
+The add-on intentionally does not call the Original singleton. Its cancellation contract is:
+
+- If the current bump type is still `Eat`, clear only that owned bump type and restore the completion latch.
+- If another controller has replaced it with a different bump type (for example, `ClimbFence`), preserve both the foreign bump type and its current `BumpAnimFinished` value. Do not reset a latch owned by another controller.
+- The regression for this handoff is in `tests/lua/test_dual_companion_lifecycle.lua`; it verifies that cancelling Eat after a foreign animation takeover preserves the foreign animation/latch and leaves the food untouched.
+
+This is a narrow rollback ownership fix, not proof of actual engine animation arbitration. Live B42.23 copied-save verification remains required.
