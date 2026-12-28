@@ -36,6 +36,22 @@ local function safeErrorText(value)
     return "unprintable callback error"
 end
 
+local function releaseSinkBinding(discovery, targetKey, bindingToken)
+    if type(discovery) ~= "table" or type(discovery.release) ~= "function"
+            or type(targetKey) ~= "string" or targetKey == ""
+            or type(bindingToken) ~= "string" or bindingToken == "" then
+        return false, "sink binding release identity or API unavailable"
+    end
+    local ok, released, reason = pcall(discovery.release, targetKey, bindingToken)
+    if not ok then
+        return false, "sink binding release threw: " .. safeErrorText(released)
+    end
+    if released ~= true then
+        return false, type(reason) == "string" and reason or "sink binding release rejected"
+    end
+    return true
+end
+
 local function integer(value, minimum, maximum)
     return finite(value) and value == math.floor(value)
         and value >= minimum and value <= maximum
@@ -874,10 +890,9 @@ local handler = {
             state.activityCommitted = true
         end
         local discovery = D.SinkDiscovery
-        if type(discovery) ~= "table" or type(discovery.release) ~= "function"
-                or discovery.release(job.payload.targetKey, job.payload.bindingToken) ~= true then
-            return false, "active sink identity binding release failed"
-        end
+        local released, releaseError = releaseSinkBinding(discovery,
+            job.payload.targetKey, job.payload.bindingToken)
+        if not released then return false, "active sink identity binding release failed: " .. releaseError end
         state.phase = "completed"
         return "completed"
     end,
@@ -888,8 +903,12 @@ local handler = {
         local targetKey = type(job) == "table" and type(job.payload) == "table"
             and job.payload.targetKey or nil
         if type(state) ~= "table" then
-            if type(discovery) == "table" and type(discovery.release) == "function"
-                    and type(targetKey) == "string" then discovery.release(targetKey, job.payload.bindingToken) end
+            local payload = type(job) == "table" and type(job.payload) == "table"
+                and job.payload or nil
+            if payload == nil then return false, "sink binding payload unavailable during rollback" end
+            local released, releaseError = releaseSinkBinding(discovery,
+                targetKey, payload.bindingToken)
+            if not released then return false, "sink binding rollback release failed: " .. releaseError end
             return true
         end
         local soundStopped, soundError = stopBrushSound(body, job)
@@ -908,11 +927,9 @@ local handler = {
         if not clearOwnedAnimation(body, job) then return false, "brush animation rollback pending" end
         local handsOK = restoreHands(body, job)
         if not handsOK then return false, "brush hand rollback pending" end
-        if type(discovery) ~= "table" or type(discovery.release) ~= "function"
-                or type(targetKey) ~= "string"
-                or discovery.release(targetKey, job.payload.bindingToken) ~= true then
-            return false, "active sink identity binding release failed"
-        end
+        local released, releaseError = releaseSinkBinding(discovery,
+            targetKey, job.payload.bindingToken)
+        if not released then return false, "active sink identity binding release failed: " .. releaseError end
         state.phase = "cancelled"
         return true
     end,
@@ -988,7 +1005,10 @@ function BA.enqueue(slot, radius)
     if queued ~= true then
         -- An explicit rejection is the only result that proves no task owns
         -- this binding, so this is the safe release path.
-        discovery.release(candidate.targetKey, token)
+        local released, releaseError = releaseSinkBinding(discovery, candidate.targetKey, token)
+        if not released then
+            return false, "TaskRuntime rejected enqueue but sink binding cleanup is pending: " .. releaseError
+        end
         return false, taskId or "Brush Teeth task enqueue rejected"
     end
     if type(taskId) ~= "string" or taskId == "" then
