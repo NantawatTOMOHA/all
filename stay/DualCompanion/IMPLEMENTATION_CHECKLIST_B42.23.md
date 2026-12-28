@@ -1324,3 +1324,25 @@ The four completed entries above are source-audit findings only; no BrushTeeth r
 - [x] PR workflow run `52247787265` completed successfully with the same three gates (3/3 jobs).
 - [~] These CI results validate syntax, mocked regressions, committed API fixtures and the separate Java build; they do not validate live game behavior, sink discovery, BrushTeeth, WashSink, or full mod-stack integration.
 - [ ] Keep BrushTeeth/WashSink implementation gates open until actor-safe scan/path/lease/transaction code and failure-injection tests are committed and pass.
+
+
+## 2026-12-28 — Companion 2 bounded sink discovery implementation slice
+
+- [x] Added a dedicated `SinkDiscovery` module; did not add another scheduler, queue, task lifecycle, or cache.
+- [x] Anchored the scan to the supplied Companion 2 body's own finite position and loaded current square.
+- [x] Added strict radius validation (1–8; default 5) and a hard 289-square scan ceiling.
+- [x] Added hard object caps: 128 objects per square, 4096 total enumerated objects, and 32 accepted candidates.
+- [x] Made incomplete JNI/object-list reads and every cap overflow fail closed with no partial candidate list.
+- [x] Excluded natural-water proxies and non-sink rank classes; only Original water-rank 3 sink/tap/bath/toilet objects with positive fluid and readable untainted-water state can qualify.
+- [x] Revalidated exact object-to-square identity and generated a deterministic WorldCoordinator target key from square coordinates plus object index.
+- [x] Avoided Original `BridgeWash.waterList` cache, `spotNear` owner substitution, `findBrushWater`, and all Original task/hand/cooldown/cleaning mutations.
+- [x] Added standalone mocked regression tests for identity, scan bounds, tainted/empty/well/proxy filtering, enumeration exceptions, overflow and invalid radius.
+- [x] Added Lua syntax/test invocation and sparse-checkout entries to the CI workflow.
+- [ ] Run and pass both Push and PR CI on the exact new HEAD.
+- [ ] Verify the exact B42.23 `AdjacentFreeTileFinder` / stand-square API contract for an IsoZombie actor; never substitute Companion 1.
+- [ ] Implement actor-owned adjacent-tile selection, pathing, exact object/square revalidation, lease renewal/release and threat interruption.
+- [ ] Implement transactional toothbrush hand snapshot/restore, bump animation ownership, sound cleanup, cancellation retries and profile-local cooldown.
+- [ ] Add engine/API fixture checks and failure-injection tests for all path/lease/hand/animation/cleanup transitions.
+- [~] This slice is discovery only. It is deliberately not registered as a BrushTeeth task and does not claim a completed hygiene feature.
+
+Scope: the discovery helper is a bounded, fail-closed primitive only. It is not end-to-end BrushTeeth functionality, and no water is consumed by this slice.
