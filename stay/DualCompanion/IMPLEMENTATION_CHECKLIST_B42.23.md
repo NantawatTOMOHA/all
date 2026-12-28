@@ -1298,7 +1298,7 @@ Scope: this is safe autonomous eating from food already held directly by Compani
 - [ ] Add failure-injection tests for stale sink, moved/removed sink, zero/tainted/unreadable water, missing toothbrush, foreign hand/animation takeover, cleanup retry, actor generation change, and concurrent Companion 1 sink ownership.
 - [ ] Audit WashSink water/visual mutation and client/server persistence separately; do not reuse singleton `BridgeTask` or `BridgeWash.clean` until its transaction/rollback contract is actor-safe.
 
-The checkbox ledger remains 663 done, 70 partial, 158 open (891 total; strict checked-box ratio 74.41%). The four newly checked items are source-audit/documentation work, not a completed BrushTeeth or WashSink feature. The three newly listed implementation gates remain open. This ratio is not feature parity or release readiness.
+The historical count in this paragraph predates the following sink-discovery section. Recalculated against the complete file at branch head `9c21bd6ff6be44be7b4f6cd8e53b1b4a3b11f9fe`: **671 done, 70 partial, 167 open (908 total; strict checked-box ratio 73.90%)**. This is a checkbox ratio only, not feature parity or release readiness. The source-audit items do not constitute a BrushTeeth or WashSink runtime feature.
 
 
 ## 2026-12-28 — exact Original sink-discovery audit
@@ -1313,5 +1313,14 @@ The checkbox ledger remains 663 done, 70 partial, 158 open (891 total; strict ch
 - [ ] Add regression tests for scan overflow, JNI failures, cache interference, primary-owner substitution, stale/moved sink, tainted/empty water, concurrent reservation, actor generation change, and cleanup retries.
 - [ ] Implement and test actor-owned brush/hand/animation/cooldown transaction only after the discovery and path contracts are verified.
 
-The four completed entries above are source-audit findings only; no BrushTeeth runtime feature is claimed. Reconcile the literal checkbox ledger after this section is appended.
+The four completed entries above are source-audit findings only; no BrushTeeth runtime feature is claimed.
 
+
+
+## 2026-12-28 — CI verification for sink-audit documentation head
+
+- [x] Verified current branch head `9c21bd6ff6be44be7b4f6cd8e53b1b4a3b11f9fe` against both workflow events.
+- [x] Push workflow run `52247778702` completed successfully: Lua 5.1 changed-file parsing/regressions, Dual Companion B42.23 runtime/lifecycle/API fixture checks, and SmartZOptimizer Java 25 compile (3/3 jobs).
+- [x] PR workflow run `52247787265` completed successfully with the same three gates (3/3 jobs).
+- [~] These CI results validate syntax, mocked regressions, committed API fixtures and the separate Java build; they do not validate live game behavior, sink discovery, BrushTeeth, WashSink, or full mod-stack integration.
+- [ ] Keep BrushTeeth/WashSink implementation gates open until actor-safe scan/path/lease/transaction code and failure-injection tests are committed and pass.
