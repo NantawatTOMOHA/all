@@ -1422,3 +1422,10 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] PR-event run `52328919589` completed successfully: the same three jobs passed.
 - [x] Rechecked that the exact nested-inventory API guard and Seat/Bed path ownership assertions are included in the tested branch files.
 - [~] CI green is automated evidence only. It does not close live B42.23 copied-save tests, full 35-kind task parity, combat execution, inventory/appearance parity, or full mod-stack integration.
+
+## Scheduler reentrancy hardening — 2026-12-29
+
+- [x] Wrapped the complete Sim Life actor decision/settlement pass in a per-actor reentrancy guard; nested callbacks cannot enqueue a second activity or mutate the scheduler's active task pointers concurrently.
+- [x] Convert unexpected internal scheduler callback exceptions into a bounded failure result and always release the scheduler lock, allowing a later tick to recover.
+- [x] Added regression coverage for nested update rejection, callback exception recovery, lock release, and subsequent tick acceptance.
+- [~] This closes scheduler callback reentrancy at the Lua scheduler boundary; it does not replace TaskRuntime's separate callback guard or prove live engine callback ordering under the full mod stack.
