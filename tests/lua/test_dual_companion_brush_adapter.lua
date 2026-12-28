@@ -238,6 +238,36 @@ assert(primary==oldPrimary and secondary==oldSecondary and bump=="",
 body.setSecondaryHandItem=normalSetSecondary
 primary,secondary,bump=nil,nil,""
 
+-- If secondary restore fails after primary has been restored, a later foreign
+-- primary-hand change must prevent a retry from equipping the saved secondary.
+local foreignPrimary={getID=function() return 22 end,getFullType=function() return "Base.Hammer" end,
+    getContainer=function() return inventory end}
+items[#items+1]=foreignPrimary
+primary,secondary,bump=oldPrimary,oldSecondary,""
+local failRestoreSecondaryOnce=true
+body.setSecondaryHandItem=function(self,value)
+    if value==oldSecondary and failRestoreSecondaryOnce then
+        failRestoreSecondaryOnce=false
+        error("simulated secondary restore failure")
+    end
+    return normalSetSecondary(self,value)
+end
+assert(BA.enqueue(2)==true)
+job={id="job-6",kind="brushTeeth",targetKey=queued.targetKey,payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true)
+assert(handler.start(body,context,job)=="running")
+assert(handler.cancel(body,context,job,"restore-retry")==false,
+    "first cleanup must retain pending secondary restore after injected failure")
+assert(primary==oldPrimary and secondary==nil,
+    "first cleanup must settle primary restore while leaving secondary pending")
+primary=foreignPrimary
+assert(handler.cancel(body,context,job,"foreign-primary-after-retry")==true,
+    "retry must settle without overwriting a later foreign primary hand")
+assert(primary==foreignPrimary and secondary==nil and bump=="",
+    "delayed secondary restore must not overwrite hands after foreign primary ownership")
+body.setSecondaryHandItem=normalSetSecondary
+primary,secondary,bump=nil,nil,""
+
 BridgeTask.BRUSH_TEETH_ENABLED=0
 local disabled, disabledReason=BA.hasBrush(2)
 assert(disabled==false and disabledReason:find("disabled"),
