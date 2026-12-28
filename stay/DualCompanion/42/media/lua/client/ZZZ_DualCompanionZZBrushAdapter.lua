@@ -435,9 +435,11 @@ local handler = {
         job.state.targetKey = job.targetKey
         job.state.sinkX, job.state.sinkY, job.state.sinkZ =
             job.payload.sinkX, job.payload.sinkY, job.payload.sinkZ
+        local approach, stop = D.approachSecondary, D.stopSecondaryPath
+        if type(approach) ~= "function" or type(stop) ~= "function" then
+            return false, "secondary path controller or cleanup API unavailable"
+        end
         job.state.pathOwned = true
-        local approach = D.approachSecondary
-        if type(approach) ~= "function" then return false, "secondary path controller unavailable" end
         local arrived, status = approach(2, context.identity.persistentId,
             context.identity.generation, job.payload.standX + 0.5,
             job.payload.standY + 0.5, job.payload.standZ, 0.25)
