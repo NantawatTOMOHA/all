@@ -1364,6 +1364,9 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Kept the Original `BridgeWash.spotNear` wrapper out of the call path, avoiding its optional `BridgeData.owner()` substitution.
 - [x] Validated the returned stand square is a different tile, within one tile on X/Y, and on the sink's exact Z floor.
 - [x] Revalidated sink object index and exact square identity after the engine finder returns.
+- [x] Revalidated sink square coordinates against the scan coordinates before key creation and after adjacent resolution.
 - [x] Added tests that assert the finder receives Companion 2, and reject different-floor and non-adjacent results.
 - [ ] Add/verify exact B42.23 path behavior and implement lease-protected movement, arrival revalidation, and during-path sink/stand-square checks.
 - [~] Adjacent resolution is implemented and mocked; live IsoZombie finder behavior still requires copied-save gameplay verification.
+
+- [x] Added regression for a sink whose square coordinates change between discovery and adjacent resolution; stale candidate is rejected.
