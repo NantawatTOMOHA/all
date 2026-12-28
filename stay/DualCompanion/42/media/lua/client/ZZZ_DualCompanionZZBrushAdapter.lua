@@ -264,10 +264,14 @@ local function prepareHands(body, job, brush)
         secondaryIdentity.itemId, secondaryIdentity.itemFullType
     state.brushId, state.brushFullType = brushIdentity.itemId, brushIdentity.itemFullType
     state.handsChanged = true
+    state.primaryRestorePending = true
+    state.secondaryRestorePending = secondaryIdentity.itemId ~= 0
+    state.secondaryCleared = false
     local setPrimary = call(body, "setPrimaryHandItem", brush)
     if not setPrimary then return false, "could not equip Companion 2 toothbrush" end
     local setSecondary = call(body, "setSecondaryHandItem", nil)
     if not setSecondary then return false, "could not clear Companion 2 secondary hand" end
+    state.secondaryCleared = secondaryIdentity.itemId ~= 0
     local reset = call(body, "resetModelNextFrame")
     if not reset then return false, "actor model refresh request failed" end
     local verifyOK, held = call(body, "getPrimaryHandItem")
@@ -281,56 +285,77 @@ end
 local function restoreHands(body, job)
     local state = job.state
     if state.handsChanged ~= true then return true end
-    local primaryOK, currentPrimary = call(body, "getPrimaryHandItem")
-    local secondaryOK, currentSecondary = call(body, "getSecondaryHandItem")
-    if not primaryOK or not secondaryOK then return false, "current hand ownership unreadable during restore" end
-    local currentInventory, inventoryError = inventoryOf(body)
-    if currentInventory == nil then return false, inventoryError end
-    local currentIdentity = currentPrimary ~= nil
-        and itemIdentity(currentPrimary, currentInventory.container) or nil
-    if currentPrimary ~= nil and currentIdentity == nil then
-        return false, "current primary-hand item identity unreadable during restore"
-    end
-    if currentIdentity == nil or currentIdentity.itemId ~= state.brushId
-            or currentIdentity.itemFullType ~= state.brushFullType then
-        -- Another controller owns the primary hand now. Do not overwrite it.
-        state.handsChanged = false
-        return true
+    local view, inventoryError = inventoryOf(body)
+    if view == nil then return false, inventoryError end
+
+    if state.primaryRestorePending == true then
+        local primaryOK, currentPrimary = call(body, "getPrimaryHandItem")
+        if not primaryOK then return false, "current primary hand unreadable during restore" end
+        local currentIdentity = currentPrimary ~= nil
+            and itemIdentity(currentPrimary, view.container) or nil
+        if currentPrimary ~= nil and currentIdentity == nil then
+            return false, "current primary-hand item identity unreadable during restore"
+        end
+        local alreadyRestored = state.savedPrimaryId == 0 and currentPrimary == nil
+            or currentIdentity ~= nil and currentIdentity.itemId == state.savedPrimaryId
+                and currentIdentity.itemFullType == state.savedPrimaryType
+        if alreadyRestored then
+            state.primaryRestorePending = false
+        elseif currentIdentity ~= nil and currentIdentity.itemId == state.brushId
+                and currentIdentity.itemFullType == state.brushFullType then
+            local primary = nil
+            if state.savedPrimaryId ~= 0 then
+                primary = findItem(body, state.savedPrimaryId, state.savedPrimaryType)
+                if primary == nil then return false, "saved primary-hand item is no longer available for restore" end
+            end
+            local setPrimary = call(body, "setPrimaryHandItem", primary)
+            if not setPrimary then return false, "primary hand restore failed" end
+            local verifyOK, verify = call(body, "getPrimaryHandItem")
+            if not verifyOK or verify ~= primary then return false, "primary hand restore could not be verified" end
+            state.primaryRestorePending = false
+        else
+            -- Another controller owns the primary hand now. Do not restore either
+            -- hand over it; retain the foreign controller's complete hand state.
+            state.primaryRestorePending = false
+            state.secondaryRestorePending = false
+            state.handsChanged = false
+            return true
+        end
     end
 
-    -- Restore the primary hand only while our exact toothbrush is still held.
-    -- The secondary hand may still contain the original item if clearing it
-    -- failed, or may have been changed by another controller after start.
-    -- Never overwrite a newly equipped foreign secondary-hand item.
-    local primary = nil
-    if state.savedPrimaryId ~= 0 then
-        primary = findItem(body, state.savedPrimaryId, state.savedPrimaryType)
-        if primary == nil then return false, "saved primary-hand item is no longer available for restore" end
-    end
-    local restoreSecondary = currentSecondary == nil
-    local secondary = currentSecondary
-    if restoreSecondary and state.savedSecondaryId ~= 0 then
-        secondary = findItem(body, state.savedSecondaryId, state.savedSecondaryType)
-        if secondary == nil then return false, "saved secondary-hand item is no longer available for restore" end
+    if state.secondaryRestorePending == true then
+        local secondaryOK, currentSecondary = call(body, "getSecondaryHandItem")
+        if not secondaryOK then return false, "current secondary hand unreadable during restore" end
+        local currentIdentity = currentSecondary ~= nil
+            and itemIdentity(currentSecondary, view.container) or nil
+        if currentSecondary ~= nil and currentIdentity == nil then
+            return false, "current secondary-hand item identity unreadable during restore"
+        end
+        local alreadyRestored = currentIdentity ~= nil
+            and currentIdentity.itemId == state.savedSecondaryId
+            and currentIdentity.itemFullType == state.savedSecondaryType
+        if alreadyRestored then
+            state.secondaryRestorePending = false
+        elseif currentSecondary == nil and state.secondaryCleared == true then
+            local secondary = findItem(body, state.savedSecondaryId, state.savedSecondaryType)
+            if secondary == nil then return false, "saved secondary-hand item is no longer available for restore" end
+            local setSecondary = call(body, "setSecondaryHandItem", secondary)
+            if not setSecondary then return false, "secondary hand restore failed" end
+            local verifyOK, verify = call(body, "getSecondaryHandItem")
+            if not verifyOK or verify ~= secondary then
+                return false, "secondary hand restore could not be verified"
+            end
+            state.secondaryRestorePending = false
+        else
+            -- The secondary slot was not cleared by this adapter, or another
+            -- controller has equipped a different item. Leave it untouched.
+            state.secondaryRestorePending = false
+        end
     end
 
-    local setPrimary = call(body, "setPrimaryHandItem", primary)
-    if not setPrimary then return false, "primary hand restore failed" end
-    if restoreSecondary then
-        local setSecondary = call(body, "setSecondaryHandItem", secondary)
-        if not setSecondary then return false, "secondary hand restore failed" end
-    end
-    local reset = call(body, "resetModelNextFrame")
-    if not reset then return false, "hand restore model refresh failed" end
-    local verifyPrimaryOK, verifyPrimary = call(body, "getPrimaryHandItem")
-    local verifySecondaryOK, verifySecondary = call(body, "getSecondaryHandItem")
-    local expectedSecondary = restoreSecondary and secondary or currentSecondary
-    if not verifyPrimaryOK or verifyPrimary ~= primary
-            or not verifySecondaryOK or verifySecondary ~= expectedSecondary then
-        return false, "restored hand state could not be verified"
-    end
-    state.handsChanged = false
-    return true
+    state.handsChanged = state.primaryRestorePending == true
+        or state.secondaryRestorePending == true
+    return not state.handsChanged
 end
 
 local function clearOwnedAnimation(body, job)
