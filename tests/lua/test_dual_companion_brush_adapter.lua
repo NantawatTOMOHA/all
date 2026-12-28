@@ -529,9 +529,30 @@ RT.enqueue=function() return true,nil end
 local noId, noIdReason=BA.enqueue(2)
 assert(noId==false and noIdReason:find("stable task ID"),
     "adapter must reject a TaskRuntime success without a stable job ID")
-assert(DualCompanion.SinkDiscovery.boundKey==nil
-        and DualCompanion.SinkDiscovery.releaseCount==releaseBefore+1,
-    "missing TaskRuntime ID must release the newly created sink object binding")
+assert(DualCompanion.SinkDiscovery.boundKey==candidate.targetKey
+        and DualCompanion.SinkDiscovery.boundToken==queued.payload.bindingToken
+        and DualCompanion.SinkDiscovery.releaseCount==releaseBefore,
+    "accepted job without an ID must retain its sink binding until bounded expiry")
+assert(DualCompanion.SinkDiscovery.release(candidate.targetKey,queued.payload.bindingToken)==true,
+    "test cleanup must release the retained no-ID binding with its exact token")
+
+-- A runtime can commit an enqueue and then throw from a post-commit hook. The
+-- caller cannot distinguish that from a pre-commit failure, so it must not
+-- release the sink object binding and create a second-owner race.
+local ambiguousReleaseCount=DualCompanion.SinkDiscovery.releaseCount
+RT.enqueue=function()
+    queued={payload={bindingToken="post-commit-ambiguous"}}
+    error("injected exception after simulated queue commit")
+end
+local ambiguous, ambiguousReason=BA.enqueue(2)
+assert(ambiguous==false and ambiguousReason:find("outcome is ambiguous"),
+    "post-commit enqueue exception must be reported as an ambiguous result")
+assert(DualCompanion.SinkDiscovery.boundKey==candidate.targetKey
+        and DualCompanion.SinkDiscovery.releaseCount==ambiguousReleaseCount,
+    "ambiguous enqueue exception must retain the sink binding until expiry")
+assert(DualCompanion.SinkDiscovery.release(candidate.targetKey,
+    DualCompanion.SinkDiscovery.boundToken)==true,
+    "test cleanup must release ambiguous binding using the exact retained token")
 RT.enqueue=normalEnqueue
 
 local normalReleaseCount=DualCompanion.SinkDiscovery.releaseCount
@@ -541,7 +562,7 @@ assert(queueFull==false and queueFullReason=="queue full",
     "TaskRuntime queue rejection must fail Brush enqueue")
 assert(DualCompanion.SinkDiscovery.boundKey==nil
         and DualCompanion.SinkDiscovery.releaseCount==normalReleaseCount+1,
-    "queue rejection must release only the newly created sink binding")
+    "explicit queue rejection must release only the newly created sink binding")
 RT.enqueue=normalEnqueue
 
 assert(BA.enqueue(2)==true)
