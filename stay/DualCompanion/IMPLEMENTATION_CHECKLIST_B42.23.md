@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after per-task sink binding token ownership. Current ledger: 708 done, 81 partial, 181 open (970 total; strict checked-box ratio 72.99%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-28 after retry-safe BrushTeeth completion and path ownership hardening. Current ledger: 712 done, 81 partial, 181 open (974 total; strict checked-box ratio 73.10%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1386,10 +1386,14 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Scope each active sink object binding to a unique per-task token; reject stale-token resolution and make stale release a no-op against any newer binding.
 - [~] Release active object bindings on validation/enqueue failure, completion and successful active cancellation; queued cancellation relies on the bounded TTL. Current-head CI is pending.
 - [x] Reuse the existing TaskRuntime lease acquisition/renewal/release, WorldCoordinator, D.approachSecondary / D.stopSecondaryPath, and shared Sim Life threat scanner. No duplicate queue, scheduler, path controller or lease manager added.
-- [~] Implement and register Companion 2 Brush Teeth handler with bounded direct-inventory toothbrush lookup, exact sink validation, path approach, BrushTeeth animation ownership, primitive hand snapshot, conditional hand restoration, cancellation rollback and 12-second duration. Current-head regression CI is pending after correcting fixture-ordering and threat-state reset issues; the expanded partial-hand-setter rollback case is included in the latest test source.
-- [~] Add profile-local 12-world-hour cooldown storage (16-key cap) and brushing_teeth activity (+12 profile hygiene); current-head regression CI is pending.
+- [~] Implement and register Companion 2 Brush Teeth handler with bounded direct-inventory toothbrush lookup, exact sink validation, confirmed path ownership, BrushTeeth animation ownership, primitive hand snapshot, conditional hand restoration, retry-safe cleanup and a fixed 12-second duration. Runtime/CI confirmation remains pending; Original randomized timing and sound parity are not yet implemented.
+- [~] Add profile-local 12-world-hour cooldown storage (16-key cap) and brushing_teeth activity (+12 profile hygiene); independent completion commits and bounded retry logic are implemented, but current-head regression CI is pending.
 - [~] Integrate low-hygiene scheduling when Companion 2 autonomy is explicitly enabled, mode is Stay, and the shared threat gate is safe; scheduler retains job ID/revision and delegates cancellation to TaskRuntime. Current-head scheduler regression CI is pending.
 - [x] Do not consume sink water or toothbrush: Original BrushTeeth does neither; preserve its verified side-effect contract.
+- [x] Split BrushTeeth completion into explicit brushing, restoring and committing phases; retries after animation cleanup do not require the BrushTeeth bump to remain active.
+- [x] Track cooldown and hygiene commits independently, freeze the 12-hour cooldown expiry before first attempt, and bound transient profile-commit retries.
+- [x] Claim secondary path ownership only after the shared controller reports a live moving route; actor-busy and no-route retry states do not trigger foreign path cancellation.
+- [x] Add failure-injection regressions for cooldown failure, activity failure after cooldown success, retry completion, and path cancellation when the task never owned a route.
 - [~] Add tests for exact object replacement, active binding TTL/token ownership, stale release after rebind, duplicate enqueue, queue rejection, validation failure, adapter start/update/completion, foreign animation preservation, partial hand setter rollback, delayed secondary restore with later foreign primary takeover, path cleanup retry, threat interruption, Original enable flag, profile cooldown bounds, and scheduler duplicate/cancel/settlement behavior. Latest full test result is not yet green.
 - [~] Add CI syntax/runtime execution and exact B42.23 Java API-name gates for setPrimaryHandItem, setSecondaryHandItem, resetModelNextFrame and faceLocationF. Latest-head results are pending.
 - [ ] Verify latest-head Push and PR CI both green, including exact B42.23 runtime API inspection.
