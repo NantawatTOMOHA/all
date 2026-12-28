@@ -3,7 +3,10 @@ local now = 10000
 local worldAge = 24
 getTimestampMs = function() return now end
 ZombRand = function(maximum) return maximum == 361 and 120 or 0 end
-instanceof = function(_, className) return className == "IsoZombie" end
+instanceof = function(object, className)
+    return className == "IsoZombie"
+        or (className == "InventoryContainer" and type(object) == "table" and object.isInventoryContainer == true)
+end
 BridgeTask = {BRUSH_TEETH_ENABLED=1,BRUSH_TICKS_MIN=600,BRUSH_TICKS_MAX=960,BRUSH_SOUND_EVERY=180,BRUSH_SOUND="NA_BrushTeeth"}
 Bridge = {time=1000}
 
@@ -551,4 +554,59 @@ assert(rejected==false and type(rejectedReason)=="string",
 assert(DualCompanion.SinkDiscovery.boundKey==nil,
     "validation rejection must release its own sink object binding")
 DualCompanion.SimLifeSafety.threatSafe=function() return true end
+
+-- B42.23 nested inventory regression: the bounded walk must find a toothbrush
+-- in an InventoryContainer, verify the nested container's outermost owner,
+-- and resolve the same item identity again during task validation.
+local nestedInventory = {}
+local nestedBrush = {
+    getID=function() return 88 end,
+    getFullType=function() return "Base.Toothbrush" end,
+    getContainer=function() return nestedInventory end,
+}
+local nestedItems = {nestedBrush}
+nestedInventory.getItems = function()
+    return {size=function() return #nestedItems end,get=function(_,i) return nestedItems[i+1] end}
+end
+nestedInventory.getOutermostContainer = function() return inventory end
+local bag = {
+    isInventoryContainer=true,
+    getID=function() return 89 end,
+    getFullType=function() return "Base.Bag" end,
+    getContainer=function() return inventory end,
+    getInventory=function() return nestedInventory end,
+}
+items = {bag}
+local nestedFound, nestedFindError = BA.findBrush(body)
+assert(nestedFound ~= nil and nestedFound.itemId == 88
+        and nestedFound.itemFullType == "Base.Toothbrush",
+    "bounded recursive inventory scan must find a supported toothbrush inside a bag: " .. tostring(nestedFindError))
+assert(BA.enqueue(2)==true,
+    "Companion 2 must be able to enqueue Brush Teeth with a nested-inventory toothbrush")
+job={id="job-nested-inventory",kind="brushTeeth",targetKey=queued.targetKey,
+    payload=queued.payload,state={}}
+assert(handler.validate(body,context,job)==true,
+    "Brush Teeth validation must re-resolve the exact toothbrush inside its nested owner container")
+assert(handler.cancel(body,context,job,"nested-inventory-test")==true,
+    "nested-inventory preflight task must release its own sink binding")
+assert(DualCompanion.SinkDiscovery.boundKey==nil,
+    "nested-inventory task cleanup must not strand the sink object binding")
+
+-- A nested container whose outermost owner is another actor/container is not
+-- part of Companion 2 inventory and must fail closed.
+local foreignRoot = {}
+nestedInventory.getOutermostContainer = function() return foreignRoot end
+local foreignNested, foreignNestedError = BA.findBrush(body)
+assert(foreignNested==nil and type(foreignNestedError)=="string",
+    "foreign nested inventory ownership must be rejected")
+
+-- The total cap includes root and nested items; a large nested bag cannot
+-- bypass the 512-item budget merely because each individual list is small.
+nestedInventory.getOutermostContainer = function() return inventory end
+nestedItems = {}
+for i=1,512 do nestedItems[i] = nestedBrush end
+local overflowBrush, overflowError = BA.findBrush(body)
+assert(overflowBrush==nil and tostring(overflowError):find("total item cap"),
+    "nested traversal must enforce one total item budget across all containers")
+
 print("Dual Companion Brush Teeth adapter tests passed")
