@@ -264,13 +264,31 @@ local function brushTiming()
             offset = randomValue
         end
     end
-    local duration = (minimum + offset) * (1000 / 60)
-    local interval = soundEvery ~= nil and soundEvery * (1000 / 60) or BA.SOUND_INTERVAL_MS
-    if not finite(duration) or duration < 10000 or duration > 16000
-            or not finite(interval) or interval < 100 or interval > 60000 then
+    local durationTicks = minimum + offset
+    local intervalTicks = soundEvery or math.floor(BA.SOUND_INTERVAL_MS * 60 / 1000)
+    if not integer(durationTicks, 600, 960)
+            or not integer(intervalTicks, 1, 3600) then
         return nil, nil, nil, "Original BrushTeeth timing constants are outside safe bounds"
     end
-    return duration, interval, soundBase
+    return durationTicks, intervalTicks, soundBase
+end
+
+local function bridgeTick()
+    local bridge = rawget(_G, "Bridge")
+    local tick = type(bridge) == "table" and bridge.time or nil
+    if not finite(tick) or tick < 0 then return nil end
+    return tick
+end
+
+-- Mirrors Original BridgeTask.ffMult(): use GameTime's true multiplier,
+-- clamp to [1,10], and fall back to normal speed if the clock is unavailable.
+local function fastForwardMultiplier()
+    local getTime = rawget(_G, "getGameTime")
+    if type(getTime) ~= "function" then return 1 end
+    local ok, multiplier = pcall(function() return getTime():getTrueMultiplier() end)
+    if not ok or not finite(multiplier) or multiplier < 1 then return 1 end
+    if multiplier > 10 then return 10 end
+    return multiplier
 end
 
 local function playBrushSound(body, job, soundBase)
@@ -558,16 +576,19 @@ local function beginBrushing(body, context, job)
     local handsOK, handsError = prepareHands(body, job, brush)
     if not handsOK then return false, handsError end
     job.state.phase = "brushing"
-    job.state.startedAtMs = nowMs()
-    local duration, soundInterval, soundBase, timingError = brushTiming()
-    if not finite(job.state.startedAtMs) then return false, "monotonic clock unavailable for brush animation" end
-    if duration == nil or soundInterval == nil or soundBase == nil then
+    local startedAtTick = bridgeTick()
+    local durationTicks, soundIntervalTicks, soundBase, timingError = brushTiming()
+    if startedAtTick == nil then return false, "Original Bridge.time clock unavailable for brush animation" end
+    if durationTicks == nil or soundIntervalTicks == nil or soundBase == nil then
         return false, timingError or "Original BrushTeeth timing is unavailable"
     end
-    job.state.durationMs = duration
-    job.state.soundIntervalMs = soundInterval
+    job.state.startedAtTick = startedAtTick
+    job.state.soundAtTick = startedAtTick
+    job.state.durationTicks = durationTicks
+    job.state.soundIntervalTicks = soundIntervalTicks
+    job.state.durationMs = durationTicks * (1000 / 60) -- nominal display/test value only
+    job.state.soundIntervalMs = soundIntervalTicks * (1000 / 60)
     job.state.soundBase = soundBase
-    job.state.nextSoundAtMs = job.state.startedAtMs + soundInterval
     job.state.animationStarted = true
     local bumpSet = call(body, "setBumpType", BA.ANIMATION)
     if not bumpSet then return false, "BrushTeeth animation could not start" end
@@ -671,12 +692,11 @@ local handler = {
             return false, approachError or "secondary approach failed"
         end
         if state.phase == "brushing" then
-            if state.animationStarted ~= true or not finite(state.startedAtMs)
-                    or not finite(state.durationMs)
-                    or state.durationMs < 10000 or state.durationMs > 16000
-                    or not finite(state.soundIntervalMs)
-                    or state.soundIntervalMs < 100 or state.soundIntervalMs > 60000
-                    or not finite(state.nextSoundAtMs)
+            if state.animationStarted ~= true or not finite(state.startedAtTick)
+                    or state.startedAtTick < 0 or not finite(state.soundAtTick)
+                    or state.soundAtTick < state.startedAtTick
+                    or not integer(state.durationTicks, 600, 960)
+                    or not integer(state.soundIntervalTicks, 1, 3600)
                     or type(state.soundBase) ~= "string" or #state.soundBase > 64 then
                 return false, "brush animation lifecycle state is invalid"
             end
@@ -687,16 +707,20 @@ local handler = {
             if not bumpOK or bump ~= BA.ANIMATION then
                 return false, "BrushTeeth animation ownership was lost"
             end
-            local now = nowMs()
-            if now == nil or now < state.startedAtMs then
-                return false, "monotonic clock reset during brushing"
+            local tick = bridgeTick()
+            if tick == nil or tick < state.startedAtTick or tick < state.soundAtTick then
+                return false, "Original Bridge.time clock reset or unavailable during brushing"
             end
-            if now - state.startedAtMs < state.durationMs then
-                if finite(state.nextSoundAtMs) and now >= state.nextSoundAtMs then
+            local elapsedTicks = (tick - state.startedAtTick) * fastForwardMultiplier()
+            if not finite(elapsedTicks) or elapsedTicks < 0 then
+                return false, "Original BrushTeeth elapsed tick calculation is invalid"
+            end
+            if elapsedTicks < state.durationTicks then
+                if tick - state.soundAtTick >= state.soundIntervalTicks then
                     local soundStopped, soundError = stopBrushSound(body, job)
                     if not soundStopped then return false, soundError end
                     playBrushSound(body, job, state.soundBase)
-                    state.nextSoundAtMs = now + state.soundIntervalMs
+                    state.soundAtTick = tick
                 end
                 return "running"
             end
