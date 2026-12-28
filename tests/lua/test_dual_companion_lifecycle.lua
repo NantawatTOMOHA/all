@@ -653,6 +653,47 @@ local approachPose = assert(poseController.snapshot(
     2, secondaryRecord.persistentId, secondaryRecord.generation))
 assert(approachPose.phase == "idle" and approachPose.targetKey == nil,
     "completed seat approach must release actor pose state")
+
+-- Secondary approach routes are token-owned. A stale or foreign task token
+-- cannot take over or stop the active route, even for the same actor generation.
+local pathOwnerA, pathOwnerB = "brush-owner-a", "brush-owner-b"
+secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
+holdApproach = true
+local pathA, pathAStatus = addon.approachSecondary(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, 11.5, 10.5, 0, 0.25, pathOwnerA)
+assert(pathA == false and pathAStatus == "moving",
+    "first token must acquire and start the secondary approach route")
+local cancelCountBeforeForeign = pathCancelCount
+local pathB, pathBStatus = addon.approachSecondary(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, 11.5, 10.5, 0, 0.25, pathOwnerB)
+assert(pathB == false and pathBStatus == "path-owned-by-other-task",
+    "a second task token must not take over an active secondary route")
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, pathOwnerB) == true,
+    "foreign token stop must be an idempotent no-op")
+assert(pathCancelCount == cancelCountBeforeForeign,
+    "foreign token must not cancel the active route")
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, pathOwnerA) == true,
+    "owning token must be able to stop its route")
+local cancelCountAfterOwner = pathCancelCount
+secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
+local pathB2, pathB2Status = addon.approachSecondary(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, 11.5, 10.5, 0, 0.25, pathOwnerB)
+assert(pathB2 == false and pathB2Status == "moving",
+    "new task token must acquire route after previous owner cleanup")
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, pathOwnerA) == true,
+    "late cleanup from the previous task must not stop the newer route")
+assert(pathCancelCount == cancelCountAfterOwner,
+    "late cleanup must leave the newer route active")
+assert(addon.stopSecondaryPath(2, secondaryRecord.persistentId,
+    secondaryRecord.generation, pathOwnerB) == true,
+    "new owner token must settle its own route")
+assert(pathCancelCount > cancelCountAfterOwner,
+    "new owner cleanup must cancel the route it actually owns")
+holdApproach = false
+
 secondary.x, secondary.y, secondary.z, secondary.action = 10, 10, 0, "idle"
 local interruptedQueued, interruptedJobId = seatResolver.enqueueApproachSeat(2, 4)
 assert(interruptedQueued == true, "seat approach must be queueable after prior completion")
