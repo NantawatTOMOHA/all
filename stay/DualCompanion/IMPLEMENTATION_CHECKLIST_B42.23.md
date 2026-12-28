@@ -1460,3 +1460,10 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] An exception thrown by TaskRuntime after a possible post-commit enqueue is now treated as ambiguous and retains the binding rather than opening a concurrent same-sink race.
 - [x] Added regressions for accepted-without-ID, simulated post-commit exception, and explicit queue-full rejection; tests assert exact-token binding retention/release behavior.
 - [~] Automated mocked boundary coverage is added; live Java object lifecycle, TTL expiry under a running game, and full B42.23 mod-stack behavior still require in-game validation.
+
+## Brush Teeth sink-binding release exception safety — 2026-12-29
+
+- [x] Centralized exact-token sink-binding release in one adapter-local helper; the release API lookup and callback invocation are both protected, and arbitrary thrown values use the bounded safe error formatter.
+- [x] Completion, rollback/cancel, state-less cancel, and explicit enqueue rejection now share the same guarded release boundary; malformed rollback payloads fail closed instead of dereferencing missing fields.
+- [x] Added regressions for a throwing release callback and malformed cancel payload; failed release retains the exact binding until retry/expiry instead of leaking an exception or clearing ownership evidence.
+- [~] Automated mocked callback tests are added; actual JNI-backed object binding, release retry timing, and full in-game mod-stack lifecycle remain unverified.
