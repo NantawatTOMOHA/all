@@ -2,6 +2,7 @@
 local now = 10000
 local worldAge = 24
 getTimestampMs = function() return now end
+ZombRand = function(maximum) return maximum == 361 and 120 or 0 end
 instanceof = function(_, className) return className == "IsoZombie" end
 BridgeTask = {BRUSH_TEETH_ENABLED=1}
 
@@ -17,8 +18,23 @@ inventory.getItems = function()
     return {size=function() return #items end,get=function(_,i) return items[i+1] end}
 end
 local primary, secondary, bump = nil, nil, ""
+local soundPlays, soundStops, nextSoundId = 0, 0, 100
+local emitter = {
+    playSound=function(_,name)
+        assert(name:match("^NA_BrushTeeth[1-4]$"),"Original BrushTeeth sound name must be used")
+        soundPlays=soundPlays+1
+        nextSoundId=nextSoundId+1
+        return nextSoundId
+    end,
+    stopSound=function(_,id)
+        assert(type(id)=="number" and id>0)
+        soundStops=soundStops+1
+        return true
+    end,
+}
 local body = {
     getInventory=function() return inventory end,
+    getEmitter=function() return emitter end,
     isDead=function() return false end,
     getCurrentSquare=function() return square end,
     getVehicle=function() return nil end,
@@ -158,6 +174,8 @@ local started, startReason = handler.start(body,context,job)
 assert(started=="running",startReason)
 assert(bump=="BrushTeeth" and primary==brush and secondary==nil,
     "start must equip Companion 2 brush and own BrushTeeth animation")
+assert(job.state.durationMs==BA.DURATION_MS and soundPlays==1,
+    "task must use randomized Original tick timing and start actor-bound brush sound")
 local state = job.state
 for key,value in pairs(state) do
     assert(type(value)=="string" or type(value)=="number" or type(value)=="boolean",
@@ -172,6 +190,8 @@ assert(DualCompanion.SimLife.cooldownUntil==worldAge+12,
     "completion must persist a 12-hour profile-local cooldown")
 assert(DualCompanion.SimLife.activity=="brushing_teeth",
     "completion must record the hygiene activity exactly once")
+assert(soundStops==1,
+    "completion must stop only the sound handle started on Companion 2's emitter")
 assert(DualCompanion.SinkDiscovery.boundKey==nil
         and DualCompanion.SinkDiscovery.releaseCount==1,
     "successful completion must release the active Java sink object binding")
