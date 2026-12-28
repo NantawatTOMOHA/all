@@ -3,6 +3,7 @@ local now = 10000
 local worldAge = 24
 getTimestampMs = function() return now end
 instanceof = function(_, className) return className == "IsoZombie" end
+BridgeTask = {BRUSH_TEETH_ENABLED=1}
 
 local square = {getX=function() return 10 end,getY=function() return 10 end,getZ=function() return 0 end}
 local inventory = {}
@@ -178,4 +179,10 @@ assert(interrupted==false,"nearby threat must interrupt stationary brushing")
 assert(handler.cancel(body,context,job,"threat")==true,"threat interruption must roll back owned animation")
 assert(bump=="" and primary==nil and secondary==nil,
     "threat rollback must restore owned animation and hands")
+
+BridgeTask.BRUSH_TEETH_ENABLED=0
+local disabled, disabledReason=BA.hasBrush(2)
+assert(disabled==false and disabledReason:find("disabled"),
+    "Original Brush Teeth disabled setting must be respected")
+BridgeTask.BRUSH_TEETH_ENABLED=1
 print("Dual Companion Brush Teeth adapter tests passed")
