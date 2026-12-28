@@ -106,6 +106,57 @@ local function classifySink(object, square)
     return {waterUnits=amount}
 end
 
+-- Re-resolve a candidate from primitive identity on every lifecycle boundary.
+-- The caller never needs to persist Java userdata in TaskRuntime payload/state.
+function SD.resolveExact(body, x, y, z, objectIndex, targetKey)
+    if body == nil or not integer(x, -1000000, 1000000)
+            or not integer(y, -1000000, 1000000) or not integer(z, -8, 32)
+            or not integer(objectIndex, 0, 2147483647)
+            or type(targetKey) ~= "string" or targetKey == "" or #targetKey > 256 then
+        return fail("invalid exact sink identity")
+    end
+    local position, positionError = actorPosition(body)
+    if position == nil then return fail(positionError) end
+    if position.z ~= z then return fail("sink is on a different floor from Companion 2") end
+    local cellOK, cell = pcall(getCell)
+    if not cellOK or cell == nil then return fail("world cell unavailable") end
+    local squareOK, square = call(cell, "getGridSquare", x, y, z)
+    if not squareOK or square == nil then return fail("exact sink square is not loaded") end
+    local objectsOK, objects = call(square, "getObjects")
+    if not objectsOK or objects == nil then return fail("exact sink object list unavailable") end
+    local sizeOK, size = call(objects, "size")
+    if not sizeOK or not integer(size, 0, SD.MAX_OBJECTS_PER_SQUARE) then
+        return fail("exact sink object list unreadable or oversized")
+    end
+    local found = nil
+    for index = 0, size - 1 do
+        local itemOK, object = call(objects, "get", index)
+        if not itemOK then return fail("exact sink object enumeration failed") end
+        if object ~= nil then
+            local idOK, currentIndex = call(object, "getObjectIndex")
+            if not idOK then return fail("world object identity unreadable") end
+            if currentIndex == objectIndex then
+                if found ~= nil and found ~= object then
+                    return fail("exact sink object index is ambiguous")
+                end
+                found = object
+            end
+        end
+    end
+    if found == nil then return fail("exact sink object no longer exists") end
+    local key, currentIndex = sinkIdentity(found, square, x, y, z)
+    if key == nil or key ~= targetKey or currentIndex ~= objectIndex then
+        return fail("exact sink target identity changed")
+    end
+    local quality, qualityError = classifySink(found, square)
+    if quality == nil then return fail(qualityError) end
+    if type(quality) ~= "table" then return fail("sink is no longer clean and usable") end
+    return {
+        object=found, square=square, targetKey=key, objectIndex=currentIndex,
+        x=x, y=y, z=z, waterUnits=quality.waterUnits,
+    }, nil
+end
+
 -- Resolve a stand square with the exact supplied actor. This intentionally
 -- calls the engine finder directly instead of Original BridgeWash.spotNear,
 -- whose keepFar branch may substitute BridgeData.owner().
