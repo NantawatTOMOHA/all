@@ -740,7 +740,7 @@ local handler = {
         end
         if state.activityCommitted ~= true then
             local activityOK, activityResult, activityError = pcall(sim.recordActivity,
-                2, "brushing_teeth", "completed", "sink")
+                2, "brushing_teeth", "completed", "sink", job.payload.bindingToken)
             if not activityOK or activityResult ~= true then
                 local attempts = finite(state.activityAttempts) and state.activityAttempts or 0
                 if attempts < 2 then
