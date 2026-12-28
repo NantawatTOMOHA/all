@@ -320,3 +320,17 @@ The primary Original source audit was extended beyond `BridgeTaskEat.lua` into `
 - Sim Life hunger recovery is profile-only: `recordActivity("eating", "completed")` applies the configured +12 hunger delta only after TaskRuntime confirms exact item removal, task settlement, and lease cleanup. The lifecycle test asserts the profile hunger moves from 20 to 32 only after settlement and that the vanilla `body.Eat()` method is never called.
 
 Do not describe this as changing vanilla player nutrition or invoke Original `BridgeTask.applyEat` against Companion 1's singleton. Drainable/fluid/replacement foods remain deliberately unsupported until their exact transaction and rollback semantics are implemented for the secondary actor.
+
+
+## Eat animation ownership after foreign animation completion — 2026-12-28
+
+The adapter now persists `job.state.animationStarted` only after `setBumpType("Eat")` is read back and verified. Cleanup behavior is deliberately asymmetric:
+
+- Current bump type is `Eat`: clear the owned bump, verify it cleared, then restore the completion latch.
+- Current bump type is a different non-empty animation: leave both bump and latch untouched.
+- Current bump type is empty after `animationStarted=true`: do not infer that ownership returned to Eat; a foreign controller may have completed between ticks, so preserve the latch.
+- Start failed before an Eat bump was ever verified: the adapter may restore the false latch it set during its own failed start, provided no foreign bump is currently present.
+
+The lifecycle regression covers both an active foreign `ClimbFence` and the harder case where the foreign bump has already cleared but its completion latch remains false. It also verifies that enqueue is rejected while the foreign bump is still active and that the mock actor is explicitly returned to idle before the next independent scenario.
+
+Updated blobs: Eat adapter `8fe86b811ec72dbef18ce6a61074d03970c85af9`; lifecycle test `e6648062ab6141c1c02493867dae405655e9e222`. Re-run current-head CI before marking this hardening complete.
