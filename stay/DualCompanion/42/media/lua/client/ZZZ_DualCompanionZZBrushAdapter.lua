@@ -977,11 +977,26 @@ function BA.enqueue(slot, radius)
     if bound ~= true then return false, bindingError end
     local enqueueOK, queued, taskId = pcall(RT.enqueue, 2, record.persistentId,
         record.generation, BA.TASK_KIND, candidate.targetKey, payload, {timeoutMs=180000})
-    if not enqueueOK or queued ~= true or type(taskId) ~= "string" or taskId == "" then
+    if not enqueueOK then
+        -- RT.enqueue may have committed the job before throwing from a later
+        -- callback/log hook. Its acceptance state is therefore ambiguous:
+        -- retain the object binding until the bounded TTL rather than allowing
+        -- another task to bind the same live sink while the first job may run.
+        return false, "TaskRuntime enqueue outcome is ambiguous; sink binding retained: "
+            .. safeErrorText(queued)
+    end
+    if queued ~= true then
+        -- An explicit rejection is the only result that proves no task owns
+        -- this binding, so this is the safe release path.
         discovery.release(candidate.targetKey, token)
-        if not enqueueOK then return false, safeErrorText(queued) end
-        if queued ~= true then return false, taskId or "Brush Teeth task enqueue rejected" end
-        return false, "TaskRuntime accepted Brush Teeth without a stable task ID"
+        return false, taskId or "Brush Teeth task enqueue rejected"
+    end
+    if type(taskId) ~= "string" or taskId == "" then
+        -- A true acceptance without a usable ID cannot be cancelled safely.
+        -- Keep the binding until its bounded expiry; releasing it here could
+        -- let a second task operate the same sink concurrently.
+        return false, "TaskRuntime accepted Brush Teeth without a stable task ID; "
+            .. "sink binding retained until expiry"
     end
     return true, taskId
 end
