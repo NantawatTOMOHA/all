@@ -223,3 +223,15 @@ This is a newly documented upstream gap and a reason the `gift` adapter remains 
 - Regression coverage injects an exception after the first rollback checkpoint, verifies the checkpoint survives on the active job, then verifies the retry observes it and releases only the exact lease after successful completion.
 - Handler contract: cancellation callbacks must still be idempotent and must only write bounded plain-data progress into job.state. A callback must not store Java wrappers, closures, metatables, or unbounded object graphs in the checkpoint.
 - This closes the runtime retry-state gap; it does not implement the missing seat/read/lay task adapters or prove rollback against live B42.23 Java world objects.
+
+## 12. Brush Teeth enqueue ambiguity — exact sink binding must outlive uncertain acceptance (2026-12-29)
+
+A focused audit of `ZZZ_DualCompanionZZBrushAdapter.lua` found that `BA.enqueue` previously released the SinkDiscovery object binding for every non-success shape, including two cases where the task may already have been accepted: (1) `TaskRuntime.enqueue` returned `true` but no stable task ID, and (2) `TaskRuntime.enqueue` threw after a possible internal commit. Releasing the binding in either case could let a second task bind the same live sink while the first task still owns or uses it.
+
+The adapter now distinguishes three outcomes:
+
+- Explicit `queued ~= true`: release the exact `(targetKey, bindingToken)` because TaskRuntime rejected the enqueue.
+- `queued == true` but missing/invalid task ID: report failure to the caller but retain the binding until SinkDiscovery's bounded TTL; there is no safe task ID with which to cancel the possibly accepted job.
+- `pcall` failure: treat the result as ambiguous and retain the binding because the exception may have occurred after the queue commit.
+
+Regression tests cover all three outcomes and verify that only explicit rejection releases immediately. This is intentionally fail-closed: an ambiguous outcome can temporarily reserve a sink until expiry, but cannot create two active owners of the same sink object. It does not prove live JNI timing or replace in-game validation.
