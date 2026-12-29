@@ -1418,13 +1418,111 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
         return false, "transient item binding token collision"
     end
     itemBindings[handle] = {
-        slot=2, persistentId=identity.persistentId, generation=identity.generation,
+        slot=2, kind="item", persistentId=identity.persistentId, generation=identity.generation,
         itemId=itemId, fullType=fullType, taskId=taskId, targetKey=targetKey,
         leaseToken=leaseToken, root=root.container, container=foundContainer,
         item=foundItem,
     }
     return true, {handle=handle,itemId=itemId,itemFullType=fullType,
         persistentId=identity.persistentId,generation=identity.generation}
+end
+
+-- Re-resolve a reservation against the current actor tree and exact live lease.
+-- This exposes primitive metadata only; Java wrappers remain module-private.
+function BA.validateInventoryReservation(slot, handle)
+    if slot ~= 2 or type(handle) ~= "string" or #handle == 0 or #handle > 256 then
+        return false, "invalid inventory reservation handle"
+    end
+    local binding = itemBindings[handle]
+    if type(binding) ~= "table" or binding.slot ~= 2 then
+        return false, "inventory reservation binding unavailable"
+    end
+    local record, body, context, identity, actorError = resolveInventoryActor(slot)
+    if record == nil or identity.persistentId ~= binding.persistentId
+            or identity.generation ~= binding.generation then
+        return false, actorError or "inventory reservation actor identity changed"
+    end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.isReserved) ~= "function" then
+        return false, "shared world coordinator validation API unavailable"
+    end
+    local leaseOK, reserved, ownerId, taskId, expiresAt, leaseToken =
+        pcall(world.isReserved, binding.targetKey)
+    local now = nowMs()
+    if not leaseOK or reserved ~= true or ownerId ~= binding.persistentId
+            or taskId ~= binding.taskId or leaseToken ~= binding.leaseToken
+            or not finite(expiresAt) or now == nil or expiresAt <= now then
+        return false, "inventory reservation lease is absent, expired or no longer owned"
+    end
+    local root, rootError = inventoryOf(body)
+    if root == nil or root.container ~= binding.root then
+        return false, "inventory reservation root container changed: " .. safeErrorText(rootError)
+    end
+    local resolvedItem, resolvedContainer, resolvedOwner = nil, nil, nil
+    if binding.kind == "item" then
+        local walked, walkError = walkInventory(body, function(item, itemIdentityValue)
+            if itemIdentityValue.itemId == binding.itemId
+                    and itemIdentityValue.itemFullType == binding.fullType then
+                if resolvedItem ~= nil then return false, "reserved item identity is ambiguous" end
+                local containerOK, container = call(item, "getContainer")
+                if not containerOK or container ~= binding.container then
+                    return false, "reserved item moved from its exact source container"
+                end
+                resolvedItem, resolvedContainer = item, container
+            end
+            return true
+        end, root.container)
+        if not walked then return false, walkError end
+        if resolvedItem == nil then return false, "reserved item no longer exists in Companion 2 inventory" end
+        binding.item = resolvedItem
+    elseif binding.kind == "container" then
+        if binding.containerItemId == nil then
+            resolvedContainer = root.container
+        else
+            local walked, walkError = walkInventory(body, function(item, itemIdentityValue)
+                if itemIdentityValue.itemId == binding.containerItemId
+                        and itemIdentityValue.itemFullType == binding.fullType then
+                    if resolvedOwner ~= nil then return false, "reserved container identity is ambiguous" end
+                    local instanceOK, isContainer = pcall(rawget(_G, "instanceof"), item, "InventoryContainer")
+                    if not instanceOK or isContainer ~= true then
+                        return false, "reserved destination is no longer an InventoryContainer"
+                    end
+                    local childOK, child = call(item, "getInventory")
+                    local outerOK, outer = childOK and call(child, "getOutermostContainer") or false, nil
+                    if childOK then outerOK, outer = call(child, "getOutermostContainer") end
+                    if not childOK or child ~= binding.container
+                            or not outerOK or outer ~= root.container then
+                        return false, "reserved nested container identity or ownership changed"
+                    end
+                    resolvedOwner, resolvedContainer = item, child
+                end
+                return true
+            end, root.container)
+            if not walked then return false, walkError end
+            if resolvedOwner == nil then return false, "reserved destination container no longer exists" end
+            binding.ownerItem = resolvedOwner
+        end
+        if resolvedContainer ~= binding.container then
+            return false, "reserved destination container wrapper changed"
+        end
+    else
+        return false, "unknown inventory reservation binding kind"
+    end
+    if not inventoryActorStillCurrent(body, context, identity) then
+        return false, "Companion 2 identity changed during reservation validation"
+    end
+    local rootAfter, rootAfterError = inventoryOf(body)
+    if rootAfter == nil or rootAfter.container ~= binding.root then
+        return false, "Companion 2 root changed during reservation validation: "
+            .. safeErrorText(rootAfterError)
+    end
+    return true, {
+        kind=binding.kind, persistentId=binding.persistentId,
+        generation=binding.generation, taskId=binding.taskId,
+        itemId=binding.itemId, fullType=binding.fullType,
+        containerItemId=binding.containerItemId,
+        leaseToken=binding.leaseToken, expiresAt=expiresAt,
+    }
 end
 
 function BA.releaseInventoryReservation(slot, handle)
