@@ -1217,6 +1217,12 @@ local function pruneExpiredItemBindings(world)
                     if not gearCheckOK or gearState ~= false then gearReserved = true end
                 end
                 if not gearReserved then itemBindings[handle] = nil end
+            elseif checkOK and reserved == true and type(binding.gearSlotKey) == "string" then
+                local gearCheckOK, gearState = pcall(world.isReserved, binding.gearSlotKey)
+                if gearCheckOK and gearState == false then
+                    binding.gearSlotKey, binding.gearLeaseToken = nil, nil
+                    binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId = nil, nil, nil
+                end
             end
         end
     end
