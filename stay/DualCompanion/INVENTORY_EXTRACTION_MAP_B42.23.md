@@ -173,3 +173,22 @@ Final branch references for this slice:
 **CI:** Push run `52579067931` and PR run `52579077491` both passed all 3/3 jobs: Lua 5.1 syntax/regression, Dual Companion B42.23 runtime/lifecycle, and SmartZOptimizer Java 25 compile. The runtime log includes `Dual Companion Brush Teeth adapter tests passed`, covering item, root-container and nested-container reservation validation.
 
 Live in-game B42.23 Java-wrapper/chunk behavior, save/load, and full-mod-stack interaction remain unverified. The inventory transfer/rollback mutation phase is still intentionally open.
+
+## 13. Equipment / attachment source audit — 2026-12-30
+
+Exact active B42.23 package references:
+- `stay/Bridge/common/media/lua/client/inventory/BridgeGear.lua` — blob `975eb61a73d31a8c44bf491e6028e2a93bf8d4ce`.
+- `stay/Bridge/common/media/lua/client/inventory/BridgeEquip.lua` — blob `6631333cfcf18049a5bf02deb8760ef0ad0c1686`.
+- `stay/Bridge/common/media/lua/client/inventory/BridgeFetch.lua` — blob `bcc06f63a69432cc907937231708697530625ae3`.
+- `stay/Bridge/common/media/lua/client/work/BridgeTask.lua` — blob `d077967e9f5367ab34860bb4db394caca26c8c38`.
+
+Findings relevant to Companion 2:
+- `BridgeGear.her()` resolves `Bridge.body`; `BridgeGear.inHer()` falls back to `BridgeInventory.isHers`, which is primary-bound.
+- `BridgeGear.animBody`, `animBump`, and `animUntil` are singleton animation ownership. A Companion 2 attach/detach animation can overwrite or clear another actor's gear animation.
+- `BridgeGear.attached` is one global weak-key map (entries carry a body field); `sync(body)` filters by body, but attach/detach still route through global save/animation paths.
+- `BridgeGear.attachSlot()` removes the item from its current container, adds it to `b:getInventory()`, changes hand state, mutates model attachments, then calls `saveLook()`.
+- `saveLook()` calls `Bridge.saveOutfit()` with no actor/profile argument. `BridgeEquip` also resolves its default body through `Bridge.body` and reads scale through `Bridge.store`.
+- `BridgeGear.attachOnHerTo()` creates `ISInventoryTransferAction` using the `player` argument and sends it to `ISTimedActionQueue`; it is not an actor-scoped Companion 2 transfer path.
+- `BridgeGear.slotsFor(b,item)` is body-parameterized and appears read-only in this source; it may be evaluated as a slot-discovery reference only after B42.23 runtime validation. Do not call `attachSlot`, `attach`, `detach`, `sync`, `saveLook`, or `attachOnHerTo` for Companion 2.
+
+**Architecture consequence:** Companion 2 needs a separate attachment controller with per-actor animation ownership, exact hand/worn-item snapshot and restoration, item + container + gear-slot leases, actor-keyed appearance persistence, and postcondition/rollback checks. Do not reuse the Original attach/detach or save-outfit pipeline. The current reservation APIs are foundations only; no equipment mutation or appearance parity is claimed.
