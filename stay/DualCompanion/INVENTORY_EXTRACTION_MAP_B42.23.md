@@ -146,3 +146,16 @@ Expired item/container wrapper bindings share one cleanup helper and one bounded
 Regression coverage now includes root destination reservation, nested bag destination reservation, same-task duplicate-handle rejection, cross-task destination contention, bag-item-versus-inner-container mutual exclusion, root replacement during nested reservation, and exact release.
 
 **Transfer is still deliberately not implemented.** B42.23 ItemContainer API documentation lists `AddItem(InventoryItem)` and `Remove(InventoryItem)` and notes changed 42.23 implementations, while B42.23 `ISBaseTimedAction` documentation confirms the timed-action lifecycle. These references do not establish the exact B42.23 `ISInventoryTransferAction` constructor, animation, transaction, cancellation and postcondition semantics. Do not substitute direct `Remove/AddItem` calls or the older 42.20.3 transfer implementation. Verify the exact B42.23 transfer action/source and runtime semantics before implementing the mutation/rollback phase.
+
+## 11. Live reservation revalidation before mutation — 2026-12-30
+
+Updated branch code references:
+- `ZZZ_DualCompanionZZBrushAdapter.lua` — blob `f25e837998188bf7c43547453082d6ae0e7303be`.
+- `test_dual_companion_brush_adapter.lua` — blob `6570a828e924108c008cd79bcf2a0096f5ec0bc9`.
+- `DualCompanionWorldCoordinator.lua` — blob `7e1b878bb9d8a93bc5352b65d72a4a9660f1308a`.
+
+Added `BA.validateInventoryReservation(slot, handle)`. It returns primitive metadata only and checks the current slot-2 actor generation/context, exact root wrapper, exact item or nested-container identity, source/destination wrapper ownership, and the live WorldCoordinator owner/task/expiry/token tuple. It re-resolves the item through the single bounded walker rather than trusting a retained stale Java wrapper. The item binding's transient wrapper may be refreshed only after the exact ID/full-type/source-container match succeeds.
+
+Regression tests cover successful item/root/nested validation, wrong lease token, stale actor generation, expired monotonic lease, moved item/source-container mismatch, and replaced nested child-container wrapper. No mutation is performed by validation.
+
+Still not implemented: transaction begin/commit, transfer action, postcondition-driven rollback, equipment-slot reservations, save/load recovery, or live-game validation. A successful reservation validation is only permission to proceed to a separately implemented transaction; it is not proof that a transfer occurred.
