@@ -144,19 +144,11 @@ local function actor(slot, persistentId, generation)
     if not recordOK or body == nil then
         return nil, nil, "actor record is unreadable"
     end
-    local identityOK = pcall(function()
+    local checkOK, identityMatches = pcall(function()
         return stableId(recordId, 128) == stablePersistentId
             and recordGeneration == generation
     end)
-    local identityMatches = false
-    if identityOK then
-        local checkOK, matches = pcall(function()
-            return stableId(recordId, 128) == stablePersistentId
-                and recordGeneration == generation
-        end)
-        identityMatches = checkOK and matches == true
-    end
-    if not identityMatches then
+    if not checkOK or identityMatches ~= true then
         return nil, nil, "actor identity or generation changed"
     end
     local contextOK, context, contextGeneration, contextId =
