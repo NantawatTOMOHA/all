@@ -1,6 +1,6 @@
 # Inventory / Equipment Extraction Map — Stay With Me Dual Companion (B42.23)
 
-**Status:** source audit and transaction design only. No Inventory/Equipment parity is claimed by this document.
+**Status:** exact B42.23 source audit, bounded read-only Companion 2 inventory snapshot foundation, and transaction design. Item transfer and Equipment parity are not implemented or claimed.
 **Audited branch:** `feature/stay-with-me-dual-companion-b42-23`
 **Target runtime:** Project Zomboid B42.23, Stay With Me Original `Bridge` package `0.7.8.1`.
 **Rule:** Companion 2 must never call a primary-bound helper merely because it accepts a body argument.
