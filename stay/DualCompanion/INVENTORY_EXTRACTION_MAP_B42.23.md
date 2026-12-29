@@ -1,0 +1,70 @@
+# Inventory / Equipment Extraction Map — Stay With Me Dual Companion (B42.23)
+
+**Status:** source audit and transaction design only. No Inventory/Equipment parity is claimed by this document.
+**Audited branch:** `feature/stay-with-me-dual-companion-b42-23`
+**Target runtime:** Project Zomboid B42.23, Stay With Me Original `Bridge` package `0.7.8.1`.
+**Rule:** Companion 2 must never call a primary-bound helper merely because it accepts a body argument.
+
+## 1. Exact upstream source references fetched from this repository branch
+
+| Source | Blob SHA | Relevant symbols / lines | Finding |
+|---|---|---|---|
+| `stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua` | `72835b1c7205639cd44c9a2609d1523484b4bcb9` | `body()`; `wornBags(b)` ~1558; `isHers(container)` ~1786; `roomVerdict(container,...)` ~2371; `overflowDest(b,...)` ~2468 | Several helpers accept a body but internally resolve the primary through `Bridge.body`; `isHers` and `roomVerdict` are not Companion-2-safe. `wornBags(b)` is body-explicit but caches a single body/list and must be checked for invalidation before reuse. |
+| `stay/Bridge/common/media/lua/client/inventory/BridgeEquip.lua` | `6631333cfcf18049a5bf02deb8760ef0ad0c1686` | `her()`; equipment panel and model callbacks | UI/controller is primary-bound; do not instantiate or call as a second actor controller. It is not an item transaction API. |
+| `stay/Bridge/common/media/lua/client/inventory/BridgeGear.lua` | `975eb61a73d31a8c44bf491e6028e2a93bf8d4ce` | `BridgeGear.animBody/animBump/animUntil`; `attachSlot(b,item,slot)` ~286; `attachTo` ~334; `detach` ~371; `attachOnHerTo` ~463 | Despite body parameters, the animation owner is a global singleton; attachment tracking and look persistence are global. `attachSlot` can move an item between containers and clear hand slots. Not safe to reuse without extracting per-actor state and transactional rollback. |
+| `stay/Bridge/common/media/lua/client/inventory/BridgeFetch.lua` | fetched from the audited branch; see source map | `BridgeFetch.findItem` ~665; `findAmmo` ~745 | Fetch is anchored to `Bridge.body`, home caches, and global caches. It cannot be treated as an actor-local inventory search. |
+| `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskLootArea.lua` | `fecd8fcf62f125963a6b05ba8647527e58290781` | `lootDests(body)`; `lootDestsCached(body)`; `lootDestFor`; `transferTime`; `lootItems(body,target)` | Destination discovery accepts a body, but filtering, capacity and transfer paths delegate to primary-bound `BridgeInventory` helpers and singleton `BridgeTask` state. |
+| `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskEat.lua` | `6bfa91fd1e22ac7be3c71a24e8b216ee518203ed` | `eatPick(body)`; `eatFetchTarget(body,item)`; `BridgeTask.kinds.eat.update(body)` | Eating uses shared task phase and loot-pending state, calls `BridgeData.owner()` for overflow destination, and depends on the primary task/route pipeline. Do not reuse directly. |
+
+## 2. Confirmed blockers
+
+1. **Primary ownership fallback:** `BridgeInventory.body()` returns `Bridge.body`. `isHers`, `roomVerdict`, and `overflowDest` therefore cannot prove Companion 2 ownership.
+2. **Global equipment animation:** `BridgeGear.animBody`, `animBump`, and `animUntil` allow one actor's tick to overwrite or clear another actor's gear animation.
+3. **Global attachment / appearance writes:** `BridgeGear.attached`, `saveLook()`, and the upstream `BridgeData` appearance/store path are not a per-actor transaction boundary.
+4. **Asynchronous transfer state:** Original loot/eat paths depend on singleton `BridgeTask` fields such as pending item/action/source and route state. A body argument does not isolate those fields.
+5. **Capacity and bag caching:** capacity, worn-bag discovery and inventory UI helpers include global caches/settings or primary assumptions. Reusing them without an actor-explicit audit can select the wrong container.
+6. **Irreversible side effects:** moving an item, equipping it, attaching it to the model, changing hand slots, and persisting a look are distinct effects. A single boolean return cannot prove all of them committed.
+
+## 3. Required Companion 2 architecture
+
+Do not edit Original files and do not swap `Bridge.body`, `Bridge.store`, `BridgeInventory`, `BridgeGear`, or `BridgeTask` globals.
+
+Build the adapter on existing infrastructure:
+
+- `D.Registry`: resolve slot 2 and snapshot persistent ID + generation before every operation.
+- `D.TaskRuntime`: queue, cancellation, timeout, rollback retry and exact task token.
+- `D.WorldCoordinator`: exclusive item/container/gear-slot reservations. Different items and non-conflicting slots remain concurrent.
+- `D.SimLife`: profile-level decisions only; never use it as an inventory ownership authority.
+- A new actor-owned inventory adapter may keep bounded transient Java wrapper references in a token-scoped weak/TTL binding map, like the existing sink binding pattern. Persist only primitive stable IDs and transaction phase in task state; never serialize Java userdata.
+
+### Transaction phases
+
+1. **Resolve:** verify actor identity/generation and exact Companion 2 root inventory.
+2. **Discover:** bounded depth-first scan of own root and nested containers; cap total items, containers and depth; reject cycles, unreadable wrappers, duplicate object IDs and foreign outermost containers.
+3. **Reserve:** acquire exact item + destination-container + equipment-slot leases before side effects. Never reserve only a display name or item type.
+4. **Snapshot:** record primitive preconditions: item ID/full type, source container identity, destination identity, hand/worn slot state and actor generation. Keep wrapper references only in a bounded token-scoped transient map.
+5. **Apply:** perform one actor-explicit operation at a time. Verify the item left the exact source and entered the exact destination, or verify the exact equipment/hand postcondition.
+6. **Commit:** mark completion only after all postconditions pass. Persist actor-local profile/appearance data only through a separately audited actor-keyed API.
+7. **Rollback:** on exception, generation change, cancellation or failed postcondition, restore only if the current item still matches the transaction's exact identity and has not been legitimately moved by another owner. Never overwrite a foreign later action.
+8. **Release:** release only matching owner/task/token leases after rollback or commit has settled. Ambiguous enqueue or post-commit exceptions retain binding until exact settlement or bounded expiry.
+
+### Initial safe scope
+
+Start with **same-actor inventory inspection and one-item transfer between Companion 2-owned containers**. Do not include world looting, player transfer, equipment, attachments, clothing, appearance, ammo or weapon operations in the first slice. Those have separate authority and rollback surfaces.
+
+## 4. Required regression matrix before registration
+
+- Foreign root inventory and foreign nested outermost container are rejected.
+- Same item ID with a replacement Java wrapper is re-resolved and identity-checked; stale wrapper is never trusted.
+- Cyclic/over-limit nested containers fail closed without partial mutation.
+- Duplicate enqueue cannot overwrite a live item binding or reservation.
+- Source item disappears, destination fills, transfer API throws, or postcondition is unreadable: rollback or retain cleanup-pending ownership; never report success.
+- Cancellation during each phase is idempotent and does not remove a replacement item.
+- Actor generation changes during a callback: no stale callback may commit or touch a later actor instance.
+- Two companions may reserve different items/containers concurrently; the same item or exclusive slot cannot be double-owned.
+- Save/load and chunk reload reconstruct primitive transaction state and safely invalidate transient Java references.
+- Equipment/attachment tests separately verify actor-local animation, exact hand restoration, worn slot, model attachment, and save isolation.
+
+## 5. Explicit non-goals for this slice
+
+No calls to Original `BridgeInventory.isHers`, `roomVerdict`, `overflowDest`, `BridgeGear.attachSlot/attachTo/detach`, `BridgeFetch.findItem`, or `BridgeTask.kinds.eat/loot` from Companion 2. No mutation of Companion 1's inventory, hands, worn items, appearance, or equipment. No item duplication, deletion, or fallback transfer to the player.
