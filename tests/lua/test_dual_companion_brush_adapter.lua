@@ -787,7 +787,7 @@ local nextLeaseToken = 40
 local swapRootDuringAcquire = false
 DualCompanion.WorldCoordinator = {
     acquire=function(key,owner,task,duration)
-        assert(type(key)=="string" and key:find("inventory%-item:"))
+        assert(type(key)=="string" and (key:find("inventory%-item:") or key:find("inventory%-container:")))
         assert(owner=="secondary-1" and type(task)=="string" and (duration==30000 or duration==1000))
         if leases[key] and leases[key].expires<=now then leases[key]=nil end
         if leases[key] then return false,"target already reserved" end
@@ -863,6 +863,34 @@ assert(expiredRelease==false and tostring(expiredReleaseReason):find("unavailabl
 assert(BA.releaseItemReservation(2,afterExpiryReservation.handle)==true,
     "replacement reservation after expiry must release normally")
 now=now-1001
+
+-- Destination container reservations use stable actor/container identities and
+-- the same coordinator; root and nested bags are independent resources.
+items={bag}
+nestedItems={nestedBrush}
+local rootBefore=inventory
+local rootDestOK,rootDest=BA.reserveContainer(2,nil,"test:container-root")
+assert(rootDestOK==true and type(rootDest)=="table" and rootDest.containerItemId==nil,
+    "Companion 2 root inventory must support a primitive destination reservation")
+local duplicateRootDest,duplicateRootReason=BA.reserveContainer(2,nil,"test:container-root")
+assert(duplicateRootDest==false and tostring(duplicateRootReason):find("already has"),
+    "one task must not create duplicate wrapper bindings for the same destination lease")
+local competingRootDest,competingRootReason=BA.reserveContainer(2,nil,"test:container-other")
+assert(competingRootDest==false and tostring(competingRootReason):find("target already reserved"),
+    "a different task must not reserve the already leased root destination")
+assert(BA.releaseItemReservation(2,rootDest.handle)==true,
+    "root destination reservation must release using its exact lease identity")
+local nestedDestOK,nestedDest=BA.reserveContainer(2,89,"test:container-nested")
+assert(nestedDestOK==true and type(nestedDest)=="table" and nestedDest.containerItemId==89,
+    "a verified nested InventoryContainer must support destination reservation")
+assert(items[1]==bag and nestedItems[1]==nestedBrush,
+    "destination reservation must not insert, remove, or mutate inventory contents")
+local nestedDestConflict,nestedDestConflictReason=BA.reserveContainer(2,89,"test:container-conflict")
+assert(nestedDestConflict==false and tostring(nestedDestConflictReason):find("target already reserved"),
+    "a nested destination must be exclusively reserved across tasks")
+assert(BA.releaseItemReservation(2,nestedDest.handle)==true,
+    "nested destination reservation must release with the exact owner/task/token")
+items={brush}
 
 -- Error objects may implement a hostile __tostring metamethod. The adapter's
 -- public validation boundary must still return a bounded failure instead of
