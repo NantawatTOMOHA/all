@@ -172,7 +172,10 @@ BridgeGear = {
     slotsFor=function(actor,item)
         assert(actor==body,"gear slot discovery must receive the explicit Companion 2 body")
         assert(item==brush or (type(item)=="table" and item.gearAttachable==true))
-        return {{location="Back",type="Back",index=1,providerId=nil}}
+        return {
+            {location="Back",type="Back",index=1,providerId=nil},
+            {location="Belt",type="Belt",index=2,providerId=nil},
+        }
     end,
 }
 dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionZZBrushAdapter.lua")
@@ -796,6 +799,8 @@ snapshotContext.identity.generation = originalIdentityGeneration
 local leases = {}
 local nextLeaseToken = 40
 local swapRootDuringAcquire = false
+local occupyGearDuringAcquire = false
+local failGearReleaseOnce = false
 DualCompanion.WorldCoordinator = {
     acquire=function(key,owner,task,duration)
         assert(type(key)=="string" and (key:find("inventory%-item:") or key:find("inventory%-container:") or key:find("gear%-slot:")))
@@ -806,6 +811,9 @@ DualCompanion.WorldCoordinator = {
         leases[key]={owner=owner,task=task,token=nextLeaseToken,expires=now+duration}
         if swapRootDuringAcquire then
             body.getInventory=function() return replacementInventory end
+        end
+        if occupyGearDuringAcquire and key=="gear-slot:secondary-1:Belt" then
+            attachedSlots.Belt={}
         end
         return true,"acquired",nextLeaseToken
     end,
@@ -823,6 +831,10 @@ DualCompanion.WorldCoordinator = {
         return true,lease.owner,lease.task,lease.expires,lease.token
     end,
     release=function(key,owner,task,token)
+        if failGearReleaseOnce and key:find("gear%-slot:") then
+            failGearReleaseOnce=false
+            return false,"injected gear release failure"
+        end
         local lease=leases[key]
         if not lease or lease.owner~=owner or lease.task~=task or lease.token~=token then
             return false,"lease ownership mismatch"
@@ -898,6 +910,20 @@ local otherGearItem={gearAttachable=true,getID=function() return 8 end,
 items[2]=otherGearItem
 local otherItemOK,otherItemReservation=BA.reserveItem(2,8,"Base.Hat","test:reserve:other")
 assert(otherItemOK==true,"a second item may be reserved independently before gear-slot arbitration")
+occupyGearDuringAcquire=true
+failGearReleaseOnce=true
+local rejectedGear,rejectedGearReason=BA.reserveGearSlot(2,otherItemReservation.handle,
+    "Belt","Belt",nil,"test:reserve:other")
+assert(rejectedGear==false and tostring(rejectedGearReason):find("cleanup pending"),
+    "a failed gear postcondition must report cleanup pending when exact lease release fails")
+assert(leases["gear-slot:secondary-1:Belt"]~=nil,
+    "a failed cleanup must retain the gear lease and its transient token binding")
+occupyGearDuringAcquire=false
+attachedSlots.Belt=nil
+assert(BA.releaseInventoryReservation(2,otherItemReservation.handle)==true,
+    "retry must release the retained gear lease and the competing item lease")
+assert(leases["gear-slot:secondary-1:Belt"]==nil,
+    "retry cleanup must not leave an orphaned gear-slot lease")
 local otherGearOK,otherGearReason=BA.reserveGearSlot(2,otherItemReservation.handle,
     "Back","Back",nil,"test:reserve:other")
 assert(otherGearOK==false and tostring(otherGearReason):find("target already reserved"),
