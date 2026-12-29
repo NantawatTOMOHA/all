@@ -843,6 +843,21 @@ assert(itemValid==true and type(itemValidation)=="table"
         and itemValidation.kind=="item" and itemValidation.itemId==7
         and itemValidation.fullType=="Base.Toothbrush",
     "item reservation validation must re-resolve the exact item and live owner/task/token lease")
+local itemLease=leases["inventory-item:secondary-1:7"]
+local exactLeaseToken=itemLease.token
+itemLease.token=exactLeaseToken+1
+local wrongTokenValid,wrongTokenReason=BA.validateInventoryReservation(2,reservation.handle)
+assert(wrongTokenValid==false and tostring(wrongTokenReason):find("no longer owned"),
+    "reservation validation must reject a mismatched live lease token")
+itemLease.token=exactLeaseToken
+local originalBrushContainer=brush.getContainer
+brush.getContainer=function() return nestedInventory end
+local movedItemValid,movedItemReason=BA.validateInventoryReservation(2,reservation.handle)
+assert(movedItemValid==false and tostring(movedItemReason):find("container"),
+    "reservation validation must reject an item moved away from its exact reserved source container")
+brush.getContainer=originalBrushContainer
+assert(BA.validateInventoryReservation(2,reservation.handle)==true,
+    "restoring the exact source container must restore validation while the lease remains live")
 local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
 assert(competingReserve==false and tostring(competingReason):find("target already reserved"),
     "the same exact item instance must not be reserved by a competing task")
