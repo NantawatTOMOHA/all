@@ -1220,6 +1220,18 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
             or type(world.release) ~= "function" then
         return false, "shared world coordinator unavailable"
     end
+    -- Expired WorldCoordinator leases no longer protect their Java wrappers.
+    -- Prune only when the coordinator positively reports that the exact resource
+    -- is no longer reserved; an unreadable coordinator state keeps the binding.
+    if type(world.prune) == "function" then pcall(world.prune) end
+    if type(world.isReserved) == "function" then
+        for handle, binding in pairs(itemBindings) do
+            if type(binding) == "table" and type(binding.targetKey) == "string" then
+                local checkOK, reserved = pcall(world.isReserved, binding.targetKey)
+                if checkOK and reserved == false then itemBindings[handle] = nil end
+            end
+        end
+    end
     local bindingCount = 0
     for _ in pairs(itemBindings) do bindingCount = bindingCount + 1 end
     if bindingCount >= MAX_ITEM_BINDINGS then
