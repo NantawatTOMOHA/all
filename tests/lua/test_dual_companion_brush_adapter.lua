@@ -871,7 +871,6 @@ now=now-1001
 -- the same coordinator; root and nested bags are independent resources.
 items={bag}
 nestedItems={nestedBrush}
-local rootBefore=inventory
 local rootDestOK,rootDest=BA.reserveContainer(2,nil,"test:container-root")
 assert(rootDestOK==true and type(rootDest)=="table" and rootDest.containerItemId==nil,
     "Companion 2 root inventory must support a primitive destination reservation")
