@@ -75,6 +75,20 @@ assert(hostileOK==false and hostileReason=="secondary actor context identity unr
 assert(enqueueCount==0 and context.task.jobRevision==4,
     "unreadable identity must not enqueue work or mutate task state")
 context.identity={slot=2,persistentId="secondary",generation=5}
+
+-- Record/context hostile indexers must be rejected before scheduler mutation.
+record=setmetatable({}, {__index=function() error("injected hostile actor record indexer") end})
+local recordOK=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(recordOK==false and enqueueCount==0 and context.task.jobRevision==4,
+    "unreadable actor record must fail closed without enqueue or revision mutation")
+record={body={},persistentId="secondary",generation=5}
+context=setmetatable({identity={slot=2,persistentId="secondary",generation=5}},
+    {__index=function() error("injected hostile context indexer") end})
+local contextOK=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(contextOK==false and enqueueCount==0,
+    "unreadable context task/identity must fail closed")
+context={identity={slot=2,persistentId="secondary",generation=5},
+    task={jobQueue={},jobRevision=4,activeJob=nil}}
 local ok, reason=SL.updateActor(2,"secondary",5,"stay",true,true)
 assert(ok==true and reason=="Brush Teeth task queued",
     "low hygiene must queue the actor-owned Brush Teeth task")
@@ -82,6 +96,22 @@ local state=context.simLifeScheduler
 assert(state.brushTaskId==queuedId and state.brushRevisionBefore==4,
     "scheduler must retain task ID/revision ownership")
 assert(enqueueCount==1,"one hygiene decision must enqueue exactly one Brush Teeth job")
+
+-- Once validated, scheduler state and its reentrancy lock must use raw context
+-- slots. A hostile __index/__newindex must not redirect state writes or lock
+-- ownership; existing actor-owned task/identity slots remain authoritative.
+context.simLifeScheduler=nil
+setmetatable(context, {
+    __index=function() error("unexpected scheduler context index") end,
+    __newindex=function() error("unexpected scheduler context write") end,
+})
+now=now+30000
+local hostileMetaOK, hostileMetaReason=SL.updateActor(2,"secondary",5,"follow",true,true)
+assert(hostileMetaOK==false and hostileMetaReason=="autonomous Sim Life activity is not currently eligible",
+    "scheduler must operate safely with hostile context metamethods")
+assert(rawget(context,"simLifeSchedulerUpdating")==nil,
+    "raw actor lock must be released despite hostile context metamethods")
+setmetatable(context,nil)
 
 -- A queued task remains owned by the scheduler; mode changes cancel through TaskRuntime.
 context.task.jobQueue={{id=queuedId,kind="brushTeeth"}}
