@@ -160,6 +160,12 @@ local queuedOK, queuedReason=SL.updateActor(2,"secondary",5,"stay",true,true)
 assert(queuedOK==true and queuedReason=="Brush Teeth task queued",
     "queued Brush Teeth job must not be duplicated")
 assert(enqueueCount==1,"queued Brush Teeth task must suppress duplicate scheduling")
+-- The scheduler state was recreated after the ambiguity test; refresh the
+-- test's state handle instead of asserting against the obsolete pre-reset table.
+state=context.simLifeScheduler
+assert(type(state)=="table" and state.brushTaskId==queuedId
+        and state.brushRevisionBefore==context.task.jobRevision,
+    "recreated scheduler must adopt the unique queued task and its revision baseline")
 
 local cancelOK, cancelReason=SL.updateActor(2,"secondary",5,"follow",true,true)
 assert(cancelOK==true and cancelReason=="Brush Teeth task cancelled safely",
