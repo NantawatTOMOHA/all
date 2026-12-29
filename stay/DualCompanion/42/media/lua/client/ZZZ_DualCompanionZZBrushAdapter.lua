@@ -1203,6 +1203,24 @@ local function inventoryActorStillCurrent(record, body, context, identity)
         and rawget(currentIdentity, "generation") == identity.generation
 end
 
+local function pruneExpiredItemBindings(world)
+    -- Retain wrappers unless the coordinator positively confirms expiry.
+    if type(world.prune) == "function" then pcall(world.prune) end
+    if type(world.isReserved) ~= "function" then return end
+    for handle, binding in pairs(itemBindings) do
+        if type(binding) == "table" and type(binding.targetKey) == "string" then
+            local checkOK, reserved = pcall(world.isReserved, binding.targetKey)
+            if checkOK and reserved == false then itemBindings[handle] = nil end
+        end
+    end
+end
+
+local function transientItemBindingCount()
+    local count = 0
+    for _ in pairs(itemBindings) do count = count + 1 end
+    return count
+end
+
 -- Reserve an exact destination container. Pass nil for Companion 2's root
 -- inventory or the owning InventoryContainer item's stable world ID for a bag.
 -- This function never inserts, removes, or moves an item.
@@ -1221,17 +1239,8 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
             or type(world.release) ~= "function" then
         return false, "shared world coordinator unavailable"
     end
-    if type(world.prune) == "function" then pcall(world.prune) end
-    if type(world.isReserved) == "function" then
-        for handle, binding in pairs(itemBindings) do
-            if type(binding) == "table" and type(binding.targetKey) == "string" then
-                local checkOK, reserved = pcall(world.isReserved, binding.targetKey)
-                if checkOK and reserved == false then itemBindings[handle] = nil end
-            end
-        end
-    end
-    local count = 0
-    for _ in pairs(itemBindings) do count = count + 1 end
+    pruneExpiredItemBindings(world)
+    local count = transientItemBindingCount()
     if count >= MAX_ITEM_BINDINGS then return false, "transient inventory binding capacity reached" end
     local record, body, context, identity, actorError = resolveInventoryActor(slot)
     if record == nil then return false, actorError end
@@ -1349,8 +1358,7 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
             end
         end
     end
-    local bindingCount = 0
-    for _ in pairs(itemBindings) do bindingCount = bindingCount + 1 end
+    local bindingCount = transientItemBindingCount()
     if bindingCount >= MAX_ITEM_BINDINGS then
         return false, "transient item binding capacity reached"
     end
