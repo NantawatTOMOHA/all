@@ -1571,7 +1571,9 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Re-read the root ItemContainer after traversal and reject the snapshot if the actor still has the same generation but its inventory root was replaced or became unreadable.
 - [x] Revalidate the raw slot/persistent-ID/generation identity fields inside the same actor-context table after traversal; checking only the Registry tuple and context table pointer was insufficient.
 - [x] Added regressions for root ItemContainer replacement with unchanged actor generation and in-place context identity mutation.
-- [x] Code head `0cd85d37459ddb666d438b598edd79ca819d3750` passed all three Push jobs in run 3524: Dual Companion B42.23 runtime/lifecycle, changed-file Lua syntax, and SmartZOptimizer Java 25 compile. PR-event run 3525 was still in progress at the time of this checklist reconciliation.
+- [x] CI exposed an implementation mistake in the first root revalidation attempt: `inventoryOf` returns the root record as its first value and an error as its second value. Corrected the caller to inspect the first return value and reran the complete code head successfully on both CI events (3524/3525).
+- [~] An additional regression for root replacement specifically between initial capture and traversal was added on code/test head `30cf6e900c29bd533b7252cc407dec10df3036d3`; its Push/PR CI is still running.
+- [x] Code head `0cd85d37459ddb666d438b598edd79ca819d3750` passed all three Push jobs in run 3524 and all three PR-event jobs in run 3525: Dual Companion B42.23 runtime/lifecycle, changed-file Lua syntax, and SmartZOptimizer Java 25 compile.
 - [~] This remains a bounded read-only snapshot. It does not reserve item/container identities, move items, or implement rollback.
 
 
