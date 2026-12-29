@@ -80,3 +80,21 @@ The existing bounded traversal inside `ZZZ_DualCompanionZZBrushAdapter.lua` is n
 - The returned value contains only primitive actor identity and item records (`itemId`, `itemFullType`); no Java item/container userdata is returned or persisted.
 - Regression coverage includes duplicate IDs across separate wrappers, primitive-only output, and actor generation mutation during traversal.
 - This is read-only inventory inspection only. It does not reserve items, move items, change hands/equipment, loot the world, or provide rollback semantics. The transaction design in Sections 3–4 remains the required next phase.
+
+
+## 7. Additional B42.23 transfer-queue source audit — 2026-12-29
+
+**Authoritative source refs (same B42.23 package tree):**
+- `stay/Bridge/common/media/lua/client/core/BridgeQueue.lua` — blob `d7a39c5be5aa5dd286807acc90d6f62869b0cad7`
+- `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskLootArea.lua` — blob `fecd8fcf62f125963a6b05ba8647527e58290781`
+- `stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua` — blob `72835b1c7205639cd44c9a2609d1523484b4bcb9`
+
+The source audit confirms why the Original transfer path must not be called for Companion 2:
+
+- `BridgeTask.lootTake(body,target,item,dest)` constructs `ISInventoryTransferAction` with `BridgeData.owner()` as its character, not the supplied companion body.
+- It stores the action and source in singleton `BridgeTask.lootAct/lootSrc`, then routes through singleton `BridgeQueue.push` (or the player timed-action queue).
+- `BridgeQueue.wants` accepts only actions whose character equals `BridgeData.owner()`; it also requires `Bridge.body` and the Original zombie lifecycle.
+- `BridgeQueue.tick` and `clear` are global. The tick path aborts/clears the queue when the Original primary body is unavailable/hidden.
+- `BridgeInventory.roomVerdict`, `isHers`, and `overflowDest` resolve ownership through the primary `body()`, so they cannot decide Companion 2 capacity or ownership.
+
+**Conclusion:** Reusing Original `BridgeQueue`, `BridgeTask.lootTake`, or the primary-bound inventory verdict for Companion 2 would couple its item movement to Companion 1 and the player action queue. The add-on must own an actor-scoped transfer transaction/queue and use Companion-2-explicit capacity, source/destination identity, animation and rollback logic. This remains unimplemented; no temporary global swap is acceptable.
