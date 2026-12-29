@@ -114,6 +114,38 @@ local function taskContains(task, id)
     return false, nil
 end
 
+-- Recover scheduler ownership after a transient scheduler-state reset. Only
+-- adopt a unique, well-formed task of the requested kind from this actor's own
+-- TaskRuntime state; ambiguous duplicates fail closed instead of enqueueing a
+-- second activity or cancelling an unrelated task.
+local function taskByKind(task, kind)
+    local found, location = nil, nil
+    local function consider(job, where)
+        if type(job) ~= "table" or job.kind ~= kind then return true end
+        if type(job.id) ~= "string" or job.id == "" or #job.id > 128 then
+            return false, "actor task has an invalid " .. kind .. " identity"
+        end
+        if found ~= nil then
+            return false, "multiple actor tasks share the " .. kind .. " kind"
+        end
+        found, location = job.id, where
+        return true
+    end
+    if type(task) ~= "table" then return nil, nil, "actor task state unavailable" end
+    if task.activeJob ~= nil then
+        local ok, reason = consider(task.activeJob, "active")
+        if not ok then return nil, nil, reason end
+    end
+    if type(task.jobQueue) ~= "table" then
+        return nil, nil, "actor task queue unavailable"
+    end
+    for i = 1, #task.jobQueue do
+        local ok, reason = consider(task.jobQueue[i], "queued")
+        if not ok then return nil, nil, reason end
+    end
+    return found, location, nil
+end
+
 local function clearState(state)
     state.phase = nil
     state.taskId = nil
@@ -304,9 +336,17 @@ local function updateActorInternal(slot, persistentId, generation, mode, threatS
         end
     end
 
-    -- Brush Teeth is a separate actor-owned sink task. The adapter itself
-    -- commits the profile cooldown and hygiene benefit only after animation,
-    -- hand restoration, and sink postconditions have all succeeded.
+    -- Brush Teeth is a separate actor-owned sink task. Recover a unique
+    -- already-queued/active task after scheduler-state recreation before making
+    -- another hygiene decision; TaskRuntime remains the sole queue authority.
+    if state.brushTaskId == nil then
+        local recoveredId, _, recoverError = taskByKind(task, "brushTeeth")
+        if recoverError ~= nil then return false, recoverError end
+        if recoveredId ~= nil then
+            state.brushTaskId = recoveredId
+            state.brushRevisionBefore = finite(task.jobRevision) and task.jobRevision or 0
+        end
+    end
     if state.brushTaskId ~= nil then
         local present, location = taskContains(task, state.brushTaskId)
         if present then
@@ -337,6 +377,17 @@ local function updateActorInternal(slot, persistentId, generation, mode, threatS
         end
     end
 
+    -- Recover a unique existing Eat task as well, so scheduler state loss
+    -- cannot produce a duplicate food-consumption job.
+    if state.eatTaskId == nil then
+        local recoveredId, _, recoverError = taskByKind(task, "eatFood")
+        if recoverError ~= nil then return false, recoverError end
+        if recoveredId ~= nil then
+            state.eatTaskId = recoveredId
+            state.eatRevisionBefore = finite(task.jobRevision) and task.jobRevision or 0
+            state.eatStarted = task.activeJob ~= nil and task.activeJob.id == recoveredId
+        end
+    end
     -- Eating is a separate actor-owned job from chair rest. It may consume
     -- only an exact safe food item already inside Companion 2's own inventory.
     if state.eatTaskId ~= nil then
