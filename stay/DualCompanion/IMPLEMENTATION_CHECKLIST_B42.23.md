@@ -1622,3 +1622,11 @@ Recount after expiry hardening: 804 done, 96 partial, 193 open (1,093 total); st
 **B42.23 source guard:** PZ Codex 42.23.0 `ItemContainer` API lists `AddItem(InventoryItem)` and `Remove(InventoryItem)` (https://pzcodex.com/game-api/zombie.inventory.ItemContainer); B42.23 `ISBaseTimedAction` lifecycle is documented at https://pzcodex.com/game-api/lua-class/ISBaseTimedAction. These API references alone are not proof of safe transfer semantics. The 42.20.3 `ISInventoryTransferAction` reference is not treated as authoritative for B42.23; direct `Remove/AddItem` mutation is not implemented.
 
 Reconciled checkbox counts after this section: 809 done, 98 partial, 195 open (1,102 total); strict Done ratio 73.41%; weighted ratio (Partial=0.5) 77.86%. These ratios measure checklist entries, not feature parity or live-game release readiness.
+
+## Live reservation revalidation — 2026-12-30
+
+- [x] Add `BA.validateInventoryReservation` with exact actor generation/context, root container, item/container identity, and WorldCoordinator owner/task/expiry/token checks; return primitive metadata only.
+- [x] Re-resolve current item wrappers through the one bounded scanner and reject changed source containers, stale generations, expired leases, mismatched tokens and replaced nested child containers.
+- [~] The new validation regression suite is committed; current-head Push/PR CI is pending, and actual B42.23 Java-wrapper/chunk behavior is not yet tested in-game.
+
+Updated checklist reconciliation: 811 done, 99 partial, 195 open (1,105 total); strict Done ratio 73.39%; weighted ratio (Partial=0.5) 77.87%. This is checklist bookkeeping, not overall feature completion or release readiness.
