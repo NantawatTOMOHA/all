@@ -1492,3 +1492,16 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Snapshot identity slot, generation, and persistent ID under pcall; hostile indexers fail closed with a bounded reason.
 - [x] Add regression coverage for a context identity table with a throwing __index metamethod; assert no enqueue and no task revision mutation.
 - [~] CI for this new commit and full live-game validation remain pending; mocked Lua regression is not a substitute for testing engine userdata wrappers in B42.23.
+
+
+## Inventory / Equipment isolation audit — 2026-12-29
+
+- [x] Fetch and inspect the exact B42.23 Original inventory, equipment, gear, fetch, loot and eat source files from the active PR branch; record blob SHAs and source line references in `INVENTORY_EXTRACTION_MAP_B42.23.md`.
+- [x] Confirm that Original `BridgeInventory.isHers/roomVerdict/overflowDest`, `BridgeFetch.findItem`, `BridgeGear` attachment animation/persistence and `BridgeTask` loot/eat state are not safe Companion 2 APIs.
+- [ ] Implement a bounded Companion-2-owned inventory scanner with exact root/outermost-container identity and generation checks.
+- [ ] Implement token-scoped transient item wrapper binding and exact item/container leases using the existing TaskRuntime and WorldCoordinator; do not add a second lease manager.
+- [ ] Implement one-item transfer between Companion 2-owned containers with precondition/postcondition verification and idempotent rollback.
+- [ ] Add failure-injection regressions for stale/replaced wrappers, foreign ownership, duplicate item reservation, capacity change, callback exception, cancellation and generation invalidation.
+- [ ] Audit and implement actor-local equipment/hand/attachment state separately; do not call Original BridgeGear singleton.
+- [ ] Add copied-save B42.23 tests for inventory transfer, equipment, save/load, chunk reload and full mod-stack integration.
+- [~] Inventory source audit is complete; no Inventory/Equipment gameplay parity is claimed until the above implementation and validation gates pass.
