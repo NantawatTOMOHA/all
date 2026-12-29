@@ -437,3 +437,11 @@ Important boundary: the module now resolves an adjacent square by calling `Adjac
 - Every binding also carries a unique per-task token. resolveExact requires the token, and release with a stale token is an idempotent no-op that cannot clear a newer task's binding after TTL expiry.
 - The active task renews the object identity by re-resolving the exact sink each lifecycle tick; the binding itself remains bounded by a 180-second TTL and the TaskRuntime job timeout.
 - The exact committed B42.23 fixture `pz42.23/projectzomboid.jar` is gated for `ItemContainer.getItems()`, `getOutermostContainer()`, `getFirstTypeRecurse(String)`, and `InventoryContainer.getInventory()` in the runtime workflow. The nested-inventory regression covers successful nested lookup, exact outermost-owner rejection, aggregate 512-item cap, Companion 2 hand equip, and cancellation rollback. Mocked regressions and Java signature inspection are not a copied-save gameplay test; actual in-game bag/hand behavior and the full mod-stack integration remain release gates.
+
+
+## 8. Inventory / transfer extraction references — 2026-12-29
+
+- [Inventory extraction map](INVENTORY_EXTRACTION_MAP_B42.23.md): exact B42.23 primary-bound inventory helpers, read-only Companion 2 snapshot foundation, and remaining actor-scoped transaction requirements.
+- B42.23 Original transfer queue: `stay/Bridge/common/media/lua/client/core/BridgeQueue.lua` (blob `d7a39c5be5aa5dd286807acc90d6f62869b0cad7`). Its queue admission and tick lifecycle are coupled to `BridgeData.owner()` and `Bridge.body`; it must not be reused as Companion 2's queue.
+- B42.23 Original loot transfer: `stay/Bridge/common/media/lua/client/work/tasks/BridgeTaskLootArea.lua` (blob `fecd8fcf62f125963a6b05ba8647527e58290781`). `BridgeTask.lootTake` constructs the transfer action for the player owner and dispatches through singleton `BridgeQueue`.
+- B42.23 Original inventory ownership/capacity: `stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua` (blob `72835b1c7205639cd44c9a2609d1523484b4bcb9`). `isHers`, `roomVerdict`, and `overflowDest` are primary-body-bound; Companion 2 requires explicit actor-owned equivalents.
