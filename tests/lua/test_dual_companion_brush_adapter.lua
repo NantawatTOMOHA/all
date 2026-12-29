@@ -676,11 +676,30 @@ local cyclicFound, cyclicError = BA.findBrush(body)
 assert(cyclicFound==nil and tostring(cyclicError):find("cycle detected"),
     "cyclic nested inventory graph must be rejected")
 
+-- Distinct Java wrappers reporting one world item ID are ambiguous and
+-- must not be counted as separate items or returned as a valid inventory tree.
+local duplicateBrush = {
+    getID=function() return 88 end,
+    getFullType=function() return "Base.Toothbrush" end,
+    getContainer=function() return nestedInventory end,
+}
+nestedItems = {nestedBrush,duplicateBrush}
+local duplicateFound, duplicateError = BA.findBrush(body)
+assert(duplicateFound==nil and tostring(duplicateError):find("duplicate item identity"),
+    "duplicate item IDs across distinct wrappers must invalidate the inventory snapshot")
+
 -- The total cap includes root and nested items; a large nested bag cannot
 -- bypass the 512-item budget merely because each individual list is small.
 nestedInventory.getOutermostContainer = function() return inventory end
 nestedItems = {}
-for i=1,512 do nestedItems[i] = nestedBrush end
+for i=1,512 do
+    local itemId = 1000 + i
+    nestedItems[i] = {
+        getID=function() return itemId end,
+        getFullType=function() return "Base.TestItem" end,
+        getContainer=function() return nestedInventory end,
+    }
+end
 local overflowBrush, overflowError = BA.findBrush(body)
 assert(overflowBrush==nil and tostring(overflowError):find("total item cap"),
     "nested traversal must enforce one total item budget across all containers")
