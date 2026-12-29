@@ -1603,4 +1603,4 @@ These are checklist ratios only, not feature parity or live-game validation perc
 - [x] Add a failure-injection regression for root replacement during lease acquisition and verify that no lease remains reserved.
 - [x] Correct the stale-generation regression to assert the stable identity-failure category rather than overfitting one diagnostic phrase.
 
-Recount after this slice: 799 done, 96 partial, 193 open (1,088 total); strict checkbox ratio 73.44%, weighted ratio (partial = 0.5) 77.85%. This is checklist bookkeeping only, not feature parity. Current-head CI is still pending.
+Recount after this slice: 802 done, 96 partial, 193 open (1,091 total); strict checkbox ratio 73.51%, weighted ratio (partial = 0.5) 77.91%. This is checklist bookkeeping only, not feature parity. Current-head CI is still pending.
