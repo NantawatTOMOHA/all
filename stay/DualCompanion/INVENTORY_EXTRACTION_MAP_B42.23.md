@@ -111,3 +111,16 @@ The final validation rechecks:
 4. The raw context identity inside that same context table still reports slot 2 and the exact persistent ID/generation.
 
 Regression cases cover a root replacement before traversal, root replacement after traversal, actor-generation change, and in-place mutation of the existing context identity table. These checks make the snapshot fail closed on the identified races; they do not make an inventory snapshot atomic against every possible engine-side mutation and do not replace transaction-time item revalidation.
+## 9. Exact Companion 2 item reservation foundation (2026-12-29)
+
+Implementation commit `43c1915a96b68032feeff9088b601a14d54968d2` adds `BA.reserveItem` and `BA.releaseItemReservation` to the existing `ZZZ_DualCompanionZZBrushAdapter.lua` module.
+
+- Reuses the existing bounded `walkInventory` traversal; no second scanner was introduced.
+- Resolves only Registry slot 2 and validates persistent ID, generation, context identity and the exact root `ItemContainer`.
+- Finds one exact item by stable `getID()` + `getFullType()` and verifies its current owning container before and after lease acquisition.
+- Uses the existing `D.WorldCoordinator.acquire/release` API for an item-instance key. It does not create another queue or lease manager.
+- Stores Java item/container wrappers only in a bounded module-local transient binding table (maximum 32); only a primitive handle and item identity are returned.
+- Release requires the same actor identity/generation, owner, task and exact lease token. Stale generations and repeated release are rejected.
+- Regression tests in `tests/lua/test_dual_companion_brush_adapter.lua` cover successful reservation, competing reservation rejection, no item mutation, stale-generation release rejection, exact release, and repeated-release rejection. Test commit: `740959a618a686056751d01023a22a732a8214ed`.
+
+**Scope boundary:** this is item-instance reservation and transient binding only. It does not reserve a destination container or equipment slot, move an item, perform rollback, or implement inventory/equipment parity. Do not mark the transaction phase complete until those separate operations and postconditions are implemented and tested.
