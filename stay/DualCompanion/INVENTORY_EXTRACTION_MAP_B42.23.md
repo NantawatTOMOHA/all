@@ -68,3 +68,15 @@ Start with **same-actor inventory inspection and one-item transfer between Compa
 ## 5. Explicit non-goals for this slice
 
 No calls to Original `BridgeInventory.isHers`, `roomVerdict`, `overflowDest`, `BridgeGear.attachSlot/attachTo/detach`, `BridgeFetch.findItem`, or `BridgeTask.kinds.eat/loot` from Companion 2. No mutation of Companion 1's inventory, hands, worn items, appearance, or equipment. No item duplication, deletion, or fallback transfer to the player.
+
+
+## 6. Implemented read-only inventory foundation (2026-12-29)
+
+The existing bounded traversal inside `ZZZ_DualCompanionZZBrushAdapter.lua` is now the single inventory-tree scanner reused by the Brush Teeth task and the read-only `BA.snapshotInventory(2)` API. No parallel scanner or queue was introduced.
+
+- The traversal rejects duplicate world item IDs even when represented by different Java wrappers. A duplicated identity invalidates the entire scan.
+- `snapshotInventory(2)` resolves the exact slot-2 actor, verifies the raw context identity (slot, persistent ID, generation), traverses the bounded root/nested inventory tree, then resolves actor and context again.
+- A body replacement, generation change, context replacement, unreadable item/container, foreign outermost owner, cycle, or configured cap breach rejects the whole snapshot.
+- The returned value contains only primitive actor identity and item records (`itemId`, `itemFullType`); no Java item/container userdata is returned or persisted.
+- Regression coverage includes duplicate IDs across separate wrappers, primitive-only output, and actor generation mutation during traversal.
+- This is read-only inventory inspection only. It does not reserve items, move items, change hands/equipment, loot the world, or provide rollback semantics. The transaction design in Sections 3–4 remains the required next phase.
