@@ -859,6 +859,7 @@ assert(reserveOK==true and type(reservation)=="table"
         and reservation.persistentId=="secondary-1" and reservation.generation==3
         and type(reservation.handle)=="string",
     "exact Companion 2 item reservation must return a primitive identity handle")
+do
 local originalAttachedToModel=brush.getAttachedToModel
 brush.getAttachedToModel=function() return "Back" end
 local alreadyAttached,alreadyAttachedReason=BA.reserveGearSlot(2,reservation.handle,
@@ -942,6 +943,7 @@ assert(otherGearOK==false and tostring(otherGearReason):find("target already res
 assert(BA.releaseInventoryReservation(2,otherItemReservationAgain.handle)==true,
     "failed gear-slot contention must leave the competing item lease releasable")
 items[2]=nil
+end
 local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
 assert(competingReserve==false and tostring(competingReason):find("target already reserved"),
     "the same exact item instance must not be reserved by a competing task")
