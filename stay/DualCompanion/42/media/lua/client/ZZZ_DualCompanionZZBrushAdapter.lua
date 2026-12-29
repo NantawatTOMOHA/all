@@ -1279,8 +1279,12 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
         return false, "Companion 2 root inventory changed before destination reservation: "
             .. safeErrorText(rootAfterError)
     end
-    local targetSuffix = containerItemId == nil and "root" or ("item:" .. tostring(containerItemId))
-    local targetKey = "inventory-container:" .. identity.persistentId .. ":" .. targetSuffix
+    -- A nested container is owned by its InventoryContainer item. Share the
+    -- same item resource key so another task cannot move the bag while a task
+    -- is reserving or mutating its contents.
+    local targetKey = containerItemId == nil
+        and ("inventory-container:" .. identity.persistentId .. ":root")
+        or ("inventory-item:" .. identity.persistentId .. ":" .. tostring(containerItemId))
     for _, existingBinding in pairs(itemBindings) do
         if type(existingBinding) == "table" and existingBinding.targetKey == targetKey
                 and existingBinding.taskId == taskId then
