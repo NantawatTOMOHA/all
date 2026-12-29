@@ -1627,6 +1627,20 @@ Reconciled checkbox counts after this section: 809 done, 98 partial, 195 open (1
 
 - [x] Add `BA.validateInventoryReservation` with exact actor generation/context, root container, item/container identity, and WorldCoordinator owner/task/expiry/token checks; return primitive metadata only.
 - [x] Re-resolve current item wrappers through the one bounded scanner and reject changed source containers, stale generations, expired leases, mismatched tokens and replaced nested child containers.
-- [~] The new validation regression suite is committed; current-head Push/PR CI is pending, and actual B42.23 Java-wrapper/chunk behavior is not yet tested in-game.
+- [x] Final reservation/validation code-test head `c2f58157d938ed497393a4698008795fc3502c79` passed all 3 Push jobs in run `52579067931` and all 3 PR-event jobs in run `52579077491`: Lua 5.1 syntax/regressions, Dual Companion B42.23 runtime/lifecycle, and SmartZOptimizer Java 25 compile.
 
 Updated checklist reconciliation: 811 done, 99 partial, 195 open (1,105 total); strict Done ratio 73.39%; weighted ratio (Partial=0.5) 77.87%. This is checklist bookkeeping, not overall feature completion or release readiness.
+
+- [x] Fix CI-discovered omission of `leaseToken` in root/nested destination transient bindings; live reservation validation now verifies the exact WorldCoordinator token for both item and container handles.
+- [~] Real in-game B42.23 Java-wrapper invalidation, chunk replacement, save/load, and full ZombieBuddy + Viewpoint + Project A-Life + TDDUP stack behavior remain unverified; mocked CI is not a live-game substitute.
+
+## Final inventory reservation slice reconciliation — 2026-12-30
+
+- Done: 813
+- Partial: 99
+- Open: 195
+- Total: 1,107
+- Strict Done ratio: 73.44%
+- Weighted ratio (Partial = 0.5): 77.91%
+
+These are checklist checkbox ratios only. The overall dual-companion feature parity remains substantially lower; inventory mutation/rollback, equipment, combat execution, appearance parity and full task-family parity remain open.
