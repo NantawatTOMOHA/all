@@ -1534,13 +1534,23 @@ function BA.reserveGearSlot(slot, itemHandle, location, slotType, providerId, ta
     binding.gearProviderId = providerId
     local postValid, postState = BA.validateInventoryReservation(slot, itemHandle)
     if not postValid then
-        binding.gearSlotKey, binding.gearLeaseToken = nil, nil
-        binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId = nil, nil, nil
         local releaseOK, released, reason =
             pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
-        if not releaseOK or released ~= true then
-            return false, tostring(postState) .. "; gear lease cleanup pending: "
-                .. (releaseOK and tostring(reason) or safeErrorText(released))
+        if releaseOK and released == true then
+            binding.gearSlotKey, binding.gearLeaseToken = nil, nil
+            binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId = nil, nil, nil
+        else
+            local stateOK, stillReserved = false, nil
+            if type(world.isReserved) == "function" then
+                stateOK, stillReserved = pcall(world.isReserved, targetKey)
+            end
+            if stateOK and stillReserved == false then
+                binding.gearSlotKey, binding.gearLeaseToken = nil, nil
+                binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId = nil, nil, nil
+            else
+                return false, tostring(postState) .. "; gear lease cleanup pending: "
+                    .. (releaseOK and tostring(reason) or safeErrorText(released))
+            end
         end
         return false, postState
     end
