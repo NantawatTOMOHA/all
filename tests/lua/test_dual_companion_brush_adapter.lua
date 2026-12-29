@@ -780,6 +780,52 @@ assert(changedContext==nil and tostring(changedContextError):find("context ident
 inventory.getItems = originalGetItems
 snapshotContext.identity.generation = originalIdentityGeneration
 
+-- Exact item-instance reservation uses the existing WorldCoordinator and
+-- transiently binds wrappers; it must never move or expose the Java item.
+local leases = {}
+local nextLeaseToken = 40
+DualCompanion.WorldCoordinator = {
+    acquire=function(key,owner,task,duration)
+        assert(type(key)=="string" and key:find("inventory%-item:"))
+        assert(owner=="secondary-1" and type(task)=="string" and duration==30000)
+        if leases[key] then return false,"target already reserved" end
+        nextLeaseToken=nextLeaseToken+1
+        leases[key]={owner=owner,task=task,token=nextLeaseToken}
+        return true,"acquired",nextLeaseToken
+    end,
+    release=function(key,owner,task,token)
+        local lease=leases[key]
+        if not lease or lease.owner~=owner or lease.task~=task or lease.token~=token then
+            return false,"lease ownership mismatch"
+        end
+        leases[key]=nil
+        return true
+    end,
+}
+local itemBeforeReservation=items[1]
+local reserveOK,reservation=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:1")
+assert(reserveOK==true and type(reservation)=="table"
+        and reservation.itemId==7 and reservation.itemFullType=="Base.Toothbrush"
+        and reservation.persistentId=="secondary-1" and reservation.generation==3
+        and type(reservation.handle)=="string",
+    "exact Companion 2 item reservation must return a primitive identity handle")
+assert(items[1]==itemBeforeReservation,
+    "reservation must not remove, replace, or mutate the source inventory item")
+local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
+assert(competingReserve==false and tostring(competingReason):find("target already reserved"),
+    "the same exact item instance must not be reserved by a competing task")
+snapshotContext.identity.generation=4
+local staleRelease,staleReleaseReason=BA.releaseItemReservation(2,reservation.handle)
+assert(staleRelease==false and tostring(staleReleaseReason):find("identity changed"),
+    "a stale actor generation must not release an item reservation")
+snapshotContext.identity.generation=3
+local releaseOK=BA.releaseItemReservation(2,reservation.handle)
+assert(releaseOK==true and next(leases)==nil,
+    "the exact owner/task/token must release its own item reservation")
+local duplicateRelease,duplicateReleaseReason=BA.releaseItemReservation(2,reservation.handle)
+assert(duplicateRelease==false and tostring(duplicateReleaseReason):find("unavailable"),
+    "an already released transient binding must not release a later lease")
+
 -- Error objects may implement a hostile __tostring metamethod. The adapter's
 -- public validation boundary must still return a bounded failure instead of
 -- throwing while formatting the original JNI/callback exception.
