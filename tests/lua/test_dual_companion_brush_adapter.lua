@@ -753,6 +753,19 @@ assert(replacedRoot==nil and tostring(replacedRootError):find("root inventory ch
     "snapshot must reject a root ItemContainer replacement even when actor generation is unchanged")
 body.getInventory = originalBodyGetInventory
 
+-- A root replacement between the initial capture and traversal must also fail
+-- closed; the walk must never silently switch to a different container tree.
+inventoryReads = 0
+body.getInventory = function()
+    inventoryReads = inventoryReads + 1
+    if inventoryReads >= 2 then return replacementInventory end
+    return inventory
+end
+local preWalkRootChange, preWalkRootError = BA.snapshotInventory(2)
+assert(preWalkRootChange==nil and tostring(preWalkRootError):find("root inventory changed before traversal"),
+    "snapshot must reject a root replacement between initial capture and traversal")
+body.getInventory = originalBodyGetInventory
+
 -- Replacing the identity fields inside the same context table is also a race;
 -- checking only context object identity and the Registry tuple is insufficient.
 local originalIdentityGeneration = snapshotContext.identity.generation
