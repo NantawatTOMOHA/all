@@ -849,6 +849,9 @@ local duplicateTaskReserve,duplicateTaskReason=BA.reserveItem(2,7,"Base.Toothbru
 assert(duplicateTaskReserve==false and tostring(duplicateTaskReason):find("already has"),
     "the same task must not create two transient handles for one renewed item lease")
 snapshotContext.identity.generation=4
+local staleValidation,staleValidationReason=BA.validateInventoryReservation(2,reservation.handle)
+assert(staleValidation==false and tostring(staleValidationReason):find("identity"),
+    "reservation validation must reject a stale actor generation before exposing a binding")
 local staleRelease,staleReleaseReason=BA.releaseItemReservation(2,reservation.handle)
 assert(staleRelease==false and tostring(staleReleaseReason):find("identity"),
     "a stale actor generation must not release an item reservation")
@@ -863,6 +866,9 @@ local expiringOK,expiringReservation=BA.reserveItem(2,7,"Base.Toothbrush","test:
 assert(expiringOK==true and type(expiringReservation)=="table",
     "bounded item reservation should accept the minimum supported lease duration")
 now=now+1001
+local expiredValidation,expiredValidationReason=BA.validateInventoryReservation(2,expiringReservation.handle)
+assert(expiredValidation==false and tostring(expiredValidationReason):find("expired"),
+    "reservation validation must reject a lease after its monotonic deadline")
 local afterExpiry,afterExpiryReservation=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:after-expiry",30000)
 assert(afterExpiry==true and type(afterExpiryReservation)=="table",
     "expired item leases and their transient wrappers must be pruned before capacity checks")
