@@ -113,6 +113,18 @@ assert(rawget(context,"simLifeSchedulerUpdating")==nil,
     "raw actor lock must be released despite hostile context metamethods")
 setmetatable(context,nil)
 
+-- Autonomy disable must also clear scheduler state without invoking __newindex.
+context.simLifeScheduler={lastDecisionAt=now}
+setmetatable(context, {__newindex=function() error("unexpected scheduler cleanup write") end})
+profile.autonomyEnabled=false
+now=now+1
+local disabledOK, disabledReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(disabledOK==false and disabledReason=="autonomous Sim Life activity is disabled"
+        and rawget(context,"simLifeScheduler")==nil,
+    "autonomy disable must clear scheduler state through protected raw context access")
+profile.autonomyEnabled=true
+setmetatable(context,nil)
+
 -- A queued task remains owned by the scheduler; mode changes cancel through TaskRuntime.
 context.task.jobQueue={{id=queuedId,kind="brushTeeth"}}
 now=now+30000
