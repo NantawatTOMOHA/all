@@ -1523,3 +1523,14 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Corrected the scheduler's disabled-autonomy result to the stable contract string `autonomous Sim Life activity is disabled`; no scheduler behavior, queue mutation, profile mutation, or task ownership semantics were changed.
 - [~] The fix is committed on the PR branch; a new current-HEAD workflow run must pass before this regression can be marked CI-verified.
 - [ ] Continue inventory/equipment implementation beyond the completed source audit; no inventory transfer or equipment parity is claimed by this repair.
+
+
+## Sim Life scheduler task recovery after state reset — 2026-12-29
+
+- [x] Identified a second current-head CI regression after the first result-contract repair: when scheduler-local state is recreated while TaskRuntime still contains an actor-owned Brush Teeth task, the scheduler could fail to recognize the existing task and attempt a duplicate enqueue.
+- [x] Added one shared bounded task-kind recovery helper over the existing actor-owned TaskRuntime active job and queue; no second queue, registry or task manager was introduced.
+- [x] Recover a unique existing Brush Teeth task before making another hygiene decision; retain its exact task ID so normal mode/threat cancellation continues through TaskRuntime.
+- [x] Apply the same duplicate-prevention recovery to Eat tasks.
+- [x] Reject malformed task IDs and multiple same-kind tasks fail-closed instead of guessing which task to adopt.
+- [x] Add regression coverage for ambiguous duplicate Brush Teeth tasks and assert no additional enqueue occurs.
+- [~] New code and tests require current-HEAD Lua/runtime CI. Live scheduler-state recreation, save/load, and full-mod-stack callback ordering remain to be verified in B42.23.
