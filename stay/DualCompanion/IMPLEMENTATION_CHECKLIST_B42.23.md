@@ -1621,4 +1621,4 @@ Recount after expiry hardening: 804 done, 96 partial, 193 open (1,093 total); st
 
 **B42.23 source guard:** PZ Codex 42.23.0 `ItemContainer` API lists `AddItem(InventoryItem)` and `Remove(InventoryItem)` (https://pzcodex.com/game-api/zombie.inventory.ItemContainer); B42.23 `ISBaseTimedAction` lifecycle is documented at https://pzcodex.com/game-api/lua-class/ISBaseTimedAction. These API references alone are not proof of safe transfer semantics. The 42.20.3 `ISInventoryTransferAction` reference is not treated as authoritative for B42.23; direct `Remove/AddItem` mutation is not implemented.
 
-Reconciled checkbox counts after this section: 808 done, 98 partial, 193 open (1,099 total); strict Done ratio 73.52%; weighted ratio (Partial=0.5) 77.98%. These ratios measure checklist entries, not feature parity or live-game release readiness.
+Reconciled checkbox counts after this section: 809 done, 98 partial, 195 open (1,102 total); strict Done ratio 73.41%; weighted ratio (Partial=0.5) 77.86%. These ratios measure checklist entries, not feature parity or live-game release readiness.
