@@ -1480,7 +1480,7 @@ function BA.reserveGearSlot(slot, itemHandle, location, slotType, providerId, ta
     if slot ~= 2 or type(itemHandle) ~= "string" or #itemHandle == 0 or #itemHandle > 256 then
         return false, "invalid Companion 2 item reservation handle"
     end
-    if type(location) ~= "string" or location == "" or #location > 128 or location:find("[%c]") then
+    if type(location) ~= "string" or location == "" or #location > 100 or location:find("[%c]") then
         return false, "invalid gear attachment location"
     end
     if type(slotType) ~= "string" or slotType == "" or #slotType > 128 or slotType:find("[%c]") then
