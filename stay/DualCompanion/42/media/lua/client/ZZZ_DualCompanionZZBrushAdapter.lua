@@ -1692,11 +1692,33 @@ function BA.releaseInventoryReservation(slot, handle)
     if type(world) ~= "table" or type(world.release) ~= "function" then
         return false, "shared world coordinator release API unavailable"
     end
+    if type(binding.gearSlotKey) == "string" then
+        local gearOK, gearReleased, gearReason = pcall(world.release,
+            binding.gearSlotKey, binding.persistentId, binding.taskId, binding.gearLeaseToken)
+        if not gearOK or gearReleased ~= true then
+            local stateOK, stillReserved = false, nil
+            if type(world.isReserved) == "function" then
+                stateOK, stillReserved = pcall(world.isReserved, binding.gearSlotKey)
+            end
+            if not stateOK or stillReserved ~= false then
+                return false, gearOK and (gearReason or "gear slot lease release rejected")
+                    or ("gear slot lease release threw: " .. safeErrorText(gearReleased))
+            end
+        end
+        binding.gearSlotKey, binding.gearLeaseToken = nil, nil
+        binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId = nil, nil, nil
+    end
     local ok, released, reason = pcall(world.release, binding.targetKey,
         binding.persistentId, binding.taskId, binding.leaseToken)
     if not ok or released ~= true then
-        return false, ok and (reason or "item lease release rejected")
-            or ("item lease release threw: " .. safeErrorText(released))
+        local stateOK, stillReserved = false, nil
+        if type(world.isReserved) == "function" then
+            stateOK, stillReserved = pcall(world.isReserved, binding.targetKey)
+        end
+        if not stateOK or stillReserved ~= false then
+            return false, ok and (reason or "item lease release rejected")
+                or ("item lease release threw: " .. safeErrorText(released))
+        end
     end
     itemBindings[handle] = nil
     return true
