@@ -124,6 +124,10 @@ assert(disabledOK==false and disabledReason=="autonomous Sim Life activity is di
     "autonomy disable must clear scheduler state through protected raw context access")
 profile.autonomyEnabled=true
 setmetatable(context,nil)
+now=now+1
+local reenabledOK=SL.updateActor(2,"secondary",5,"follow",true,true)
+assert(reenabledOK==false,"scheduler must recover after autonomy is re-enabled")
+state=context.simLifeScheduler
 
 -- A queued task remains owned by the scheduler; mode changes cancel through TaskRuntime.
 context.task.jobQueue={{id=queuedId,kind="brushTeeth"}}
