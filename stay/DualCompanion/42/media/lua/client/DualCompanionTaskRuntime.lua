@@ -133,23 +133,51 @@ local function actor(slot, persistentId, generation)
     end
     local resolveOK, record, status = pcall(registry.resolve, slot)
     if not resolveOK then return nil, nil, "actor registry resolution threw" end
-    if status ~= "loaded" or type(record) ~= "table" or record.body == nil then
+    if status ~= "loaded" or type(record) ~= "table" then
         return nil, nil, "actor is not loaded"
     end
-    if stableId(record.persistentId, 128) ~= stablePersistentId
-            or record.generation ~= generation then
+    -- Treat Registry records and context tables as hostile extension boundaries.
+    -- A metatable may throw or redirect reads after Registry.resolve succeeds.
+    local recordOK, body, recordId, recordGeneration = pcall(function()
+        return record.body, record.persistentId, record.generation
+    end)
+    if not recordOK or body == nil then
+        return nil, nil, "actor record is unreadable"
+    end
+    local identityOK = pcall(function()
+        return stableId(recordId, 128) == stablePersistentId
+            and recordGeneration == generation
+    end)
+    local identityMatches = false
+    if identityOK then
+        local checkOK, matches = pcall(function()
+            return stableId(recordId, 128) == stablePersistentId
+                and recordGeneration == generation
+        end)
+        identityMatches = checkOK and matches == true
+    end
+    if not identityMatches then
         return nil, nil, "actor identity or generation changed"
     end
     local contextOK, context, contextGeneration, contextId =
         pcall(registry.getContext, slot, persistentId, generation)
-    if not contextOK or type(context) ~= "table" or contextGeneration ~= generation
-            or stableId(contextId, 128) ~= stablePersistentId
-            or type(context.task) ~= "table" then
+    if not contextOK or type(context) ~= "table" then
         return nil, nil, "actor task context unavailable"
     end
-    local identity = context.identity
-    if type(identity) ~= "table" or stableId(identity.persistentId, 128) ~= stablePersistentId
-            or identity.generation ~= generation or identity.slot ~= 2 then
+    local fieldsOK, task, identity = pcall(function()
+        return rawget(context, "task"), rawget(context, "identity")
+    end)
+    if not fieldsOK or type(task) ~= "table" or type(identity) ~= "table" then
+        return nil, nil, "actor task context unavailable"
+    end
+    local identityReadOK, matches = pcall(function()
+        return contextGeneration == generation
+            and stableId(contextId, 128) == stablePersistentId
+            and stableId(rawget(identity, "persistentId"), 128) == stablePersistentId
+            and rawget(identity, "generation") == generation
+            and rawget(identity, "slot") == 2
+    end)
+    if not identityReadOK or matches ~= true then
         return nil, nil, "actor context identity mismatch"
     end
     return record, context, nil
