@@ -1346,18 +1346,7 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
             or type(world.release) ~= "function" then
         return false, "shared world coordinator unavailable"
     end
-    -- Expired WorldCoordinator leases no longer protect their Java wrappers.
-    -- Prune only when the coordinator positively reports that the exact resource
-    -- is no longer reserved; an unreadable coordinator state keeps the binding.
-    if type(world.prune) == "function" then pcall(world.prune) end
-    if type(world.isReserved) == "function" then
-        for handle, binding in pairs(itemBindings) do
-            if type(binding) == "table" and type(binding.targetKey) == "string" then
-                local checkOK, reserved = pcall(world.isReserved, binding.targetKey)
-                if checkOK and reserved == false then itemBindings[handle] = nil end
-            end
-        end
-    end
+    pruneExpiredItemBindings(world)
     local bindingCount = transientItemBindingCount()
     if bindingCount >= MAX_ITEM_BINDINGS then
         return false, "transient item binding capacity reached"
@@ -1434,7 +1423,7 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
         persistentId=identity.persistentId,generation=identity.generation}
 end
 
-function BA.releaseItemReservation(slot, handle)
+function BA.releaseInventoryReservation(slot, handle)
     if slot ~= 2 or type(handle) ~= "string" or #handle == 0 or #handle > 256 then
         return false, "invalid item reservation handle"
     end
@@ -1460,5 +1449,9 @@ function BA.releaseItemReservation(slot, handle)
     itemBindings[handle] = nil
     return true
 end
+
+-- Backward-compatible name for the item-only first reservation API; both
+-- item and container handles now use the same exact-token release implementation.
+BA.releaseItemReservation = BA.releaseInventoryReservation
 
 print("[DualCompanion] actor-owned Brush Teeth adapter loaded (v" .. tostring(BA.VERSION) .. ")")
