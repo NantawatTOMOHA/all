@@ -13,6 +13,7 @@ Bridge = {time=1000}
 local squareX = 10
 local square = {getX=function() return squareX end,getY=function() return 10 end,getZ=function() return 0 end}
 local inventory = {}
+local attachedSlots = {}
 local brush = {
     getID=function() return 7 end,
     getFullType=function() return "Base.Toothbrush" end,
@@ -55,6 +56,7 @@ local body = {
     setBumpType=function(_,v) bump=v end,
     getPrimaryHandItem=function() return primary end,
     getSecondaryHandItem=function() return secondary end,
+    getAttachedItem=function(_,location) return attachedSlots[location] end,
     setPrimaryHandItem=function(_,v) primary=v end,
     setSecondaryHandItem=function(_,v) secondary=v end,
     resetModelNextFrame=function() return true end,
@@ -165,6 +167,14 @@ DualCompanion = {
     stopSecondaryPath=function() return true end,
 }
 local RT = DualCompanion.TaskRuntime
+BridgeGear = {
+    canAttach=function(item) return item==brush or (type(item)=="table" and item.gearAttachable==true) end,
+    slotsFor=function(actor,item)
+        assert(actor==body,"gear slot discovery must receive the explicit Companion 2 body")
+        assert(item==brush or (type(item)=="table" and item.gearAttachable==true))
+        return {{location="Back",type="Back",index=1,providerId=nil}}
+    end,
+}
 dofile("stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionZZBrushAdapter.lua")
 local BA = DualCompanion.BrushAdapter
 assert(BA.registered and handler~=nil,"Brush Teeth handler must register")
@@ -788,8 +798,8 @@ local nextLeaseToken = 40
 local swapRootDuringAcquire = false
 DualCompanion.WorldCoordinator = {
     acquire=function(key,owner,task,duration)
-        assert(type(key)=="string" and (key:find("inventory%-item:") or key:find("inventory%-container:")))
-        assert(owner=="secondary-1" and type(task)=="string" and (duration==30000 or duration==1000))
+        assert(type(key)=="string" and (key:find("inventory%-item:") or key:find("inventory%-container:") or key:find("gear%-slot:")))
+        assert(owner=="secondary-1" and type(task)=="string" and duration>=1000 and duration<=30000)
         if leases[key] and leases[key].expires<=now then leases[key]=nil end
         if leases[key] then return false,"target already reserved" end
         nextLeaseToken=nextLeaseToken+1
@@ -836,13 +846,25 @@ assert(reserveOK==true and type(reservation)=="table"
         and reservation.persistentId=="secondary-1" and reservation.generation==3
         and type(reservation.handle)=="string",
     "exact Companion 2 item reservation must return a primitive identity handle")
+local gearReserveOK,gearReservation=BA.reserveGearSlot(2,reservation.handle,
+    "Back","Back",nil,"test:reserve:1")
+assert(gearReserveOK==true and type(gearReservation)=="table"
+        and gearReservation.handle==reservation.handle
+        and gearReservation.gearSlotLocation=="Back"
+        and gearReservation.gearSlotType=="Back",
+    "gear slot reservation must augment the exact Companion 2 item handle")
+local gearDuplicate,gearDuplicateReason=BA.reserveGearSlot(2,reservation.handle,
+    "Back","Back",nil,"test:reserve:1")
+assert(gearDuplicate==false and tostring(gearDuplicateReason):find("already owns"),
+    "one item binding must not create duplicate gear slot leases")
 assert(items[1]==itemBeforeReservation,
     "reservation must not remove, replace, or mutate the source inventory item")
 local itemValid,itemValidation=BA.validateInventoryReservation(2,reservation.handle)
 assert(itemValid==true and type(itemValidation)=="table"
         and itemValidation.kind=="item" and itemValidation.itemId==7
-        and itemValidation.fullType=="Base.Toothbrush",
-    "item reservation validation must re-resolve the exact item and live owner/task/token lease")
+        and itemValidation.fullType=="Base.Toothbrush"
+        and itemValidation.gearSlotLocation=="Back" and itemValidation.gearLeaseToken==gearReservation.leaseToken,
+    "item reservation validation must also verify the exact actor-scoped gear slot lease")
 local itemLease=leases["inventory-item:secondary-1:7"]
 local exactLeaseToken=itemLease.token
 itemLease.token=exactLeaseToken+1
@@ -850,6 +872,19 @@ local wrongTokenValid,wrongTokenReason=BA.validateInventoryReservation(2,reserva
 assert(wrongTokenValid==false and tostring(wrongTokenReason):find("token mismatch"),
     "reservation validation must reject a mismatched live lease token")
 itemLease.token=exactLeaseToken
+local gearLease=leases["gear-slot:secondary-1:Back"]
+local exactGearToken=gearLease.token
+gearLease.token=exactGearToken+1
+local wrongGearTokenValid,wrongGearTokenReason=BA.validateInventoryReservation(2,reservation.handle)
+assert(wrongGearTokenValid==false and tostring(wrongGearTokenReason):find("gear slot lease token mismatch"),
+    "reservation validation must reject a mismatched gear-slot lease token")
+gearLease.token=exactGearToken
+local foreignAttachedItem={}
+attachedSlots.Back=foreignAttachedItem
+local occupiedGearValid,occupiedGearReason=BA.validateInventoryReservation(2,reservation.handle)
+assert(occupiedGearValid==false and tostring(occupiedGearReason):find("occupied"),
+    "reservation validation must reject a gear slot occupied after acquisition")
+attachedSlots.Back=nil
 local originalBrushContainer=brush.getContainer
 brush.getContainer=function() return nestedInventory end
 local movedItemValid,movedItemReason=BA.validateInventoryReservation(2,reservation.handle)
@@ -858,6 +893,18 @@ assert(movedItemValid==false and tostring(movedItemReason):find("inventory"),
 brush.getContainer=originalBrushContainer
 assert(BA.validateInventoryReservation(2,reservation.handle)==true,
     "restoring the exact source container must restore validation while the lease remains live")
+local otherGearItem={gearAttachable=true,getID=function() return 8 end,
+    getFullType=function() return "Base.Hat" end,getContainer=function() return inventory end}
+items[2]=otherGearItem
+local otherItemOK,otherItemReservation=BA.reserveItem(2,8,"Base.Hat","test:reserve:other")
+assert(otherItemOK==true,"a second item may be reserved independently before gear-slot arbitration")
+local otherGearOK,otherGearReason=BA.reserveGearSlot(2,otherItemReservation.handle,
+    "Back","Back",nil,"test:reserve:other")
+assert(otherGearOK==false and tostring(otherGearReason):find("target already reserved"),
+    "two different item tasks must not reserve the same actor gear attachment location")
+assert(BA.releaseInventoryReservation(2,otherItemReservation.handle)==true,
+    "failed gear-slot contention must leave the competing item lease releasable")
+items[2]=nil
 local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
 assert(competingReserve==false and tostring(competingReason):find("target already reserved"),
     "the same exact item instance must not be reserved by a competing task")
@@ -872,9 +919,9 @@ local staleRelease,staleReleaseReason=BA.releaseItemReservation(2,reservation.ha
 assert(staleRelease==false and tostring(staleReleaseReason):find("identity"),
     "a stale actor generation must not release an item reservation")
 snapshotContext.identity.generation=3
-local releaseOK=BA.releaseItemReservation(2,reservation.handle)
+local releaseOK=BA.releaseInventoryReservation(2,reservation.handle)
 assert(releaseOK==true and next(leases)==nil,
-    "the exact owner/task/token must release its own item reservation")
+    "the exact owner/task/gear-token/item-token must release both item and gear leases")
 local duplicateRelease,duplicateReleaseReason=BA.releaseItemReservation(2,reservation.handle)
 assert(duplicateRelease==false and tostring(duplicateReleaseReason):find("unavailable"),
     "an already released transient binding must not release a later lease")
