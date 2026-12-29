@@ -1587,3 +1587,15 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - Weighted ratio (Partial = 0.5): 77.92%
 
 These are checklist ratios only, not feature parity or live-game validation percentages.
+## Exact Companion 2 item reservation foundation — 2026-12-29
+
+- [x] Add exact item-instance reservation through the existing WorldCoordinator; resource identity is `inventory-item:<persistentId>:<itemId>`.
+- [x] Reuse the single bounded inventory-tree scanner and verify actor slot, persistent ID, generation, context identity, root container, item ID, full type and current container before/after lease acquisition.
+- [x] Keep item/container Java wrappers only in a bounded module-local transient binding table (32 entries); return only primitive reservation identity and handle.
+- [x] Require exact owner/task/lease token and current actor generation for release; reject stale-generation and duplicate release attempts.
+- [x] Add regression coverage for successful reservation, same-item contention, no source-item mutation, stale actor release, exact release and repeated release.
+- [~] Current-head CI must pass before this reservation slice is marked automated-test verified; live Java wrapper/chunk behavior remains unverified.
+- [ ] Add exact destination-container and gear-slot reservations using stable actor-scoped identities.
+- [ ] Implement one-item transfer with exact source/destination postconditions, idempotent rollback and failure-injection tests.
+
+**Do not overstate this slice:** item reservation is not item transfer, equipment, loot, attachment or appearance parity. The earlier 794/95/191 ledger is the last complete recount before these additions; recalculate after current-head CI.
