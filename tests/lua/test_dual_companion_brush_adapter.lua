@@ -940,8 +940,22 @@ local otherGearOK,otherGearReason=BA.reserveGearSlot(2,otherItemReservationAgain
     "Back","Back",nil,"test:reserve:other-again")
 assert(otherGearOK==false and tostring(otherGearReason):find("target already reserved"),
     "two different item tasks must not reserve the same actor gear attachment location")
+local shortGearOK,shortGear=BA.reserveGearSlot(2,otherItemReservationAgain.handle,
+    "Belt","Belt",nil,"test:reserve:other-again",1000)
+assert(shortGearOK==true and type(shortGear)=="table",
+    "a live item lease may acquire a shorter gear-slot lease")
+local oldShortGearToken=shortGear.leaseToken
+now=now+1001
+local expiredGearValid,expiredGearReason=BA.validateInventoryReservation(2,otherItemReservationAgain.handle)
+assert(expiredGearValid==false and tostring(expiredGearReason):find("gear slot lease is absent"),
+    "validation must reject an expired gear-slot lease while the item lease remains active")
+local renewedGearOK,renewedGear=BA.reserveGearSlot(2,otherItemReservationAgain.handle,
+    "Belt","Belt",nil,"test:reserve:other-again")
+assert(renewedGearOK==true and renewedGear.leaseToken~=oldShortGearToken,
+    "expired gear metadata must be pruned so the same item task can reserve a fresh gear lease")
+now=now-1001
 assert(BA.releaseInventoryReservation(2,otherItemReservationAgain.handle)==true,
-    "failed gear-slot contention must leave the competing item lease releasable")
+    "the renewed gear-slot lease and item lease must release together")
 items[2]=nil
 end
 local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
