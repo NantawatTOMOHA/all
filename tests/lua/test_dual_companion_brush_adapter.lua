@@ -704,6 +704,36 @@ local overflowBrush, overflowError = BA.findBrush(body)
 assert(overflowBrush==nil and tostring(overflowError):find("total item cap"),
     "nested traversal must enforce one total item budget across all containers")
 
+-- Read-only inventory snapshot must reuse the bounded tree walk, bind to
+-- the exact actor generation, and return primitives only (never Java wrappers).
+items = {brush}
+record.generation = 3
+local snapshotContext = {identity={slot=2,persistentId="secondary-1",generation=3}}
+DualCompanion.Registry.getContext = function(slot,pid,generation)
+    assert(slot==2 and pid=="secondary-1" and generation==3)
+    return snapshotContext,3,"secondary-1"
+end
+local snapshot, snapshotError = BA.snapshotInventory(2)
+assert(snapshot ~= nil and snapshot.slot==2 and snapshot.persistentId=="secondary-1"
+        and snapshot.generation==3 and snapshot.itemCount==1
+        and snapshot.items[1].itemId==7
+        and snapshot.items[1].itemFullType=="Base.Toothbrush",
+    "read-only inventory snapshot must return exact actor identity and primitive item records: "
+        .. tostring(snapshotError))
+assert(snapshot.items[1] ~= brush and type(snapshot.items[1])=="table",
+    "inventory snapshot must not expose live Java item wrappers")
+local originalGetItems = inventory.getItems
+inventory.getItems = function(...)
+    local result = originalGetItems(...)
+    record.generation = 4
+    return result
+end
+local staleSnapshot, staleSnapshotError = BA.snapshotInventory(2)
+assert(staleSnapshot==nil and tostring(staleSnapshotError):find("identity changed during inventory inspection"),
+    "inventory snapshot must be discarded when actor generation changes during traversal")
+inventory.getItems = originalGetItems
+record.generation = 3
+
 -- Error objects may implement a hostile __tostring metamethod. The adapter's
 -- public validation boundary must still return a bounded failure instead of
 -- throwing while formatting the original JNI/callback exception.
