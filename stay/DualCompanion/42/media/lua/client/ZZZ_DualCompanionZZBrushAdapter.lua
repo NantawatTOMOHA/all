@@ -1261,12 +1261,14 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
     local currentContainerOK, currentContainer = call(foundItem, "getContainer")
     local currentIdOK, currentId = call(foundItem, "getID")
     local currentTypeOK, currentType = call(foundItem, "getFullType")
+    local rootVerify, rootVerifyError = inventoryOf(body)
     if not inventoryActorStillCurrent(record, body, context, identity)
+            or rootVerify == nil or rootVerify.container ~= root.container
             or not currentContainerOK or currentContainer ~= foundContainer
             or not currentIdOK or currentId ~= itemId
             or not currentTypeOK or currentType ~= fullType then
         pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
-        return false, "item identity or ownership changed during reservation"
+        return false, "item identity, root inventory or ownership changed during reservation"
     end
     itemBindingSequence = itemBindingSequence + 1
     if itemBindingSequence > 2147483646 then itemBindingSequence = 1 end
