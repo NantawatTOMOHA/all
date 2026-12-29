@@ -1483,3 +1483,12 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Protect identity string conversion with pcall(tostring, ...); malformed values fail closed instead of escaping the scheduler boundary.
 - [x] Add a regression that injects a context whose identity belongs to a different persistent ID and asserts that no task is enqueued and task revision remains unchanged.
 - [~] Current-head CI and full runtime validation are pending. This test uses a mocked ActorRegistry; it does not prove JNI wrapper recreation or chunk reload behavior in the live game.
+
+
+## Sim Life scheduler hostile-wrapper boundary hardening — 2026-12-29
+
+- [x] Snapshot actor record fields (body, generation, persistent ID) under pcall before using them as scheduler authority.
+- [x] Snapshot context.task and context.identity under pcall; reject unreadable/malformed context before scheduler state mutation.
+- [x] Snapshot identity slot, generation, and persistent ID under pcall; hostile indexers fail closed with a bounded reason.
+- [x] Add regression coverage for a context identity table with a throwing __index metamethod; assert no enqueue and no task revision mutation.
+- [~] CI for this new commit and full live-game validation remain pending; mocked Lua regression is not a substitute for testing engine userdata wrappers in B42.23.
