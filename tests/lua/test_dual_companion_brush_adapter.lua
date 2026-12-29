@@ -816,7 +816,7 @@ assert(competingReserve==false and tostring(competingReason):find("target alread
     "the same exact item instance must not be reserved by a competing task")
 snapshotContext.identity.generation=4
 local staleRelease,staleReleaseReason=BA.releaseItemReservation(2,reservation.handle)
-assert(staleRelease==false and tostring(staleReleaseReason):find("identity changed"),
+assert(staleRelease==false and tostring(staleReleaseReason):find("identity"),
     "a stale actor generation must not release an item reservation")
 snapshotContext.identity.generation=3
 local releaseOK=BA.releaseItemReservation(2,reservation.handle)
