@@ -859,6 +859,13 @@ assert(reserveOK==true and type(reservation)=="table"
         and reservation.persistentId=="secondary-1" and reservation.generation==3
         and type(reservation.handle)=="string",
     "exact Companion 2 item reservation must return a primitive identity handle")
+local originalAttachedToModel=brush.getAttachedToModel
+brush.getAttachedToModel=function() return "Back" end
+local alreadyAttached,alreadyAttachedReason=BA.reserveGearSlot(2,reservation.handle,
+    "Back","Back",nil,"test:reserve:1")
+assert(alreadyAttached==false and tostring(alreadyAttachedReason):find("already attached"),
+    "gear reservation must reject an item already attached to a model location")
+brush.getAttachedToModel=originalAttachedToModel
 local gearReserveOK,gearReservation=BA.reserveGearSlot(2,reservation.handle,
     "Back","Back",nil,"test:reserve:1")
 assert(gearReserveOK==true and type(gearReservation)=="table"
