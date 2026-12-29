@@ -192,3 +192,22 @@ Findings relevant to Companion 2:
 - `BridgeGear.slotsFor(b,item)` is body-parameterized and appears read-only in this source; it may be evaluated as a slot-discovery reference only after B42.23 runtime validation. Do not call `attachSlot`, `attach`, `detach`, `sync`, `saveLook`, or `attachOnHerTo` for Companion 2.
 
 **Architecture consequence:** Companion 2 needs a separate attachment controller with per-actor animation ownership, exact hand/worn-item snapshot and restoration, item + container + gear-slot leases, actor-keyed appearance persistence, and postcondition/rollback checks. Do not reuse the Original attach/detach or save-outfit pipeline. The current reservation APIs are foundations only; no equipment mutation or appearance parity is claimed.
+
+## 14. Actor-scoped gear-slot reservation foundation — 2026-12-30
+
+Current implementation references:
+- `ZZZ_DualCompanionZZBrushAdapter.lua` — blob `dfc564ddb91b1fc11f3a717d8ad90508a527334c`.
+- `test_dual_companion_brush_adapter.lua` — blob `58434531024dd9e39d7d5654a1223ba1c4d5fb2b`.
+- Original B42.23 package `BridgeGear.lua` — blob `975eb61a73d31a8c44bf491e6028e2a93bf8d4ce`.
+
+Added `BA.reserveGearSlot(slot, itemHandle, location, slotType, providerId, taskId, durationMs)`. It augments the existing item binding instead of creating a second reservation manager. It uses `BridgeGear.canAttach(item)` and the body-explicit, read-only `BridgeGear.slotsFor(body,item)` discovery path; it never calls `Bridge.body`, `BridgeGear.attachSlot`, `attach`, `detach`, `sync`, or `saveLook`.
+
+Guards: require the same task's live exact item lease; reject an item already attached to a model; require the exact discovered slot/provider tuple; require `body:getAttachedItem(location)` to be empty; acquire `gear-slot:<persistentId>:<location>`; ensure gear lease expiry fits within the existing item lease; revalidate actor, item, slot and exact owner/task/token after acquisition.
+
+`validateInventoryReservation` now checks both the item lease and optional gear-slot lease, exact tokens, expiry, item source container, current slot definition and occupancy. `releaseInventoryReservation` releases gear then item, and retains transient token state when cleanup fails so a retry can finish. Expired gear metadata is pruned while a still-live item binding remains reusable.
+
+Regression tests cover item-already-attached rejection, exact slot reservation, duplicate same-item slot rejection, competing item tasks on the same actor slot, occupied slot after acquisition, injected release failure with successful retry, stale/expired lease checks, and expired gear-slot reacquisition while the item lease remains live.
+
+**Scope boundary:** this reserves an equipment slot but does not equip, unequip, move items, change hands, update model attachments, persist appearance, or animate the companion. Those operations remain open and must be implemented with actor-scoped state and postconditions.
+
+Transfer source caveat: the public upstream `Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua` `ISInventoryTransferAction.lua` history currently ends at commit `3b21e63fe4905a0a300a4021d05d01a9bb534729` labelled `B42.22` (2026-11-02), not B42.23. Its code uses `ISInventoryPaneContextMenu.getContainers(character)`, `getPlayerLoot(character:getPlayerNum())`, `ISTimedActionQueue`, and `ISTransferAction:transferItem`. This is useful as a compatibility warning, not an authoritative B42.23 implementation. Do not port it or replace it with direct `ItemContainer:Remove/AddItem` mutation without exact B42.23 source/runtime proof.
