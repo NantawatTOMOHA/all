@@ -734,6 +734,39 @@ assert(staleSnapshot==nil and tostring(staleSnapshotError):find("identity change
 inventory.getItems = originalGetItems
 record.generation = 3
 
+-- Actor generation may remain stable while its root ItemContainer is replaced.
+-- A snapshot spanning that replacement must be discarded.
+local originalBodyGetInventory = body.getInventory
+local replacementInventory = {
+    getItems=function()
+        return {size=function() return 0 end,get=function() return nil end}
+    end,
+}
+local inventoryReads = 0
+body.getInventory = function()
+    inventoryReads = inventoryReads + 1
+    if inventoryReads >= 3 then return replacementInventory end
+    return inventory
+end
+local replacedRoot, replacedRootError = BA.snapshotInventory(2)
+assert(replacedRoot==nil and tostring(replacedRootError):find("root inventory changed during inventory inspection"),
+    "snapshot must reject a root ItemContainer replacement even when actor generation is unchanged")
+body.getInventory = originalBodyGetInventory
+
+-- Replacing the identity fields inside the same context table is also a race;
+-- checking only context object identity and the Registry tuple is insufficient.
+local originalIdentityGeneration = snapshotContext.identity.generation
+inventory.getItems = function()
+    local result = originalGetItems()
+    snapshotContext.identity.generation = 4
+    return result
+end
+local changedContext, changedContextError = BA.snapshotInventory(2)
+assert(changedContext==nil and tostring(changedContextError):find("context identity changed during inventory inspection"),
+    "snapshot must reject in-place actor-context identity mutation")
+inventory.getItems = originalGetItems
+snapshotContext.identity.generation = originalIdentityGeneration
+
 -- Error objects may implement a hostile __tostring metamethod. The adapter's
 -- public validation boundary must still return a bounded failure instead of
 -- throwing while formatting the original JNI/callback exception.
