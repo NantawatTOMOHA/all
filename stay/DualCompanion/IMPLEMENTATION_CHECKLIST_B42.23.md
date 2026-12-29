@@ -1632,15 +1632,16 @@ Reconciled checkbox counts after this section: 809 done, 98 partial, 195 open (1
 Updated checklist reconciliation: 811 done, 99 partial, 195 open (1,105 total); strict Done ratio 73.39%; weighted ratio (Partial=0.5) 77.87%. This is checklist bookkeeping, not overall feature completion or release readiness.
 
 - [x] Fix CI-discovered omission of `leaseToken` in root/nested destination transient bindings; live reservation validation now verifies the exact WorldCoordinator token for both item and container handles.
+- [x] Audit active B42.23 `BridgeGear`, `BridgeEquip`, `BridgeFetch`, and `BridgeTask` source refs; confirmed primary-body, singleton gear-animation, global attachment, player transfer-queue and primary save-outfit blockers for Companion 2.
 - [~] Real in-game B42.23 Java-wrapper invalidation, chunk replacement, save/load, and full ZombieBuddy + Viewpoint + Project A-Life + TDDUP stack behavior remain unverified; mocked CI is not a live-game substitute.
 
 ## Final inventory reservation slice reconciliation — 2026-12-30
 
-- Done: 813
+- Done: 814
 - Partial: 99
 - Open: 195
-- Total: 1,107
-- Strict Done ratio: 73.44%
-- Weighted ratio (Partial = 0.5): 77.91%
+- Total: 1,108
+- Strict Done ratio: 73.47%
+- Weighted ratio (Partial = 0.5): 77.93%
 
 These are checklist checkbox ratios only. The overall dual-companion feature parity remains substantially lower; inventory mutation/rollback, equipment, combat execution, appearance parity and full task-family parity remain open.
