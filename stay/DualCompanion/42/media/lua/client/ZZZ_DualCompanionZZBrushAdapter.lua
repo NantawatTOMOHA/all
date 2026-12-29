@@ -1636,6 +1636,25 @@ function BA.validateInventoryReservation(slot, handle)
     else
         return false, "unknown inventory reservation binding kind"
     end
+    if type(binding.gearSlotKey) == "string" then
+        if binding.kind ~= "item" or type(binding.gearSlotLocation) ~= "string"
+                or type(binding.gearSlotType) ~= "string" then
+            return false, "gear reservation binding metadata is corrupt"
+        end
+        local gearLeaseOK, gearReserved, gearOwner, gearTask, gearExpires, gearToken =
+            pcall(world.isReserved, binding.gearSlotKey)
+        if not gearLeaseOK then return false, "gear slot lease lookup threw" end
+        if gearReserved ~= true then return false, "gear slot lease is absent" end
+        if gearOwner ~= binding.persistentId then return false, "gear slot lease owner mismatch" end
+        if gearTask ~= binding.taskId then return false, "gear slot lease task mismatch" end
+        if gearToken ~= binding.gearLeaseToken then return false, "gear slot lease token mismatch" end
+        if not finite(gearExpires) or now == nil or gearExpires <= now then
+            return false, "gear slot lease expired or has unreadable expiry"
+        end
+        local slotValid, slotError = resolveGearSlot(body, binding.item,
+            binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId)
+        if not slotValid then return false, slotError end
+    end
     if not inventoryActorStillCurrent(body, context, identity) then
         return false, "Companion 2 identity changed during reservation validation"
     end
@@ -1649,6 +1668,9 @@ function BA.validateInventoryReservation(slot, handle)
         generation=binding.generation, taskId=binding.taskId,
         itemId=binding.itemId, fullType=binding.fullType,
         containerItemId=binding.containerItemId,
+        gearSlotLocation=binding.gearSlotLocation,
+        gearSlotType=binding.gearSlotType, gearProviderId=binding.gearProviderId,
+        gearLeaseToken=binding.gearLeaseToken,
         leaseToken=binding.leaseToken, expiresAt=expiresAt,
     }
 end
