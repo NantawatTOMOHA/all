@@ -395,7 +395,7 @@ local function updateActorInternal(slot, persistentId, generation, mode, threatS
 
     if profile.autonomyEnabled ~= true then
         rawset(context, "simLifeScheduler", nil)
-        return false, "autonomous rest is disabled"
+        return false, "autonomous Sim Life activity is disabled"
     end
     if mode ~= "stay" or threatSafe ~= true or canStart ~= true then
         return false, "autonomous Sim Life activity is not currently eligible"
