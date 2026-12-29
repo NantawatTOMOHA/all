@@ -903,9 +903,10 @@ local rootDestOK,rootDest=BA.reserveContainer(2,nil,"test:container-root")
 assert(rootDestOK==true and type(rootDest)=="table" and rootDest.containerItemId==nil,
     "Companion 2 root inventory must support a primitive destination reservation")
 local rootValid,rootValidation=BA.validateInventoryReservation(2,rootDest.handle)
-assert(rootValid==true and rootValidation.kind=="container"
-        and rootValidation.containerItemId==nil,
-    "root destination validation must confirm the exact root wrapper and lease")
+assert(rootValid==true and type(rootValidation)=="table"
+        and rootValidation.kind=="container" and rootValidation.containerItemId==nil,
+    "root destination validation must confirm the exact root wrapper and lease: "
+        .. tostring(rootValid) .. "/" .. tostring(rootValidation))
 local duplicateRootDest,duplicateRootReason=BA.reserveContainer(2,nil,"test:container-root")
 assert(duplicateRootDest==false and tostring(duplicateRootReason):find("already has"),
     "one task must not create duplicate wrapper bindings for the same destination lease")
