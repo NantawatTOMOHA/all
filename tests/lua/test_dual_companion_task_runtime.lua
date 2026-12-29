@@ -74,6 +74,36 @@ assert(RT.snapshot(2, 22, 4) == nil,
     "context generation must match the registry generation")
 context.identity.generation = originalContextGeneration
 
+-- Hostile Registry record/context wrappers must fail closed before queue mutation.
+local originalRecord = record
+record = setmetatable({}, {__index=function() error("hostile actor record index") end})
+assert(RT.snapshot(2, 22, 4) == nil,
+    "throwing actor record indexer must be rejected")
+record = setmetatable({slot=2,persistentId=22,generation=5,status="loaded",body=body},
+    {__index=function() error("hostile record generation index") end})
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
+    "record generation mismatch must reject enqueue")
+record = originalRecord
+local originalIdentity = context.identity
+context.identity = setmetatable({slot=2,persistentId=22,generation=4},
+    {__index=function() error("hostile identity index") end})
+local revisionBeforeHostile = context.task.revision
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == true,
+    "raw identity fields must remain readable despite hostile identity metamethod")
+assert(context.task.revision == revisionBeforeHostile + 1,
+    "valid raw identity must permit exactly one enqueue revision")
+assert(RT.cancel(2, 22, 4, nil, "hostile-identity-test") == true)
+context.identity = originalIdentity
+local originalTask = context.task
+context.task = nil
+setmetatable(context, {__index=function(_, key)
+    if key == "task" then error("task must not be sourced from __index") end
+end})
+assert(RT.snapshot(2, 22, 4) == nil,
+    "task state supplied only through a hostile context metatable must be rejected")
+setmetatable(context, nil)
+context.task = originalTask
+
 assert(RT.enqueue(2, 22, 4, "missing", nil, {}) == false, "unregistered task kinds fail closed")
 assert(RT.register("bad kind", { start = function() end, update = function() end }) == false)
 assert(RT.register("bad", { start = function() end }) == false)
