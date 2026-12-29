@@ -98,3 +98,16 @@ The source audit confirms why the Original transfer path must not be called for 
 - `BridgeInventory.roomVerdict`, `isHers`, and `overflowDest` resolve ownership through the primary `body()`, so they cannot decide Companion 2 capacity or ownership.
 
 **Conclusion:** Reusing Original `BridgeQueue`, `BridgeTask.lootTake`, or the primary-bound inventory verdict for Companion 2 would couple its item movement to Companion 1 and the player action queue. The add-on must own an actor-scoped transfer transaction/queue and use Companion-2-explicit capacity, source/destination identity, animation and rollback logic. This remains unimplemented; no temporary global swap is acceptable.
+
+
+## 8. Snapshot consistency hardening — 2026-12-29
+
+The read-only snapshot now binds the traversal to the exact root `ItemContainer` observed before enumeration and checks that the same root is still attached after enumeration. The bounded walker also accepts an expected-root guard so a replacement between initial capture and traversal cannot silently redirect the scan.
+
+The final validation rechecks:
+1. Registry slot 2 remains uniquely loaded with the same body, persistent ID and generation.
+2. The root inventory container is still the exact same wrapper captured before traversal.
+3. The actor context object and Registry tuple remain unchanged.
+4. The raw context identity inside that same context table still reports slot 2 and the exact persistent ID/generation.
+
+Regression cases cover a root replacement before traversal, root replacement after traversal, actor-generation change, and in-place mutation of the existing context identity table. These checks make the snapshot fail closed on the identified races; they do not make an inventory snapshot atomic against every possible engine-side mutation and do not replace transaction-time item revalidation.
