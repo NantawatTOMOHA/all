@@ -1607,4 +1607,4 @@ Recount after this slice: 802 done, 96 partial, 193 open (1,091 total); strict c
 - [x] Prune expired transient Java wrapper bindings only after the existing WorldCoordinator confirms the exact item resource is no longer reserved; retain bindings when coordinator state is unreadable.
 - [x] Add expiry/reuse regression: after a lease expires, a new task can reserve the item, and the old handle cannot release the new task's lease.
 
-Recount after expiry hardening: 803 done, 96 partial, 193 open (1,092 total); strict checkbox ratio 73.53%, weighted ratio (partial = 0.5) 77.93%. Checklist ratios are not feature parity or release readiness; current-head CI remains pending.
+Recount after expiry hardening: 804 done, 96 partial, 193 open (1,093 total); strict checkbox ratio 73.56%, weighted ratio (partial = 0.5) 77.95%. Checklist ratios are not feature parity or release readiness; current-head CI remains pending.
