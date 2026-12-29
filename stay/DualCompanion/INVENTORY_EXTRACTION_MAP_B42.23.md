@@ -128,3 +128,21 @@ Implementation commit `43c1915a96b68032feeff9088b601a14d54968d2` adds `BA.reserv
 Follow-up hardening: after lease acquisition, the adapter re-reads the actor root inventory and rejects/releases the lease if the root wrapper changed during acquisition. Regression coverage injects this exact race. The first CI attempt exposed an overly specific expected diagnostic string in the stale-generation test; the assertion was corrected to validate the stable identity-failure category rather than one wording variant. The corrected current head is awaiting CI.
 
 Transient-wrapper expiry hardening: before enforcing the 32-binding cap, the adapter asks the existing WorldCoordinator to prune and confirms each item's exact resource reservation with `isReserved`. It drops a transient Java wrapper binding only when the coordinator positively reports that the resource is no longer reserved. Regression coverage verifies that an expired binding is pruned and a later reservation can reuse the item without allowing the expired handle to release the new lease.
+
+## 10. Exact destination-container reservation foundation — 2026-12-30
+
+Code references from the active PR branch:
+- `stay/DualCompanion/42/media/lua/client/ZZZ_DualCompanionZZBrushAdapter.lua` — blob `02e30a9f1df6ed54909d9df5de50177e13b7f5ad` (reservation implementation).
+- `stay/DualCompanion/42/media/lua/client/DualCompanionWorldCoordinator.lua` — blob `7e1b878bb9d8a93bc5352b65d72a4a9660f1308a` (`acquire`, `release`, `prune`, `isReserved`).
+- `tests/lua/test_dual_companion_brush_adapter.lua` — blob `1b1a7724bf72e79892985f0bfa8bccbfe600fd87` (reservation regressions).
+- Existing Original source audit remains: `BridgeQueue.lua` blob `d7a39c5be5aa5dd286807acc90d6f62869b0cad7`; `BridgeTaskLootArea.lua` blob `fecd8fcf62f125963a6b05ba8647527e58290781`; `BridgeInventory.lua` blob `72835b1c7205639cd44c9a2609d1523484b4bcb9`.
+
+Added `BA.reserveContainer(slot, containerItemId, taskId, durationMs)` for Companion 2 root inventory (`containerItemId=nil`) and an exact nested `InventoryContainer` item. It uses the existing bounded tree walk, Registry identity and WorldCoordinator; it does not move items.
+
+Nested-container and owning-bag reservations intentionally share the same `inventory-item:<persistentId>:<itemId>` resource key. This prevents one task from reserving a bag's contents while another task reserves the bag item to move it. Root inventory uses a separate actor-scoped `inventory-container:<persistentId>:root` key.
+
+Expired item/container wrapper bindings share one cleanup helper and one bounded binding counter. `BA.releaseInventoryReservation` is the canonical release API; `BA.releaseItemReservation` remains a compatibility alias for the original item reservation call sites.
+
+Regression coverage now includes root destination reservation, nested bag destination reservation, same-task duplicate-handle rejection, cross-task destination contention, bag-item-versus-inner-container mutual exclusion, root replacement during nested reservation, and exact release.
+
+**Transfer is still deliberately not implemented.** B42.23 ItemContainer API documentation lists `AddItem(InventoryItem)` and `Remove(InventoryItem)` and notes changed 42.23 implementations, while B42.23 `ISBaseTimedAction` documentation confirms the timed-action lifecycle. These references do not establish the exact B42.23 `ISInventoryTransferAction` constructor, animation, transaction, cancellation and postcondition semantics. Do not substitute direct `Remove/AddItem` calls or the older 42.20.3 transfer implementation. Verify the exact B42.23 transfer action/source and runtime semantics before implementing the mutation/rollback phase.
