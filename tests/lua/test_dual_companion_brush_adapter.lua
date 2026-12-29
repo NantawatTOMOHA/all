@@ -17,6 +17,7 @@ local attachedSlots = {}
 local brush = {
     getID=function() return 7 end,
     getFullType=function() return "Base.Toothbrush" end,
+    getAttachedToModel=function() return nil end,
     getContainer=function() return inventory end,
 }
 local items = {brush}
@@ -906,7 +907,8 @@ brush.getContainer=originalBrushContainer
 assert(BA.validateInventoryReservation(2,reservation.handle)==true,
     "restoring the exact source container must restore validation while the lease remains live")
 local otherGearItem={gearAttachable=true,getID=function() return 8 end,
-    getFullType=function() return "Base.Hat" end,getContainer=function() return inventory end}
+    getFullType=function() return "Base.Hat" end,getAttachedToModel=function() return nil end,
+    getContainer=function() return inventory end}
 items[2]=otherGearItem
 local otherItemOK,otherItemReservation=BA.reserveItem(2,8,"Base.Hat","test:reserve:other")
 assert(otherItemOK==true,"a second item may be reserved independently before gear-slot arbitration")
