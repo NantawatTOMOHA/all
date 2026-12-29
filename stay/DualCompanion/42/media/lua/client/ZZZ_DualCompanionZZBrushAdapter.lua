@@ -182,9 +182,12 @@ end
 -- Bounded depth-first walk of Companion 2's own inventory tree. The exact
 -- B42.23 ItemContainer/InventoryContainer methods are checked in CI; each
 -- item must report its current container and the same root outermost owner.
-local function walkInventory(body, visitor)
+local function walkInventory(body, visitor, expectedRoot)
     local root, rootError = inventoryOf(body)
     if root == nil then return false, rootError end
+    if expectedRoot ~= nil and root.container ~= expectedRoot then
+        return false, "actor root inventory changed before traversal"
+    end
     local isInstance = rawget(_G, "instanceof")
     if type(isInstance) ~= "function" then
         return false, "B42.23 InventoryContainer type guard unavailable"
@@ -328,6 +331,13 @@ function BA.snapshotInventory(slot)
         return nil, "Companion 2 context identity does not match inventory owner"
     end
 
+    -- Capture the root independently before traversal. A body can keep the
+    -- same actor generation while its ItemContainer wrapper is replaced.
+    local initialRoot, initialRootError = inventoryOf(body)
+    if initialRoot == nil then
+        return nil, "Companion 2 root inventory unavailable: " .. safeErrorText(initialRootError)
+    end
+
     local items = {}
     local walked, walkError = walkInventory(body, function(_, itemIdentityValue)
         if #items >= BA.MAX_INVENTORY_ITEMS then
@@ -338,22 +348,16 @@ function BA.snapshotInventory(slot)
             itemFullType=itemIdentityValue.itemFullType,
         }
         return true
-    end)
+    end, initialRoot.container)
     if not walked then return nil, walkError end
 
-    -- A live actor can retain its generation while its inventory root is
-    -- replaced (for example by a reload/rebuild). Re-read the root before
-    -- accepting the snapshot; actor identity alone is not sufficient.
+    -- Re-read the root after enumeration; both the traversal start and end
+    -- must refer to the same ItemContainer instance.
     local rootVerify, currentRoot = inventoryOf(body)
     if currentRoot == nil or currentRoot.container == nil then
         return nil, "Companion 2 root inventory became unreadable during inspection"
     end
-    local initialRoot = nil
-    -- The first traversal's root is the actor's inventory at snapshot start.
-    -- Capture it explicitly from the initial body read below; do not infer it
-    -- from the item records, which may legitimately be empty.
-    local initialRootOK, initialRootValue = call(body, "getInventory")
-    if not initialRootOK or initialRootValue ~= currentRoot.container then
+    if currentRoot.container ~= initialRoot.container then
         return nil, "Companion 2 root inventory changed during inventory inspection"
     end
 
