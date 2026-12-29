@@ -142,6 +142,17 @@ local reenabledOK=SL.updateActor(2,"secondary",5,"follow",true,true)
 assert(reenabledOK==false,"scheduler must recover after autonomy is re-enabled")
 state=context.simLifeScheduler
 
+-- Scheduler state may be recreated while TaskRuntime still owns an actor task.
+-- Adopt one exact queued job rather than enqueueing a duplicate; reject ambiguity.
+context.simLifeScheduler=nil
+context.task.jobQueue={{id="brush-existing-1",kind="brushTeeth"},
+    {id="brush-existing-2",kind="brushTeeth"}}
+now=now+30000
+local ambiguousOK,ambiguousReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(ambiguousOK==false and ambiguousReason=="multiple actor tasks share the brushTeeth kind",
+    "multiple existing Brush Teeth jobs must fail closed instead of being adopted ambiguously")
+assert(enqueueCount==1,"ambiguous existing Brush Teeth tasks must not enqueue another job")
+context.task.jobQueue={{id=queuedId,kind="brushTeeth"}}
 -- A queued task remains owned by the scheduler; mode changes cancel through TaskRuntime.
 context.task.jobQueue={{id=queuedId,kind="brushTeeth"}}
 now=now+30000
