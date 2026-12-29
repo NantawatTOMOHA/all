@@ -1247,7 +1247,7 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
     local root, rootError = inventoryOf(body)
     if root == nil then return false, "Companion 2 root inventory unavailable: " .. safeErrorText(rootError) end
 
-    local destination, ownerItem = root.container, nil
+    local destination, ownerItem, containerFullType = root.container, nil, nil
     if containerItemId ~= nil then
         local foundCount = 0
         local walked, walkError = walkInventory(body, function(item, itemIdentityValue)
@@ -1264,7 +1264,7 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
                 end
                 foundCount = foundCount + 1
                 if foundCount > 1 then return false, "destination container identity is ambiguous" end
-                destination, ownerItem = child, item
+                destination, ownerItem, containerFullType = child, item, itemIdentityValue.itemFullType
             end
             return true
         end, root.container)
@@ -1326,7 +1326,7 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
     itemBindings[handle] = {
         slot=2, kind="container", persistentId=identity.persistentId,
         generation=identity.generation, containerItemId=containerItemId,
-        taskId=taskId, targetKey=targetKey, leaseToken=leaseToken,
+        fullType=containerFullType, taskId=taskId, targetKey=targetKey,
         root=root.container, container=destination, ownerItem=ownerItem,
     }
     return true, {handle=handle,containerItemId=containerItemId,
@@ -1488,7 +1488,7 @@ function BA.validateInventoryReservation(slot, handle)
                         return false, "reserved destination is no longer an InventoryContainer"
                     end
                     local childOK, child = call(item, "getInventory")
-                    local outerOK, outer = childOK and call(child, "getOutermostContainer") or false, nil
+                    local outerOK, outer = false, nil
                     if childOK then outerOK, outer = call(child, "getOutermostContainer") end
                     if not childOK or child ~= binding.container
                             or not outerOK or outer ~= root.container then
