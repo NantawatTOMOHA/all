@@ -293,6 +293,79 @@ function BA.findBrush(body)
     return found
 end
 
+-- Read-only primitive snapshot for downstream Companion-2 inventory work.
+-- It deliberately reuses the Brush adapter's already-bounded tree walk rather
+-- than introducing a second scanner, and never returns Java item/container refs.
+function BA.snapshotInventory(slot)
+    if slot ~= 2 then return nil, "only Companion 2 inventory may be inspected" end
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function"
+            or type(registry.getContext) ~= "function" then
+        return nil, "actor registry context API unavailable"
+    end
+    local resolveOK, record, status = pcall(registry.resolve, 2)
+    if not resolveOK or status ~= "loaded" or type(record) ~= "table" then
+        return nil, "Companion 2 is not uniquely loaded"
+    end
+    local recordOK, body, persistentId, generation = pcall(function()
+        return rawget(record, "body"), rawget(record, "persistentId"), rawget(record, "generation")
+    end)
+    if not recordOK or body == nil or type(persistentId) ~= "string"
+            or persistentId == "" or #persistentId > 128
+            or not integer(generation, 1, 2147483647) then
+        return nil, "Companion 2 actor identity snapshot is invalid"
+    end
+    local contextOK, context, contextGeneration, contextPersistentId =
+        pcall(registry.getContext, 2, persistentId, generation)
+    if not contextOK or type(context) ~= "table"
+            or contextGeneration ~= generation or contextPersistentId ~= persistentId then
+        return nil, "Companion 2 actor context changed before inventory inspection"
+    end
+    local identity = rawget(context, "identity")
+    if type(identity) ~= "table" or rawget(identity, "slot") ~= 2
+            or rawget(identity, "persistentId") ~= persistentId
+            or rawget(identity, "generation") ~= generation then
+        return nil, "Companion 2 context identity does not match inventory owner"
+    end
+
+    local items = {}
+    local walked, walkError = walkInventory(body, function(_, itemIdentityValue)
+        if #items >= BA.MAX_INVENTORY_ITEMS then
+            return false, "inventory snapshot item cap exceeded"
+        end
+        items[#items + 1] = {
+            itemId=itemIdentityValue.itemId,
+            itemFullType=itemIdentityValue.itemFullType,
+        }
+        return true
+    end)
+    if not walked then return nil, walkError end
+
+    -- Re-resolve after enumeration: a chunk unload/reload or body replacement
+    -- during the walk invalidates the whole snapshot rather than returning a
+    -- mixed-generation view.
+    local verifyOK, verified, verifyStatus = pcall(registry.resolve, 2)
+    if not verifyOK or verifyStatus ~= "loaded" or type(verified) ~= "table"
+            or rawget(verified, "body") ~= body
+            or rawget(verified, "persistentId") ~= persistentId
+            or rawget(verified, "generation") ~= generation then
+        return nil, "Companion 2 identity changed during inventory inspection"
+    end
+    local contextVerifyOK, verifiedContext, verifiedGeneration, verifiedPersistentId =
+        pcall(registry.getContext, 2, persistentId, generation)
+    if not contextVerifyOK or verifiedContext ~= context
+            or verifiedGeneration ~= generation or verifiedPersistentId ~= persistentId then
+        return nil, "Companion 2 context changed during inventory inspection"
+    end
+    return {
+        slot=2,
+        persistentId=persistentId,
+        generation=generation,
+        itemCount=#items,
+        items=items,
+    }
+end
+
 
 local function cooldownLeft()
     local age = worldAgeHours()
