@@ -784,6 +784,7 @@ snapshotContext.identity.generation = originalIdentityGeneration
 -- transiently binds wrappers; it must never move or expose the Java item.
 local leases = {}
 local nextLeaseToken = 40
+local swapRootDuringAcquire = false
 DualCompanion.WorldCoordinator = {
     acquire=function(key,owner,task,duration)
         assert(type(key)=="string" and key:find("inventory%-item:"))
@@ -791,6 +792,9 @@ DualCompanion.WorldCoordinator = {
         if leases[key] then return false,"target already reserved" end
         nextLeaseToken=nextLeaseToken+1
         leases[key]={owner=owner,task=task,token=nextLeaseToken}
+        if swapRootDuringAcquire then
+            body.getInventory=function() return replacementInventory end
+        end
         return true,"acquired",nextLeaseToken
     end,
     release=function(key,owner,task,token)
@@ -803,6 +807,14 @@ DualCompanion.WorldCoordinator = {
     end,
 }
 local itemBeforeReservation=items[1]
+swapRootDuringAcquire=true
+local rootRace,rootRaceReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:root-race")
+assert(rootRace==false and tostring(rootRaceReason):find("root inventory"),
+    "a root-container replacement during lease acquisition must reject the reservation")
+assert(next(leases)==nil,
+    "a reservation rejected after root replacement must release its exact lease")
+body.getInventory=originalBodyGetInventory
+swapRootDuringAcquire=false
 local reserveOK,reservation=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:1")
 assert(reserveOK==true and type(reservation)=="table"
         and reservation.itemId==7 and reservation.itemFullType=="Base.Toothbrush"
