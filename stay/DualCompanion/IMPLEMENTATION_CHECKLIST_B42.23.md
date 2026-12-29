@@ -1505,3 +1505,13 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [ ] Audit and implement actor-local equipment/hand/attachment state separately; do not call Original BridgeGear singleton.
 - [ ] Add copied-save B42.23 tests for inventory transfer, equipment, save/load, chunk reload and full mod-stack integration.
 - [~] Inventory source audit is complete; no Inventory/Equipment gameplay parity is claimed until the above implementation and validation gates pass.
+
+
+## Task Runtime actor-context hostile-wrapper hardening — 2026-12-29
+
+- [x] Snapshot actor record body, persistent ID and generation inside a protected read boundary; a throwing record `__index` now fails closed.
+- [x] Validate record identity and generation inside a protected operation so hostile value conversion cannot escape the TaskRuntime boundary.
+- [x] Read the task and identity slots from the validated context using `rawget`; task/identity authority cannot be supplied or redirected by a context `__index` metamethod.
+- [x] Read identity slot, generation and persistent ID from raw identity fields and reject missing/mismatched values before queue mutation.
+- [x] Add regressions for throwing record indexers, generation mismatch, hostile identity indexer and context task supplied only through `__index`.
+- [~] Current-head Push and PR CI must run the new regression. This is Lua-mocked boundary evidence only; actual Java wrapper invalidation and live full-stack runtime behavior remain unverified.
