@@ -1301,12 +1301,21 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
     local stillOwned = true
     if ownerItem ~= nil then
         local ownerContainerOK, ownerContainer = call(ownerItem, "getContainer")
+        local ownerOuterOK, ownerOuter = false, nil
+        if ownerContainerOK and ownerContainer ~= nil then
+            ownerOuterOK, ownerOuter = call(ownerContainer, "getOutermostContainer")
+        end
+        local ownerIdOK, ownerId = call(ownerItem, "getID")
+        local ownerTypeOK, ownerType = call(ownerItem, "getFullType")
         local childVerifyOK, childVerify = call(ownerItem, "getInventory")
         local outerVerifyOK, outerVerify = false, nil
         if childVerifyOK then
             outerVerifyOK, outerVerify = call(childVerify, "getOutermostContainer")
         end
         stillOwned = ownerContainerOK and ownerContainer ~= nil
+            and ownerOuterOK and ownerOuter == root.container
+            and ownerIdOK and ownerId == containerItemId
+            and ownerTypeOK and ownerType == containerFullType
             and childVerifyOK and childVerify == destination
             and outerVerifyOK and outerVerify == root.container
     end
