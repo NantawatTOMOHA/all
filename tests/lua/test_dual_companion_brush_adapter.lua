@@ -847,7 +847,7 @@ local itemLease=leases["inventory-item:secondary-1:7"]
 local exactLeaseToken=itemLease.token
 itemLease.token=exactLeaseToken+1
 local wrongTokenValid,wrongTokenReason=BA.validateInventoryReservation(2,reservation.handle)
-assert(wrongTokenValid==false and tostring(wrongTokenReason):find("no longer owned"),
+assert(wrongTokenValid==false and tostring(wrongTokenReason):find("token mismatch"),
     "reservation validation must reject a mismatched live lease token")
 itemLease.token=exactLeaseToken
 local originalBrushContainer=brush.getContainer
