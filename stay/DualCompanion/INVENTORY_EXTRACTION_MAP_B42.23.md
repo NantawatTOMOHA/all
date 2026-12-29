@@ -150,8 +150,8 @@ Regression coverage now includes root destination reservation, nested bag destin
 ## 11. Live reservation revalidation before mutation — 2026-12-30
 
 Updated branch code references:
-- `ZZZ_DualCompanionZZBrushAdapter.lua` — blob `f25e837998188bf7c43547453082d6ae0e7303be`.
-- `test_dual_companion_brush_adapter.lua` — blob `6570a828e924108c008cd79bcf2a0096f5ec0bc9`.
+- `ZZZ_DualCompanionZZBrushAdapter.lua` — blob `94216f1824547a9486663fa3d94ef9ae85c75406`.
+- `test_dual_companion_brush_adapter.lua` — blob `8c4a4fd99c1806b466b77fca5c647e6519c7183d`.
 - `DualCompanionWorldCoordinator.lua` — blob `7e1b878bb9d8a93bc5352b65d72a4a9660f1308a`.
 
 Added `BA.validateInventoryReservation(slot, handle)`. It returns primitive metadata only and checks the current slot-2 actor generation/context, exact root wrapper, exact item or nested-container identity, source/destination wrapper ownership, and the live WorldCoordinator owner/task/expiry/token tuple. It re-resolves the item through the single bounded walker rather than trusting a retained stale Java wrapper. The item binding's transient wrapper may be refreshed only after the exact ID/full-type/source-container match succeeds.
@@ -159,3 +159,17 @@ Added `BA.validateInventoryReservation(slot, handle)`. It returns primitive meta
 Regression tests cover successful item/root/nested validation, wrong lease token, stale actor generation, expired monotonic lease, moved item/source-container mismatch, and replaced nested child-container wrapper. No mutation is performed by validation.
 
 Still not implemented: transaction begin/commit, transfer action, postcondition-driven rollback, equipment-slot reservations, save/load recovery, or live-game validation. A successful reservation validation is only permission to proceed to a separately implemented transaction; it is not proof that a transfer occurred.
+
+## 12. Container lease-token correction and CI verification — 2026-12-30
+
+CI first exposed that the nested/root container transient binding stored the target key and owner/task but omitted the acquired `leaseToken`. That made `validateInventoryReservation` correctly reject the binding even though the WorldCoordinator still held the lease. The container binding now stores the exact returned token, matching the item binding. The expired-lease test was also aligned with the coordinator contract: `isReserved` prunes an expired lease and reports it as absent, so validation accepts either absent or explicit expired diagnostics as a fail-closed result.
+
+Final branch references for this slice:
+- Adapter blob: `94216f1824547a9486663fa3d94ef9ae85c75406`.
+- Regression test blob: `8c4a4fd99c1806b466b77fca5c647e6519c7183d`.
+- Shared WorldCoordinator blob: `7e1b878bb9d8a93bc5352b65d72a4a9660f1308a`.
+- PR code/test head: `c2f58157d938ed497393a4698008795fc3502c79`.
+
+**CI:** Push run `52579067931` and PR run `52579077491` both passed all 3/3 jobs: Lua 5.1 syntax/regression, Dual Companion B42.23 runtime/lifecycle, and SmartZOptimizer Java 25 compile. The runtime log includes `Dual Companion Brush Teeth adapter tests passed`, covering item, root-container and nested-container reservation validation.
+
+Live in-game B42.23 Java-wrapper/chunk behavior, save/load, and full-mod-stack interaction remain unverified. The inventory transfer/rollback mutation phase is still intentionally open.
