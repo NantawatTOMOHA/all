@@ -1336,7 +1336,8 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
         slot=2, kind="container", persistentId=identity.persistentId,
         generation=identity.generation, containerItemId=containerItemId,
         fullType=containerFullType, taskId=taskId, targetKey=targetKey,
-        root=root.container, container=destination, ownerItem=ownerItem,
+        leaseToken=leaseToken, root=root.container,
+        container=destination, ownerItem=ownerItem,
     }
     return true, {handle=handle,containerItemId=containerItemId,
         persistentId=identity.persistentId,generation=identity.generation}
