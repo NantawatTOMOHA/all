@@ -22,6 +22,7 @@ local items = {brush}
 inventory.getItems = function()
     return {size=function() return #items end,get=function(_,i) return items[i+1] end}
 end
+inventory.getOutermostContainer = function() return inventory end
 local primary, secondary, bump = nil, nil, ""
 local soundPlays, soundStops, nextSoundId = 0, 0, 100
 local failSoundStopOnce = false
