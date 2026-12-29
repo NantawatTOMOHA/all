@@ -1515,3 +1515,11 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Read identity slot, generation and persistent ID from raw identity fields and reject missing/mismatched values before queue mutation.
 - [x] Add regressions for throwing record indexers, generation mismatch, hostile identity indexer and context task supplied only through `__index`.
 - [~] Current-head Push and PR CI must run the new regression. This is Lua-mocked boundary evidence only; actual Java wrapper invalidation and live full-stack runtime behavior remain unverified.
+
+
+## Current-head regression repair — 2026-12-29
+
+- [x] Reproduced the latest Dual Companion runtime CI failure from workflow run 52487008246: all lifecycle, social, coordinator, TaskRuntime, SinkDiscovery, Brush Teeth, cooldown and Lua syntax checks passed, but the scheduler Brush Teeth test failed at line 135 because the autonomy-disabled return reason did not match the documented/tested public result contract.
+- [x] Corrected the scheduler's disabled-autonomy result to the stable contract string `autonomous Sim Life activity is disabled`; no scheduler behavior, queue mutation, profile mutation, or task ownership semantics were changed.
+- [~] The fix is committed on the PR branch; a new current-HEAD workflow run must pass before this regression can be marked CI-verified.
+- [ ] Continue inventory/equipment implementation beyond the completed source audit; no inventory transfer or equipment parity is claimed by this repair.
