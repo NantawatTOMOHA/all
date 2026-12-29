@@ -839,6 +839,9 @@ assert(items[1]==itemBeforeReservation,
 local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
 assert(competingReserve==false and tostring(competingReason):find("target already reserved"),
     "the same exact item instance must not be reserved by a competing task")
+local duplicateTaskReserve,duplicateTaskReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:1")
+assert(duplicateTaskReserve==false and tostring(duplicateTaskReason):find("already has"),
+    "the same task must not create two transient handles for one renewed item lease")
 snapshotContext.identity.generation=4
 local staleRelease,staleReleaseReason=BA.releaseItemReservation(2,reservation.handle)
 assert(staleRelease==false and tostring(staleReleaseReason):find("identity"),
@@ -880,6 +883,14 @@ assert(competingRootDest==false and tostring(competingRootReason):find("target a
     "a different task must not reserve the already leased root destination")
 assert(BA.releaseItemReservation(2,rootDest.handle)==true,
     "root destination reservation must release using its exact lease identity")
+swapRootDuringAcquire=true
+local rootRaceDest,rootRaceDestReason=BA.reserveContainer(2,89,"test:container-root-race")
+assert(rootRaceDest==false and tostring(rootRaceDestReason):find("root inventory"),
+    "nested destination reservation must reject a root replacement during lease acquisition")
+assert(next(leases)==nil,
+    "rejected nested destination reservation must release its newly acquired lease")
+body.getInventory=originalBodyGetInventory
+swapRootDuringAcquire=false
 local nestedDestOK,nestedDest=BA.reserveContainer(2,89,"test:container-nested")
 assert(nestedDestOK==true and type(nestedDest)=="table" and nestedDest.containerItemId==89,
     "a verified nested InventoryContainer must support destination reservation")
