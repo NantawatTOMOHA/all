@@ -1203,6 +1203,123 @@ local function inventoryActorStillCurrent(record, body, context, identity)
         and rawget(currentIdentity, "generation") == identity.generation
 end
 
+-- Reserve an exact destination container. Pass nil for Companion 2's root
+-- inventory or the owning InventoryContainer item's stable world ID for a bag.
+-- This function never inserts, removes, or moves an item.
+function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
+    if slot ~= 2 then return false, "only Companion 2 inventory may be reserved" end
+    if containerItemId ~= nil and not integer(containerItemId, 0, 2147483647) then
+        return false, "invalid destination container item identity"
+    end
+    if not validTaskId(taskId) then return false, "invalid destination task identity" end
+    if durationMs == nil then durationMs = 30000 end
+    if not integer(durationMs, 1000, 300000) then
+        return false, "destination reservation duration outside safe bounds"
+    end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.acquire) ~= "function"
+            or type(world.release) ~= "function" then
+        return false, "shared world coordinator unavailable"
+    end
+    if type(world.prune) == "function" then pcall(world.prune) end
+    if type(world.isReserved) == "function" then
+        for handle, binding in pairs(itemBindings) do
+            if type(binding) == "table" and type(binding.targetKey) == "string" then
+                local checkOK, reserved = pcall(world.isReserved, binding.targetKey)
+                if checkOK and reserved == false then itemBindings[handle] = nil end
+            end
+        end
+    end
+    local count = 0
+    for _ in pairs(itemBindings) do count = count + 1 end
+    if count >= MAX_ITEM_BINDINGS then return false, "transient inventory binding capacity reached" end
+    local record, body, context, identity, actorError = resolveInventoryActor(slot)
+    if record == nil then return false, actorError end
+    local root, rootError = inventoryOf(body)
+    if root == nil then return false, "Companion 2 root inventory unavailable: " .. safeErrorText(rootError) end
+
+    local destination, ownerItem = root.container, nil
+    if containerItemId ~= nil then
+        local foundCount = 0
+        local walked, walkError = walkInventory(body, function(item, itemIdentityValue)
+            if itemIdentityValue.itemId == containerItemId then
+                local instanceOK, isContainer = pcall(rawget(_G, "instanceof"), item, "InventoryContainer")
+                if not instanceOK or isContainer ~= true then
+                    return false, "destination item is not a verified InventoryContainer"
+                end
+                local childOK, child = call(item, "getInventory")
+                if not childOK or child == nil then return false, "destination child inventory unavailable" end
+                local outerOK, outermost = call(child, "getOutermostContainer")
+                if not outerOK or outermost ~= root.container then
+                    return false, "destination container is not owned by Companion 2"
+                end
+                foundCount = foundCount + 1
+                if foundCount > 1 then return false, "destination container identity is ambiguous" end
+                destination, ownerItem = child, item
+            end
+            return true
+        end, root.container)
+        if not walked then return false, walkError end
+        if foundCount ~= 1 then return false, "exact destination container is not in Companion 2 inventory" end
+    end
+    if not inventoryActorStillCurrent(record, body, context, identity) then
+        return false, "Companion 2 identity changed before destination reservation"
+    end
+    local rootAfter, rootAfterError = inventoryOf(body)
+    if rootAfter == nil or rootAfter.container ~= root.container then
+        return false, "Companion 2 root inventory changed before destination reservation: "
+            .. safeErrorText(rootAfterError)
+    end
+    local targetSuffix = containerItemId == nil and "root" or ("item:" .. tostring(containerItemId))
+    local targetKey = "inventory-container:" .. identity.persistentId .. ":" .. targetSuffix
+    for _, existingBinding in pairs(itemBindings) do
+        if type(existingBinding) == "table" and existingBinding.targetKey == targetKey
+                and existingBinding.taskId == taskId then
+            return false, "this task already has a transient binding for the destination"
+        end
+    end
+    local acquiredOK, acquired, status, leaseToken =
+        pcall(world.acquire, targetKey, identity.persistentId, taskId, durationMs)
+    if not acquiredOK or acquired ~= true or not integer(leaseToken, 1, 9007199254740991) then
+        return false, acquiredOK and (status or "destination reservation rejected")
+            or ("destination reservation failed: " .. safeErrorText(acquired))
+    end
+    local rootVerify, rootVerifyError = inventoryOf(body)
+    local stillOwned = true
+    if ownerItem ~= nil then
+        local ownerContainerOK, ownerContainer = call(ownerItem, "getContainer")
+        local childVerifyOK, childVerify = call(ownerItem, "getInventory")
+        local outerVerifyOK, outerVerify = childVerifyOK and call(childVerify, "getOutermostContainer") or false, nil
+        if childVerifyOK then
+            outerVerifyOK, outerVerify = call(childVerify, "getOutermostContainer")
+        end
+        stillOwned = ownerContainerOK and ownerContainer ~= nil
+            and childVerifyOK and childVerify == destination
+            and outerVerifyOK and outerVerify == root.container
+    end
+    if not inventoryActorStillCurrent(record, body, context, identity)
+            or rootVerify == nil or rootVerify.container ~= root.container or not stillOwned then
+        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        return false, "destination identity, root inventory or ownership changed during reservation"
+    end
+    itemBindingSequence = itemBindingSequence + 1
+    if itemBindingSequence > 2147483646 then itemBindingSequence = 1 end
+    local handle = identity.persistentId .. ":container:" .. tostring(identity.generation)
+        .. ":" .. tostring(itemBindingSequence)
+    if itemBindings[handle] ~= nil then
+        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        return false, "transient destination binding token collision"
+    end
+    itemBindings[handle] = {
+        slot=2, kind="container", persistentId=identity.persistentId,
+        generation=identity.generation, containerItemId=containerItemId,
+        taskId=taskId, targetKey=targetKey, leaseToken=leaseToken,
+        root=root.container, container=destination, ownerItem=ownerItem,
+    }
+    return true, {handle=handle,containerItemId=containerItemId,
+        persistentId=identity.persistentId,generation=identity.generation}
+end
+
 -- Returns a primitive reservation handle. The actual item/container wrappers
 -- are held only in this module-local table and expire through the coordinator.
 function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
@@ -1262,6 +1379,15 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
             .. safeErrorText(rootAfterError)
     end
     local targetKey = "inventory-item:" .. identity.persistentId .. ":" .. tostring(itemId)
+    -- WorldCoordinator renews a lease for the same owner/task. Creating a second
+    -- wrapper handle for that renewed lease would let one handle release the
+    -- other, so reject duplicate local bindings before calling acquire().
+    for _, existingBinding in pairs(itemBindings) do
+        if type(existingBinding) == "table" and existingBinding.targetKey == targetKey
+                and existingBinding.taskId == taskId then
+            return false, "this task already has a transient binding for the item"
+        end
+    end
     local acquiredOK, acquired, status, leaseToken =
         pcall(world.acquire, targetKey, identity.persistentId, taskId, durationMs)
     if not acquiredOK or acquired ~= true or not integer(leaseToken, 1, 9007199254740991) then
