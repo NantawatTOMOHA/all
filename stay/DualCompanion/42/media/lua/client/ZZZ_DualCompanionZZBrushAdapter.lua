@@ -191,6 +191,9 @@ local function walkInventory(body, visitor)
     end
     local stack = {{container=root.container,list=root.list,size=root.size,depth=0}}
     local seen = {[root.container]=true}
+    -- Item IDs are world-unique; repeated IDs with distinct wrappers indicate
+    -- a stale/duplicated inventory graph and must never be treated as two items.
+    local seenItemIds = {}
     local containerCount, totalItems = 1, 0
     while #stack > 0 do
         local node = table.remove(stack)
@@ -211,6 +214,10 @@ local function walkInventory(body, visitor)
                 if identity == nil then
                     return false, "nested inventory item identity or ownership is unreadable"
                 end
+                if seenItemIds[identity.itemId] then
+                    return false, "duplicate item identity in Companion 2 inventory tree"
+                end
+                seenItemIds[identity.itemId] = true
                 local visitOK, visitResult, visitError = pcall(visitor, item, identity)
                 if not visitOK then return false, safeErrorText(visitResult) end
                 if visitResult == false then return false, visitError or "inventory visitor rejected item" end
