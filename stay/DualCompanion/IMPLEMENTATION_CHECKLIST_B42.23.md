@@ -1549,3 +1549,17 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [ ] Implement and test one-item transfer between Companion 2-owned containers, including exact postcondition verification and idempotent rollback.
 - [ ] Keep equipment/appearance/world loot separate until their independent actor ownership and rollback APIs are audited.
 - [~] The current inventory improvement is scanner hardening only; it is not inventory transfer, loot, equipment, or full Original parity.
+
+
+## Companion 2 read-only inventory snapshot foundation — 2026-12-29
+
+- [x] Reused the existing bounded Brush Teeth inventory-tree walker as the sole scanner; no duplicate traversal implementation was added.
+- [x] Added duplicate world-item-ID rejection across distinct wrappers, preventing ambiguous or duplicated inventory graphs from being exposed to callers.
+- [x] Added `BA.snapshotInventory(2)` as a read-only primitive snapshot API. It verifies slot-2 persistent identity and generation before and after traversal and validates the raw actor-context identity.
+- [x] Snapshot output contains only primitive actor identity and item ID/full-type records; no Java userdata is returned to callers or written into persistent state.
+- [x] Added regression coverage for primitive-only snapshots and actor-generation changes during traversal, in addition to duplicate-wrapper identity rejection.
+- [~] Current-head CI is pending. The earlier run on HEAD `e0e2df29...` exposed a stale test-local state handle; the regression was corrected and the inventory snapshot tests were added after that repair.
+- [ ] Add actor-local transient wrapper binding tokens and exact item/container leases through the existing TaskRuntime and WorldCoordinator.
+- [ ] Implement one-item transfer between Companion 2-owned containers with source/destination postconditions, cancellation safety, and idempotent rollback.
+- [ ] Add copied-save tests for inventory transfer, container replacement, chunk reload, save/load, and full mod-stack behavior.
+- [~] Read-only inspection is a foundation only; it does not constitute item transfer, looting, equipment, appearance, or Original inventory parity.
