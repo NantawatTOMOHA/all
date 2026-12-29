@@ -1133,4 +1133,184 @@ function BA.enqueue(slot, radius)
     return true, taskId
 end
 
+
+-- Exact item-instance reservation foundation for future inventory transactions.
+-- This is deliberately reservation-only: it does not move, equip, attach, or
+-- delete items. Java wrappers remain transient and are never copied to task state.
+local itemBindings = {}
+local itemBindingSequence = 0
+local MAX_ITEM_BINDINGS = 32
+
+local function validTaskId(value)
+    return type(value) == "string" and #value > 0 and #value <= 128
+        and value:match("^[%w_:%-%.]+$") ~= nil
+end
+
+local function resolveInventoryActor(slot)
+    if slot ~= 2 then return nil, nil, nil, nil, "only Companion 2 inventory is supported" end
+    local registry = D.Registry
+    if type(registry) ~= "table" or type(registry.resolve) ~= "function"
+            or type(registry.getContext) ~= "function" then
+        return nil, nil, nil, nil, "actor registry context API unavailable"
+    end
+    local ok, record, status = pcall(registry.resolve, 2)
+    if not ok or status ~= "loaded" or type(record) ~= "table" then
+        return nil, nil, nil, nil, "Companion 2 is not uniquely loaded"
+    end
+    local readOK, body, persistentId, generation = pcall(function()
+        return rawget(record, "body"), rawget(record, "persistentId"), rawget(record, "generation")
+    end)
+    if not readOK or body == nil or type(persistentId) ~= "string"
+            or persistentId == "" or #persistentId > 128
+            or persistentId:match("^[%w_:%-%.]+$") == nil
+            or not integer(generation, 1, 2147483647) then
+        return nil, nil, nil, nil, "Companion 2 identity is unreadable"
+    end
+    local contextOK, context, contextGeneration, contextId =
+        pcall(registry.getContext, 2, persistentId, generation)
+    if not contextOK or type(context) ~= "table" or contextGeneration ~= generation
+            or contextId ~= persistentId then
+        return nil, nil, nil, nil, "Companion 2 context is stale"
+    end
+    local identity = rawget(context, "identity")
+    if type(identity) ~= "table" or rawget(identity, "slot") ~= 2
+            or rawget(identity, "persistentId") ~= persistentId
+            or rawget(identity, "generation") ~= generation then
+        return nil, nil, nil, nil, "Companion 2 context identity mismatch"
+    end
+    return record, body, context, {persistentId=persistentId,generation=generation}, nil
+end
+
+local function inventoryActorStillCurrent(record, body, context, identity)
+    local registry = D.Registry
+    local ok, current, status = pcall(registry.resolve, 2)
+    if not ok or status ~= "loaded" or type(current) ~= "table"
+            or rawget(current, "body") ~= body
+            or rawget(current, "persistentId") ~= identity.persistentId
+            or rawget(current, "generation") ~= identity.generation then
+        return false
+    end
+    local contextOK, currentContext, generation, persistentId =
+        pcall(registry.getContext, 2, identity.persistentId, identity.generation)
+    if not contextOK or currentContext ~= context or generation ~= identity.generation
+            or persistentId ~= identity.persistentId then
+        return false
+    end
+    local currentIdentity = rawget(currentContext, "identity")
+    return type(currentIdentity) == "table"
+        and rawget(currentIdentity, "slot") == 2
+        and rawget(currentIdentity, "persistentId") == identity.persistentId
+        and rawget(currentIdentity, "generation") == identity.generation
+end
+
+-- Returns a primitive reservation handle. The actual item/container wrappers
+-- are held only in this module-local table and expire through the coordinator.
+function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
+    if slot ~= 2 then return false, "only Companion 2 inventory may be reserved" end
+    if not integer(itemId, 0, 2147483647) or type(fullType) ~= "string"
+            or fullType == "" or #fullType > 128 or not validTaskId(taskId) then
+        return false, "invalid item or task identity"
+    end
+    if durationMs == nil then durationMs = 30000 end
+    if not integer(durationMs, 1000, 300000) then
+        return false, "item reservation duration outside safe bounds"
+    end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.acquire) ~= "function"
+            or type(world.release) ~= "function" then
+        return false, "shared world coordinator unavailable"
+    end
+    local bindingCount = 0
+    for _ in pairs(itemBindings) do bindingCount = bindingCount + 1 end
+    if bindingCount >= MAX_ITEM_BINDINGS then
+        return false, "transient item binding capacity reached"
+    end
+    local record, body, context, identity, actorError = resolveInventoryActor(slot)
+    if record == nil then return false, actorError end
+    local root, rootError = inventoryOf(body)
+    if root == nil then return false, "Companion 2 root inventory unavailable: " .. safeErrorText(rootError) end
+    local foundItem, foundContainer = nil, nil
+    local walked, walkError = walkInventory(body, function(item, itemIdentityValue)
+        if itemIdentityValue.itemId == itemId and itemIdentityValue.itemFullType == fullType then
+            if foundItem ~= nil then return false, "item identity is ambiguous" end
+            local containerOK, container = call(item, "getContainer")
+            if not containerOK or container == nil then return false, "item container is unreadable" end
+            foundItem, foundContainer = item, container
+        end
+        return true
+    end, root.container)
+    if not walked then return false, walkError end
+    if foundItem == nil then return false, "exact item is not owned by Companion 2" end
+    if not inventoryActorStillCurrent(record, body, context, identity) then
+        return false, "Companion 2 identity changed before item reservation"
+    end
+    local rootAfter, rootAfterError = inventoryOf(body)
+    if rootAfter == nil or rootAfter.container ~= root.container then
+        return false, "Companion 2 root inventory changed before item reservation: "
+            .. safeErrorText(rootAfterError)
+    end
+    local targetKey = "inventory-item:" .. identity.persistentId .. ":" .. tostring(itemId)
+    local acquiredOK, acquired, status, leaseToken =
+        pcall(world.acquire, targetKey, identity.persistentId, taskId, durationMs)
+    if not acquiredOK or acquired ~= true or not integer(leaseToken, 1, 9007199254740991) then
+        return false, acquiredOK and (status or "item reservation rejected")
+            or ("item reservation failed: " .. safeErrorText(acquired))
+    end
+    -- Revalidate the exact wrapper and its current container after acquiring the
+    -- lease. A concurrent move or chunk replacement invalidates the reservation.
+    local currentContainerOK, currentContainer = call(foundItem, "getContainer")
+    local currentIdOK, currentId = call(foundItem, "getID")
+    local currentTypeOK, currentType = call(foundItem, "getFullType")
+    if not inventoryActorStillCurrent(record, body, context, identity)
+            or not currentContainerOK or currentContainer ~= foundContainer
+            or not currentIdOK or currentId ~= itemId
+            or not currentTypeOK or currentType ~= fullType then
+        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        return false, "item identity or ownership changed during reservation"
+    end
+    itemBindingSequence = itemBindingSequence + 1
+    if itemBindingSequence > 2147483646 then itemBindingSequence = 1 end
+    local handle = identity.persistentId .. ":item:" .. tostring(identity.generation)
+        .. ":" .. tostring(itemBindingSequence)
+    if itemBindings[handle] ~= nil then
+        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        return false, "transient item binding token collision"
+    end
+    itemBindings[handle] = {
+        slot=2, persistentId=identity.persistentId, generation=identity.generation,
+        itemId=itemId, fullType=fullType, taskId=taskId, targetKey=targetKey,
+        leaseToken=leaseToken, root=root.container, container=foundContainer,
+        item=foundItem,
+    }
+    return true, {handle=handle,itemId=itemId,itemFullType=fullType,
+        persistentId=identity.persistentId,generation=identity.generation}
+end
+
+function BA.releaseItemReservation(slot, handle)
+    if slot ~= 2 or type(handle) ~= "string" or #handle == 0 or #handle > 256 then
+        return false, "invalid item reservation handle"
+    end
+    local binding = itemBindings[handle]
+    if type(binding) ~= "table" or binding.slot ~= 2 then
+        return false, "item reservation binding unavailable or already released"
+    end
+    local record, body, context, identity, actorError = resolveInventoryActor(slot)
+    if record == nil or identity.persistentId ~= binding.persistentId
+            or identity.generation ~= binding.generation then
+        return false, actorError or "item reservation actor identity changed"
+    end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.release) ~= "function" then
+        return false, "shared world coordinator release API unavailable"
+    end
+    local ok, released, reason = pcall(world.release, binding.targetKey,
+        binding.persistentId, binding.taskId, binding.leaseToken)
+    if not ok or released ~= true then
+        return false, ok and (reason or "item lease release rejected")
+            or ("item lease release threw: " .. safeErrorText(released))
+    end
+    itemBindings[handle] = nil
+    return true
+end
+
 print("[DualCompanion] actor-owned Brush Teeth adapter loaded (v" .. tostring(BA.VERSION) .. ")")
