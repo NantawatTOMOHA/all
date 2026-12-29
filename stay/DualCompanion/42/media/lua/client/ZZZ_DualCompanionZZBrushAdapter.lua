@@ -1458,11 +1458,14 @@ function BA.validateInventoryReservation(slot, handle)
     local leaseOK, reserved, ownerId, taskId, expiresAt, leaseToken =
         pcall(world.isReserved, binding.targetKey)
     local now = nowMs()
-    if not leaseOK or reserved ~= true or ownerId ~= binding.persistentId
-            or taskId ~= binding.taskId or leaseToken ~= binding.leaseToken
-            or not finite(expiresAt) or now == nil or expiresAt <= now then
-        return false, "inventory reservation lease is absent, expired or no longer owned"
-    end
+    if not leaseOK then return false, "inventory reservation lease lookup threw" end
+    if reserved ~= true then return false, "inventory reservation lease is absent" end
+    if ownerId ~= binding.persistentId then return false, "inventory reservation lease owner mismatch" end
+    if taskId ~= binding.taskId then return false, "inventory reservation lease task mismatch" end
+    if leaseToken ~= binding.leaseToken then return false, "inventory reservation lease token mismatch" end
+    if not finite(expiresAt) then return false, "inventory reservation lease expiry is unreadable" end
+    if now == nil then return false, "monotonic clock unavailable for inventory reservation validation" end
+    if expiresAt <= now then return false, "inventory reservation lease expired" end
     local root, rootError = inventoryOf(body)
     if root == nil or root.container ~= binding.root then
         return false, "inventory reservation root container changed: " .. safeErrorText(rootError)
