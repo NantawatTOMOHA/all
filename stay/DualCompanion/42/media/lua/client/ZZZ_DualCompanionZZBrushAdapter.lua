@@ -1215,6 +1215,36 @@ local function pruneExpiredItemBindings(world)
     end
 end
 
+local function resolveGearSlot(body, item, location, slotType, providerId)
+    local gear = rawget(_G, "BridgeGear")
+    if type(gear) ~= "table" or type(gear.slotsFor) ~= "function"
+            or type(gear.canAttach) ~= "function" then
+        return false, "Original gear slot discovery API unavailable"
+    end
+    local canAttachOK, canAttach = pcall(gear.canAttach, item)
+    if not canAttachOK or canAttach ~= true then
+        return false, "item is not safely attachable"
+    end
+    local slotsOK, slots = pcall(gear.slotsFor, body, item)
+    if not slotsOK or type(slots) ~= "table" then
+        return false, "actor-scoped gear slot discovery failed"
+    end
+    local matched = false
+    for i = 1, #slots do
+        local candidate = slots[i]
+        if type(candidate) == "table" and candidate.location == location
+                and candidate.type == slotType and candidate.providerId == providerId then
+            matched = true
+            break
+        end
+    end
+    if not matched then return false, "requested gear slot is not valid for this item and actor" end
+    local attachedOK, attached = call(body, "getAttachedItem", location)
+    if not attachedOK then return false, "actor attachment slot state is unreadable" end
+    if attached ~= nil then return false, "actor attachment slot is already occupied" end
+    return true
+end
+
 local function transientItemBindingCount()
     local count = 0
     for _ in pairs(itemBindings) do count = count + 1 end
