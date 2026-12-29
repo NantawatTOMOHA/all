@@ -899,6 +899,9 @@ assert(items[1]==bag and nestedItems[1]==nestedBrush,
 local nestedDestConflict,nestedDestConflictReason=BA.reserveContainer(2,89,"test:container-conflict")
 assert(nestedDestConflict==false and tostring(nestedDestConflictReason):find("target already reserved"),
     "a nested destination must be exclusively reserved across tasks")
+local bagMoveConflict,bagMoveConflictReason=BA.reserveItem(2,89,"Base.Bag","test:bag-move")
+assert(bagMoveConflict==false and tostring(bagMoveConflictReason):find("target already reserved"),
+    "a task reserving a bag's contents must prevent another task from moving the owning bag")
 assert(BA.releaseItemReservation(2,nestedDest.handle)==true,
     "nested destination reservation must release with the exact owner/task/token")
 items={brush}
