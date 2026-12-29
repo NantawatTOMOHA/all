@@ -1599,3 +1599,8 @@ These are checklist ratios only, not feature parity or live-game validation perc
 - [ ] Implement one-item transfer with exact source/destination postconditions, idempotent rollback and failure-injection tests.
 
 **Do not overstate this slice:** item reservation is not item transfer, equipment, loot, attachment or appearance parity. The earlier 794/95/191 ledger is the last complete recount before these additions; recalculate after current-head CI.
+- [x] Revalidate the exact root `ItemContainer` again after lease acquisition; if it changes during the acquisition callback, reject the reservation and release the exact newly acquired lease.
+- [x] Add a failure-injection regression for root replacement during lease acquisition and verify that no lease remains reserved.
+- [x] Correct the stale-generation regression to assert the stable identity-failure category rather than overfitting one diagnostic phrase.
+
+Recount after this slice: 799 done, 96 partial, 193 open (1,088 total); strict checkbox ratio 73.44%, weighted ratio (partial = 0.5) 77.85%. This is checklist bookkeeping only, not feature parity. Current-head CI is still pending.
