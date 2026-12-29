@@ -341,6 +341,22 @@ function BA.snapshotInventory(slot)
     end)
     if not walked then return nil, walkError end
 
+    -- A live actor can retain its generation while its inventory root is
+    -- replaced (for example by a reload/rebuild). Re-read the root before
+    -- accepting the snapshot; actor identity alone is not sufficient.
+    local rootVerify, currentRoot = inventoryOf(body)
+    if currentRoot == nil or currentRoot.container == nil then
+        return nil, "Companion 2 root inventory became unreadable during inspection"
+    end
+    local initialRoot = nil
+    -- The first traversal's root is the actor's inventory at snapshot start.
+    -- Capture it explicitly from the initial body read below; do not infer it
+    -- from the item records, which may legitimately be empty.
+    local initialRootOK, initialRootValue = call(body, "getInventory")
+    if not initialRootOK or initialRootValue ~= currentRoot.container then
+        return nil, "Companion 2 root inventory changed during inventory inspection"
+    end
+
     -- Re-resolve after enumeration: a chunk unload/reload or body replacement
     -- during the walk invalidates the whole snapshot rather than returning a
     -- mixed-generation view.
@@ -356,6 +372,13 @@ function BA.snapshotInventory(slot)
     if not contextVerifyOK or verifiedContext ~= context
             or verifiedGeneration ~= generation or verifiedPersistentId ~= persistentId then
         return nil, "Companion 2 context changed during inventory inspection"
+    end
+    local verifiedIdentity = rawget(verifiedContext, "identity")
+    if type(verifiedIdentity) ~= "table"
+            or rawget(verifiedIdentity, "slot") ~= 2
+            or rawget(verifiedIdentity, "persistentId") ~= persistentId
+            or rawget(verifiedIdentity, "generation") ~= generation then
+        return nil, "Companion 2 context identity changed during inventory inspection"
     end
     return {
         slot=2,
