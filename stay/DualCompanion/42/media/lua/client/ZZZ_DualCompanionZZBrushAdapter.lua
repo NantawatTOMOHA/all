@@ -1289,7 +1289,7 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
     if ownerItem ~= nil then
         local ownerContainerOK, ownerContainer = call(ownerItem, "getContainer")
         local childVerifyOK, childVerify = call(ownerItem, "getInventory")
-        local outerVerifyOK, outerVerify = childVerifyOK and call(childVerify, "getOutermostContainer") or false, nil
+        local outerVerifyOK, outerVerify = false, nil
         if childVerifyOK then
             outerVerifyOK, outerVerify = call(childVerify, "getOutermostContainer")
         end
