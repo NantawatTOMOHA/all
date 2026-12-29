@@ -353,9 +353,10 @@ function BA.snapshotInventory(slot)
 
     -- Re-read the root after enumeration; both the traversal start and end
     -- must refer to the same ItemContainer instance.
-    local rootVerify, currentRoot = inventoryOf(body)
+    local currentRoot, rootVerifyError = inventoryOf(body)
     if currentRoot == nil or currentRoot.container == nil then
-        return nil, "Companion 2 root inventory became unreadable during inspection"
+        return nil, "Companion 2 root inventory became unreadable during inspection: "
+            .. safeErrorText(rootVerifyError)
     end
     if currentRoot.container ~= initialRoot.container then
         return nil, "Companion 2 root inventory changed during inventory inspection"
