@@ -1181,7 +1181,7 @@ local function resolveInventoryActor(slot)
     return record, body, context, {persistentId=persistentId,generation=generation}, nil
 end
 
-local function inventoryActorStillCurrent(record, body, context, identity)
+local function inventoryActorStillCurrent(body, context, identity)
     local registry = D.Registry
     local ok, current, status = pcall(registry.resolve, 2)
     if not ok or status ~= "loaded" or type(current) ~= "table"
@@ -1271,7 +1271,7 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
         if not walked then return false, walkError end
         if foundCount ~= 1 then return false, "exact destination container is not in Companion 2 inventory" end
     end
-    if not inventoryActorStillCurrent(record, body, context, identity) then
+    if not inventoryActorStillCurrent(body, context, identity) then
         return false, "Companion 2 identity changed before destination reservation"
     end
     local rootAfter, rootAfterError = inventoryOf(body)
@@ -1310,7 +1310,7 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
             and childVerifyOK and childVerify == destination
             and outerVerifyOK and outerVerify == root.container
     end
-    if not inventoryActorStillCurrent(record, body, context, identity)
+    if not inventoryActorStillCurrent(body, context, identity)
             or rootVerify == nil or rootVerify.container ~= root.container or not stillOwned then
         pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
         return false, "destination identity, root inventory or ownership changed during reservation"
@@ -1371,7 +1371,7 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
     end, root.container)
     if not walked then return false, walkError end
     if foundItem == nil then return false, "exact item is not owned by Companion 2" end
-    if not inventoryActorStillCurrent(record, body, context, identity) then
+    if not inventoryActorStillCurrent(body, context, identity) then
         return false, "Companion 2 identity changed before item reservation"
     end
     local rootAfter, rootAfterError = inventoryOf(body)
@@ -1401,7 +1401,7 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
     local currentIdOK, currentId = call(foundItem, "getID")
     local currentTypeOK, currentType = call(foundItem, "getFullType")
     local rootVerify, rootVerifyError = inventoryOf(body)
-    if not inventoryActorStillCurrent(record, body, context, identity)
+    if not inventoryActorStillCurrent(body, context, identity)
             or rootVerify == nil or rootVerify.container ~= root.container
             or not currentContainerOK or currentContainer ~= foundContainer
             or not currentIdOK or currentId ~= itemId
