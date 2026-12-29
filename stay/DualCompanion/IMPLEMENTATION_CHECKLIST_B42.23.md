@@ -1608,3 +1608,17 @@ Recount after this slice: 802 done, 96 partial, 193 open (1,091 total); strict c
 - [x] Add expiry/reuse regression: after a lease expires, a new task can reserve the item, and the old handle cannot release the new task's lease.
 
 Recount after expiry hardening: 804 done, 96 partial, 193 open (1,093 total); strict checkbox ratio 73.56%, weighted ratio (partial = 0.5) 77.95%. Checklist ratios are not feature parity or release readiness; current-head CI remains pending.
+
+## Destination-container reservation and conflict hardening — 2026-12-30
+
+- [x] Add `BA.reserveContainer` for Companion 2 root inventory and exact nested `InventoryContainer` destinations; no transfer or mutation occurs.
+- [x] Reuse the one existing bounded inventory walker, Registry identity resolver, WorldCoordinator and shared transient-binding cleanup/count helpers.
+- [x] Make nested-container reservation share the owning bag's item resource key, preventing a concurrent task from moving a bag while another task reserves its contents.
+- [x] Add regressions for root/nested destination reservation, duplicate same-task binding, competing tasks, bag-vs-container conflict, root replacement during lease acquisition, no item mutation and exact-token release.
+- [~] Current-head Push/PR CI and live B42.23 wrapper/chunk behavior remain to be verified.
+- [ ] Implement the exact B42.23 actor-scoped transfer action only after verifying its constructor, timed-action queue, Java transaction and cancellation/rollback semantics from current source/runtime.
+- [ ] Add source/destination container postconditions, one-item transfer, failure injection, idempotent rollback and save/chunk reload tests.
+
+**B42.23 source guard:** PZ Codex 42.23.0 `ItemContainer` API lists `AddItem(InventoryItem)` and `Remove(InventoryItem)` (https://pzcodex.com/game-api/zombie.inventory.ItemContainer); B42.23 `ISBaseTimedAction` lifecycle is documented at https://pzcodex.com/game-api/lua-class/ISBaseTimedAction. These API references alone are not proof of safe transfer semantics. The 42.20.3 `ISInventoryTransferAction` reference is not treated as authoritative for B42.23; direct `Remove/AddItem` mutation is not implemented.
+
+Reconciled checkbox counts after this section: 808 done, 98 partial, 193 open (1,099 total); strict Done ratio 73.52%; weighted ratio (Partial=0.5) 77.98%. These ratios measure checklist entries, not feature parity or live-game release readiness.
