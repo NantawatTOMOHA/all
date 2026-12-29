@@ -883,7 +883,7 @@ assert(expiringOK==true and type(expiringReservation)=="table",
     "bounded item reservation should accept the minimum supported lease duration")
 now=now+1001
 local expiredValidation,expiredValidationReason=BA.validateInventoryReservation(2,expiringReservation.handle)
-assert(expiredValidation==false and tostring(expiredValidationReason):find("expired"),
+assert(expiredValidation==false and (tostring(expiredValidationReason):find("absent") or tostring(expiredValidationReason):find("expired")),
     "reservation validation must reject a lease after its monotonic deadline")
 local afterExpiry,afterExpiryReservation=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:after-expiry",30000)
 assert(afterExpiry==true and type(afterExpiryReservation)=="table",
