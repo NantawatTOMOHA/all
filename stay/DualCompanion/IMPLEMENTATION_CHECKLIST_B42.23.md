@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-28 after bounded nested inventory, Seat/Bed path-token regression work, and current-head CI verification. Current ledger before this reconciliation: 724 done, 81 partial, 178 open (983 total; strict checked-box ratio 73.65%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-29 after scheduler recovery regression repair, duplicate inventory identity rejection, and the read-only Companion 2 inventory snapshot foundation. Current ledger: 786 done, 96 partial, 192 open (1,074 total; strict checked-box ratio 73.18%; weighted progress with Partial counted as half: 77.65%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1558,7 +1558,7 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Added `BA.snapshotInventory(2)` as a read-only primitive snapshot API. It verifies slot-2 persistent identity and generation before and after traversal and validates the raw actor-context identity.
 - [x] Snapshot output contains only primitive actor identity and item ID/full-type records; no Java userdata is returned to callers or written into persistent state.
 - [x] Added regression coverage for primitive-only snapshots and actor-generation changes during traversal, in addition to duplicate-wrapper identity rejection.
-- [~] Current-head CI is pending. The earlier run on HEAD `e0e2df29...` exposed a stale test-local state handle; the regression was corrected and the inventory snapshot tests were added after that repair.
+- [x] Inventory snapshot code/test head `74a6ea530a91e9af6fcf96bd5e1d7f193d94bbc7` passed all three Push and PR jobs (runs 3508 and 3509): changed-file Lua syntax, Dual Companion B42.23 runtime/lifecycle, and SmartZOptimizer Java 25 compile. The earlier scheduler test failure on HEAD `e0e2df29...` was a stale test-local state handle and is corrected.
 - [ ] Add actor-local transient wrapper binding tokens and exact item/container leases through the existing TaskRuntime and WorldCoordinator.
 - [ ] Implement one-item transfer between Companion 2-owned containers with source/destination postconditions, cancellation safety, and idempotent rollback.
 - [ ] Add copied-save tests for inventory transfer, container replacement, chunk reload, save/load, and full mod-stack behavior.
