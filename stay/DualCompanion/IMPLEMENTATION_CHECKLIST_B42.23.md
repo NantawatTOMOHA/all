@@ -15,7 +15,7 @@
 - [ ] Run copied-save in-game matrix with optional mods absent/present and Project A-Life, ZombieBuddy, and TDDUP enabled; verify their systems remain active.
 
 
-Last reconciled 2026-12-29 after scheduler recovery regression repair, duplicate inventory identity rejection, and the read-only Companion 2 inventory snapshot foundation. Current ledger: 786 done, 96 partial, 192 open (1,074 total; strict checked-box ratio 73.18%; weighted progress with Partial counted as half: 77.65%). Counts are literal checkbox totals from this file; Partial is not counted as Done.
+Last reconciled 2026-12-29 after scheduler recovery regression repair, duplicate inventory identity rejection, and root/context race hardening for Companion 2 inventory snapshots. Current ledger is calculated from the checkbox entries below; see the latest reconciliation section at the end. Counts are literal checkbox totals; Partial is not counted as Done.
 This is an implementation-status ledger, not a release approval. "Done" means implemented in the addon and covered by the named automated tests; it does not imply in-game validation.
 
 Legend: [x] implemented and automated-test covered; [~] partial foundation or incomplete coverage; [ ] not implemented / not verified.
@@ -1543,8 +1543,8 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Reused the existing bounded Companion 2 inventory-tree traversal in the Brush Teeth adapter; no second recursive scanner, queue, registry, or lease manager was added.
 - [x] Hardened that shared traversal to reject duplicate world item IDs even when the same item is represented by distinct Java wrappers. Ambiguous inventory graphs now fail closed before any caller can act on a possibly duplicated item.
 - [x] Added a regression for duplicate item IDs across separate wrappers and adjusted the total-item-cap fixture to use distinct stable item IDs, preserving the intended 512-item aggregate-cap assertion.
-- [~] Current-head CI for commits `855e517d03dbfc7b571b3fb3ae6fd246a5165aae` and `2f4a289a5608d740f278f6c88fb834eecfe95557` is pending. The previous HEAD passed Lua syntax and Java compile but failed the scheduler test because of the stale test-state handle.
-- [ ] Implement a standalone read-only inventory snapshot API with actor generation revalidation and primitive-only output; do not expose Java userdata to persistence.
+- [x] Scheduler recovery and duplicate-item guard code/test head `2f4a289a5608d740f278f6c88fb834eecfe95557` passed all three Push and PR jobs (runs 3502 and 3503).
+- [x] Implemented `BA.snapshotInventory(2)` with primitive-only output and actor identity/generation revalidation; later root-container and in-place context identity revalidation are tracked in the 2026-12-29 snapshot hardening section below.
 - [ ] Implement token-scoped item/container transaction bindings and exact WorldCoordinator reservations before any inventory mutation.
 - [ ] Implement and test one-item transfer between Companion 2-owned containers, including exact postcondition verification and idempotent rollback.
 - [ ] Keep equipment/appearance/world loot separate until their independent actor ownership and rollback APIs are audited.
@@ -1563,3 +1563,25 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [ ] Implement one-item transfer between Companion 2-owned containers with source/destination postconditions, cancellation safety, and idempotent rollback.
 - [ ] Add copied-save tests for inventory transfer, container replacement, chunk reload, save/load, and full mod-stack behavior.
 - [~] Read-only inspection is a foundation only; it does not constitute item transfer, looting, equipment, appearance, or Original inventory parity.
+
+
+## Inventory snapshot root/context race hardening — 2026-12-29
+
+- [x] Captured the Companion 2 root ItemContainer before the bounded tree walk and required the traversal to begin against that exact container reference.
+- [x] Re-read the root ItemContainer after traversal and reject the snapshot if the actor still has the same generation but its inventory root was replaced or became unreadable.
+- [x] Revalidate the raw slot/persistent-ID/generation identity fields inside the same actor-context table after traversal; checking only the Registry tuple and context table pointer was insufficient.
+- [x] Added regressions for root ItemContainer replacement with unchanged actor generation and in-place context identity mutation.
+- [x] Code head `0cd85d37459ddb666d438b598edd79ca819d3750` passed all three Push jobs in run 3524: Dual Companion B42.23 runtime/lifecycle, changed-file Lua syntax, and SmartZOptimizer Java 25 compile. PR-event run 3525 was still in progress at the time of this checklist reconciliation.
+- [~] This remains a bounded read-only snapshot. It does not reserve item/container identities, move items, or implement rollback.
+
+
+## Latest checklist reconciliation — 2026-12-29
+
+- Done: 794
+- Partial: 95
+- Open: 191
+- Total: 1080
+- Strict Done ratio: 73.52%
+- Weighted ratio (Partial = 0.5): 77.92%
+
+These are checklist ratios only, not feature parity or live-game validation percentages.
