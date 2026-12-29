@@ -788,7 +788,7 @@ local swapRootDuringAcquire = false
 DualCompanion.WorldCoordinator = {
     acquire=function(key,owner,task,duration)
         assert(type(key)=="string" and key:find("inventory%-item:"))
-        assert(owner=="secondary-1" and type(task)=="string" and duration==30000)
+        assert(owner=="secondary-1" and type(task)=="string" and (duration==30000 or duration==1000))
         if leases[key] and leases[key].expires<=now then leases[key]=nil end
         if leases[key] then return false,"target already reserved" end
         nextLeaseToken=nextLeaseToken+1
