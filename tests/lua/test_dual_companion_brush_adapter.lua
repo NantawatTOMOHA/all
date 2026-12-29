@@ -17,7 +17,7 @@ local attachedSlots = {}
 local brush = {
     getID=function() return 7 end,
     getFullType=function() return "Base.Toothbrush" end,
-    getAttachedToModel=function() return nil end,
+    getAttachedToModel=function() return false end,
     getContainer=function() return inventory end,
 }
 local items = {brush}
