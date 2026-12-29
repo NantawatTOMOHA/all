@@ -1534,3 +1534,18 @@ Scope: the discovery helper is a bounded, fail-closed primitive only. It is not 
 - [x] Reject malformed task IDs and multiple same-kind tasks fail-closed instead of guessing which task to adopt.
 - [x] Add regression coverage for ambiguous duplicate Brush Teeth tasks and assert no additional enqueue occurs.
 - [~] New code and tests require current-HEAD Lua/runtime CI. Live scheduler-state recreation, save/load, and full-mod-stack callback ordering remain to be verified in B42.23.
+
+
+## Current-head CI repair and inventory identity hardening — 2026-12-29
+
+- [x] Inspected the failed current-head Dual Companion runtime job on HEAD `e0e2df29dceb8c264fb3ba2aa4a52eddbc448f9e`; the failing line 194 was a stale local test reference to the pre-reset scheduler table, not a runtime arithmetic defect.
+- [x] Updated the scheduler integration regression to refresh its state handle after scheduler-state recreation and assert that the newly created state adopted the exact queued task ID and current revision baseline.
+- [x] Reused the existing bounded Companion 2 inventory-tree traversal in the Brush Teeth adapter; no second recursive scanner, queue, registry, or lease manager was added.
+- [x] Hardened that shared traversal to reject duplicate world item IDs even when the same item is represented by distinct Java wrappers. Ambiguous inventory graphs now fail closed before any caller can act on a possibly duplicated item.
+- [x] Added a regression for duplicate item IDs across separate wrappers and adjusted the total-item-cap fixture to use distinct stable item IDs, preserving the intended 512-item aggregate-cap assertion.
+- [~] Current-head CI for commits `855e517d03dbfc7b571b3fb3ae6fd246a5165aae` and `2f4a289a5608d740f278f6c88fb834eecfe95557` is pending. The previous HEAD passed Lua syntax and Java compile but failed the scheduler test because of the stale test-state handle.
+- [ ] Implement a standalone read-only inventory snapshot API with actor generation revalidation and primitive-only output; do not expose Java userdata to persistence.
+- [ ] Implement token-scoped item/container transaction bindings and exact WorldCoordinator reservations before any inventory mutation.
+- [ ] Implement and test one-item transfer between Companion 2-owned containers, including exact postcondition verification and idempotent rollback.
+- [ ] Keep equipment/appearance/world loot separate until their independent actor ownership and rollback APIs are audited.
+- [~] The current inventory improvement is scanner hardening only; it is not inventory transfer, loot, equipment, or full Original parity.
