@@ -2,7 +2,7 @@
 
 **Purpose:** durable handoff for future developers and ChatGPT continuation sessions. This file identifies the authoritative source for each behavior, the first files to inspect, and the rules for transferring behavior into the Dual Companion add-on. It is a navigation and architecture guide, not a claim that every upstream function has been audited or that all features are implemented.
 
-**Last source-tree inspection:** 2026-12-27  
+**Last source-tree inspection:** 2026-12-29  
 **Target branch:** `feature/stay-with-me-dual-companion-b42-23`
 
 ## 1. Authoritative source locations
@@ -43,6 +43,7 @@ Primary repository root contains the mod at `Contents/mods/Bridge/`. In the proj
 | Health / care / hygiene | `client/work/BridgeHeal.lua`, `BridgeBath.lua`, `BridgeShower.lua`, `BridgeWash.lua`; `shared/work/BridgeCare.lua` | Care actions and work selection |
 | Inventory / equipment / clothing | `client/inventory/BridgeInventory.lua`, `BridgeEquip.lua`, `BridgeGear.lua`, `BridgeClothing.lua`, `BridgeFetch.lua`; `shared/inventory/*` | Item ownership, equipment, clothing and transfers |
 | Appearance / looks | `client/ui/BridgeAppearance.lua`, `BridgeLooks.lua`, `client/social/BridgeOutfit.lua` | Appearance UI and actor outfit operations |
+| Inventory / equipment isolation audit | `INVENTORY_EXTRACTION_MAP_B42.23.md` | Exact Original B42.23 inventory/equipment source findings, primary-singleton blockers, safe Companion 2 transaction phases and regression gates | No runtime dependency; audit/design only |
 | Social / dialogue / relationships | `client/social/BridgeSocial.lua`, `BridgeChat.lua`, `BridgeSpeech.lua`, `BridgeMeet.lua`, `BridgeMoments.lua`; `shared/social/*` | Social state, dialogue, speech and relationship-adjacent behavior |
 | Home / world awareness | `client/world/BridgeHome.lua`, `BridgeBuildingScan.lua`, `BridgeObjectScan.lua`, `BridgeScan.lua`, `BridgeSight.lua`, `BridgeSound.lua` | Home context and environmental discovery |
 | Server authority / persistence | `server/BridgeServer.lua`, `server/state/BridgeStateServer.lua`, `server/social/BridgeSocialServer.lua`, `server/work/*` | Server-side state and persistence; check before assuming client-only behavior |
