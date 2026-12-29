@@ -1210,7 +1210,14 @@ local function pruneExpiredItemBindings(world)
     for handle, binding in pairs(itemBindings) do
         if type(binding) == "table" and type(binding.targetKey) == "string" then
             local checkOK, reserved = pcall(world.isReserved, binding.targetKey)
-            if checkOK and reserved == false then itemBindings[handle] = nil end
+            if checkOK and reserved == false then
+                local gearReserved = false
+                if type(binding.gearSlotKey) == "string" then
+                    local gearCheckOK, gearState = pcall(world.isReserved, binding.gearSlotKey)
+                    if not gearCheckOK or gearState ~= false then gearReserved = true end
+                end
+                if not gearReserved then itemBindings[handle] = nil end
+            end
         end
     end
 end
