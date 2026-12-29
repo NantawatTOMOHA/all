@@ -1474,6 +1474,84 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
         persistentId=identity.persistentId,generation=identity.generation}
 end
 
+-- Add an actor-scoped gear-slot lease to an already reserved exact item.
+-- Slot discovery is read-only and receives the explicit Companion 2 body.
+function BA.reserveGearSlot(slot, itemHandle, location, slotType, providerId, taskId, durationMs)
+    if slot ~= 2 or type(itemHandle) ~= "string" or #itemHandle == 0 or #itemHandle > 256 then
+        return false, "invalid Companion 2 item reservation handle"
+    end
+    if type(location) ~= "string" or location == "" or #location > 128 or location:find("[%c]") then
+        return false, "invalid gear attachment location"
+    end
+    if type(slotType) ~= "string" or slotType == "" or #slotType > 128 or slotType:find("[%c]") then
+        return false, "invalid gear attachment slot type"
+    end
+    if providerId ~= nil and not integer(providerId, 0, 2147483647) then
+        return false, "invalid gear provider identity"
+    end
+    if not validTaskId(taskId) then return false, "invalid gear task identity" end
+    local binding = itemBindings[itemHandle]
+    if type(binding) ~= "table" or binding.kind ~= "item" or binding.taskId ~= taskId then
+        return false, "gear reservation requires this task's exact item reservation"
+    end
+    if type(binding.gearSlotKey) == "string" then
+        return false, "this item reservation already owns a gear slot lease"
+    end
+    local itemValid, itemState = BA.validateInventoryReservation(slot, itemHandle)
+    if not itemValid then return false, itemState end
+    local record, body, context, identity, actorError = resolveInventoryActor(slot)
+    if record == nil or identity.persistentId ~= binding.persistentId
+            or identity.generation ~= binding.generation then
+        return false, actorError or "Companion 2 identity changed before gear reservation"
+    end
+    local slotValid, slotError = resolveGearSlot(body, binding.item, location, slotType, providerId)
+    if not slotValid then return false, slotError end
+    local now = nowMs()
+    if now == nil or not finite(itemState.expiresAt) then
+        return false, "item reservation clock or expiry unavailable for gear reservation"
+    end
+    local remaining = itemState.expiresAt - now
+    if durationMs == nil then durationMs = math.min(30000, math.floor(remaining)) end
+    if not integer(durationMs, 1000, 300000) or durationMs > remaining then
+        return false, "gear lease duration must fit within the existing item lease"
+    end
+    local world = D.WorldCoordinator
+    if type(world) ~= "table" or type(world.acquire) ~= "function"
+            or type(world.release) ~= "function" then
+        return false, "shared world coordinator acquisition API unavailable"
+    end
+    local targetKey = "gear-slot:" .. identity.persistentId .. ":" .. location
+    local acquiredOK, acquired, status, leaseToken =
+        pcall(world.acquire, targetKey, identity.persistentId, taskId, durationMs)
+    if not acquiredOK or acquired ~= true or not integer(leaseToken, 1, 9007199254740991) then
+        return false, acquiredOK and (status or "gear slot already reserved")
+            or ("gear slot reservation failed: " .. safeErrorText(acquired))
+    end
+    binding.gearSlotKey = targetKey
+    binding.gearLeaseToken = leaseToken
+    binding.gearSlotLocation = location
+    binding.gearSlotType = slotType
+    binding.gearProviderId = providerId
+    local postValid, postState = BA.validateInventoryReservation(slot, itemHandle)
+    if not postValid then
+        binding.gearSlotKey, binding.gearLeaseToken = nil, nil
+        binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId = nil, nil, nil
+        local releaseOK, released, reason =
+            pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        if not releaseOK or released ~= true then
+            return false, tostring(postState) .. "; gear lease cleanup pending: "
+                .. (releaseOK and tostring(reason) or safeErrorText(released))
+        end
+        return false, postState
+    end
+    return true, {
+        handle=itemHandle, gearSlotLocation=location,
+        gearSlotType=slotType, gearProviderId=providerId,
+        persistentId=identity.persistentId, generation=identity.generation,
+        leaseToken=leaseToken,
+    }
+end
+
 -- Re-resolve a reservation against the current actor tree and exact live lease.
 -- This exposes primitive metadata only; Java wrappers remain module-private.
 function BA.validateInventoryReservation(slot, handle)
