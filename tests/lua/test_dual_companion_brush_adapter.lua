@@ -789,13 +789,26 @@ DualCompanion.WorldCoordinator = {
     acquire=function(key,owner,task,duration)
         assert(type(key)=="string" and key:find("inventory%-item:"))
         assert(owner=="secondary-1" and type(task)=="string" and duration==30000)
+        if leases[key] and leases[key].expires<=now then leases[key]=nil end
         if leases[key] then return false,"target already reserved" end
         nextLeaseToken=nextLeaseToken+1
-        leases[key]={owner=owner,task=task,token=nextLeaseToken}
+        leases[key]={owner=owner,task=task,token=nextLeaseToken,expires=now+duration}
         if swapRootDuringAcquire then
             body.getInventory=function() return replacementInventory end
         end
         return true,"acquired",nextLeaseToken
+    end,
+    prune=function()
+        local removed=0
+        for key,lease in pairs(leases) do
+            if lease.expires<=now then leases[key]=nil; removed=removed+1 end
+        end
+        return removed
+    end,
+    isReserved=function(key)
+        local lease=leases[key]
+        if lease and lease.expires<=now then leases[key]=nil; lease=nil end
+        return lease~=nil
     end,
     release=function(key,owner,task,token)
         local lease=leases[key]
@@ -837,6 +850,19 @@ assert(releaseOK==true and next(leases)==nil,
 local duplicateRelease,duplicateReleaseReason=BA.releaseItemReservation(2,reservation.handle)
 assert(duplicateRelease==false and tostring(duplicateReleaseReason):find("unavailable"),
     "an already released transient binding must not release a later lease")
+local expiringOK,expiringReservation=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:expiring",1000)
+assert(expiringOK==true and type(expiringReservation)=="table",
+    "bounded item reservation should accept the minimum supported lease duration")
+now=now+1001
+local afterExpiry,afterExpiryReservation=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:after-expiry",30000)
+assert(afterExpiry==true and type(afterExpiryReservation)=="table",
+    "expired item leases and their transient wrappers must be pruned before capacity checks")
+local expiredRelease,expiredReleaseReason=BA.releaseItemReservation(2,expiringReservation.handle)
+assert(expiredRelease==false and tostring(expiredReleaseReason):find("unavailable"),
+    "expired transient wrapper binding must not release a later reservation")
+assert(BA.releaseItemReservation(2,afterExpiryReservation.handle)==true,
+    "replacement reservation after expiry must release normally")
+now=now-1001
 
 -- Error objects may implement a hostile __tostring metamethod. The adapter's
 -- public validation boundary must still return a bounded failure instead of
