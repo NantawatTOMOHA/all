@@ -81,7 +81,20 @@ record=setmetatable({}, {__index=function() error("injected hostile actor record
 local recordOK=SL.updateActor(2,"secondary",5,"stay",true,true)
 assert(recordOK==false and enqueueCount==0 and context.task.jobRevision==4,
     "unreadable actor record must fail closed without enqueue or revision mutation")
+record={body={},persistentId="secondary",generation=6}
+local generationOK=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(generationOK==false and enqueueCount==0 and context.task.jobRevision==4,
+    "actor record generation mismatch must reject scheduler before mutation")
+record={body={},persistentId="foreign-secondary",generation=5}
+local persistentOK=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(persistentOK==false and enqueueCount==0 and context.task.jobRevision==4,
+    "actor record persistent ID mismatch must reject scheduler before mutation")
 record={body={},persistentId="secondary",generation=5}
+context.identity.generation=6
+local identityGenerationOK=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(identityGenerationOK==false and enqueueCount==0 and context.task.jobRevision==4,
+    "context identity generation mismatch must reject scheduler before mutation")
+context.identity.generation=5
 context=setmetatable({identity={slot=2,persistentId="secondary",generation=5}},
     {__index=function() error("injected hostile context indexer") end})
 local contextOK=SL.updateActor(2,"secondary",5,"stay",true,true)
