@@ -808,7 +808,8 @@ DualCompanion.WorldCoordinator = {
     isReserved=function(key)
         local lease=leases[key]
         if lease and lease.expires<=now then leases[key]=nil; lease=nil end
-        return lease~=nil
+        if not lease then return false end
+        return true,lease.owner,lease.task,lease.expires,lease.token
     end,
     release=function(key,owner,task,token)
         local lease=leases[key]
@@ -836,6 +837,11 @@ assert(reserveOK==true and type(reservation)=="table"
     "exact Companion 2 item reservation must return a primitive identity handle")
 assert(items[1]==itemBeforeReservation,
     "reservation must not remove, replace, or mutate the source inventory item")
+local itemValid,itemValidation=BA.validateInventoryReservation(2,reservation.handle)
+assert(itemValid==true and type(itemValidation)=="table"
+        and itemValidation.kind=="item" and itemValidation.itemId==7
+        and itemValidation.fullType=="Base.Toothbrush",
+    "item reservation validation must re-resolve the exact item and live owner/task/token lease")
 local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
 assert(competingReserve==false and tostring(competingReason):find("target already reserved"),
     "the same exact item instance must not be reserved by a competing task")
@@ -874,6 +880,10 @@ nestedItems={nestedBrush}
 local rootDestOK,rootDest=BA.reserveContainer(2,nil,"test:container-root")
 assert(rootDestOK==true and type(rootDest)=="table" and rootDest.containerItemId==nil,
     "Companion 2 root inventory must support a primitive destination reservation")
+local rootValid,rootValidation=BA.validateInventoryReservation(2,rootDest.handle)
+assert(rootValid==true and rootValidation.kind=="container"
+        and rootValidation.containerItemId==nil,
+    "root destination validation must confirm the exact root wrapper and lease")
 local duplicateRootDest,duplicateRootReason=BA.reserveContainer(2,nil,"test:container-root")
 assert(duplicateRootDest==false and tostring(duplicateRootReason):find("already has"),
     "one task must not create duplicate wrapper bindings for the same destination lease")
@@ -893,6 +903,18 @@ swapRootDuringAcquire=false
 local nestedDestOK,nestedDest=BA.reserveContainer(2,89,"test:container-nested")
 assert(nestedDestOK==true and type(nestedDest)=="table" and nestedDest.containerItemId==89,
     "a verified nested InventoryContainer must support destination reservation")
+local nestedValid,nestedValidation=BA.validateInventoryReservation(2,nestedDest.handle)
+assert(nestedValid==true and nestedValidation.kind=="container"
+        and nestedValidation.containerItemId==89 and nestedValidation.fullType=="Base.Bag",
+    "nested destination validation must re-resolve the exact owning bag and child container")
+local originalBagGetInventoryForValidation=bag.getInventory
+bag.getInventory=function() return replacementInventory end
+local changedNestedValid,changedNestedReason=BA.validateInventoryReservation(2,nestedDest.handle)
+assert(changedNestedValid==false and tostring(changedNestedReason):find("nested"),
+    "nested destination validation must reject a replaced child inventory wrapper")
+bag.getInventory=originalBagGetInventoryForValidation
+assert(BA.validateInventoryReservation(2,nestedDest.handle)==true,
+    "restoring the exact nested container must restore validation while the lease remains live")
 assert(items[1]==bag and nestedItems[1]==nestedBrush,
     "destination reservation must not insert, remove, or mutate inventory contents")
 local nestedDestConflict,nestedDestConflictReason=BA.reserveContainer(2,89,"test:container-conflict")
