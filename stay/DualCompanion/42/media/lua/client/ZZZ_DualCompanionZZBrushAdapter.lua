@@ -1501,6 +1501,8 @@ function BA.reserveGearSlot(slot, itemHandle, location, slotType, providerId, ta
         return false, "invalid gear provider identity"
     end
     if not validTaskId(taskId) then return false, "invalid gear task identity" end
+    local cleanupWorld = D.WorldCoordinator
+    if type(cleanupWorld) == "table" then pruneExpiredItemBindings(cleanupWorld) end
     local binding = itemBindings[itemHandle]
     if type(binding) ~= "table" or binding.kind ~= "item" or binding.taskId ~= taskId then
         return false, "gear reservation requires this task's exact item reservation"
