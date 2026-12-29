@@ -902,12 +902,6 @@ nestedItems={nestedBrush}
 local rootDestOK,rootDest=BA.reserveContainer(2,nil,"test:container-root")
 assert(rootDestOK==true and type(rootDest)=="table" and rootDest.containerItemId==nil,
     "Companion 2 root inventory must support a primitive destination reservation")
-local rootLeaseDebug=leases["inventory-container:secondary-1:root"]
-local rootReservedDebug,rootOwnerDebug,rootTaskDebug,rootExpiresDebug,rootTokenDebug =
-    DualCompanion.WorldCoordinator.isReserved("inventory-container:secondary-1:root")
-print("ROOT_RESERVATION_DEBUG",tostring(now),tostring(rootLeaseDebug and rootLeaseDebug.expires),
-    tostring(rootReservedDebug),tostring(rootOwnerDebug),tostring(rootTaskDebug),
-    tostring(rootExpiresDebug),tostring(rootTokenDebug),tostring(rootLeaseDebug and rootLeaseDebug.token))
 local rootValid,rootValidation=BA.validateInventoryReservation(2,rootDest.handle)
 assert(rootValid==true and type(rootValidation)=="table"
         and rootValidation.kind=="container" and rootValidation.containerItemId==nil,
