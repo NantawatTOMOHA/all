@@ -1636,6 +1636,7 @@ function BA.validateInventoryReservation(slot, handle)
     else
         return false, "unknown inventory reservation binding kind"
     end
+    local gearExpiresAt = nil
     if type(binding.gearSlotKey) == "string" then
         if binding.kind ~= "item" or type(binding.gearSlotLocation) ~= "string"
                 or type(binding.gearSlotType) ~= "string" then
@@ -1651,9 +1652,17 @@ function BA.validateInventoryReservation(slot, handle)
         if not finite(gearExpires) or now == nil or gearExpires <= now then
             return false, "gear slot lease expired or has unreadable expiry"
         end
+        gearExpiresAt = gearExpires
         local slotValid, slotError = resolveGearSlot(body, binding.item,
             binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId)
         if not slotValid then return false, slotError end
+    end
+    local finalNow = nowMs()
+    if finalNow == nil or expiresAt <= finalNow then
+        return false, "inventory reservation lease expired during validation"
+    end
+    if gearExpiresAt ~= nil and gearExpiresAt <= finalNow then
+        return false, "gear slot lease expired during validation"
     end
     if not inventoryActorStillCurrent(body, context, identity) then
         return false, "Companion 2 identity changed during reservation validation"
