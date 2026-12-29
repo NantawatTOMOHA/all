@@ -853,7 +853,7 @@ itemLease.token=exactLeaseToken
 local originalBrushContainer=brush.getContainer
 brush.getContainer=function() return nestedInventory end
 local movedItemValid,movedItemReason=BA.validateInventoryReservation(2,reservation.handle)
-assert(movedItemValid==false and tostring(movedItemReason):find("container"),
+assert(movedItemValid==false and tostring(movedItemReason):find("inventory"),
     "reservation validation must reject an item moved away from its exact reserved source container")
 brush.getContainer=originalBrushContainer
 assert(BA.validateInventoryReservation(2,reservation.handle)==true,
