@@ -1636,7 +1636,7 @@ Updated checklist reconciliation: 811 done, 99 partial, 195 open (1,105 total); 
 - [x] Add actor-scoped `BA.reserveGearSlot` on an existing exact item handle, using `BridgeGear.canAttach` and body-explicit `BridgeGear.slotsFor` as read-only discovery; no Original attach/detach/save/animation mutation is reused.
 - [x] Require exact gear location/type/provider match, empty actor attachment slot, item not already model-attached, and a gear lease whose expiry fits within the item lease.
 - [x] Extend reservation validation/release/expiry cleanup to cover both item and gear leases with exact owner/task/token checks and retryable cleanup after release failure.
-- [x] Add gear-slot regressions for contention, occupied slot, already-attached item, post-acquire cleanup failure/retry, expiry and reacquisition; current Push and PR CI passed all 3/3 jobs.
+- [x] Add gear-slot regressions for contention, occupied slot, already-attached item, post-acquire cleanup failure/retry, expiry and reacquisition; final head `723d6dcd3e18a1c264e6985f90ae01308d9fe248` passed Push run `52581536362` and PR run `52581552128`, 3/3 jobs each.
 - [~] Actual B42.23 attach/detach, hand-state, model-attachment, animation, outfit persistence and save/load behavior remain unimplemented/unverified; this is reservation-only.
 - [~] Real in-game B42.23 Java-wrapper invalidation, chunk replacement, save/load, and full ZombieBuddy + Viewpoint + Project A-Life + TDDUP stack behavior remain unverified; mocked CI is not a live-game substitute.
 
