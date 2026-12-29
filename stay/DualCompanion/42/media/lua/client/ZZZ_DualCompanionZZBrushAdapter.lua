@@ -1254,7 +1254,7 @@ local function resolveGearSlot(body, item, location, slotType, providerId)
     if not matched then return false, "requested gear slot is not valid for this item and actor" end
     local itemAttachedOK, itemAttached = call(item, "getAttachedToModel")
     if not itemAttachedOK then return false, "item attachment model state is unreadable" end
-    if itemAttached ~= nil and itemAttached ~= "" then
+    if itemAttached and itemAttached ~= "" then
         return false, "item is already attached to a model location"
     end
     local attachedOK, attached = call(body, "getAttachedItem", location)
