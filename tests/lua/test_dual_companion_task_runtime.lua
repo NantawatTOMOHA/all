@@ -85,14 +85,16 @@ assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
     "record generation mismatch must reject enqueue")
 record = originalRecord
 local originalIdentity = context.identity
-context.identity = setmetatable({slot=2,persistentId=22,generation=4},
-    {__index=function() error("hostile identity index") end})
+context.identity = setmetatable({slot=2,persistentId=22},
+    {__index=function(_, key)
+        if key == "generation" then return 4 end
+        error("hostile identity index")
+    end})
 local revisionBeforeHostile = context.task.revision
-assert(RT.enqueue(2, 22, 4, "work", nil, {}) == true,
-    "raw identity fields must remain readable despite hostile identity metamethod")
-assert(context.task.revision == revisionBeforeHostile + 1,
-    "valid raw identity must permit exactly one enqueue revision")
-assert(RT.cancel(2, 22, 4, nil, "hostile-identity-test") == true)
+assert(RT.enqueue(2, 22, 4, "work", nil, {}) == false,
+    "identity fields supplied only through __index must be rejected")
+assert(context.task.revision == revisionBeforeHostile,
+    "hostile identity rejection must not mutate task revision")
 context.identity = originalIdentity
 local originalTask = context.task
 context.task = nil
