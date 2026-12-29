@@ -924,11 +924,13 @@ assert(BA.releaseInventoryReservation(2,otherItemReservation.handle)==true,
     "retry must release the retained gear lease and the competing item lease")
 assert(leases["gear-slot:secondary-1:Belt"]==nil,
     "retry cleanup must not leave an orphaned gear-slot lease")
-local otherGearOK,otherGearReason=BA.reserveGearSlot(2,otherItemReservation.handle,
-    "Back","Back",nil,"test:reserve:other")
+local otherItemAgainOK,otherItemReservationAgain=BA.reserveItem(2,8,"Base.Hat","test:reserve:other-again")
+assert(otherItemAgainOK==true,"the competing item can be reserved again after cleanup")
+local otherGearOK,otherGearReason=BA.reserveGearSlot(2,otherItemReservationAgain.handle,
+    "Back","Back",nil,"test:reserve:other-again")
 assert(otherGearOK==false and tostring(otherGearReason):find("target already reserved"),
     "two different item tasks must not reserve the same actor gear attachment location")
-assert(BA.releaseInventoryReservation(2,otherItemReservation.handle)==true,
+assert(BA.releaseInventoryReservation(2,otherItemReservationAgain.handle)==true,
     "failed gear-slot contention must leave the competing item lease releasable")
 items[2]=nil
 local competingReserve,competingReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:2")
