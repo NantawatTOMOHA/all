@@ -21,7 +21,7 @@ DualCompanion={
         resolve=function(slot) assert(slot==2); return record,"loaded" end,
         getContext=function(slot,pid,generation)
             assert(slot==2 and pid=="secondary" and generation==5)
-            return context,generation,context.identity.persistentId
+            return context,generation,"secondary"
         end,
     },
     SimLife={
@@ -66,6 +66,15 @@ assert(mismatchOK==false and mismatchReason=="secondary actor context identity m
 assert(enqueueCount==0 and context.task.jobRevision==4,
     "identity mismatch must not enqueue work or mutate task state")
 context.identity.persistentId="secondary"
+
+-- Hostile wrapper/indexer access must be contained at the actor identity boundary.
+context.identity=setmetatable({}, {__index=function() error("injected hostile identity indexer") end})
+local hostileOK,hostileReason=SL.updateActor(2,"secondary",5,"stay",true,true)
+assert(hostileOK==false and hostileReason=="secondary actor context identity unreadable",
+    "hostile identity field access must fail closed without escaping the scheduler")
+assert(enqueueCount==0 and context.task.jobRevision==4,
+    "unreadable identity must not enqueue work or mutate task state")
+context.identity={slot=2,persistentId="secondary",generation=5}
 local ok, reason=SL.updateActor(2,"secondary",5,"stay",true,true)
 assert(ok==true and reason=="Brush Teeth task queued",
     "low hygiene must queue the actor-owned Brush Teeth task")
