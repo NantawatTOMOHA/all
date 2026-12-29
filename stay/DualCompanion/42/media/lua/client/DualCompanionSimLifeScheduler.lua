@@ -100,7 +100,7 @@ local function resolveActor(slot, persistentId, generation)
             or identitySlot ~= 2 or identityGeneration ~= generation or identityId ~= expectedId then
         return nil, nil, "secondary actor context identity mismatch"
     end
-    return record, context, nil
+    return record, context, nil, task
 end
 
 local function taskContains(task, id)
@@ -147,16 +147,18 @@ end
 -- scan. canStart is a separate gate so a seated companion is not mistaken for
 -- an unsafe/foreign action merely because its sit animation is active.
 local function updateActorInternal(slot, persistentId, generation, mode, threatSafe, canStart)
-    local record, context, actorError = resolveActor(slot, persistentId, generation)
+    local record, context, actorError, task = resolveActor(slot, persistentId, generation)
     if record == nil then return false, actorError end
     local profile, profileError = SL.getProfile(slot)
     if profile == nil then return false, profileError end
-    local state = context.simLifeScheduler
+    -- Context is an extension boundary. Use raw access after the protected
+    -- identity snapshot so a hostile/replaced __index or __newindex cannot
+    -- redirect scheduler state or task ownership after validation.
+    local state = rawget(context, "simLifeScheduler")
     if type(state) ~= "table" then
         state = {lastDecisionAt=0}
-        context.simLifeScheduler = state
+        rawset(context, "simLifeScheduler", state)
     end
-    local task = context.task
     local runtime = D.TaskRuntime
     local seats = D.SeatResolver
     local now = nowMs()
@@ -234,11 +236,9 @@ local function updateActorInternal(slot, persistentId, generation, mode, threatS
                     -- infer completion from that boolean: re-read the exact actor
                     -- context and require activeJob removal + cancelled status +
                     -- a newer job revision (the TaskRuntime lease-release boundary).
-                    local settledOK, settledContext, settledGeneration = pcall(
-                        D.Registry.getContext, slot, persistentId, generation)
-                    local settledTask = settledOK and type(settledContext) == "table"
-                        and settledContext.task or nil
-                    local settled = settledGeneration == generation
+                    local settledRecord, settledContext, settledError, settledTask =
+                        resolveActor(slot, persistentId, generation)
+                    local settled = settledRecord ~= nil and settledError == nil
                         and type(settledTask) == "table"
                         and settledTask.activeJob == nil
                         and settledTask.jobStatus == "cancelled"
@@ -501,16 +501,15 @@ function SL.updateActor(slot, persistentId, generation, mode, threatSafe, canSta
     local record, context, actorError = resolveActor(slot, persistentId, generation)
     if record == nil then return false, actorError end
     -- Keep the lock on the actor context, not the replaceable scheduler
-    -- state table. Internal callbacks may reset simLifeScheduler (for example
-    -- when autonomy is disabled); a state-local lock could then be bypassed by
-    -- a nested tick that creates a fresh state table.
-    if context.simLifeSchedulerUpdating == true then
+    -- state table. rawget/rawset prevent extension metamethods from redirecting
+    -- lock ownership after the actor identity has been validated.
+    if rawget(context, "simLifeSchedulerUpdating") == true then
         return false, "scheduler update already active"
     end
-    context.simLifeSchedulerUpdating = true
+    rawset(context, "simLifeSchedulerUpdating", true)
     local ok, result, detail = pcall(updateActorInternal,
         slot, persistentId, generation, mode, threatSafe, canStart)
-    context.simLifeSchedulerUpdating = nil
+    rawset(context, "simLifeSchedulerUpdating", nil)
     if not ok then
         local messageOK, message = pcall(tostring, result)
         if not messageOK then message = "unprintable callback error" end
