@@ -1694,11 +1694,11 @@ These percentages describe checklist bookkeeping only. They do not represent fea
 
 ## Current literal checkbox recount
 
-- Done: 0
-- Partial: 0
-- Open: 0
-- Total: 0
-- Strict Done ratio: NaN%
-- Weighted ratio (Partial = 0.5): NaN%
+- Done: 830
+- Partial: 100
+- Open: 200
+- Total: 1130
+- Strict Done ratio: 73.45%
+- Weighted ratio (Partial = 0.5): 77.88%
 
 These are literal checklist checkbox counts only, not feature parity or live-game readiness.
