@@ -1660,3 +1660,14 @@ These are checklist checkbox ratios only. The overall dual-companion feature par
 - [ ] Implement actual actor-scoped item transfer, source/destination postconditions, cancellation-safe rollback, and save/chunk-reload recovery. Reservation APIs remain non-mutating foundations.
 - [ ] Verify in a copied B42.23 save with the complete mod stack; mocked CI cannot prove Java wrapper and engine timed-action behavior.
 
+
+
+Checklist recount after this section (all literal checkbox entries in this file):
+- Done: 821
+- Partial: 101
+- Open: 197
+- Total: 1,119
+- Strict Done ratio: 73.37%
+- Weighted ratio (Partial = 0.5): 77.88%
+
+These percentages describe checklist bookkeeping only. They do not represent feature parity, transfer completion, or live-game readiness.
