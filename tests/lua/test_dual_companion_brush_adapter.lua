@@ -1116,12 +1116,15 @@ do
         getFullType=function() return "Base.TestItem" end,
         getContainer=function() return inventory end}
     items[#items+1]=unknownStateItem
-    local unknownStateOK,unknownStateReason=BA.reserveItem(2,249,"Base.TestItem","test:coordinator-read-failure")
-    assert(unknownStateOK==false and tostring(unknownStateReason):find("capacity"),
-        "unknown lease state must fail closed and retain all 32 transient bindings")
-    for i=1,#staleKeys do
-        assert(leases[staleKeys[i]]~=nil,
-            "coordinator read failure must never discard an unresolved lease binding")
+    for attempt=1,4 do
+        local unknownStateOK,unknownStateReason=BA.reserveItem(2,249,"Base.TestItem",
+            "test:coordinator-read-failure:"..tostring(attempt))
+        assert(unknownStateOK==false and tostring(unknownStateReason):find("capacity"),
+            "repeated unknown lease state must fail closed while all 32 transient bindings are retained")
+        for i=1,#staleKeys do
+            assert(leases[staleKeys[i]]~=nil,
+                "repeated coordinator read failures must never discard an unresolved lease binding")
+        end
     end
     DualCompanion.WorldCoordinator.isReserved=originalIsReserved
     local freshItem={getID=function() return 250 end,
