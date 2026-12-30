@@ -1690,3 +1690,26 @@ These percentages describe checklist bookkeeping only. They do not represent fea
 - Weighted ratio (Partial = 0.5): 77.80%
 
 These percentages are checklist bookkeeping only, not feature parity or live-game readiness.
+
+## Acquired inventory lease cleanup hardening — 2026-12-30
+
+- [x] Audit every post-acquire rejection path in `reserveItem` and `reserveContainer`: root/actor/item/container revalidation failure and transient-handle collision.
+- [x] Replace fire-and-forget `WorldCoordinator.release` calls with a bounded exact-token cleanup helper: retry one transient release failure, then verify whether the exact owner/task/token still owns the lease.
+- [x] Never release a replacement lease owned by another task; treat absent/replaced leases as already settled.
+- [x] Retain a private cleanup-only binding when the coordinator still reports the exact acquired lease but release remains unavailable; the existing bounded binding pruner can discard it only after expiry/replacement is confirmed.
+- [x] Add failure injection for a throwing item-lease release during root-inventory replacement; assert the retry removes the acquired lease and no reservation is reported as successful.
+- [~] Current-head Lua syntax, lifecycle/regression and Push/PR workflow results are pending.
+- [ ] Verify repeated coordinator release/read failures retain cleanup ownership until expiry without blocking the bounded 32-binding table indefinitely.
+- [ ] Verify equivalent cleanup behavior against a live B42.23 Java wrapper/chunk replacement and copied save.
+
+
+## Current literal checkbox recount
+
+- Done: 0
+- Partial: 0
+- Open: 0
+- Total: 0
+- Strict Done ratio: NaN%
+- Weighted ratio (Partial = 0.5): NaN%
+
+These are checklist checkbox ratios only, not feature parity or live-game readiness.
