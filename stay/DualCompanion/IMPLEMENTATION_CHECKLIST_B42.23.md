@@ -1691,14 +1691,15 @@ These percentages describe checklist bookkeeping only. They do not represent fea
 ## Latest verification update — 2026-12-30
 
 - [x] CI for the checklist reconciliation commit `71f991639a1c7fc4b0712ee30476aca769c87813` passed: run `52730054893`, all 3/3 jobs successful.
+- [x] Repeated coordinator-read-failure regression and all changed Lua files passed on commit `17f5be56aa0ea462f17aebcd8b4b414db5e85945`: run `52753264068`, all 3/3 jobs successful (B42.23 Dual Companion lifecycle/runtime, Lua 5.1 changed-file syntax/regressions, Java 25 compile).
 
 ## Current literal checkbox recount
 
-- Done: 830
+- Done: 831
 - Partial: 100
 - Open: 200
-- Total: 1130
-- Strict Done ratio: 73.45%
-- Weighted ratio (Partial = 0.5): 77.88%
+- Total: 1131
+- Strict Done ratio: 73.47%
+- Weighted ratio (Partial = 0.5): 77.90%
 
 These are literal checklist checkbox counts only, not feature parity or live-game readiness.
