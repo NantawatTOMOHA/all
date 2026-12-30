@@ -1044,8 +1044,8 @@ assert(rootRaceDest==false and tostring(rootRaceDestReason):find("root inventory
     "nested destination reservation must reject a root replacement during lease acquisition")
 local retainedCount=0
 for key,lease in pairs(leases) do
-    if key:find("inventory%-item:") and lease.ownerId=="secondary-1"
-            and lease.taskId=="test:container-root-race" then retainedCount=retainedCount+1 end
+    if key:find("inventory%-item:") and lease.owner=="secondary-1"
+            and lease.task=="test:container-root-race" then retainedCount=retainedCount+1 end
 end
 assert(retainedCount==1,
     "persistent release failure must retain the exact acquired lease for cleanup rather than orphan ownership")
