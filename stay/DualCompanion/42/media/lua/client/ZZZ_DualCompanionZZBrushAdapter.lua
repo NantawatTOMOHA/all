@@ -1146,6 +1146,50 @@ local function validTaskId(value)
         and value:match("^[%w_:%-%.]+$") ~= nil
 end
 
+-- A lease acquired by this adapter must never be forgotten when validation
+-- fails. Retry one transient release failure; if ownership is still exact but
+-- cleanup remains unavailable, retain a private cleanup-only binding until the
+-- coordinator confirms expiry/replacement. No Java wrapper is exposed.
+local function releaseAcquiredLease(world, key, ownerId, generation, taskId,
+        leaseToken, kind, root, container, itemId, fullType, item, containerItemId)
+    local lastError = "lease cleanup rejected"
+    for attempt = 1, 2 do
+        local releaseOK, released, reason = pcall(world.release,
+            key, ownerId, taskId, leaseToken)
+        if releaseOK and released == true then return true end
+        lastError = releaseOK and (type(reason) == "string" and reason
+            or "lease cleanup rejected") or safeErrorText(released)
+        if type(world.isReserved) ~= "function" then break end
+        local stateOK, reserved, actualOwner, actualTask, expiresAt, actualToken =
+            pcall(world.isReserved, key)
+        if not stateOK then
+            lastError = "lease cleanup state is unreadable: " .. safeErrorText(reserved)
+            break
+        end
+        if reserved ~= true or actualOwner ~= ownerId or actualTask ~= taskId
+                or actualToken ~= leaseToken then
+            return true -- absent or replaced; never release a foreign lease
+        end
+        if not finite(expiresAt) then
+            lastError = "owned lease expiry is unreadable"
+            break
+        end
+    end
+    itemBindingSequence = itemBindingSequence + 1
+    if itemBindingSequence > 2147483646 then itemBindingSequence = 1 end
+    local cleanupHandle = ownerId .. ":cleanup:" .. tostring(generation)
+        .. ":" .. tostring(itemBindingSequence)
+    if itemBindings[cleanupHandle] == nil then
+        itemBindings[cleanupHandle] = {
+            slot=2, kind=kind, persistentId=ownerId, generation=generation,
+            taskId=taskId, targetKey=key, leaseToken=leaseToken,
+            root=root, container=container, itemId=itemId, fullType=fullType,
+            item=item, containerItemId=containerItemId, cleanupOnly=true,
+        }
+    end
+    return false, "acquired lease cleanup retained for retry: " .. lastError
+end
+
 local function resolveInventoryActor(slot)
     if slot ~= 2 then return nil, nil, nil, nil, "only Companion 2 inventory is supported" end
     local registry = D.Registry
@@ -1407,16 +1451,22 @@ function BA.reserveContainer(slot, containerItemId, taskId, durationMs)
     end
     if not inventoryActorStillCurrent(body, context, identity)
             or rootVerify == nil or rootVerify.container ~= root.container or not stillOwned then
-        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        local cleaned, cleanupError = releaseAcquiredLease(world, targetKey,
+            identity.persistentId, identity.generation, taskId, leaseToken,
+            "container", root.container, destination, nil, containerFullType, nil, containerItemId)
         return false, "destination identity, root inventory or ownership changed during reservation"
+            .. (cleaned and "" or "; " .. cleanupError)
     end
     itemBindingSequence = itemBindingSequence + 1
     if itemBindingSequence > 2147483646 then itemBindingSequence = 1 end
     local handle = identity.persistentId .. ":container:" .. tostring(identity.generation)
         .. ":" .. tostring(itemBindingSequence)
     if itemBindings[handle] ~= nil then
-        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        local cleaned, cleanupError = releaseAcquiredLease(world, targetKey,
+            identity.persistentId, identity.generation, taskId, leaseToken,
+            "container", root.container, destination, nil, containerFullType, nil, containerItemId)
         return false, "transient destination binding token collision"
+            .. (cleaned and "" or "; " .. cleanupError)
     end
     itemBindings[handle] = {
         slot=2, kind="container", persistentId=identity.persistentId,
@@ -1502,16 +1552,22 @@ function BA.reserveItem(slot, itemId, fullType, taskId, durationMs)
             or not currentContainerOK or currentContainer ~= foundContainer
             or not currentIdOK or currentId ~= itemId
             or not currentTypeOK or currentType ~= fullType then
-        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        local cleaned, cleanupError = releaseAcquiredLease(world, targetKey,
+            identity.persistentId, identity.generation, taskId, leaseToken,
+            "item", root.container, foundContainer, itemId, fullType, foundItem, nil)
         return false, "item identity, root inventory or ownership changed during reservation"
+            .. (cleaned and "" or "; " .. cleanupError)
     end
     itemBindingSequence = itemBindingSequence + 1
     if itemBindingSequence > 2147483646 then itemBindingSequence = 1 end
     local handle = identity.persistentId .. ":item:" .. tostring(identity.generation)
         .. ":" .. tostring(itemBindingSequence)
     if itemBindings[handle] ~= nil then
-        pcall(world.release, targetKey, identity.persistentId, taskId, leaseToken)
+        local cleaned, cleanupError = releaseAcquiredLease(world, targetKey,
+            identity.persistentId, identity.generation, taskId, leaseToken,
+            "item", root.container, foundContainer, itemId, fullType, foundItem, nil)
         return false, "transient item binding token collision"
+            .. (cleaned and "" or "; " .. cleanupError)
     end
     itemBindings[handle] = {
         slot=2, kind="item", persistentId=identity.persistentId, generation=identity.generation,
