@@ -1029,14 +1029,30 @@ assert(competingRootDest==false and tostring(competingRootReason):find("target a
     "a different task must not reserve the already leased root destination")
 assert(BA.releaseItemReservation(2,rootDest.handle)==true,
     "root destination reservation must release using its exact lease identity")
+-- If both bounded release attempts fail while the exact acquired lease
+-- remains authoritative, preserve a cleanup-only binding until its TTL expires.
+local originalContainerRelease=DualCompanion.WorldCoordinator.release
+DualCompanion.WorldCoordinator.release=function(key,owner,task,token)
+    if key:find("inventory%-item:") then
+        error("injected persistent destination lease release failure")
+    end
+    return originalContainerRelease(key,owner,task,token)
+end
 swapRootDuringAcquire=true
-local rootRaceDest,rootRaceDestReason=BA.reserveContainer(2,89,"test:container-root-race")
+local rootRaceDest,rootRaceDestReason=BA.reserveContainer(2,89,"test:container-root-race",1000)
 assert(rootRaceDest==false and tostring(rootRaceDestReason):find("root inventory"),
     "nested destination reservation must reject a root replacement during lease acquisition")
-assert(next(leases)==nil,
-    "rejected nested destination reservation must release its newly acquired lease")
+local retainedCount=0
+for key,lease in pairs(leases) do
+    if key:find("inventory%-item:") and lease.ownerId=="secondary-1"
+            and lease.taskId=="test:container-root-race" then retainedCount=retainedCount+1 end
+end
+assert(retainedCount==1,
+    "persistent release failure must retain the exact acquired lease for cleanup rather than orphan ownership")
+DualCompanion.WorldCoordinator.release=originalContainerRelease
 body.getInventory=originalBodyGetInventory
 swapRootDuringAcquire=false
+now=now+1001
 local nestedDestOK,nestedDest=BA.reserveContainer(2,89,"test:container-nested")
 assert(nestedDestOK==true and type(nestedDest)=="table" and nestedDest.containerItemId==89,
     "a verified nested InventoryContainer must support destination reservation")
