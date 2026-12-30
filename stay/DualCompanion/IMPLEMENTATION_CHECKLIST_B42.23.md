@@ -1680,36 +1680,21 @@ These percentages describe checklist bookkeeping only. They do not represent fea
 - [ ] Obtain and verify exact B42.23 vanilla `ISInventoryTransferAction` runtime/source semantics before implementing item mutation. B42.22 public mirror is not an acceptable substitute.
 - [ ] Implement actor-scoped transfer begin/commit, source/destination postconditions and idempotent rollback only after that runtime contract is established.
 
-## Current literal checkbox recount
+## Persistent lease cleanup failure regression — 2026-12-30
 
-- Done: 829
-- Partial: 102
-- Open: 201
-- Total: 1132
-- Strict Done ratio: 73.23%
-- Weighted ratio (Partial = 0.5): 77.74%
-
-These are checklist checkbox ratios only, not feature parity or live-game readiness.
-
-## Acquired inventory lease cleanup hardening — 2026-12-30
-
-- [x] Audit every post-acquire rejection path in `reserveItem` and `reserveContainer`: actor/root/item/container revalidation failure and transient-handle collision.
-- [x] Replace fire-and-forget `WorldCoordinator.release` calls with a bounded exact-token cleanup helper: retry one transient release failure, then verify whether the exact owner/task/token still owns the lease.
-- [x] Never release a replacement lease owned by another task; treat absent/replaced leases as already settled.
-- [x] Retain a private cleanup-only binding when the coordinator still confirms the exact acquired lease but release remains unavailable; the existing bounded binding pruner can discard it only after expiry/replacement is confirmed.
-- [x] Add failure injection for a throwing item-lease release during root-inventory replacement; assert the retry removes the acquired lease and no reservation is reported as successful.
-- [~] Current-head Lua syntax, lifecycle/regression and Push/PR workflow results are pending.
-- [ ] Verify repeated coordinator release/read failures retain cleanup ownership until expiry without blocking the bounded 32-binding table indefinitely.
-- [ ] Verify equivalent cleanup behavior against a live B42.23 Java wrapper/chunk replacement and copied save.
-
+- [x] Inject persistent coordinator release exceptions on nested destination reservation after a root inventory replacement.
+- [x] Assert both bounded release attempts fail without discarding the exact lease ownership.
+- [x] Restore coordinator release, advance beyond the lease TTL, and verify the existing coordinator prune path clears the lease and permits a fresh destination reservation.
+- [~] A combined repeated read-failure / 32-binding saturation regression remains open.
+- [ ] Live B42.23 Java-wrapper and save/chunk replacement validation remains open.
 
 ## Current literal checkbox recount
 
-- Done: 829
-- Partial: 102
-- Open: 201
-- Total: 1132
-- Strict Done ratio: 73.23%
-- Weighted ratio (Partial = 0.5): 77.74%
+- Done: 830
+- Partial: 103
+- Open: 200
+- Total: 1133
+- Strict Done ratio: 73.26%
+- Weighted ratio (Partial = 0.5): 77.80%
 
 These are checklist checkbox ratios only, not feature parity or live-game readiness.
