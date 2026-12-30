@@ -1685,16 +1685,20 @@ These percentages describe checklist bookkeeping only. They do not represent fea
 - [x] Inject persistent coordinator release exceptions on nested destination reservation after a root inventory replacement.
 - [x] Assert both bounded release attempts fail without discarding the exact lease ownership.
 - [x] Restore coordinator release, advance beyond the lease TTL, and verify the existing coordinator prune path clears the lease and permits a fresh destination reservation.
-- [~] A combined repeated read-failure / 32-binding saturation regression remains open.
+- [x] Added a combined repeated coordinator-read-failure / 32-binding saturation regression: four consecutive reservation attempts fail closed while all 32 unresolved foreign lease bindings remain intact. Test blob: `eebb7e72f4cb5ec29fba10e77cbde4d94cca2af6`.
 - [ ] Live B42.23 Java-wrapper and save/chunk replacement validation remains open.
+
+## Latest verification update — 2026-12-30
+
+- [x] CI for the checklist reconciliation commit `71f991639a1c7fc4b0712ee30476aca769c87813` passed: run `52730054893`, all 3/3 jobs successful.
 
 ## Current literal checkbox recount
 
-- Done: 828
-- Partial: 101
-- Open: 200
-- Total: 1129
-- Strict Done ratio: 73.34%
-- Weighted ratio (Partial = 0.5): 77.81%
+- Done: 0
+- Partial: 0
+- Open: 0
+- Total: 0
+- Strict Done ratio: NaN%
+- Weighted ratio (Partial = 0.5): NaN%
 
 These are literal checklist checkbox counts only, not feature parity or live-game readiness.
