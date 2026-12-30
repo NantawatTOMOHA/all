@@ -1203,27 +1203,65 @@ local function inventoryActorStillCurrent(body, context, identity)
         and rawget(currentIdentity, "generation") == identity.generation
 end
 
+local function exactLeaseState(world, key, binding, token)
+    if type(key) ~= "string" or type(binding) ~= "table"
+            or type(world.isReserved) ~= "function" then
+        return nil
+    end
+    local ok, reserved, ownerId, taskId, expiresAt, actualToken =
+        pcall(world.isReserved, key)
+    if not ok then return nil end
+    if reserved ~= true then return false end
+    local now = nowMs()
+    if now == nil then return nil end
+    return ownerId == binding.persistentId and taskId == binding.taskId
+        and actualToken == token and finite(expiresAt) and expiresAt > now
+end
+
 local function pruneExpiredItemBindings(world)
-    -- Retain wrappers unless the coordinator positively confirms expiry.
+    -- A target may already be leased by a NEW task after this binding's lease
+    -- expired. "reserved == true" alone is not proof that this handle still
+    -- owns the lease; compare owner, task and token before retaining wrappers.
     if type(world.prune) == "function" then pcall(world.prune) end
     if type(world.isReserved) ~= "function" then return end
     for handle, binding in pairs(itemBindings) do
         if type(binding) == "table" and type(binding.targetKey) == "string" then
-            local checkOK, reserved = pcall(world.isReserved, binding.targetKey)
-            if checkOK and reserved == false then
-                local gearReserved = false
+            local itemState = exactLeaseState(world, binding.targetKey, binding, binding.leaseToken)
+            if itemState == false then
+                local gearState = false
                 if type(binding.gearSlotKey) == "string" then
-                    local gearCheckOK, gearState = pcall(world.isReserved, binding.gearSlotKey)
-                    if not gearCheckOK or gearState ~= false then gearReserved = true end
+                    gearState = exactLeaseState(world, binding.gearSlotKey,
+                        binding, binding.gearLeaseToken)
                 end
-                if not gearReserved then itemBindings[handle] = nil end
-            elseif checkOK and reserved == true and type(binding.gearSlotKey) == "string" then
-                local gearCheckOK, gearState = pcall(world.isReserved, binding.gearSlotKey)
-                if gearCheckOK and gearState == false then
+                if gearState == false then
+                    itemBindings[handle] = nil
+                elseif gearState == true then
+                    -- The item lease was replaced/lost but this handle still
+                    -- owns its gear lease. Release only that exact token; never
+                    -- touch a newer foreign lease on the item target.
+                    local releaseOK, released = pcall(world.release,
+                        binding.gearSlotKey, binding.persistentId,
+                        binding.taskId, binding.gearLeaseToken)
+                    if releaseOK and released == true then
+                        itemBindings[handle] = nil
+                    else
+                        local afterState = exactLeaseState(world, binding.gearSlotKey,
+                            binding, binding.gearLeaseToken)
+                        if afterState == false then itemBindings[handle] = nil end
+                    end
+                end
+                -- Unknown gear-lease state is retained: deleting the wrapper
+                -- could strand a lease that this handle still owns.
+            elseif itemState == true and type(binding.gearSlotKey) == "string" then
+                local gearState = exactLeaseState(world, binding.gearSlotKey,
+                    binding, binding.gearLeaseToken)
+                if gearState == false then
                     binding.gearSlotKey, binding.gearLeaseToken = nil, nil
                     binding.gearSlotLocation, binding.gearSlotType, binding.gearProviderId = nil, nil, nil
                 end
             end
+            -- Unknown item-lease state is retained; fail closed on coordinator
+            -- errors rather than discarding a wrapper needed for safe cleanup.
         end
     end
 end
