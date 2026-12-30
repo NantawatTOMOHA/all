@@ -1650,3 +1650,13 @@ Updated checklist reconciliation: 811 done, 99 partial, 195 open (1,105 total); 
 - Weighted ratio (Partial = 0.5): 77.99%
 
 These are checklist checkbox ratios only. The overall dual-companion feature parity remains substantially lower; inventory mutation/rollback, equipment, combat execution, appearance parity and full task-family parity remain open.
+
+## Stale inventory reservation binding hardening — 2026-12-30
+
+- [x] Changed transient-binding pruning to compare the exact coordinator owner, task ID, lease token, finite expiry and current monotonic time; a replacement lease held by another task no longer keeps an obsolete Java wrapper alive.
+- [x] When an item lease is lost but the same binding still owns a gear-slot lease, cleanup releases only that exact gear token; unreadable coordinator state retains the binding for safe retry.
+- [x] Added a capacity regression that fills all 32 transient item bindings, replaces all 32 leases with newer foreign owner/task/token leases, then verifies the next valid reservation succeeds without releasing any foreign lease.
+- [~] Current-head CI for this change is pending; do not count this regression as passed until the workflow completes.
+- [ ] Implement actual actor-scoped item transfer, source/destination postconditions, cancellation-safe rollback, and save/chunk-reload recovery. Reservation APIs remain non-mutating foundations.
+- [ ] Verify in a copied B42.23 save with the complete mod stack; mocked CI cannot prove Java wrapper and engine timed-action behavior.
+
