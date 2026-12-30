@@ -845,12 +845,24 @@ DualCompanion.WorldCoordinator = {
     end,
 }
 local itemBeforeReservation=items[1]
+-- A one-shot coordinator release failure during a failed post-acquire
+-- validation must be retried; the acquired lease must not be orphaned.
+local originalCoordinatorRelease=DualCompanion.WorldCoordinator.release
+local failItemReleaseOnce=true
+DualCompanion.WorldCoordinator.release=function(key,owner,task,token)
+    if failItemReleaseOnce and key:find("inventory%-item:") then
+        failItemReleaseOnce=false
+        error("injected item lease release failure")
+    end
+    return originalCoordinatorRelease(key,owner,task,token)
+end
 swapRootDuringAcquire=true
 local rootRace,rootRaceReason=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:root-race")
 assert(rootRace==false and tostring(rootRaceReason):find("root inventory"),
     "a root-container replacement during lease acquisition must reject the reservation")
 assert(next(leases)==nil,
-    "a reservation rejected after root replacement must release its exact lease")
+    "a reservation rejected after root replacement must retry a transient release failure and release its exact lease")
+DualCompanion.WorldCoordinator.release=originalCoordinatorRelease
 body.getInventory=originalBodyGetInventory
 swapRootDuringAcquire=false
 local reserveOK,reservation=BA.reserveItem(2,7,"Base.Toothbrush","test:reserve:1")
