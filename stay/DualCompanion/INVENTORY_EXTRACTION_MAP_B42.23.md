@@ -213,3 +213,18 @@ Regression tests cover item-already-attached rejection, exact slot reservation, 
 Transfer source caveat: the public upstream `Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua` `ISInventoryTransferAction.lua` history currently ends at commit `3b21e63fe4905a0a300a4021d05d01a9bb534729` labelled `B42.22` (2026-11-02), not B42.23. Its code uses `ISInventoryPaneContextMenu.getContainers(character)`, `getPlayerLoot(character:getPlayerNum())`, `ISTimedActionQueue`, and `ISTransferAction:transferItem`. This is useful as a compatibility warning, not an authoritative B42.23 implementation. Do not port it or replace it with direct `ItemContainer:Remove/AddItem` mutation without exact B42.23 source/runtime proof.
 
 Final gear-slot hardening update: `getAttachedToModel()` may represent an unattached item as `false` as well as `nil`/empty string; `resolveGearSlot` now follows the Original B42.23 `BridgeGear.locationOf` truthiness semantics and the test fixture exercises `false`. Final code/test head `723d6dcd3e18a1c264e6985f90ae01308d9fe248` passed Push run `52581536362` and PR run `52581552128`, all 3/3 jobs in each (Lua 5.1 syntax/regression, Dual Companion runtime/lifecycle, Java 25 compile).
+## 15. Transfer-action source trace and isolation boundary — 2026-12-30
+
+Exact Original B42.23 source:
+- `stay/Bridge/common/media/lua/client/inventory/BridgeInventory.lua` — blob `72835b1c7205639cd44c9a2609d1523484b4bcb9`.
+- `BridgeTransferAction` begins at line 5060; lifecycle methods in this checked source: `findRelay` 5065, `isValid` 5080, `waitToStart` 5145, `start` 5185, `update` 5288, `stop` 5347, `perform` 5354.
+
+Observed behavior that must not be copied wholesale:
+- `start()` creates a Bridge-global token, writes `BridgeInventory.pending/taking/takes`, and for give/take sends Bridge client commands. `update()` waits for Bridge-global answers and may force-stop/force-complete the action.
+- `isValid()` uses `body()` and `BridgeInventory` singleton state for ownership and destination checks.
+- `perform()` for `inner` reads `body()`, changes hand/worn state, calls container `Remove/AddItem`, then calls global `redress`, `refreshPanels`, and `Bridge.saveOutfit()`.
+- The Original wrapper derives from `ISInventoryTransferAction` and can merge queued actions through the character's `ISTimedActionQueue`; that merge and global handshake are not Dual Companion transaction isolation.
+
+Reuse as behavioral reference only: exact-item revalidation, timed-action lifecycle, action stop cleanup, and waiting for authoritative completion. Do not call the Original `BridgeTransferAction`, mutate its globals, replace `Bridge.body`, or use its queue for Companion 2. Do not implement direct `Remove/AddItem` mutation until the exact B42.23 vanilla action contract and the Companion-2-safe ownership/postcondition strategy are verified.
+
+This source trace narrows the next implementation gate: obtain and verify the exact B42.23 runtime/source semantics for the base `ISInventoryTransferAction` (constructor, start/update/perform/stop, action queue ownership, item identity behavior, and cancellation). The public vanilla mirror currently stops at B42.22 and is not sufficient evidence for B42.23.
