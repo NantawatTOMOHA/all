@@ -1053,12 +1053,14 @@ assert(BA.releaseItemReservation(2,nestedDest.handle)==true,
 items={brush}
 
 -- Stale transient wrappers must not survive merely because a replacement
--- task currently owns the same resource key. Fill the binding cap with expired
--- handles whose lease keys have been re-acquired under foreign owner/task/token;
--- the next reservation must prune those wrappers without touching the new leases.
+-- task currently owns the same resource key. Fill the binding cap with 32
+-- valid reservations first, then replace every lease under a foreign owner.
+-- The next reservation must prune all stale wrappers without releasing any
+-- of the newer foreign leases.
 do
     items={}
     local staleHandles={}
+    local staleKeys={}
     for i=1,32 do
         local itemId=100+i
         local item={getID=function() return itemId end,
@@ -1068,9 +1070,11 @@ do
         local staleOK,stale=BA.reserveItem(2,itemId,"Base.TestItem","test:stale:"..tostring(i))
         assert(staleOK==true and type(stale)=="table","stale-binding fixture must reserve each exact item")
         staleHandles[#staleHandles+1]=stale.handle
-        local key="inventory-item:secondary-1:"..tostring(itemId)
-        local lease=leases[key]
-        assert(lease~=nil,"stale-binding fixture must retain the coordinator lease")
+        staleKeys[#staleKeys+1]="inventory-item:secondary-1:"..tostring(itemId)
+    end
+    for i=1,#staleKeys do
+        local lease=leases[staleKeys[i]]
+        assert(lease~=nil,"stale-binding fixture must retain every coordinator lease")
         lease.owner="replacement-owner"
         lease.task="replacement-task"
         lease.token=lease.token+1000
@@ -1082,12 +1086,12 @@ do
     items[#items+1]=freshItem
     local freshOK,fresh=BA.reserveItem(2,250,"Base.TestItem","test:after-stale-prune")
     assert(freshOK==true and type(fresh)=="table",
-        "stale foreign-replaced bindings must be pruned before transient capacity rejects a valid reservation")
+        "32 stale foreign-replaced bindings must be pruned before transient capacity rejects a valid reservation")
     for i=1,#staleHandles do
-        local key="inventory-item:secondary-1:"..tostring(100+i)
-        assert(leases[key]~=nil and leases[key].owner=="replacement-owner",
+        local lease=leases[staleKeys[i]]
+        assert(lease~=nil and lease.owner=="replacement-owner",
             "pruning a stale wrapper must never release a newer foreign lease")
-        leases[key]=nil
+        leases[staleKeys[i]]=nil
     end
     assert(BA.releaseInventoryReservation(2,fresh.handle)==true,
         "fresh reservation after stale-binding pruning must release normally")
