@@ -1675,7 +1675,7 @@ These percentages describe checklist bookkeeping only. They do not represent fea
 ## Coordinator-read failure regression and transfer source trace — 2026-12-30
 
 - [x] Added a failure-injection regression where `WorldCoordinator.isReserved` throws while all 32 transient item bindings are occupied; the adapter must fail closed, retain unresolved bindings, and reject the 33rd reservation rather than discard state it cannot prove expired.
-- [~] CI for the new coordinator-read failure regression is pending at this checklist revision.
+- [x] CI for the coordinator-read failure / transient-binding saturation regression passed on current head `80ab002f9c0f0eb4176a09f198d621d627199d95`: Push run `52715084369` and PR run `52715095063`, both with all 3/3 jobs successful. The Brush Teeth adapter regression is in `tests/lua/test_dual_companion_brush_adapter.lua` (blob `5132e2a418fbe3932561a31abe1fc4a2f4b0c431`); adapter implementation is `ZZZ_DualCompanionZZBrushAdapter.lua` (blob `07523a6288795d652e6c95eae33117ce36d917ff`).
 - [x] Traced the exact Original B42.23 `BridgeTransferAction` lifecycle in `BridgeInventory.lua` blob `72835b1c7205639cd44c9a2609d1523484b4bcb9` (lines 5060–5354); documented why its `Bridge.body`, global transfer state, Bridge command handshake and primary save-outfit path cannot be reused by Companion 2.
 - [ ] Obtain and verify exact B42.23 vanilla `ISInventoryTransferAction` runtime/source semantics before implementing item mutation. B42.22 public mirror is not an acceptable substitute.
 - [ ] Implement actor-scoped transfer begin/commit, source/destination postconditions and idempotent rollback only after that runtime contract is established.
@@ -1690,11 +1690,11 @@ These percentages describe checklist bookkeeping only. They do not represent fea
 
 ## Current literal checkbox recount
 
-- Done: 827
-- Partial: 102
+- Done: 828
+- Partial: 101
 - Open: 200
 - Total: 1129
-- Strict Done ratio: 73.25%
-- Weighted ratio (Partial = 0.5): 77.77%
+- Strict Done ratio: 73.34%
+- Weighted ratio (Partial = 0.5): 77.81%
 
 These are literal checklist checkbox counts only, not feature parity or live-game readiness.
