@@ -228,3 +228,20 @@ Observed behavior that must not be copied wholesale:
 Reuse as behavioral reference only: exact-item revalidation, timed-action lifecycle, action stop cleanup, and waiting for authoritative completion. Do not call the Original `BridgeTransferAction`, mutate its globals, replace `Bridge.body`, or use its queue for Companion 2. Do not implement direct `Remove/AddItem` mutation until the exact B42.23 vanilla action contract and the Companion-2-safe ownership/postcondition strategy are verified.
 
 This source trace narrows the next implementation gate: obtain and verify the exact B42.23 runtime/source semantics for the base `ISInventoryTransferAction` (constructor, start/update/perform/stop, action queue ownership, item identity behavior, and cancellation). The public vanilla mirror currently stops at B42.22 and is not sufficient evidence for B42.23.
+
+## 16. Post-acquire lease cleanup hardening — 2026-12-30
+
+Audit of the adapter's reservation acquisition paths found that a failed post-acquire validation in `reserveItem` or `reserveContainer` called `WorldCoordinator.release` once under `pcall` and ignored its result. If that release threw or rejected while the lease was still owned, the function returned failure without retaining a transient binding; this could strand a coordinator lease until TTL expiry and make cleanup unobservable.
+
+The adapter now uses one shared `releaseAcquiredLease` helper for both item and destination-container rejection/collision paths:
+- Retry a transient release failure once.
+- Re-read the lease and regard it as settled only if absent or replaced; never release a foreign replacement.
+- If the coordinator still confirms the exact owner/task/token but cleanup remains unavailable, retain a private cleanup-only binding. It exposes no Java userdata and is handled by the existing bounded transient-binding pruning path after expiry/replacement.
+- Return a failure diagnostic that distinguishes normal rejection from cleanup retained for retry.
+
+**Exact code references:**
+- `ZZZ_DualCompanionZZBrushAdapter.lua`: `itemBindings` and `MAX_ITEM_BINDINGS` near lines 1140–1142; `releaseAcquiredLease` immediately after `validTaskId`; item and container post-acquire failure paths in `reserveContainer` / `reserveItem`.
+- `DualCompanionWorldCoordinator.lua`: `W.prune` line 86; `W.acquire` line 106; `W.release` line 166; `W.isReserved` line 257. The adapter uses exact owner/task/token state and the existing coordinator; no new lease manager is introduced.
+- `test_dual_companion_brush_adapter.lua`: root-inventory replacement regression around the item reservation setup now injects one throwing item-release call and verifies the bounded retry settles the exact acquired lease.
+
+This is cleanup hardening only. It does not implement item transfer, inventory mutation, rollback of a transfer, equipment, or save/load recovery. Full current-head CI and live B42.23 validation remain release gates.
