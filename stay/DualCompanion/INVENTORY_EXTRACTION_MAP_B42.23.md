@@ -245,3 +245,10 @@ The adapter now uses one shared `releaseAcquiredLease` helper for both item and 
 - `test_dual_companion_brush_adapter.lua`: root-inventory replacement regression around the item reservation setup now injects one throwing item-release call and verifies the bounded retry settles the exact acquired lease.
 
 This is cleanup hardening only. It does not implement item transfer, inventory mutation, rollback of a transfer, equipment, or save/load recovery. Full current-head CI and live B42.23 validation remain release gates.
+
+
+## 17. Persistent release failure regression — 2026-12-30
+
+The adapter's shared `releaseAcquiredLease` path is now covered for both transient and persistent release errors. The test injects a coordinator exception on both bounded release attempts after a nested destination's root inventory is replaced. It verifies the exact acquired lease is not silently forgotten, restores coordinator release, advances the deterministic test clock beyond the 1-second lease TTL, then verifies normal coordinator pruning removes the expired lease and a fresh nested-container reservation succeeds.
+
+This test does not claim recovery from a permanently unavailable coordinator before TTL, nor prove Java wrapper invalidation in a live B42.23 process. Those remain explicit validation gates.
