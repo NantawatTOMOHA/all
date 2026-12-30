@@ -1656,7 +1656,7 @@ These are checklist checkbox ratios only. The overall dual-companion feature par
 - [x] Changed transient-binding pruning to compare the exact coordinator owner, task ID, lease token, finite expiry and current monotonic time; a replacement lease held by another task no longer keeps an obsolete Java wrapper alive.
 - [x] When an item lease is lost but the same binding still owns a gear-slot lease, cleanup releases only that exact gear token; unreadable coordinator state retains the binding for safe retry.
 - [x] Added a capacity regression that fills all 32 transient item bindings, replaces all 32 leases with newer foreign owner/task/token leases, then verifies the next valid reservation succeeds without releasing any foreign lease.
-- [~] Current-head CI for this change is pending; do not count this regression as passed until the workflow completes.
+- [x] Prior stale-binding hardening passed current-head PR and Push CI run `52704444206` / `52704437747` (3/3 jobs each).
 - [ ] Implement actual actor-scoped item transfer, source/destination postconditions, cancellation-safe rollback, and save/chunk-reload recovery. Reservation APIs remain non-mutating foundations.
 - [ ] Verify in a copied B42.23 save with the complete mod stack; mocked CI cannot prove Java wrapper and engine timed-action behavior.
 
@@ -1671,3 +1671,22 @@ Checklist recount after this section (all literal checkbox entries in this file)
 - Weighted ratio (Partial = 0.5): 77.88%
 
 These percentages describe checklist bookkeeping only. They do not represent feature parity, transfer completion, or live-game readiness.
+
+## Coordinator-read failure regression and transfer source trace — 2026-12-30
+
+- [x] Added a failure-injection regression where `WorldCoordinator.isReserved` throws while all 32 transient item bindings are occupied; the adapter must fail closed, retain unresolved bindings, and reject the 33rd reservation rather than discard state it cannot prove expired.
+- [~] CI for the new coordinator-read failure regression is pending at this checklist revision.
+- [x] Traced the exact Original B42.23 `BridgeTransferAction` lifecycle in `BridgeInventory.lua` blob `72835b1c7205639cd44c9a2609d1523484b4bcb9` (lines 5060–5354); documented why its `Bridge.body`, global transfer state, Bridge command handshake and primary save-outfit path cannot be reused by Companion 2.
+- [ ] Obtain and verify exact B42.23 vanilla `ISInventoryTransferAction` runtime/source semantics before implementing item mutation. B42.22 public mirror is not an acceptable substitute.
+- [ ] Implement actor-scoped transfer begin/commit, source/destination postconditions and idempotent rollback only after that runtime contract is established.
+
+## Current literal checkbox recount
+
+- Done: 824
+- Partial: 101
+- Open: 199
+- Total: 1124
+- Strict Done ratio: 73.31%
+- Weighted ratio (Partial = 0.5): 77.80%
+
+These percentages are checklist bookkeeping only, not feature parity or live-game readiness.
